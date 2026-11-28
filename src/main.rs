@@ -712,6 +712,7 @@ impl Polymath {
             self.activate(Workspace::Tools, ctx);
             self.reader.open_recent(path);
             self.reader.mode = pdfcraft_ui_egui::Mode::Edit;
+            self.reader.default_mode = pdfcraft_ui_egui::Mode::Edit;
             self.reader.left = pdfcraft_ui_egui::LeftPanel::Tool("edit");
             self.reader.set_left_open(true);
             self.reader.choose_right_panel(None);
@@ -836,6 +837,7 @@ impl Polymath {
                 Workspace::Tools => {
                     self.reader.open_recent(path);
                     self.reader.mode = pdfcraft_ui_egui::Mode::Edit;
+                    self.reader.default_mode = pdfcraft_ui_egui::Mode::Edit;
                     self.reader.left = pdfcraft_ui_egui::LeftPanel::Tool("edit");
                     self.reader.set_left_open(true);
                     self.reader.choose_right_panel(None);
@@ -2901,6 +2903,60 @@ mod tests {
         assert_eq!(app.current_reader_path().as_deref(), Some(pdf.as_str()));
         std::fs::remove_dir_all(dir).expect("remove scratch directory");
     }
+    #[test]
+    fn explicit_pdf_edit_keeps_edit_tools_after_async_open() {
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 800.0))
+            .build_eframe(|cc| app(&cc.egui_ctx));
+        let ctx = harness.ctx.clone();
+        let path = std::env::temp_dir().join(format!(
+            "polymath-edit-open-{}-{}.pdf",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let bytes = pdfcraft_engine::Session::default()
+            .create_blank(300.0, 400.0, 1)
+            .unwrap();
+        std::fs::write(&path, bytes.as_slice()).unwrap();
+        let path = path.to_string_lossy().into_owned();
+        harness.state_mut().open_for_edit(&path, &ctx).unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while harness.state().reader.open_pending() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "PDF edit open did not complete"
+            );
+            harness.run_steps(1);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        harness.run_steps(2);
+        assert_eq!(harness.state().active, Workspace::Tools);
+        assert_eq!(
+            harness.state().current_reader_path().as_deref(),
+            Some(path.as_str())
+        );
+        assert_eq!(harness.state().reader.mode, pdfcraft_ui_egui::Mode::Edit);
+        assert_eq!(
+            harness.state().reader.left,
+            pdfcraft_ui_egui::LeftPanel::Tool("edit")
+        );
+        assert!(!harness.state().reader.host_read_only);
+        harness.state_mut().activate(Workspace::Reader, &ctx);
+        assert_eq!(
+            harness.state().reader.default_mode,
+            pdfcraft_ui_egui::Mode::Read
+        );
+        harness.state_mut().activate(Workspace::Tools, &ctx);
+        assert_eq!(
+            harness.state().reader.default_mode,
+            pdfcraft_ui_egui::Mode::AllTools
+        );
+        std::fs::remove_file(path).unwrap();
+    }
+
     #[test]
     fn reader_pending_open_finishes_after_switching_workspace() {
         let mut harness = egui_kittest::Harness::builder()
