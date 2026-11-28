@@ -1,0 +1,655 @@
+diff --git a/crates/pages/src/ui/view.rs b/crates/pages/src/ui/view.rs
+index bf510c36fcbf1c9cf3d28e0872032e95eb81a130..62aaf6499174359b505cae285d153c1b5a112260 100644
+--- a/crates/pages/src/ui/view.rs
++++ b/crates/pages/src/ui/view.rs
+@@ -477,6 +477,7 @@ pub struct PageView<'a> {
+     reach: f32,
+     go_to_place: GoToPlace,
+     fill_screen: bool,
++    compact: bool,
+ }
+ 
+ /// How far from the view, in view heights above and below it (and one view width either side), the page view keeps a
+@@ -507,9 +508,18 @@ impl<'a> PageView<'a> {
+             reach: PICTURE_REACH,
+             go_to_place: GoToPlace::AfterRowAbove,
+             fill_screen: false,
++            compact: false,
+         }
+     }
+ 
++    /// Narrow reading surfaces use small page margins and thin overlay scroll bars.
++    /// The document still scrolls normally and explicit zoom choices are retained.
++    #[must_use]
++    pub fn compact(mut self, on: bool) -> Self {
++        self.compact = on;
++        self
++    }
++
+     /// Where Go To puts a page's top in the view: after the row above by default, the page gap above it with
+     /// [`GoToPlace::GapAbove`] (PdfCraft's).
+     #[must_use]
+@@ -695,8 +705,14 @@ impl<'a> PageView<'a> {
+             reach,
+             go_to_place,
+             fill_screen,
++            compact,
+         } = self;
+         let mut spacing = PageMetrics::new().show_at(ui, Rect::from_min_size(rect.min, Vec2::ZERO)).spacing;
++        if compact {
++            spacing.side = 8.0;
++            spacing.margin = 8.0;
++            spacing.gap = 12.0;
++        }
+         // Filling the screen, the pages keep no margin above or below and no gutter beside them, and draw no border.
+         let border = if fill_screen {
+             spacing.margin = 0.0;
+@@ -751,8 +767,20 @@ impl<'a> PageView<'a> {
+         let mut held = Held::new(Bind::bound(state));
+         let mut seen: Option<Seen> = None;
+         let mut canvas_body = |ui: &mut Ui, cx: &mut BodyCx<'_>| {
+-            let inputs =
+-                Inputs { source, describer, build: &build, rect, given, paper, navigation, border, keep, reach, strips: strips_clip.map(|_| full) };
++            let inputs = Inputs {
++                source,
++                describer,
++                build: &build,
++                rect,
++                given,
++                paper,
++                navigation,
++                border,
++                keep,
++                reach,
++                strips: strips_clip.map(|_| full),
++                compact,
++            };
+             let (mut next, pending) = run_pass(ui, cx, &mut held, &inputs, |ui, page| before(ui, page, session))?;
+             let pass = tool_pass(&cx.env);
+             if let Some(clip) = strips_clip {
+@@ -818,6 +846,7 @@ struct Inputs<'a> {
+     reach: f32,
+     /// With `PageView::rulers`, the view's whole rect, strips included; the canvas shows inside the strips.
+     strips: Option<Rect>,
++    compact: bool,
+ }
+ 
+ impl Inputs<'_> {
+@@ -985,7 +1014,7 @@ fn run_pass(
+     inputs: &Inputs<'_>,
+     mut before: impl FnMut(&mut Ui, &PageBody<'_>) -> Option<CanvasView>,
+ ) -> Option<(Seen, Pending)> {
+-    let Inputs { source, describer, build, rect, given, paper, navigation, border, keep, reach, strips: _ } = *inputs;
++    let Inputs { source, describer, build, rect, given, paper, navigation, border, keep, reach, strips: _, compact } = *inputs;
+     let mut state = held.read(cx)?;
+     let started = state.clone();
+     state.normalise();
+@@ -1188,7 +1217,8 @@ fn run_pass(
+         // The bars edit the view the state keeps, the canvas's settled one: the view on screen is pixel aligned, and a
+         // drag handed it back would differ from the drag's own value and cancel it.
+         let document = drawn_frame.document(&drawn);
+-        let bars = CanvasScrollbars::new(words.scroll_bars.clone(), Bind::given(target), DocRect::from_origin_size(Point::ZERO, document));
++        let bars =
++            CanvasScrollbars::new(words.scroll_bars.clone(), Bind::given(target), DocRect::from_origin_size(Point::ZERO, document)).compact(compact);
+         // The tip names the page at the top of the view the thumb moved to: the bars ask for it once they know the move.
+         let format = env.format();
+         let (top_lo, top_hi) = geo.y_range(vh);
+diff --git a/crates/platform/Cargo.toml b/crates/platform/Cargo.toml
+index 3272eaa3df97fbb906d9f0f00644c265bb049e9e..1040aa36e560f2cd4ed0c8382eb89412c0a355f5 100644
+--- a/crates/platform/Cargo.toml
++++ b/crates/platform/Cargo.toml
+@@ -47,7 +47,7 @@ serde_json = { workspace = true }
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ arboard = { version = "3.7", default-features = false, features = ["image-data", "wayland-data-control"], optional = true }
+ 
+-[target.'cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))'.dependencies]
++[target.'cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))'.dependencies]
+ zbus = { version = "5", default-features = false, features = ["async-io"], optional = true }
+ futures-lite = { version = "2", optional = true }
+ async-channel = { version = "2", optional = true }
+@@ -88,3 +88,6 @@ wasm-bindgen-futures = { version = "0.4", optional = true }
+ 
+ [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+ wasm-bindgen-test = "0.3"
++
++[target.'cfg(target_os = "android")'.dependencies]
++polymath-android-platform = { path = "../../../../polymath/crates/android-platform" }
+diff --git a/crates/platform/src/appearance.rs b/crates/platform/src/appearance.rs
+index 380ec9dcffddeacc443466261c7adae565e0282b..c1febb60e6f0254094511a756e7f83b7952fb4dd 100644
+--- a/crates/platform/src/appearance.rs
++++ b/crates/platform/src/appearance.rs
+@@ -53,7 +53,7 @@ struct Shared {
+     /// GNOME's `icon-theme` name as the desktop reported it; `None` until an answer arrives.
+     icons: Mutex<Option<String>>,
+     /// `XDG_CURRENT_DESKTOP` names GNOME; read once when the watcher starts.
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     gnome: bool,
+     #[cfg(not(target_arch = "wasm32"))]
+     wake: Box<dyn Fn() + Send + Sync>,
+@@ -72,7 +72,7 @@ impl Shared {
+             settled_changed: Condvar::new(),
+             layout: Mutex::new(None),
+             icons: Mutex::new(None),
+-            #[cfg(all(unix, not(target_os = "macos")))]
++            #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+             gnome: is_gnome_session(&|k| std::env::var(k).ok()),
+             wake,
+         }
+@@ -89,7 +89,7 @@ impl Shared {
+         *self.settled.lock().unwrap_or_else(PoisonError::into_inner) = true;
+         self.settled_changed.notify_all();
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish(&self, theme: Option<Theme>) {
+         let code = match theme {
+             Some(Theme::Dark) => 1,
+@@ -119,7 +119,7 @@ impl Shared {
+             (self.wake)();
+         }
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_contrast(&self, contrast: Contrast) {
+         self.publish_code(
+             &self.contrast,
+@@ -134,18 +134,18 @@ impl Shared {
+         self.publish_code(&self.motion, if reduced { 2 } else { 1 });
+     }
+     /// `None` is no scaling: the desktop's value is out of range, or there is none.
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_text_scale(&self, scale: Option<f32>) {
+         let bits = scale.map_or(0, f32::to_bits);
+         if self.text_scale.swap(bits, Ordering::AcqRel) != bits {
+             self.changed();
+         }
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_layout(&self, layout: String) {
+         self.publish_text(&self.layout, layout);
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_icons(&self, icons: String) {
+         // The GNOME key holds a value on every desktop that has the schema (`gsettings` answers
+         // "Adwaita" on KDE), but it is the user's setting only on GNOME-like desktops.
+@@ -153,7 +153,7 @@ impl Shared {
+             self.publish_text(&self.icons, icons);
+         }
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_text(&self, slot: &Mutex<Option<String>>, text: String) {
+         let mut current = slot.lock().unwrap_or_else(PoisonError::into_inner);
+         if current.as_deref() == Some(text.as_str()) {
+@@ -180,7 +180,7 @@ pub struct Watcher {
+ #[cfg(not(target_arch = "wasm32"))]
+ enum Worker {
+     /// Linux and the BSDs: the portal subscription, raced against `stop` on its own executor.
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     Portal { stop: async_channel::Sender<()>, worker: Option<std::thread::JoinHandle<()>>, finished: std::sync::mpsc::Receiver<()> },
+     /// Windows and macOS: the polling loop of `native`, which waits on `stop` between reads.
+     #[cfg(any(windows, target_os = "macos"))]
+@@ -200,7 +200,7 @@ impl Watcher {
+     /// that reads the system's animation setting once a second and answers
+     /// [`reduced_motion`](Self::reduced_motion) only: theme and contrast stay `None` there.
+     pub fn start_active(active: bool, wake: impl Fn() + Send + Sync + 'static) -> Option<Self> {
+-        #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+         {
+             Self::spawn(active, wake, portal::watch)
+         }
+@@ -210,7 +210,7 @@ impl Watcher {
+             let (stop, finished, thread) = native::spawn(Arc::clone(&shared))?;
+             Some(Self { shared, worker: Worker::Native { stop, finished, thread: Some(thread) } })
+         }
+-        #[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), windows, target_os = "macos")))]
++        #[cfg(not(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), windows, target_os = "macos")))]
+         {
+             let _ = (active, wake);
+             None
+@@ -319,7 +319,7 @@ impl Watcher {
+     pub fn set_active(&self, active: bool) {
+         self.shared.active.store(active, Ordering::Release);
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn spawn<F: std::future::Future<Output = ()> + 'static>(
+         active: bool,
+         wake: impl Fn() + Send + Sync + 'static,
+@@ -351,8 +351,9 @@ impl Drop for Watcher {
+         #[cfg(not(target_arch = "wasm32"))]
+         {
+             self.shared.settle();
++            #[cfg(not(target_os = "android"))]
+             match &mut self.worker {
+-                #[cfg(all(unix, not(target_os = "macos")))]
++                #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+                 Worker::Portal { stop, worker, finished } => {
+                     stop.close();
+                     if let Some(worker) = worker.take() {
+@@ -405,7 +406,7 @@ fn media_matches(query: &str) -> Option<bool> {
+ /// socket or a tiling entry means no; otherwise the first set of `XDG_CURRENT_DESKTOP`,
+ /// `XDG_SESSION_DESKTOP`, `DESKTOP_SESSION` decides by containing "gnome"; with none set,
+ /// `KDE_FULL_SESSION` means no and `GNOME_DESKTOP_SESSION_ID` means yes.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn is_gnome_session(var: &dyn Fn(&str) -> Option<String>) -> bool {
+     const TILING: &[&str] =
+         &["sway", "hyprland", "i3", "niri", "river", "bspwm", "awesome", "dwl", "qtile", "herbstluftwm", "leftwm", "xmonad", "dwm"];
+@@ -419,9 +420,9 @@ fn is_gnome_session(var: &dyn Fn(&str) -> Option<String>) -> bool {
+     var("KDE_FULL_SESSION").is_none() && var("GNOME_DESKTOP_SESSION_ID").is_some()
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod files;
+ #[cfg(any(windows, target_os = "macos"))]
+ mod native;
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod portal;
+diff --git a/crates/platform/src/clipboard/offer/mod.rs b/crates/platform/src/clipboard/offer/mod.rs
+index 085469882bb422594bf1b59367dba2eda532bfdb..dabe9ab74fc9bb3862656d52cd493f194046cd92 100644
+--- a/crates/platform/src/clipboard/offer/mod.rs
++++ b/crates/platform/src/clipboard/offer/mod.rs
+@@ -11,18 +11,23 @@
+ mod macos;
+ #[cfg(test)]
+ mod tests;
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ mod unix;
+ #[cfg(windows)]
+ mod windows;
+ 
+ #[cfg(target_os = "macos")]
+ use self::macos as platform;
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ use self::unix as platform;
+ #[cfg(windows)]
+ use self::windows as platform;
+ 
++#[cfg(target_os = "android")]
++mod android;
++#[cfg(target_os = "android")]
++use self::android as platform;
++
+ use std::borrow::Cow;
+ 
+ use super::backend::{Decode, system_error};
+@@ -186,9 +191,9 @@ pub(super) fn formats(offer: &mut Offer) -> Vec<String> {
+ /// Whether the offer holds one of `mimes`.
+ pub(super) fn has(offer: &mut Offer, mimes: &[&str]) -> bool {
+     let offered = formats(offer);
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     let holds = unix::offered_has;
+-    #[cfg(any(windows, target_os = "macos"))]
++    #[cfg(any(windows, target_os = "macos", target_os = "android"))]
+     let holds = named_has;
+     mimes.iter().any(|&mime| holds(&offered, mime))
+ }
+@@ -200,7 +205,7 @@ pub(super) fn owns(offer: &mut Offer, owner: &[u8]) -> Option<bool> {
+ 
+ /// Whether `offered`, as Windows and macOS `formats` name the standard formats (by the MIME
+ /// type each is read as), holds `mime`. Any bitmap is listed as `image/png`.
+-#[cfg(any(windows, target_os = "macos"))]
++#[cfg(any(windows, target_os = "macos", target_os = "android"))]
+ fn named_has(offered: &[String], mime: &str) -> bool {
+     use super::types::BITMAP;
+     let mime = match mime {
+diff --git a/crates/platform/src/lib.rs b/crates/platform/src/lib.rs
+index 80816c2a9b6060143cd8c9aa22aea560307b740f..47fbe2199437866959d1f46ffcc5466059ee7e71 100644
+--- a/crates/platform/src/lib.rs
++++ b/crates/platform/src/lib.rs
+@@ -36,7 +36,7 @@ pub mod owner_only;
+ pub mod pacing;
+ #[cfg(feature = "pointer")]
+ pub mod pointer;
+-#[cfg(all(feature = "appearance", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "appearance", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod process;
+ #[cfg(feature = "screen")]
+ pub mod screen;
+diff --git a/crates/platform/src/screen.rs b/crates/platform/src/screen.rs
+index 0fc52b6787637ab35a67ff834e82507b34b277f0..ff493c3206c71ea003db27b375f33a2aae699898 100644
+--- a/crates/platform/src/screen.rs
++++ b/crates/platform/src/screen.rs
+@@ -130,24 +130,24 @@ fn spawn(wake: Wake, job: impl FnOnce(&AtomicBool) -> Result<Capture, ScreenErro
+     CaptureHandle { stop, result: rx }
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn run(stop: &AtomicBool, scale: f32) -> Result<Capture, ScreenError> {
+     backend::capture(stop, scale)
+ }
+ 
+-#[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_arch = "wasm32")))]
++#[cfg(not(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_arch = "wasm32")))]
+ fn run(stop: &AtomicBool, _scale: f32) -> Result<Capture, ScreenError> {
+     backend::capture(stop).map(Capture::Images)
+ }
+ 
+ /// The scale a monitor image gets: the app's native pixels per point, or 1 when it has none.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn usable_scale(scale: f32) -> f32 {
+     if scale.is_finite() && scale > 0.0 { scale } else { 1.0 }
+ }
+ 
+ /// The portal's `PickColor` answer as sRGB, `Failed` when a channel is outside 0 to 1.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn picked_color(rgb: [f64; 3]) -> Result<Capture, ScreenError> {
+     if rgb.iter().any(|v| !v.is_finite() || !(0.0..=1.0).contains(v)) {
+         return Err(ScreenError::Failed("the desktop color picker returned an invalid color".into()));
+@@ -159,11 +159,11 @@ fn picked_color(rgb: [f64; 3]) -> Result<Capture, ScreenError> {
+ pub const MAX_PIXELS: usize = 64 * 1024 * 1024;
+ 
+ /// The most monitors one capture covers.
+-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows))]
++#[cfg(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_os = "macos", windows))]
+ const MAX_MONITORS: usize = 16;
+ 
+ /// Pixel count of a `width` x `height` image, within `1..=MAX_PIXELS`.
+-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows, test))]
++#[cfg(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_os = "macos", windows, test))]
+ fn pixel_count(width: usize, height: usize) -> Result<usize, ScreenError> {
+     width
+         .checked_mul(height)
+@@ -172,7 +172,7 @@ fn pixel_count(width: usize, height: usize) -> Result<usize, ScreenError> {
+ }
+ 
+ /// Adds one image's pixels to the running total of a capture; the sum stays within `MAX_PIXELS`.
+-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows))]
++#[cfg(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_os = "macos", windows))]
+ fn add_to_budget(total: usize, width: usize, height: usize) -> Result<usize, ScreenError> {
+     total
+         .checked_add(pixel_count(width, height)?)
+@@ -229,7 +229,7 @@ fn unpack_rgba(
+     Ok(out)
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod backend {
+     use super::{Arc, AtomicBool, Capture, MAX_MONITORS, Ordering, ScreenError, ScreenImage, add_to_budget, picked_color, pixel_count, usable_scale};
+ 
+@@ -695,7 +695,12 @@ mod web {
+     }
+ }
+ 
+-#[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows, target_arch = "wasm32")))]
++#[cfg(not(any(
++    all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")),
++    target_os = "macos",
++    windows,
++    target_arch = "wasm32"
++)))]
+ mod backend {
+     use super::{AtomicBool, ScreenError, ScreenImage};
+ 
+diff --git a/crates/text/src/ui/character/paragraph_dialog.rs b/crates/text/src/ui/character/paragraph_dialog.rs
+index 0aaf60dd31366914cffb51647aa0237f3f87be64..3114703fdcf5172947ca075cfe2bbcb1134d9f4f 100644
+--- a/crates/text/src/ui/character/paragraph_dialog.rs
++++ b/crates/text/src/ui/character/paragraph_dialog.rs
+@@ -18,10 +18,11 @@ use std::cell::Cell;
+ use crate::ui::length::{DocUnit, length_field, shown};
+ use craft_behavior::{Axis, EditEvent, Metrics, Mixed, NumberCodec, SelectionChange, keyed};
+ use craft_theme::variant::Tone;
++use craft_ui::buttons::Button;
+ use craft_ui::choice::{Checkbox, Radio, RadioGroup};
+ use craft_ui::contract::{
+-    Bind, CollectionEvent, Common, Component, Cx, Entry, FieldLayout, MeasureCx, PaintUi, Props as _, Role, Show as _, ShowCollection as _,
+-    ShowContainer as _, SideLabel,
++    Bind, CollectionEvent, Common, Component, Cx, Entry, FieldLayout, LabelScheme, MeasureCx, PaintUi, Props as _, Role, Show as _,
++    ShowCollection as _, ShowContainer as _, SideLabel, Sizing,
+ };
+ use craft_ui::dialog::{
+     ButtonPlace, Dialog, DialogId, DialogResult, DialogStack, HeldAnswer, HeldOk, StackDialog, dialog_id, serde_fields, set_serde_field,
+@@ -31,7 +32,7 @@ use craft_ui::form::{Field, FieldGroup, Help};
+ use craft_ui::layout_components::Stack;
+ use craft_ui::pickers::Select;
+ use craft_ui::primitives::TextRun;
+-use craft_ui::runtime::env::{Env, Label, UnitKind, Units};
++use craft_ui::runtime::env::{Env, Label, UnitKind, Units, with_env};
+ use craft_ui::runtime::words::CommonWords;
+ use craft_ui::sections::{DialogRole, FooterButton, GroupBox};
+ use craft_ui::style::{ComponentStyle, Corners, StyleColor, StyleCx, SurfaceKind, TypeRole};
+@@ -604,7 +605,7 @@ impl ParagraphDialog {
+         let (low, high) = self.bounds(row);
+         let enabled = self.enabled(row);
+         let shown = self.value(row).map_or(Mixed::Mixed, |value| Mixed::Same(Some(f64::from(value))));
+-        let mut field = Field::new(caption.clone());
++        let mut field = paragraph_field(ui, caption.clone());
+         if self.out_of_range().contains(&row) {
+             field = field.help(Help::Status(Tone::Bad, self.message(scope, row, caption.as_str()).into()));
+         }
+@@ -766,7 +767,7 @@ impl ParagraphDialog {
+             .map(|(value, text)| Entry::new(value, text.clone()))
+             .collect();
+         let current = self.format.align.map_or(Mixed::Mixed, Mixed::Same);
+-        let picked = Field::new(words.alignment.clone())
++        let picked = paragraph_field(ui, words.alignment.clone())
+             .show(ui, |ui, _| Select::new(words.alignment.clone(), Bind::given(current), &entries).show(ui).value().copied())
+             .inner
+             .flatten();
+@@ -791,7 +792,7 @@ impl ParagraphDialog {
+             Entry::new(SpecialIndent::Hanging, words.hanging.clone()),
+         ];
+         let current = self.format.special.map_or(Mixed::Mixed, Mixed::Same);
+-        let picked = Field::new(words.special.clone())
++        let picked = paragraph_field(ui, words.special.clone())
+             .show(ui, |ui, _| Select::new(words.special.clone(), Bind::given(current), &entries).show(ui).value().copied())
+             .inner
+             .flatten();
+@@ -825,7 +826,7 @@ impl ParagraphDialog {
+             entries.push(Entry::new(LinePreset::AtLeast, words.at_least.clone()));
+         }
+         entries.push(Entry::new(LinePreset::Exactly, words.exactly.clone()));
+-        let picked = Field::new(words.line_spacing.clone())
++        let picked = paragraph_field(ui, words.line_spacing.clone())
+             .show(ui, |ui, _| {
+                 Select::new(words.line_spacing.clone(), Bind::given(current.map_or(Mixed::Mixed, Mixed::Same)), &entries).show(ui).value().copied()
+             })
+@@ -852,7 +853,29 @@ impl ParagraphDialog {
+ /// `Some`. Returns the click's value.
+ fn check(ui: &mut Ui, label: &Label, value: Option<bool>) -> Option<bool> {
+     let shown = value.map_or(Mixed::Mixed, Mixed::Same);
+-    Checkbox::new(Bind::given(shown)).label(label.clone()).show(ui).value().copied()
++    let show = |ui: &mut Ui| Checkbox::new(Bind::given(shown)).label(label.clone()).show(ui).value().copied();
++    if narrow_paragraph(ui) {
++        // A phone's checkbox needs the whole row, not the form's empty label
++        // column. Keep its existing label, binding and keyboard interaction.
++        with_env(
++            ui,
++            |env| {
++                env.values.set(LabelScheme::Inspector);
++            },
++            show,
++        )
++    } else {
++        show(ui)
++    }
++}
++
++fn narrow_paragraph(ui: &Ui) -> bool {
++    let room = ui.ctx().content_rect();
++    room.width() < 600.0 || room.height() < 480.0
++}
++
++fn paragraph_field(ui: &Ui, label: Label) -> Field {
++    Field::new(label).layout(if narrow_paragraph(ui) { FieldLayout::Above } else { FieldLayout::Beside })
+ }
+ 
+ /// [`check`] writing a click into `slot`.
+@@ -920,13 +943,17 @@ impl StackDialog for ParagraphDialog {
+         let waiting = self.held.is_waiting();
+         let refused = self.held.refusal().map(|(reason, answer)| (reason.clone(), answer.format.clone()));
+         let unchanged = Cell::new(true);
+-        let buttons = [
++        let narrow = narrow_paragraph(ui);
++        let tabs_requested = Cell::new(false);
++        let mut buttons = vec![
+             FooterButton::new(common.ok.clone(), DialogRole::Accept).stays_open(self.hold),
+             FooterButton::new(common.cancel.clone(), DialogRole::Cancel),
+-            FooterButton::new(words.tabs.clone(), DialogRole::Other).stays_open(self.hold),
+         ];
++        if !narrow {
++            buttons.push(FooterButton::new(words.tabs.clone(), DialogRole::Other).stays_open(self.hold));
++        }
+         let shown = Dialog::new(words.title.clone())
+-            .button_place(ButtonPlace::Side)
++            .button_place(if narrow { ButtonPlace::Foot } else { ButtonPlace::Side })
+             .buttons(buttons)
+             .settle_buttons(|_, buttons| {
+                 for (at, button) in buttons.iter_mut().enumerate() {
+@@ -937,6 +964,13 @@ impl StackDialog for ParagraphDialog {
+             })
+             .refusal(|| refused.as_ref().filter(|_| unchanged.get()).map(|(reason, _)| reason.clone()))
+             .show(ui, |ui, _| {
++                if narrow {
++                    // Three fixed-width footer buttons crowd a small phone.
++                    // Keep Cancel/OK fixed and Tabs at the start of the scrolling
++                    // body, without reserving a column beside every field.
++                    let response = Button::new(words.tabs.clone()).enabled(valid.get() && !waiting).sizing(Sizing::FillWidth).show(ui);
++                    tabs_requested.set(response.clicked());
++                }
+                 self.body(ui, &scope, &valid);
+                 if let Some((_, format)) = &refused {
+                     unchanged.set(*format == self.format);
+@@ -945,9 +979,9 @@ impl StackDialog for ParagraphDialog {
+         if refused.is_some() && !unchanged.get() {
+             self.held.clear_refusal();
+         }
+-        let tabs = shown.output.picked == Some(TABS);
++        let tabs = tabs_requested.get() || shown.output.picked == Some(TABS);
+         // A held OK (or Tabs…) stays open: its pick files the answer, and only Cancel closes.
+-        if self.hold && matches!(shown.output.picked, Some(OK | TABS)) {
++        if (self.hold && matches!(shown.output.picked, Some(OK | TABS))) || tabs_requested.get() {
+             if !valid.get() {
+                 return None;
+             }
+diff --git a/crates/ui-canvas/src/canvas/scrollbars/mod.rs b/crates/ui-canvas/src/canvas/scrollbars/mod.rs
+index f4e30e5e3f6e4f463de0a22486a9bf227e758afd..01a5de573b57ecff2556464b46136c976bc2d097 100644
+--- a/crates/ui-canvas/src/canvas/scrollbars/mod.rs
++++ b/crates/ui-canvas/src/canvas/scrollbars/mod.rs
+@@ -406,6 +406,10 @@ pub struct CanvasScrollbars<'a> {
+     #[prop(flag)]
+     #[style_key]
+     document_chrome: bool,
++    /// Thin overlay bars for compact reading surfaces; finger scrolling remains on the canvas.
++    #[prop]
++    #[style_key]
++    compact: bool,
+     /// While the vertical thumb drags, the bars show the tip this builds from the view as the drag moved it, beside the
+     /// thumb on the reading-start side.
+     #[prop]
+@@ -424,6 +428,7 @@ impl<'a> CanvasScrollbars<'a> {
+             overscroll: false,
+             vertical_only: false,
+             document_chrome: false,
++            compact: false,
+             tip: None,
+             held: None,
+         }
+@@ -491,8 +496,14 @@ impl Component for CanvasScrollbars<'_> {
+ 
+     fn style(cx: &StyleCx<'_>, key: CanvasScrollbarsStyleKey) -> ScrollbarsStyle {
+         let mut look = cx.scroll_bar_of(ScrollBarKind::Docked);
+-        look.thickness = cx.tokens.size.icon.md;
+-        let margin = if key.document_chrome { 0.0 } else { cx.tokens.space.gap.tight };
++        look.thickness = if key.compact { 3.0 } else { cx.tokens.size.icon.md };
++        let margin = if key.compact {
++            2.0
++        } else if key.document_chrome {
++            0.0
++        } else {
++            cx.tokens.space.gap.tight
++        };
+         let document = key.document_chrome.then(|| {
+             let color = &cx.tokens.color;
+             look.track = Stateful::new(cx.color(color.surface.sunken));
+diff --git a/crates/ui-contract/src/runtime/keys/input.rs b/crates/ui-contract/src/runtime/keys/input.rs
+index 10fc04150f12aa0cfbe4f6e13f1917e95a281a1f..26cafa2bac9dcc125727596e6a75115fc47c3861 100644
+--- a/crates/ui-contract/src/runtime/keys/input.rs
++++ b/crates/ui-contract/src/runtime/keys/input.rs
+@@ -15,6 +15,20 @@ use craft_keymap::{Chord, Key, KeyInput, Layout, Mods};
+ use egui::{Context, Id, ViewportId};
+ use std::sync::Arc;
+ 
++// Opt-in, bounded Escape/focus diagnostics. No typed text, paths or document data.
++pub(super) fn trace_escape_input(message: std::fmt::Arguments<'_>) {
++    use std::sync::{
++        OnceLock,
++        atomic::{AtomicUsize, Ordering},
++    };
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    static COUNT: AtomicUsize = AtomicUsize::new(0);
++    if *ENABLED.get_or_init(|| std::env::var("POLYMATH_TRACE_ESCAPE").is_ok_and(|value| value == "1")) && COUNT.fetch_add(1, Ordering::Relaxed) < 256
++    {
++        eprintln!("[escape/runtime] {message}");
++    }
++}
++
+ /// What the strip of one event decided.
+ struct Strip<'a> {
+     os: Os,
+@@ -138,6 +152,17 @@ impl Strip<'_> {
+         match event {
+             KeyEvent::Press { key, input, repeat } => {
+                 alt.other_key = true;
++                if key == Key::Escape {
++                    trace_escape_input(format_args!(
++                        "strip press repeat={} held={} foreign={} host={} captured={} claimed={}",
++                        repeat,
++                        down.contains(&Key::Escape),
++                        self.foreign,
++                        self.host,
++                        self.press_captured,
++                        self.claims.framework.iter().chain(&self.claims.host).any(|chord| chord.key == Key::Escape)
++                    ));
++                }
+                 let repeat = repeat || input.physical.or(input.typed).is_some_and(|held| down.contains(&held));
+                 let pushed = batch.presses.len();
+                 let claims = batch.claimed.len();
+@@ -178,6 +203,9 @@ impl Strip<'_> {
+             KeyEvent::Release { input } => {
+                 // The press's text comes before its release: a text after it is no press's.
+                 let key = input.physical.or(input.typed);
++                if key == Some(Key::Escape) {
++                    trace_escape_input(format_args!("strip release held={}", down.contains(&Key::Escape)));
++                }
+                 if batch.last_press.as_ref().is_some_and(|last| last.input.physical.or(last.input.typed) == key) {
+                     batch.last_press = None;
+                 }
+diff --git a/crates/ui-contract/src/runtime/keys/route.rs b/crates/ui-contract/src/runtime/keys/route.rs
+index d1767e89a903b2aba3650ed670a7bcce445e161e..f66fe1fe67e3495b07db2899939b2275c4bfad2c 100644
+--- a/crates/ui-contract/src/runtime/keys/route.rs
++++ b/crates/ui-contract/src/runtime/keys/route.rs
+@@ -195,6 +195,18 @@ pub(crate) fn begin(ctx: &Context, press_captured: bool) -> EscapeRouting {
+     // PLAN: a repeat Tab of a held-over key is not gated; `take_nav` reads `batch.tabs` before this hook runs (owner: focus).
+     // One Escape press cancels once: its repeats cancel nothing more, in the layer it closed or in what that uncovered.
+     let kept: Vec<&EscapePress> = batch.escapes.iter().filter(|escape| !escape.repeat).collect();
++    if !batch.escapes.is_empty() || batch.claimed.iter().any(|chord| chord.key == Key::Escape) {
++        super::input::trace_escape_input(format_args!(
++            "route escapes={} fresh={} claimed={} captured={} focused={:?} host={} modal={}",
++            batch.escapes.len(),
++            kept.len(),
++            batch.claimed.iter().any(|chord| chord.key == Key::Escape),
++            press_captured,
++            focused,
++            host,
++            modal
++        ));
++    }
+     let escapes = craft_behavior::focus::route_escapes(kept.len(), press_captured);
+     let mut cancel_mods = None;
+     // With a captured press the first kept Escape is the press's; the others are the components' cancels.

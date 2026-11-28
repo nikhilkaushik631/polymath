@@ -13,13 +13,16 @@ import socket
 import subprocess
 import sys
 import time
+import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 QA = ROOT / "target/native-qa/downloads-e2e"
 DOWNLOADS = Path.home() / "Downloads"
 APP = Path(os.environ.get("POLYMATH_TEST_BINARY", ROOT / "dist/Polymath.app/Contents/MacOS/Polymath"))
-CLI = ROOT.parent / "reader/target/release/iris-reader-cli"
+READER_CLI_MANIFEST = ROOT.parent / "reader/apps/pdfcraft-cli/Cargo.toml"
+READER_CLI_NAME = tomllib.loads(READER_CLI_MANIFEST.read_text(encoding="utf-8"))["bin"][0]["name"]
+CLI = ROOT.parent / "reader/target/release" / READER_CLI_NAME
 QA.mkdir(parents=True, exist_ok=True)
 
 

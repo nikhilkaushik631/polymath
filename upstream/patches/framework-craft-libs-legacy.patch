@@ -1,0 +1,166 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 15e1a7c12d6c410106b96eca91fe4b9361f26858..e2ae1bf3aaad71b99b8896dfbdd627162427d795 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -4,7 +4,7 @@ members = ["crates/*"]
+ exclude = ["vendor/krilla", "vendor/hayro", "vendor/hayro-interpret", "vendor/hayro-syntax", "vendor/hayro-jbig2", "vendor/hayro-cmap", "vendor/hayro-postscript", "vendor/linesweeper", "vendor/vello_common", "vendor/vello_cpu"]
+ 
+ [workspace.package]
+-version = "0.1.0"
++version = "0.1.0+legacy.b2d2a1e"
+ edition = "2024"
+ license = "MIT OR Apache-2.0"
+ rust-version = "1.95"
+diff --git a/crates/platform/Cargo.toml b/crates/platform/Cargo.toml
+index c71d6dbd8375d8a4374d3f6ae2e1e4e2b6632f81..7b4888d3abb188c9154ec9d4bbfe318d57f99668 100644
+--- a/crates/platform/Cargo.toml
++++ b/crates/platform/Cargo.toml
+@@ -20,7 +20,7 @@ egui = ["dep:egui"]
+ [dependencies]
+ egui = { workspace = true, optional = true }
+ 
+-[target.'cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))'.dependencies]
++[target.'cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))'.dependencies]
+ zbus = { version = "5", default-features = false, features = ["async-io"], optional = true }
+ futures-lite = { version = "2", optional = true }
+ async-channel = { version = "2", optional = true }
+diff --git a/crates/platform/src/appearance.rs b/crates/platform/src/appearance.rs
+index 1c255f09a59a2a371ce26414f6ba72f950aa0624..15bbeffa76057b07585b3131a21344102a983d06 100644
+--- a/crates/platform/src/appearance.rs
++++ b/crates/platform/src/appearance.rs
+@@ -27,9 +27,9 @@ struct Shared {
+     settled: Mutex<bool>,
+     settled_changed: Condvar,
+     /// `XDG_CURRENT_DESKTOP` names GNOME; read once when the watcher starts.
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     gnome: bool,
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     wake: Box<dyn Fn() + Send + Sync>,
+ }
+ impl Shared {
+@@ -40,12 +40,12 @@ impl Shared {
+             _ => None,
+         }
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn settle(&self) {
+         *self.settled.lock().unwrap_or_else(PoisonError::into_inner) = true;
+         self.settled_changed.notify_all();
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish(&self, theme: Option<Theme>) {
+         let code = match theme {
+             Some(Theme::Dark) => 1,
+@@ -66,11 +66,11 @@ impl Shared {
+ /// Cache reads never block the UI; callers should keep wake callbacks nonblocking.
+ pub struct Watcher {
+     shared: Arc<Shared>,
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     stop: async_channel::Sender<()>,
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     worker: Option<std::thread::JoinHandle<()>>,
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     finished: std::sync::mpsc::Receiver<()>,
+ }
+ impl Watcher {
+@@ -83,11 +83,11 @@ impl Watcher {
+     /// An inactive subscription still updates its cache. Unsupported targets and worker
+     /// startup failure return `None`; browser targets never start a desktop watcher.
+     pub fn start_active(active: bool, wake: impl Fn() + Send + Sync + 'static) -> Option<Self> {
+-        #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+         {
+             Self::spawn(active, wake, portal::watch)
+         }
+-        #[cfg(not(all(unix, not(target_os = "macos"), not(target_arch = "wasm32"))))]
++        #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32"))))]
+         {
+             let _ = (active, wake);
+             None
+@@ -116,7 +116,7 @@ impl Watcher {
+     pub fn set_active(&self, active: bool) {
+         self.shared.active.store(active, Ordering::Release);
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn spawn<F: std::future::Future<Output = ()> + 'static>(
+         active: bool,
+         wake: impl Fn() + Send + Sync + 'static,
+@@ -153,7 +153,7 @@ impl Watcher {
+ impl Drop for Watcher {
+     fn drop(&mut self) {
+         self.set_active(false);
+-        #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+         {
+             self.shared.settle();
+             self.stop.close();
+@@ -170,12 +170,12 @@ impl Drop for Watcher {
+ }
+ 
+ /// Whether a colon-separated `XDG_CURRENT_DESKTOP` value names GNOME.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn is_gnome(desktop: Option<&str>) -> bool {
+     desktop.is_some_and(|list| list.split(':').any(|name| name.eq_ignore_ascii_case("gnome")))
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod portal {
+     use super::{Shared, Theme};
+     use futures_lite::StreamExt;
+@@ -572,22 +572,22 @@ pub fn egui_service() -> Option<SystemThemeFn> {
+ /// by a later automatic `SetTheme(SystemDefault)` in the same pass.
+ #[cfg(feature = "egui")]
+ pub fn sync_native_window_theme(ctx: &egui::Context, observed: Option<Theme>) {
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     {
+         ctx.add_plugin(NativeWindowTheme::default());
+         ctx.with_plugin(|plugin: &mut NativeWindowTheme| plugin.observed = observed);
+     }
+-    #[cfg(not(all(unix, not(target_os = "macos"), not(target_arch = "wasm32"))))]
++    #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32"))))]
+     let _ = (ctx, observed);
+ }
+ 
+-#[cfg(all(feature = "egui", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "egui", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ #[derive(Default)]
+ struct NativeWindowTheme {
+     observed: Option<Theme>,
+     sent: std::collections::HashMap<egui::ViewportId, egui::SystemTheme>,
+ }
+-#[cfg(all(feature = "egui", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "egui", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ impl egui::Plugin for NativeWindowTheme {
+     fn debug_name(&self) -> &'static str {
+         "desktop window appearance"
+@@ -627,7 +627,7 @@ impl egui::Plugin for NativeWindowTheme {
+     }
+ }
+ 
+-#[cfg(all(test, feature = "egui", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(test, feature = "egui", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod native_window_tests {
+     use super::{Theme, sync_native_window_theme};
+     fn pass(ctx: &egui::Context, observed: Option<Theme>, preference: egui::ThemePreference) -> Vec<egui::SystemTheme> {
+diff --git a/crates/platform/src/lib.rs b/crates/platform/src/lib.rs
+index b3fa54e07743bbf683bafc612d107b210e6727a1..5f5eedea002715426f2109ccb9a06fd12dffb6cd 100644
+--- a/crates/platform/src/lib.rs
++++ b/crates/platform/src/lib.rs
+@@ -7,5 +7,5 @@ pub mod browser;
+ pub mod dialog_outcome;
+ #[cfg(all(feature = "dialogs", not(target_arch = "wasm32")))]
+ pub mod dialogs;
+-#[cfg(all(feature = "appearance", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "appearance", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod process;

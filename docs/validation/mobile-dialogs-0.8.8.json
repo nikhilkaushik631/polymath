@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "binarySha256": "987942c614c99dee6d841c35b381d73d4f14a769c0dc96bff5fef4f523453f17",
+  "mode": "desktop --mobile-preview",
+  "deviceTested": false,
+  "scope": "dialogs",
+  "limitations": [
+    "Files preview lists recents; Android private folders/export providers require an Android test.",
+    "Pointer drags do not establish Android Touch/IME/Back/TalkBack behavior.",
+    "No file import/export system picker, extraction, compression or synthesis is started by this run.",
+    "Synthetic silent WAV exercises audio speed; video fit requires a separate video fixture/device check."
+  ],
+  "date": "2026-11-28",
+  "checks": [
+    {
+      "name": "setup-window-geometry",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-images-welcome-dismissed",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-geometry-geometry",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-slides-themeColors-open",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-slides-themeColors-cancel-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-slides-themeColors-reopened",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-slides-themeColors-escape-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-slides-themeColors-cancel-escape-preserve-document",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-images-settings-open",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-images-settings-close-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-images-settings-reopened",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-images-settings-escape-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-light-360x520-images-settings-close-escape-preserve-document",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-geometry-geometry",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-slides-themeColors-open",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-slides-themeColors-cancel-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-slides-themeColors-reopened",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-slides-themeColors-escape-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-slides-themeColors-cancel-escape-preserve-document",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-images-settings-open",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-images-settings-close-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-images-settings-reopened",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-images-settings-escape-return",
+      "status": "passed"
+    },
+    {
+      "name": "dialogs-dark-360x520-images-settings-close-escape-preserve-document",
+      "status": "passed"
+    },
+    {
+      "name": "documents-and-source-files-preserved",
+      "status": "passed"
+    }
+  ],
+  "source_files_preserved": true
+}

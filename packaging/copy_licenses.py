@@ -22,8 +22,13 @@ required={
  'hayro-cmap':['assets/LICENSE.txt','LICENSE-MIT','LICENSE-APACHE'],
 }
 for name,files in required.items():
-    version=next(package['version'] for package in lock['package'] if package['name']==name)
-    sources=list(registry.glob(f'*/{name}-{version}'))
+    package=next(package for package in lock['package'] if package['name']==name)
+    version=package['version']
+    local_sources={
+        'epaint_default_fonts':suite.parent/'framework/egui/crates/epaint_default_fonts',
+        'hayro-cmap':suite.parent/'framework/craft-libs/vendor/hayro-cmap',
+    }
+    sources=([local_sources[name]] if 'source' not in package else list(registry.glob(f'*/{name}-{version}')))
     if not sources:raise SystemExit(f'Missing cached license sources for {name}-{version}; build the application before bundling.')
     for relative in files:
         source=sources[0]/relative

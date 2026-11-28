@@ -1,0 +1,23 @@
+Pocket TTS English 18M model and tokenizer — Kyutai
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+Legal terms: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Model source (unchanged checkpoint):
+https://huggingface.co/kyutai/pocket-tts/tree/db04f0e653473e5c7333c69686ac92b7460b0c1d/languages/english_18m_2026-10
+SHA-256: 0232b521bda3a94068855bc0d8d8b5c93f9058fbdfb2778678f08dda1009ce76
+
+Tokenizer source (unchanged asset):
+https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/08ffc58775e62aad9409511b9591c9af626270f3/languages/english_18m_2026-10
+SHA-256: d461765ae179566678c93091c5fa6f2984c31bbe990bf1aa62d92c64d91bc3f6
+
+Polymath uses these assets for local speech synthesis. Playback is slowed to
+0.85x without changing pitch. No endorsement by Kyutai is implied.
+
+The separately supplied Raphael conditioning state is the owner's existing
+private voice reference, not a Kyutai preset. This local APK is built for the
+owner; permission to redistribute that voice is not implied by the model license.
+
+Pocket inference integration source and its MIT notices are provided separately
+under the polymath-pocket-voice code license directory.

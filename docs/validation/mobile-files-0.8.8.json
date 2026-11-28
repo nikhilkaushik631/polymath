@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "binarySha256": "987942c614c99dee6d841c35b381d73d4f14a769c0dc96bff5fef4f523453f17",
+  "mode": "desktop --mobile-preview",
+  "deviceTested": false,
+  "scope": "files",
+  "shellSizes": [
+    [
+      700,
+      360
+    ]
+  ],
+  "limitations": [
+    "Files preview lists recents; Android private folders/export providers require an Android test.",
+    "Pointer drags do not establish Android Touch/IME/Back/TalkBack behavior.",
+    "No file import/export system picker, extraction, compression or synthesis is started by this run.",
+    "Synthetic silent WAV exercises audio speed; video fit requires a separate video fixture/device check."
+  ],
+  "date": "2026-11-28",
+  "checks": [
+    {
+      "name": "setup-window-geometry",
+      "status": "passed"
+    },
+    {
+      "name": "images-welcome-dismissed",
+      "status": "passed"
+    },
+    {
+      "name": "whiteboard-library-initial",
+      "status": "passed"
+    },
+    {
+      "name": "whiteboard-created",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-window-geometry",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-header-navigation-navigation-bounds",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-header-single-top-header",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-after-drag",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-drag-scrolls-without-opening",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-header-after-drag-navigation-navigation-bounds",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-header-after-drag-single-top-header",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-empty-search",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-cleared",
+      "status": "passed"
+    },
+    {
+      "name": "light-700x360-files-escape",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-window-geometry",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-header-navigation-navigation-bounds",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-header-single-top-header",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-after-drag",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-drag-scrolls-without-opening",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-header-after-drag-navigation-navigation-bounds",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-header-after-drag-single-top-header",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-empty-search",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-cleared",
+      "status": "passed"
+    },
+    {
+      "name": "dark-700x360-files-escape",
+      "status": "passed"
+    },
+    {
+      "name": "documents-and-source-files-preserved",
+      "status": "passed"
+    }
+  ],
+  "source_files_preserved": true
+}

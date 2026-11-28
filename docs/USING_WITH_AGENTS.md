@@ -11,7 +11,7 @@ The bridge uses Python 3's standard library. It reads a random token from the ow
 To start a dedicated instance yourself:
 
 ```sh
-./dist/Polymath.app/Contents/MacOS/Polymath --control /tmp/polymath-session.json
+/Applications/Polymath.app/Contents/MacOS/Polymath --control /tmp/polymath-session.json
 python3 packaging/agent_bridge.py --endpoint /tmp/polymath-session.json --call app.inspect
 ```
 
@@ -20,14 +20,14 @@ A control file must not already exist. `POLYMATH_NO_PREFS=1` disables preference
 ## Authoring workflow
 
 1. `polymath_inspect` shows the current workspace and every dirty workspace. Preserve unrelated work.
-2. `polymath_open {path}` opens a read-only Reader tab for every supported file type. `edit:true` deliberately opens the appropriate Writer, Sheets, Slides, Images, or Video editor. CSV and TSV appear as tables in Reader; office formats appear as in-memory PDF previews. ZIP, RAR and 7z archives open in Reader for browsing and explicit extraction. Audio and video play locally in Reader. `polymath_switch {workspace:"images"}` activates the editor. Workspaces are `reader`, `tools` (PDF Tools), `writer`, `sheets`, `slides`, `images`, `video`, `home`.
+2. `polymath_open {path}` opens a read-only Reader tab for every supported file type. `edit:true` deliberately opens the appropriate Writer, Sheets, Slides, Images, or Video editor. CSV and TSV appear as tables in Reader; office formats appear as in-memory PDF previews. ZIP, RAR and 7z archives open in Reader for browsing and explicit extraction. Audio and video play locally in Reader. `polymath_switch {workspace:"images"}` activates the editor. Workspaces are `reader`, `tools` (PDF Tools), `writer`, `sheets`, `slides`, `images`, `video`, `compress`, `whiteboard`, `home`. Compress currently uses its native batch queue and is not exposed as an agent command.
 3. `polymath_commands {workspace}` returns the real command catalog and parameter descriptions. Inspect this before guessing command names or arguments.
 4. `polymath_execute {workspace,command,params}` runs a command in that editor. `polymath_document {workspace}` inspects the result.
 5. Save to a user-requested path. Reopen or inspect the saved file and render/check it. `polymath_screenshot {path}` captures the whole Polymath window; use a synthetic document for published evidence.
 
 Writer example: `text.insert {text:"Hello from Polymath."}`, then `file.saveAs {path:"/absolute/path/letter.docx"}`. To save Markdown or plain text, use a path ending in `.md` or `.txt`; the interactive Save As dialog offers both formats. Sheets example: `cell.set {cell:"A1",input:"20"}`, `cell.set {cell:"A2",input:"22"}`, `cell.set {cell:"A3",input:"=SUM(A1:A2)"}`; verify with `cell.get`/`sheet.read`. Slides exposes the complete existing presentation command catalog, including slide/shape/text insertion and PPTX/PDF export. Discover its schemas using `polymath_commands`.
 
-`polymath_call {method,params}` exposes the existing editor UI protocols for rendering, pointer/key input, selection, dialogs and views. Include `workspace` in params to address an editor. Reader maps PDF `document.inspect` to `ui.state`, `engine.commands` to `ui.commands`, and `engine.execute {command}` to `ui.command {id}`. While a source file is open, `polymath_document {workspace:"reader"}` returns its path, language, line count and text; source view is read-only. PDF Tools shares the Reader PDF session, so `workspace:"tools"` reaches the same PDF command adapter. Reader's `ui.set {key,value}` and other native `ui.*` methods remain available for PDFs. Deep headless PDF automation remains in `../reader/target/release/iris-reader-cli`; the combined GUI command adapter does not accept arbitrary PDF engine parameters.
+`polymath_call {method,params}` exposes the existing editor UI protocols for rendering, pointer/key input, selection, dialogs and views. Include `workspace` in params to address an editor. Reader maps PDF `document.inspect` to `ui.state`, `engine.commands` to `ui.commands`, and `engine.execute {command}` to `ui.command {id}`. While a source file is open, `polymath_document {workspace:"reader"}` returns its path, language, line count and text; source view is read-only. PDF Tools shares the Reader PDF session, so `workspace:"tools"` reaches the same PDF command adapter. Reader's `ui.set {key,value}` and other native `ui.*` methods remain available for PDFs. Deep headless PDF automation remains available through the Reader CLI in the sibling repository; the combined GUI command adapter does not accept arbitrary PDF engine parameters.
 
 Images exposes Lightcraft's `engine.commands`, `engine.execute {command,params}`, `ui.inspect`, `ui.widgets`, and `ui.clickWidget` through the same authenticated Polymath endpoint. `polymath_open {path}` previews an image read-only in Reader; `polymath_open {path,edit:true}` adds it in place to the local Images library and opens the editor. `polymath_document {workspace:"images"}` returns the selected photo's metadata and UI state. Discover valid adjustment and export parameters before running them; verify exported files on disk. The image library is local and does not move originals on ordinary Open.
 
@@ -58,6 +58,10 @@ Full engine/control references remain in the sibling projects:
 | `app.reader.favorites` | `{}` | List local Reader favorites and saved one-based reading pages |
 | `app.reader.favorite` | `{value:true/false, path?:"/absolute/file"}` | Pin or unpin a local file; omitted path uses the active Reader file |
 | `app.reader.tabs` | `{}` | List Reader tabs with stable IDs, paths, active and dirty state |
+| `app.ai.open` / `app.ai.inspect` | `{}` | Open or inspect the on-device Ask Polymath panel |
+| `app.ai.generate` | `{model:"system",text:"...",instruction:"..."}` | Explicitly generate text through Apple's on-device Foundation Model; `pcc` is unavailable in this build |
+| `app.ai.insert` / `app.ai.close` | `{}` | Insert the reviewed result into Writer, or close the panel |
+| `app.reader.split` | `{id?: string, path?: string, enabled?: bool}` | Show a second Reader tab beside the active one; `enabled:false` closes the split |
 | `app.reader.select` | `{id?: string, path?: string}` | Activate an existing Reader tab |
 | `app.reader.close` | `{id?: string, path?: string}` | Close one Reader tab, defaulting to the active tab; unsaved PDFs ask before closing |
 | `app.source.goto` | `{line: 75}` | Jump to a one-based line in the active read-only source preview |
@@ -72,12 +76,14 @@ Full engine/control references remain in the sibling projects:
 | `app.media.fullscreen` | `{enabled: bool}` | Enter or leave video or music full screen |
 | `app.image.fullscreen` | `{enabled: bool}` | Enter or leave the active read-only image's full-screen view |
 | `app.theme` | `{dark:true/false}` | Select the shared light/dark theme |
-| `app.settings` | `{page:"appearance"/"voice"/"clipboard"/"files"/"info",visible:true/false}` | Open or close the shared Settings window for inspection; Info lists Reader formats and default handlers |
+| `app.settings` | `{page:"appearance"/"voice"/"clipboard"/"shortcuts"/"files"/"info",visible:true/false}` | Open or close the shared Settings window; Shortcuts changes global keys, and Info lists Reader formats and default handlers |
 | `app.dictation.global` | `{enabled?: bool}` | Inspect or change the opt-in systemwide hold-to-dictate shortcut; only enabled in an authorized app session |
 | `app.folders.choose` | `{}` | Show the native chooser; owner must answer |
 | `app.folders.list` | `{}` | Already selected folders and available listings |
 | `app.folders.remove` | `{path}` | Stop listing; files are untouched |
 | `app.quit` | `{}` | Request a normal quit, guarded across all workspaces |
+| `app.window.close` | `{}` | Close the main window; keeps enabled clipboard and voice shortcuts running in the menu bar |
+| `app.window.show` | `{}` | Restore and focus the hidden main window |
 | `app.quit.cancel` | `{}` | Dismiss the shared quit prompt |
 | `ui.screenshot` | `{path}` | PNG of the whole Polymath window |
 
@@ -85,4 +91,4 @@ Home library scans read metadata only inside folders selected by the owner, with
 
 Keep Polymath visible for screenshots. After a theme/workspace change allow rendering to finish; if a first native capture omits cached document pixels, take another and verify the document through the engine as well. A screenshot alone is not evidence that saved content is correct.
 
-Existing `iris_*` tool calls are accepted as compatibility aliases, while discovery lists the `polymath_*` names. The native bundle is `dist/Polymath.app`; the source repository is `polymath`.
+The agent bridge exposes `polymath_*` tools for egui. When launching, it looks for `dist/Polymath.app`, then `/Applications/Polymath.app`, then the shared release binary in `../reader/target/release/polymath`. The installed app is currently used because the duplicate dist bundle was removed. The separate `/Applications/Polymath GPUI.app` is not selected by this bridge. The source repository is `polymath`.

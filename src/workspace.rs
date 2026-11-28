@@ -13,9 +13,12 @@ pub enum Workspace {
     Slides,
     Images,
     Video,
+    Compress,
+    Whiteboard,
+    Android,
 }
 impl Workspace {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 11] = [
         Self::Home,
         Self::Reader,
         Self::Tools,
@@ -24,6 +27,9 @@ impl Workspace {
         Self::Slides,
         Self::Images,
         Self::Video,
+        Self::Compress,
+        Self::Whiteboard,
+        Self::Android,
     ];
     pub fn label(self) -> &'static str {
         match self {
@@ -35,22 +41,30 @@ impl Workspace {
             Self::Slides => "Slides",
             Self::Images => "Images",
             Self::Video => "Video",
+            Self::Compress => "Compress",
+            Self::Whiteboard => "Whiteboard",
+            Self::Android => "Android files",
         }
     }
     pub fn accent(self, dark: bool) -> egui::Color32 {
         let (light, night) = match self {
             Self::Home => ((38, 88, 116), (150, 200, 225)),
-            Self::Reader | Self::Tools => ((42, 95, 126), (135, 188, 218)),
+            Self::Reader | Self::Tools | Self::Android => ((42, 95, 126), (135, 188, 218)),
             Self::Writer => ((44, 105, 113), (137, 204, 207)),
             Self::Sheets => ((45, 111, 73), (135, 209, 162)),
             Self::Slides => ((161, 85, 64), (233, 161, 139)),
             Self::Images => ((142, 104, 49), (224, 192, 128)),
             Self::Video => ((150, 71, 64), (236, 143, 129)),
+            Self::Compress => ((54, 103, 109), (139, 205, 207)),
+            Self::Whiteboard => ((120, 82, 50), (222, 178, 126)),
         };
         let (r, g, b) = if dark { night } else { light };
         egui::Color32::from_rgb(r, g, b)
     }
     pub fn parse(s: &str) -> Result<Self, String> {
+        if s.eq_ignore_ascii_case("android") {
+            return Ok(Self::Android);
+        }
         if s.eq_ignore_ascii_case("tools") || s.eq_ignore_ascii_case("pdf-tools") {
             return Ok(Self::Tools);
         }
@@ -58,7 +72,7 @@ impl Workspace {
             .into_iter()
             .find(|w| w.label().eq_ignore_ascii_case(s))
             .ok_or_else(|| {
-                "workspace must be home, reader, PDF Tools, writer, sheets, slides, images, or video"
+                "workspace must be home, reader, PDF Tools, writer, sheets, slides, images, video, compress, whiteboard, or android"
                     .into()
             })
     }
@@ -69,14 +83,16 @@ impl Workspace {
             .unwrap_or("")
             .to_ascii_lowercase();
         match ext.as_str() {
-            "pdf" => Ok(Self::Reader),
+            "pdf" | "epub" => Ok(Self::Reader),
             "zip" | "rar" | "7z" => Ok(Self::Reader),
             _ if MEDIA_EXTENSIONS.contains(&ext.as_str()) => Ok(Self::Reader),
             "docx" | "docm" | "dotx" | "dotm" | "doc" | "dot" | "odt" | "rtf" | "txt" | "md" => {
                 Ok(Self::Writer)
             }
             "xlsx" | "xlsm" | "xltx" | "xltm" | "xlsb" | "ods" | "csv" | "tsv" => Ok(Self::Sheets),
-            "pptx" | "potx" | "ppsx" | "deckcraft" => Ok(Self::Slides),
+            "pptx" | "potx" | "ppsx" | "ppt" | "pot" | "pps" | "deckcraft" | "slidecraft" => {
+                Ok(Self::Slides)
+            }
             "jpg" | "jpeg" | "png" | "tif" | "tiff" | "webp" | "jxl" | "bmp" | "gif" | "dng"
             | "cr2" | "cr3" | "nef" | "arw" | "raf" | "rw2" | "orf" | "pef" | "srw" => {
                 Ok(Self::Images)
@@ -97,6 +113,9 @@ impl Workspace {
             Self::Slides => egui::include_image!("../assets/icons/slides.svg"),
             Self::Images => egui::include_image!("../assets/icons/images.svg"),
             Self::Video => egui::include_image!("../assets/icons/video.svg"),
+            Self::Compress => egui::include_image!("../assets/icons/compress.svg"),
+            Self::Whiteboard => egui::include_image!("../assets/icons/whiteboard.svg"),
+            Self::Android => egui::include_image!("../assets/icons/android-files.svg"),
         }
     }
 }
@@ -116,6 +135,7 @@ pub fn is_video_path(path: &Path) -> bool {
 }
 pub const EXTENSIONS: &[&str] = &[
     "pdf",
+    "epub",
     "zip",
     "rar",
     "7z",
@@ -204,7 +224,11 @@ pub const EXTENSIONS: &[&str] = &[
     "pptx",
     "potx",
     "ppsx",
+    "ppt",
+    "pot",
+    "pps",
     "deckcraft",
+    "slidecraft",
     "jpg",
     "jpeg",
     "png",
@@ -321,6 +345,26 @@ pub const IMAGE_EXTENSIONS: &[&str] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn presentation_routes_and_open_filter_cover_upstream_formats() {
+        for extension in [
+            "pptx",
+            "potx",
+            "ppsx",
+            "ppt",
+            "pot",
+            "pps",
+            "deckcraft",
+            "slidecraft",
+        ] {
+            assert!(EXTENSIONS.contains(&extension));
+            let path = format!("/tmp/presentation.{}", extension.to_ascii_uppercase());
+            assert_eq!(Workspace::for_path(Path::new(&path)), Ok(Workspace::Slides));
+        }
+        // A theme is applied in Slides' Design tab, not opened as a presentation.
+        assert!(!EXTENSIONS.contains(&"thmx"));
+    }
+
     #[test]
     fn routes_case_insensitively_without_guessing_unknown_types() {
         for (p, w) in [

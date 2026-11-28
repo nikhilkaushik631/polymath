@@ -1,13 +1,17 @@
 # Polymath guides
 
-Polymath is one local macOS app. Home opens a workspace; the shared top bar returns to Home without closing the documents in other workspaces. **Open file** opens a read-only Reader tab first. Choose Edit to hand the original to its editor.
+There are two installed versions: **Polymath** (egui) at `/Applications/Polymath.app` and **Polymath GPUI** at `/Applications/Polymath GPUI.app`. These workspace guides describe egui unless stated otherwise; [GPUI migration status](GPUI_MIGRATION.md) tracks its remaining differences.
+
+Each app combines the workspaces in one local macOS window. Home opens a workspace; the shared top bar returns to Home without closing the documents in other workspaces. **Open file** opens a read-only Reader tab first. Choose Edit to hand the original to its editor.
 
 For UI implementation and compatible egui libraries, see [Native UI stack](UI_STACK.md) and the [design guide](../DESIGN.md).
+The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen findings and fixes.
 
 | Area | Guide | What it covers |
 | --- | --- | --- |
 | Home and Settings | [Home and Settings](HOME_AND_SETTINGS.md) | Library, chosen folders, theme, local access |
-| Reader | [Reader](READER.md) | PDF, office, Markdown, text and code previews; edit handoff |
+| Reader | [Reader](READER.md) | PDF, EPUB, office, Markdown, text and code previews; edit handoff |
+| Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations and current capability gaps |
 | OCR | [Local OCR](OCR.md) | On-demand English OCR and model choices for this Mac |
@@ -17,7 +21,17 @@ For UI implementation and compatible egui libraries, see [Native UI stack](UI_ST
 | Images | [Images](IMAGES.md) | Local photo library and non-destructive edits |
 | Media | [Media](MEDIA.md) | Local audio/video player, supported codecs and open-source options |
 | Video editor | [Video editor](VIDEO_EDITOR.md) | Trim and arrange clips, manage audio, compress and export an MP4 |
+| Compress | [Compress](COMPRESSION.md) | Batch PDF, Office, image, audio and video compression |
+| Whiteboard | [Whiteboard](WHITEBOARD.md) | Draw, handwrite, arrange shapes and notes, place images, and export SVG |
 | Voice | [Voice](VOICE.md) | Dictation, Indian-language choices, PDF narration |
+| Fast voice development | [Fast read-aloud development](FAST_VOICE.md) | Experimental native speech benchmarks, cloning dependency and release gates |
+| Apple models | [Apple models](APPLE_MODELS.md) | On-device text assistance and PCC availability |
 | Clipboard History | [Clipboard History](CLIPBOARD_HISTORY.md) | Global shortcut, pinned clips, search, privacy and Raycast migration limits |
+| GPUI migration | [Migration plan and status](GPUI_MIGRATION.md) | Separate app, parity gates and known gaps |
+| Releases | [Version and build numbers](RELEASES.md) | Version rollover, build numbers and release checks |
 
 For coding tools, start with [CODEX.md](../CODEX.md) or the [shared Claude/Codex guide](USING_WITH_AGENTS.md). The [architecture](ARCHITECTURE.md) explains the combined process, the [validation record](VALIDATION.md) lists tested behavior and limits, and the [upstream feature check](UPSTREAM_STATUS.md) records additions in the original repositories. These guides describe Polymath's combined UI; each linked sibling repository retains its own deeper engine and command documentation.
+
+- [Android phone interface](ANDROID.md): navigation, touch editing, file import/export and platform boundaries.
+- [Windows package](WINDOWS.md): launching the portable egui build and platform limits.
+- [Windows and Android builds](PLATFORM_BUILDS.md): local toolchains, artifact status and verification.

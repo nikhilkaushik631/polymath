@@ -1,0 +1,53 @@
+[package]
+name = "polymath-android"
+version = "0.8.8"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+polymath = { path = "../.." }
+android-activity = { version = "0.6.1", features = ["game-activity"] }
+android_logger = "0.15"
+log = "0.4"
+
+[profile.release]
+opt-level = 2
+lto = false
+codegen-units = 16
+strip = "debuginfo"
+
+[patch.crates-io]
+egui_dock = { path = "../../vendor/egui_dock" }
+rfd = { path = "../../vendor/rfd" }
+arboard = { path = "../../vendor/arboard" }
+krilla = { path = "../../../framework/craft-libs/vendor/krilla" }
+hayro = { path = "../../../framework/craft-libs/vendor/hayro" }
+hayro-interpret = { path = "../../../framework/craft-libs/vendor/hayro-interpret" }
+hayro-syntax = { path = "../../../framework/craft-libs/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "../../../framework/craft-libs/vendor/hayro-jbig2" }
+hayro-cmap = { path = "../../../framework/craft-libs/vendor/hayro-cmap" }
+hayro-postscript = { path = "../../../framework/craft-libs/vendor/hayro-postscript" }
+linesweeper = { path = "../../../framework/craft-libs/vendor/linesweeper" }
+vello_common = { path = "../../../framework/craft-libs/vendor/vello_common" }
+vello_cpu = { path = "../../../framework/craft-libs/vendor/vello_cpu" }
+ecolor = { path = "../../../framework/egui/crates/ecolor" }
+emath = { path = "../../../framework/egui/crates/emath" }
+epaint = { path = "../../../framework/egui/crates/epaint" }
+epaint_default_fonts = { path = "../../../framework/egui/crates/epaint_default_fonts" }
+egui = { path = "../../../framework/egui/crates/egui" }
+egui-winit = { path = "../../../framework/egui/crates/egui-winit" }
+egui-wgpu = { path = "../../../framework/egui/crates/egui-wgpu" }
+egui_glow = { path = "../../../framework/egui/crates/egui_glow" }
+egui_extras = { path = "../../../framework/egui/crates/egui_extras" }
+egui_kittest = { path = "../../../framework/egui/crates/egui_kittest" }
+egui_system_font_provider = { path = "../../../framework/egui/crates/egui_system_font_provider" }
+eframe = { path = "../../../framework/egui/crates/eframe" }
+egui_demo_lib = { path = "../../../framework/egui/crates/egui_demo_lib" }
+egui_inspection = { path = "../../../framework/egui/crates/egui_inspection" }
+winit = { path = "../../../framework/winit" }
+lopdf = { path = "../../../reader/vendor/lopdf" }

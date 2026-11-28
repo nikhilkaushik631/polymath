@@ -14,7 +14,7 @@ use std::{
         atomic::{AtomicU32, Ordering},
         mpsc::{self, Receiver},
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 const MAX_MEDIA_BYTES: u64 = 512 * 1024 * 1024;
@@ -45,6 +45,7 @@ pub struct MediaView {
     auto_play_when_ready: bool,
     end_handled: bool,
     pub fullscreen: bool,
+    fullscreen_activity: Instant,
     video_zoom: f32,
     video_pan: Vec2,
     queue_open: bool,
@@ -83,6 +84,7 @@ impl MediaView {
             auto_play_when_ready: false,
             end_handled: false,
             fullscreen: false,
+            fullscreen_activity: Instant::now(),
             video_zoom: 1.0,
             video_pan: Vec2::ZERO,
             queue_open,
@@ -226,16 +228,24 @@ impl MediaView {
 
     pub fn set_fullscreen(&mut self, ctx: &egui::Context, enabled: bool) -> Result<(), String> {
         self.fullscreen = enabled;
+        self.fullscreen_activity = Instant::now();
         ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(enabled));
         Ok(())
     }
 
     pub fn play(&mut self) -> Result<(), String> {
+        let first_start = self.player.status(VOICE).is_none().then_some(self.seek_to);
         let State::Ready(loaded) = &mut self.state else {
             return Err("Media is still opening.".into());
         };
         if loaded.feed.is_none() && loaded.info.video.as_ref().is_some_and(|v| v.decodable) {
             loaded.feed = Some(VideoFeed::new(loaded.bytes.clone()).map_err(|e| e.to_string())?);
+        }
+        if let Some(start) = first_start
+            && start > 0.0
+            && let Some(feed) = &mut loaded.feed
+        {
+            feed.seek(start);
         }
         self.player.play(
             VOICE,
@@ -247,7 +257,7 @@ impl MediaView {
                 duration: loaded.info.duration(),
                 audio: loaded.info.audio.as_ref().is_some_and(|a| a.decodable),
             },
-            self.player.status(VOICE).is_none().then_some(self.seek_to),
+            first_start,
         );
         self.player.set_speed(VOICE, self.speed);
         self.end_handled = false;
@@ -256,6 +266,57 @@ impl MediaView {
 
     pub fn pause(&mut self) {
         self.player.pause(VOICE);
+    }
+
+    /// The editor uses the same local decoder without showing Reader's transport or queue.
+    pub fn preview_ready(&self) -> bool {
+        matches!(self.state, State::Ready(_))
+    }
+
+    pub fn preview_error(&self) -> Option<&str> {
+        match &self.state {
+            State::Error(error) => Some(error),
+            _ => None,
+        }
+    }
+
+    pub fn preview_position(&self) -> f64 {
+        self.player
+            .status(VOICE)
+            .map_or(self.seek_to, |status| status.position)
+    }
+
+    pub fn preview_playing(&self) -> bool {
+        self.player
+            .status(VOICE)
+            .is_some_and(|status| matches!(status.state, PlayState::Playing | PlayState::Loading))
+    }
+
+    pub fn preview_texture(&mut self, ctx: &egui::Context) -> Option<TextureHandle> {
+        let position = self.preview_position();
+        let State::Ready(loaded) = &mut self.state else {
+            return None;
+        };
+        if let Some(feed) = &mut loaded.feed
+            && let Some(frame) = feed.frame_at(position)
+            && loaded.frame_time != Some(frame.time)
+        {
+            let image = ColorImage::from_rgba_unmultiplied(
+                [frame.width as usize, frame.height as usize],
+                &frame.rgba,
+            );
+            if let Some(texture) = &mut loaded.texture {
+                texture.set(image, TextureOptions::LINEAR);
+            } else {
+                loaded.texture = Some(ctx.load_texture(
+                    "polymath-video-studio-frame",
+                    image,
+                    TextureOptions::LINEAR,
+                ));
+            }
+            loaded.frame_time = Some(frame.time);
+        }
+        loaded.texture.clone()
     }
 
     pub fn seek(&mut self, seconds: f64) -> Result<(), String> {
@@ -373,8 +434,11 @@ impl MediaView {
                 _ => String::new(),
             });
         let video_view = self.queue.kind == Kind::Video;
+        let phone = crate::mobile::enabled(ui.ctx());
         egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(canvas).inner_margin(if video_view {
+            .frame(egui::Frame::new().fill(canvas).inner_margin(if phone {
+                egui::Margin::symmetric(8, 8)
+            } else if video_view {
                 egui::Margin::symmetric(18, 8)
             } else {
                 egui::Margin::symmetric(22, 14)
@@ -470,14 +534,19 @@ impl MediaView {
                 // Measure outside the scroll area: its inner Ui has unbounded height.
                 // Video already has a filename in the Reader tab, so its stage can
                 // use the space once occupied by a duplicate title and detail row.
-                let stage_height_budget =
-                    (ui.available_height() - if video_view { 120.0 } else { 200.0 }).max(190.0);
+                // Keep the seek bar, transport, speed, volume and full-screen
+                // controls inside the initial viewport at normal window sizes.
+                let controls_height = if video_view { 120.0 } else { 214.0 };
+                let stage_height_budget = (ui.available_height() - controls_height)
+                    .max(if video_view { 120.0 } else { 140.0 });
+                polymath_mobile_ui::apply_scroll_style(ui);
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     if !video_view {
                         ui.add_space(4.0);
                     }
                     ui.vertical_centered(|ui| {
-                        let viewport_width = ui.available_width().max(280.0);
+                        let viewport_width =
+                            ui.available_width().max(if phone { 1.0 } else { 280.0 });
                         let video_aspect = match &self.state {
                             State::Ready(loaded) if self.queue.kind == Kind::Video => loaded
                                 .info
@@ -488,7 +557,11 @@ impl MediaView {
                             _ => 16.0 / 9.0,
                         };
                         let width = if self.queue.kind == Kind::Video {
-                            viewport_width.min((stage_height_budget * video_aspect).max(280.0))
+                            viewport_width.min((stage_height_budget * video_aspect).max(if phone {
+                                1.0
+                            } else {
+                                280.0
+                            }))
                         } else {
                             viewport_width.min(1060.0)
                         };
@@ -562,7 +635,7 @@ impl MediaView {
                                 let position = status.as_ref().map_or(self.seek_to, |s| s.position);
                                 let duration = loaded.info.duration();
                                 let height = if video {
-                                    (width / video_aspect).min(stage_height_budget).max(160.0)
+                                    (width / video_aspect).min(stage_height_budget).max(120.0)
                                 } else if width < 620.0 {
                                     280.0_f32.min(stage_height_budget)
                                 } else {
@@ -637,7 +710,16 @@ impl MediaView {
                                 }
                                 ui.add_space(if video { 3.0 } else { 17.0 });
                                 let (seek_rect, seek_response) = ui.allocate_exact_size(
-                                    vec2(width, if video { 18.0 } else { 30.0 }),
+                                    vec2(
+                                        width,
+                                        if phone {
+                                            48.0
+                                        } else if video {
+                                            18.0
+                                        } else {
+                                            30.0
+                                        },
+                                    ),
                                     Sense::click_and_drag(),
                                 );
                                 let seek_response = seek_response
@@ -689,10 +771,22 @@ impl MediaView {
                                     action = Some(Action::Seek(fraction as f64 * duration));
                                 }
                                 ui.allocate_ui_with_layout(
-                                    vec2(width, if video { 44.0 } else { 64.0 }),
+                                    vec2(
+                                        width,
+                                        if phone {
+                                            48.0
+                                        } else if video {
+                                            44.0
+                                        } else {
+                                            64.0
+                                        },
+                                    ),
                                     egui::Layout::left_to_right(egui::Align::Center),
                                     |ui| {
-                                        ui.add_space(((width - 238.0) * 0.5).max(0.0));
+                                        ui.add_space(
+                                            ((width - if phone { 256.0 } else { 238.0 }) * 0.5)
+                                                .max(0.0),
+                                        );
                                         show_transport(
                                             ui,
                                             &theme,
@@ -703,72 +797,86 @@ impl MediaView {
                                         );
                                     },
                                 );
-                                ui.allocate_ui_with_layout(
-                                    vec2(width, if video { 24.0 } else { 30.0 }),
-                                    egui::Layout::left_to_right(egui::Align::Center),
-                                    |ui| {
-                                        ui.label(
-                                            egui::RichText::new(format!(
-                                                "{}  /  {}",
-                                                timestamp(position),
-                                                timestamp(duration)
-                                            ))
-                                            .font(egui::FontId::monospace(12.0))
-                                            .color(muted),
-                                        );
-                                        ui.with_layout(
-                                            egui::Layout::right_to_left(egui::Align::Center),
-                                            |ui| {
-                                                ui.label(
-                                                    egui::RichText::new(format!(
-                                                        "{}%",
-                                                        (volume * 100.0).round() as u32
-                                                    ))
-                                                    .size(11.0)
-                                                    .color(muted),
-                                                );
-                                                if ui
-                                                    .add_sized(
-                                                        [110.0, 20.0],
-                                                        egui::Slider::new(&mut volume, 0.0..=1.0)
-                                                            .show_value(false),
-                                                    )
-                                                    .on_hover_text("Volume")
-                                                    .changed()
-                                                {
-                                                    action = Some(Action::Volume(volume));
-                                                }
-                                                ui.label(
-                                                    egui::RichText::new("VOL")
-                                                        .size(10.0)
-                                                        .strong()
+                                if phone {
+                                    show_phone_media_footer(
+                                        ui,
+                                        position,
+                                        duration,
+                                        &mut volume,
+                                        self.speed,
+                                        &mut action,
+                                    );
+                                } else {
+                                    ui.allocate_ui_with_layout(
+                                        vec2(width, if video { 24.0 } else { 30.0 }),
+                                        egui::Layout::left_to_right(egui::Align::Center),
+                                        |ui| {
+                                            ui.label(
+                                                egui::RichText::new(format!(
+                                                    "{}  /  {}",
+                                                    timestamp(position),
+                                                    timestamp(duration)
+                                                ))
+                                                .font(egui::FontId::monospace(12.0))
+                                                .color(muted),
+                                            );
+                                            ui.with_layout(
+                                                egui::Layout::right_to_left(egui::Align::Center),
+                                                |ui| {
+                                                    ui.label(
+                                                        egui::RichText::new(format!(
+                                                            "{}%",
+                                                            (volume * 100.0).round() as u32
+                                                        ))
+                                                        .size(11.0)
                                                         .color(muted),
-                                                );
-                                                ui.add_space(8.0);
-                                                show_speed(ui, self.speed, &mut action);
-                                                let full_screen_icon =
-                                                    |p: &egui::Painter, center, _, color| {
-                                                        draw_fullscreen_enter_icon(
-                                                            p, center, color,
-                                                        );
-                                                    };
-                                                if Button::new("Full screen")
-                                                    .variant(ButtonVariant::Ghost)
-                                                    .size(ButtonSize::IconSm)
-                                                    .radius(ButtonRadius::Medium)
-                                                    .icon(&full_screen_icon)
-                                                    .show(ui, &theme)
-                                                    .on_hover_text(
-                                                        "Full screen · double-click video",
-                                                    )
-                                                    .clicked()
-                                                {
-                                                    action = Some(Action::Fullscreen(true));
-                                                }
-                                            },
-                                        );
-                                    },
-                                );
+                                                    );
+                                                    if ui
+                                                        .add_sized(
+                                                            [110.0, 20.0],
+                                                            egui::Slider::new(
+                                                                &mut volume,
+                                                                0.0..=1.0,
+                                                            )
+                                                            .show_value(false),
+                                                        )
+                                                        .on_hover_text("Volume")
+                                                        .changed()
+                                                    {
+                                                        action = Some(Action::Volume(volume));
+                                                    }
+                                                    ui.label(
+                                                        egui::RichText::new("VOL")
+                                                            .size(10.0)
+                                                            .strong()
+                                                            .color(muted),
+                                                    );
+                                                    ui.add_space(8.0);
+                                                    show_speed(ui, self.speed, &mut action);
+                                                    let full_screen_icon =
+                                                        |p: &egui::Painter, center, _, color| {
+                                                            draw_fullscreen_enter_icon(
+                                                                p, center, color,
+                                                            );
+                                                        };
+                                                    if Button::new("Full screen")
+                                                        .variant(ButtonVariant::Ghost)
+                                                        .size(ButtonSize::IconSm)
+                                                        .radius(ButtonRadius::Medium)
+                                                        .icon(&full_screen_icon)
+                                                        .show(ui, &theme)
+                                                        .on_hover_text(
+                                                            "Full screen · double-click video",
+                                                        )
+                                                        .clicked()
+                                                    {
+                                                        action = Some(Action::Fullscreen(true));
+                                                    }
+                                                },
+                                            );
+                                        },
+                                    );
+                                }
                                 if !video {
                                     let (detail, _) =
                                         ui.allocate_exact_size(vec2(width, 45.0), Sense::hover());
@@ -884,9 +992,24 @@ impl MediaView {
             _ => 0.0,
         };
         let mut action = None;
+        let escape_owner = egui::Id::new("media-preview-fullscreen-escape");
+        let escape = craft::keymap::Chord::plain(craft::keymap::Key::Escape);
+        let speed_sheet = ui.ctx().data(|data| {
+            data.get_temp::<bool>(egui::Id::new("phone-playback-speed"))
+                .unwrap_or(false)
+                || data
+                    .get_temp::<bool>(egui::Id::new("phone-fullscreen-media-options"))
+                    .unwrap_or(false)
+        });
+        let can_keys = !speed_sheet && crate::image_view::preview_keys_allowed(ui);
+        let exit = can_keys
+            && (craft::ui::runtime::keys::take_claimed(ui.ctx(), escape_owner, escape)
+                || ui.ctx().input_mut(|input| {
+                    input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)
+                }));
         let keys = ui.ctx().input(|input| {
             (
-                input.key_pressed(egui::Key::Escape),
+                exit,
                 input.key_pressed(egui::Key::Space),
                 input.key_pressed(egui::Key::ArrowLeft),
                 input.key_pressed(egui::Key::ArrowRight),
@@ -894,11 +1017,11 @@ impl MediaView {
         });
         if keys.0 {
             action = Some(Action::Fullscreen(false));
-        } else if keys.1 {
+        } else if can_keys && keys.1 {
             action = Some(if playing { Action::Pause } else { Action::Play });
-        } else if keys.2 {
+        } else if can_keys && keys.2 {
             action = Some(Action::Seek((position - 5.0).max(0.0)));
-        } else if keys.3 {
+        } else if can_keys && keys.3 {
             action = Some(Action::Seek((position + 5.0).min(duration)));
         }
         egui::CentralPanel::default()
@@ -910,17 +1033,40 @@ impl MediaView {
             .show(ui, |ui| {
                 *ui.visuals_mut() = egui::Visuals::dark();
                 ui.visuals_mut().override_text_color = Some(Color32::WHITE);
-                let width = ui.available_width().max(320.0);
+                let phone = crate::mobile::enabled(ui.ctx());
+                let width = ui.available_width().max(if phone { 1.0 } else { 320.0 });
                 let narrow_controls = width < 900.0;
-                let height = (ui.available_height() - if narrow_controls { 142.0 } else { 100.0 })
-                    .max(180.0);
+                let height = ui.available_height().max(if phone { 1.0 } else { 180.0 });
                 let (stage, response) =
                     ui.allocate_exact_size(vec2(width, height), Sense::click_and_drag());
-                let response = response.on_hover_text(if kind == Kind::Video {
-                    "Pinch to zoom · Drag to pan · Click to play or pause"
+                let controls_height = if phone {
+                    180.0
+                } else if narrow_controls {
+                    136.0
                 } else {
-                    "Click to play or pause"
-                });
+                    100.0
+                };
+                let controls_rect = Rect::from_min_max(
+                    pos2(stage.left(), stage.bottom() - controls_height),
+                    stage.right_bottom(),
+                );
+                let pointer = ui.ctx().input(|input| input.pointer.hover_pos());
+                let moved = ui
+                    .ctx()
+                    .input(|input| input.pointer.delta().length_sq() > 1.0);
+                if moved {
+                    self.fullscreen_activity = Instant::now();
+                }
+                let controls_hovered = pointer.is_some_and(|point| controls_rect.contains(point));
+                let idle = self.fullscreen_activity.elapsed();
+                let controls_visible = kind != Kind::Video
+                    || controls_hovered
+                    || speed_sheet
+                    || idle < Duration::from_secs(2);
+                if kind == Kind::Video && !controls_hovered && idle < Duration::from_secs(2) {
+                    ui.ctx()
+                        .request_repaint_after(Duration::from_secs(2).saturating_sub(idle));
+                }
                 if response.clicked() {
                     action = Some(if playing { Action::Pause } else { Action::Play });
                 }
@@ -972,7 +1118,7 @@ impl MediaView {
                                 false,
                             );
                         }
-                        if !playing && kind == Kind::Video {
+                        if !playing && kind == Kind::Video && controls_visible {
                             ui.painter().circle_filled(
                                 stage.center(),
                                 38.0,
@@ -1004,77 +1150,44 @@ impl MediaView {
                         );
                     }
                 };
-                let (track_rect, track_response) =
-                    ui.allocate_exact_size(vec2(width, 20.0), Sense::click_and_drag());
-                let track = Rect::from_center_size(track_rect.center(), vec2(width - 38.0, 5.0));
-                ui.painter()
-                    .rect_filled(track, 3.0, Color32::from_rgb(73, 83, 91));
-                let ratio = if duration > 0.0 {
-                    (position / duration).clamp(0.0, 1.0) as f32
-                } else {
-                    0.0
-                };
-                if ratio > 0.0 {
-                    ui.painter().rect_filled(
-                        Rect::from_min_max(
-                            track.min,
-                            pos2(track.left() + track.width() * ratio, track.bottom()),
-                        ),
-                        3.0,
-                        Color32::from_rgb(235, 101, 72),
-                    );
-                }
-                if (track_response.clicked() || track_response.dragged())
-                    && duration > 0.0
-                    && let Some(pointer) = track_response.interact_pointer_pos()
-                {
-                    let ratio = ((pointer.x - track.left()) / track.width()).clamp(0.0, 1.0);
-                    action = Some(Action::Seek(ratio as f64 * duration));
-                }
-                ui.add_space(4.0);
-                if narrow_controls {
-                    ui.horizontal(|ui| {
-                        ui.add_space(((width - 238.0) * 0.5).max(0.0));
-                        show_transport(ui, &theme, playing, position, duration, &mut action);
-                    });
-                    ui.horizontal(|ui| {
-                        show_fullscreen_time(ui, position, duration);
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            show_fullscreen_volume(
-                                ui,
-                                &theme,
-                                kind == Kind::Video && self.video_zoom > 1.01,
-                                &mut volume,
-                                self.speed,
-                                &mut action,
-                            );
+                if controls_visible {
+                    egui::Area::new(egui::Id::new("reader-fullscreen-controls"))
+                        .order(egui::Order::Foreground)
+                        .fixed_pos(controls_rect.min)
+                        .show(ui.ctx(), |ui| {
+                            ui.set_width(width);
+                            egui::Frame::new()
+                                .fill(Color32::from_rgba_unmultiplied(0, 0, 0, 220))
+                                .inner_margin(egui::Margin::symmetric(18, 8))
+                                .show(ui, |ui| {
+                                    show_fullscreen_controls(
+                                        ui,
+                                        &theme,
+                                        kind,
+                                        playing,
+                                        position,
+                                        duration,
+                                        self.video_zoom > 1.01,
+                                        &mut volume,
+                                        self.speed,
+                                        &mut action,
+                                    );
+                                });
                         });
-                    });
-                } else {
-                    ui.columns(3, |columns| {
-                        show_fullscreen_time(&mut columns[0], position, duration);
-                        columns[1].horizontal(|ui| {
-                            ui.add_space(((ui.available_width() - 238.0) * 0.5).max(0.0));
-                            show_transport(ui, &theme, playing, position, duration, &mut action);
-                        });
-                        columns[2].with_layout(
-                            egui::Layout::right_to_left(egui::Align::Center),
-                            |ui| {
-                                show_fullscreen_volume(
-                                    ui,
-                                    &theme,
-                                    kind == Kind::Video && self.video_zoom > 1.01,
-                                    &mut volume,
-                                    self.speed,
-                                    &mut action,
-                                );
-                            },
-                        );
-                    });
                 }
             });
         if let Some(action) = action {
             self.apply_action(action, ui.ctx());
+        }
+        let speed_sheet = ui.ctx().data(|data| {
+            data.get_temp::<bool>(egui::Id::new("phone-playback-speed"))
+                .unwrap_or(false)
+                || data
+                    .get_temp::<bool>(egui::Id::new("phone-fullscreen-media-options"))
+                    .unwrap_or(false)
+        });
+        if self.fullscreen && !speed_sheet && crate::image_view::preview_keys_allowed(ui) {
+            craft::ui::runtime::keys::capture(ui.ctx(), escape_owner, escape);
         }
     }
 
@@ -1111,6 +1224,44 @@ impl MediaView {
     }
 }
 
+fn show_phone_media_footer(
+    ui: &mut egui::Ui,
+    position: f64,
+    duration: f64,
+    volume: &mut f32,
+    speed: f64,
+    action: &mut Option<Action>,
+) {
+    ui.horizontal(|ui| {
+        let fullscreen_width =
+            (ui.available_width() - 112.0 - ui.spacing().item_spacing.x).max(48.0);
+        if ui
+            .add_sized([fullscreen_width, 48.0], egui::Button::new("Fullscreen"))
+            .clicked()
+        {
+            *action = Some(Action::Fullscreen(true));
+        }
+        show_speed(ui, speed, action);
+    });
+    ui.horizontal(|ui| {
+        let time_width = (ui.available_width() - 104.0).max(1.0);
+        ui.add_sized(
+            [time_width, 24.0],
+            egui::Label::new(format!("{} / {}", timestamp(position), timestamp(duration)))
+                .truncate(),
+        );
+        ui.label(format!("Volume {:.0}%", *volume * 100.0));
+    });
+    let response = ui.add_sized(
+        [ui.available_width(), 48.0],
+        egui::Slider::new(volume, 0.0..=1.0).show_value(false),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Slider, true, "Volume"));
+    if response.changed() {
+        *action = Some(Action::Volume(*volume));
+    }
+}
+
 fn show_transport(
     ui: &mut egui::Ui,
     theme: &egui_shadcn::Theme,
@@ -1119,6 +1270,54 @@ fn show_transport(
     duration: f64,
     action: &mut Option<Action>,
 ) {
+    if crate::mobile::enabled(ui.ctx()) {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        for (index, label) in [
+            "Previous file",
+            "Back 30 seconds",
+            if playing { "Pause" } else { "Play" },
+            "Forward 30 seconds",
+            "Next file",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let label = *label;
+            let response = ui
+                .add_sized(
+                    [48.0, 48.0],
+                    egui::Button::new(egui::RichText::new(label).color(Color32::TRANSPARENT))
+                        .truncate()
+                        .selected(index == 2),
+                )
+                .on_hover_text(label);
+            let center = response.rect.center();
+            let color = ui.visuals().text_color();
+            match index {
+                0 => draw_skip_icon(ui.painter(), center, -1, color),
+                1 => draw_jump_icon(ui.painter(), center, -1, color),
+                3 => draw_jump_icon(ui.painter(), center, 1, color),
+                4 => draw_skip_icon(ui.painter(), center, 1, color),
+                _ => draw_play_icon(ui.painter(), center, playing, color),
+            }
+            if response.clicked() {
+                *action = Some(match label {
+                    "Previous file" => Action::Previous,
+                    "Back 30 seconds" => Action::Seek((position - 30.0).max(0.0)),
+                    "Forward 30 seconds" => Action::Seek((position + 30.0).min(duration)),
+                    "Next file" => Action::Next,
+                    _ => {
+                        if playing {
+                            Action::Pause
+                        } else {
+                            Action::Play
+                        }
+                    }
+                });
+            }
+        }
+        return;
+    }
     let previous_icon = |p: &egui::Painter, center, _, color| {
         draw_skip_icon(p, center, -1, color);
     };
@@ -1196,6 +1395,189 @@ fn show_transport(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn show_fullscreen_controls(
+    ui: &mut egui::Ui,
+    theme: &egui_shadcn::Theme,
+    kind: Kind,
+    playing: bool,
+    position: f64,
+    duration: f64,
+    show_fit: bool,
+    volume: &mut f32,
+    speed: f64,
+    action: &mut Option<Action>,
+) {
+    let phone = crate::mobile::enabled(ui.ctx());
+    let width = ui.available_width();
+    let (track_rect, track_response) = ui.allocate_exact_size(
+        vec2(width, if phone { 48.0 } else { 20.0 }),
+        Sense::click_and_drag(),
+    );
+    let track = Rect::from_center_size(track_rect.center(), vec2(width, 5.0));
+    ui.painter()
+        .rect_filled(track, 3.0, Color32::from_rgb(73, 83, 91));
+    let ratio = if duration > 0.0 {
+        (position / duration).clamp(0.0, 1.0) as f32
+    } else {
+        0.0
+    };
+    if ratio > 0.0 {
+        ui.painter().rect_filled(
+            Rect::from_min_max(
+                track.min,
+                pos2(track.left() + track.width() * ratio, track.bottom()),
+            ),
+            3.0,
+            Color32::from_rgb(235, 101, 72),
+        );
+    }
+    if (track_response.clicked() || track_response.dragged())
+        && duration > 0.0
+        && let Some(pointer) = track_response.interact_pointer_pos()
+    {
+        let ratio = ((pointer.x - track.left()) / track.width()).clamp(0.0, 1.0);
+        *action = Some(Action::Seek(ratio as f64 * duration));
+    }
+    ui.add_space(4.0);
+    if phone {
+        ui.horizontal(|ui| {
+            ui.add_space(((width - 256.0) * 0.5).max(0.0));
+            show_transport(ui, theme, playing, position, duration, action);
+        });
+        ui.horizontal(|ui| {
+            if ui
+                .add_sized([64.0, 48.0], egui::Button::new("Exit"))
+                .on_hover_text("Exit fullscreen")
+                .clicked()
+            {
+                *action = Some(Action::Fullscreen(false));
+            }
+            let time_width = (ui.available_width() - 80.0 - ui.spacing().item_spacing.x).max(1.0);
+            ui.add_sized(
+                [time_width, 48.0],
+                egui::Label::new(format!("{} / {}", timestamp(position), timestamp(duration)))
+                    .truncate(),
+            );
+            show_phone_fullscreen_options(
+                ui,
+                kind == Kind::Video && show_fit,
+                volume,
+                speed,
+                action,
+            );
+        });
+        return;
+    }
+    if width < 900.0 {
+        ui.horizontal(|ui| {
+            ui.add_space(((width - 238.0) * 0.5).max(0.0));
+            show_transport(ui, theme, playing, position, duration, action);
+        });
+        ui.horizontal(|ui| {
+            show_fullscreen_time(ui, position, duration);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                show_fullscreen_volume(
+                    ui,
+                    theme,
+                    kind == Kind::Video && show_fit,
+                    volume,
+                    speed,
+                    action,
+                );
+            });
+        });
+    } else {
+        ui.columns(3, |columns| {
+            show_fullscreen_time(&mut columns[0], position, duration);
+            columns[1].horizontal(|ui| {
+                ui.add_space(((ui.available_width() - 238.0) * 0.5).max(0.0));
+                show_transport(ui, theme, playing, position, duration, action);
+            });
+            columns[2].with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                show_fullscreen_volume(
+                    ui,
+                    theme,
+                    kind == Kind::Video && show_fit,
+                    volume,
+                    speed,
+                    action,
+                );
+            });
+        });
+    }
+}
+
+fn show_phone_fullscreen_options(
+    ui: &mut egui::Ui,
+    show_fit: bool,
+    volume: &mut f32,
+    speed: f64,
+    action: &mut Option<Action>,
+) {
+    let ctx = ui.ctx().clone();
+    let id = egui::Id::new("phone-fullscreen-media-options");
+    let mut open = ctx.data(|data| data.get_temp::<bool>(id).unwrap_or(false));
+    if ui
+        .add_sized([80.0, 48.0], egui::Button::new("Options"))
+        .clicked()
+    {
+        open = true;
+    }
+    if open {
+        let closed = crate::ui_kit::mobile_action_sheet(
+            &ctx,
+            id.with("sheet"),
+            "Playback options",
+            None,
+            true,
+            |ui| {
+                polymath_mobile_ui::apply_control_style(ui);
+                ui.label("Volume");
+                if ui
+                    .add_sized(
+                        [ui.available_width(), 48.0],
+                        egui::Slider::new(volume, 0.0..=1.0).show_value(false),
+                    )
+                    .changed()
+                {
+                    *action = Some(Action::Volume(*volume));
+                }
+                if show_fit
+                    && crate::ui_kit::mobile_action_row(
+                        ui,
+                        "Fit video",
+                        "maximize",
+                        None,
+                        false,
+                        true,
+                    )
+                    .clicked()
+                {
+                    *action = Some(Action::FitVideo);
+                }
+                ui.label("Playback speed");
+                for preset in [0.5_f64, 0.75, 1.0, 1.25, 1.5, 2.0] {
+                    if crate::ui_kit::mobile_action_row(
+                        ui,
+                        &format!("{preset}×"),
+                        "gauge",
+                        None,
+                        (speed - preset).abs() < 0.001,
+                        true,
+                    )
+                    .clicked()
+                    {
+                        *action = Some(Action::Speed(preset));
+                    }
+                }
+            },
+        );
+        open = !closed;
+    }
+    ctx.data_mut(|data| data.insert_temp(id, open));
+}
+
 fn show_fullscreen_time(ui: &mut egui::Ui, position: f64, duration: f64) {
     ui.label(
         egui::RichText::new(format!("{} / {}", timestamp(position), timestamp(duration)))
@@ -1246,7 +1628,14 @@ fn show_fullscreen_volume(
     show_speed(ui, speed, action);
     if ui
         .add_sized(
-            [92.0, 20.0],
+            [
+                92.0,
+                if crate::mobile::enabled(ui.ctx()) {
+                    48.0
+                } else {
+                    20.0
+                },
+            ],
             egui::Slider::new(volume, 0.0..=1.0).show_value(false),
         )
         .on_hover_text("Volume")
@@ -1263,6 +1652,51 @@ fn show_fullscreen_volume(
 }
 
 fn show_speed(ui: &mut egui::Ui, speed: f64, action: &mut Option<Action>) {
+    if crate::mobile::enabled(ui.ctx()) {
+        let ctx = ui.ctx().clone();
+        let id = egui::Id::new("phone-playback-speed");
+        let mut open = ctx.data(|data| data.get_temp::<bool>(id).unwrap_or(false));
+        if ui
+            .add_sized([112.0, 48.0], egui::Button::new(format!("Speed {speed}×")))
+            .on_hover_text("Playback speed")
+            .clicked()
+        {
+            open = true;
+        }
+        if open {
+            let dark = ui.visuals().dark_mode;
+            let mut chosen = None;
+            let closed = crate::ui_kit::mobile_action_sheet(
+                &ctx,
+                id.with("sheet"),
+                "Playback speed",
+                None,
+                dark,
+                |ui| {
+                    for preset in [0.5_f64, 0.75, 1.0, 1.25, 1.5, 2.0] {
+                        if crate::ui_kit::mobile_action_row(
+                            ui,
+                            &format!("{preset}×"),
+                            "gauge",
+                            None,
+                            (speed - preset).abs() < 0.001,
+                            dark,
+                        )
+                        .clicked()
+                        {
+                            chosen = Some(preset);
+                        }
+                    }
+                },
+            );
+            if let Some(preset) = chosen {
+                *action = Some(Action::Speed(preset));
+            }
+            open = !closed && chosen.is_none();
+        }
+        ctx.data_mut(|data| data.insert_temp(id, open));
+        return;
+    }
     egui::ComboBox::from_id_salt("reader-playback-speed")
         .selected_text(format!("{speed}×"))
         .width(60.0)
@@ -1711,4 +2145,90 @@ fn paint_audio_art(
 fn timestamp(seconds: f64) -> String {
     let total = seconds.max(0.0) as u64;
     format!("{:02}:{:02}", total / 60, total % 60)
+}
+
+#[cfg(test)]
+mod phone_control_tests {
+    use super::*;
+    use egui_kittest::{
+        Harness,
+        kittest::{NodeT, Queryable},
+    };
+
+    #[test]
+    fn fullscreen_phone_transport_fits_and_keeps_next_file_action() {
+        let mut volume = 0.7;
+        let mut action = None;
+        let mut harness = Harness::builder()
+            .with_size(vec2(320.0, 240.0))
+            .build_ui(|ui| {
+                ui.ctx()
+                    .data_mut(|data| data.insert_temp(egui::Id::new("polymath.mobile"), true));
+                let theme = crate::ui_kit::theme(true, crate::Workspace::Reader);
+                show_fullscreen_controls(
+                    ui,
+                    &theme,
+                    Kind::Video,
+                    false,
+                    5.0,
+                    120.0,
+                    true,
+                    &mut volume,
+                    1.0,
+                    &mut action,
+                );
+            });
+        harness.run_steps(3);
+        for label in [
+            "Previous file",
+            "Back 30 seconds",
+            "Play",
+            "Forward 30 seconds",
+            "Next file",
+            "Exit",
+            "Options",
+        ] {
+            let rect = harness.get_by_label(label).rect();
+            assert!(
+                rect.height() >= 48.0,
+                "{label} must have a phone-size target"
+            );
+            assert!(
+                harness.ctx.content_rect().contains_rect(rect),
+                "{label} must fit the phone viewport: {rect:?}"
+            );
+        }
+        harness.get_by_label("Next file").click();
+        harness.run_steps(2);
+        drop(harness);
+        assert!(matches!(action, Some(Action::Next)));
+    }
+    #[test]
+    fn regular_phone_media_footer_keeps_named_controls_inside_the_viewport() {
+        let mut volume = 0.7;
+        let mut action = None;
+        let mut harness = Harness::builder()
+            .with_size(vec2(320.0, 180.0))
+            .build_ui(|ui| {
+                ui.ctx()
+                    .data_mut(|data| data.insert_temp(egui::Id::new("polymath.mobile"), true));
+                show_phone_media_footer(ui, 3605.0, 7200.0, &mut volume, 1.0, &mut action);
+            });
+        harness.run_steps(3);
+        for label in ["Fullscreen", "Speed 1×", "Volume"] {
+            let rect = harness.get_by_label(label).rect();
+            assert!(
+                rect.height() >= 48.0,
+                "{label} must have a phone-size target"
+            );
+            assert!(
+                harness.ctx.content_rect().contains_rect(rect),
+                "{label} must fit: {rect:?}"
+            );
+        }
+        harness.get_by_label("Fullscreen").click();
+        harness.run_steps(2);
+        drop(harness);
+        assert!(matches!(action, Some(Action::Fullscreen(true))));
+    }
 }

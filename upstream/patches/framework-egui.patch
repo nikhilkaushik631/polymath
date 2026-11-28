@@ -1,0 +1,339 @@
+diff --git a/crates/egui-winit/src/held_keys.rs b/crates/egui-winit/src/held_keys.rs
+index b31ea771c2896912e81512889b9ff291c5fb2f25..58fcde35ccc8840171bae432e34ee62f2094a9f8 100644
+--- a/crates/egui-winit/src/held_keys.rs
++++ b/crates/egui-winit/src/held_keys.rs
+@@ -357,12 +357,18 @@ mod tests {
+         // Ctrl is released and the held key repeats with normal text.
+         state.modifiers = Modifiers::NONE;
+         assert_eq!(
+-            state.press_keyboard_input(code, Some(Key::C), Some(Key::C)),
++            state.press_keyboard_input(code, Some(Key::C), Some(Key::C), true),
+             Some(Key::C)
+         );
+         assert_eq!(
+             state.egui_input().events,
+-            vec![state_key_event(Key::C, Some(Key::C), true, Modifiers::NONE)]
++            vec![Event::Key {
++                key: Key::C,
++                physical_key: Some(Key::C),
++                pressed: true,
++                repeat: true,
++                modifiers: Modifiers::NONE,
++            }]
+         );
+         feed_state(&ctx, &mut state);
+         assert!(ctx.input(|i| i.key_down(Key::C)));
+@@ -383,7 +389,7 @@ mod tests {
+ 
+         // A fresh press after release starts a new pair.
+         assert_eq!(
+-            state.press_keyboard_input(code, Some(Key::C), Some(Key::C)),
++            state.press_keyboard_input(code, Some(Key::C), Some(Key::C), false),
+             Some(Key::C)
+         );
+     }
+@@ -395,7 +401,7 @@ mod tests {
+         let code = physical(KeyCode::KeyZ);
+ 
+         assert_eq!(
+-            state.press_keyboard_input(code, Some(Key::Z), Some(Key::Z)),
++            state.press_keyboard_input(code, Some(Key::Z), Some(Key::Z), false),
+             Some(Key::Z)
+         );
+         feed_state(&ctx, &mut state);
+@@ -404,7 +410,7 @@ mod tests {
+ 
+         // A layout change on repeat keeps the originally emitted identity.
+         assert_eq!(
+-            state.press_keyboard_input(code, Some(Key::Y), Some(Key::Y)),
++            state.press_keyboard_input(code, Some(Key::Y), Some(Key::Y), true),
+             Some(Key::Z)
+         );
+         let repeats: Vec<bool> = state
+@@ -421,7 +427,11 @@ mod tests {
+                 _ => None,
+             })
+             .collect();
+-        assert_eq!(repeats, vec![false], "egui fills in `repeat` itself");
++        assert_eq!(
++            repeats,
++            vec![true],
++            "preserve the native repeat before egui's input pass"
++        );
+         feed_state(&ctx, &mut state);
+         assert!(ctx.input(|i| i.key_down(Key::Z)));
+         assert_eq!(ctx.input(|i| i.num_presses(Key::Z)), 1);
+@@ -444,6 +454,74 @@ mod tests {
+         assert!(!ctx.input(|i| i.key_down(Key::Z)));
+     }
+ 
++    #[test]
++    fn fresh_native_press_recovers_a_key_up_lost_during_fullscreen_exit() {
++        let ctx = egui::Context::default();
++        let mut state = test_state(ctx.clone());
++        let code = physical(KeyCode::Escape);
++        state.press_keyboard_input(code, Some(Key::Escape), Some(Key::Escape), false);
++        feed_state(&ctx, &mut state);
++        assert!(ctx.input(|i| i.key_down(Key::Escape)));
++
++        // The exit transition swallowed key-up and did not change window focus.
++        // A later native press is fresh, despite both consumers still holding Escape.
++        state.press_keyboard_input(code, Some(Key::Escape), Some(Key::Escape), false);
++        assert_eq!(
++            state.egui_input().events,
++            vec![
++                state_key_event(Key::Escape, Some(Key::Escape), false, Modifiers::NONE),
++                state_key_event(Key::Escape, Some(Key::Escape), true, Modifiers::NONE),
++            ]
++        );
++        feed_state(&ctx, &mut state);
++        assert!(ctx.input(|i| i.events.iter().any(|event| matches!(
++            event,
++            Event::Key {
++                key: Key::Escape,
++                pressed: true,
++                repeat: false,
++                ..
++            }
++        ))));
++        state.release_keyboard_input(code);
++        feed_state(&ctx, &mut state);
++        assert!(!ctx.input(|i| i.key_down(Key::Escape)));
++    }
++
++    #[test]
++    fn fresh_native_press_after_focus_loss_does_not_invent_a_release() {
++        let ctx = egui::Context::default();
++        let mut state = test_state(ctx.clone());
++        let code = physical(KeyCode::Escape);
++        state.press_keyboard_input(code, Some(Key::Escape), Some(Key::Escape), false);
++        feed_state(&ctx, &mut state);
++        // The adapter's existing focus-loss path clears the physical pairs and
++        // forwards WindowFocused(false), which clears egui's held keys too.
++        state.held_keys.clear();
++        state.egui_input.events.push(Event::WindowFocused(false));
++        feed_state(&ctx, &mut state);
++        state.press_keyboard_input(code, Some(Key::Escape), Some(Key::Escape), false);
++        assert_eq!(
++            state.egui_input().events,
++            vec![state_key_event(
++                Key::Escape,
++                Some(Key::Escape),
++                true,
++                Modifiers::NONE
++            ),]
++        );
++        feed_state(&ctx, &mut state);
++        assert!(ctx.input(|i| i.events.iter().any(|event| matches!(
++            event,
++            Event::Key {
++                key: Key::Escape,
++                pressed: true,
++                repeat: false,
++                ..
++            }
++        ))));
++    }
++
+     #[test]
+     fn unidentified_release_resets_only_ambiguous_keys() {
+         let mut held = HeldKeys::default();
+diff --git a/crates/egui-winit/src/lib.rs b/crates/egui-winit/src/lib.rs
+index de014b1400383aefa3d9b4d764d2e49385549f37..d8df733f0041242a2089a02091ff4eadaab18347 100644
+--- a/crates/egui-winit/src/lib.rs
++++ b/crates/egui-winit/src/lib.rs
+@@ -20,6 +20,22 @@ use egui::accesskit;
+ use egui::{Pos2, Rect, Theme, Vec2, ViewportBuilder, ViewportCommand, ViewportId, ViewportInfo};
+ pub use winit;
+ 
++// Opt-in, bounded Escape/focus diagnostics. No typed text, paths or document data.
++fn trace_escape_input(message: std::fmt::Arguments<'_>) {
++    use std::sync::{
++        OnceLock,
++        atomic::{AtomicUsize, Ordering},
++    };
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    static COUNT: AtomicUsize = AtomicUsize::new(0);
++    if *ENABLED
++        .get_or_init(|| std::env::var("POLYMATH_TRACE_ESCAPE").is_ok_and(|value| value == "1"))
++        && COUNT.fetch_add(1, Ordering::Relaxed) < 256
++    {
++        eprintln!("[escape/native] {message}");
++    }
++}
++
+ // TODO(emilk): remove once we are on a winit with https://github.com/rust-windowing/winit/pull/4732
+ #[cfg(target_os = "macos")]
+ mod macos_scroll_momentum;
+@@ -2089,6 +2105,22 @@ impl State {
+             && screen_size_in_points.y > 0.0)
+             .then(|| Rect::from_min_size(Pos2::ZERO, screen_size_in_points));
+ 
++        #[cfg(target_os = "android")]
++        {
++            use winit::platform::android::WindowExtAndroid as _;
++            let content = window.content_rect();
++            self.egui_input.safe_area_insets = Some(safe_area::android_content_insets(
++                [
++                    content.left as f32,
++                    content.top as f32,
++                    content.right as f32,
++                    content.bottom as f32,
++                ],
++                screen_size_in_pixels,
++                pixels_per_point(&self.egui_ctx, window),
++            ));
++        }
++
+         // Tell egui which viewport is now active:
+         self.egui_input.viewport_id = self.viewport_id;
+ 
+@@ -2252,6 +2284,19 @@ impl State {
+                 is_synthetic,
+                 ..
+             } => {
++                if event.physical_key
++                    == winit::keyboard::PhysicalKey::Code(winit::keyboard::KeyCode::Escape)
++                {
++                    trace_escape_input(format_args!(
++                        "viewport={:?} state={:?} repeat={} synthetic={} focused={} fullscreen={}",
++                        self.viewport_id,
++                        event.state,
++                        event.repeat,
++                        is_synthetic,
++                        window.has_focus(),
++                        window.fullscreen().is_some()
++                    ));
++                }
+                 if *is_synthetic && event.state == ElementState::Pressed {
+                     // Winit generates fake "synthetic" KeyboardInput events when the focus
+                     // is changed to the window, or away from it. Synthetic key presses
+@@ -2292,6 +2337,12 @@ impl State {
+                     *focused
+                 };
+ 
++                trace_escape_input(format_args!(
++                    "viewport={:?} focus={} fullscreen={}",
++                    self.viewport_id,
++                    focused,
++                    window.fullscreen().is_some()
++                ));
+                 self.egui_input.focused = focused;
+                 #[cfg(all(
+                     feature = "wayland",
+@@ -3091,20 +3142,25 @@ impl State {
+         }
+     }
+ 
+-    /// Emit an ordinary key press for a physical key, using the identity that
+-    /// egui already received for it if it is still held (a repeat).
++    /// Emit a native press, retaining the original identity only for a real repeat.
++    /// A fresh press retires a stale pair: a native transition can swallow key-up
++    /// without a focus-loss event (for example Escape leaving macOS fullscreen).
+     fn press_keyboard_input(
+         &mut self,
+         physical: winit::keyboard::PhysicalKey,
+         physical_key: Option<egui::Key>,
+         translated: Option<egui::Key>,
++        repeat: bool,
+     ) -> Option<egui::Key> {
++        if !repeat {
++            self.release_keyboard_input(physical);
++        }
+         let active_key = self.held_keys.press(physical, translated, true)?;
+         self.egui_input.events.push(egui::Event::Key {
+             key: active_key,
+             physical_key,
+             pressed: true,
+-            repeat: false, // egui will fill this in for us!
++            repeat,
+             modifiers: self.modifiers,
+         });
+         Some(active_key)
+@@ -3167,7 +3223,7 @@ impl State {
+             state,
+ 
+             location: _, // e.g. is it on the numpad?
+-            repeat: _,   // egui will figure this out for us
++            repeat,
+             ..
+         } = event;
+ 
+@@ -3223,7 +3279,8 @@ impl State {
+                 return;
+             }
+ 
+-            let _ = self.press_keyboard_input(event.physical_key, physical_key, translated);
++            let _ =
++                self.press_keyboard_input(event.physical_key, physical_key, translated, *repeat);
+         } else {
+             self.release_keyboard_input(event.physical_key);
+         }
+diff --git a/crates/egui-winit/src/safe_area.rs b/crates/egui-winit/src/safe_area.rs
+index 378f44a945580ca876fb06ee481141e73e84f289..5a76d9af17f5262cb771cc8db3d75aaa71e869dd 100644
+--- a/crates/egui-winit/src/safe_area.rs
++++ b/crates/egui-winit/src/safe_area.rs
+@@ -54,3 +54,63 @@ mod ios {
+         SafeAreaInsets::default()
+     }
+ }
++
++/// Convert Android's physical content rectangle to egui's logical insets.
++/// A resized surface already excludes the keyboard; clamping prevents counting
++/// those pixels twice. Empty rectangles during surface recreation are ignored.
++#[cfg(any(target_os = "android", test))]
++pub(crate) fn android_content_insets(
++    content: [f32; 4],
++    surface: egui::Vec2,
++    pixels_per_point: f32,
++) -> egui::SafeAreaInsets {
++    if !pixels_per_point.is_finite()
++        || pixels_per_point <= 0.0
++        || !surface.is_finite()
++        || surface.x <= 0.0
++        || surface.y <= 0.0
++        || !content.iter().all(|value| value.is_finite())
++        || content[2] <= content[0]
++        || content[3] <= content[1]
++    {
++        return egui::SafeAreaInsets::default();
++    }
++    egui::SafeAreaInsets(egui::epaint::MarginF32 {
++        left: content[0].clamp(0.0, surface.x) / pixels_per_point,
++        top: content[1].clamp(0.0, surface.y) / pixels_per_point,
++        right: (surface.x - content[2]).clamp(0.0, surface.x) / pixels_per_point,
++        bottom: (surface.y - content[3]).clamp(0.0, surface.y) / pixels_per_point,
++    })
++}
++
++#[cfg(test)]
++mod android_tests {
++    use super::android_content_insets;
++
++    #[test]
++    fn keyboard_and_system_bar_pixels_follow_android_content_bounds() {
++        let insets =
++            android_content_insets([0.0, 72.0, 1080.0, 1440.0], egui::vec2(1080.0, 2400.0), 3.0);
++        assert_eq!(insets.0.top, 24.0);
++        assert_eq!(insets.0.bottom, 320.0);
++        assert_eq!(insets.0.left, 0.0);
++        assert_eq!(insets.0.right, 0.0);
++    }
++
++    #[test]
++    fn resized_surfaces_do_not_count_the_keyboard_twice() {
++        let insets =
++            android_content_insets([0.0, 72.0, 1080.0, 1440.0], egui::vec2(1080.0, 1440.0), 3.0);
++        assert_eq!(insets.0.bottom, 0.0);
++        let rotation = android_content_insets(
++            [-5.0, -8.0, 2400.0, 1440.0],
++            egui::vec2(1080.0, 1440.0),
++            3.0,
++        );
++        assert_eq!(rotation, egui::SafeAreaInsets::default());
++        assert_eq!(
++            android_content_insets([0.0; 4], egui::vec2(1080.0, 2400.0), 3.0),
++            egui::SafeAreaInsets::default()
++        );
++    }
++}

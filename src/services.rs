@@ -1,5 +1,4 @@
 //! Native adapters retained from the four upstream desktop hosts.
-use wordcraft_ui_egui::paste_picture::ClipboardPicture;
 
 pub fn images(ctx: &egui::Context) -> lightcraft_ui_egui::Services {
     use lightcraft_ui_egui::pick::{PickKind, PickRequest};
@@ -65,44 +64,17 @@ pub fn images(ctx: &egui::Context) -> lightcraft_ui_egui::Services {
         ..Default::default()
     }
 }
-pub fn writer(file_dialog: crate::file_dialogs::Hook) -> wordcraft_ui_egui::Services {
+pub fn writer(host: &crate::file_dialogs::Hook) -> wordcraft_ui_egui::Services {
     wordcraft_ui_egui::Services {
-        file_dialog: Some(file_dialog),
-        print: Some(crate::print::hook()),
-        clipboard_picture: Some(Box::new(clipboard_picture)),
+        print: Some(craft::print::spool::Spool::new(host.jobs_shared().clone())),
         ..Default::default()
     }
 }
 
-/// The picture on the system clipboard (#45): copied files, else image pixels. The UI checks the
-/// sizes before inserting anything.
-fn clipboard_picture() -> Option<ClipboardPicture> {
-    let mut clipboard = arboard::Clipboard::new()
-        .map_err(|e| log::warn!("clipboard: {e}"))
-        .ok()?;
-    if let Ok(files) = clipboard.get().file_list()
-        && !files.is_empty()
-    {
-        return Some(ClipboardPicture::Files(files));
-    }
-    let image = clipboard.get_image().ok()?;
-    Some(ClipboardPicture::Pixels {
-        width: image.width,
-        height: image.height,
-        rgba: image.bytes.into_owned(),
-    })
-}
-
-pub fn sheets() -> gridcraft_ui_egui::Services {
+pub fn sheets(_ctx: &egui::Context) -> gridcraft_ui_egui::Services {
     // Keep the owner alive: X11/Wayland serve clipboard data from this handle.
     let mut clipboard: Option<arboard::Clipboard> = None;
-    gridcraft_ui_egui::Services {
-        pick_folder: Some(Box::new(|| {
-            rfd::FileDialog::new()
-                .set_title("Choose a folder for Polymath")
-                .pick_folder()
-                .map(|p| p.to_string_lossy().into_owned())
-        })),
+    let services = gridcraft_ui_egui::Services {
         copy_html: Some(Box::new(move |html, text| {
             if clipboard.is_none() {
                 clipboard = Some(arboard::Clipboard::new().map_err(|e| e.to_string())?);
@@ -149,17 +121,30 @@ pub fn sheets() -> gridcraft_ui_egui::Services {
                 .and_then(|p| p.to_str().map(str::to_string))
         })),
         ..Default::default()
-    }
+    };
+    #[cfg(target_os = "android")]
+    let services = {
+        let mut services = services;
+        let inbox = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        services.inbox = Some(inbox.clone());
+        let wake = _ctx.clone();
+        services.open_async = Some(Box::new(move || {
+            android_pick_bytes(inbox.clone(), wake.clone(), "Spreadsheets")
+        }));
+        let wake = _ctx.clone();
+        services.pick_picture_async = Some(Box::new(move |inbox| {
+            android_pick_bytes(inbox, wake.clone(), "Images")
+        }));
+        services.pick_open = None;
+        services.pick_picture = None;
+        services
+    };
+    services
 }
 
-pub fn slides() -> deckcraft_ui_egui::Services {
-    deckcraft_ui_egui::Services {
-        pick_folder: Some(Box::new(|| {
-            rfd::FileDialog::new()
-                .set_title("Choose a folder for Polymath")
-                .pick_folder()
-                .map(|p| p.to_string_lossy().into_owned())
-        })),
+pub fn slides(_ctx: &egui::Context) -> deckcraft_ui_egui::Services {
+    let mut clipboard: Option<arboard::Clipboard> = None;
+    let services = deckcraft_ui_egui::Services {
         pick_open: Some(Box::new(|purpose: &str| {
             let d = rfd::FileDialog::new();
             let d = match purpose {
@@ -175,10 +160,27 @@ pub fn slides() -> deckcraft_ui_egui::Services {
                     ],
                 ),
                 "video" => d.add_filter("Video", &["mp4", "m4v", "mov", "webm", "mkv", "wmv"]),
+                "theme" => d.add_filter(
+                    "Themes and presentations",
+                    &["thmx", "pptx", "potx", "ppsx"],
+                ),
                 _ => d
-                    .add_filter("Presentations", &["deckcraft", "pptx", "potx", "ppsx"])
-                    .add_filter("Polymath Slides", &["deckcraft"])
+                    .add_filter(
+                        "Presentations",
+                        &[
+                            "deckcraft",
+                            "slidecraft",
+                            "pptx",
+                            "potx",
+                            "ppsx",
+                            "ppt",
+                            "pot",
+                            "pps",
+                        ],
+                    )
+                    .add_filter("Polymath Slides", &["deckcraft", "slidecraft"])
                     .add_filter("PowerPoint", &["pptx", "potx", "ppsx"])
+                    .add_filter("PowerPoint 97–2003", &["ppt", "pot", "pps"])
                     .add_filter("Outline", &["txt", "md"]),
             };
             d.pick_file().map(|p| p.to_string_lossy().to_string())
@@ -208,10 +210,134 @@ pub fn slides() -> deckcraft_ui_egui::Services {
                 .ok()?;
             Some(out)
         })),
+        clipboard_html: Some(Box::new(|| {
+            let mut clipboard = arboard::Clipboard::new().ok()?;
+            let html = clipboard.get().html().ok()?;
+            let html = html.trim();
+            (!html.is_empty()).then(|| html.to_owned())
+        })),
+        clipboard_set_html: Some(Box::new(move |html, text| {
+            if clipboard.is_none() {
+                clipboard = arboard::Clipboard::new().ok();
+            }
+            clipboard
+                .as_mut()
+                .is_some_and(|clipboard| clipboard.set_html(html, Some(text)).is_ok())
+        })),
         // Media is mixed and clocked by the output device; `DECKCRAFT_NO_AUDIO` plays silently.
         audio_out: std::env::var_os("DECKCRAFT_NO_AUDIO").is_none().then(|| {
             Box::new(crate::audio::CpalOut::default()) as Box<dyn deckcraft_media::AudioOut>
         }),
         ..Default::default()
+    };
+    #[cfg(target_os = "android")]
+    let services = {
+        let mut services = services;
+        let inbox = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        services.inbox = Some(inbox.clone());
+        let wake = _ctx.clone();
+        services.open_async = Some(Box::new(move |purpose, id| {
+            android_pick_slides(inbox.clone(), wake.clone(), purpose.to_owned(), id)
+        }));
+        services.pick_open = None;
+        services
+    };
+    services
+}
+
+#[cfg(target_os = "android")]
+fn android_pick_slides(
+    inbox: deckcraft_ui_egui::Inbox,
+    ctx: egui::Context,
+    purpose: String,
+    id: u64,
+) {
+    use deckcraft_ui_egui::{InboxEvent, InboxFile};
+    let worker_inbox = inbox.clone();
+    let wake = ctx.clone();
+    let started = std::thread::Builder::new()
+        .name("Android Slides picker".into())
+        .spawn(move || {
+            let dialog = rfd::FileDialog::new().set_title(match purpose.as_str() {
+                "picture" => "Choose a picture",
+                "audio" => "Choose audio",
+                "video" => "Choose a video",
+                _ => "Choose a presentation",
+            });
+            let event = dialog
+                .pick_file()
+                .and_then(|path| {
+                    std::fs::read(&path).ok().map(|bytes| InboxFile {
+                        id,
+                        name: path.to_string_lossy().into_owned(),
+                        bytes,
+                    })
+                })
+                .map(InboxEvent::File)
+                .unwrap_or(InboxEvent::Cancelled { id });
+            if let Ok(mut events) = worker_inbox.lock() {
+                events.push(event);
+            }
+            wake.request_repaint();
+        });
+    if started.is_err() {
+        if let Ok(mut events) = inbox.lock() {
+            events.push(InboxEvent::Cancelled { id });
+        }
+        ctx.request_repaint();
     }
+}
+
+#[cfg(target_os = "android")]
+fn android_pick_bytes(
+    inbox: std::sync::Arc<std::sync::Mutex<Vec<(String, Vec<u8>)>>>,
+    ctx: egui::Context,
+    title: &'static str,
+) {
+    // The Android Activity must remain free to pause/resume while its system picker is open.
+    let _ = std::thread::Builder::new()
+        .name("Android editor picker".into())
+        .spawn(move || {
+            if let Some(path) = rfd::FileDialog::new().set_title(title).pick_file() {
+                if let Ok(bytes) = std::fs::read(&path) {
+                    if let Ok(mut files) = inbox.lock() {
+                        files.push((path.to_string_lossy().into_owned(), bytes));
+                    }
+                }
+            }
+            ctx.request_repaint();
+        });
+}
+
+/// Install the shared upstream UI runtime once for the combined native window.
+pub fn install_runtime(ctx: &egui::Context) -> Result<(), String> {
+    use craft::platform::clipboard::{Clipboard, ClipboardImage, SystemClipboard};
+    use craft::ui::{InstallSpec, shell::embed};
+    let decode = |bytes: &[u8]| -> Option<ClipboardImage> {
+        let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes))
+            .with_guessed_format()
+            .ok()?;
+        let mut limits = image::Limits::default();
+        limits.max_alloc = Some(128 * 1024 * 1024);
+        decoder.limits(limits);
+        let rgba = decoder.decode().ok()?.to_rgba8();
+        Some(ClipboardImage {
+            width: rgba.width(),
+            height: rgba.height(),
+            rgba: rgba.into_raw(),
+        })
+    };
+    let spec = InstallSpec::new(
+        craft::host::target::ShellInfo::current(),
+        std::sync::Arc::new(craft::window::system::SystemWindows),
+    )
+    .app_id("local.polymath.app")
+    .clipboard(Clipboard::new(SystemClipboard::new().decoder(decode)));
+    embed::install(
+        ctx,
+        spec,
+        &wordcraft_ui_egui::ui_fonts(wordcraft_ui_egui::i18n::Lang::from_pref("en")),
+    )
+    .map(|_| ())
+    .map_err(|error| format!("Could not initialize Polymath's UI runtime: {error}"))
 }

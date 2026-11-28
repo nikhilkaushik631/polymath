@@ -37,6 +37,7 @@ pub struct ImageView {
     state: State,
     zoom: f32,
     pan: Vec2,
+    phone_view_open: bool,
 }
 
 impl ImageView {
@@ -78,6 +79,7 @@ impl ImageView {
             state: State::Loading(rx),
             zoom: 1.0,
             pan: Vec2::ZERO,
+            phone_view_open: false,
         })
     }
 
@@ -135,10 +137,17 @@ impl ImageView {
     /// Returns true when the viewer's Edit action is chosen.
     pub fn show(&mut self, ui: &mut egui::Ui, dark: bool) -> bool {
         let fullscreen = self.fullscreen;
+        let phone = crate::mobile::enabled(ui.ctx());
         let mut toggle_fullscreen = false;
         let mut edit_requested = false;
-        if fullscreen && ui.ctx().input(|i| i.key_pressed(egui::Key::Escape)) {
-            toggle_fullscreen = true;
+        let escape_owner = egui::Id::new("image-preview-fullscreen-escape");
+        let escape = craft::keymap::Chord::plain(craft::keymap::Key::Escape);
+        if fullscreen && !self.phone_view_open && preview_keys_allowed(ui) {
+            toggle_fullscreen =
+                craft::ui::runtime::keys::take_claimed(ui.ctx(), escape_owner, escape)
+                    || ui.ctx().input_mut(|input| {
+                        input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)
+                    });
         }
         let canvas = if fullscreen {
             Color32::from_rgb(13, 15, 18)
@@ -160,6 +169,8 @@ impl ImageView {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(canvas).inner_margin(if fullscreen {
                 egui::Margin::same(0)
+            } else if phone {
+                egui::Margin::symmetric(8, 8)
             } else {
                 egui::Margin::symmetric(24, 16)
             }))
@@ -188,6 +199,8 @@ impl ImageView {
                         // controls float over the canvas only near the top edge.
                         let controls_height = if fullscreen {
                             0.0
+                        } else if phone {
+                            60.0
                         } else if ui.available_width() < 560.0 {
                             102.0
                         } else {
@@ -199,9 +212,6 @@ impl ImageView {
                         );
                         let (rect, response) =
                             ui.allocate_exact_size(viewport, Sense::click_and_drag());
-                        let response = response.on_hover_text(
-                            "Pinch to zoom · Drag or scroll to pan · Double-click for full screen",
-                        );
                         let painter = ui.painter().with_clip_rect(rect);
                         painter.rect_filled(
                             rect,
@@ -218,7 +228,13 @@ impl ImageView {
                             toggle_fullscreen = true;
                         }
                         let size = vec2(image.width.max(1) as f32, image.height.max(1) as f32);
-                        let inset = if fullscreen { 0.0 } else { 28.0 };
+                        let inset = if fullscreen {
+                            0.0
+                        } else if phone {
+                            8.0
+                        } else {
+                            28.0
+                        };
                         let fit = ((rect.width() - inset).max(1.0) / size.x)
                             .min((rect.height() - inset).max(1.0) / size.y);
                         let (pinch, pointer, scroll) = ui.input(|input| {
@@ -260,91 +276,135 @@ impl ImageView {
                             return;
                         }
                         ui.add_space(9.0);
+                        if phone {
+                            ui.horizontal(|ui| {
+                                if ui
+                                    .add_sized([64.0, 48.0], egui::Button::new("Fit"))
+                                    .clicked()
+                                {
+                                    self.zoom = 1.0;
+                                    self.pan = Vec2::ZERO;
+                                }
+                                if ui
+                                    .add_sized([48.0, 48.0], egui::Button::new("−"))
+                                    .on_hover_text("Zoom out")
+                                    .clicked()
+                                {
+                                    self.zoom = (self.zoom / 1.25).max(1.0);
+                                }
+                                if ui
+                                    .add_sized([48.0, 48.0], egui::Button::new("+"))
+                                    .on_hover_text("Zoom in")
+                                    .clicked()
+                                {
+                                    self.zoom = (self.zoom * 1.25).min(8.0);
+                                }
+                                if ui
+                                    .add_sized([76.0, 48.0], egui::Button::new("View"))
+                                    .clicked()
+                                {
+                                    self.phone_view_open = true;
+                                }
+                            });
+                            return;
+                        }
                         let strip = if dark {
                             Color32::from_rgb(35, 38, 42)
                         } else {
                             Color32::from_rgb(242, 244, 246)
                         };
-                        egui::Frame::new()
-                            .fill(strip)
-                            .corner_radius(10.0)
-                            .inner_margin(egui::Margin::symmetric(12, 6))
-                            .show(ui, |ui| {
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.label(
-                                        egui::RichText::new(format!(
-                                            "{} × {}",
-                                            image.original_width, image.original_height
-                                        ))
-                                        .size(11.0)
-                                        .color(muted),
-                                    );
-                                    ui.add_space(8.0);
-                                    if crate::theme_button::icon(
-                                        ui,
-                                        "scan",
-                                        "Fit image to window",
-                                        dark,
-                                        false,
-                                        ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        self.zoom = 1.0;
-                                        self.pan = Vec2::ZERO;
-                                    }
-                                    if crate::theme_button::icon(
-                                        ui, "minus", "Zoom out", dark, false, ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        self.zoom = (self.zoom / 1.25).max(1.0);
-                                    }
-                                    ui.label(
-                                        egui::RichText::new(format!("{:.2}×", self.zoom))
-                                            .monospace()
+                        let toolbar_width = ui.available_width().min(680.0);
+                        ui.horizontal(|ui| {
+                            ui.add_space(((ui.available_width() - toolbar_width) * 0.5).max(0.0));
+                            egui::Frame::new()
+                                .fill(strip)
+                                .corner_radius(10.0)
+                                .inner_margin(egui::Margin::symmetric(12, 6))
+                                .show(ui, |ui| {
+                                    ui.set_width((toolbar_width - 24.0).max(0.0));
+                                    let mut controls = |ui: &mut egui::Ui| {
+                                        ui.label(
+                                            egui::RichText::new(format!(
+                                                "{} × {}",
+                                                image.original_width, image.original_height
+                                            ))
+                                            .size(11.0)
                                             .color(muted),
-                                    )
-                                    .on_hover_text("Zoom relative to Fit to window");
-                                    if crate::theme_button::icon(
-                                        ui, "plus", "Zoom in", dark, false, ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        self.zoom = (self.zoom * 1.25).min(8.0);
-                                    }
-                                    if crate::theme_button::icon(
-                                        ui,
-                                        "maximize",
-                                        "View full screen · double-click image",
-                                        dark,
-                                        false,
-                                        ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        toggle_fullscreen = true;
-                                    }
-                                    ui.add_space(12.0);
-                                    if ui
-                                        .add(
-                                            egui::Button::new(
-                                                egui::RichText::new("Edit image").color(if dark {
-                                                    Color32::BLACK
-                                                } else {
-                                                    Color32::WHITE
-                                                }),
-                                            )
-                                            .fill(crate::Workspace::Images.accent(dark))
-                                            .corner_radius(7),
+                                        );
+                                        ui.add_space(8.0);
+                                        if crate::theme_button::icon(
+                                            ui,
+                                            "scan",
+                                            "Fit image to window",
+                                            dark,
+                                            false,
+                                            ink,
                                         )
-                                        .on_hover_text("Open the original in Images")
                                         .clicked()
-                                    {
-                                        edit_requested = true;
+                                        {
+                                            self.zoom = 1.0;
+                                            self.pan = Vec2::ZERO;
+                                        }
+                                        if crate::theme_button::icon(
+                                            ui, "minus", "Zoom out", dark, false, ink,
+                                        )
+                                        .clicked()
+                                        {
+                                            self.zoom = (self.zoom / 1.25).max(1.0);
+                                        }
+                                        ui.label(
+                                            egui::RichText::new(format!("{:.2}×", self.zoom))
+                                                .monospace()
+                                                .color(muted),
+                                        )
+                                        .on_hover_text("Zoom relative to Fit to window");
+                                        if crate::theme_button::icon(
+                                            ui, "plus", "Zoom in", dark, false, ink,
+                                        )
+                                        .clicked()
+                                        {
+                                            self.zoom = (self.zoom * 1.25).min(8.0);
+                                        }
+                                        if crate::theme_button::icon(
+                                            ui,
+                                            "maximize",
+                                            "View full screen · double-click image",
+                                            dark,
+                                            false,
+                                            ink,
+                                        )
+                                        .clicked()
+                                        {
+                                            toggle_fullscreen = true;
+                                        }
+                                        ui.add_space(12.0);
+                                        if ui
+                                            .add(
+                                                egui::Button::new(
+                                                    egui::RichText::new("Edit image").color(
+                                                        if dark {
+                                                            Color32::BLACK
+                                                        } else {
+                                                            Color32::WHITE
+                                                        },
+                                                    ),
+                                                )
+                                                .fill(crate::Workspace::Images.accent(dark))
+                                                .corner_radius(7),
+                                            )
+                                            .on_hover_text("Open the original in Images")
+                                            .clicked()
+                                        {
+                                            edit_requested = true;
+                                        }
+                                    };
+                                    if toolbar_width < 620.0 {
+                                        ui.horizontal_wrapped(&mut controls);
+                                    } else {
+                                        ui.horizontal_centered(&mut controls);
                                     }
-                                })
-                            });
+                                });
+                        });
                     }
                 }
             });
@@ -352,10 +412,19 @@ impl ImageView {
             let pointer_near_top = ui
                 .ctx()
                 .input(|input| input.pointer.hover_pos().is_some_and(|p| p.y < 76.0));
-            if pointer_near_top {
+            if pointer_near_top || phone {
                 egui::Area::new(egui::Id::new("image-fullscreen-actions"))
                     .anchor(egui::Align2::RIGHT_TOP, vec2(-18.0, 16.0))
                     .show(ui.ctx(), |ui| {
+                        if phone {
+                            if ui
+                                .add_sized([76.0, 48.0], egui::Button::new("View"))
+                                .clicked()
+                            {
+                                self.phone_view_open = true;
+                            }
+                            return;
+                        }
                         egui::Frame::new()
                             .fill(Color32::from_rgba_unmultiplied(24, 27, 31, 220))
                             .corner_radius(9)
@@ -416,9 +485,152 @@ impl ImageView {
                     });
             }
         }
+        if phone && self.phone_view_open {
+            let closed = crate::ui_kit::mobile_action_sheet(
+                ui.ctx(),
+                egui::Id::new("image-phone-view"),
+                "Image view",
+                None,
+                dark,
+                |ui| {
+                    polymath_mobile_ui::apply_control_style(ui);
+                    ui.label(format!("Zoom · {:.0}%", self.zoom * 100.0));
+                    ui.add(egui::Slider::new(&mut self.zoom, 1.0..=8.0));
+                    if crate::ui_kit::mobile_action_row(
+                        ui,
+                        "Fit image",
+                        "scan",
+                        Some("Show the entire image"),
+                        false,
+                        dark,
+                    )
+                    .clicked()
+                    {
+                        self.zoom = 1.0;
+                        self.pan = Vec2::ZERO;
+                    }
+                    if crate::ui_kit::mobile_action_row(
+                        ui,
+                        if fullscreen {
+                            "Exit fullscreen"
+                        } else {
+                            "Fullscreen"
+                        },
+                        "maximize",
+                        None,
+                        fullscreen,
+                        dark,
+                    )
+                    .clicked()
+                    {
+                        toggle_fullscreen = true;
+                    }
+                    if crate::ui_kit::mobile_action_row(
+                        ui,
+                        "Edit image",
+                        "pencil",
+                        Some("Open the original in Images"),
+                        false,
+                        dark,
+                    )
+                    .clicked()
+                    {
+                        edit_requested = true;
+                    }
+                },
+            );
+            if closed || toggle_fullscreen || edit_requested {
+                self.phone_view_open = false;
+            }
+        }
         if toggle_fullscreen {
             self.set_fullscreen(ui.ctx(), !fullscreen);
         }
+        if self.fullscreen && !self.phone_view_open && preview_keys_allowed(ui) {
+            craft::ui::runtime::keys::capture(ui.ctx(), escape_owner, escape);
+        }
         edit_requested
+    }
+}
+
+/// Preview keyboard modes yield to menus, dialogs and text editing. Register their capture
+/// after painting controls so a newly opened sheet owns the next Escape.
+pub(crate) fn preview_keys_allowed(ui: &egui::Ui) -> bool {
+    ui.is_enabled()
+        && !ui.ctx().text_edit_focused()
+        && !egui::Popup::is_any_open(ui.ctx())
+        && ui.ctx().memory(|memory| memory.top_modal_layer().is_none())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use egui_kittest::{
+        Harness,
+        kittest::{NodeT, Queryable},
+    };
+
+    #[test]
+    fn fullscreen_escape_closes_view_sheet_before_leaving_image_preview() {
+        let mut harness = Harness::builder()
+            .with_size(vec2(360.0, 640.0))
+            .build_eframe(|cc| {
+                crate::services::install_runtime(&cc.egui_ctx).expect("test runtime");
+                let mut app = crate::Polymath::new(
+                    &cc.egui_ctx,
+                    #[cfg(target_os = "macos")]
+                    Default::default(),
+                );
+                app.enable_mobile(&cc.egui_ctx);
+                app.activate(crate::Workspace::Reader, &cc.egui_ctx);
+                let texture = cc.egui_ctx.load_texture(
+                    "escape-image",
+                    ColorImage::filled([4, 4], Color32::LIGHT_BLUE),
+                    Default::default(),
+                );
+                app.image_preview = Some(ImageView {
+                    path: "synthetic-image.png".into(),
+                    fullscreen: true,
+                    state: State::Ready(ReadyImage {
+                        texture,
+                        width: 4,
+                        height: 4,
+                        original_width: 4,
+                        original_height: 4,
+                    }),
+                    zoom: 1.0,
+                    pan: Vec2::ZERO,
+                    phone_view_open: false,
+                });
+                app
+            });
+        harness.run_steps(4);
+        harness.get_by_label("View").click();
+        harness.run_steps(3);
+        assert!(
+            harness.query_by_label("Image view").is_some(),
+            "View sheet must be visible"
+        );
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        let image = harness
+            .state()
+            .image_preview
+            .as_ref()
+            .expect("image retained");
+        assert!(!image.phone_view_open, "first Escape closes the sheet");
+        assert!(image.fullscreen, "first Escape must keep fullscreen");
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        let image = harness
+            .state()
+            .image_preview
+            .as_ref()
+            .expect("image retained");
+        assert!(
+            !image.fullscreen,
+            "second Escape exits the preview fullscreen mode"
+        );
+        assert_eq!(image.path, "synthetic-image.png");
     }
 }

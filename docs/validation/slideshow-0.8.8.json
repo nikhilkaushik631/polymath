@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-28",
+  "candidate": "0.8.8/build66",
+  "binary_sha256": "987942c614c99dee6d841c35b381d73d4f14a769c0dc96bff5fef4f523453f17",
+  "platform": "macOS, one physical display",
+  "cases": [
+    {
+      "name": "audience-window",
+      "exit_action": "escape",
+      "status": "passed",
+      "deck_retained": true
+    },
+    {
+      "name": "single-display-presenter-fallback",
+      "exit_action": "escape",
+      "status": "passed",
+      "deck_retained": true
+    },
+    {
+      "name": "audience-window-end-button",
+      "exit_action": "end-button",
+      "status": "passed",
+      "deck_retained": true
+    },
+    {
+      "name": "single-display-presenter-fallback-end-button",
+      "exit_action": "end-button",
+      "status": "passed",
+      "deck_retained": true
+    }
+  ],
+  "default_presenter_view": false,
+  "limitations": [
+    "Separate presenter-window Escape and End Show require a second physical display; not validated on this one-display host."
+  ],
+  "installed_app_updated": false
+}

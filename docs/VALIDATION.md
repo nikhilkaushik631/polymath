@@ -1,4 +1,719 @@
-# Local validation — Polymath 0.5.0, 2026-10-29
+# Local validation
+
+## Pending phone redesign — 0.8.8/code 66, 2026-11-28
+
+All **12 shared mobile-control tests passed**
+(`artifacts/android-design/mobile-controls-final-tests.log`). **20 focused host
+checks passed on an earlier source snapshot**, covering navigation/files (8),
+Reader/editors (10) and action sheets (2); see
+`artifacts/android-design/host-redesign-tests.json` and its referenced logs.
+
+Native review then found undersized framework form controls. The source now
+adapts phone RootEnv metrics while preserving engine commands, settings and
+desktop sizing. Tools search also stays fixed above its scrolling command list.
+These later changes require fresh compilation, focused tests and native visual
+acceptance; the earlier 20 passing host checks do not cover the final source.
+The first host rebuild encountered a stale Reader dependency compiled before
+the new hook; a fresh dependency rebuild is in progress. No 0.8.8 APK is claimed.
+
+The verified APK receipts below belong to **0.8.7/code 65**, which remains the
+previous shared package until the replacement passes packaging checks. Android
+device, keyboard, TalkBack and lifecycle acceptance remain pending.
+
+## Migration candidate phone design, input and layout — 0.8.7, 2026-11-28
+
+The latest full host test run executed **120 tests: 119 passed and one failed**.
+The failing `tests::mobile_images_tools_stay_operable_above_a_short_photo_canvas`
+exposed a negative filmstrip child height in the short Images layout. After the
+focused layout fix, that exact regression passed with 119 tests filtered out.
+All 120 cases therefore have passing results across these runs, but **the full
+120-test suite has not been rerun after the fix**. Evidence:
+`artifacts/android-design/host-tests-final.log`, `images-short-backtrace.log`
+and `images-short-fixed.log`.
+
+The full run's passing cases include all five `mobile::tests` (named navigation
+in both themes, Escape ownership, document/undo preservation, font fallback
+preservation and opening a recent filename), the live display-count presenter
+regression, and Windows voice-availability gating. Separately, all **five shared
+mobile-ui tests pass**, covering narrow/short layouts, Back dismissal, explicit
+mobile mode and compact controls with keyboard activation:
+`artifacts/android-design/mobile-ui-tests.log`.
+
+Lint checks passed (`artifacts/android-design/lint.log`). The debug candidate
+built successfully in **38.22 seconds** using the existing cache; see
+`artifacts/android-design/preview-build.log`. The subsequent native phone matrix
+passed **119 checks** in light/dark themes at 412×850 and 360×520, including
+navigation, editor Tools, Reader file switching, PDF Tools placement and document
+preservation. Evidence: `artifacts/android-design/native-final/report.json` and
+adjacent screenshots. This used desktop `--mobile-preview`, not an Android device.
+
+The Reader/PDF Tools nested-scroll panic found in the earlier targeted run is
+fixed. Tool details now use the full phone workspace when appropriate, with
+48-point rows and Back navigation; Edit retains Done. The updated focused
+Export/Edit/Create/Comments regression passed **1/1** with and without a PDF
+(`artifacts/android-design/reader-detail-fullheight-regression.log`). The debug
+build completed in **42.10 seconds** (`reader-detail-fullheight-build.log`).
+
+The final targeted native Reader/PDF Tools run passed **49 checks** across
+light/dark themes at widths 360 and 412: full-height Export, scrolling, Back,
+Edit/Done, filename menus and unchanged source PDF. There were no refused-input
+retries. Evidence: `artifacts/android-design/reader-tools-fullheight-verified/report.json`;
+binary SHA-256 `c16def856344f6a63a527810c207968bfa49487564af35068c46d1de382695f7`.
+The intermediate `reader-tools-final-verified` failure was an input safely refused
+because Finder owned the hit target, not another renderer panic; the latest run
+supersedes it. After capture, only tool copy changed: internal milestone codes
+became “Planned” and command IDs were removed from tooltips. That copy change is
+not in the captured binary and will compile with APK/release packaging.
+
+The ARM64 development APK built successfully (379,083,865 bytes), with signature,
+ZIP CRC, architecture, desktop-helper exclusion and 16 KiB ZIP/ELF alignment
+checks passing. Evidence: `artifacts/android-design/apk-final-package.json`;
+SHA-256 `98f84ad268d66b8c771064871f4b4366ff4294452a6903d9ee2720b7b61fa110`.
+No Android device or emulator acceptance is claimed. This package predates the
+later default-presenter and child-window-close changes described below.
+The superseded Voicebox 0.6.1
+binary was removed after its hash was checked, reclaiming 618,027,232 bytes; its
+receipt remains. Installed 0.8.6, the 0.5.0 rollback runtime and validated 0.7.0
+runtime were retained (`artifacts/upstream-migration/superseded-voicebox-cleanup.json`).
+
+Repeated fullscreen Escape failures were traced to a lost native key-up event:
+the adapter retained Escape as held and treated the next fresh press as a repeat.
+The adapter now recovers on a fresh native press. All **16 `held_keys::tests`**
+pass against the actual egui-winit source and current dependencies, compiled into
+separate test output; these are not mock-adapter tests. The cases cover lost
+key-up recovery, focus loss, IME retirement, physical aliases, clipboard shortcuts
+and repeat identity. Evidence and source hashes:
+`artifacts/upstream-migration/native-key-tests/result.json` and `result.log`.
+
+Native **Reader presentation fullscreen passed all three cases**: wide 16:9,
+standard 4:3 and portrait. Each completed raster rendering before capture, then
+one real native Escape restored both the window and Reader layout/zoom. The
+screenshots were inspected. Evidence:
+`artifacts/upstream-migration/presentation-fullscreen-final/results.json` and
+adjacent `wide.png`, `standard.png`, `portrait.png`. This result covers Reader's
+presentation preview. Separately, both native Slides cases passed: normal
+`audience-window` and `single-display-presenter-fallback`. Real HID Escape ended
+the show and native fullscreen without minimizing the app or losing the deck.
+Evidence: `artifacts/upstream-migration/slideshow-display-hook-verified/results.json`.
+This tests one connected display; a physical multi-monitor presenter setup remains
+unverified.
+
+A later user screenshot still showed the presenter/Escape issue in installed
+**0.8.6**, which has not been replaced by the tested candidate. A further
+process-local macOS automatic-window-tabbing guard is now compiled and included.
+The updated debug build passed in **37.11 seconds**
+(`artifacts/upstream-migration/slideshow-window-policy-build.log`). Both native
+Slides cases passed again with real HID Escape, without hidden/minimized windows
+or deck loss (`artifacts/upstream-migration/slideshow-window-policy-native/results.json`).
+Tested binary SHA-256:
+`e104bf26d62bf683b22f5c1be5aa375e04e29e042282730458b01b790d46a5cb`.
+Physical two-display presentation remains unverified. No system-wide tabbing
+preference was changed; installed 0.8.6 remains unchanged.
+
+The next user report also identified **End Show** hiding or closing the app. The
+host input hook had treated every viewport's Close event as a main-window close.
+The candidate now handles only ROOT Close events there, leaving child windows to
+their owners. Present also defaults to slide-only view without a timer; Presenter
+View remains an explicit option. A regression covers child close events with an
+unsaved Writer document, and the native runner now checks both Escape and End
+button exits. Formatting and syntax checks pass; the optimized build and these
+new acceptance checks remain pending.
+
+These are migration-candidate checks. No successful Windows package,
+optimized macOS release or installation is claimed. The installed 0.8.6 history
+below remains unchanged; final packaging and the requested security audit remain
+pending.
+
+## Migration candidate Settings — 0.8.7, 2026-11-28
+
+The migrated **0.8.7 debug candidate** passed all **16 native Settings checks**
+using the explicit shared-cache executable `../../reader/target/debug/polymath`
+(relative to this checkout). This is candidate acceptance, not an installed
+release or Windows build result. The installed 0.8.6 record below is historical
+and remains unchanged.
+
+`tests/settings_native.py` verified light/dark theme selection, keyboard focus
+and dismissal, shortcut capture, scrolling, custom-voice disclosure and the
+minimum desktop window. The first injected Escape cancelled shortcut recording
+while retaining Settings; a second real native HID Escape closed Settings.
+Settings now renders independently of the header, including over fullscreen
+Reader. The corresponding host regression also passed in the earlier 114-test host suite
+and the later 120-case run described above.
+
+Light, dark and narrow screenshots were visually inspected for contrast, legible
+labels and intact layout. Each native launch used a fresh test-owned
+`POLYMATH_DATA_DIR` and disabled saved preferences. Both test applications exited,
+and their control endpoint was removed. No personal voice database or models
+were used; physical trackpad hardware and speech inference were not tested.
+
+Evidence: `artifacts/upstream-migration/settings-native-final.log` and
+`artifacts/settings-native/report.json`. Screenshots in `artifacts/settings-native/`:
+`appearance-light.png`, `appearance-dark.png`, `narrow-appearance.png`,
+`shortcut-recording-ended.png` and `shortcut-settings-closed.png`.
+
+## Shared header, file tabs and Settings — 0.8.6 build 64, 2026-11-25
+
+Installed the signed egui app at `/Applications/Polymath.app`. Every desktop
+workspace uses the compact shared header. Reader, Writer, Sheets, Slides and
+Images share tinted active file tabs, distinct close buttons, overflow arrows,
+a fixed Open action and a counted menu of open files. The menu aligns filenames
+consistently and preserves full paths on hover. Settings is a bounded modal with
+scrolling content, theme previews and reading controls before custom-voice setup.
+Reader presentation fullscreen fits one centered slide and restores the previous
+layout and zoom on exit. The GPUI application was preserved.
+
+Applied the six repository design skills to the native egui controls and updated
+`DESIGN.md`. Validation completed in stages with one Cargo job:
+
+- Formatting/whitespace and the optimized offline build passed. The shared cache
+  was reused with release LTO disabled and 16 codegen units on this 8 GB Mac.
+- Focused tab regressions passed in both themes: title/close separation, visible
+  overflow controls, hidden-file menu selection and fixed Open access. Settings
+  layout and presentation-state regressions passed.
+- Native app checks passed: document routes, light/dark rendering, workspace
+  switches, unsaved-work guards, saving and reopening. Inspected Reader, Writer,
+  Sheets, Slides and Images headers/tabs, plus the open-files menu.
+- Settings interaction checks passed: theme selection, Tab/Escape, shortcut
+  cancellation, scrolling, custom-voice disclosure and minimum desktop window.
+  These combine injected app keys with native pointer/scroll events; physical
+  trackpad hardware was not tested.
+- Native fullscreen checks passed for 16:9, 4:3 and portrait slides, including
+  navigation and restoration. Voice supervision, background helpers, corrected
+  AX close/reopen checks, and the read-aloud HUD passed. Test activation now
+  explicitly brings its owned process forward before screenshots.
+- Strict deep code-signature verification passed before and after installation;
+  the installed executable matches the candidate. The installer image verified
+  successfully, then was removed along with the superseded app to save storage.
+
+Executable SHA-256: `2ab75301378de411d58435dae69afd7f3c4ac454e4146315129fd2db0079dd86`
+
+Verified then removed DMG SHA-256: `37810687c2bdb818583c3335994965aac8a4da7ae354064c51ffccb08f4a8742`
+(784,342,762 bytes). Receipt: `artifacts/installed-0.8.6.json`.
+
+The measured native test run used a peak **1.27 GiB temporary voice runtime**,
+which returned to zero on exit. Its retained native screenshots/fixtures were
+46.8 MiB; test artifacts were 29.7 MiB. Shared compiler storage was 3.13 GiB and
+did not grow during the native run. System swap is reported separately and was
+not deleted. Storage samples: `artifacts/test-storage-20261124.json` (final run
+on November 25). After removing duplicate release files, about **27.5 GiB** was
+free. Windows/Android distributions, voice recordings/models and source work
+were preserved. No commit or push was performed.
+
+Evidence: `artifacts/shared-header-native.log`, `artifacts/tabs-overflow-test.log`,
+`artifacts/settings-native/report.json`, `artifacts/presentation-fullscreen/results.json`,
+`artifacts/final-tabs-visual.log`, `artifacts/final-menu-alignment.log`,
+`artifacts/reopen-corrected.log`, and `artifacts/final-dmg-verification.log`.
+
+## Storage cleanup — 2026-11-24
+
+Removed the obsolete shared DMG, superseded test bundle, disposable uv/pip/Homebrew/npm
+package caches, and Rust debug incremental data. Preserved the shared release
+cache, source trees, installed egui/GPUI apps and Android/Windows distributions.
+
+Verified every exported Mac/Windows voice file against its retained ZIP with
+SHA-256 before removing the unpacked duplicates. Removed only dependency
+environments from archived voice experiments; original recordings, comparison
+samples, trained weights, ZIP exports and installed voice profiles remain.
+No active installed voice symlinks or configuration referenced the removed
+export folders. Free disk space rose from about 18 GiB to 28 GiB before final
+packaging; logical deletion sizes differ because APFS shares storage.
+Receipts: `artifacts/release-cleanup-20261124.json`,
+`artifacts/cache-cleanup-20261124.json`, and
+`artifacts/voice-duplicate-cleanup-20261124.json`.
+
+## EPUB full-width page and scrolling — 0.8.5 build 63, 2026-11-17
+
+Installed `/Applications/Polymath.app` with prose filling the reading pane and
+small, fixed margins. Zoom changes text size within that width. Short sections
+fill the viewport height; fitted covers, fullscreen, contents and footer remain.
+The separate GPUI executable is unchanged.
+
+`./packaging/verify.sh release` passed: optimized build, signed bundle, voice
+supervision, native document/editor smoke, close/reopen/background helpers,
+read-aloud HUD and DMG verification. The focused `tests/android_epub_native.py`
+passed all 19 checks. OCR confirms prose spans most of the fullscreen viewport
+before and after zoom. Native pixel events scroll over prose and its outer
+margin; native line events exercise a mouse wheel. Physical trackpad gestures
+were not automated. Zoom reflow changed the fixture from 25 pages to 37 at 130%,
+then restored 25 at 100%; End reached page 25. Keyboard navigation, independent
+contents scrolling, narrow panes and fitted covers passed.
+
+Inspected fullscreen and real-book prose captures. The supplied Volume 13 EPUB
+remained byte-for-byte unchanged. Evidence: `artifacts/epub-full-width-native/report.json`
+and retained full-width/dark/light captures; release log:
+`artifacts/epub-full-width-release.log`. The installed executable matches the
+tested signed candidate:
+`3f628926e11b9ddbf2c117a6bcb3e96216b017287201001965df0754a92df6ae`.
+Temporary candidates and test outputs are removed after installation; the shared
+installer is still the older release. No separate preview app is retained.
+
+## Two installed applications — 2026-11-17
+
+Moved the existing egui EPUB build into `/Applications/Polymath.app` and the
+GPUI build into `/Applications/Polymath GPUI.app`. Display names are Polymath
+and Polymath GPUI. Removed the replaced older egui bundle and the previous
+development bundle paths; no Cargo rebuild or duplicate app copy was created.
+The egui bundle uses its canonical `local.polymath.app` identity and local
+signing certificate. GPUI retains its separate bundle identity and ad-hoc
+signature. Existing preferences and document defaults were not changed.
+
+Both relocated bundles passed deep strict signature verification and launched
+from their installed paths. Packaging shell syntax, bridge Python syntax and
+Git whitespace checks passed. Accessibility-based window inspection was denied
+by macOS; no new visual acceptance is claimed. This is an installation/name
+change to previously tested binaries, not a new application release. The shared
+DMG remains the older release. Receipt: `../artifacts/app-consolidation-20261117.json`
+relative to the app checkout.
+
+## EPUB zoom, fullscreen and page numbers — 2026-11-14
+
+The egui preview now offers 50–300% content zoom, Fit to page, fullscreen reading
+and screen-based page numbers within each section. Narrow panes group viewing
+controls under View and keep contents and pagination inside their own bounds.
+Fullscreen restores the previous contents visibility and native window mode.
+
+The offline preview build, `./packaging/verify.sh quick` and deep strict signature
+verification passed. All 16 checks in `tests/android_epub_native.py` passed on the
+final signed binary, including keyboard zoom/reset, page-count reflow, first/last
+page detection, fullscreen/Escape/workspace restoration and real-book toolbar
+activation. The fixture changed from 27 pages at 100% to 42 at 130%, then returned
+to 27; End reached page 27. Inspected the fitted/fullscreen cover, prose, and
+compact split panes. The supplied Volume 13 EPUB remained byte-for-byte unchanged.
+
+Evidence: `artifacts/epub-layout-native/report.json` and adjacent screenshots.
+The native harness activates and normalizes only its owned window after macOS
+fullscreen transitions. Pinch uses the existing egui zoom gesture input; no
+physical trackpad gesture was automated. This remains a focused egui preview,
+not full release acceptance or GPUI migration completion.
+
+Preview executable SHA-256: `e9af48eab46fea1e39cdcb71cd366e623ebdd6764690d2aff92d28df1477647d`
+
+## EPUB reading layout and keyboard access — 2026-11-14
+
+Updated the separately signed `dist/Polymath-Egui-Preview.app` with a centered
+reading column, viewport-fitted cover, independently scrolling wrapped contents,
+compact navigation, section progress and keyboard help. UI UX Pro Max and Taste
+Design guidance was applied within the existing native theme and controls.
+
+`./packaging/verify.sh quick`, the offline release-profile preview build and deep
+strict code-signature verification passed. `tests/android_epub_native.py` passed
+all 13 focused native checks against this signed executable. Actual key events
+verified arrows, Page Up/Down, Space/Shift+Space, Home/End, C, F6, Enter and leaving
+the reading area with Tab. Wheel scrolling, independent contents scrolling,
+Settings shortcut isolation and narrow split-pane behavior passed. Existing EPUB
+and Android disconnected-state regressions also passed.
+
+Inspected the supplied Volume 13 cover and prose in dark/light appearances, plus
+the narrow split view. The supplied EPUB's hash remained unchanged. Evidence and
+the executable hash are in `artifacts/epub-layout-native/report.json`; screenshots
+are beside it. The harness normalizes only its own window geometry using existing
+Accessibility permission. No physical phone transfer or full release acceptance
+is claimed; the separate GPUI migration is outside this change.
+
+Preview executable SHA-256: `706f9db6e0916ba923f6308affc9cc9df93be5a0147f30290d03962188669d48`
+
+## Android files and EPUB egui preview — 2026-11-14
+
+The development preview is `dist/Polymath-Egui-Preview.app`, with bundle identifier
+`local.polymath.egui-preview`. It adds an embedded Android USB browser and read-only
+EPUB tabs to egui. Applications, the canonical source bundle and shared installer
+were not replaced. This is a separately signed preview, not a new release version.
+
+`./packaging/verify.sh quick` passed. Six focused Rust regressions passed: Android
+worker failure/cancellation, safe filenames, refusing destination overwrites, EPUB
+resource paths, spine/contents parsing and original-file preservation, plus
+workspace switching with document/undo preservation. Receipts are in
+`artifacts/android-epub-tests.log`. Later UI-only changes were checked in the final
+native preview rather than rebuilding the full test executable again.
+
+The preview build passed with `CARGO_BUILD_JOBS=1 cargo rustc --locked --offline
+--release --bin polymath -- -C opt-level=1 -C codegen-units=8`, retaining thin LTO.
+The C helper built with warnings treated as errors. Bundled libmtp/libusb loading,
+EPUB Viewer metadata, license notices and deep strict code-signature verification
+passed. The app is ad-hoc signed, not notarized.
+
+`tests/android_epub_native.py` passed all seven focused checks against the signed
+preview: Android disconnected discovery, EPUB chapter/contents navigation,
+tab identity/theme/original preservation, EPUB 2 NCX navigation, encrypted chapter
+rejection, restoration of an open EPUB tab, and Settings opening the embedded
+Android workspace. Light and dark screenshots were inspected; the initial
+unpainted light backgrounds were fixed and rechecked. The report, executable hash,
+synthetic books and screenshots are in `artifacts/android-epub-native/`.
+
+Physical USB transfers were **not tested**, at the user's request. Android copies
+individual files; it does not yet copy folder trees. EPUB is a simplified reflowed
+reader, without publisher CSS, fixed-layout SVG chapters or DRM support; see
+[Reader](READER.md) for the complete scope. This focused validation does not imply
+full application release acceptance or completion of the separate GPUI migration.
+
+Preview executable SHA-256: `612f2bd401798283495ff9e590bd039f767995e7efa1ba18eab03106c00ab214`
+
+## Installed Polymath 0.8.4 — 2026-11-08
+
+Version 0.8.4 build 62 is installed in Applications and the shared DMG. The optional
+Pocket voice is now **Raphael (Pocket Fast)**. This is a name change only: audio,
+engine settings, model weights and private embedding paths are unchanged.
+
+Quick checks and the full signed release pipeline passed. Separate native launches
+with isolated preferences verified that `Samantha (Pocket Fast)` migrates to
+`Raphael (Pocket Fast)`, while `Samantha (English (US))` stays unchanged. No speech
+was generated for this rename check. Receipts: `target/voice-rename-qa/`.
+
+The previous installed app and helpers exited normally before replacement. The
+new app launched with a visible window and the saved Raphael selection. Installed
+and canonical app hashes match; both current DMG copies match. Deep signature and
+DMG verification passed. Superseded app and temporary installer copies were removed;
+preferences were backed up and private voice files were preserved.
+
+Installed executable SHA-256: `4516726e76a03ca5263f00e258eb9de802452667ee51b1f58db5eb9bc027a46a`
+
+DMG SHA-256: `b37e57bcc37c00013476b287df543b7cb98cbf2af3b1868a2e83640ef8d7ee97`
+
+## Previous Polymath 0.8.3 validation, 2026-11-08
+
+Version 0.8.3 build 61 is installed in Applications, and the saved reading voice is **Samantha (Pocket Fast)**. Reader and global read-aloud share this choice. The existing LuxTTS and trained Qwen profiles remain available. Pocket is currently a reference-conditioned clone, not a fine-tuned replacement of equivalent voice quality.
+
+The on-demand native runtime streams into AVAudioEngine with a two-second source-PCM queue and pitch-preserving 0.85× playback. The signed helper passed normal completion, Stop, owner exit and cancellation-during-startup checks, reaping its runtime each time. Signed helper timings were 0.7421 seconds on the first launch and 0.2481/0.2261 seconds on subsequent launches under concurrent QA load. No universal sub-0.7-second promise is made.
+
+Actual installed-app Control+Option+R selection checks reached playback state in 0.8237 and 0.1950 seconds. These include shortcut/selection/app overhead but are not microphone measurements of audible onset. The staged files and helper disappeared after completion. The second check initially used an immediate broad file assertion between sequential unlinks; checking the exact request files after cleanup confirmed removal. Receipts are in `target/pocket-speech-qa/`.
+
+The full signed release pipeline passed document/editor, Reader routing, normal Finder reopening, background services, speech supervisor and speech-panel checks. Rust incremental checks, formatting, signature verification and DMG verification passed. The installed bundle, canonical dist bundle and shared DMG were updated; the superseded app and temporary candidate were removed. Private voice embeddings and gated weights stay outside the installer.
+
+Installed executable SHA-256: `288e3e3fba7841208d8c315421705ab9f5fed4982796602cfe146af5a972e2b2`
+
+DMG SHA-256: `ac8445b27870d54d6c7b5824c0f2ed5aeb2a1ff82cab7552a5a15dc77ac2aba1`
+
+## Previous Polymath 0.8.2 validation, 2026-11-08
+
+Version 0.8.2 build 60 is installed in Applications. Read-aloud now uses a nonactivating bottom-right panel with preparation feedback, voice name, elapsed time and Stop. Cloned speech displays a waveform calculated from the generated audio, without system audio recording or another permission. Reduce Motion uses a static waveform. Focused native captures cover preparing, speaking, reduced-motion and error states; Stop hides the panel and cancels playback. System voices show activity rather than a measured audio waveform.
+
+Normal-launch testing reproduced the invisible-window failure in 0.8.1 and verified repeated Finder reopening in 0.8.2 without agent control. The installed-app acceptance test also clicked the actual Dock icon and verified a visible main window. With that window closed, Control+Option+R showed the panel and started an observed afplay process using the trained voice. Repeating the shortcut produced only one generation; Stop removed both the player and panel. Normal UI Quit stopped the speech runtime. The receipt and playing-panel capture are in `~/Desktop/Samantha Voice Clips/Training/`.
+
+Speech generation now selects the trained cache before engine startup, wakes the UI when its worker completes, ignores identical active requests and removes staged text on early cancellation. Local model generation still takes time; preparation feedback does not imply instant playback. The engine supervisor checks its own loopback listener during shutdown and terminates only its owned runtime process group within the app's shutdown grace period. Owner exit, termination and a deliberately slow listener shutdown passed integration tests while unrelated processes remained alive.
+
+Quick checks and the signed release pipeline passed, including document/editor, background, normal-reopen, speech-supervisor and read-aloud panel checks. Optional broad screenshots were disabled; focused panel captures were inspected. Deep signatures and DMG verification passed. Applications, canonical dist and the shared installer contain the verified release; temporary candidates and the replaced app were removed. Existing preferences, documents, voice profiles and model caches were preserved.
+
+Installed executable SHA-256: `b068c37ccce352a23141cc80034bd3b7075fe21e25211b365ab4c3287d1a7edf`
+
+DMG SHA-256: `74f06215770ac5e353018375a114b50252a6241142432cb207a430ba434770c2`
+
+## Previous Polymath 0.8.1 validation, 2026-11-08
+
+Version 0.8.1 build 59 is installed in Applications. Imported fine-tuned Qwen 0.6B profiles use a private, offline cache selected by their local manifest, while keeping a standard Qwen profile in the bundled engine API. The importer validates all model-file SHA-256 values. The original downloaded model and the reference-only Qwen and Lux profiles remain intact. The aligned read-aloud card from 0.7.9 is retained.
+
+A native speech supervisor now owns a dedicated runtime process group from launch. It handles app exit even before Python finishes importing, fixing the observed cold-start orphan race. The bundled supervisor integration check passed for owner exit and direct termination, including removal of a grandchild while an unrelated process remained alive. This check is now part of the release pipeline. The final native suite also left no speech runtime behind after its early Voice-settings close.
+
+Quick checks, formatting, signed native document/editor tests, close/Finder/Control-R/background-helper checks, deep signatures and DMG checksum verification passed. The final release reused the compiled Rust binary after the packaging-only supervisor correction. Optional broad screenshots were disabled; the unchanged voice-card layout has the focused light/dark captures documented in 0.7.9. Canonical dist and shared installers match, and the temporary candidate and superseded installed app were removed.
+
+The owner-authorized voice dataset contains 360 segments / 20m14.51s from 312 source passages, split by scene into 329 training, 22 validation and 9 test examples. Ten LoRA epochs completed on server 230's available Ada GPU capacity. Final held-out loss was 9.2285; a 0.15 adapter mix was selected after novel-sentence comparisons, and the unstable 0.5 mix was excluded. The three-sentence speaker-similarity difference against the reference-only baseline was small (0.6969 versus 0.6947), so no broad subjective improvement is claimed.
+
+The final fused Mac sample produced 8.96 seconds of audio and transcribed exactly with local Whisper; its mean speaker similarity was 0.7424 to six references. A repeated cold request took 82.53 seconds during compilation, with sampled process RSS 724.4 MiB, excluding Metal allocations. Model plus codec remains about 2.4 GB; training does not shrink it. The model was loaded from the isolated cache with Hugging Face networking disabled and unloaded on shutdown. The Windows-format model matches the independently fused server file byte for byte and generated speech with the included runner on Linux/CUDA. The Windows .bat setup pins a different Torch version and has not been executed on Windows; this export is a voice/model pack, not an EXE of Polymath.
+
+Training peak PyTorch allocation was 2741.2 MiB; fused playback peak was 2720.4 MiB. Own bounded jobs finished, and server 230's prior GPU usage returned to 12751 / 9430 MiB with 32 GiB free disk. No existing services were stopped or GPU memory cleared; server 225 was unchanged. Training provenance, receipts, source passages, comparisons, Mac/Windows packs, adapter archive and checksums are in `~/Desktop/Samantha Voice Clips/`.
+
+The initial global `Control+Option+R` check generated the expected paragraph through the trained Qwen cache with the main window closed, then checked engine shutdown. That test observed generation completion rather than asserting the audio-player process; the 0.8.2 follow-up strengthens this acceptance check. The saved narration preference selects `Samantha (Trained)`. The original receipt is retained as `~/Desktop/Samantha Voice Clips/Training/native-readaloud-receipt-0.8.1.json`.
+
+Installed executable SHA-256: `6d15a78d97d388435409fa905fb58d2f173c3888a42bc6ed0302041c9f4a03a3`
+
+DMG SHA-256: `be3e5a2094b3093e0b14a6da6dfd3e73f517322ee50bb84558852914257a2e73`
+
+## Previous Polymath 0.7.9 validation — 2026-11-08
+
+The read-aloud card now aligns visible labels above its voice selector and text field. The selector fills the card width, truncates long names with the full value on hover, and exposes its label to accessibility. Native-voice pace uses the same left edge. PDF and typed-text playback actions use consistent compact buttons, with PDF availability beside its action. The selected cloned voice and speech behavior are unchanged.
+
+Quick checks and the signed release pipeline passed. The first broad screenshot pass timed out capturing an unrelated presentation full-screen view; the functional native suite was rerun with optional screenshots disabled and passed, along with background-helper and Finder/Control-R checks. Focused signed-app screenshots of the scrolled read-aloud card were inspected in light and dark mode at `target/readaloud-qa/readaloud-light.png` and `readaloud-dark.png`. Both show aligned, unclipped fields and actions. Deep signatures and the DMG checksum passed. Version 0.7.9 build 57 is installed in Applications; the current dist and shared installers were replaced and temporary candidates removed.
+
+Installed executable SHA-256: `1e96f6399cb604ba7286afe1354a50c71974f546ebe5d63d9a27b5f5d9b04c23`
+
+DMG SHA-256: `3771887cabafaeb85a80d1d1ba9af59cc03812fe54562f3ecf8f3b404994954f`
+
+## Previous Polymath 0.7.8 validation — 2026-11-08
+
+The Samantha film-audio collection now has 312 screenplay-and-subtitle-matched passages, totaling 20m36s of caption-timed speech, with individual WAV files, timestamps and transcripts in `~/Desktop/Samantha Voice Clips/Samantha passages`. The complete listening archive is 21m38s with short gaps. This is a dataset archive; the active voice profile uses one clean 12.3-second reference and has not been trained on the full archive. Automated labeling can miss or misassign passages, so review clips before reuse.
+
+The saved `Samantha (Her 2013)` profile uses local Qwen3-TTS 0.6B with the tested 12-second reference; the older LuxTTS profile remains as a backup. A second 21-second reference was tested. With the same output sentence, Qwen 12-second and 21-second references had mean speaker-embedding similarities of 0.714 and 0.677 to the existing six film samples, versus 0.567 for LuxTTS. Whisper transcribed the Qwen output exactly. The Qwen 12-second preview is in the Desktop collection. Generation took about 46.5 seconds for 9.1 seconds of audio in this local test, so longer passages can take time. The 2.4 GB Qwen model stays in Application Support, outside the DMG.
+
+`./packaging/verify.sh quick` passed. The signed release candidate passed native document/editor checks, window close and Finder reopen, global `⌃R`, background-helper shutdown, deep code-signature verification and DMG checksum verification. `/Applications/Polymath.app` is 0.7.8 build 56 and launched with both global helpers. The installed executable matches the signed candidate. The canonical `dist/Polymath.dmg` and shared installer match. Temporary candidate app and DMG were removed after installation.
+
+Installed executable SHA-256: `6b08a71c059e764a5c888be05a6335ab3102d4682e3716fac492e6577995cc13`
+
+DMG SHA-256: `ee5a0f174896dc48f6213da82fca16cf42f37ab9d95502318dffa9a2858950fa`
+
+## Previous Polymath 0.7.7 validation — 2026-11-07
+
+Finder document-open events now restore the main window when Polymath remains active in the menu bar. The Reader shortcut defaults to global `⌃R` and can still be changed in Settings → Shortcuts. The macOS clipboard helper registers that shortcut, activates Polymath, opens Reader, and focuses its window.
+
+`./packaging/verify.sh quick` passed. The release build and signed native smoke test passed. The background smoke test sent a Finder-style open event to the exact hidden app process, then exercised global `⌃R`; both restored the window. Swift type checking passed with existing deprecation warnings. The signed 0.7.7 build 55 is installed at `/Applications/Polymath.app`, running with its dictation and clipboard helpers. A live `⌃R` press from another app focused the Reader window. The installed and dist executable hashes match, strict deep code signatures pass, and `hdiutil verify` passes for the canonical DMG. Both installer copies have the same hash.
+
+The local Samantha voice profile was rebuilt from six shorter samples with matching transcripts after a speaker scan found mixed-speaker boundaries in two earlier samples. The exported Desktop collection contains 129 speaker-screened passages from the provided movie, including short and long turns. A second pass found no strong speaker mismatch within those exports. The voice preview generated successfully with the corrected profile. Automated speaker matching cannot certify every audible moment; individual clips should be listened to before reuse.
+
+Installed executable SHA-256: `107a3583047835873ff02738d421bb372d56c5abdfe1aa5c1cea7e7852cdacb9`
+
+DMG SHA-256: `522fe373b8319f59722105037231d876346d47c4d17cf77801cd9dd42f4384d4`
+
+## Previous Polymath 0.7.6 validation — 2026-11-06
+
+Settings → Shortcuts now has a saved **Open Reader** key, defaulting to `⌘R` while Polymath is focused. `⌘1` remains an alternate Reader key. The change control records a new modifier-and-letter shortcut, keeps common editing keys reserved, and rejects conflicts with Clipboard History and Read Aloud. Escape cancels recording without closing Settings. Changing pages or closing Settings ends recording.
+
+The locked offline one-job release build, signed-app `tests/native_smoke.py` and `tests/background_smoke.py` passed. The focused `tests::reader_shortcut_uses_saved_key_and_releases_previous_key` and `settings::format_tests::reader_shortcut_keeps_common_edit_keys_available` regressions passed in the app test binary. The light Settings capture was inspected: Open Reader shows `⌘R` and its Change control, with the other shortcut cards aligned below it. A live `⌘R` keypress moved the installed app from Home to Reader. Strict deep signatures passed for the installed and dist bundles; `hdiutil verify` passed for the DMG. `/Applications/Polymath.app` is version 0.7.6 build 54 and is running with both menu bar helpers. The superseded 0.7.5 app was removed after the new app launched successfully.
+
+`packaging/verify.sh` now provides lint, quick incremental check, one exact app test, debug visual QA, and signed release-candidate tiers. Its lint and focused test modes passed; the release-tier commands passed individually during packaging. This run took longer because the prior `cargo clean` had removed the shared cache and the first `cargo test` command unnecessarily compiled integration targets. The cache is retained for future edits; its size after the release and focused test is about 2.3 GiB, with 51 GiB free on the data volume.
+
+Installed executable SHA-256: `4efaf35b6cfa9d87dada3988abd0b07879cc74c1fcc5c789901308d82020ca95`
+
+DMG SHA-256: `e6f3692b73258a65b7783e2b5c8312be2cf79043e56abfa62f1b6953f49ef2d1`
+
+## Previous Polymath 0.7.5 validation — 2026-11-06
+
+Markdown Reader now offers a visible **Read aloud** control, a **Read paragraph aloud** context action, and a floating Stop control while speaking. The Reader speaks rendered Markdown text. Settings → Shortcuts also includes a configurable global **Read selection aloud** key, defaulting to `⌃⌥R`. The menu bar helper reads selected text from the focused Mac app while Polymath's main window is closed; its clipboard fallback restores the previous clipboard contents. The helper stays available even when clipboard capture is disabled, and Settings rejects a shortcut that conflicts with Clipboard History.
+
+The focused Markdown rendering test, Swift helper self-tests, and live shortcut registration passed. The locked offline one-job release build, `tests/native_smoke.py`, and `tests/background_smoke.py` passed against the final signed bundle. Native screenshots were inspected for the full-width Markdown toolbar and Settings shortcut card. Strict deep signatures passed for the installed and dist bundles, and `hdiutil verify` passed for the DMG. `/Applications/Polymath.app` is version 0.7.5 build 53, running with its dictation helper and the clipboard/read-aloud helper; both DMG copies match. The superseded 0.7.4 app was removed after the new app launched successfully. `cargo clean` removed 55,032 disposable files (16.7 GiB logical), increasing free space from 39 GiB to 54 GiB. The installed app, source and current installers remain available.
+
+Installed executable SHA-256: `a4da996bd012c353d341931a2f6a4204859f5069a953dab25309745467155387`
+
+DMG SHA-256: `53b58ffac9caa7e6c023e486387bcde7c944c79aee47a2cf9b17988113824e21`
+
+## Previous Polymath 0.7.4 validation — 2026-11-06
+
+Video Studio now has a visible Play/Pause button and a full-width seek bar below the enlarged frame. Playback renders disposable 30-second local preview sections with the cut's video, source/added audio, timed titles and basic transitions; paused playback holds its position. Reader video fills the screen in full-screen mode. Its bottom controls appear on entry and during pointer activity, then hide after two seconds of inactivity. Finder/Dock reopening restores the main window after the red close button leaves clipboard and dictation running in the background.
+
+The locked offline one-job release build, Rust formatting/check, Python syntax and whitespace checks passed. The final signed app passed `tests/video_editor_e2e.py`: preview progression and pause, muted source and added soundtrack in preview, transition/title output, split/delete, MP4 and M4A export, unchanged source hashes and temporary preview cleanup. Its native capture confirms the Play button and full-width seek bar. The Reader full-screen captures confirmed controls visible on entry and hidden while idle. `tests/background_smoke.py` passed native hide, Finder reopen, and clean shutdown of both shortcut helpers. Strict deep code-signature checks passed for the staged, dist and installed bundles; `hdiutil verify` passed for the DMG.
+
+In the final synthetic video run, main-process RSS was 172.2 MiB at startup, 291.8 MiB before closing the cut and 289.4 MiB afterward; two further open/close cycles ended at 289.4 MiB. This shows no accumulation over those cycles, though it is not a peak-memory bound for large media. `/Applications/Polymath.app` is version 0.7.4 build 52 and is running with its clipboard and dictation helpers and an on-screen Reader window. The installed executable matches the tested signed bundle; the dist and shared installer DMGs match. The old 0.7.3 app bundles were removed. `cargo clean` removed 13,268 disposable build files (4.4 GiB); free space after cleanup is 54 GiB.
+
+Installed executable SHA-256: `7af3fe7d953bc3f21a602e2edf2954d378e2f217319836552a5406176ad65667`
+
+DMG SHA-256: `3ad96560a652c5060b7f73d822d6ff5066619c7bdcbe90a034d195ec74024c90`
+
+## Previous Polymath 0.7.3 validation — 2026-11-06
+
+Video Studio now has Rust-native panels for seven basic clip-boundary transitions and timed text overlays. Its existing local FFmpeg export path renders these into MP4; it does not bundle OpenShot or add a Qt/Python runtime. The timeline includes a title lane, clickable transition boundaries, a clearer draggable seek bar, 10-second Left/Right seeking, a larger preview, and aligned split/delete/zoom controls. **Close video** clears the cut, its output path, audio, effects and preview textures; **Delete segment** still leaves source audio available for M4A export.
+
+The locked offline one-job optimized build and signed bundle passed. The signed-app `tests/video_editor_e2e.py` passed twice with synthetic video and audio: trim, reorder, dissolve output duration and blended frame, rendered title pixels, split/delete, MP4 and audio-only M4A exports, source hashes, Recent registration and close/reset. The first native capture exposed a horizontal-layout error in the Text inspector; it was fixed, rebuilt and the second capture confirmed the frame, title and inspector align inside the window. `tests/background_smoke.py` passed window hide/restore and shutdown of both helpers. Rust formatting, Python syntax and `git diff --check` passed; `codesign --verify --strict --deep` passed for staged and installed apps, and `hdiutil verify` passed for the DMG.
+
+Measured main-process RSS in the final signed-app run was 167.5 MiB immediately before closing a video and 165.0 MiB afterward, a 2.4 MiB decrease. After two more open/close cycles, post-close RSS was 106.9 and 84.3 MiB. macOS can retain or reclaim allocator and graphics caches independently of the editor; the repeated cycles showed no accumulating RSS. The editor drops clip thumbnails, preview textures, audio, transition and title state on close. These measurements are from a synthetic 960 × 540 two-clip cut, not a peak-memory bound for large media.
+
+`/Applications/Polymath.app` is version 0.7.3 build 51 and is running with its dictation and clipboard helpers. The installed executable matches the tested signed bundle. The shared and dist installer copies have the same SHA-256. The temporary OpenShot reference checkout and superseded 0.7.2 app bundle were removed; `cargo clean` removed 6,335 disposable build files (2.3 GiB logical). Filesystem free space after cleanup is 55 GiB. The installed app, source and current DMGs remain available.
+
+Installed executable SHA-256: `439d5ed3fb2afe851b1e999eb04d1dd9a4c520ed3988e4115c31b85bd0ad8127`
+
+DMG SHA-256: `4460f19b44bd635ab2142bcec3f7d12429873be2f807b5b6e1554918360af7c8`
+
+## Previous Polymath 0.7.2 validation — 2026-11-06
+
+Video Studio now shows sound from imported videos in a selectable Source audio lane and added sound in a separate Added audio lane. The playhead time includes hundredths of a second. **Split at playhead** partitions a selected video or audio segment; splitting video also partitions its linked source sound. **Delete segment** removes the selected part without touching the source file. Removing every video segment retains audio, and audio-only cuts export as M4A. The video export path normalizes audio timestamps after mixing.
+
+The four focused pipeline tests passed. `tests/video_editor_e2e.py` passed against the debug executable and signed release bundle with synthetic video and audio: trim, reorder, split, delete, source-audio alignment, MP4 and M4A export, usable mixed sound, unchanged source hashes and Recent registration. Its native timeline capture was inspected. `tests/native_smoke.py` passed Reader and editor routing, document previews and save/reopen. `tests/background_smoke.py` passed window hide/restore and helper shutdown. The locked offline single-job release build, formatting, Python and shell syntax, `git diff --check`, strict deep signing for the installed app, and DMG verification passed.
+
+`/Applications/Polymath.app` is version 0.7.2 build 50, running with one main process and its dictation and clipboard helpers. The installed executable matches the tested signed bundle. `dist/Polymath.dmg` and `../installers/Polymath.dmg` have the same SHA-256. The previous Applications bundle was moved to Trash. `cargo clean` removed 68,483 disposable build files (31.2 GiB logical); filesystem free space increased from 24 GiB to 51 GiB. The installed app, source and installers remain available. A future source build will recreate the Cargo cache.
+
+Installed executable SHA-256: `aea1bdc937c2be650f7e5ae62bb0993bd92d67dac0ea9231c713791243fb2a26`
+
+DMG SHA-256: `152c8e0b45b2779d6649ee67789efc4b0d2aaf6dd95dfcb6202d4dce0ec19d2f`
+
+## Previous Polymath 0.7.1 validation — 2026-11-06
+
+Video Studio now maps a horizontal two-finger swipe over the timeline to the playhead and updates its current/total time; the ruler remains clickable and draggable. Its header has **Close video/clip**. Writer, Sheets and Slides file tabs now offer a discard confirmation for unsaved work, including a spreadsheet cell still being edited; PDF Tools has **Close PDF**. Files & privacy has a Mac-only button to open the separately installed Android File Transfer app. The installed Google agent was running, but no Android device was connected, so automatic device-window opening and drag and drop were not exercised. A read-only `sfltool` check unexpectedly requested macOS authorization; it was canceled, and no system permission or login setting was changed.
+
+All 72 application tests passed before a small extra spreadsheet close guard; the focused editor safety test passed again afterward. The locked, offline, one-job release build passed. The signed 0.7.1 bundle passed `tests/native_smoke.py` for Reader previews and editors, `tests/background_smoke.py` for window hide/restore/Quit and helper shutdown, and `tests/video_editor_e2e.py` for trim, reorder, audio handling, export, Recent and untouched source files. The timeline capture was inspected. Strict deep signatures passed for the staged, `dist` and installed bundles. `hdiutil verify` passed for the DMG; both installer copies have the same SHA-256. `/Applications/Polymath.app` is 0.7.1 build 49, launched with one main process and two background helpers; its executable matches `dist`. The real trackpad gesture still needs a hand test on the Mac. The version rollover rule is in [Releases](RELEASES.md); the already installed 0.6.10 build 48 remains labeled as it was actually shipped.
+
+Installed executable SHA-256: `4917c5dd1d9b00d52fe4f19e345cfc2a6459466dcce6c7268b9efbbb5bb98c8c`
+
+DMG SHA-256: `55f7e72153a2ded5fb07716cc7f433ea339c6381cdc8ac82a016650d96a2b457`
+
+## Previous Polymath 0.6.10 validation
+
+The Whiteboard toolbar labels now share the icon row's height, and its 1,000-point-width layout keeps the size value on that row. Select-drag on empty canvas draws a visible box and selects fully enclosed objects. The selected group can move, nudge, duplicate, come to the front, delete and undo. Reader opens Markdown as a formatted, read-only page with a source toggle. Search switches to line-numbered source. The clipboard helper uses a Polymath-specific menu bar mark derived from the app emblem. Its menu offers Read Selection Aloud and Stop Reading for selected text in other Mac apps, using the voice chosen in Polymath, including cloned voices. The project's six registered design references were consulted for the alignment, preview and icon changes. All 69 application tests passed, including new Whiteboard group selection, Markdown preview and menu-action checks; the light-theme Whiteboard group and Markdown preview screenshots were inspected. The Swift helper passed typechecking.
+
+The locked, offline, one-job release build passed. The signed 0.6.10 app passed `tests/native_smoke.py` for reader previews, editors, media, save/reopen and Markdown rendering, and `tests/background_smoke.py` for window hide, restore and helper shutdown. The final light-theme Home and Markdown captures were inspected; the Home library welcome card now uses the light palette. Strict deep signatures passed for the staged, `dist` and installed bundles. `hdiutil verify` passed for the DMG. `/Applications/Polymath.app` is 0.6.10 build 48 and launched with one main process and two background helpers. The installed and `dist` executables match, as do both installer DMGs. Live cross-app selection reading in Codex and real cloned-voice generation were not exercised by these automated checks; the native helper compiles and the event/narration path has focused tests.
+
+Installed executable SHA-256: `4d161bfe5b5dac4d081983f2ae2473da6c83f71a9485949452fef6074d17aa7b`
+
+DMG SHA-256: `206c5ed18b5dbd4d262fbdb8209cfce3e36aa9f40937d50301adfd8b84268eee`
+
+## Previous Polymath 0.6.9 validation
+
+The shared top bar now labels the file action **Open** and leaves Light/Dark selection in Settings → Appearance. The sun/moon shortcut was removed from the top bar. All 65 application tests passed, including an accessibility-tree check that the old theme button is absent and Settings can select Dark and Light. Rust formatting, Python syntax and `git diff --check` passed. The separate `tests/home_ui.rs` suite currently has six failures in Home layout/control tests; its renderer was not changed in this pass, and the removed obsolete theme-icon test was replaced by the application-level Settings check.
+
+The locked offline one-job release build passed. The signed 0.6.9 bundle passed `tests/whiteboard_reopen_native.py` with an isolated profile; its native screenshot shows **Open**, the clipboard icon and Settings gear without a theme icon. `tests/background_smoke.py` passed for window close, restore, background clipboard and dictation helpers, and Quit. Strict deep signatures passed on the staged, `dist` and installed app bundles. The DMG passed `hdiutil verify`, and both installer copies have the same SHA-256. `/Applications/Polymath.app` is 0.6.9 build 47 and runs with one main process and two helpers. The installed and `dist` executables match. The previous 0.6.8 process stayed resident after normal Quit with no visible window, so it was stopped with SIGTERM before replacement. Superseded bundles, installers and the temporary build stage were moved to Trash; macOS retains their disk space until Trash is emptied.
+
+Installed executable SHA-256: `3401121f4cb22f560adbf4dfe0fd5c6d05671fda2f4790f5b5fdbdd10ebe0401`
+
+DMG SHA-256: `46435682d6957ee07b1d1560d59a0f6414ef2f72d297f041438c4bd2b3c7d5b8`
+
+## Previous Polymath 0.6.8 validation
+
+Whiteboard opens to a local board library at app start. New board uses the fresh canvas on first launch; existing boards show their names and item counts with Open and Rename actions. The editor exposes Save board (⌘S), Rename and All boards, while keeping automatic saves. The library and editor were rendered and inspected in light and dark themes at `target/native-qa/whiteboard-068/`. A two-board render caught and resolved a nested-scroll clipping error before installation. A saved-board round trip test confirms names and objects survive reopening; a separate regression confirms that malformed saved data is never overwritten. All 65 app tests passed. Rust formatting, Python syntax and `git diff --check` passed.
+
+The one-job locked offline release build passed. The final signed bundle passed `tests/whiteboard_reopen_native.py` with two synthetic saved boards across two launches; its reopened screenshot was inspected. `tests/background_smoke.py` passed for window close, restore, background clipboard and dictation helpers, and Quit. Strict deep signatures passed on the staged, `dist` and Applications app bundles. The DMG passed `hdiutil verify`; both installer copies match. `/Applications/Polymath.app` is 0.6.8 build 46 and runs with one main process and two helpers. The installed and `dist` executables match. User board storage was not used by the native tests. Superseded app bundles, installers and temporary stages were moved to Trash for reversible cleanup; macOS retains their disk space until Trash is emptied.
+
+Installed executable SHA-256: `ce1e9a44e59b7058c41bff32d4600e59330b5a73b541fa36e15ac83b073e40d1`
+
+DMG SHA-256: `1277fa7214d5c4486eff06398965a0f7955305eb2bf500a94d37b6ed0a38c87a`
+
+## Previous Polymath 0.6.7 validation
+
+Whiteboard now lets Hand select and move the topmost object under the pointer while dragging empty canvas still pans. A selected object shows four resize corners and a rotation handle on a short stem; Shift snaps rotation to 15° steps. The ink picker offers Pencil, Pen, Marker, Brush and Highlighter, and older saved strokes reopen as Pen. The on-canvas selection controls were rendered and inspected in both themes, and the ink picker was inspected in light theme, in `target/native-qa/whiteboard-066/`. The project’s six registered design references were reviewed for this native UI change; the menu uses the app’s existing neutral surfaces and warm Whiteboard accent.
+
+The built-in read-aloud voice default missed the installed `Samantha (English (US))` name and fell through to the first English (US) entry, `Albert`. For the same local test passage, `say -v Albert` produced 22.34 seconds of audio and Samantha produced 15.29 seconds. New installs now choose Samantha when available; the voice picker places common voices first and Settings → Voice has a saved 140–260 words/minute pace control for macOS voices. All 60 app tests passed, including the default-voice and pace bound regression checks.
+
+The locked offline one-job release build, Rust formatting, Python syntax and `git diff --check` passed. The signed app passed `tests/background_smoke.py`, including window close, restore, clipboard and voice helper survival, and explicit Quit. The signed Voice settings screen opened in both themes and its captures were inspected in `target/native-qa/voice-067/`. Strict deep code-signature checks passed for the staged, `dist` and Applications app bundles; `hdiutil verify` passed for the DMG. `/Applications/Polymath.app` is 0.6.7 build 45 and runs with one main process and its two background helpers. The installed and `dist` executables match, as do both installer DMGs. The prior app and installer copies and temporary 0.6.6/0.6.7 staging folders were removed. This Mac's saved narration voice was changed from Albert to Samantha after the old app exited; all other preferences were preserved.
+
+Installed executable SHA-256: `deb64fa393ea9c71fd94d4ed954654d1ae7be99630c84804e55be14aeb377b77`
+
+DMG SHA-256: `03a99f75c4979d2b5cedb5d428a6ca684c0c0e8f42eea76c5059434b9c6bc45d`
+
+## Previous Polymath 0.6.5 validation
+
+The Whiteboard rail now keeps board actions in an overflow menu with inline rename, removes the repeated board-name field, and groups selected-object controls by position, size, rotation, flip, appearance and arrangement. The compact inspector fits through Arrange in a 1000 × 720 point native render; rotation uses text labels supported by the bundled font. An empty board displays quiet, temporary guidance. The implementation followed the available UI/UX Pro Max, Impeccable and Frontend Design skill guidance while retaining Polymath's existing color and native egui controls. Both light and dark selection renders were inspected in `target/native-qa/whiteboard-065/`. All eight Whiteboard tests passed, including keyboard interaction with board renaming and object duplication.
+
+All 54 app tests, the locked offline one-job release build, Rust formatting, Python syntax and `git diff --check` passed. The signed 0.6.5 app passed `tests/background_smoke.py` with an isolated profile, including window close, restore, clipboard and voice helper survival, and explicit Quit. The signed app also opened Whiteboard in both themes and its captures were inspected. Strict deep code-signature checks passed for staging, `dist` and Applications; the DMG passed `hdiutil verify`. `/Applications/Polymath.app` is 0.6.5 build 43, is running with its clipboard and dictation helpers, and has the same executable as `dist/Polymath.app`. Both installer DMGs have the same SHA-256. Superseded 0.6.4 app/DMG copies, a detached 0.6.1 bundle and the temporary 0.6.5 staging folder were removed.
+
+Installed executable SHA-256: `3960ebc6fa9e393911f847f2b7b9e4d586c60d463122f6ccbb2003376e187fa5`
+
+DMG SHA-256: `262051da83d146f9994f536afef551e72ba089b793938fa63018f6c4c4acbf2a`
+
+## Previous 0.6.4 validation
+
+Whiteboard now offers 16 shapes in a compact four-column picker: basic geometry, arrows, a curve, star and callout. Shift constrains proportions or snaps lines to 45° angles; arrow keys nudge the selected object by one point, or ten with Shift. Saved shapes retain their prior serialization names. The shape geometry, picker, hit testing and SVG/PNG export were checked with six focused Whiteboard tests, including keyboard interaction in both light and dark themes. Native picker captures were inspected at the app's minimum window size.
+
+Closing the window while the clipboard or global dictation service is active now hides Polymath's window and switches it out of the Dock. The menu bar service keeps both shortcuts alive. Reopening the window returns Polymath to the Dock. Explicit Quit still stops the helpers; this separate close path is checked by `tests/background_smoke.py` against native macOS window visibility and activation policy.
+
+The signed release bundle passed `tests/background_smoke.py` twice, confirming that close removes the native window and Dock presence, restore shows the window again, and Quit stops both helpers. An isolated signed-app run loaded a 16-shape board and captured it in both themes. The one-job locked offline release build, `cargo fmt --all -- --check`, Python syntax check and `git diff --check` passed. The signed bundle and installed app passed strict deep code-signature verification. The DMG passed `hdiutil verify`, and both installer copies have the same SHA-256. `/Applications/Polymath.app` is 0.6.4 build 42; its executable matches `dist/Polymath.app`. No older Polymath process was running at replacement time. The installed copy launched with one main process and its two background helpers.
+
+Installed executable SHA-256: `c71c852a84f8c1aeabe92db3c0f23fa7f21d22ecf7708df2cfb8229438b6a10c`
+
+DMG SHA-256: `0703f5db3c37b85ccb0a6d66dab9c6ed4d7af1416b31474bed0c99531bbfdcfc`
+
+## Previous Polymath 0.6.3 validation — 2026-11-05
+
+Closing the main window now uses native macOS app hide while the clipboard or voice shortcut service is active. Reopening from the menu bar restores the window without leaving Polymath in front of a black desktop. Explicit Quit stops both background helpers. The close/restore/Quit regression in `tests/background_smoke.py` passed twice against the signed 0.6.3 bundle, including native hidden-state checks. With an isolated test profile, hidden CPU stayed at 0.0%; main-process RSS fell from 184,240 KiB after 3 seconds to 157,424 KiB after a further 30 seconds. Quit returned exit code 0. This short sample found no memory growth; it does not measure long sessions with many open documents.
+
+`cargo fmt --all -- --check`, `git diff --check`, Python syntax checks, the locked offline Rust check, the native-close unit test and optimized release build passed. The signed bundle and installed app passed strict deep code-signature verification. The DMG passed `hdiutil verify`, and both installer copies have the same SHA-256. `/Applications/Polymath.app` is 0.6.3 build 41; its executable matches `dist/Polymath.app`. No older Polymath process was running at replacement time, and temporary copies of the prior app and DMG were removed. The installed Applications copy launched with one main process and its two background helpers.
+
+Installed executable SHA-256: `4678b80eaabe12d34e5791d0d7fd5c31a5ef104115785b395a497b146076088e`
+
+DMG SHA-256: `3fbdabeaca29f2f9ac7d8634291cae8015f0b3d04a1ac100d66d8cb3c9b05784`
+
+## Previous Polymath 0.6.2 validation — 2026-11-04
+
+Whiteboard now has a compact board header and grouped drawing tools, a narrower board and selection rail, clear local-save status, accessible color swatches and visible zoom controls. Home recent files and library rows use small, workspace-colored format labels instead of large outlined badges. The signed app's light and dark Whiteboard and Home captures were inspected in `target/native-qa/whiteboard-062/`.
+
+The three Whiteboard unit tests passed. `cargo fmt --all -- --check`, `git diff --check`, the locked debug check and optimized release build passed. The staged app passed strict deep code-signature verification and the signed app launched for native screenshots. The DMG passed `hdiutil verify`, and its copy in `../installers/` has the same SHA-256. `/Applications/Polymath.app` is 0.6.2 build 40, passed strict signature verification, and its executable matches the signed staged bundle. An earlier build-folder Polymath session was left running to preserve its open work; reopen the Applications copy to use this build.
+
+Installed executable SHA-256: `6dd5ddd24c7c0ae6725eb81d64ca1cd7a64f4e885e2f97d257b1c05a43e60251`
+
+DMG SHA-256: `6ae40c48d438b7c6741f8d073b10f7e36ef89e62168333953531b1f182192862`
+
+## Previous Polymath 0.6.1 validation — 2026-10-31
+
+Reader image controls are centered beneath the canvas and no longer display a large hover hint over the buttons. The source toolbar groups its read-only details beside the tabs and aligns Find and Copy to the right. The video player reserves less vertical space for controls, allowing a larger aspect-ratio-correct stage. Synthetic image, SVG and video captures in `target/native-qa/ui-layout-final-*.png` were inspected.
+
+`cargo fmt --all -- --check`, `git diff --check`, the one-job debug and optimized release builds passed. The signed bundle passed strict deep code-signature verification; its executable reports 0.6.1 build 39 in the generated Info.plist. The DMG passed `hdiutil verify`, and its copy in `../installers/` has the same SHA-256. After the owner quit the 0.6.0 session, `/Applications/Polymath.app` was atomically replaced with 0.6.1 build 39. The installed executable matches the signed release bundle, strict signature verification passed, and the new Applications process and its background helpers started.
+
+Release executable SHA-256: `d6abeb78033daa0172094f82b8e0c702e7a8dd9180c42c0d06c112c84f4c81bc`
+
+DMG SHA-256: `9ed147d46d444e99b18db137b0d5821c6301b6b593c5fe0ec0ff11c33b72f0d0`
+
+## Previous Polymath 0.6.0 validation — 2026-10-31
+
+The six-skill interface review now extends beyond Home and Reader video. Settings uses shorter windows for Appearance and Shortcuts; Compress has one Add files action in its empty state and explains how originals are handled; Ask Polymath shows a plain on-device status; app-owned notices, external-link prompts, and unsaved-work confirmation share a modal frame and clearer action hierarchy. The native captures in `target/native-qa/` and `target/apple-ai-qa/` were inspected after the changes.
+
+`cargo check --locked -j 1`, the one-job optimized release build, Rust formatting, and `git diff --check` passed. The signed 0.6.0 bundle passed `tests/native_smoke.py`, including Reader and all editor routes, theme switching, save/reopen, and the unsaved-work prompt. `tests/apple_ai_native.py` passed against the signed bundle, including an on-device response and Writer insertion. Strict deep signature verification passed for the bundle and installed app. The DMG passed `hdiutil verify`; its copy in `../installers/` has the same SHA-256. `/Applications/Polymath.app` is installed and running 0.6.0 build 38; its executable matches the tested bundle. The retired 0.5.8 Applications copy was moved to Trash after replacement.
+
+Installed executable SHA-256: `3d6a25e7a9f9b262a52b1b372cbb4d87a8a81fde1d3b9676fa984ae7e091b952`
+
+DMG SHA-256: `7ee0783f5b74093a2b0a6ce035206082f4ad2b046cd8690f032da71c581fa0a8`
+
+## Previous Polymath 0.5.8 validation — 2026-10-31
+
+Settings now has a dimmed backdrop, a clearer navigation rail, bounded content and separate Read aloud and Dictation sections. Opening Voice or switching sections starts at the top, with the Create a voice form visible. The Voicebox 0.5.0 local server is bundled as `PolymathVoicebox`; Polymath starts it on demand, owns its lifecycle, and stores profiles and model weights in `~/Library/Application Support/Polymath/Voicebox`. Voice cloning, saved voice selection and text to speech are available inside Polymath without launching a separate Voicebox app. English cloning uses LuxTTS; the first playback downloads about 1.4 GB of weights, then generation runs locally. A real synthetic 10-second sample was uploaded to the pinned server, and LuxTTS generated a WAV file. Multilingual Chatterbox cloning has not had a live generation check.
+
+All 46 app unit tests passed, including the local Voicebox API mock. `cargo check --locked`, the one-job optimized release build, Rust formatting, Python syntax and `git diff --check` passed. The signed 0.5.8 app passed `tests/native_smoke.py`; light and dark Settings captures were inspected. A separate fresh-app check confirmed that the bundled engine reached Ready and the Voice page remained at the top. Strict deep code-signature verification passed for the bundle and installed app. `hdiutil verify` passed for `dist/Polymath.dmg`, and the shared `../installers/Polymath.dmg` has the same SHA-256. The older `tests/home_ui.rs` integration selectors still fail after the earlier Home redesign; the native Home regression passed.
+
+`/Applications/Polymath.app` contains 0.5.8 build 36 and matches the tested bundle. The prior 0.5.7 process did not exit on a normal quit request, so it was left running to preserve any open work. Quit that process and reopen Polymath to use 0.5.8. Its retired bundle in Library Caches is removed automatically when the old process exits.
+
+Installed executable SHA-256: `981a408b57f1e5b09377c7ec37d5e349130ab1ff0e8b32f67092ec097350a830`
+
+Bundled Voicebox server SHA-256: `c8e7fd28b0177ad2c0bd9feb8de5f5415f73fbf3588afedd0f03a0621263967a`
+
+DMG SHA-256: `c9cf0ba60ad90f7f40ee74fde21d05a012b3e951d547724d8c171aafa28a538d`
+
+## Previous Polymath 0.5.7 validation — 2026-10-31
+
+Reader presentation previews now expose **Present** and support F5 from the first slide or Shift+F5 from the previewed slide. The Slides show fills the screen without Polymath's top bar or file tabs; Escape returns to the editor. Voice settings now connects to a separately running local Voicebox app, creates a cloned profile from an audio sample and its transcript, lists Voicebox profiles alongside macOS voices, and speaks selected PDF text, a PDF from the current page, or pasted text with the chosen voice. Stop removes Polymath's temporary narration text and playback audio. Voicebox is not bundled; no Voicebox app or model is installed on this Mac, so live clone quality and microphone sample capture were not verified.
+
+All 46 Rust app tests passed, including a local mock of Voicebox profile creation, sample upload, generation polling and WAV export. `cargo check --locked --offline`, the one-job optimized release build, Rust formatting, Python syntax, and `git diff --check` passed. The signed 0.5.7 bundle passed `tests/native_smoke.py`, including Reader-to-full-screen PPT presentation and a screenshot of the show, and `tests/background_smoke.py`, including the voice shortcut while the main window is closed. The new Reader PPT control and full-screen screenshot were inspected. Strict deep code-signature verification and `hdiutil verify` passed. `/Applications/Polymath.app` and `../installers/Polymath.dmg` are 0.5.7 build 35; Spotlight finds only the Applications copy. The previous 0.5.5 process was left running to preserve open work. Quit it and reopen Polymath to use 0.5.7; its retired bundle in Library Caches is removed when that process exits.
+
+Installed executable SHA-256: `cdad639cc8e00a9af91573655672aa16a5ebdc53fdadd454cde4e660c85f3f66`
+
+DMG SHA-256: `71c079c7a516480215053a7c0cd434dadcf9559b6c0f183944b29bc88e242d6`
+
+## Previous Polymath 0.5.5 validation — 2026-10-31
+
+Home now uses a functional opening panel, a compact launcher for all workspaces and utilities, and a file library that appears much sooner in the page. The launcher fills its final row; Continue working adapts to one, two or three recent files. Light and dark empty and populated Home screenshots were inspected using only a synthetic Markdown file. The UI/UX Pro Max accessibility, hierarchy, contrast and reduced-motion guidance was applied to the native egui implementation.
+
+`cargo check --locked`, the one-job optimized release build, Rust formatting, Python syntax and whitespace checks passed. The signed 0.5.5 bundle passed `tests/native_smoke.py`, including light and dark captures of Home, Settings, Reader, source, image, audio, video, PDF Tools, Writer, Sheets and Slides. The bundle passed strict deep code-signature verification. The DMG passed `hdiutil verify`; the shared installer has identical bytes. `/Applications/Polymath.app` is installed and running 0.5.5 build 33; its executable matches the tested bundle. Spotlight lists only the Applications copy.
+
+Installed executable SHA-256: `642d9a2fa6df63df21963b4e5fe664fa28ab8b42c7933c49db4f4876bb415455`
+
+DMG SHA-256: `9a4488cb8c7a423d239e785f3350d1b78b9ab903f6915185eb6add987c822e0f`
+
+## Previous Polymath 0.5.4 validation — 2026-10-30
+
+Applied the local UI/UX Pro Max review to the native app while retaining the existing Polymath design contract. The Reader video stage now reserves enough height for the full transport, playback speed, volume and full-screen row in the first viewport. Compress accent buttons and Settings → Info & defaults use contrasting text in both themes; the dark-theme action contrast changed from 1.79:1 to 11.73:1 for Compress and from 2.05:1 to 10.24:1 for the default-app action. The supported-format search has a taller field and a message when a query has no matches. The cross-page review and remaining follow-up observations are in [UI/UX Pro Max review](UI_UX_REVIEW.md).
+
+The locked optimized build, `cargo check --locked`, Rust formatting, Python syntax, and whitespace checks passed. `tests/native_smoke.py` passed on the signed 0.5.4 bundle, including light and dark native captures of Home, Settings, Reader, source, image, audio, video, PDF Tools, Writer, Sheets and Slides. The fresh video and Compress captures and the Settings Info capture were inspected. The signed app passed strict deep code-signature verification. The DMG passed `hdiutil verify`; the shared installer has the same bytes and its SHA-256 check passes. The installed Applications copy remains 0.5.3 while its window is open; a normal quit request did not close it, so 0.5.4 has not replaced that copy.
+
+Bundle executable SHA-256: `32bbd54a2d2339e46f5dd8646ff7c4d04a5165254f61475d40099b8ee70b98bc`
+
+DMG SHA-256: `3837e14930e20b0438cd63bfd48df5eda561f2f9ccd607c179d3eb5691a29b23`
+
+## Previous Polymath 0.5.3 validation — 2026-10-30
+
+Reader, PDF Tools and Writer now expose **Ask Polymath** for selected or supplied text. It uses Apple's on-device Foundation Models framework through an on-demand signed Swift helper; Summarize, Explain, Rewrite and a custom instruction are available. The result can be copied or explicitly inserted into Writer. Source-file prefill is capped at 6,000 characters. Private Cloud Compute is unavailable in this locally signed build because no Apple PCC app entitlement is assigned; the app rejects a `pcc` request without sending text.
+
+The signed 0.5.3 bundle passed `tests/apple_ai_native.py`: synthetic text produced an on-device response, a cloud request was rejected, Writer insertion and save succeeded, Reader source prefill worked, and switching to PDF Tools did not reuse stale Reader source text. Light and dark screenshots were reviewed. All 45 Rust app tests passed. The signed bundle also passed the full `tests/native_smoke.py` and `tests/background_smoke.py` regressions. The optimized locked build, Rust formatting, Python syntax, whitespace checks and strict code-signature verification passed; the DMG passed `hdiutil verify`. `/Applications/Polymath.app` is installed and running 0.5.3 build 31; its main executable and AI helper match the tested bundle. The shared installer matches the verified DMG, and Spotlight lists only the Applications copy.
+
+Installed executable SHA-256: `77c1a881c62cee0b7790dee15c473c712614d6a9671b694931b11a0f8ec67250`
+
+Installed AI helper SHA-256: `c19e1da1fe766bcc30e60e2f1e13bfdd4199cf4c856a798c552a659e2ad20064`
+
+DMG SHA-256: `0d3e0b2aabd4a6c818099e99f6f0672bd4fada5870fe7ea3fdfe8f6cd1e82d84`
+
+## Previous Polymath 0.5.2 validation — 2026-10-30
+
+Reader now opens two different file tabs side by side from the split icon at the right end of its tab strip. The second pane has a tab selector and close control; its divider can be dragged. Selecting that file in the main strip swaps panes. PDFs, Office previews, source, images, audio, video and archives use their existing viewers in either pane. An automation command, `app.reader.split`, selects the second tab or closes the split.
+
+All 45 Rust app tests passed. The signed 0.5.2 bundle passed `tests/reader_split_native.py` with native captures of PDF/PDF, source/PDF, PDF/image, image/audio, audio/archive and archive/video combinations in light and dark themes. It also passed the full `tests/native_smoke.py` regression and `tests/background_smoke.py`. The optimized locked build, Rust formatting, Python syntax, whitespace checks and strict code-signature verification passed. The DMG passed `hdiutil verify`. `/Applications/Polymath.app` is installed and running 0.5.2 build 30; its executable matches the tested bundle. The shared installer matches the verified DMG, and Spotlight lists only the Applications copy.
+
+Installed executable SHA-256: `4b635a1ccd57edcd3f9c1b20accc3f087606c661d08e2f0ef32faae417fa9412`
+
+DMG SHA-256: `fe0f965ec9013e6d0a4b349734d08e28b1957039cb9e53b09a98d9757269cf9f`
+
+## Previous Polymath 0.5.1 validation — 2026-10-30
+
+Settings now has a centered, compact dialog with a clearer navigation rail, a consistent header, and tighter content panels. Info & defaults places Finder associations and the supported-format search in the first view. The source-format list keeps four readable columns. Light and dark Settings screenshots were reviewed. Clipboard History defaults to Command+W; Settings → Shortcuts saves changes to that shortcut and the global dictation hold keys. Closing the main window leaves the signed menu bar helper running; a PDF text selection offers local read aloud.
+
+All 45 Rust app tests passed. The signed 0.5.1 bundle passed the full native smoke test and the background close-window lifecycle test. Its signed clipboard helper registered Command+W and passed the synthetic persistence check; the global dictation helper passed its lifecycle test and inserted synthetic text into a separate native editor. Rust formatting, Python syntax, whitespace checks and strict code-signature verification passed. The DMG passed `hdiutil verify`. The installed app and shared installer match the tested bundle and DMG; the installed app is running 0.5.1.
+
+Installed executable SHA-256: `1780c0782a287090ae6fead13bbe8af8e926a4a10f88f6f9fbd0b2089a805dbd`
+
+DMG SHA-256: `a3f11211699e833f26228297a25729feb7bbbae5d5d37598277d55400bed3d23`
+
+## Previous Polymath 0.5.0 validation — 2026-10-30
+
+Compress is now a separate native workspace with a batch queue, three quality presets, a destination picker, cancellation, file sizes and reduction results. Reader can send its open PDF, Office, image, audio or video file to the queue. PDF compression calls the existing PdfCraft optimizer; Office Open XML packages are repacked with optional embedded image optimization; local FFmpeg compresses images, audio and video. Original files are never overwritten, and a result is published only when it is smaller. See [Compress](COMPRESSION.md).
+
+The full Rust suite passed: 44 app tests and 15 Home UI tests. Compression tests used synthetic Office, BMP, WAV and MKV files to verify that the source bytes stay unchanged, outputs are smaller, Office entries survive a ZIP round trip, and repeated runs get distinct names. The signed release bundle passed `tests/native_smoke.py`, including new light and dark Compress captures. Screenshot review caught and fixed a dark icon and duplicate Add files action before the final build. The final bundle passed strict code-signature verification; the shared DMG passed `hdiutil verify`.
+
+`/Applications/Polymath.app` contains the final signed executable and matches the tested bundle. The already-running Polymath process was left open to preserve any unsaved work; relaunch is needed to use these changes. Spotlight lists only `/Applications/Polymath.app`. The temporary build bundle was unregistered and moved to Trash, and restarting Dock cleared its duplicate recent-app icons.
+
+Installed executable SHA-256: `d8651413178a9b74632ff5492f30500c7e26eef39d2fc7fab13705e698ca221e`
+
+DMG SHA-256: `531d42ea943562bbe9ad785bfdbd0faabf12a02ec338bd394b4a897ef3c85b54`
+
+## Previous Polymath 0.5.0 validation — 2026-10-29
 
 Polymath adds a native systemwide Clipboard History panel with searchable text, image and file clips, pinned entries above recents, preview, copy/paste, and a configurable shortcut. This installation uses **Command+W** at the owner's request; Settings → Clipboard can change it to Command+D later. The helper stores bounded local history with owner-only file permissions and skips concealed/transient pasteboard types and common password-manager sources. Polymath does not separately encrypt its JSON/PNG history. Existing Raycast pinned clips were not migrated: the installed Raycast v1 database is encrypted and its supported export omits Clipboard History. Raycast was left installed and its pins were not changed.
 
@@ -280,58 +995,3 @@ At that time, the installed application was `/Applications/Polymath.app` (versio
 Executable SHA-256: `d7c8bf97917c0085fafa94c4f6fc19e609e8ed4ee69c110a32e81c2c5bfafaf9`
 
 DMG SHA-256: `f894da58d759b392e7e972eb4a6ff536857b093967c6af7a534bfbf2adb721ef` (57,516,451 bytes)
-
-### Folder layout at 0.1.2
-
-The outer folder is `~/Projects/polymath`; its independent repositories are `polymath`, `reader`, `writer`, `sheets`, `slides`, and `motion`. The combined application's source is the inner `polymath` directory. The shared Cargo cache remains `reader/target`. The previous `Projects/pdfcraft` and `iris-*` source directory names no longer exist.
-
-All repository directory identities, Git histories and pre-existing uncommitted work were retained. Locked offline Cargo metadata resolves all dependencies from the renamed layout. Project-local Claude/Codex command paths and both Desktop shortcuts resolve. Motion's TypeScript check passed after its folder rename. Legacy engine package/binary names, asset provenance and compatibility identifiers remain internal; they are not the combined application's product name. No commits, pushes or global coding-client changes were made.
-
-The following records describe earlier builds and their original names. Their limitations are historical; current native checks are recorded above. This remains targeted native macOS validation, not full upstream CI, Windows/Linux/wasm coverage or Apple notarization.
-
-## Historical Iris 0.1.1 validation — 2026-10-13
-
-The redesigned Home is built in `dist/Iris.app`. The updated `dist/Iris.dmg` is also at `~/Desktop/Iris Installers/Iris.dmg`. This turn did not install or replace an application in `/Applications`.
-
-- Optimized macOS ARM64 release build passed with Rust 1.95.0 and one Cargo job. The executable reports `Iris 0.1.1`; the bundle is version 0.1.1, build 2.
-- All six Home/routing tests passed, including eight light/dark × wide/narrow × empty/populated layout cases, long filenames, case-insensitive search and combined type filters, folder navigation, creation actions, and keyboard activation. The real `home_view` component is exercised through egui/accessibility, with synthetic in-memory paths only.
-- Eight previews of the actual egui meshes were rendered with a test-only CPU renderer, then inspected in `target/home-design/`. They are component previews without the shared workspace bar, not native-window screenshots. The renderer is outside the shipped application. `IRIS_RENDER_HOME_TESTS=1` enables capture when executing the `home_ui` test binary.
-- `cargo clippy --locked --offline --release --all-targets --no-deps -- -D warnings`, Rust formatting, packaging shell/Python syntax, and attribution hashes passed.
-- The app passed `codesign --verify --deep --strict --verbose=4`. The DMG passed `hdiutil verify`; desktop/project installer hashes match. Packaging now uses `hdiutil makehybrid -hfs` followed by UDZO conversion, without attaching a temporary device. The original device-backed creation command failed with `Device not configured` in this session.
-- Live native validation remains outstanding for 0.1.1. The QA process aborted before opening its control endpoint, and this execution session could not connect to the macOS GUI/service manager. The WGPU test renderer also failed device creation. The native four-editor smoke test, Finder routing, and mounted-installer inspection were therefore **not successfully rerun** for this version. The earlier 0.1.0 checks below are historical, not evidence for a live 0.1.1 launch.
-
-Application SHA-256: `5a95cd0c330b746c1b76c8a51d3faab6994fbbddec9da5a4bdf4a8620034a958`
-
-DMG SHA-256: `597b3a405833e8ae508b0c0f035785a3bb266bdb0ecdcc2051fdb77d55aa8d44`
-
-## Workspace relocation — 2026-10-14
-
-All six repositories and the installer collection now live under `Projects/polymath`. Reader is `iris-reader`; this combined app is `iris-suite`. `../installers/Iris.dmg` is the shared installer, with `~/Desktop/Iris Installers` pointing to that folder. The Desktop Motion launcher also points to the relocated source.
-
-- All repository directory identities and Git HEADs were preserved; pre-existing work was retained.
-- Local Cargo dependencies resolve from the new layout. The combined dependency graph passed locked, offline metadata resolution for `aarch64-apple-darwin`; its target directory is `../iris-reader/target`.
-- Project-local Claude/Codex configuration paths resolve, including the parent workspace's combined bridge. No global client settings changed.
-- Motion's local TypeScript check, packaging shell/Python syntax checks, and whitespace checks passed.
-- The existing Reader CLI can find its OCR models via a relative `target/release/models` link. Use Cargo to invoke developer tasks/tests so compiled source paths are refreshed.
-- The combined executable and shared DMG hashes still match the 0.1.1 values above. This relocation did not rebuild, install, or run native GUI validation; the limitations above still apply.
-
-## Previous 0.1.0 baseline — 2026-10-11
-
-Validated on macOS 26.6.2, Apple silicon. The installed application is `/Applications/Iris.app`; the installer is also in `~/Desktop/Iris Installers/Iris.dmg`.
-
-- Full release application build passed with Rust 1.95.0 and one Cargo job.
-- `cargo clippy --locked --offline --release --all-targets --no-deps -- -D warnings` passed; Rust formatting and Python/shell syntax checks passed.
-- All 10 Rust tests passed: document and undo preservation, native close interception with an inactive dirty editor, repeated UI/font switches, file routing, bounded folder discovery, printing and audio error handling. The test harness was compiled with `cargo rustc --locked --offline --release --tests -- -C opt-level=1 -C lto=thin` and executed with `--test-threads=1`. The shipped application uses the normal optimized release profile.
-- `python3 tests/native_smoke.py` passed against the final bundle. It opens synthetic PDF/DOCX/XLSX/PPTX files, checks both themes, rotates a PDF, edits the other three formats, switches repeatedly, verifies the shared quit guard includes all four dirty workspaces, saves, and reopens all four formats. It also checks token rejection and owner-only endpoint permissions.
-- `python3 tests/macos_bundle.py` passed against the final bundle: all four Finder Open With routes reached the same instance; MCP initialize, tools/list and a real document inspection succeeded.
-- Home and all four workspaces were visually inspected in light/dark screenshots. Home alignment and selected-tab contrast were corrected and checked again.
-- Icon attribution hashes passed. The bundle contains all four original notices/asset ledgers, source asset licenses, dependency font/CMap license texts and OCR models.
-- The app signature passed `codesign --verify --deep --strict`. The DMG checksum passed `hdiutil verify`; the mounted installer contained the matching executable, document associations, resources and Applications link.
-
-Application SHA-256: `f6b0dd9806d0793314b8813e2cba9d4a9d945414045c897413c79a62a02c0a90`
-
-DMG SHA-256: `d65bf8a481a1a09facd9bf3644af2da8fb048298e851edd071d0d61acb51e694`
-
-The GUI checks copy contributor-created fixtures from the sibling repositories' `target/agent-integration/` folders and Reader's `target/interface-scale/bookmarks.pdf`. They change only their copies under `target/native-qa/`. Screenshots and inspection JSON are retained there. They do not request access to personal folders or change macOS security settings.
-
-This is native macOS integration coverage, not full CI for all four upstream workspaces, Windows, Linux or wasm. The local app is ad-hoc signed without Apple notarization. Active-editor autosave/playback and Writer's one-document model remain as described in ARCHITECTURE.md.

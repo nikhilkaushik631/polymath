@@ -272,7 +272,7 @@ pub fn switch_with_props<'a>(ui: &mut Ui, theme: &Theme, mut props: SwitchProps<
     let (hit_rect, mut response) = ui.allocate_exact_size(desired_size, Sense::click());
     response.widget_info(|| {
         egui::WidgetInfo::selected(
-            egui::WidgetType::Checkbox,
+            egui::WidgetType::CheckBox,
             ui.is_enabled() && !props.disabled,
             *props.checked,
             props.label.text(),

@@ -336,6 +336,13 @@ pub fn scroll_area<R>(
         scroll = scroll.max_width(max.x).max_height(max.y);
     }
 
+    let scroll_id = ui.make_persistent_id(id);
+    if let Some(offset) = ui
+        .ctx()
+        .data_mut(|d| d.remove_temp::<Vec2>(scroll_id.with("shadcn-scroll-offset")))
+    {
+        scroll = scroll.scroll_offset(offset);
+    }
     let output = scroll.show(ui, add_contents);
 
     paint_scrollbars(ScrollBarContext {
@@ -383,12 +390,12 @@ fn paint_scrollbars<R>(ctx: ScrollBarContext<'_, R>) {
 
     let last_offset = egui_ctx
         .data(|d| d.get_temp::<Vec2>(last_offset_key))
-        .unwrap_or(output.state.offset);
+        .unwrap_or(output.state.clamped_offset());
 
-    let scrolling_now = (output.state.offset - last_offset).length_sq() > 0.5;
+    let scrolling_now = (output.state.clamped_offset() - last_offset).length_sq() > 0.5;
 
     egui_ctx.data_mut(|d| {
-        d.insert_temp(last_offset_key, output.state.offset);
+        d.insert_temp(last_offset_key, output.state.clamped_offset());
         if hovered {
             d.insert_temp(last_hover_key, now);
         }
@@ -545,7 +552,7 @@ fn paint_scrollbars<R>(ctx: ScrollBarContext<'_, R>) {
             track_fill_rect,
             content_size.y,
             viewport_size.y,
-            output.state.offset.y,
+            output.state.clamped_offset().y,
             metrics.handle_min_length,
             true,
         );
@@ -587,7 +594,7 @@ fn paint_scrollbars<R>(ctx: ScrollBarContext<'_, R>) {
             track_fill_rect,
             content_size.x,
             viewport_size.x,
-            output.state.offset.x,
+            output.state.clamped_offset().x,
             metrics.handle_min_length,
             false,
         );
@@ -736,13 +743,15 @@ fn handle_thumb_interaction(
             0.0
         };
 
-        if let Some(mut state) = EguiScrollState::load(ctx, scroll_area_id) {
+        if let Some(state) = EguiScrollState::load(ctx, scroll_area_id) {
+            let mut offset = state.clamped_offset();
             if vertical {
-                state.offset.y = new_offset;
+                offset.y = new_offset;
             } else {
-                state.offset.x = new_offset;
+                offset.x = new_offset;
             }
-            state.store(ctx, scroll_area_id);
+            ctx.data_mut(|d| d.insert_temp(scroll_area_id.with("shadcn-scroll-offset"), offset));
+            ctx.request_repaint();
         }
         return true;
     }
@@ -775,13 +784,15 @@ fn handle_thumb_interaction(
             0.0
         };
 
-        if let Some(mut state) = EguiScrollState::load(ctx, scroll_area_id) {
+        if let Some(state) = EguiScrollState::load(ctx, scroll_area_id) {
+            let mut offset = state.clamped_offset();
             if vertical {
-                state.offset.y = new_offset;
+                offset.y = new_offset;
             } else {
-                state.offset.x = new_offset;
+                offset.x = new_offset;
             }
-            state.store(ctx, scroll_area_id);
+            ctx.data_mut(|d| d.insert_temp(scroll_area_id.with("shadcn-scroll-offset"), offset));
+            ctx.request_repaint();
         }
     }
 

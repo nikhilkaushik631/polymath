@@ -1,0 +1,4097 @@
+{
+  "schema": 1,
+  "variant": "migration",
+  "generated_utc": "2026-11-28T16:55:21.136124+00:00",
+  "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
+  "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
+  "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
+  "repositories": [
+    {
+      "path": "reader",
+      "url": "https://github.com/storytold/pdfcraft.git",
+      "revision": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
+      "patch": {
+        "path": "patches/reader.patch",
+        "sha256": "ea514105ca7e6277eba9fd79c23515939598ceaf3805eeb81a45317c4aec9b8c",
+        "bytes": 165294
+      },
+      "overlay": [
+        {
+          "path": "DESIGN.md",
+          "source": "overlays/reader/DESIGN.md",
+          "mode": "100644",
+          "sha256": "749f855802253b6352d63a0ebc9e4825b8afbfbefc98e38496a827c30b3f9b42",
+          "bytes": 2699
+        },
+        {
+          "path": "PRODUCT.md",
+          "source": "overlays/reader/PRODUCT.md",
+          "mode": "100644",
+          "sha256": "2b05596b9128dea36cd7725d9bd43d1bd74a75b5989a36abd9d374e5820bf7a4",
+          "bytes": 2435
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "source": "overlays/reader/assets/app-icon/LICENSE-iris.txt",
+          "mode": "100644",
+          "sha256": "0a1e2de2db7c5b67e4a407a61eea319366ac6ac8890e7347a5e4b7f3e45b1e90",
+          "bytes": 493
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/128x128/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "b09ce480276fefe5411aae70594ff04d1cf67da12174d8393dbacde2e7c80e28",
+          "bytes": 5430
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/16x16/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "51846ae5cdbcd642614f7e58b5c75ba2f521ae7d418fe3761acb191337ac62ee",
+          "bytes": 614
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/24x24/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "9fe7637a54f8119af5d445e87d7b2ca3638b95a912e647f1a7af7f38ea46a0f0",
+          "bytes": 917
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/256x256/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "0639ec04badc44cb0d6c965ee0837cbf049b30c888cb9ad3d3501d0c0680fcd4",
+          "bytes": 10547
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/32x32/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "53a337296c3f548795ebbcbef75236df6418e821e0f2d3cd5a1ae941e0eb6736",
+          "bytes": 1222
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/48x48/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "f574995a3c946927eb272bc36fc50127009a14ecaf5a0e26d6f31578dedf635e",
+          "bytes": 2099
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/512x512/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "9119dbecb0f39e398b6e1c39718081865978154d2631b4ff4ad9782ca7eede8a",
+          "bytes": 23528
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.reader.png",
+          "source": "overlays/reader/assets/app-icon/hicolor/64x64/apps/local.iris.reader.png",
+          "mode": "100644",
+          "sha256": "4640a11f3af966a8206b36b22f8874bc85938fd63b2952ab75018a28fffb0e22",
+          "bytes": 2590
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.reader.svg",
+          "source": "overlays/reader/assets/app-icon/hicolor/scalable/apps/local.iris.reader.svg",
+          "mode": "100644",
+          "sha256": "9247f3c98dad34b818950023feaac816c2524f8465ac4f6429c489e5785cefca",
+          "bytes": 580
+        },
+        {
+          "path": "assets/app-icon/iris-reader-1024.png",
+          "source": "overlays/reader/assets/app-icon/iris-reader-1024.png",
+          "mode": "100644",
+          "sha256": "3c93b9d65d673074bc556dbac7933c76804b48b3778c68441ab7cbe5a03f9609",
+          "bytes": 59555
+        },
+        {
+          "path": "assets/app-icon/iris-reader.icns",
+          "source": "overlays/reader/assets/app-icon/iris-reader.icns",
+          "mode": "100644",
+          "sha256": "5eac29205c1c6e95bb9607e56dd86709e84320b34387a32a5f58bcb832a91396",
+          "bytes": 84218
+        },
+        {
+          "path": "assets/app-icon/iris-reader.ico",
+          "source": "overlays/reader/assets/app-icon/iris-reader.ico",
+          "mode": "100644",
+          "sha256": "a0135b92e6c323ff9d1b5c89491b3ad60721f0be7600f85e5b7cbb9c95e60b53",
+          "bytes": 23537
+        },
+        {
+          "path": "assets/app-icon/iris-reader.svg",
+          "source": "overlays/reader/assets/app-icon/iris-reader.svg",
+          "mode": "100644",
+          "sha256": "9247f3c98dad34b818950023feaac816c2524f8465ac4f6429c489e5785cefca",
+          "bytes": 580
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "source": "overlays/reader/docs/AGENT_GUIDE.md",
+          "mode": "100644",
+          "sha256": "060d8c854dba21a154d138723268c4f7536ec1f76a9f256f5cd9bfe67dd0a9bc",
+          "bytes": 9685
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "source": "overlays/reader/docs/USING_WITH_AGENTS.md",
+          "mode": "100644",
+          "sha256": "b8a0c4796e209e12086a25211268b80ef7431effcc30f92d25f978ef153875c4",
+          "bytes": 4480
+        },
+        {
+          "path": "docs/brand/polymath.svg",
+          "source": "overlays/reader/docs/brand/polymath.svg",
+          "mode": "100644",
+          "sha256": "6f27e55ced86bdfb2ab30d9fd0e81c6a5fd4afac1213369938a1798fd6b22b36",
+          "bytes": 1663
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "source": "overlays/reader/packaging/macos/build-dmg.sh",
+          "mode": "100755",
+          "sha256": "ed845cc6298ec6e40a188b2ed5385d659fcc63416e5a4c3380e94acfa249c7bb",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "source": "overlays/reader/rust-toolchain.toml",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "vendor/winit/src/platform_impl/android/ime.rs",
+          "source": "overlays/reader/vendor/winit/src/platform_impl/android/ime.rs",
+          "mode": "100644",
+          "sha256": "795ac71c3489930051e94d1a6230f0c02bfb4a681c99860ffa7b41c32fa50a7f",
+          "bytes": 3408
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "source": "overlays/reader/xtask/src/iris.rs",
+          "mode": "100644",
+          "sha256": "f56e895fbb785f53baee3734c3188c40533c5e61d0ec572d3027fb77742df7de",
+          "bytes": 6125
+        }
+      ],
+      "changes": [
+        {
+          "path": "AGENTS.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a7f51cdda66064d8f33cfdce867735ed25d4197b8af640ba952ed9852fdbce58",
+          "bytes": 16677
+        },
+        {
+          "path": "ATTRIBUTION.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b3221f380b0cb21e899b8c33385ce11994df34390ab30a27af996fb7dfa3a400",
+          "bytes": 58990
+        },
+        {
+          "path": "Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5d5eaa5dbe308add3d045a0c02a04421a97fa18d8aa9f7b6ab56b5c84613382a",
+          "bytes": 12519
+        },
+        {
+          "path": "DESIGN.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "749f855802253b6352d63a0ebc9e4825b8afbfbefc98e38496a827c30b3f9b42",
+          "bytes": 2699
+        },
+        {
+          "path": "NOTICE",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "70b5db03eee4330492a3288d39861633532003b9a12b0969778ed9c11817df25",
+          "bytes": 8008
+        },
+        {
+          "path": "PRODUCT.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "2b05596b9128dea36cd7725d9bd43d1bd74a75b5989a36abd9d374e5820bf7a4",
+          "bytes": 2435
+        },
+        {
+          "path": "apps/pdfcraft-cli/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f96ad39a43b98ffcd912f98d12ea47fd147a5eeb67d832a7688ca90ccc30115f",
+          "bytes": 1082
+        },
+        {
+          "path": "apps/pdfcraft-cli/build.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9aa066160880a991d5d0d09e16d89e4a12c9f531b30ec031e701eb5bf771bb94",
+          "bytes": 2232
+        },
+        {
+          "path": "apps/pdfcraft-web/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "384e457d385c6fdd62ccb357b74d3c1f1d87ce6bcc4026f438ddcb7ad0d9bc12",
+          "bytes": 1426
+        },
+        {
+          "path": "apps/pdfcraft/src/apple_events.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a81f21495818955a2df3b28c1b3004c37f6aa11835aaabd67c6d9fb5e7f50a6d",
+          "bytes": 2586
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "0a1e2de2db7c5b67e4a407a61eea319366ac6ac8890e7347a5e4b7f3e45b1e90",
+          "bytes": 493
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "b09ce480276fefe5411aae70594ff04d1cf67da12174d8393dbacde2e7c80e28",
+          "bytes": 5430
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "51846ae5cdbcd642614f7e58b5c75ba2f521ae7d418fe3761acb191337ac62ee",
+          "bytes": 614
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "9fe7637a54f8119af5d445e87d7b2ca3638b95a912e647f1a7af7f38ea46a0f0",
+          "bytes": 917
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "0639ec04badc44cb0d6c965ee0837cbf049b30c888cb9ad3d3501d0c0680fcd4",
+          "bytes": 10547
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "53a337296c3f548795ebbcbef75236df6418e821e0f2d3cd5a1ae941e0eb6736",
+          "bytes": 1222
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "f574995a3c946927eb272bc36fc50127009a14ecaf5a0e26d6f31578dedf635e",
+          "bytes": 2099
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "9119dbecb0f39e398b6e1c39718081865978154d2631b4ff4ad9782ca7eede8a",
+          "bytes": 23528
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.reader.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "4640a11f3af966a8206b36b22f8874bc85938fd63b2952ab75018a28fffb0e22",
+          "bytes": 2590
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.reader.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "9247f3c98dad34b818950023feaac816c2524f8465ac4f6429c489e5785cefca",
+          "bytes": 580
+        },
+        {
+          "path": "assets/app-icon/iris-reader-1024.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "3c93b9d65d673074bc556dbac7933c76804b48b3778c68441ab7cbe5a03f9609",
+          "bytes": 59555
+        },
+        {
+          "path": "assets/app-icon/iris-reader.icns",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "5eac29205c1c6e95bb9607e56dd86709e84320b34387a32a5f58bcb832a91396",
+          "bytes": 84218
+        },
+        {
+          "path": "assets/app-icon/iris-reader.ico",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "a0135b92e6c323ff9d1b5c89491b3ad60721f0be7600f85e5b7cbb9c95e60b53",
+          "bytes": 23537
+        },
+        {
+          "path": "assets/app-icon/iris-reader.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "9247f3c98dad34b818950023feaac816c2524f8465ac4f6429c489e5785cefca",
+          "bytes": 580
+        },
+        {
+          "path": "crates/annot/src/links.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ad7467389888655c288b245f927248171c1b13c533bbf4f9e76ea67822c2c6f6",
+          "bytes": 26311
+        },
+        {
+          "path": "crates/automation/README.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b0ccbc8783e742a6aeeda6948a640a4e7796613d9c7c9d129843db75cb06683d",
+          "bytes": 28264
+        },
+        {
+          "path": "crates/automation/src/mcp.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9217dc0b0b5dab1c147d8ac31141693b20a76ed68970bb8748732e139dcbd571",
+          "bytes": 32479
+        },
+        {
+          "path": "crates/create/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2a26b3378a79d84144557b4ef9c4ac5eadfcff1daef377209dcac8a3b1310a19",
+          "bytes": 41668
+        },
+        {
+          "path": "crates/engine/src/actions.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "0842602f3eaed39bb0e2a7951aa7ee4a9edc0def0be8ba6e5cd4023867242010",
+          "bytes": 10902
+        },
+        {
+          "path": "crates/export/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "71dd52390885756bc61b6c7c7aeb02db211808e744efcca90592fe1e48a10f88",
+          "bytes": 797
+        },
+        {
+          "path": "crates/fonts/src/craft.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "814248f627030cb663aaedd4eb7ec8b6d56218db2793f53b9acdfc9aaa6edc3a",
+          "bytes": 20036
+        },
+        {
+          "path": "crates/forms/src/af.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3a5d18457edc1d3a5d7c7a416610417800b5cd6d73ce7d48e7d5af82419ecdd5",
+          "bytes": 21387
+        },
+        {
+          "path": "crates/forms/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5f029ae244d0d30bbb735bfb817b01d437657888c515665dfca5f466111d4670",
+          "bytes": 452593
+        },
+        {
+          "path": "crates/geom/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5fdb81d2a79b1d9eb8b3a029aff767ab196f9448eb9512f08d3d6fa7ad73b15a",
+          "bytes": 1934
+        },
+        {
+          "path": "crates/organize/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8afb53028927e48bf845a644157e9724da5af99856819b354596ded05b43b358",
+          "bytes": 278893
+        },
+        {
+          "path": "crates/preflight/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "902bcdb14e2bade127bc62ee8964c4e19772ddbde51c5cdf3bba6b4db2363714",
+          "bytes": 626
+        },
+        {
+          "path": "crates/redact/src/sanitize.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b38cc895acafc117b6aac18211ac478476f666476dead8b5180b58b1a443ccf4",
+          "bytes": 50084
+        },
+        {
+          "path": "crates/render/src/system_font.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bec30ee5808c8a7dde712f66647d2804f50b3aa52f9d101021559636bb610b28",
+          "bytes": 27196
+        },
+        {
+          "path": "crates/sign/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9b1cb51daa520a3b1f0c36b56906228bb3e0c0c792075fb295f3a70305e88710",
+          "bytes": 2776
+        },
+        {
+          "path": "crates/sign/src/keys.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "be52fa1c0fc8956ebdf593e7e6a7e6ed35d13ccd83f2b998af371afb258fc32a",
+          "bytes": 35408
+        },
+        {
+          "path": "crates/ui-egui/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d03616da704e5293938892e2bcec8c57f9fcecefb2e325dd2c6300baf5cbe081",
+          "bytes": 6677
+        },
+        {
+          "path": "crates/ui-egui/examples/shot.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "be44db2e85e528a37aa413011a9d54f373456d5f4dc7cec012c5a1cdfd739b23",
+          "bytes": 7060
+        },
+        {
+          "path": "crates/ui-egui/src/app.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "436426cdd686efc30142c795a0881d218bbacd08e9564cd215fe49c834ff44f6",
+          "bytes": 43814
+        },
+        {
+          "path": "crates/ui-egui/src/app/files.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "51eb4794519462a35a7b942a8216450ed4ca1047dd2d5d9bdf20fed65c039c90",
+          "bytes": 55596
+        },
+        {
+          "path": "crates/ui-egui/src/app/frame.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "de929e9009f990a3cabe9c54bae28d7c517cb61138456882e1767df009d5ca62",
+          "bytes": 2152
+        },
+        {
+          "path": "crates/ui-egui/src/app/picks.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3fc01dc099997d9f24de1f1004b17051fc540d2ae7e009916cbf6fa8b090934d",
+          "bytes": 4490
+        },
+        {
+          "path": "crates/ui-egui/src/app/prefs.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5acdc8c1e9175454daa38decb4a8c0f6d638cfa5b5ee1728899fe92119ad9b55",
+          "bytes": 33092
+        },
+        {
+          "path": "crates/ui-egui/src/app/window.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "609f3f176116741427f7471d651f3240c7348e5744842b846552c29c17a19ae7",
+          "bytes": 4969
+        },
+        {
+          "path": "crates/ui-egui/src/brand.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8f3c4a1bf6de3c53ea0b7a0da720db5c246218097d0f650eb7df3a22699971f8",
+          "bytes": 608
+        },
+        {
+          "path": "crates/ui-egui/src/canvas.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e755806e9185b89999072a78549aa3810f31e37d6911200a74e111845a2fcfca",
+          "bytes": 117941
+        },
+        {
+          "path": "crates/ui-egui/src/canvas/zoom.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3e9d92ed5c0ae1831d9428f7b62311f3902672c1f16a0d283ae61bfeb1c049bb",
+          "bytes": 7823
+        },
+        {
+          "path": "crates/ui-egui/src/chrome.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2a54cb0ddca086f8f04efc4b1da5913550b106756070b770c93e1cc497ea4681",
+          "bytes": 7972
+        },
+        {
+          "path": "crates/ui-egui/src/chrome/mode_bar.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "449a3f43fc06395320e7ac6cb369499a376d2ccafbbc6bcb0f60026ea74787ef",
+          "bytes": 5927
+        },
+        {
+          "path": "crates/ui-egui/src/commands.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4ff8b3f6ded728dca2fb792ec54f209e151af8eef99c7510b507bf78a816f660",
+          "bytes": 57814
+        },
+        {
+          "path": "crates/ui-egui/src/control/host.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6fb6ce9bb977765969e609aa8eb983c1fa5bcb8bed795d30f5356d353ae72031",
+          "bytes": 12465
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/about.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "0de382ac6f21d324fcd5e281fdf6cfe2991dae8f04c1c2eb640a8331163dd468",
+          "bytes": 2599
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/comment_props.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2cca29120b9fea6cc37a2a87fb65cfccbb7d32c508d9cfd67cc4319132981c3d",
+          "bytes": 31558
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/marks_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "208873c199d891b757215fe5a30386bc9fa65d771003561802f001570e7962df",
+          "bytes": 61508
+        },
+        {
+          "path": "crates/ui-egui/src/editing/close.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6547c4abac79402592b78eafc2b9473b5322a6fc605c761a89e25a8c9377cedf",
+          "bytes": 19752
+        },
+        {
+          "path": "crates/ui-egui/src/editing/save.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "469ed2a4b10d90e8d6cfa7f987da186d51da7563e900b0bd91bebb24ea8a04a8",
+          "bytes": 28444
+        },
+        {
+          "path": "crates/ui-egui/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2e2e4aa0e9332892d6c324671732d93669052cab511d7c5fd920964e9a8f4a0d",
+          "bytes": 41064
+        },
+        {
+          "path": "crates/ui-egui/src/panels/fields.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "25d65457e2ccb0d5f2a65c06ba72c12b584a60c9c33c56c951319d5d29a2a0a0",
+          "bytes": 15736
+        },
+        {
+          "path": "crates/ui-egui/src/panels/layers.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c0ec145d40d92c831f0d67075c4a17dd93afcb295f88dd615b26b309e380bb31",
+          "bytes": 5627
+        },
+        {
+          "path": "crates/ui-egui/src/panels/search_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ebea3b56cc67bb89237bcf11e06353de26827a3558dcec4e027ba1ecc591d5d7",
+          "bytes": 6728
+        },
+        {
+          "path": "crates/ui-egui/src/panels/side_panels.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b525a0965c3448782381b6e073fcc361ae3ecfa0b7ce7b1d0117fc2e22080afb",
+          "bytes": 56916
+        },
+        {
+          "path": "crates/ui-egui/src/panels/tools.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "fa523b0d584c7812faeb488014872a98fe6b76daf5ec0e841cdf0eb0669def38",
+          "bytes": 12715
+        },
+        {
+          "path": "crates/ui-egui/src/tools/bulk_fields.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6726ba38ccb0022329da7689fa3fd57fca318f8f63c97437e76d577bffdf5520",
+          "bytes": 29488
+        },
+        {
+          "path": "crates/ui-egui/src/tools/calc_order_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "082b70dcc98c0f5fe7de11db94b1e9c40322e95f1fcc0926989d17358aa0d3d9",
+          "bytes": 57007
+        },
+        {
+          "path": "crates/ui-egui/src/tools/fill_sign/scan.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "80d6fd06d29a031a7e2b59b65613a79c29297c60ec062a4bb393544de2746af7",
+          "bytes": 17762
+        },
+        {
+          "path": "crates/ui-egui/src/tools/prepare/properties.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9c0c259293b5d665d1a8631ce2d5b809c153ca1b08f8aba451217aca4d96cd1e",
+          "bytes": 16016
+        },
+        {
+          "path": "crates/ui-egui/src/tools/sign_ui/cert_viewer.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "100144728710822335d62f77f82565af9d9306886cfcbd75d5c31564751c31be",
+          "bytes": 7864
+        },
+        {
+          "path": "crates/ui-egui/src/tools/sign_ui/dialog.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bcfe68fa2e2656c11824583e972a463494f06cd2bf361b1b10fe9f482dd9f7a6",
+          "bytes": 24090
+        },
+        {
+          "path": "crates/ui-egui/src/tools/stamps_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6a7255223d8e25246841b93055102f62ae74b352c51b875b453a8b8093e9bb8a",
+          "bytes": 18503
+        },
+        {
+          "path": "crates/ui-egui/src/tools/tags_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4b7f9eddf5de9cbe87088d3514eb55e3b3489d03f8a4c5190a63dcdeb237406f",
+          "bytes": 15042
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/a11y_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8b7bbc40341b0136f052d1bc9073066dc365cb01b76d53636a4329e69bef006d",
+          "bytes": 38902
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/combine_grid.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b088d5ceca5dc868b4b683119675900a6e4b7e5e858036e753d5997828d2dca6",
+          "bytes": 19872
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/combine_ui/table.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5cb0324e9025697c812ee53ed5be1ea457117462c2197664c92524bb4b4109ba",
+          "bytes": 13362
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/create_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "518e0b79d940bfd6d7dbfa0271066637755b415f61a9b6249848e88c155aa2e8",
+          "bytes": 28396
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/ocr_verify/panes.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "afa87b654d25b26d1f66376c1b0156180b49734833718e1df8c6b8db2b08ff11",
+          "bytes": 11870
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/optimize_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ef58b0c0d441bae7366ce736a385335a04638b43f5c9ab8b0c5e65309cba6a64",
+          "bytes": 37778
+        },
+        {
+          "path": "crates/xfa/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "04c46f7f3ea2678db08c0cae222d0d8b85eb3a555c91afc22203e9de0511b5d7",
+          "bytes": 626
+        },
+        {
+          "path": "crates/xfdf/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "288afd31619219ef6ad5fa4e8c375f15756f015a8a6152b976f39e0927c01037",
+          "bytes": 689
+        },
+        {
+          "path": "crates/xfdf/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5a415c5620356b5a5d6059e537e0f6b5d2643476b5020c13ef20706613d11947",
+          "bytes": 153654
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "060d8c854dba21a154d138723268c4f7536ec1f76a9f256f5cd9bfe67dd0a9bc",
+          "bytes": 9685
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "b8a0c4796e209e12086a25211268b80ef7431effcc30f92d25f978ef153875c4",
+          "bytes": 4480
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/polymath.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "6f27e55ced86bdfb2ab30d9fd0e81c6a5fd4afac1213369938a1798fd6b22b36",
+          "bytes": 1663
+        },
+        {
+          "path": "docs/images/pdfcraft-bookmarks.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-dark.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-find.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-forms.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-layers.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-organize.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-palette.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-properties.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-scripts.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-split.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-tools.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-twoup.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pdfcraft-viewer.png",
+          "state": "deleted"
+        },
+        {
+          "path": "packaging/macos/Info.plist.in",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e741258ec9fa37d89a72dee3aa45049c877949a0a094a80264dddc45db9333ed",
+          "bytes": 4857
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "ed845cc6298ec6e40a188b2ed5385d659fcc63416e5a4c3380e94acfa249c7bb",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "vendor/winit/src/platform_impl/android/ime.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "795ac71c3489930051e94d1a6230f0c02bfb4a681c99860ffa7b41c32fa50a7f",
+          "bytes": 3408
+        },
+        {
+          "path": "vendor/winit/src/platform_impl/android/mod.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8ec82215d312f7b2f56061c84c56db9801b21bf9b7d5ceb15583b9e568d47cb9",
+          "bytes": 42353
+        },
+        {
+          "path": "xtask/src/fuzz.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d339ecbe6f79cbc2f91d899bf5365884ddd5247cb13ee8dac176da9f3c0fea56",
+          "bytes": 31159
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "f56e895fbb785f53baee3734c3188c40533c5e61d0ec572d3027fb77742df7de",
+          "bytes": 6125
+        },
+        {
+          "path": "xtask/src/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "eb0d616480f83fb48043eb8bb1dd8da03428cf293ed9d0699af1c416f04b2cc1",
+          "bytes": 4983
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "62159d84e284b5100f53614a1db5782b710ea7a9"
+    },
+    {
+      "path": "writer",
+      "url": "https://github.com/storytold/wordcraft.git",
+      "revision": "72ca96a27c795d6289775f6c12954c2cdbd62908",
+      "patch": {
+        "path": "patches/writer.patch",
+        "sha256": "a78f38e1433e6a31aab30de91c211e8c8a293450dcfa546af2db4ae65cfe4c06",
+        "bytes": 106111
+      },
+      "overlay": [
+        {
+          "path": "DESIGN.md",
+          "source": "overlays/writer/DESIGN.md",
+          "mode": "100644",
+          "sha256": "7a4ab07dab0fdf5d6e2e45729d50d5f795ed97b8ff8a379e9f8b414c17e4ac89",
+          "bytes": 701
+        },
+        {
+          "path": "Launch Iris Writer for Agents.command",
+          "source": "overlays/writer/Launch Iris Writer for Agents.command",
+          "mode": "100755",
+          "sha256": "358c8d34d7a1ef55cde0b37460b2b1e1a8e34ad8e91d87b0d082ebbf27623741",
+          "bytes": 122
+        },
+        {
+          "path": "PRODUCT.md",
+          "source": "overlays/writer/PRODUCT.md",
+          "mode": "100644",
+          "sha256": "cc24ceb3a459d7f5bb423f82c11b64c851f46f4bfb8b6c2497bfad06e3aeed2c",
+          "bytes": 1408
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "source": "overlays/writer/assets/app-icon/LICENSE-iris.txt",
+          "mode": "100644",
+          "sha256": "c9358864122a60caab28b66d7209033b7976f74b3f877e36e324b043fe9f555d",
+          "bytes": 184
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/128x128/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "9090df930a7446c050231020a62deb0d4ce02c698ca19339f4d37c35ee60792b",
+          "bytes": 5092
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/16x16/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "40fc5feb93e0668fcd3e9e27faa814c262ee8f40bc793784ae82d8a5fd94754d",
+          "bytes": 557
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/24x24/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "6c8aea6a1bd36b7ecf4c37a504f784847a3450c26588feb0cbd0a603a3bde688",
+          "bytes": 833
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/256x256/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "e227aa4882e85b33a58dc7f9f3b5400f837790afaa05b5ce6ded2174651bd792",
+          "bytes": 8536
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/32x32/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "5a6ba6ed24ba3602e66f721cb97997fc9d64c035447109630dd05a20b134e1ff",
+          "bytes": 1141
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/48x48/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "33b3d3418fa59f040ab72167a2740d0929fe851d20e97019a2c662089d9a7700",
+          "bytes": 1631
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/512x512/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "53451d96d98ae9d00048084347f5ad59f50967a695a8365f73e6114c06792367",
+          "bytes": 19844
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.writer.png",
+          "source": "overlays/writer/assets/app-icon/hicolor/64x64/apps/local.iris.writer.png",
+          "mode": "100644",
+          "sha256": "33176ad72096f35edfdcb2025edc01062f2b3550eee059daf43ac76ca8867403",
+          "bytes": 2418
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.writer.svg",
+          "source": "overlays/writer/assets/app-icon/hicolor/scalable/apps/local.iris.writer.svg",
+          "mode": "100644",
+          "sha256": "89ecf438ddffb819f37c4121a71afced4e0517272ec7aff2feefaca004441973",
+          "bytes": 437
+        },
+        {
+          "path": "assets/app-icon/iris-writer-1024.png",
+          "source": "overlays/writer/assets/app-icon/iris-writer-1024.png",
+          "mode": "100644",
+          "sha256": "3a0dca02350233c8c33d98365c58ac4988640f30d92134934de27708fee699df",
+          "bytes": 51146
+        },
+        {
+          "path": "assets/app-icon/iris-writer.icns",
+          "source": "overlays/writer/assets/app-icon/iris-writer.icns",
+          "mode": "100644",
+          "sha256": "cabc8f8bbad8c287a8e82f2ad25158fb7fbf89dc39b0b19ac35727377c62b88d",
+          "bytes": 70762
+        },
+        {
+          "path": "assets/app-icon/iris-writer.ico",
+          "source": "overlays/writer/assets/app-icon/iris-writer.ico",
+          "mode": "100644",
+          "sha256": "aa2f4846a7360615204f96e051c5932ae7af9a58d8d4f8a2ad2d80547a4526cb",
+          "bytes": 20326
+        },
+        {
+          "path": "assets/app-icon/iris-writer.svg",
+          "source": "overlays/writer/assets/app-icon/iris-writer.svg",
+          "mode": "100644",
+          "sha256": "89ecf438ddffb819f37c4121a71afced4e0517272ec7aff2feefaca004441973",
+          "bytes": 437
+        },
+        {
+          "path": "assets/polymath-icon.png",
+          "source": "overlays/writer/assets/polymath-icon.png",
+          "mode": "100644",
+          "sha256": "1b9a3ee6df90bbc15f71615285aa083668f464c08c023b933b9402648d405464",
+          "bytes": 81571
+        },
+        {
+          "path": "crates/ui-egui/src/local_folders.rs",
+          "source": "overlays/writer/crates/ui-egui/src/local_folders.rs",
+          "mode": "100644",
+          "sha256": "b6d2ad97a6c69c9f794251c48c57451437e6256ae09423128bbd25efdde21298",
+          "bytes": 9809
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "source": "overlays/writer/docs/AGENT_GUIDE.md",
+          "mode": "100644",
+          "sha256": "4a1945140b66405a743e86f66369bdd36d9c9d81910e0215f5d90cef21ca53af",
+          "bytes": 8499
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "source": "overlays/writer/docs/USING_WITH_AGENTS.md",
+          "mode": "100644",
+          "sha256": "4a7b76acb7f879a42889e6f25c5e370d4e480a05156738cd779975134a3469be",
+          "bytes": 7132
+        },
+        {
+          "path": "packaging/agent-mcp.sh",
+          "source": "overlays/writer/packaging/agent-mcp.sh",
+          "mode": "100755",
+          "sha256": "aef379fa5cc35d254c5600193859ebf854e345043543ac616cd2663c8565d032",
+          "bytes": 3014
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "source": "overlays/writer/packaging/macos/build-dmg.sh",
+          "mode": "100755",
+          "sha256": "5ee19c9d1e3a922a036d1437b629b1b40c2da279fba4110c9d62740634686661",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "source": "overlays/writer/rust-toolchain.toml",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "source": "overlays/writer/xtask/src/iris.rs",
+          "mode": "100644",
+          "sha256": "7426f5678d3d7da1c16242133caeb17b9ec16372b3800145f2ed7ac8f3817342",
+          "bytes": 5544
+        }
+      ],
+      "changes": [
+        {
+          "path": "AGENTS.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "7659e90bdb5436e3632b246e0aa41ef49e239dae78069665593d77bb7e45a2e1",
+          "bytes": 11190
+        },
+        {
+          "path": "ATTRIBUTION.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "08901043f2a6f8c77a042456708e7219cf3db34e019566319af966b9ba027f7c",
+          "bytes": 108872
+        },
+        {
+          "path": "Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "dcfa3f076534bcabac51b59c63514f25c5a6ecb75f6c92fa3d2759519e44bf9b",
+          "bytes": 11108
+        },
+        {
+          "path": "DESIGN.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7a4ab07dab0fdf5d6e2e45729d50d5f795ed97b8ff8a379e9f8b414c17e4ac89",
+          "bytes": 701
+        },
+        {
+          "path": "Launch Iris Writer for Agents.command",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "358c8d34d7a1ef55cde0b37460b2b1e1a8e34ad8e91d87b0d082ebbf27623741",
+          "bytes": 122
+        },
+        {
+          "path": "NOTICE",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b6be5e1dccc1847b9b13c907c7bc95ba264dbb5f3039dec78a557ef61985a239",
+          "bytes": 13020
+        },
+        {
+          "path": "PRODUCT.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "cc24ceb3a459d7f5bb423f82c11b64c851f46f4bfb8b6c2497bfad06e3aeed2c",
+          "bytes": 1408
+        },
+        {
+          "path": "apps/wordcraft-cli/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ec3d22c00dd2b75fac2108727e6865b2a502da6771e503d69c32ffb15ddc0a14",
+          "bytes": 786
+        },
+        {
+          "path": "apps/wordcraft-web/src/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4cb9e4356f15d0e2478feb1a7acfb974976cf000e35eb0c7da2f4994f7fd4532",
+          "bytes": 1601
+        },
+        {
+          "path": "apps/wordcraft-web/src/web.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "870b80e086a208cb1edaa924717d3e55ec1e0a0b8800007ed3993fed59cf7526",
+          "bytes": 21318
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "c9358864122a60caab28b66d7209033b7976f74b3f877e36e324b043fe9f555d",
+          "bytes": 184
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "9090df930a7446c050231020a62deb0d4ce02c698ca19339f4d37c35ee60792b",
+          "bytes": 5092
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "40fc5feb93e0668fcd3e9e27faa814c262ee8f40bc793784ae82d8a5fd94754d",
+          "bytes": 557
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "6c8aea6a1bd36b7ecf4c37a504f784847a3450c26588feb0cbd0a603a3bde688",
+          "bytes": 833
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "e227aa4882e85b33a58dc7f9f3b5400f837790afaa05b5ce6ded2174651bd792",
+          "bytes": 8536
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "5a6ba6ed24ba3602e66f721cb97997fc9d64c035447109630dd05a20b134e1ff",
+          "bytes": 1141
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "33b3d3418fa59f040ab72167a2740d0929fe851d20e97019a2c662089d9a7700",
+          "bytes": 1631
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "53451d96d98ae9d00048084347f5ad59f50967a695a8365f73e6114c06792367",
+          "bytes": 19844
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.writer.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "33176ad72096f35edfdcb2025edc01062f2b3550eee059daf43ac76ca8867403",
+          "bytes": 2418
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/ai.storyteller.wordcraft.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.writer.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "89ecf438ddffb819f37c4121a71afced4e0517272ec7aff2feefaca004441973",
+          "bytes": 437
+        },
+        {
+          "path": "assets/app-icon/iris-writer-1024.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "3a0dca02350233c8c33d98365c58ac4988640f30d92134934de27708fee699df",
+          "bytes": 51146
+        },
+        {
+          "path": "assets/app-icon/iris-writer.icns",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "cabc8f8bbad8c287a8e82f2ad25158fb7fbf89dc39b0b19ac35727377c62b88d",
+          "bytes": 70762
+        },
+        {
+          "path": "assets/app-icon/iris-writer.ico",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "aa2f4846a7360615204f96e051c5932ae7af9a58d8d4f8a2ad2d80547a4526cb",
+          "bytes": 20326
+        },
+        {
+          "path": "assets/app-icon/iris-writer.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "89ecf438ddffb819f37c4121a71afced4e0517272ec7aff2feefaca004441973",
+          "bytes": 437
+        },
+        {
+          "path": "assets/app-icon/wordcraft-1024.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/wordcraft-macos-512.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/wordcraft.icns",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/wordcraft.ico",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/wordcraft.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/polymath-icon.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "1b9a3ee6df90bbc15f71615285aa083668f464c08c023b933b9402648d405464",
+          "bytes": 81571
+        },
+        {
+          "path": "crates/doc/src/graphic.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5489175afc98e210deca9ba46020ba33c6deab37e144e729cad106449c61be39",
+          "bytes": 5949
+        },
+        {
+          "path": "crates/engine/src/cmd/paste.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c0f27211d8a54041b20d8d50ecb83f2eba2ca0bcefa510ceeb37d2ba2e6a766b",
+          "bytes": 22587
+        },
+        {
+          "path": "crates/engine/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "7e06c8f8ee7707af9384be74185090054f0078848daa05558fef824b7460a70d",
+          "bytes": 7613
+        },
+        {
+          "path": "crates/engine/src/sample.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ef60dab9c9a77a5aaaf533896695c7f925a51356e009816420d7aaaa9ee7586f",
+          "bytes": 10053
+        },
+        {
+          "path": "crates/fonts/src/fontdb/names.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2ad80fba51f0ec7f3091f6f41674fd1e76047d6df88f52f129a16c9208803ab0",
+          "bytes": 23824
+        },
+        {
+          "path": "crates/fonts/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e1a30e05576f77c013fe337d5ead05dd9e9fe67153996096936e7c479ff82258",
+          "bytes": 27513
+        },
+        {
+          "path": "crates/formats/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "782808934aba68c0ab25e58aa89ad5668ae15b6d44c3504f7577cd3bbcd73a0d",
+          "bytes": 64240
+        },
+        {
+          "path": "crates/layout/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6088b4fe0ed6b6b6360339559e3b3a95301a9598f25380383ad77b43f2578745",
+          "bytes": 17563
+        },
+        {
+          "path": "crates/mcp/src/tools.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "746fedfe7dd9dace64e6d78cc4379d1d4f8279799d403802df8dc35d6a7b5c3a",
+          "bytes": 20697
+        },
+        {
+          "path": "crates/pdf/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "33ec72a78d864a1168eff09ef7893f8a09491ba06dcbf90750a0bc02d7d80a3b",
+          "bytes": 169816
+        },
+        {
+          "path": "crates/ui-egui/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "62e6c5366e9e630d48ab6e1b1791d6a3efc3cc79f7cc981e1643e7bff9aaa84f",
+          "bytes": 4415
+        },
+        {
+          "path": "crates/ui-egui/examples/ui_shot.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2742b9657fb8d9be4076c210357e3a361c5c58cf12af4b716d54ec6bd2fd3fea",
+          "bytes": 6966
+        },
+        {
+          "path": "crates/ui-egui/src/app.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b244f91d13b7aede4675eb3febe0dadcc137e2173c6723b14853bfed334d2fee",
+          "bytes": 21562
+        },
+        {
+          "path": "crates/ui-egui/src/app/frame.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bc96d90b3f6af41d51daf99fbb44c21ec732421b4c1eed2d855bfd16d72fdd7e",
+          "bytes": 10974
+        },
+        {
+          "path": "crates/ui-egui/src/backstage.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a7be29cb92da754fb521ce3d4d40caace0c2674af52ac35f9777a264a34c0e41",
+          "bytes": 18720
+        },
+        {
+          "path": "crates/ui-egui/src/canvas.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bd72d91e1047156159eed7e60f80571cc700b466c4aa52cd8fb80bd99ced4cb7",
+          "bytes": 53078
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/dialogs_para.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ac2978efcb69c6c675706fab3ff56cc0cb66a3edf28c907eaae469248d709327",
+          "bytes": 30502
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/font.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9b3c91440f00ff7ebf14ad0559fcc3b5276e22ed84cea9d0ce4525c1aa5e757d",
+          "bytes": 22365
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/host.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e4014ee1fcafa9ee7900dfac1de4279986316f62e1428ffdee0e646505a44fe3",
+          "bytes": 29994
+        },
+        {
+          "path": "crates/ui-egui/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "cc8b833b9e638537723262af69570f12b1e30937b20521c580c49ffa999199d3",
+          "bytes": 26780
+        },
+        {
+          "path": "crates/ui-egui/src/local_folders.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "b6d2ad97a6c69c9f794251c48c57451437e6256ae09423128bbd25efdde21298",
+          "bytes": 9809
+        },
+        {
+          "path": "crates/ui-egui/src/panes.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "0a5d48a0ca1cf2589623f6437cbe4c6a1c33682f00e6170b412a3bea978f23ca",
+          "bytes": 7338
+        },
+        {
+          "path": "crates/ui-egui/src/panes/host.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ed6e6977a8df2f5469de7b588cdd8569e52b8c397689af16290be2f88b0de262",
+          "bytes": 6053
+        },
+        {
+          "path": "crates/ui-egui/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3fea0178f0e31a40f77114fbd659aea7ad5be47be9fbe369c625c631d5cd1da1",
+          "bytes": 217215
+        },
+        {
+          "path": "crates/ui-egui/src/window_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a7a385a7692fb6f19610e5060e2bd8b19f8aa1ce98be93ff41117ffa2344d0f2",
+          "bytes": 15536
+        },
+        {
+          "path": "crates/ui-egui/src/windows.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f9acde6867d7c3f677c00fe556b46e1836bb2aec971a2f9ee96db7592b03571d",
+          "bytes": 29620
+        },
+        {
+          "path": "crates/zotero/src/bridge.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "cfc14712b000c3f8f9fee7a28db568d625ecb55ba665867bba098e0d2cdc0938",
+          "bytes": 28755
+        },
+        {
+          "path": "crates/zotero/src/fields.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f657f1fc7eeeb694d39055961981d2d160e1da3180de8d427e6290656fc0ea8e",
+          "bytes": 6460
+        },
+        {
+          "path": "crates/zotero/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "fcf1d550f15cf1417e7c591ca99c4187df2f6816299c5a39b565cfaff1275e17",
+          "bytes": 2146
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "4a1945140b66405a743e86f66369bdd36d9c9d81910e0215f5d90cef21ca53af",
+          "bytes": 8499
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "4a7b76acb7f879a42889e6f25c5e370d4e480a05156738cd779975134a3469be",
+          "bytes": 7132
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/backstage.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/dark.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/design.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/hero.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/layout.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/references.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/review.png",
+          "state": "deleted"
+        },
+        {
+          "path": "packaging/agent-mcp.sh",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "aef379fa5cc35d254c5600193859ebf854e345043543ac616cd2663c8565d032",
+          "bytes": 3014
+        },
+        {
+          "path": "packaging/macos/Info.plist.in",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "80cc609b61fd22c22f17489d67ba4ec706816e8d90987cc9c385a93fcdb7a6d0",
+          "bytes": 3439
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "5ee19c9d1e3a922a036d1437b629b1b40c2da279fba4110c9d62740634686661",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "xtask/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "7f0c86ca625e05c944ac7958d06489bd406e6da564b2ef64dd7079d2898d0d9b",
+          "bytes": 273
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7426f5678d3d7da1c16242133caeb17b9ec16372b3800145f2ed7ac8f3817342",
+          "bytes": 5544
+        },
+        {
+          "path": "xtask/src/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c4c6e74dc55c2cd1fd6b53696e7bd2fca782e3fe21d4fb6537cf5942147baacf",
+          "bytes": 12966
+        },
+        {
+          "path": "xtask/src/parity.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f58e06b9afb50d013a098bd410767f437cfe7ae9e036055f38dd907f420be6a5",
+          "bytes": 942
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "760680127112acda9f4fcb0b9cecd8df8621e8f2"
+    },
+    {
+      "path": "sheets",
+      "url": "https://github.com/storytold/gridcraft.git",
+      "revision": "97f2754c1ddf4caddff865015563d7f342b34c52",
+      "patch": {
+        "path": "patches/sheets.patch",
+        "sha256": "a61d8ce0a7c9a2ac24251dd2949b61808c1097096db020923a8442c4bf31e56f",
+        "bytes": 120387
+      },
+      "overlay": [
+        {
+          "path": "DESIGN.md",
+          "source": "overlays/sheets/DESIGN.md",
+          "mode": "100644",
+          "sha256": "8d059e8147cd6b85f1dfb9b6a29d7a1be495f771b5e4cc29a4ffbc39428eb800",
+          "bytes": 701
+        },
+        {
+          "path": "Launch Iris Sheets for Agents.command",
+          "source": "overlays/sheets/Launch Iris Sheets for Agents.command",
+          "mode": "100755",
+          "sha256": "358c8d34d7a1ef55cde0b37460b2b1e1a8e34ad8e91d87b0d082ebbf27623741",
+          "bytes": 122
+        },
+        {
+          "path": "PRODUCT.md",
+          "source": "overlays/sheets/PRODUCT.md",
+          "mode": "100644",
+          "sha256": "ab7e81cc4f402fdce41190ff6f910719a1c0a77638f31d3137bbd1a72be1e3a1",
+          "bytes": 1408
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "source": "overlays/sheets/assets/app-icon/LICENSE-iris.txt",
+          "mode": "100644",
+          "sha256": "8752ff72296a5cf43e38a5b8d3179e6d763c85d0fabc32891cb5957f00ef3a4a",
+          "bytes": 184
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/128x128/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "79bfef4ff3265db325834ca5e666ceeb4985c4c811625fe2f6a8e4d8debfa1cd",
+          "bytes": 6185
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/16x16/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "d30f49e29b2ebb26eda24db4336504c61ff500a82af1fde9de3281e76b5a6c9b",
+          "bytes": 632
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/24x24/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "093fd2e68024981cf1bb4f8fa7e5c1f2ccd11433ccc33e08c408b1c072042fec",
+          "bytes": 1003
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/256x256/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "1bf2e0efbbaec05db46a244d75480f243953e20d9a1572b8b7d77a9b6b87b4d0",
+          "bytes": 11242
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/32x32/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "2b3fe417d91a1f2d4ddf516966cd2c7b4271075acd4a467582c30a3e3e30b09c",
+          "bytes": 1295
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/48x48/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "446967f4cfbd48a26ec499d8d368a5b955d15bf17512610c5c4d0b52c52f44e8",
+          "bytes": 1963
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/512x512/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "a38747f1c4f7e8dec39e1f6466676c03841a4310f64eaf7c3a0f08b37e7c22bd",
+          "bytes": 22098
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.sheets.png",
+          "source": "overlays/sheets/assets/app-icon/hicolor/64x64/apps/local.iris.sheets.png",
+          "mode": "100644",
+          "sha256": "fbd6cdefa818b0477f7fc0938f26f9ec493ee4dceb540675038dbb6af7f65021",
+          "bytes": 2685
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.sheets.svg",
+          "source": "overlays/sheets/assets/app-icon/hicolor/scalable/apps/local.iris.sheets.svg",
+          "mode": "100644",
+          "sha256": "76997b7d261a230ed88270444f57f1bd0190230a3274a3bfa9c3b087dc602186",
+          "bytes": 473
+        },
+        {
+          "path": "assets/app-icon/iris-sheets-1024.png",
+          "source": "overlays/sheets/assets/app-icon/iris-sheets-1024.png",
+          "mode": "100644",
+          "sha256": "72acefa962564160fdaa68196b6890b341f5f300124fe8b669d9dbf7ea37e0d8",
+          "bytes": 59283
+        },
+        {
+          "path": "assets/app-icon/iris-sheets.icns",
+          "source": "overlays/sheets/assets/app-icon/iris-sheets.icns",
+          "mode": "100644",
+          "sha256": "80f62505674c21c76041a3df77c0f8177e0f4580f52d8d9f3a88ef25021c290b",
+          "bytes": 72559
+        },
+        {
+          "path": "assets/app-icon/iris-sheets.ico",
+          "source": "overlays/sheets/assets/app-icon/iris-sheets.ico",
+          "mode": "100644",
+          "sha256": "9f6b3768f9db470bfb07030d19764bb0f86dff7b74a622cd7e9a0bd1f3298710",
+          "bytes": 25123
+        },
+        {
+          "path": "assets/app-icon/iris-sheets.svg",
+          "source": "overlays/sheets/assets/app-icon/iris-sheets.svg",
+          "mode": "100644",
+          "sha256": "76997b7d261a230ed88270444f57f1bd0190230a3274a3bfa9c3b087dc602186",
+          "bytes": 473
+        },
+        {
+          "path": "assets/polymath-icon.png",
+          "source": "overlays/sheets/assets/polymath-icon.png",
+          "mode": "100644",
+          "sha256": "1b9a3ee6df90bbc15f71615285aa083668f464c08c023b933b9402648d405464",
+          "bytes": 81571
+        },
+        {
+          "path": "crates/ui-egui/src/local_folders.rs",
+          "source": "overlays/sheets/crates/ui-egui/src/local_folders.rs",
+          "mode": "100644",
+          "sha256": "b6d2ad97a6c69c9f794251c48c57451437e6256ae09423128bbd25efdde21298",
+          "bytes": 9809
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "source": "overlays/sheets/docs/AGENT_GUIDE.md",
+          "mode": "100644",
+          "sha256": "e9e4daaf6e3cbd3d4c7e7d1e221fe310a8e935fb55013f9bca361773b4785cf0",
+          "bytes": 8362
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "source": "overlays/sheets/docs/USING_WITH_AGENTS.md",
+          "mode": "100644",
+          "sha256": "49287bc2d1012895abb719b3d94b4c6658a54d7651a41865f513fcf52d188937",
+          "bytes": 7773
+        },
+        {
+          "path": "packaging/agent-mcp.sh",
+          "source": "overlays/sheets/packaging/agent-mcp.sh",
+          "mode": "100755",
+          "sha256": "1a9fe7a7922dc67f3d8a620e6d59ef05752701ca72ce6934f17be00c63da6f63",
+          "bytes": 3014
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "source": "overlays/sheets/packaging/macos/build-dmg.sh",
+          "mode": "100755",
+          "sha256": "bcc7d50c9730276f5f5f216e24d99ef112b9ca08dccaf722f0fd5fc2cf101d5b",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "source": "overlays/sheets/rust-toolchain.toml",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "source": "overlays/sheets/xtask/src/iris.rs",
+          "mode": "100644",
+          "sha256": "88469f5f145644f4add1a37e9affa4f41be9b9032aa4293620ee7976b62b2054",
+          "bytes": 5544
+        }
+      ],
+      "changes": [
+        {
+          "path": "AGENTS.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8a5730ea9c461a9bcbe1d8c8139fb0532c231e787954e838c706f6373349950c",
+          "bytes": 9984
+        },
+        {
+          "path": "ATTRIBUTION.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "81bf0d2f020b0e3f89d234dcd2f624c23119a8fb27e26e052a2cc579c69542c9",
+          "bytes": 14438
+        },
+        {
+          "path": "Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "78b6d7138d63d4e066f5c382762b8a47d26dd1ac254d00d8c799c920522957a5",
+          "bytes": 8300
+        },
+        {
+          "path": "DESIGN.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "8d059e8147cd6b85f1dfb9b6a29d7a1be495f771b5e4cc29a4ffbc39428eb800",
+          "bytes": 701
+        },
+        {
+          "path": "Launch Iris Sheets for Agents.command",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "358c8d34d7a1ef55cde0b37460b2b1e1a8e34ad8e91d87b0d082ebbf27623741",
+          "bytes": 122
+        },
+        {
+          "path": "NOTICE",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d31381114a1139610b641337d6a8b3786a4ab20b4c93420d2c698e83b2269241",
+          "bytes": 20462
+        },
+        {
+          "path": "PRODUCT.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "ab7e81cc4f402fdce41190ff6f910719a1c0a77638f31d3137bbd1a72be1e3a1",
+          "bytes": 1408
+        },
+        {
+          "path": "ROADMAP.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4690fee8b4e8b9ddc75e724493ce143f08941aa484888768756f9b5814f94bad",
+          "bytes": 61847
+        },
+        {
+          "path": "apps/gridcraft-cli/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "266a1248d2acfb641a6fe65ba041389d5b8fcf9ea13cbf7374359da1e0bf3030",
+          "bytes": 654
+        },
+        {
+          "path": "apps/gridcraft-web/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "95d6df99f3e85373fad7065966d2664f46febf781089336f5f7dc280b8a5bf62",
+          "bytes": 1476
+        },
+        {
+          "path": "apps/gridcraft-web/src/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bb30071ec8795f5947a04126c40d2dda1d4f1bb3ae3b47f4cc0c26165680fab2",
+          "bytes": 2091
+        },
+        {
+          "path": "apps/gridcraft-web/src/web.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6fe1912fc729c74818961933fef9c27698f44ee388bf7ede53cc66ba95e11518",
+          "bytes": 24660
+        },
+        {
+          "path": "apps/gridcraft/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1f60d3327b0b220f0ac998481d3ce9f8f701593439a760aaada26e0026f678e0",
+          "bytes": 3126
+        },
+        {
+          "path": "apps/gridcraft/src/apple_events.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "222ee1bf65e548ae07b61838c8b8be48c0a55e8b88abbff639822130d5069fea",
+          "bytes": 3338
+        },
+        {
+          "path": "apps/gridcraft/src/logging.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6c269de882d6d74b9a6592e8058843ec7f7a4e76e10782db32857481e5e95a45",
+          "bytes": 12793
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "8752ff72296a5cf43e38a5b8d3179e6d763c85d0fabc32891cb5957f00ef3a4a",
+          "bytes": 184
+        },
+        {
+          "path": "assets/app-icon/gridcraft-1024.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/gridcraft-macos-512.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/gridcraft.icns",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/gridcraft.ico",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "79bfef4ff3265db325834ca5e666ceeb4985c4c811625fe2f6a8e4d8debfa1cd",
+          "bytes": 6185
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "d30f49e29b2ebb26eda24db4336504c61ff500a82af1fde9de3281e76b5a6c9b",
+          "bytes": 632
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "093fd2e68024981cf1bb4f8fa7e5c1f2ccd11433ccc33e08c408b1c072042fec",
+          "bytes": 1003
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "1bf2e0efbbaec05db46a244d75480f243953e20d9a1572b8b7d77a9b6b87b4d0",
+          "bytes": 11242
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "2b3fe417d91a1f2d4ddf516966cd2c7b4271075acd4a467582c30a3e3e30b09c",
+          "bytes": 1295
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "446967f4cfbd48a26ec499d8d368a5b955d15bf17512610c5c4d0b52c52f44e8",
+          "bytes": 1963
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "a38747f1c4f7e8dec39e1f6466676c03841a4310f64eaf7c3a0f08b37e7c22bd",
+          "bytes": 22098
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.sheets.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "fbd6cdefa818b0477f7fc0938f26f9ec493ee4dceb540675038dbb6af7f65021",
+          "bytes": 2685
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.sheets.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "76997b7d261a230ed88270444f57f1bd0190230a3274a3bfa9c3b087dc602186",
+          "bytes": 473
+        },
+        {
+          "path": "assets/app-icon/iris-sheets-1024.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "72acefa962564160fdaa68196b6890b341f5f300124fe8b669d9dbf7ea37e0d8",
+          "bytes": 59283
+        },
+        {
+          "path": "assets/app-icon/iris-sheets.icns",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "80f62505674c21c76041a3df77c0f8177e0f4580f52d8d9f3a88ef25021c290b",
+          "bytes": 72559
+        },
+        {
+          "path": "assets/app-icon/iris-sheets.ico",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "9f6b3768f9db470bfb07030d19764bb0f86dff7b74a622cd7e9a0bd1f3298710",
+          "bytes": 25123
+        },
+        {
+          "path": "assets/app-icon/iris-sheets.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "76997b7d261a230ed88270444f57f1bd0190230a3274a3bfa9c3b087dc602186",
+          "bytes": 473
+        },
+        {
+          "path": "assets/polymath-icon.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "1b9a3ee6df90bbc15f71615285aa083668f464c08c023b933b9402648d405464",
+          "bytes": 81571
+        },
+        {
+          "path": "crates/calc/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f7fddef45c7552e62769db73fe50820f78a8536c55bb2c4603ab6c80d447ffd0",
+          "bytes": 640
+        },
+        {
+          "path": "crates/chart/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "90c369a3286ef78b60cf982dc4bd1913010a9cc24a5950b99bba7b351ad1640f",
+          "bytes": 5698
+        },
+        {
+          "path": "crates/engine/src/cmd/spelling.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "441d7ab90d39896a5139f946dc16861ddfca01d7252a1d398ee94b799b2d56b8",
+          "bytes": 7500
+        },
+        {
+          "path": "crates/engine/src/cmd/view.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a7ca90a1ece6d0f4e6dc4ceecb046b17155ecee45ba0d4909ab03b485aef3a24",
+          "bytes": 30374
+        },
+        {
+          "path": "crates/engine/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f8e6d791dba179d20fb780239ad186743e1efe781e59654a99ff4a89dccd63ea",
+          "bytes": 56770
+        },
+        {
+          "path": "crates/engine/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "88b9eb70c4733a1ef667dae4e4a4fe45680c3bf5bcf48d49db313067b9b8f75e",
+          "bytes": 470175
+        },
+        {
+          "path": "crates/functions/src/info.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "dbd4a5d36d59004b098d01abf6ca1a0157d6ecdc9504fc857aa7d2efe18b3691",
+          "bytes": 25365
+        },
+        {
+          "path": "crates/functions/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1260641661437ea52d12923599d2ccc0d822405606dddeafd45eba530f04423d",
+          "bytes": 14437
+        },
+        {
+          "path": "crates/mcp/src/backend.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1f0bef6a52bdcbbd9c76f760377dae9e44d77d02e3b645908f34517d34c74b2d",
+          "bytes": 6223
+        },
+        {
+          "path": "crates/mcp/src/headless.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2d41d9b1d920e607e7d18a8bb83c979a21082397be4a186f19413652f426f5aa",
+          "bytes": 4177
+        },
+        {
+          "path": "crates/mcp/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1962021027f2f4fdeb88b58ff9e557efcbfb6a258e6427a542dbc2e04f6c78b8",
+          "bytes": 1584
+        },
+        {
+          "path": "crates/mcp/src/tools.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "61ca2c1bdf9060ec8e0c5e29c21ccc5f9cc6e4fad276421f4ed8e7153ade4835",
+          "bytes": 31675
+        },
+        {
+          "path": "crates/model/src/features.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e39aebf66327e42f0add36c0b44640d4ba3c78a1d6c4b4b4c24f62c5ffd3cedf",
+          "bytes": 62041
+        },
+        {
+          "path": "crates/model/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ab129bba2099e98e9e937d8c27b9497eef2c5637435622da689a8743855bec89",
+          "bytes": 1697
+        },
+        {
+          "path": "crates/numfmt/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2b412c7ba13a0f94965e6f94c68db73473c26d1ddf9a65a61d6572d95e8af564",
+          "bytes": 22155
+        },
+        {
+          "path": "crates/ui-egui/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d4ed95b29baf7520025c3cfe0749f4170bd02162e312980b0d954ae51dbd7dcb",
+          "bytes": 2450
+        },
+        {
+          "path": "crates/ui-egui/examples/snapshot.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a0a8055e9ade0f1c92ed01e094a6faea4d0c8fd6ee7e88fd46c30b3fc48b2f08",
+          "bytes": 7262
+        },
+        {
+          "path": "crates/ui-egui/src/app.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "cfadcf5ef6e3bfd45b21d801ad48c835ea8fa7994f5dc9f1edd1e8bfc0ce2e6e",
+          "bytes": 30664
+        },
+        {
+          "path": "crates/ui-egui/src/app/commands.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1cc0aa8d1fd74fd17010f886c93f0e20ad28fbfdf966e7f4021e594238e0470b",
+          "bytes": 25743
+        },
+        {
+          "path": "crates/ui-egui/src/backstage.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5e5804a3617ed83cbf1c6e745eebc77c37fdc557ab56659b96b8539d0e597ee6",
+          "bytes": 41715
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/format_cells.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9f7f0601880485676880049529437a3994a03e09e6f5eaf995feb48f52081597",
+          "bytes": 11981
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/ref_edit.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "08c60b2c8d0626f77493ec0a6fc1c9644ef6732205d2f367e6286e9474a59b7e",
+          "bytes": 25793
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/show.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "be6de62e0dfdecba9f1e482243e57adf054c79e9a4f08880f4a05ee13f920601",
+          "bytes": 41631
+        },
+        {
+          "path": "crates/ui-egui/src/fonts.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "aa0381211664445d7b1a4645629bbd5d3aee34b12f327a6d7e711df2a3113b95",
+          "bytes": 34331
+        },
+        {
+          "path": "crates/ui-egui/src/formula_bar.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9505ef2b6f9759f931b70856f8f1bcf1226008a651103dd48dc89ba3f2942967",
+          "bytes": 62405
+        },
+        {
+          "path": "crates/ui-egui/src/framework.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "130b2ca2d0372fd8d428c917c0c93d36031d06c77b502db4101fa4a6a4b8ffbd",
+          "bytes": 8125
+        },
+        {
+          "path": "crates/ui-egui/src/grid/show.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2324d1458a93590800ea21e03e331579a66ee898e7de0c4c7aba5094a3230bf4",
+          "bytes": 55247
+        },
+        {
+          "path": "crates/ui-egui/src/i18n/ko.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "7b45ac7871a58bad9462b66ef6dfa462ff28664e664f107b51b8f68f1d0b29f7",
+          "bytes": 39109
+        },
+        {
+          "path": "crates/ui-egui/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1d034bfd0d5eebc9053407d9c10302bf6d6850d0160badce4323035848440bc2",
+          "bytes": 17764
+        },
+        {
+          "path": "crates/ui-egui/src/local_folders.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "b6d2ad97a6c69c9f794251c48c57451437e6256ae09423128bbd25efdde21298",
+          "bytes": 9809
+        },
+        {
+          "path": "crates/ui-egui/src/panes.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b2218b97ccfcfe647ae970773d6aa915fdb92863f0c89f2d3198b4584d6f61f8",
+          "bytes": 19703
+        },
+        {
+          "path": "crates/ui-egui/src/pivot_pane.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c4b725dae8f8bb2a0733f8a0f5019ba97941ab77920b890564a6155fbd96bcde",
+          "bytes": 11231
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "e9e4daaf6e3cbd3d4c7e7d1e221fe310a8e935fb55013f9bca361773b4785cf0",
+          "bytes": 8362
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "49287bc2d1012895abb719b3d94b4c6658a54d7651a41865f513fcf52d188937",
+          "bytes": 7773
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/budget.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/dark-insert.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/format-chart.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/grades-formulas.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/hero-sales.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/page-break.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/pivot.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/ui-parity.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "30252de100c65be813eac5b6d889e3ca252cb3647b198aaf6fd2cedaff0475af",
+          "bytes": 83960
+        },
+        {
+          "path": "packaging/agent-mcp.sh",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "1a9fe7a7922dc67f3d8a620e6d59ef05752701ca72ce6934f17be00c63da6f63",
+          "bytes": 3014
+        },
+        {
+          "path": "packaging/macos/Info.plist.in",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "44e5a8092d11f6efbb3ef2bfdd540c54dc4f0f2047c2f896846091b9960b5526",
+          "bytes": 8309
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "bcc7d50c9730276f5f5f216e24d99ef112b9ca08dccaf722f0fd5fc2cf101d5b",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "xtask/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "fc87f5a8c852bcd1ed3f1edb3dbbc360dd296bfc8430439e88ff4855e3bec994",
+          "bytes": 721
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "88469f5f145644f4add1a37e9affa4f41be9b9032aa4293620ee7976b62b2054",
+          "bytes": 5544
+        },
+        {
+          "path": "xtask/src/layers.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "80997af3d9b4f0699079d7c29de3c19aa5122a39a75f7a7f1c2d3231a5438966",
+          "bytes": 13554
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "b0a988f7dfa80a726d52f214c50082f48afad822"
+    },
+    {
+      "path": "slides",
+      "url": "https://github.com/storytold/deckcraft.git",
+      "revision": "62b8306b698c32e449de443e35c8223c6b579365",
+      "patch": {
+        "path": "patches/slides.patch",
+        "sha256": "668792563c6d689433a083fe6613f49942a86f9440829eee997fd001d68b69dd",
+        "bytes": 132138
+      },
+      "overlay": [
+        {
+          "path": "DESIGN.md",
+          "source": "overlays/slides/DESIGN.md",
+          "mode": "100644",
+          "sha256": "2e7f3ae82afc1e108234a8928a162cf286b0b8789a39d9cda7a8e5dc9f082244",
+          "bytes": 701
+        },
+        {
+          "path": "Launch Iris Slides for Agents.command",
+          "source": "overlays/slides/Launch Iris Slides for Agents.command",
+          "mode": "100755",
+          "sha256": "358c8d34d7a1ef55cde0b37460b2b1e1a8e34ad8e91d87b0d082ebbf27623741",
+          "bytes": 122
+        },
+        {
+          "path": "PRODUCT.md",
+          "source": "overlays/slides/PRODUCT.md",
+          "mode": "100644",
+          "sha256": "f5301304e45a8add80ffb9ec85c7c28f7946f09012b633a3ac32227aa59dc4d0",
+          "bytes": 1408
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "source": "overlays/slides/assets/app-icon/LICENSE-iris.txt",
+          "mode": "100644",
+          "sha256": "8a80f464845b1411b58c839b090dcd39f1eba4e7b7f2d6acf73b0e648ca35500",
+          "bytes": 184
+        },
+        {
+          "path": "assets/app-icon/README.md",
+          "source": "overlays/slides/assets/app-icon/README.md",
+          "mode": "100644",
+          "sha256": "42fd99bd1cdbba9a286581b51695fee876d8dac0e101246e2c0400f6d77d364e",
+          "bytes": 172
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/128x128/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "fd0f3a6f4ec0f3dbb9170fc165424e6ce5e3e533b89052632f4ff030c842f3c3",
+          "bytes": 4057
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/16x16/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "6e8f41417b7d8061f41e717cbf0d11ca022ec3274763a6ed0f8ba4fd2c3d50da",
+          "bytes": 592
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/24x24/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "dfe46ffd213e7a3bf49c6fdb43227cae6f7bf8a45831487af8b0fc0c81792c43",
+          "bytes": 865
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/256x256/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "482845442c439aabdb5b47e5d1c88f3de4b8de43488475a57aede98931014f63",
+          "bytes": 8521
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/32x32/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "2d9854c4e15cb7b0846f4332ec36f3327ed68e23049b41d189ae281eb466c622",
+          "bytes": 1140
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/48x48/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "2f960ae389a1b0fc78937994d793e151d929c67097804624624c3437eb24ab90",
+          "bytes": 1780
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/512x512/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "d50cc981055078afbb8dea5942f5deb4c2cceef1bcb9bc6b3bd2cffd42b745b0",
+          "bytes": 19867
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.slides.png",
+          "source": "overlays/slides/assets/app-icon/hicolor/64x64/apps/local.iris.slides.png",
+          "mode": "100644",
+          "sha256": "be80b5afa88511edf67dc9cbebd24aa308deb578e7f065306ee38d22fe8f6741",
+          "bytes": 2134
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.slides.svg",
+          "source": "overlays/slides/assets/app-icon/hicolor/scalable/apps/local.iris.slides.svg",
+          "mode": "100644",
+          "sha256": "d53027b3be4a62f36d50a4ea3d6d05931805d2cf5969000cee6e6ebc6f99e314",
+          "bytes": 448
+        },
+        {
+          "path": "assets/app-icon/iris-slides-1024.png",
+          "source": "overlays/slides/assets/app-icon/iris-slides-1024.png",
+          "mode": "100644",
+          "sha256": "cc2104f81751cdd93afd254c0c3013d52d1ad00551fe9c3fe1d0dfb3ac3f3bd0",
+          "bytes": 49570
+        },
+        {
+          "path": "assets/app-icon/iris-slides.icns",
+          "source": "overlays/slides/assets/app-icon/iris-slides.icns",
+          "mode": "100644",
+          "sha256": "5275ae2d918d9c60159d609d5558eb449e7219ab2996a98458ef6115bd8bfa85",
+          "bytes": 74210
+        },
+        {
+          "path": "assets/app-icon/iris-slides.ico",
+          "source": "overlays/slides/assets/app-icon/iris-slides.ico",
+          "mode": "100644",
+          "sha256": "d85f1b6bcb439cc96587a4642fda62def8790959c755028353bea7d6803703c0",
+          "bytes": 19207
+        },
+        {
+          "path": "assets/app-icon/iris-slides.svg",
+          "source": "overlays/slides/assets/app-icon/iris-slides.svg",
+          "mode": "100644",
+          "sha256": "d53027b3be4a62f36d50a4ea3d6d05931805d2cf5969000cee6e6ebc6f99e314",
+          "bytes": 448
+        },
+        {
+          "path": "assets/polymath-icon.png",
+          "source": "overlays/slides/assets/polymath-icon.png",
+          "mode": "100644",
+          "sha256": "1b9a3ee6df90bbc15f71615285aa083668f464c08c023b933b9402648d405464",
+          "bytes": 81571
+        },
+        {
+          "path": "crates/ui-egui/src/local_folders.rs",
+          "source": "overlays/slides/crates/ui-egui/src/local_folders.rs",
+          "mode": "100644",
+          "sha256": "b6d2ad97a6c69c9f794251c48c57451437e6256ae09423128bbd25efdde21298",
+          "bytes": 9809
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "source": "overlays/slides/docs/AGENT_GUIDE.md",
+          "mode": "100644",
+          "sha256": "4f70d47517b96c664ddd2790bb845c540436f5e3df3ea5357203eacf799681f1",
+          "bytes": 8326
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "source": "overlays/slides/docs/USING_WITH_AGENTS.md",
+          "mode": "100644",
+          "sha256": "854cf9bb211b37bbb44c41be69f31e3a5e30a5a68ced028653910121e90451e4",
+          "bytes": 8197
+        },
+        {
+          "path": "packaging/agent-mcp.sh",
+          "source": "overlays/slides/packaging/agent-mcp.sh",
+          "mode": "100755",
+          "sha256": "bf54e4e45de55aef86f72b29ba1cff7140f47675e1a181b61cac95ea989b57bc",
+          "bytes": 3014
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "source": "overlays/slides/packaging/macos/build-dmg.sh",
+          "mode": "100755",
+          "sha256": "0deabd6a6d29819cdd94d3da29c52ab202305ae41423dec6c632a794fc57ab8b",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "source": "overlays/slides/rust-toolchain.toml",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "source": "overlays/slides/xtask/src/iris.rs",
+          "mode": "100644",
+          "sha256": "68d44a63aeeaa4417e8dc9a452125b4e98c2518641d598bae855efc3079db112",
+          "bytes": 5544
+        }
+      ],
+      "changes": [
+        {
+          "path": "AGENTS.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ea7fcdd7a2c0029056d99afcf2b539ebdcdafc2f953ed883552b15ccd72c5988",
+          "bytes": 12619
+        },
+        {
+          "path": "ATTRIBUTION.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b142ad671a2cb3d56e53a3ad982c5de025fe178f181ea906d0ec0c53ee757ae4",
+          "bytes": 13160
+        },
+        {
+          "path": "Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2c297dc9301f02c7f6f4c8829517cdc41b123480a2627877ff4490e6605fd4a0",
+          "bytes": 7734
+        },
+        {
+          "path": "DESIGN.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "2e7f3ae82afc1e108234a8928a162cf286b0b8789a39d9cda7a8e5dc9f082244",
+          "bytes": 701
+        },
+        {
+          "path": "Launch Iris Slides for Agents.command",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "358c8d34d7a1ef55cde0b37460b2b1e1a8e34ad8e91d87b0d082ebbf27623741",
+          "bytes": 122
+        },
+        {
+          "path": "NOTICE",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6a4a357a9f85363f2a0222b24602159130bede520eebdbeb5ddf77d43810661e",
+          "bytes": 6793
+        },
+        {
+          "path": "PRODUCT.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "f5301304e45a8add80ffb9ec85c7c28f7946f09012b633a3ac32227aa59dc4d0",
+          "bytes": 1408
+        },
+        {
+          "path": "ROADMAP.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a7eedee544e8c2302bad6d832d815948239dccc78165dc02c8475896c6f2f90a",
+          "bytes": 82285
+        },
+        {
+          "path": "apps/deckcraft-cli/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "abefe6ab5b84afd65de6143436eb27ff60374d6dc342e45eb2e0855850a5301c",
+          "bytes": 484
+        },
+        {
+          "path": "apps/deckcraft-web/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "88c5fc169409976897d24d8a91cbf7f7915dfaf11837d3ec4a682203c2ee92e4",
+          "bytes": 1410
+        },
+        {
+          "path": "apps/deckcraft-web/src/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "45a312e0a9e6b10a1749774fb2287a035f3218734ed7ab551d8c551f2db5cb18",
+          "bytes": 1844
+        },
+        {
+          "path": "apps/deckcraft-web/src/web.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "7cfca738c1113e0ff7560dcfefbdae55d366b05e3c07cac776d47a79534967ea",
+          "bytes": 12746
+        },
+        {
+          "path": "apps/deckcraft/src/logging.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "91cedde264a67c9f0add3dfa1bed674942fb85bad33e8f0422ff6405bf195d48",
+          "bytes": 26981
+        },
+        {
+          "path": "assets/app-icon/LICENSE-iris.txt",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "8a80f464845b1411b58c839b090dcd39f1eba4e7b7f2d6acf73b0e648ca35500",
+          "bytes": 184
+        },
+        {
+          "path": "assets/app-icon/README.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "42fd99bd1cdbba9a286581b51695fee876d8dac0e101246e2c0400f6d77d364e",
+          "bytes": 172
+        },
+        {
+          "path": "assets/app-icon/deckcraft-1024.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/deckcraft.icns",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/deckcraft.ico",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/128x128/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "fd0f3a6f4ec0f3dbb9170fc165424e6ce5e3e533b89052632f4ff030c842f3c3",
+          "bytes": 4057
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/16x16/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "6e8f41417b7d8061f41e717cbf0d11ca022ec3274763a6ed0f8ba4fd2c3d50da",
+          "bytes": 592
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/24x24/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "dfe46ffd213e7a3bf49c6fdb43227cae6f7bf8a45831487af8b0fc0c81792c43",
+          "bytes": 865
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/256x256/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "482845442c439aabdb5b47e5d1c88f3de4b8de43488475a57aede98931014f63",
+          "bytes": 8521
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/32x32/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "2d9854c4e15cb7b0846f4332ec36f3327ed68e23049b41d189ae281eb466c622",
+          "bytes": 1140
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/48x48/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "2f960ae389a1b0fc78937994d793e151d929c67097804624624c3437eb24ab90",
+          "bytes": 1780
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/512x512/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "d50cc981055078afbb8dea5942f5deb4c2cceef1bcb9bc6b3bd2cffd42b745b0",
+          "bytes": 19867
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/64x64/apps/local.iris.slides.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "be80b5afa88511edf67dc9cbebd24aa308deb578e7f065306ee38d22fe8f6741",
+          "bytes": 2134
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/ai.storyteller.deckcraft.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/hicolor/scalable/apps/local.iris.slides.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "d53027b3be4a62f36d50a4ea3d6d05931805d2cf5969000cee6e6ebc6f99e314",
+          "bytes": 448
+        },
+        {
+          "path": "assets/app-icon/icon-source.deckcraft",
+          "state": "deleted"
+        },
+        {
+          "path": "assets/app-icon/iris-slides-1024.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "cc2104f81751cdd93afd254c0c3013d52d1ad00551fe9c3fe1d0dfb3ac3f3bd0",
+          "bytes": 49570
+        },
+        {
+          "path": "assets/app-icon/iris-slides.icns",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "5275ae2d918d9c60159d609d5558eb449e7219ab2996a98458ef6115bd8bfa85",
+          "bytes": 74210
+        },
+        {
+          "path": "assets/app-icon/iris-slides.ico",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "d85f1b6bcb439cc96587a4642fda62def8790959c755028353bea7d6803703c0",
+          "bytes": 19207
+        },
+        {
+          "path": "assets/app-icon/iris-slides.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "d53027b3be4a62f36d50a4ea3d6d05931805d2cf5969000cee6e6ebc6f99e314",
+          "bytes": 448
+        },
+        {
+          "path": "assets/polymath-icon.png",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "1b9a3ee6df90bbc15f71615285aa083668f464c08c023b933b9402648d405464",
+          "bytes": 81571
+        },
+        {
+          "path": "crates/anim/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c6904bca4dfa35e4c86fa1362f784b2525e70a08a10a7862fd76b2f87e4efccd",
+          "bytes": 4637
+        },
+        {
+          "path": "crates/engine/src/cmd/file.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8531ca814015fe9d0cd6dfcc6b73e0bd171b22432634f8ca2b1dfc3793bfe2d7",
+          "bytes": 38430
+        },
+        {
+          "path": "crates/engine/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3593abe5c4586e6c17ed6b9c3e7977d84645b015b7c9796fd4929947865039e6",
+          "bytes": 37856
+        },
+        {
+          "path": "crates/engine/src/recovery.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "510fa631eb5dc3a29c31151d166ae741ba6e25ddef67c0fd844291c76a0044aa",
+          "bytes": 17608
+        },
+        {
+          "path": "crates/engine/src/sample.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6ebe3629c09d80012e907c83178bb7678b7b4c35c99a0049c5b4107b5e5c49b7",
+          "bytes": 7814
+        },
+        {
+          "path": "crates/fonts/src/fontdb.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "af2e8691375757be410810cb02083c25a819f947c7fea2e26d2f8ab34a15b4cb",
+          "bytes": 75950
+        },
+        {
+          "path": "crates/fonts/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f39a22d78a059e506e63921a52e698e7386aaaee8f48aead1b49b566d34393c2",
+          "bytes": 6920
+        },
+        {
+          "path": "crates/geom/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "eff8e49baf556157a002a258899a196a95b1e21a74644244a38a0f12620d2f34",
+          "bytes": 7097
+        },
+        {
+          "path": "crates/mcp/src/headless.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9e1a760fb959bfc49d1d8c0ff2a7cc0d54e2822974aba0407bd6e4637692498d",
+          "bytes": 8218
+        },
+        {
+          "path": "crates/mcp/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "afc7d16f2bc380ea64016036a04878a553e4a81ba37065ef95035559dd317122",
+          "bytes": 1571
+        },
+        {
+          "path": "crates/mcp/src/server.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ca522c0ce9037b821df243cf3c1ccabb94ff3816cf4be26cc5927591ea58bbe8",
+          "bytes": 9763
+        },
+        {
+          "path": "crates/mcp/src/tools.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "20a3be7ce357d5cb62bcfbc95fb5a363424d968d090b2f11769968f713bd6d34",
+          "bytes": 25013
+        },
+        {
+          "path": "crates/media/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "774927aa6459a17110b9fa30bf7eb89353328de1d9d73cf77b65acaceb8db980",
+          "bytes": 5718
+        },
+        {
+          "path": "crates/media/src/player.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9e3a80a6de57298895b79f114d5e9c4e00fe4c28e61c74a4e810efa456520f6f",
+          "bytes": 19904
+        },
+        {
+          "path": "crates/media/src/probe.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1315f0b8dc5d28e6ba2f72c08f0358ea8f8f4b66f84b87c6ae6aa359866becf1",
+          "bytes": 11935
+        },
+        {
+          "path": "crates/model/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8a8cd0d6dcf7faada9b31e95e3baa9e84c5968af9f9ba9f82858b1ef17468142",
+          "bytes": 40452
+        },
+        {
+          "path": "crates/model/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "01abd0b8a63c9bcfdf1f4b001dc10e438ddd34018b40d2afb8c617936683da9a",
+          "bytes": 16923
+        },
+        {
+          "path": "crates/pptx/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b4c8c61c3ab7f3e86f19a58d5be2316c40e36321c4f096f17e5addeee9ac284d",
+          "bytes": 44973
+        },
+        {
+          "path": "crates/render/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1a2ec0adedab826e91b5a7bb6b50d3ce202ae6bcf8cf6261b6ce319a5f203a60",
+          "bytes": 4458
+        },
+        {
+          "path": "crates/ui-egui/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ded5f6f4f7acc1ddb7eb10166a4156b07c8a2e6fa156e8651cb0043bbf968104",
+          "bytes": 1549
+        },
+        {
+          "path": "crates/ui-egui/examples/icon_gallery.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ebe9c3cb2dd9b310fdbd63da0736e0134c4e12ffed9b44c872f512d1f017658d",
+          "bytes": 2988
+        },
+        {
+          "path": "crates/ui-egui/src/app.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "271434069fc235843f20c4b0535bda170ef94dedba69618a404a35abcbf824d6",
+          "bytes": 18668
+        },
+        {
+          "path": "crates/ui-egui/src/app/commands.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "84dde525d461cc8d1013c249b5dd06008b1f992e17f42cc64f77248487982f04",
+          "bytes": 15184
+        },
+        {
+          "path": "crates/ui-egui/src/backstage.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "375a73ee5bbf02118f3d104682177bc2a62beae6d670bb5aa53852a9fba7e9cc",
+          "bytes": 20951
+        },
+        {
+          "path": "crates/ui-egui/src/canvas.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "44ce7305b59c952a3acc845f9d8be2f4fbf952b8980c9c5101dcc45f405a123e",
+          "bytes": 19645
+        },
+        {
+          "path": "crates/ui-egui/src/control.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6e3ba1fc9a0de7ddeb68de2aa0636edd7eeb50b88bff70dcf463996e94911732",
+          "bytes": 24304
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e84330e7da6b95f1b64a985c19ac38cec983ea2b024d3692c7e4646e71465b35",
+          "bytes": 13072
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/theme_colors.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f115b1d465d39d42a3bb78d26418114bdd7600aa25cc2ee7ba083ed0003e0604",
+          "bytes": 5456
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/theme_fonts.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "294421595038cc5d0ac7827ac660275c4bfeb06f69c15682de4cf13ed0b93f0a",
+          "bytes": 4656
+        },
+        {
+          "path": "crates/ui-egui/src/framework.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5a5baea1ee1b283965b382b0eacf62773daecd7faa5775132427a6c51959d067",
+          "bytes": 9651
+        },
+        {
+          "path": "crates/ui-egui/src/icons.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "48fcef316b166d4cdd99117a9eafa3da4b913544b3a6d3b5cccb9bdd639b2e5f",
+          "bytes": 12104
+        },
+        {
+          "path": "crates/ui-egui/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a37f78e6364033438d27e34c22050a2e8b2724a830f31593840b913260f7cd0c",
+          "bytes": 23706
+        },
+        {
+          "path": "crates/ui-egui/src/local_folders.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "b6d2ad97a6c69c9f794251c48c57451437e6256ae09423128bbd25efdde21298",
+          "bytes": 9809
+        },
+        {
+          "path": "crates/ui-egui/src/panels.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "7a71f1842dc4c70bce5e20c0bd4f33a0eaf36cea3e44b4124854ba65967b35a0",
+          "bytes": 20873
+        },
+        {
+          "path": "crates/ui-egui/src/panels/thumbs.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "faeb69434228befaaf27ef3d770b488db92b1a7535a8d6153b1c9f214d11c5d3",
+          "bytes": 29375
+        },
+        {
+          "path": "crates/ui-egui/src/ribbon/view.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6b629d0bba871e1351f287647d620bbe6380171a08e7a6e6c7d813b1762feba6",
+          "bytes": 6682
+        },
+        {
+          "path": "crates/ui-egui/src/show.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "45f15bff66d484cf2aedd8c9eda2c3d6c2bfd459aa5f36f1389347c5ff60bd87",
+          "bytes": 26180
+        },
+        {
+          "path": "crates/ui-egui/src/show/presenter.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "921bf9ff2db5bedba05ee13b16f04f67608e6df87907cb3cc2cd4d711cd58f51",
+          "bytes": 14843
+        },
+        {
+          "path": "crates/ui-egui/src/show/ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "233a32036d4982e73f4ee4d3588e9039225aaabf4370b0c310c8b57ee5d5986a",
+          "bytes": 40740
+        },
+        {
+          "path": "crates/ui-egui/src/show/zoom.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4381c15233f4a5674f829dfccc3f44c8d8f7c3d99649cd9855021030e05ed4a2",
+          "bytes": 14785
+        },
+        {
+          "path": "crates/ui-egui/src/sorter.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1098f2da81ab1ea7a9fe40186735692d43b6946ae0acf002457123f8f2b8213e",
+          "bytes": 26744
+        },
+        {
+          "path": "crates/ui-egui/src/state.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5930f0963c42f9d8272b97292bf2f08b8ae88b2d6a1af443e80967c7a2554784",
+          "bytes": 8020
+        },
+        {
+          "path": "crates/ui-egui/src/status.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d1b622bd29c3970361e275321629fc426e96669a3a45d8a2ba8dd948f016fe78",
+          "bytes": 23682
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "4f70d47517b96c664ddd2790bb845c540436f5e3df3ea5357203eacf799681f1",
+          "bytes": 8326
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "854cf9bb211b37bbb44c41be69f31e3a5e30a5a68ced028653910121e90451e4",
+          "bytes": 8197
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo-white.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-logo.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark-black.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/brand/artcraft-mark.svg",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/dark-mode.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/editor.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/format-pane.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/sample-deck.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/shape-format.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/images/slide-sorter.png",
+          "state": "deleted"
+        },
+        {
+          "path": "docs/ui-parity.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d08c9e8c6418e69a4ac49f493d5a8324c476e2354823fce33d0b7a150b2a0479",
+          "bytes": 29541
+        },
+        {
+          "path": "packaging/agent-mcp.sh",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "bf54e4e45de55aef86f72b29ba1cff7140f47675e1a181b61cac95ea989b57bc",
+          "bytes": 3014
+        },
+        {
+          "path": "packaging/icons.sh",
+          "state": "modified",
+          "mode": "100755",
+          "sha256": "8058221cecd808304e380b9e3f97c550e90066611bfe2041df08ebccb05cf0e3",
+          "bytes": 105
+        },
+        {
+          "path": "packaging/macos/build-dmg.sh",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "0deabd6a6d29819cdd94d3da29c52ab202305ae41423dec6c632a794fc57ab8b",
+          "bytes": 1063
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
+          "bytes": 86
+        },
+        {
+          "path": "xtask/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "7f0c86ca625e05c944ac7958d06489bd406e6da564b2ef64dd7079d2898d0d9b",
+          "bytes": 273
+        },
+        {
+          "path": "xtask/src/assets.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e48d9fd3ad6fa54f83bd47abd84c6ecca39bf5b86c52640d4274efe0e9044738",
+          "bytes": 5257
+        },
+        {
+          "path": "xtask/src/iris.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "68d44a63aeeaa4417e8dc9a452125b4e98c2518641d598bae855efc3079db112",
+          "bytes": 5544
+        },
+        {
+          "path": "xtask/src/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bb1f5481879082b18af82e67fc7d649f98ba8a23051c14e3618decdcec97c465",
+          "bytes": 8925
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "331318bcdd5d7e32df2f93bae7d3c9fa6f2d64f0"
+    },
+    {
+      "path": "lightcraft",
+      "url": "https://github.com/storytold/lightcraft.git",
+      "revision": "5973d956dfbb44ed96b83e53edcc04733f3f1ceb",
+      "patch": {
+        "path": "patches/lightcraft.patch",
+        "sha256": "0ed6f04a581dd368f297ff4b404f9386726ba489a3907f8ec6a835d53b9b398f",
+        "bytes": 66417
+      },
+      "overlay": [],
+      "changes": [
+        {
+          "path": "AGENTS.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c100ba2cd844c048a88aa40947ebd9b2901ca885a578c96a1541a820137ca967",
+          "bytes": 16675
+        },
+        {
+          "path": "Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9eca26d15767da17c39d1baad2ac1053557d5c07af759d2f73cf347d4f54f8eb",
+          "bytes": 12177
+        },
+        {
+          "path": "crates/catalog/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a2ad4acc10c0ad95e23333507ff5354402029fd3a863b27af69ec47d579cbb1c",
+          "bytes": 937
+        },
+        {
+          "path": "crates/catalog/src/lock.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3b7358c27b5ce4e41d8a19ab80fcaaeb5916aff1a841feed2745ec8806d15ef0",
+          "bytes": 12110
+        },
+        {
+          "path": "crates/fetch/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "691bf721a0d43c4030a4ca51a2a19029ae175cc931f772c7f40c89a98bb42f57",
+          "bytes": 686
+        },
+        {
+          "path": "crates/ui-egui/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e2b7052ca1f96d3132c72c5b804b2f3e2373e65d3c84a12f745fb45904b71e66",
+          "bytes": 2069
+        },
+        {
+          "path": "crates/ui-egui/src/app.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "0e77196b335bd597b4ce5aebbbb11c575beb5887a77c54d7d6fa16f703621af7",
+          "bytes": 39784
+        },
+        {
+          "path": "crates/ui-egui/src/app/frame.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3ac1c2f76a2610ef9422364e08c09f6545d2bf96cf8c48ed2c69ca47afbc8f42",
+          "bytes": 34038
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c422aac5e133efd44ac51f085c3ad39357f061743464ffd10c8622577b2660c7",
+          "bytes": 111457
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/frame.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "edbbb3e6ec9e27eaee47807bd81ad91affef2ea2a79cf03e2fd50c4e25d0234c",
+          "bytes": 11868
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/settings/widgets.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ac2b0b14fdbb9635cb7e9d972e71810df0d79a3230586c8ec0132e57567269a7",
+          "bytes": 7864
+        },
+        {
+          "path": "crates/ui-egui/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a3e4667e89f6192be79bb7c6c420d8ac500c78934bffc8522539fcaf4fa5aade",
+          "bytes": 37718
+        },
+        {
+          "path": "crates/ui-egui/src/panels/detail.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "942c1541b0d236a4416608681a27f89b8c12bc76eed6a880fedce4d5b6e3e2f5",
+          "bytes": 80756
+        },
+        {
+          "path": "crates/ui-egui/src/panels/detail/filmstrip.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8ee90c4cbf889322ed79318d99e5e7f9bb0eb2c1bb8eac3a52c72aa30c5b37e4",
+          "bytes": 12959
+        },
+        {
+          "path": "crates/ui-egui/src/panels/notices.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5e707d560f81d8a086a594302467bc58585f03dc1648d9c1614175d459445e84",
+          "bytes": 43535
+        },
+        {
+          "path": "crates/ui-egui/src/panels/topbar.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "eb4f6ff68d5a20eb26656938cf577f6c0a2188dd7837380f5fea531b6ba8809f",
+          "bytes": 13950
+        },
+        {
+          "path": "crates/ui-egui/src/widgets.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c76a1c6ae156df8c9eb6fe7419205680bed8b8e4eb45c159e34041d3149eb441",
+          "bytes": 72493
+        },
+        {
+          "path": "crates/ui-egui/src/widgets/button.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9c8a8cf1d0bedde70e6f0f5957bbed825761f9760dfa5e6296bc2387fa4e463c",
+          "bytes": 15320
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "f5855746123a709287c05f3734a6047128cef464"
+    },
+    {
+      "path": "motion",
+      "url": "https://github.com/storytold/spark.git",
+      "revision": "2697021c2ee567508a76f10f704ee329706060d3",
+      "patch": {
+        "path": "patches/motion.patch",
+        "sha256": "82769b16b15091475e537e8ca26462aabec7b2cb1dbaf77320f9d59c9a42ca09",
+        "bytes": 14669
+      },
+      "overlay": [
+        {
+          "path": "AGENTS.md",
+          "source": "overlays/motion/AGENTS.md",
+          "mode": "100644",
+          "sha256": "0b5a73cf0e2e58629ca625cf331e2a93247db63efe2abf467459cb84b647543e",
+          "bytes": 3557
+        },
+        {
+          "path": "CLAUDE.md",
+          "source": "overlays/motion/CLAUDE.md",
+          "mode": "100644",
+          "sha256": "e9350f72da27105adc986e59cc03e74a6c4779584e99546e7debf90f753fb5eb",
+          "bytes": 281
+        },
+        {
+          "path": "Launch Motion.command",
+          "source": "overlays/motion/Launch Motion.command",
+          "mode": "100755",
+          "sha256": "c025fecf07094c9d2931ec34f9dabbc4fb8437c567d76570f0998249c2dfc92d",
+          "bytes": 420
+        },
+        {
+          "path": "PRODUCT.md",
+          "source": "overlays/motion/PRODUCT.md",
+          "mode": "100644",
+          "sha256": "4998ba78cbcd0210ae45fac9dce1e7416c461b5c73636727f7b2637462a62221",
+          "bytes": 882
+        },
+        {
+          "path": "THIRD-PARTY-NOTICES.txt",
+          "source": "overlays/motion/THIRD-PARTY-NOTICES.txt",
+          "mode": "100644",
+          "sha256": "20b379d8a84e0dcc1948673f0f8fde5be412ee87cce3b3bfa64a03c72815d850",
+          "bytes": 2360
+        },
+        {
+          "path": "app/index.html",
+          "source": "overlays/motion/app/index.html",
+          "mode": "100644",
+          "sha256": "e0b9f5d73fe12ee5f46e1c7a80bfb42a2ce07a4b7376b14c69b4e34b3e56707d",
+          "bytes": 3169
+        },
+        {
+          "path": "app/main.ts",
+          "source": "overlays/motion/app/main.ts",
+          "mode": "100644",
+          "sha256": "2a7d191fa8273a9e354a6100cb2c6f932221aac87ef92ff25a44d541e893dc45",
+          "bytes": 8292
+        },
+        {
+          "path": "app/public/LICENSE",
+          "source": "overlays/motion/app/public/LICENSE",
+          "mode": "100644",
+          "sha256": "51829693e5dccd9ca1daa093991faac3aaa93238eb8fd5f5cb4130af85791d64",
+          "bytes": 1088
+        },
+        {
+          "path": "app/public/THIRD-PARTY-NOTICES.txt",
+          "source": "overlays/motion/app/public/THIRD-PARTY-NOTICES.txt",
+          "mode": "100644",
+          "sha256": "20b379d8a84e0dcc1948673f0f8fde5be412ee87cce3b3bfa64a03c72815d850",
+          "bytes": 2360
+        },
+        {
+          "path": "app/public/iris-motion.svg",
+          "source": "overlays/motion/app/public/iris-motion.svg",
+          "mode": "100644",
+          "sha256": "d60c9ec3f4469402398b9c11720b217d3887b2a0da86e052ad0506e05fc926bc",
+          "bytes": 508
+        },
+        {
+          "path": "app/style.css",
+          "source": "overlays/motion/app/style.css",
+          "mode": "100644",
+          "sha256": "9bfd00ee7a6fcadc6d930c0b3811c2b04a2de5f89be75e2dd8739356a877c468",
+          "bytes": 5329
+        },
+        {
+          "path": "app/tsconfig.json",
+          "source": "overlays/motion/app/tsconfig.json",
+          "mode": "100644",
+          "sha256": "500420fd7fe9c121bd06edeaf2f0b747256e7a5f97eb7e3dea02752c95181a10",
+          "bytes": 235
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "source": "overlays/motion/docs/AGENT_GUIDE.md",
+          "mode": "100644",
+          "sha256": "f8cef6e2a2fffaded1bd5f6c98403006a8b5313706e9a5a6f606bb366e168057",
+          "bytes": 4496
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "source": "overlays/motion/docs/USING_WITH_AGENTS.md",
+          "mode": "100644",
+          "sha256": "0f11bed107031f334425ae5daf34ef52791f61806f31fd806fae44509477a19b",
+          "bytes": 3162
+        },
+        {
+          "path": "playwright.config.ts",
+          "source": "overlays/motion/playwright.config.ts",
+          "mode": "100644",
+          "sha256": "b5065ec4386077664ce5ff929e59fde8f34b17f4a8bce9c1818630296324dcf6",
+          "bytes": 346
+        },
+        {
+          "path": "test/local/workspace.spec.ts",
+          "source": "overlays/motion/test/local/workspace.spec.ts",
+          "mode": "100644",
+          "sha256": "185373d17b43064b9d4bf39dfc2a91310548ba0fdaad701e0591fff40e316bb7",
+          "bytes": 3349
+        },
+        {
+          "path": "vite.local.config.ts",
+          "source": "overlays/motion/vite.local.config.ts",
+          "mode": "100644",
+          "sha256": "070091ef6365dc18c1708ee529fb391f4512407515a70d91883ecc2e7e0b05ee",
+          "bytes": 364
+        }
+      ],
+      "changes": [
+        {
+          "path": ".gitignore",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1a6fe1898fd0df44b022278cfe6498d3511956fc0a43f90dddc797e7749817f0",
+          "bytes": 172
+        },
+        {
+          "path": "AGENTS.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "0b5a73cf0e2e58629ca625cf331e2a93247db63efe2abf467459cb84b647543e",
+          "bytes": 3557
+        },
+        {
+          "path": "CLAUDE.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "e9350f72da27105adc986e59cc03e74a6c4779584e99546e7debf90f753fb5eb",
+          "bytes": 281
+        },
+        {
+          "path": "Launch Motion.command",
+          "state": "added",
+          "mode": "100755",
+          "sha256": "c025fecf07094c9d2931ec34f9dabbc4fb8437c567d76570f0998249c2dfc92d",
+          "bytes": 420
+        },
+        {
+          "path": "PRODUCT.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "4998ba78cbcd0210ae45fac9dce1e7416c461b5c73636727f7b2637462a62221",
+          "bytes": 882
+        },
+        {
+          "path": "README.md",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "96e0a5001a832c61ca4fa1f1d2ea24839ca0800c92a7684d841e355d8415fe59",
+          "bytes": 1843
+        },
+        {
+          "path": "THIRD-PARTY-NOTICES.txt",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "20b379d8a84e0dcc1948673f0f8fde5be412ee87cce3b3bfa64a03c72815d850",
+          "bytes": 2360
+        },
+        {
+          "path": "app/index.html",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "e0b9f5d73fe12ee5f46e1c7a80bfb42a2ce07a4b7376b14c69b4e34b3e56707d",
+          "bytes": 3169
+        },
+        {
+          "path": "app/main.ts",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "2a7d191fa8273a9e354a6100cb2c6f932221aac87ef92ff25a44d541e893dc45",
+          "bytes": 8292
+        },
+        {
+          "path": "app/public/LICENSE",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "51829693e5dccd9ca1daa093991faac3aaa93238eb8fd5f5cb4130af85791d64",
+          "bytes": 1088
+        },
+        {
+          "path": "app/public/THIRD-PARTY-NOTICES.txt",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "20b379d8a84e0dcc1948673f0f8fde5be412ee87cce3b3bfa64a03c72815d850",
+          "bytes": 2360
+        },
+        {
+          "path": "app/public/iris-motion.svg",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "d60c9ec3f4469402398b9c11720b217d3887b2a0da86e052ad0506e05fc926bc",
+          "bytes": 508
+        },
+        {
+          "path": "app/style.css",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "9bfd00ee7a6fcadc6d930c0b3811c2b04a2de5f89be75e2dd8739356a877c468",
+          "bytes": 5329
+        },
+        {
+          "path": "app/tsconfig.json",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "500420fd7fe9c121bd06edeaf2f0b747256e7a5f97eb7e3dea02752c95181a10",
+          "bytes": 235
+        },
+        {
+          "path": "docs/AGENT_GUIDE.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "f8cef6e2a2fffaded1bd5f6c98403006a8b5313706e9a5a6f606bb366e168057",
+          "bytes": 4496
+        },
+        {
+          "path": "docs/USING_WITH_AGENTS.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "0f11bed107031f334425ae5daf34ef52791f61806f31fd806fae44509477a19b",
+          "bytes": 3162
+        },
+        {
+          "path": "package-lock.json",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "072f23b6bf23093fc5d7122e2c60a6fed7ad8f6bcf4cd52ab511547b8ef088c6",
+          "bytes": 102232
+        },
+        {
+          "path": "package.json",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "af2b348d419fafd2e7e4659c67d74fbae0abddbd6d5622c8d8b4db27b91cd02a",
+          "bytes": 2799
+        },
+        {
+          "path": "playwright.config.ts",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "b5065ec4386077664ce5ff929e59fde8f34b17f4a8bce9c1818630296324dcf6",
+          "bytes": 346
+        },
+        {
+          "path": "test/local/workspace.spec.ts",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "185373d17b43064b9d4bf39dfc2a91310548ba0fdaad701e0591fff40e316bb7",
+          "bytes": 3349
+        },
+        {
+          "path": "vite.local.config.ts",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "070091ef6365dc18c1708ee529fb391f4512407515a70d91883ecc2e7e0b05ee",
+          "bytes": 364
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "652ff16d8b933d8dfb4b64f30e85ac8a37b3d0b0"
+    },
+    {
+      "path": "voicebox",
+      "url": "https://github.com/jamiepine/voicebox.git",
+      "revision": "a24f8ad99e024c6668bd74a536d5f5a97ed301a0",
+      "patch": {
+        "path": "patches/voicebox.patch",
+        "sha256": "b71ce16c1b6b57ad9641459d10af1bcca7a5cc75f0ee41fce567ff68a583dd1f",
+        "bytes": 13422
+      },
+      "overlay": [],
+      "changes": [
+        {
+          "path": "backend/app.py",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "43e5648d8fd8443fb56640f2c31731234916faa133de2fb2d1099b973ee2d507",
+          "bytes": 14317
+        },
+        {
+          "path": "backend/backends/__init__.py",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "62b5956c4a5615e44cae94afaa5d13673579f0e7ad9e71173870a923d3c599f0",
+          "bytes": 39170
+        },
+        {
+          "path": "backend/mcp_server/__init__.py",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "beb6fec1f550f3fffa7d7834bd658720845ad9fbdbfe2e20e014ef4e8c35dbc1",
+          "bytes": 577
+        },
+        {
+          "path": "backend/routes/__init__.py",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "af4f8b1289df8c44ce7a32118232920fc13425646853ea3010e9c4911ef1262f",
+          "bytes": 2313
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "0f46b6389e97c57446a6794628636346020c6794"
+    },
+    {
+      "path": "speech-engine",
+      "url": "https://github.com/ggml-org/whisper.cpp.git",
+      "revision": "79b11911d9d38c4be2fc7dc8b4efeff3324c090f",
+      "patch": null,
+      "overlay": [],
+      "changes": [],
+      "excluded_local_entries": 0,
+      "result_tree": "850edcd15becfc67ddea48e50c1b325a850caa15"
+    },
+    {
+      "path": "framework/craft-libs",
+      "url": "https://github.com/storytold/craft-libs.git",
+      "revision": "0b8bbaf4c842da2d47de7b3fddd7170ba6115541",
+      "patch": {
+        "path": "patches/framework-craft-libs.patch",
+        "sha256": "3d58489a22b7bb56a45ea6be58cfc65a8bda9b6b46e2d7af35f463d66244d952",
+        "bytes": 33783
+      },
+      "overlay": [
+        {
+          "path": "crates/platform/src/clipboard/offer/android.rs",
+          "source": "overlays/framework/craft-libs/crates/platform/src/clipboard/offer/android.rs",
+          "mode": "100644",
+          "sha256": "72a2d0adae9df1578ea020c1b0a679072a42af7815df5199ebfcef60b38c6abe",
+          "bytes": 881
+        }
+      ],
+      "changes": [
+        {
+          "path": "crates/pages/src/ui/view.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4848b105b8a69e9dca0aebef3dee0df548379873cb0496ac692d644e0af03479",
+          "bytes": 93785
+        },
+        {
+          "path": "crates/platform/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "292278e59026225892ae1195341402dd066229537af5f8d0b798c1f7704e51a5",
+          "bytes": 5233
+        },
+        {
+          "path": "crates/platform/src/appearance.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "cea8065f20068d530261f047fcb0e4bdfc95cdd828301381fb4b3132c51fc81c",
+          "bytes": 21116
+        },
+        {
+          "path": "crates/platform/src/clipboard/offer/android.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "72a2d0adae9df1578ea020c1b0a679072a42af7815df5199ebfcef60b38c6abe",
+          "bytes": 881
+        },
+        {
+          "path": "crates/platform/src/clipboard/offer/mod.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b01e5ec9f8578288de17636db579e3a3bca153f28f2317dfcdaabed623400c79",
+          "bytes": 9708
+        },
+        {
+          "path": "crates/platform/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "76d99b7c277695e80e71161e19061194c4bbca5ef860500aa793c15aefc8f1b0",
+          "bytes": 1751
+        },
+        {
+          "path": "crates/platform/src/screen.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f0344d98cf0aedc320ce31bdde0cdd76299002c39eb3db3c3a9397823bcd7aa1",
+          "bytes": 35121
+        },
+        {
+          "path": "crates/text/src/ui/character/paragraph_dialog.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b4068333d1ebe13a10672105e84f921ac811730688ac31a674630bbd47923c5d",
+          "bytes": 51056
+        },
+        {
+          "path": "crates/ui-canvas/src/canvas/scrollbars/mod.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "dbcee06fed86726d2d3b34b64cf1e425a3eab39498d030a5fd7f73ee873b577d",
+          "bytes": 34857
+        },
+        {
+          "path": "crates/ui-contract/src/runtime/keys/input.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c95a7941bd3792de4d4b610c3049993f569ee5cf3a80c15050767260221307b2",
+          "bytes": 53609
+        },
+        {
+          "path": "crates/ui-contract/src/runtime/keys/route.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "66b0884a39fc06c6525e9f32cf141c4e37244a87fa1b03b14de118ab07649a89",
+          "bytes": 49363
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "403197c6f6f292631cad253ecd8cbcf590c25fb1"
+    },
+    {
+      "path": "framework/craft-libs-legacy",
+      "url": "https://github.com/storytold/craft-libs.git",
+      "revision": "b2d2a1e948c43d95aa769d4f0a06fe6b869edc39",
+      "patch": {
+        "path": "patches/framework-craft-libs-legacy.patch",
+        "sha256": "f73b9bdb7c568c43ec3767a1f857ab6edb72779f632681e0a6592737f18f6ac9",
+        "bytes": 8826
+      },
+      "overlay": [],
+      "changes": [
+        {
+          "path": "Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4ce8aefc67121c6599b91790f9282493480ffa4fe8c723a026885b6b47aa0006",
+          "bytes": 14717
+        },
+        {
+          "path": "crates/platform/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f775cde48dd40996d8f7b5f28b77f85a3a7b44d8727d18d5d32143ba5813920f",
+          "bytes": 1394
+        },
+        {
+          "path": "crates/platform/src/appearance.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d8b1c20ab68c4ebf1886cdc0917f47d0710f22c317367a243c0d0ce0b1ccdbe6",
+          "bytes": 35963
+        },
+        {
+          "path": "crates/platform/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "9d74194e6133657d138a835f659ab0bdd1e1dcf4f04d4ba16a6d1f3801822644",
+          "bytes": 586
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "8dd9976132bd44afe24252d442a7bfbb81d28555"
+    },
+    {
+      "path": "framework/egui",
+      "url": "https://github.com/storytold/egui.git",
+      "revision": "b9770908e0f304896f9658d239a7b29cf8af1564",
+      "patch": {
+        "path": "patches/framework-egui.patch",
+        "sha256": "61aee5f30eb4fbfb080f509f43662477fcbd12c8ea1d3937bc8239320176610d",
+        "bytes": 13333
+      },
+      "overlay": [],
+      "changes": [
+        {
+          "path": "crates/egui-winit/src/held_keys.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c9faec78e6c70ad747215d294a10bb542e76e9f0393f76150416be5635a93225",
+          "bytes": 20255
+        },
+        {
+          "path": "crates/egui-winit/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5a73b198ed335ccae30d53f02cba7254e59da21eb19b1edc3cdebdc5fdb9e84f",
+          "bytes": 216320
+        },
+        {
+          "path": "crates/egui-winit/src/safe_area.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8efbd4ac1b8a407936cf2bf372aeff1ff866358d199be0d0b88904bdb90a728a",
+          "bytes": 4584
+        }
+      ],
+      "excluded_local_entries": 0,
+      "result_tree": "379977849afc6e97814020fb6995bd43bf3c7713"
+    },
+    {
+      "path": "framework/craft-i18n",
+      "url": "https://github.com/storytold/craft-i18n.git",
+      "revision": "61df539ee3ceb687eb88055e10bf6e8fb9c38e87",
+      "patch": null,
+      "overlay": [],
+      "changes": [],
+      "excluded_local_entries": 0,
+      "result_tree": "3dc2e4f65021d146aa70e14a0d5cb26b9ca92651"
+    },
+    {
+      "path": "framework/winit",
+      "url": "https://github.com/storytold/winit.git",
+      "revision": "a517b3846ee8457d84ee4975110bfda6797c44dc",
+      "patch": {
+        "path": "patches/framework-winit.patch",
+        "sha256": "29acc9f9acf9be581421366ea1e91ffbbd081e19165bb7624af624d52acf383f",
+        "bytes": 19424
+      },
+      "overlay": [
+        {
+          "path": "POLYMATH.md",
+          "source": "overlays/framework/winit/POLYMATH.md",
+          "mode": "100644",
+          "sha256": "3cd313a885b116d3e22ea06b3217bd0b15d553945f49578ea584a5d804e88a96",
+          "bytes": 287
+        },
+        {
+          "path": "src/platform_impl/android/ime.rs",
+          "source": "overlays/framework/winit/src/platform_impl/android/ime.rs",
+          "mode": "100644",
+          "sha256": "795ac71c3489930051e94d1a6230f0c02bfb4a681c99860ffa7b41c32fa50a7f",
+          "bytes": 3408
+        }
+      ],
+      "changes": [
+        {
+          "path": "POLYMATH.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "3cd313a885b116d3e22ea06b3217bd0b15d553945f49578ea584a5d804e88a96",
+          "bytes": 287
+        },
+        {
+          "path": "dpi/LICENSE",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a",
+          "bytes": 11323
+        },
+        {
+          "path": "src/platform_impl/android/ime.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "795ac71c3489930051e94d1a6230f0c02bfb4a681c99860ffa7b41c32fa50a7f",
+          "bytes": 3408
+        },
+        {
+          "path": "src/platform_impl/android/mod.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1a7864e74039c9a770567b8a13b7d01c26421f91ec0ec6afd45c0c12d8bab71c",
+          "bytes": 42781
+        }
+      ],
+      "excluded_local_entries": 1,
+      "result_tree": "f33d8f73d03d887460fba7ebe0d7e509b4d535e9"
+    }
+  ]
+}

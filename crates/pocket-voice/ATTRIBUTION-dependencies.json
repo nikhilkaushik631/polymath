@@ -1,0 +1,110 @@
+{
+  "notices": [
+    {
+      "file": "LICENSE-ptts-MIT",
+      "url": "https://raw.githubusercontent.com/gabrieldemarmiesse/xn-ptts/7efa26973f81bba42cf2ace8da2c1eb9b605d54d/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    {
+      "file": "LICENSE-ptts-APACHE",
+      "url": "https://raw.githubusercontent.com/gabrieldemarmiesse/xn-ptts/7efa26973f81bba42cf2ace8da2c1eb9b605d54d/LICENSE-APACHE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "file": "LICENSE-xn-MIT",
+      "url": "https://raw.githubusercontent.com/LaurentMazare/xn/878928e6bc9e10686b3bcd5dd422ae81f54c24cb/LICENSE-MIT",
+      "source_commit": "878928e6bc9e10686b3bcd5dd422ae81f54c24cb",
+      "crate": "xn0.2.11",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    {
+      "file": "LICENSE-xn-APACHE",
+      "url": "https://raw.githubusercontent.com/LaurentMazare/xn/878928e6bc9e10686b3bcd5dd422ae81f54c24cb/LICENSE-APACHE",
+      "source_commit": "878928e6bc9e10686b3bcd5dd422ae81f54c24cb",
+      "crate": "xn0.2.11",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "file": "LICENSE-sentencepiece-source",
+      "package": "sentencepiece-sys",
+      "version": "0.14.0",
+      "source_path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sentencepiece-sys-0.14.0/source/LICENSE",
+      "package_relative_path": "source/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "file": "LICENSE-sentencepiece-esaxx",
+      "package": "sentencepiece-sys",
+      "version": "0.14.0",
+      "source_path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sentencepiece-sys-0.14.0/source/third_party/esaxx/LICENSE",
+      "package_relative_path": "source/third_party/esaxx/LICENSE",
+      "sha256": "7c28553d1d3312d65fe309f76a22ebaf33a3d76c8c1e3b98a88ee4654ecb53db"
+    },
+    {
+      "file": "LICENSE-sentencepiece-absl",
+      "package": "sentencepiece-sys",
+      "version": "0.14.0",
+      "source_path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sentencepiece-sys-0.14.0/source/third_party/absl/LICENSE",
+      "package_relative_path": "source/third_party/absl/LICENSE",
+      "sha256": "d3e2f59e1d71176dfdb555ece6a41f7a5aa0f52ff21211010ace314f57695f6b"
+    },
+    {
+      "file": "LICENSE-sentencepiece-protobuf-lite",
+      "package": "sentencepiece-sys",
+      "version": "0.14.0",
+      "source_path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sentencepiece-sys-0.14.0/source/third_party/protobuf-lite/LICENSE",
+      "package_relative_path": "source/third_party/protobuf-lite/LICENSE",
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "file": "LICENSE-sentencepiece-darts-clone",
+      "package": "sentencepiece-sys",
+      "version": "0.14.0",
+      "source_path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sentencepiece-sys-0.14.0/source/third_party/darts_clone/LICENSE",
+      "package_relative_path": "source/third_party/darts_clone/LICENSE",
+      "sha256": "155f59997298ee336602c49f9c1110f268ac394ca2197eb02647a3555935ad52"
+    },
+    {
+      "file": "LICENSE-sentencepiece-wrapper-MIT",
+      "package": "sentencepiece",
+      "version": "0.14.0",
+      "source_commit": "ff5626ae0058103e16244b35772d6bb1d655a6df",
+      "url": "https://raw.githubusercontent.com/danieldk/sentencepiece/ff5626ae0058103e16244b35772d6bb1d655a6df/LICENSE-MIT",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    {
+      "file": "LICENSE-sentencepiece-wrapper-APACHE",
+      "package": "sentencepiece",
+      "version": "0.14.0",
+      "source_commit": "ff5626ae0058103e16244b35772d6bb1d655a6df",
+      "url": "https://raw.githubusercontent.com/danieldk/sentencepiece/ff5626ae0058103e16244b35772d6bb1d655a6df/LICENSE-APACHE",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    }
+  ],
+  "sentencepiece_metadata": {
+    "sentencepiece": {
+      "version": "0.14.0",
+      "license": "MIT OR Apache-2.0",
+      "metadata_path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sentencepiece-0.14.0/Cargo.toml",
+      "metadata_sha256": "f64c923bb1c74876f4808b6c8cf0f4e15b43d899215cf8a8926f36373b2cb0c5",
+      "vcs": {
+        "git": {
+          "sha1": "ff5626ae0058103e16244b35772d6bb1d655a6df"
+        },
+        "path_in_vcs": "sentencepiece"
+      }
+    },
+    "sentencepiece-sys": {
+      "version": "0.14.0",
+      "license": "Apache-2.0",
+      "metadata_path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sentencepiece-sys-0.14.0/Cargo.toml",
+      "metadata_sha256": "950a0ade84eb6b00fc001b0cfae08f4898dfd1d5dc417378768bdacfd62391f1",
+      "vcs": {
+        "git": {
+          "sha1": "ff5626ae0058103e16244b35772d6bb1d655a6df"
+        },
+        "path_in_vcs": "sentencepiece-sys"
+      }
+    }
+  }
+}

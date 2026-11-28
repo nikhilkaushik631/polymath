@@ -1,9 +1,29 @@
 #!/bin/sh
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-app="$root/dist/Polymath.app"
-binary="$root/../reader/target/release/polymath"
-[ -f "$binary" ] || { echo 'Build Polymath with cargo build --locked --release first.' >&2; exit 1; }
+app=${POLYMATH_BUNDLE_PATH:-"$root/dist/Polymath.app"}
+target=$(python3 "$root/packaging/build-path.py")
+binary=${POLYMATH_BINARY:-"$target/release/polymath"}
+runtimes=${POLYMATH_RUNTIME_ROOT:-"$root/../../installers"}
+speech=${POLYMATH_SPEECH_ROOT:-"$root/../speech-engine"}
+model=${POLYMATH_SPEECH_MODEL:-"$root/../../speech-engine/models/ggml-small-q5_1.bin"}
+cli=${POLYMATH_SPEECH_CLI:-"$speech/build/bin/whisper-cli"}
+voicebox_binary=${POLYMATH_VOICEBOX_BINARY:-"$runtimes/voicebox/voicebox-server-0.7.0-polymath-lean"}
+voicebox_expected_sha=${POLYMATH_VOICEBOX_SHA256:-6cc2cbb42e4b173c94db4e8df433e9605f4ee8af2775c305f1a695e6489759d2}
+voicebox_licenses=${POLYMATH_VOICEBOX_LICENSES:-"$runtimes/voicebox/voicebox-0.7.0-polymath-lean-licenses"}
+pocket=${POLYMATH_POCKET_BINARY:-"$runtimes/pocket-tts/pocket-tts-3.3.0"}
+# Validate inputs before creating a partially populated bundle. Never download models here.
+for input in "$binary" "$model" "$cli" "$voicebox_binary" "$pocket"; do
+    [ -f "$input" ] || { echo "Missing bundle input: $input. See docs/MIGRATION_PACKAGING.md." >&2; exit 1; }
+done
+[ -f "$voicebox_licenses/manifest.json" ] || { echo "Missing Voicebox dependency notices: $voicebox_licenses" >&2; exit 1; }
+check_sha() {
+    actual=$(/usr/bin/shasum -a 256 "$1" | /usr/bin/awk '{print $1}')
+    [ "$actual" = "$2" ] || { echo "Bundle input checksum mismatch: $1" >&2; exit 1; }
+}
+check_sha "$model" ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb
+check_sha "$voicebox_binary" "$voicebox_expected_sha"
+check_sha "$pocket" 447d95181e133b3fda268d248126041722cf1bdf767093f44f2a0d047ab192be
 # An ad-hoc signature identifies each build by its hash. macOS then treats an
 # update as a different app for microphone, Input Monitoring and Accessibility.
 # Prefer a persistent local signing identity when one has been installed.
@@ -14,28 +34,43 @@ if [ "$signing_identity" = 'Polymath Local Code Signing' ] &&
 fi
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/licenses"
 cp "$binary" "$app/Contents/MacOS/Polymath"
+"$root/packaging/android-helper.sh" "$app/Contents"
 /usr/bin/swiftc -O "$root/packaging/PolymathRecorder.swift" -o "$app/Contents/MacOS/PolymathRecorder"
-/usr/bin/swiftc -O "$root/packaging/PolymathGlobalDictation.swift" "$root/packaging/PolymathClipboard.swift" -o "$app/Contents/MacOS/PolymathGlobalDictation"
+/usr/bin/swiftc -O -parse-as-library "$root/packaging/PolymathAI.swift" -o "$app/Contents/MacOS/PolymathAI"
+/usr/bin/swiftc -O "$root/packaging/PolymathGlobalDictation.swift" "$root/packaging/PolymathClipboard.swift" "$root/packaging/PolymathReadAloud.swift" -o "$app/Contents/MacOS/PolymathGlobalDictation"
 /usr/bin/swiftc -O "$root/packaging/default-documents.swift" -o "$app/Contents/MacOS/PolymathDefaults"
 # These helpers use the app's designated requirement so that macOS recognizes
 # the same privacy grant when Polymath launches them as child processes.
 /usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.app "$app/Contents/MacOS/PolymathGlobalDictation"
 /usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.app "$app/Contents/MacOS/PolymathRecorder"
+/usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.ai "$app/Contents/MacOS/PolymathAI"
 /usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.defaults "$app/Contents/MacOS/PolymathDefaults"
-speech="$root/../speech-engine"
-model="$speech/models/ggml-small-q5_1.bin"
-cli="$speech/build/bin/whisper-cli"
-[ -f "$model" ] && [ -f "$cli" ] || { echo 'Build speech-engine and download its small-q5_1 model before bundling.' >&2; exit 1; }
 mkdir -p "$app/Contents/Resources/models" "$app/Contents/Resources/licenses/whisper"
 cp "$cli" "$app/Contents/MacOS/PolymathWhisper"
 /usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.app "$app/Contents/MacOS/PolymathWhisper"
 cp "$model" "$app/Contents/Resources/models/ggml-small-q5_1.bin"
 cp "$speech/LICENSE" "$app/Contents/Resources/licenses/whisper/LICENSE"
 cp "$root/assets/licenses/Whisper-MIT.txt" "$app/Contents/Resources/licenses/whisper/OPENAI-LICENSE"
-if [ -d "$root/../reader/assets/models" ]; then
-    /usr/bin/ditto "$root/../reader/assets/models" "$app/Contents/Resources/models"
+# The source-pinned Voicebox server is a local on-demand TTS engine. Its model
+# weights live in the user's Polymath support folder and download on first use.
+cp "$voicebox_binary" "$app/Contents/MacOS/PolymathVoiceboxRuntime"
+/usr/bin/swiftc -O "$root/packaging/PolymathVoicebox.swift" -o "$app/Contents/MacOS/PolymathVoicebox"
+/usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.voice-supervisor "$app/Contents/MacOS/PolymathVoicebox"
+mkdir -p "$app/Contents/Resources/licenses/voicebox"
+cp "$root/../voicebox/LICENSE" "$root/../voicebox/RESPONSIBLE_USE.md" "$app/Contents/Resources/licenses/voicebox/"
+/usr/bin/ditto "$voicebox_licenses" "$app/Contents/Resources/licenses/voicebox/dependencies"
+cp "$pocket" "$app/Contents/MacOS/PolymathPocketRuntime"
+/usr/bin/swiftc -O "$root/packaging/PolymathPocketSpeech.swift" -o "$app/Contents/MacOS/PolymathPocketSpeech"
+/usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.pocket-runtime "$app/Contents/MacOS/PolymathPocketRuntime"
+/usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.pocket-speech "$app/Contents/MacOS/PolymathPocketSpeech"
+mkdir -p "$app/Contents/Resources/licenses/pocket-tts"
+cp "$runtimes/pocket-tts/LICENSE" "$app/Contents/Resources/licenses/pocket-tts/LICENSE"
+ocr_models=${POLYMATH_OCR_MODELS:-"$root/../../reader/assets/models"}
+if [ -d "$ocr_models" ]; then
+    /usr/bin/ditto "$ocr_models" "$app/Contents/Resources/models"
 fi
 cp "$root/assets/icons/polymath.icns" "$app/Contents/Resources/Polymath.icns"
+cp "$root/assets/icons/polymath-menubar.png" "$app/Contents/Resources/PolymathMenuBar.png"
 mkdir -p "$app/Contents/Resources/licenses/polymath/fonts"
 cp "$root/../reader/assets/fonts/OFL-Inter.txt" "$app/Contents/Resources/licenses/polymath/fonts/"
 mkdir -p "$app/Contents/Resources/licenses/egui-shadcn"
@@ -54,6 +89,7 @@ for source in reader writer sheets slides lightcraft; do
         [ ! -d "$root/../$source/$name" ] || /usr/bin/ditto "$root/../$source/$name" "$target/$name"
     done
 done
+python3 "$root/packaging/platform-notices.py" "$app/Contents/Resources/licenses"
 python3 "$root/packaging/copy_licenses.py" "$app/Contents/Resources/licenses"
 cp "$root/NOTICE" "$root/LICENSE-MIT" "$root/LICENSE-APACHE" "$root/ATTRIBUTION.md" "$app/Contents/Resources/licenses/"
 /usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.app "$app"

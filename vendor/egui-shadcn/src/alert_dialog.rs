@@ -91,7 +91,7 @@ pub fn alert_dialog(ui: &mut Ui, theme: &Theme, props: AlertDialogProps<'_>) -> 
     dialog(
         ui,
         theme,
-        DialogProps::new("alert-dialog".into(), props.open)
+        DialogProps::new(egui::Id::unique("alert-dialog"), props.open)
             .dialog_size(DialogSize::Size1)
             .close_on_background(false),
         |ui| {

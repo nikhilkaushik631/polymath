@@ -7,7 +7,7 @@ description = "Polymath compatibility port of egui-shadcn 0.5.0 for egui 0.36"
 repository = "https://github.com/FerrisMind/shadcn-rs"
 
 [dependencies]
-egui = "0.36"
+egui = "0.37"
 log = "0.4"
 lucide-icons = "0.575"
 chrono = { version = "0.4", features = ["serde"] }

@@ -28,6 +28,7 @@ pub(crate) enum DictationPhase {
 
 pub(crate) struct GlobalDictation {
     pub enabled: bool,
+    pub shortcut: String,
     pub status: String,
     child: Option<Child>,
     lines: Option<Receiver<String>>,
@@ -38,6 +39,7 @@ impl Default for GlobalDictation {
     fn default() -> Self {
         Self {
             enabled: false,
+            shortcut: "cmd+option".into(),
             status: "Off".into(),
             child: None,
             lines: None,
@@ -47,6 +49,20 @@ impl Default for GlobalDictation {
 }
 
 impl GlobalDictation {
+    pub fn running(&self) -> bool {
+        self.enabled && self.child.is_some()
+    }
+
+    pub fn display_shortcut(&self) -> &'static str {
+        match self.shortcut.as_str() {
+            "ctrl+option" => "⌃ + ⌥",
+            "ctrl+shift" => "⌃ + ⇧",
+            "option+shift" => "⌥ + ⇧",
+            "cmd+shift" => "⌘ + ⇧",
+            _ => "⌘ + ⌥",
+        }
+    }
+
     pub fn phase(&self) -> DictationPhase {
         if !self.enabled {
             return DictationPhase::Off;
@@ -55,9 +71,7 @@ impl GlobalDictation {
             status if status.starts_with("Allow Input Monitoring") => {
                 DictationPhase::InputMonitoring
             }
-            status if status.starts_with("Allow Accessibility") => {
-                DictationPhase::Accessibility
-            }
+            status if status.starts_with("Allow Accessibility") => DictationPhase::Accessibility,
             status if status.starts_with("Shortcut ready · allow Accessibility") => {
                 DictationPhase::Accessibility
             }
@@ -73,6 +87,15 @@ impl GlobalDictation {
     }
 
     pub fn set_enabled(&mut self, enabled: bool, ctx: &Context, language: &str) {
+        if enabled && !crate::voice::available_in_ui(ctx) {
+            self.enabled = false;
+            self.status = if crate::mobile::enabled(ctx) {
+                "Dictation is not available in the Android preview.".into()
+            } else {
+                crate::voice::unavailable_reason().into()
+            };
+            return;
+        }
         self.enabled = enabled;
         if !enabled {
             self.stop();
@@ -94,9 +117,15 @@ impl GlobalDictation {
             self.status = "Global dictation helper is missing from this installation.".into();
             return;
         };
-        let child = Command::new(helper)
+        let mut command = Command::new(helper);
+        command
             .arg(language)
             .arg(std::process::id().to_string())
+            .arg(&self.shortcut);
+        if std::env::var_os("POLYMATH_GLOBAL_DICTATION_TEST_HOTKEY").is_some() {
+            command.arg("--test-hotkey");
+        }
+        let child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -149,6 +178,14 @@ impl GlobalDictation {
         }
     }
 
+    pub fn sync_shortcut(&mut self) {
+        if let Some(input) = self.child.as_mut().and_then(|child| child.stdin.as_mut()) {
+            let line = json!({"shortcut":self.shortcut}).to_string() + "\n";
+            let _ = input.write_all(line.as_bytes());
+            let _ = input.flush();
+        }
+    }
+
     pub fn poll(&mut self) -> Option<GlobalTranscript> {
         let mut transcript = None;
         if let Some(lines) = &self.lines {
@@ -195,6 +232,10 @@ impl GlobalDictation {
         }
         self.lines = None;
     }
+
+    pub(crate) fn shutdown(&mut self) {
+        self.stop();
+    }
 }
 
 impl Drop for GlobalDictation {
@@ -226,6 +267,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn mobile_preview_rejects_global_dictation_before_starting_a_helper() {
+        let ctx = Context::default();
+        ctx.data_mut(|data| data.insert_temp(egui::Id::new("polymath.mobile"), true));
+        let mut dictation = GlobalDictation::default();
+        dictation.set_enabled(true, &ctx, "en");
+        assert!(!dictation.enabled);
+        assert!(!dictation.running());
+        assert!(dictation.status.contains("not available"));
+    }
+
+    #[test]
     fn status_and_transcript_messages_are_distinct() {
         assert!(matches!(
             parse_event(r#"{"kind":"status","text":"Ready"}"#),
@@ -246,7 +298,9 @@ mod tests {
         assert_eq!(dictation.phase(), DictationPhase::InputMonitoring);
         dictation.status = "Ready · hold ⌘ + ⌥ in any app".into();
         assert_eq!(dictation.phase(), DictationPhase::Ready);
-        dictation.status = "Allow Accessibility for Polymath in macOS Privacy & Security, then check access here.".into();
+        dictation.status =
+            "Allow Accessibility for Polymath in macOS Privacy & Security, then check access here."
+                .into();
         assert_eq!(dictation.phase(), DictationPhase::Accessibility);
     }
 }

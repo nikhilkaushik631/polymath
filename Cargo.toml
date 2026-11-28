@@ -1,16 +1,29 @@
 [package]
 name = "polymath"
-version = "0.5.0"
+autobins = false
+version = "0.8.8"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "One local Polymath workspace for documents, images, audio, and video"
 
+[[bin]]
+name = "polymath"
+path = "src/bin/polymath.rs"
+
+[lib]
+name = "polymath_app"
+path = "src/main.rs"
+
 [workspace]
+members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice"]
+exclude = ["android/native", "vendor/rfd", "vendor/arboard"]
 
 [dependencies]
-eframe = { version = "0.36", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "persistence"] }
-egui = "0.36"
-egui_extras = { version = "0.36", default-features = false, features = ["svg"] }
+polymath-mobile-ui = { path = "crates/mobile-ui" }
+craft = { path = "../framework/craft-libs/crates/craft", default-features = false, features = ["automation", "dialogs", "platform", "pages", "print", "ui", "window"] }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "persistence"] }
+egui = "0.37"
+egui_extras = { version = "0.37", default-features = false, features = ["svg"] }
 pdfcraft-ui-egui = { path = "../reader/crates/ui-egui" }
 pdfcraft-engine = { path = "../reader/crates/engine" }
 wordcraft-ui-egui = { path = "../writer/crates/ui-egui" }
@@ -23,6 +36,7 @@ lightcraft-raster = { path = "../lightcraft/crates/raster" }
 lightcraft-raw = { path = "../lightcraft/crates/raw" }
 lightcraft-geom = { path = "../lightcraft/crates/geom" }
 wordcraft-doc = { path = "../writer/crates/doc" }
+wordcraft-formats = { path = "../writer/crates/formats" }
 deckcraft-media = { path = "../slides/crates/media" }
 symphonia = { version = "0.5.5", default-features = false }
 cpal = "0.16"
@@ -33,8 +47,11 @@ deckcraft-engine = { path = "../slides/crates/engine" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rfd = "0.17"
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+resvg = { version = "0.45.1", default-features = false, features = ["text", "system-fonts", "raster-images"] }
 getrandom = "0.4"
+roxmltree = "0.20"
+quick-xml = { version = "0.38.4", features = ["escape-html"] }
 base64 = "0.22"
 csv = "1.3"
 arboard = { version = "3.6", features = ["image-data"] }
@@ -42,23 +59,57 @@ pollster = "1"
 log = "0.4"
 egui_dock = "0.21.1"
 egui-shadcn = { path = "vendor/egui-shadcn" }
+zip = { version = "3", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 fmv-macos-events = "=0.1.0"
-craft-quit = { git = "https://github.com/storytold/craft-libs", rev = "a01382de4f5415b5a7a9133093be47c9488c1b6b", features = ["egui"] }
+craft-quit = { path = "../framework/craft-libs/crates/quit", features = ["ui"] }
+dispatch2 = { version = "0.3.1", default-features = false, features = ["std"] }
+objc2 = { version = "0.6.4", default-features = false, features = ["std"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSWindow"] }
+polymath-macos-reopen = { path = "crates/macos-reopen" }
 
 [dev-dependencies]
-egui_kittest = { version = "0.36", features = ["eframe", "wgpu"] }
+egui_kittest = { version = "0.37", features = ["eframe", "wgpu"] }
 
 [profile.release]
 lto = "thin"
 codegen-units = 1
 
 [patch.crates-io]
-hayro-interpret = { path = "../reader/vendor/hayro-interpret" }
-hayro = { path = "../reader/vendor/hayro" }
-hayro-syntax = { path = "../reader/vendor/hayro-syntax" }
-hayro-jbig2 = { path = "../reader/vendor/hayro-jbig2" }
+egui_dock = { path = "vendor/egui_dock" }
+rfd = { path = "vendor/rfd" }
+arboard = { path = "vendor/arboard" }
+krilla = { path = "../framework/craft-libs/vendor/krilla" }
+hayro = { path = "../framework/craft-libs/vendor/hayro" }
+hayro-interpret = { path = "../framework/craft-libs/vendor/hayro-interpret" }
+hayro-syntax = { path = "../framework/craft-libs/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "../framework/craft-libs/vendor/hayro-jbig2" }
+hayro-cmap = { path = "../framework/craft-libs/vendor/hayro-cmap" }
+hayro-postscript = { path = "../framework/craft-libs/vendor/hayro-postscript" }
+linesweeper = { path = "../framework/craft-libs/vendor/linesweeper" }
+vello_common = { path = "../framework/craft-libs/vendor/vello_common" }
+vello_cpu = { path = "../framework/craft-libs/vendor/vello_cpu" }
+ecolor = { path = "../framework/egui/crates/ecolor" }
+emath = { path = "../framework/egui/crates/emath" }
+epaint = { path = "../framework/egui/crates/epaint" }
+epaint_default_fonts = { path = "../framework/egui/crates/epaint_default_fonts" }
+egui = { path = "../framework/egui/crates/egui" }
+egui-winit = { path = "../framework/egui/crates/egui-winit" }
+egui-wgpu = { path = "../framework/egui/crates/egui-wgpu" }
+egui_glow = { path = "../framework/egui/crates/egui_glow" }
+egui_extras = { path = "../framework/egui/crates/egui_extras" }
+egui_kittest = { path = "../framework/egui/crates/egui_kittest" }
+egui_system_font_provider = { path = "../framework/egui/crates/egui_system_font_provider" }
+eframe = { path = "../framework/egui/crates/eframe" }
+egui_demo_lib = { path = "../framework/egui/crates/egui_demo_lib" }
+egui_inspection = { path = "../framework/egui/crates/egui_inspection" }
+winit = { path = "../framework/winit" }
 lopdf = { path = "../reader/vendor/lopdf" }
-winit = { path = "../reader/vendor/winit" }
-egui-wgpu = { path = "../reader/vendor/egui-wgpu" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+craft = { path = "../framework/craft-libs/crates/craft", default-features = false, features = ["ui-system_fonts"] }
+eframe = { version = "0.37", default-features = false, features = ["android-game-activity"] }
+polymath-android-platform = { path = "crates/android-platform" }
+polymath-pocket-voice = { path = "crates/pocket-voice" }
+android-activity = { version = "0.6.1", features = ["game-activity"] }

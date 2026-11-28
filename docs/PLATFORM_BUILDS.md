@@ -1,0 +1,137 @@
+# Platform builds
+
+## Migration candidate status — 2026-11-28
+
+This checkout targets **Polymath 0.8.8, build 66**, using egui 0.37 and pinned
+framework sources in `../framework/`. Android uses version name
+`0.8.8-android-dev` and version code `66`. Windows and Android both use egui;
+GPUI remains a separate macOS app. The installed macOS egui app remains 0.8.6.
+
+The previous **0.8.7 APK is built and development signed**, with package validation
+passed. The 0.8.8 redesign and Raphael voice integration are not yet packaged;
+physical-device and emulator acceptance remain pending. Windows ZIP and
+optimized macOS candidate acceptance are still pending. The historical section
+of [Android validation](ANDROID_VALIDATION.md) describes the November 18 build;
+its checksum and emulator results do not validate this migration. No physical
+phone or Windows runtime acceptance is claimed for the current candidate.
+See [upstream migration](UPSTREAM_MIGRATION.md) for source and test evidence.
+
+The migration depends on sibling engine/framework checkouts and local integration
+changes; cloning the host alone is insufficient. These changes have not been
+committed, pushed or published by this migration work.
+
+## Android
+
+The ARM64 host uses GameActivity 4.4.0, Android API 26 minimum and API 35
+compile/target levels. It provides a dedicated phone shell over shared editors,
+Android document import/export and text/HTML clipboard integration. The desktop
+USB/MTP transfer worker is excluded from the APK. See [Android usage](ANDROID.md).
+
+Android content bounds now supply system-bar and keyboard safe insets, with a
+redraw on content-bound changes. Background-save requests also flush Reader's
+PDF recovery snapshot into private storage. These implementations still need
+physical-device checks for IME transitions, rotation, pause/process death and
+document-provider lifecycle; desktop tests do not establish those behaviors.
+
+On macOS with JDK 17, run from `upstream-migration/polymath`:
+
+```sh
+# Bootstrap only when the local tools are missing; review SDK license prompts.
+./packaging/android-tools.sh
+./packaging/android-build.sh
+```
+
+The bootstrap pins NDK 28.2.13676358, Gradle 8.13, AGP 8.9.3 and Rust 1.95.0.
+SDK/tool downloads and Gradle caches are stored in `.toolchains/`. Gradle uses one
+worker, a 768 MiB heap and 384 MiB metaspace cap. The build compiles native Rust
+with the release profile (`opt-level=2`, LTO disabled), then packages
+`assembleDebug`. Its output path is `dist/android/Polymath-arm64-debug.apk`.
+This is a **development-signed APK containing optimized native code**. No
+production release signing configuration or Play Store package is supplied.
+
+The previous 0.8.7 APK is **379,083,865 bytes**, SHA-256
+`98f84ad268d66b8c771064871f4b4366ff4294452a6903d9ee2720b7b61fa110`.
+Signature verification, ZIP CRC, ARM64-only contents, exclusion of the desktop
+USB helper, and 16 KiB ZIP/ELF LOAD alignment passed. Evidence:
+`artifacts/android-design/apk-final-package.json` and `apk-final-build.log` in the
+same directory. The 119-check phone preview matrix and 49-check Reader/PDF Tools
+follow-up ran on desktop; they are not Android runtime acceptance.
+
+After a successful build, verify the APK before installation:
+
+```sh
+JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home \
+  .toolchains/android-sdk/build-tools/35.0.0/apksigner verify --verbose \
+  dist/android/Polymath-arm64-debug.apk
+.toolchains/android-sdk/build-tools/35.0.0/zipalign -c -P 16 4 \
+  dist/android/Polymath-arm64-debug.apk
+```
+
+Install with `adb install -r dist/android/Polymath-arm64-debug.apk` on an ARM64
+device. Signature/alignment checks and desktop mobile-preview tests do not
+replace device testing of touch, IME, rotation, URI permissions and lifecycle.
+
+## Windows
+
+The macOS cross-build requires Homebrew `mingw-w64` and the Rust Windows GNU
+target. Once those tools are present:
+
+```sh
+./packaging/windows-build.sh
+```
+
+The intended output is `dist/windows/Polymath-Windows-x64.zip`, containing
+`Polymath.exe`, required MinGW runtime DLLs, licenses and build notes. Extract the
+folder before launching. Preferences use `LOCALAPPDATA/Polymath`;
+`POLYMATH_DATA_DIR` overrides that location for tests. The executable is not
+Authenticode signed. Confirm PE architecture, imported DLLs, ZIP integrity and
+hashes for the new artifact; prior-build DLL findings do not carry forward.
+A Windows runtime test remains necessary. See [Windows notes](WINDOWS.md).
+
+## Runtime boundaries
+
+Android disables the Video workspace with a visible explanation. A restored or
+requested Video workspace returns Home, and edit-video imports are rejected
+before probing. Compress rejects audio/video files before queueing them; PDF,
+supported Office and image compression remain available. FFmpeg media importing,
+decoding and export are not bundled; a native Android editing pipeline is pending.
+Desktop mobile-preview retains desktop capabilities.
+
+Android also excludes Voicebox/Pocket speech, audiobook generation/export, macOS
+global dictation, clipboard history, Apple AI or USB phone browsing. Clipboard support is text/HTML,
+not image/file lists. ZIP extraction uses native Rust; RAR/7z extraction is absent.
+OCR models and private voice weights are not shipped. Full CJK font coverage in
+Images and Android screen-reader behavior remain unverified for this migration.
+
+Windows media tools require a separately available FFmpeg installation. The
+macOS Voicebox/Pocket executables and Swift helpers are not Windows services;
+this package does not provide their speech workflows. macOS packaging must use
+the rebuilt source-pinned Voicebox runtime with MCP disabled by Polymath, verified
+hashes and matching notices. See [migration packaging](MIGRATION_PACKAGING.md).
+
+## Serial build order and storage
+
+Complete mobile/settings acceptance and patched Voicebox runtime validation first.
+Then build **Android → Windows → macOS**, one compiler at a time. The optimized
+macOS candidate command is `./packaging/verify.sh release`; it writes
+`dist/Polymath-verify.app` and `dist/verify/Polymath.dmg` without installing them.
+Run the final security audit after artifacts and their checksums are finalized.
+
+All Cargo builds use one job and share the configured `../../reader/target` cache.
+`CARGO_TARGET_DIR` overrides it; `POLYMATH_ANDROID_TARGET` overrides Android alone.
+Check free space between platforms: cold release compilation needs additional
+cache space, and DMG creation temporarily copies the complete app before
+compression. Preserve the shared debug cache, installed apps, source and user
+files. Retain final artifacts, dependency notices and receipts before considering
+cleanup of this run's verified temporary outputs. Do not rerun tool bootstrap or
+clear caches simply because a previous build used a different platform.
+After verifying this APK, its Gradle staging and JNI duplicate outputs were
+removed. Later user-requested cleanup removed the completed
+`../../reader/target/aarch64-linux-android` cache, `.toolchains/gradle-cache`,
+superseded `dist/native-preview`, a failed Voicebox binary and the original
+checkout's old APK. It reclaimed about 6 GiB of actual disk space, leaving about
+13.7 GiB free at the time of cleanup. The current APK, SDK/Gradle distribution,
+active macOS release cache, sources and user documents were preserved. See
+`artifacts/upstream-migration/user-build-artifact-cleanup.json` for exact paths
+and measured space. The APK was not rebuilt for subsequent desktop-only
+presenter-default/root-window close changes.

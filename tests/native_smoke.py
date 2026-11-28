@@ -4,15 +4,39 @@ from pathlib import Path
 import hashlib,importlib.util,json,os,shutil,socket,stat,subprocess,time
 from images_smoke import fixture as image_fixture
 ROOT=Path(__file__).resolve().parent.parent
+binary = Path(os.environ.get("POLYMATH_QA_BINARY", ROOT / "dist/Polymath-verify.app/Contents/MacOS/Polymath"))
+if not binary.is_file():
+    raise SystemExit(f"Missing native test candidate: {binary}. Build dist/Polymath-verify.app or set POLYMATH_QA_BINARY to the verified new binary; no older build will be used.")
 spec=importlib.util.spec_from_file_location('bridge',ROOT/'packaging/agent_bridge.py');bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 out=ROOT/'target/native-qa';out.mkdir(parents=True,exist_ok=True)
 endpoint=out/f'control-{os.getpid()}.json'
-fixtures={'reader':('reader','target/interface-scale/bookmarks.pdf'),'writer':('writer','target/agent-integration/agent-demo.docx'),'sheets':('sheets','target/agent-integration/agent-demo.xlsx'),'slides':('slides','target/agent-integration/agent-demo.pptx')}
-for workspace,(repo,relative) in fixtures.items():
- source=ROOT.parent/repo/relative;destination=out/(workspace+source.suffix);shutil.copyfile(source,destination);fixtures[workspace]=destination
-log=(out/'app.log').open('w');env=os.environ.copy();env.update(POLYMATH_NO_PREFS='1',PDFCRAFT_SYSTEM_FONTS='0')
-binary=Path(os.environ['POLYMATH_QA_BINARY']) if os.environ.get('POLYMATH_QA_BINARY') else ROOT/'dist/Polymath.app/Contents/MacOS/Polymath'
-if not binary.is_file():binary=ROOT.parent/'reader/target/release/polymath'
+fixtures = {}
+fixtures['reader'] = out/'reader.pdf'
+from reportlab.pdfgen import canvas
+pdf = canvas.Canvas(str(fixtures['reader']))
+pdf.drawString(72, 720, 'Polymath Reader smoke check')
+pdf.drawString(72, 690, 'A local document for open, edit, save and reopen.')
+pdf.save()
+from docx import Document
+from openpyxl import Workbook
+from pptx import Presentation
+fixtures['writer'] = out/'writer.docx'
+document = Document()
+document.add_heading('Polymath document check', 1)
+document.add_paragraph('An editable local document.')
+document.save(fixtures['writer'])
+fixtures['sheets'] = out/'sheets.xlsx'
+workbook = Workbook()
+sheet = workbook.active
+sheet['A1'], sheet['B1'] = 'Item', 'Value'
+sheet['A2'], sheet['B2'] = 'One', 42
+workbook.save(fixtures['sheets'])
+fixtures['slides'] = out/'slides.pptx'
+presentation = Presentation()
+slide = presentation.slides.add_slide(presentation.slide_layouts[0])
+slide.shapes.title.text = 'Polymath slide check'
+presentation.save(fixtures['slides'])
+log=(out/'app.log').open('w');env=os.environ.copy();env.update(POLYMATH_NO_PREFS='1',PDFCRAFT_SYSTEM_FONTS='0',POLYMATH_DATA_DIR=str((out/f'app-data-{time.time_ns()}').resolve()))
 process=subprocess.Popen([str(binary),'--control',str(endpoint)],stdout=log,stderr=log,env=env)
 def call(method,params=None):return bridge.request(endpoint,method,params)
 def execute(workspace,command,params=None):return call('engine.execute',{'workspace':workspace,'command':command,'params':params or {}})
@@ -20,7 +44,7 @@ def inspect(workspace):return call('document.inspect',{'workspace':workspace})
 def shot(name):
  if os.environ.get('POLYMATH_SKIP_SCREENSHOTS')=='1':return None
  for attempt in range(2):
-  subprocess.run(['swift','-e',f'import AppKit; NSRunningApplication(processIdentifier: {process.pid})?.activate(options: [])'],capture_output=True,timeout=15)
+  subprocess.run(['osascript','-e',f'tell application "System Events" to set frontmost of first application process whose unix id is {process.pid} to true'],check=True,capture_output=True,timeout=15)
   time.sleep(.7)
   try:return call('ui.screenshot',{'path':str(out/(name+'.png'))})
   except RuntimeError as error:
@@ -31,7 +55,7 @@ try:
   if process.poll() is not None or time.monotonic()>deadline:raise RuntimeError('Polymath did not start; check app.log')
   time.sleep(.25)
  print('Started one Polymath process:',process.pid,flush=True)
- subprocess.run(['swift','-e',f'import AppKit; NSRunningApplication(processIdentifier: {process.pid})?.activate(options: [])'],capture_output=True,timeout=15)
+ subprocess.run(['osascript','-e',f'tell application "System Events" to set frontmost of first application process whose unix id is {process.pid} to true'],check=True,capture_output=True,timeout=15)
  assert stat.S_IMODE(endpoint.stat().st_mode)==0o600
  data=json.loads(endpoint.read_text())
  with socket.create_connection(('127.0.0.1',data['port']),timeout=5) as bad:
@@ -39,7 +63,7 @@ try:
  assert call('app.inspect')['workspace']=='home'
  assert call('app.folders.list')['folders']==[]
  shot('home-light')
- for page in ('appearance','voice','clipboard','files','info'):
+ for page in ('appearance','voice','clipboard','shortcuts','files','info'):
   assert call('app.settings',{'page':page})=={'visible':True,'page':page}
   shot('settings-'+page+'-light')
  call('app.theme',{'dark':True});call('app.settings',{'page':'appearance'});shot('settings-appearance-dark')
@@ -52,6 +76,9 @@ try:
  assert call('app.workspace',{'workspace':'video'})['workspace']=='video'
  assert call('app.video.inspect')['clipCount']==0
  shot('video-studio-empty-light')
+ assert call('app.workspace',{'workspace':'compress'})['workspace']=='compress'
+ shot('compress-empty-light')
+ call('app.theme',{'dark':True});shot('compress-empty-dark');call('app.theme',{'dark':False})
  call('app.workspace',{'workspace':'home'})
  image=out/'visual-audit-image.png';image_fixture(image)
  assert call('app.open',{'path':str(image)})['workspace']=='reader'
@@ -113,10 +140,11 @@ try:
  shot('source-long-jsx-light')
  call('app.theme',{'dark':True});shot('source-long-jsx-dark');call('app.theme',{'dark':False})
  assert call('app.reader.close')['closeRequested'] is True
- markdown=out/'notes.md';markdown.write_text('# Polymath Markdown check\n\nA **bold** idea and a [local link](#details).\n\n- First item\n- Second item\n',encoding='utf-8')
+ markdown=out/'notes.md';markdown.write_text('# Polymath Markdown check\n\nA **bold** idea and a [local link](#details).\n\n- First item\n- Second item\n\n| Skill | Purpose |\n| --- | --- |\n| Reader | Preview |\n',encoding='utf-8')
  csv=out/'table.csv';csv.write_text('Place,Amount\n"North, office",42\nSouth,17\n',encoding='utf-8')
  assert call('app.open',{'path':str(markdown)})['workspace']=='reader'
  assert inspect('reader')['kind']=='source'
+ shot('markdown-preview-light')
  assert call('app.open',{'path':str(markdown),'edit':True})['workspace']=='writer'
  assert 'Polymath Markdown check' in json.dumps(inspect('writer'))
  assert call('app.open',{'path':str(csv)})['workspace']=='reader'
@@ -166,9 +194,19 @@ try:
   try:execute('reader','page.rotate');raise AssertionError('office preview accepted a PDF edit')
   except RuntimeError as error:assert 'read-only' in str(error),error
   shot('preview-'+workspace+'-light')
+ present=call('app.presentation.start')
+ assert present['workspace']=='slides' and present['show'] is True and present['path']==str(fixtures['slides']),present
+ time.sleep(3)
+ shot('presentation-fullscreen-light')
+ assert call('app.presentation.end')['show'] is False
+ time.sleep(.6)
  print('PASS: DOCX, XLSX and PPTX render in Reader without changing their originals; Markdown and text open in Reader and edit in Writer.',flush=True)
  assert call('app.workspace',{'workspace':'tools'})['workspace']=='tools'
- shot('pdf-tools-light');call('app.workspace',{'workspace':'home'})
+ shot('pdf-tools-light')
+ assert call('app.open',{'path':str(fixtures['reader']),'edit':True})['workspace']=='tools'
+ pdf_edit=inspect('tools')
+ assert pdf_edit['mode']=='Edit' and any(doc['path']==str(fixtures['reader']) for doc in pdf_edit['documents']),pdf_edit
+ shot('pdf-edit-light');call('app.workspace',{'workspace':'home'})
  print('PASS: source files open read-only in Reader; PDF Tools have a separate workspace.',flush=True)
 
  states={}

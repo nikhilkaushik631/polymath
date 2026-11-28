@@ -1,0 +1,30 @@
+# UI/UX Pro Max review — 2026-10-30
+
+This review applies the local `ui-ux-pro-max` skill to Polymath's native macOS app. Evidence came from the 0.5.3 native smoke screenshots in `target/native-qa`, the shared design contract in `DESIGN.md`, and the egui implementation. The skill's automatic design-system search returned web landing-page patterns, including a video hero and liquid glass. Those patterns do not fit a document workspace, so this review uses the skill's accessibility, hierarchy, interaction, contrast and feedback checks while preserving Polymath's existing neutral surfaces and workspace accents.
+
+| Surface | Finding | Action |
+| --- | --- | --- |
+| Shared shell and Home | The former illustrated cards consumed most of the first screen and buried the file library. The user's follow-up made Home the main redesign target. | Use one compact opening panel for Open a file, recent work immediately below it, and neutral tool tiles with restrained color markers. Keep the library close to the first screen and avoid invented document previews. |
+| Reader, PDF Tools and source | Tabs, edit handoff and document canvases remain clear. The PDF Reader still displays a vertical rail of markup-looking icons, even when the host is read-only; that can suggest editing is available. | Verify each rail action's read-only behavior, then hide or clearly label editing-only actions in Reader. Keep PDF Tools as the editing destination. |
+| Images | The fitted canvas is large, with zoom and full screen in a compact strip. Edit appears both in the shared bar and in the strip. | Keep one primary Edit route in the single-pane view while retaining a clear edit route for a file in the secondary Reader pane. |
+| Audio and video | Audio transport is visible. The video stage can consume enough height that playback speed and volume sit at the bottom edge of the first viewport. | Reserve more height below the video stage so all controls remain visible without scrolling at a normal window size. |
+| Video Studio | The empty state has a clear import action and visible timeline destination. | Preserve its content-first hierarchy; assess populated timelines with multiple clips separately. |
+| Compress | The Add files action is clear, but the dark-theme light teal fill had no explicit foreground color. A white label on that fill has only 1.79:1 contrast. | Use dark text on the night accent and white text on the day accent. The resulting contrast is 11.73:1 and 6.33:1 respectively. |
+| Settings | Navigation and cards are bounded and readable. Info & defaults had a short search control and showed a blank list for an unmatched query. Its dark-theme Set as default button also used white text on the light Reader accent, only 2.05:1 contrast. | Give search a larger target, show a no-results message and choose a contrasting action label. The corrected dark ratio is 10.24:1. |
+| Writer, Sheets and Slides | The shared bar stays consistent while each editor retains its task-specific ribbon and canvas. | Keep the native editor controls; changes to their ribbons should be tested in the sibling repositories. |
+
+The screenshot pass covered Home, Reader PDF and source, PDF Tools, Images, audio, video, Video Studio, Compress, Writer, Sheets, Slides, and Settings. It did not include a populated Compress queue or Clipboard History panel, so those need a separate state review before changing their layout.
+
+## Six-skill follow-up — 2026-10-31
+
+Reviewed the native app and its existing `DESIGN.md` against `frontend-design`, `ui-ux-pro-max`, `taste-design`, `design-taste-frontend`, `impeccable`, and `shadcn`. Polymath is a local desktop workbench, so the applicable guidance is task-first hierarchy, consistent component language, restrained semantic color, keyboard focus, reduced motion, and controls visible beside the task. The UI/UX Pro Max search also suggested a video hero and mobile-first styling; those recommendations do not fit this native document workspace. `taste-design` is written for Google Stitch, and the React `shadcn` CLI is not the native renderer. The native app already has an egui ShadCN port in `vendor/egui-shadcn/`.
+
+The Home opening panel now removes the second Polymath name and decorative icon rings, uses a task label, and takes less vertical space so Continue working and the tool grid appear sooner. Its narrow layout uses shorter copy that fits the available width. The Reader media stage now reserves more room beneath video for seek, transport, time, playback speed, volume, and full-screen controls, including in shorter windows.
+
+The signed 0.5.9 bundle passed `tests/native_smoke.py`. Fresh `target/native-qa/home-light.png`, `home-recent.png`, and `video-viewer-light.png` captures were inspected; the video transport, speed, volume, and full-screen actions all fit in the captured viewport. `cargo fmt --all -- --check` and `git diff --check` passed. The 0.5.9 DMG passed `hdiutil verify` and was copied to the shared installers directory with a matching SHA-256.
+
+## Pages and popups follow-up — Polymath 0.6.0
+
+The same six skills were applied to screens beyond Home. Short Settings sections now open in a shorter window. Compress no longer duplicates its file picker or shows disabled queue actions before files are added, and its footer explains the outcome for originals. Ask Polymath uses a plain local-processing message. App-owned notices, external links, and unsaved-work confirmation now share the same modal frame; unsaved-work actions explicitly distinguish reviewing a workspace, continuing work, and discarding changes.
+
+The signed 0.6.0 bundle passed `tests/native_smoke.py` and `tests/apple_ai_native.py`. The new Settings Appearance and Shortcuts, Compress empty, Ask Polymath, and unsaved-work captures were inspected. The Writer, Sheets, Slides, Images, and PDF toolbars remain task-specific; their editor surfaces were exercised in the native smoke test, while a full visual redesign of those upstream editor modules is outside this focused pass.

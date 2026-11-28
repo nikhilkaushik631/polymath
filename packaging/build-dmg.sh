@@ -4,7 +4,7 @@
 set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 app_name="Polymath"
-app_bundle="$repo_root/dist/$app_name.app"
+app_bundle=${POLYMATH_APP_BUNDLE:-"$repo_root/dist/$app_name.app"}
 output_dir=${1:-"$repo_root/dist"}
 if [ ! -d "$app_bundle" ]; then
     echo "Build dist/$app_name.app before creating the installer." >&2

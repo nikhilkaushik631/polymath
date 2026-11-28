@@ -1,0 +1,99 @@
+{
+  "status": "completed",
+  "voice": "alba",
+  "language": "english_18m_2026-10",
+  "binary_sha256": "447d95181e133b3fda268d248126041722cf1bdf767093f44f2a0d047ab192be",
+  "text": "The afternoon train arrived beside a quiet garden. Maya opened her notebook and checked the meeting time: quarter past three. There were twelve drawings, two photographs, and a letter from her brother. She read the letter slowly, then smiled. Could they finish the project before Friday? Perhaps they could. Outside, the rain had stopped, and sunlight reached the far end of the platform. She packed everything carefully, closed the blue bag, and walked toward the exit.",
+  "trials": [
+    {
+      "first_100ms_pcm_seconds": 0.0243,
+      "complete_seconds": 0.9625,
+      "audio_seconds": 24.28,
+      "sample_rate": 24000,
+      "rms": 0.134343,
+      "pcm_sha256": "bd38fe204a1a2014c4df8caf2e07c11fe9f6a8cc6a580a43a268f5b9df337d4e",
+      "rss_mib": 150.95
+    },
+    {
+      "first_100ms_pcm_seconds": 0.0159,
+      "complete_seconds": 0.9273,
+      "audio_seconds": 23.64,
+      "sample_rate": 24000,
+      "rms": 0.132035,
+      "pcm_sha256": "c9176c284cc37a60a560d86f7a98d2c88844eacf8edeb90a2b7f8a5b85968d5f",
+      "rss_mib": 151.58
+    },
+    {
+      "first_100ms_pcm_seconds": 0.0163,
+      "complete_seconds": 0.9211,
+      "audio_seconds": 23.56,
+      "sample_rate": 24000,
+      "rms": 0.138188,
+      "pcm_sha256": "6ed4633486bf187fb0588a9507796c0ec117fe9b33ef96bc4e1d6bb539a3ad27",
+      "rss_mib": 151.59
+    },
+    {
+      "first_100ms_pcm_seconds": 0.0159,
+      "complete_seconds": 0.9332,
+      "audio_seconds": 23.72,
+      "sample_rate": 24000,
+      "rms": 0.137697,
+      "pcm_sha256": "b4c0fdb109e25a081c294bf4b72ad6c656309eff57c446551207122440248fa2",
+      "rss_mib": 151.62
+    },
+    {
+      "first_100ms_pcm_seconds": 0.0162,
+      "complete_seconds": 0.9364,
+      "audio_seconds": 23.8,
+      "sample_rate": 24000,
+      "rms": 0.137063,
+      "pcm_sha256": "9833f3d71671d6b778b5d32ee20537900f23e8899f2bc3512b39ca5f8fd68f7c",
+      "rss_mib": 151.66
+    },
+    {
+      "first_100ms_pcm_seconds": 0.0161,
+      "complete_seconds": 0.9321,
+      "audio_seconds": 23.64,
+      "sample_rate": 24000,
+      "rms": 0.140241,
+      "pcm_sha256": "cd2c6f352b971542bb36e23599fe844566d61e3669576a666c30b33c7fc26ffb",
+      "rss_mib": 151.67
+    },
+    {
+      "first_100ms_pcm_seconds": 0.0159,
+      "complete_seconds": 0.95,
+      "audio_seconds": 24.2,
+      "sample_rate": 24000,
+      "rms": 0.137599,
+      "pcm_sha256": "ff821203adccda69602b0915ad4a740d75a32cf6908df7e9d5de98a20c275b76",
+      "rss_mib": 151.78
+    },
+    {
+      "first_100ms_pcm_seconds": 0.0161,
+      "complete_seconds": 0.9374,
+      "audio_seconds": 23.96,
+      "sample_rate": 24000,
+      "rms": 0.137557,
+      "pcm_sha256": "a0d0b5ac58afd2f3e64546247cf3c7decd20eb71ac41fe8d48b21b445dcd1925",
+      "rss_mib": 152.05
+    }
+  ],
+  "scope": "Isolated runtime; PCM availability, not audible onset or app integration",
+  "ready_seconds": 1.4084,
+  "ready_rss_mib": 130.08,
+  "cancelled_request": {
+    "first_100ms_pcm_seconds": 0.0977
+  },
+  "request_after_cancel": {
+    "first_100ms_pcm_seconds": 0.019,
+    "complete_seconds": 0.915,
+    "audio_seconds": 23.32,
+    "sample_rate": 24000,
+    "rms": 0.135526,
+    "pcm_sha256": "fe17d0ad34426bf11d1c70b382435024b6ceeb9bef1c14b158fb28ea086c735d"
+  },
+  "final_rss_mib": 152.95,
+  "forced_kill": false,
+  "shutdown_seconds": 0.0038,
+  "child_reaped": true
+}

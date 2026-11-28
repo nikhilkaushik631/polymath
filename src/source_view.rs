@@ -1,4 +1,5 @@
 //! Read-only source and plain-text viewing inside Reader. Files never execute.
+use egui::text::{LayoutJob, TextFormat};
 use egui::{Align, Color32, FontId, Layout, RichText, Stroke, TextWrapMode, vec2};
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabViewer};
 use egui_extras::syntax_highlighting::{self, CodeTheme};
@@ -9,6 +10,7 @@ use std::{
     path::Path,
     sync::Arc,
 };
+use wordcraft_formats::model::{FBlock, Flow, Inline, Kind, Para};
 
 const MAX_SOURCE_BYTES: u64 = 16 * 1024 * 1024;
 
@@ -44,6 +46,10 @@ pub struct SourceFile {
     symbols: Vec<Symbol>,
     svg: Option<SvgPreview>,
     table: Option<DelimitedTable>,
+    markdown: Option<Flow>,
+    render_markdown: bool,
+    render_svg: bool,
+    read_aloud_request: Option<String>,
     dock: DockState<SourcePane>,
     show_outline: bool,
     pub query: String,
@@ -93,6 +99,8 @@ impl SourceFile {
         } else {
             None
         };
+        let markdown = (language == "MD" || language == "MARKDOWN")
+            .then(|| wordcraft_formats::markdown::parse(&text));
         let mut dock = DockState::new(vec![SourcePane::Document]);
         if !symbols.is_empty() {
             dock.main_surface_mut()
@@ -106,6 +114,10 @@ impl SourceFile {
             symbols,
             svg,
             table,
+            render_markdown: markdown.is_some(),
+            render_svg: true,
+            read_aloud_request: None,
+            markdown,
             dock,
             show_outline: false,
             query: String::new(),
@@ -117,6 +129,27 @@ impl SourceFile {
 
     pub fn line_count(&self) -> usize {
         self.lines.len()
+    }
+
+    pub(crate) fn has_markdown(&self) -> bool {
+        self.markdown.is_some()
+    }
+
+    /// Rendered Markdown or plain source text; visual SVG previews are not narrated.
+    pub(crate) fn speech_text(&self) -> Option<String> {
+        if self.svg.is_some() {
+            return None;
+        }
+        let text = self
+            .markdown
+            .as_ref()
+            .map(markdown_speech_text)
+            .unwrap_or_else(|| self.text.clone());
+        (!text.trim().is_empty()).then_some(text)
+    }
+
+    pub(crate) fn take_read_aloud_request(&mut self) -> Option<String> {
+        self.read_aloud_request.take()
     }
 
     /// Queue a read-only jump for the next rendered frame. Lines are one-based.
@@ -306,12 +339,24 @@ fn decode_utf16(bytes: &[u8], little_endian: bool) -> Result<String, String> {
 }
 
 pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
+    let document = egui::Id::new(("source-document", &file.path));
+    ui.push_id(document, |ui| show_document(ui, file, dark));
+}
+
+fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
     let chrome = crate::ui_kit::chrome(dark);
     let (canvas, panel, rule) = (chrome.canvas, chrome.surface, chrome.line);
+    let phone = crate::mobile::enabled(ui.ctx());
     if !file.toolbar_in_tab {
         let compact = ui.available_width() < 610.0;
         egui::Panel::top("source-toolbar")
-            .exact_size(if compact { 75.0 } else { 43.0 })
+            .exact_size(if phone {
+                60.0
+            } else if compact {
+                75.0
+            } else {
+                43.0
+            })
             .frame(
                 egui::Frame::new()
                     .fill(panel)
@@ -319,6 +364,10 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
                     .stroke(Stroke::new(1.0, rule)),
             )
             .show(ui, |ui| {
+                if phone {
+                    ui.horizontal(|ui| source_actions(ui, file, dark, ui.available_width()));
+                    return;
+                }
                 ui.horizontal_centered(|ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
                     source_details(ui, file, dark);
@@ -342,6 +391,10 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
         if let Some(table) = file.table.as_mut() {
             table.filter(&query);
         } else if !query.is_empty() {
+            file.render_markdown = false;
+            if phone {
+                file.render_svg = false;
+            }
             file.jump_to_line = file
                 .lines
                 .iter()
@@ -354,15 +407,13 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
         .unwrap_or("Document");
     let has_outline = !file.symbols.is_empty();
     egui::CentralPanel::default()
-        .frame(
-            egui::Frame::new()
-                .fill(canvas)
-                .inner_margin(if has_outline {
-                    egui::Margin::symmetric(14, 12)
-                } else {
-                    egui::Margin::symmetric(18, 10)
-                }),
-        )
+        .frame(egui::Frame::new().fill(canvas).inner_margin(if phone {
+            egui::Margin::same(4)
+        } else if has_outline {
+            egui::Margin::symmetric(14, 12)
+        } else {
+            egui::Margin::symmetric(18, 10)
+        }))
         .show(ui, |ui| {
             let mut style = Style::from_egui(ui.style().as_ref());
             style.main_surface_border_stroke = Stroke::NONE;
@@ -374,6 +425,7 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
             style.separator.color_idle = rule;
             style.separator.color_hovered = crate::Workspace::Reader.accent(dark);
             let mut viewer = SourceViewer {
+                document_id: egui::Id::new(("source-document", &file.path)),
                 lines: &file.lines,
                 symbols: &file.symbols,
                 query: &file.query,
@@ -382,13 +434,30 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
                 language: &file.language,
                 dark,
             };
-            if let Some(table) = &file.table {
+            if file.render_markdown {
+                if let Some(flow) = &file.markdown {
+                    markdown_preview(ui, flow, dark, &mut file.read_aloud_request);
+                }
+            } else if let Some(table) = &file.table {
                 table_preview(ui, table, dark);
             } else if let Some(svg) = &file.svg {
-                ui.columns(2, |columns| {
-                    viewer.document(&mut columns[0]);
-                    svg_preview(&mut columns[1], svg, dark);
-                });
+                if phone {
+                    if file.render_svg {
+                        svg_preview(ui, svg, dark);
+                    } else {
+                        viewer.document(ui);
+                    }
+                } else {
+                    ui.columns(2, |columns| {
+                        viewer.document(&mut columns[0]);
+                        svg_preview(&mut columns[1], svg, dark);
+                    });
+                }
+            } else if has_outline && file.show_outline && phone {
+                viewer.outline(ui);
+                if viewer.jump_to_line.is_some() {
+                    file.show_outline = false;
+                }
             } else if has_outline && file.show_outline {
                 DockArea::new(&mut file.dock)
                     .style(style)
@@ -402,12 +471,26 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
 }
 
 pub(crate) fn tab_toolbar(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
-    ui.horizontal_centered(|ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
-        source_details(ui, file, dark);
-        ui.separator();
-        source_actions(ui, file, dark, 144.0);
-    });
+    if crate::mobile::enabled(ui.ctx()) {
+        ui.horizontal(|ui| source_actions(ui, file, dark, ui.available_width()));
+        return;
+    }
+    let width = ui.available_width();
+    ui.allocate_ui_with_layout(
+        vec2(width, 32.0),
+        Layout::left_to_right(Align::Center),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            source_details(ui, file, dark);
+            let action_width = if file.symbols.is_empty() {
+                190.0
+            } else {
+                228.0
+            } + if file.markdown.is_some() { 140.0 } else { 0.0 };
+            ui.add_space((ui.available_width() - action_width).max(8.0));
+            source_actions(ui, file, dark, 144.0);
+        },
+    );
 }
 
 fn source_details(ui: &mut egui::Ui, file: &SourceFile, dark: bool) {
@@ -416,15 +499,328 @@ fn source_details(ui: &mut egui::Ui, file: &SourceFile, dark: bool) {
         || format!("{} lines", file.line_count()),
         |table| format!("{} rows", table.rows.len()),
     );
-    ui.label(
-        RichText::new(&file.language)
-            .size(11.5)
-            .strong()
-            .color(crate::Workspace::Reader.accent(dark)),
+    egui::Frame::new()
+        .fill(if dark {
+            Color32::from_rgb(31, 43, 49)
+        } else {
+            Color32::from_rgb(237, 245, 249)
+        })
+        .corner_radius(6)
+        .inner_margin(egui::Margin::symmetric(8, 4))
+        .show(ui, |ui| {
+            ui.horizontal_centered(|ui| {
+                ui.spacing_mut().item_spacing.x = 7.0;
+                ui.label(
+                    RichText::new(&file.language)
+                        .size(11.5)
+                        .strong()
+                        .color(crate::Workspace::Reader.accent(dark)),
+                );
+                ui.label(RichText::new(count).size(11.5).color(chrome.muted));
+                ui.add(crate::icons::image("lock", 11.0, chrome.muted))
+                    .on_hover_text("Read only");
+            });
+        });
+}
+
+fn markdown_preview(
+    ui: &mut egui::Ui,
+    flow: &Flow,
+    dark: bool,
+    read_aloud_request: &mut Option<String>,
+) {
+    let chrome = crate::ui_kit::chrome(dark);
+    let accent = crate::Workspace::Reader.accent(dark);
+    let phone = crate::mobile::enabled(ui.ctx());
+    polymath_mobile_ui::apply_scroll_style(ui);
+    polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+    egui::ScrollArea::vertical()
+        .id_salt("markdown-preview")
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            let width = ui.available_width().min(940.0);
+            ui.horizontal(|ui| {
+                ui.add_space(((ui.available_width() - width) / 2.0).max(0.0));
+                egui::Frame::new()
+                    .fill(chrome.surface)
+                    .stroke(Stroke::new(1.0, chrome.line))
+                    .corner_radius(8)
+                    .inner_margin(if phone { egui::Margin::symmetric(12, 16) } else { egui::Margin::symmetric(38, 32) })
+                    .show(ui, |ui| {
+                        ui.vertical(|ui| {
+                        ui.set_width((width - if phone { 24.0 } else { 76.0 }).max(if phone { 1.0 } else { 220.0 }));
+                        ui.spacing_mut().item_spacing.y = 7.0;
+                        let mut ordered = [0usize; 9];
+                        let mut index = 0;
+                        while index < flow.blocks.len() {
+                            if matches!(&flow.blocks[index], FBlock::Para(p) if p.kind == Kind::Code)
+                            {
+                                let mut code = Vec::new();
+                                while let Some(FBlock::Para(p)) = flow.blocks.get(index) {
+                                    if p.kind != Kind::Code {
+                                        break;
+                                    }
+                                    code.push(p.text());
+                                    index += 1;
+                                }
+                                egui::Frame::new()
+                                    .fill(chrome.canvas)
+                                    .stroke(Stroke::new(1.0, chrome.line))
+                                    .corner_radius(6)
+                                    .inner_margin(egui::Margin::symmetric(12, 10))
+                                    .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
+                                        ui.add(
+                                            egui::Label::new(
+                                                RichText::new(code.join("\n"))
+                                                    .monospace()
+                                                    .size(12.5)
+                                                    .color(chrome.ink),
+                                            )
+                                            .selectable(true),
+                                        );
+                                    });
+                                ui.add_space(7.0);
+                                continue;
+                            }
+                            match &flow.blocks[index] {
+                                FBlock::Para(para) => {
+                                    render_markdown_paragraph(
+                                        ui, para, dark, accent, &mut ordered, read_aloud_request,
+                                    )
+                                }
+                                FBlock::Table(table) => {
+                                    egui::ScrollArea::horizontal()
+                                        .id_salt(("markdown-table-scroll", index))
+                                        .show(ui, |ui| {
+                                            egui::Frame::new()
+                                                .fill(chrome.canvas)
+                                                .stroke(Stroke::new(1.0, chrome.line))
+                                                .corner_radius(5)
+                                                .inner_margin(egui::Margin::symmetric(12, 9))
+                                                .show(ui, |ui| {
+                                                    egui::Grid::new(("markdown-table", index))
+                                                        .striped(true)
+                                                        .spacing(vec2(20.0, 10.0))
+                                                        .show(ui, |ui| {
+                                                            for row in &table.rows {
+                                                                for cell in row {
+                                                                    let content = cell.text();
+                                                                    let label = RichText::new(content)
+                                                                        .size(13.0)
+                                                                        .color(chrome.ink);
+                                                                    ui.label(if cell.header {
+                                                                        label.strong()
+                                                                    } else {
+                                                                        label
+                                                                    });
+                                                                }
+                                                                ui.end_row();
+                                                            }
+                                                        });
+                                                });
+                                        });
+                                    ui.add_space(10.0);
+                                }
+                            }
+                            index += 1;
+                        }
+                        });
+                    });
+            });
+        });
+}
+
+fn render_markdown_paragraph(
+    ui: &mut egui::Ui,
+    para: &Para,
+    dark: bool,
+    accent: Color32,
+    ordered: &mut [usize; 9],
+    read_aloud_request: &mut Option<String>,
+) {
+    let chrome = crate::ui_kit::chrome(dark);
+    if para.kind == Kind::Rule {
+        ui.add_space(7.0);
+        ui.separator();
+        ui.add_space(7.0);
+        return;
+    }
+    let size = match para.kind {
+        Kind::Heading(1) | Kind::Title => 27.0,
+        Kind::Heading(2) => 22.0,
+        Kind::Heading(3) => 18.0,
+        Kind::Heading(_) => 15.0,
+        _ => 13.5,
+    };
+    let is_heading = matches!(para.kind, Kind::Heading(_) | Kind::Title);
+    let job = markdown_inline_job(
+        para,
+        size,
+        chrome.ink,
+        accent,
+        is_heading,
+        crate::home_fonts::ready(ui.ctx()),
     );
-    ui.label(RichText::new(count).size(11.5).color(chrome.muted));
-    ui.add(pdfcraft_ui_egui::icons::image("lock", 11.0, chrome.muted))
-        .on_hover_text("Read only");
+    if let Some(list) = para.list {
+        let level = usize::from(list.level).min(8);
+        if list.ordered {
+            ordered[level] += 1;
+        } else {
+            ordered[level] = 0;
+        }
+        ordered[level + 1..].fill(0);
+        ui.horizontal(|ui| {
+            ui.add_space(level as f32 * 20.0);
+            ui.add_sized(
+                [27.0, 20.0],
+                egui::Label::new(if list.ordered {
+                    format!("{}.", ordered[level])
+                } else {
+                    "•".into()
+                })
+                .halign(Align::RIGHT),
+            );
+            read_aloud_paragraph_menu(
+                ui.add(egui::Label::new(job).selectable(true).wrap()),
+                para,
+                read_aloud_request,
+            );
+        });
+    } else if para.kind == Kind::Quote {
+        egui::Frame::new()
+            .fill(chrome.canvas)
+            .stroke(Stroke::new(1.0, chrome.line))
+            .corner_radius(5)
+            .inner_margin(egui::Margin::symmetric(12, 9))
+            .show(ui, |ui| {
+                read_aloud_paragraph_menu(
+                    ui.add(egui::Label::new(job).selectable(true).wrap()),
+                    para,
+                    read_aloud_request,
+                );
+            });
+        ui.add_space(5.0);
+    } else {
+        if is_heading {
+            ui.add_space(
+                para.kind
+                    .eq(&Kind::Heading(1))
+                    .then_some(11.0)
+                    .unwrap_or(6.0),
+            );
+        }
+        read_aloud_paragraph_menu(
+            ui.add(egui::Label::new(job).selectable(true).wrap()),
+            para,
+            read_aloud_request,
+        );
+        ui.add_space(if is_heading { 9.0 } else { 4.0 });
+    }
+}
+
+fn read_aloud_paragraph_menu(
+    response: egui::Response,
+    para: &Para,
+    read_aloud_request: &mut Option<String>,
+) {
+    if !crate::voice::available_in_ui(&response.ctx) {
+        return;
+    }
+    response.context_menu(|ui| {
+        if ui.button("Read paragraph aloud").clicked() {
+            *read_aloud_request = Some(para.text());
+            ui.close();
+        }
+    });
+}
+
+fn markdown_speech_text(flow: &Flow) -> String {
+    let mut text = String::new();
+    for block in &flow.blocks {
+        match block {
+            FBlock::Para(para) if para.kind != Kind::Rule => {
+                text.push_str(&para.text());
+                text.push_str("\n\n");
+            }
+            FBlock::Table(table) => {
+                for row in &table.rows {
+                    text.push_str(
+                        &row.iter()
+                            .map(|cell| cell.text())
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                    );
+                    text.push('\n');
+                }
+                text.push('\n');
+            }
+            _ => {}
+        }
+    }
+    text.chars().take(50_000).collect()
+}
+
+fn markdown_inline_job(
+    para: &Para,
+    size: f32,
+    ink: Color32,
+    accent: Color32,
+    heading: bool,
+    fonts_ready: bool,
+) -> LayoutJob {
+    let mut job = LayoutJob::default();
+    for inline in &para.inlines {
+        let (text, fmt) = match inline {
+            Inline::Text(text, fmt) => (text.as_str(), Some(fmt)),
+            Inline::Image(image) => (image.alt.as_str(), None),
+            Inline::Figure(alt) => (alt.as_str(), None),
+            Inline::Equation { linear, .. } => (linear.as_str(), None),
+            Inline::Ruby { base, fmt, .. } => (base.as_str(), Some(fmt)),
+            Inline::Field { result, fmt, .. } => (result.as_str(), Some(fmt)),
+            Inline::Control { text, fmt, .. } => (text.as_str(), Some(fmt)),
+            Inline::Anchor(_)
+            | Inline::AnchorEnd(_)
+            | Inline::FieldStart(_)
+            | Inline::FieldEnd
+            | Inline::Comment { .. }
+            | Inline::CommentEnd(_)
+            | Inline::Chart(_)
+            | Inline::Note { .. }
+            | Inline::Shape { .. }
+            | Inline::Group { .. } => continue,
+        };
+        let mut style = TextFormat {
+            font_id: if fmt.is_some_and(|fmt| fmt.code) {
+                FontId::monospace(size * 0.94)
+            } else {
+                FontId::proportional(size)
+            },
+            color: if fmt.is_some_and(|fmt| fmt.link.is_some()) {
+                accent
+            } else {
+                ink
+            },
+            ..Default::default()
+        };
+        if let Some(fmt) = fmt {
+            style.italics = fmt.italic;
+            if fmt.underline || fmt.link.is_some() {
+                style.underline = Stroke::new(1.0, style.color);
+            }
+            if fmt.strike {
+                style.strikethrough = Stroke::new(1.0, style.color);
+            }
+        }
+        if (fmt.is_some_and(|fmt| fmt.bold) || heading)
+            && !fmt.is_some_and(|fmt| fmt.code)
+            && fonts_ready
+        {
+            style.font_id = crate::home_fonts::heading(size);
+        }
+        job.append(text, 0.0, style);
+    }
+    job
 }
 
 fn table_preview(ui: &mut egui::Ui, table: &DelimitedTable, dark: bool) {
@@ -477,6 +873,8 @@ fn table_preview(ui: &mut egui::Ui, table: &DelimitedTable, dark: bool) {
         return;
     }
     let total_width: f32 = table.widths.iter().sum::<f32>() + table.widths.len() as f32 * 8.0;
+    polymath_mobile_ui::apply_scroll_style(ui);
+    polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
     egui::ScrollArea::horizontal()
         .id_salt("source-table-horizontal")
         .auto_shrink([false, false])
@@ -527,6 +925,7 @@ fn table_preview(ui: &mut egui::Ui, table: &DelimitedTable, dark: bool) {
 }
 
 fn svg_preview(ui: &mut egui::Ui, svg: &SvgPreview, dark: bool) {
+    let phone = crate::mobile::enabled(ui.ctx());
     let chrome = crate::ui_kit::chrome(dark);
     ui.label(
         RichText::new("Preview")
@@ -546,8 +945,8 @@ fn svg_preview(ui: &mut egui::Ui, svg: &SvgPreview, dark: bool) {
         .corner_radius(8)
         .inner_margin(12)
         .show(ui, |ui| {
-            ui.set_min_width((size.x - 24.0).max(100.0));
-            ui.set_min_height((size.y - 24.0).max(180.0));
+            ui.set_min_width((size.x - 24.0).max(if phone { 1.0 } else { 100.0 }));
+            ui.set_min_height((size.y - 24.0).max(if phone { 1.0 } else { 180.0 }));
             let rect = ui.available_rect_before_wrap();
             let grid = Color32::from_gray(if dark { 48 } else { 237 });
             let step = 24.0;
@@ -566,7 +965,7 @@ fn svg_preview(ui: &mut egui::Ui, svg: &SvgPreview, dark: bool) {
             ui.centered_and_justified(|ui| {
                 ui.add(
                     egui::Image::from_bytes(svg.uri.clone(), svg.bytes.clone())
-                        .fit_to_exact_size(ui.available_size() * 0.88)
+                        .fit_to_exact_size(ui.available_size() * if phone { 1.0 } else { 0.88 })
                         .maintain_aspect_ratio(true)
                         .alt_text("Rendered SVG preview"),
                 );
@@ -575,6 +974,7 @@ fn svg_preview(ui: &mut egui::Ui, svg: &SvgPreview, dark: bool) {
 }
 
 struct SourceViewer<'a> {
+    document_id: egui::Id,
     lines: &'a [String],
     symbols: &'a [Symbol],
     query: &'a str,
@@ -588,7 +988,7 @@ impl TabViewer for SourceViewer<'_> {
     type Tab = SourcePane;
 
     fn id(&mut self, tab: &mut Self::Tab) -> egui::Id {
-        egui::Id::new(*tab)
+        self.document_id.with(*tab)
     }
 
     fn title(&mut self, tab: &mut Self::Tab) -> egui::WidgetText {
@@ -623,11 +1023,13 @@ impl SourceViewer<'_> {
         let dark = self.dark;
         let muted = Color32::from_gray(if dark { 172 } else { 95 });
         let query = self.query.trim().to_lowercase();
-        let row_height = 22.0;
+        let phone = crate::mobile::enabled(ui.ctx());
+        let row_height = if phone { 26.0 } else { 22.0 };
+        let code_size = if phone { 14.0 } else { 12.5 };
         let code_theme = if dark {
-            CodeTheme::dark(12.5)
+            CodeTheme::dark(code_size)
         } else {
-            CodeTheme::light(12.5)
+            CodeTheme::light(code_size)
         };
         // Keep the viewer lightweight. Related formats reuse the bundled
         // highlighter's string/comment rules without a grammar runtime.
@@ -641,7 +1043,7 @@ impl SourceViewer<'_> {
             _ => "text",
         };
         let mut scroll = egui::ScrollArea::both()
-            .id_salt("source-lines")
+            .id_salt((self.document_id, "source-lines"))
             .auto_shrink([false, false]);
         if let Some(index) = self.jump_to_line.take() {
             scroll = scroll.vertical_scroll_offset(index as f32 * row_height);
@@ -659,6 +1061,8 @@ impl SourceViewer<'_> {
                 // show_rows uses the spacing at call time to calculate visible
                 // indices. Keep it identical to the spacing used by each row.
                 ui.spacing_mut().item_spacing = vec2(10.0, 0.0);
+                polymath_mobile_ui::apply_scroll_style(ui);
+                polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
                 scroll.show_rows(ui, row_height, self.lines.len(), |ui, range| {
                     for index in range {
                         let line = &self.lines[index];
@@ -706,43 +1110,63 @@ impl SourceViewer<'_> {
                 .color(muted),
         );
         ui.add_space(10.0);
+        let phone = crate::mobile::enabled(ui.ctx());
+        polymath_mobile_ui::apply_scroll_style(ui);
+        polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
         TableBuilder::new(ui)
-            .id_salt("source-outline")
+            .id_salt((self.document_id, "source-outline"))
             .auto_shrink([false, false])
             .cell_layout(Layout::left_to_right(Align::Center))
             .column(Column::exact(45.0))
             .column(Column::remainder().at_least(90.0))
             .body(|body| {
-                body.rows(30.0, self.symbols.len(), |mut row| {
-                    let symbol = &self.symbols[row.index()];
-                    row.col(|ui| {
-                        ui.label(
-                            RichText::new((symbol.line + 1).to_string())
-                                .font(FontId::monospace(10.5))
-                                .color(muted),
-                        );
-                    });
-                    row.col(|ui| {
-                        if ui
-                            .add(
-                                egui::Button::new(
-                                    RichText::new(&symbol.label).size(11.5).color(ink),
+                body.rows(
+                    if phone { 48.0 } else { 30.0 },
+                    self.symbols.len(),
+                    |mut row| {
+                        let symbol = &self.symbols[row.index()];
+                        row.col(|ui| {
+                            ui.label(
+                                RichText::new((symbol.line + 1).to_string())
+                                    .font(FontId::monospace(10.5))
+                                    .color(muted),
+                            );
+                        });
+                        row.col(|ui| {
+                            if ui
+                                .add(
+                                    egui::Button::new(
+                                        RichText::new(&symbol.label).size(11.5).color(ink),
+                                    )
+                                    .frame(false)
+                                    .min_size(if phone {
+                                        vec2(ui.available_width(), 48.0)
+                                    } else {
+                                        vec2(0.0, 0.0)
+                                    })
+                                    .truncate(),
                                 )
-                                .frame(false),
-                            )
-                            .on_hover_text(format!("Go to line {}", symbol.line + 1))
-                            .clicked()
-                        {
-                            *self.jump_to_line = Some(symbol.line);
-                            ui.ctx().request_repaint();
-                        }
-                    });
-                });
+                                .on_hover_text(format!("Go to line {}", symbol.line + 1))
+                                .clicked()
+                            {
+                                *self.jump_to_line = Some(symbol.line);
+                                ui.ctx().request_repaint();
+                            }
+                        });
+                    },
+                );
             });
     }
 }
 
 fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_width: f32) {
+    let document = egui::Id::new(("source-actions", &file.path));
+    ui.push_id(document, |ui| {
+        source_action_controls(ui, file, dark, search_width)
+    });
+}
+
+fn source_action_controls(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_width: f32) {
     let theme = crate::ui_kit::theme(dark, crate::Workspace::Reader);
     let chrome = crate::ui_kit::chrome(dark);
     let placeholder = if file.table.is_some() {
@@ -750,6 +1174,83 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
     } else {
         "Find in file"
     };
+    if crate::mobile::enabled(ui.ctx()) {
+        let extra = usize::from(file.markdown.is_some())
+            + usize::from(file.svg.is_some())
+            + usize::from(!file.symbols.is_empty() && !file.render_markdown);
+        let buttons = 1 + extra;
+        let search = (ui.available_width()
+            - buttons as f32 * (48.0 + ui.spacing().item_spacing.x)
+            - if file.svg.is_some() { 32.0 } else { 0.0 })
+        .max(1.0);
+        ui.add_sized(
+            [search, 48.0],
+            egui::TextEdit::singleline(&mut file.query).hint_text(placeholder),
+        );
+        if file.markdown.is_some() {
+            let label = if file.render_markdown {
+                "View source"
+            } else {
+                "Preview Markdown"
+            };
+            let icon = if file.render_markdown {
+                "code-xml"
+            } else {
+                "book-open"
+            };
+            let button = ui
+                .add_sized(
+                    [48.0, 48.0],
+                    egui::Button::image(crate::icons::image(icon, 20.0, chrome.ink)),
+                )
+                .on_hover_text(label);
+            button.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+            if button.clicked() {
+                file.render_markdown = !file.render_markdown;
+            }
+        }
+        if file.svg.is_some() {
+            let label = if file.render_svg { "Source" } else { "Preview" };
+            if ui
+                .add_sized([80.0, 48.0], egui::Button::new(label))
+                .clicked()
+            {
+                file.render_svg = !file.render_svg;
+            }
+        }
+        let copy = ui
+            .add_sized(
+                [48.0, 48.0],
+                egui::Button::image(crate::icons::image("copy", 20.0, chrome.ink)),
+            )
+            .on_hover_text("Copy source");
+        copy.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Copy source")
+        });
+        if copy.clicked() {
+            ui.ctx().copy_text(file.text.clone());
+        }
+        if !file.symbols.is_empty() && !file.render_markdown {
+            let label = if file.show_outline {
+                "Hide outline"
+            } else {
+                "Show outline"
+            };
+            let outline = ui
+                .add_sized(
+                    [48.0, 48.0],
+                    egui::Button::image(crate::icons::image("panel-right", 20.0, chrome.ink))
+                        .selected(file.show_outline),
+                )
+                .on_hover_text(label);
+            outline
+                .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+            if outline.clicked() {
+                file.show_outline = !file.show_outline;
+            }
+        }
+        return;
+    }
     egui_shadcn::input_with_props(
         ui,
         &theme,
@@ -757,8 +1258,44 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
             .placeholder(placeholder)
             .width(search_width),
     );
+    if file.markdown.is_some() {
+        if crate::voice::available_in_ui(ui.ctx())
+            && ui
+                .add(egui::Button::image_and_text(
+                    crate::icons::image("book-open", 14.0, chrome.ink),
+                    "Read aloud",
+                ))
+                .on_hover_text("Read the Markdown document aloud")
+                .clicked()
+        {
+            file.read_aloud_request = file.markdown.as_ref().map(markdown_speech_text);
+        }
+        let label = if file.render_markdown {
+            "View source"
+        } else {
+            "Preview Markdown"
+        };
+        let preview_toggle = ui.add(
+            egui::Button::image(crate::icons::image(
+                if file.render_markdown {
+                    "code-xml"
+                } else {
+                    "book-open"
+                },
+                15.0,
+                chrome.ink,
+            ))
+            .min_size(vec2(29.0, 29.0))
+            .corner_radius(6),
+        );
+        preview_toggle
+            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+        if preview_toggle.on_hover_text(label).clicked() {
+            file.render_markdown = !file.render_markdown;
+        }
+    }
     let copy = ui.add(
-        egui::Button::image(pdfcraft_ui_egui::icons::image("copy", 15.0, chrome.ink))
+        egui::Button::image(crate::icons::image("copy", 15.0, chrome.ink))
             .min_size(vec2(29.0, 29.0))
             .corner_radius(6),
     );
@@ -766,14 +1303,14 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
     if copy.on_hover_text("Copy source").clicked() {
         ui.ctx().copy_text(file.text.clone());
     }
-    if !file.symbols.is_empty() {
+    if !file.symbols.is_empty() && !file.render_markdown {
         let label = if file.show_outline {
             "Hide outline"
         } else {
             "Show outline"
         };
         let response = ui.add(
-            egui::Button::image(pdfcraft_ui_egui::icons::image(
+            egui::Button::image(crate::icons::image(
                 "panel-right",
                 15.0,
                 if file.show_outline {
@@ -795,6 +1332,198 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
 #[cfg(test)]
 mod tests {
     use super::*;
+    use egui_kittest::Harness;
+
+    #[test]
+    fn mobile_markdown_toolbar_omits_unavailable_read_aloud() {
+        use egui_kittest::kittest::Queryable;
+        let path = std::env::temp_dir().join(format!(
+            "polymath-markdown-mobile-speech-{}.md",
+            std::process::id()
+        ));
+        fs::write(&path, "# Synthetic notes\n\nA test paragraph.").expect("fixture");
+        let mut file = SourceFile::load(&path).expect("load fixture");
+        fs::remove_file(path).expect("remove fixture");
+        let mut harness = Harness::builder()
+            .with_size(vec2(600.0, 160.0))
+            .build_ui(|ui| {
+                egui_extras::install_image_loaders(ui.ctx());
+                ui.ctx()
+                    .data_mut(|data| data.insert_temp(egui::Id::new("polymath.mobile"), true));
+                source_actions(ui, &mut file, false, 144.0);
+            });
+        harness.run_steps(3);
+        assert!(harness.query_by_label("Read aloud").is_none());
+        assert!(harness.query_by_label("View source").is_some());
+    }
+
+    #[test]
+    fn switching_source_documents_keeps_scroll_and_search_with_their_file() {
+        use egui_kittest::kittest::Queryable;
+        struct Fixture {
+            files: [SourceFile; 2],
+            current: usize,
+        }
+        impl eframe::App for Fixture {
+            fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+                show(ui, &mut self.files[self.current], false);
+            }
+        }
+        let base =
+            std::env::temp_dir().join(format!("polymath-source-scroll-{}", std::process::id()));
+        fs::create_dir_all(&base).expect("fixture directory");
+        let markdown = base.join("first.md");
+        let source = base.join("second.txt");
+        fs::write(
+            &markdown,
+            format!(
+                "# Notes\n{}Reading target marker\n",
+                "Earlier line\n".repeat(90)
+            ),
+        )
+        .expect("markdown fixture");
+        fs::write(
+            &source,
+            format!(
+                "Source opening line\n{}",
+                "Another source line\n".repeat(120)
+            ),
+        )
+        .expect("text fixture");
+        let files = [
+            SourceFile::load(&markdown).expect("markdown"),
+            SourceFile::load(&source).expect("source"),
+        ];
+        fs::remove_dir_all(&base).expect("remove fixture");
+        let mut harness = Harness::builder()
+            .with_size(vec2(360.0, 520.0))
+            .build_eframe(|_| Fixture { files, current: 0 });
+        harness.state_mut().files[0].query = "Reading target marker".into();
+        harness.run_steps(5);
+        assert!(harness.query_by_label("Reading target marker").is_some());
+        harness.state_mut().current = 1;
+        harness.run_steps(4);
+        assert!(
+            harness.query_by_label("Source opening line").is_some(),
+            "a fresh source file must not inherit the searched document's scroll"
+        );
+        assert!(harness.state().files[1].query.is_empty());
+        harness.state_mut().current = 0;
+        harness.run_steps(4);
+        assert!(
+            harness.query_by_label("Reading target marker").is_some(),
+            "returning to the searched file restores its own position"
+        );
+        assert_eq!(harness.state().files[0].query, "Reading target marker");
+    }
+
+    struct MarkdownFixture(SourceFile);
+
+    impl eframe::App for MarkdownFixture {
+        fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+            show(ui, &mut self.0, false);
+        }
+    }
+
+    #[test]
+    fn markdown_opens_in_formatted_preview_with_source_available() {
+        let path = std::env::temp_dir().join(format!(
+            "polymath-markdown-preview-{}.md",
+            std::process::id()
+        ));
+        fs::write(
+            &path,
+            "# Notes\n\n**Important** text.\n\n| Item | Status |\n| --- | --- |\n| One | Done |\n",
+        )
+        .expect("write markdown fixture");
+        let mut file = SourceFile::load(&path).expect("load markdown");
+        assert!(file.render_markdown);
+        assert!(file.markdown.as_ref().is_some_and(|flow| {
+            flow.blocks
+                .iter()
+                .any(|block| matches!(block, FBlock::Table(_)))
+        }));
+        file.render_markdown = false;
+        assert_eq!(file.lines[0], "# Notes");
+        fs::remove_file(path).expect("remove fixture");
+    }
+
+    #[test]
+    fn narration_reads_rendered_markdown_and_plain_text_without_changing_sources() {
+        for (extension, content, expected) in [
+            (
+                "md",
+                "# Notes\n\nThis is **important**.",
+                "This is important.",
+            ),
+            (
+                "txt",
+                "A plain passage.\nSecond line.",
+                "A plain passage.\nSecond line.",
+            ),
+            ("svg", "<svg xmlns=\"http://www.w3.org/2000/svg\"/>", ""),
+        ] {
+            let path = std::env::temp_dir().join(format!(
+                "polymath-narration-source-{}.{}",
+                std::process::id(),
+                extension
+            ));
+            fs::write(&path, content).unwrap();
+            let file = SourceFile::load(&path).unwrap();
+            if expected.is_empty() {
+                assert!(file.speech_text().is_none());
+            } else {
+                let speech = file.speech_text().unwrap();
+                assert!(speech.contains(expected));
+                assert!(!speech.contains("**"));
+            }
+            assert_eq!(fs::read_to_string(&path).unwrap(), content);
+            fs::remove_file(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn markdown_read_aloud_uses_rendered_text() {
+        let flow = wordcraft_formats::markdown::parse(
+            "# Notes\n\nThis is **important**.\n\n| Item | Status |\n| --- | --- |\n| One | Done |\n",
+        );
+        let speech = markdown_speech_text(&flow);
+        assert!(speech.contains("Notes"));
+        assert!(speech.contains("This is important."));
+        assert!(speech.contains("One, Done"));
+        assert!(!speech.contains("**"));
+        assert!(!speech.contains("---"));
+    }
+
+    #[test]
+    fn markdown_preview_renders_blocks_as_a_page() {
+        let path = std::env::temp_dir().join(format!(
+            "polymath-markdown-render-{}.md",
+            std::process::id()
+        ));
+        fs::write(
+            &path,
+            "# A heading\n\nA **bold** paragraph.\n\n- First\n- Second\n\n| Name | Value |\n| --- | --- |\n| A | B |\n",
+        )
+        .expect("write markdown fixture");
+        let mut harness = Harness::builder()
+            .with_size(vec2(1000.0, 720.0))
+            .with_theme(egui::Theme::Light)
+            .build_eframe(|cc| {
+                egui_extras::install_image_loaders(&cc.egui_ctx);
+                crate::home_fonts::install(&cc.egui_ctx);
+                MarkdownFixture(SourceFile::load(&path).expect("load markdown"))
+            });
+        harness.run_steps(4);
+        assert!(harness.state().0.render_markdown);
+        if std::env::var_os("POLYMATH_RENDER_MARKDOWN_TESTS").is_some() {
+            let capture = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("target/native-qa/markdown-0610/preview.png");
+            fs::create_dir_all(capture.parent().unwrap()).unwrap();
+            harness.render().unwrap().save(capture).unwrap();
+        }
+        fs::remove_file(path).expect("remove fixture");
+    }
 
     #[test]
     fn reads_utf8_utf16_and_rejects_binary() {

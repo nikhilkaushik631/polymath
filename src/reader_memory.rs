@@ -117,8 +117,8 @@ impl ReaderMemory {
             {
                 view.go_to_page(*page);
             }
-            if self.positions.get(&path) != Some(&view.current) {
-                self.positions.insert(path, view.current);
+            if self.positions.get(&path) != Some(&view.current()) {
+                self.positions.insert(path, view.current());
                 changed = true;
             }
         }
@@ -141,7 +141,7 @@ impl ReaderMemory {
             if let Some(path) = Self::view_path(reader, previews, view.id)
                 && Path::new(path).is_absolute()
             {
-                positions.insert(key(path), view.current);
+                positions.insert(key(path), view.current());
             }
         }
         Self {
@@ -167,24 +167,46 @@ mod tests {
 
     #[test]
     fn reopened_pdf_starts_on_saved_page() {
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../reader/target/interface-scale/bookmarks.pdf"
-        );
+        let ctx = egui::Context::default();
+        crate::services::install_runtime(&ctx).unwrap();
+        let dir =
+            std::env::temp_dir().join(format!("polymath-reader-memory-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("bookmarks.pdf");
+        let pdf = pdfcraft_engine::Session::default()
+            .create_blank(612.0, 792.0, 3)
+            .unwrap();
+        std::fs::write(&file, pdf.as_slice()).unwrap();
+        let path = file.to_str().unwrap();
         let mut memory = ReaderMemory::default();
         memory.positions.insert(key(path), 2);
-        let mut reader = PdfCraftApp::new();
-        reader.open_path(path);
+        let mut reader = PdfCraftApp::new_in_host(&ctx, None);
+        reader
+            .open_bytes(
+                &ctx,
+                "bookmarks.pdf",
+                Some(path.to_owned()),
+                pdf.as_ref().clone(),
+            )
+            .unwrap();
         memory.sync(&mut reader, &HashMap::new());
-        assert_eq!(reader.views[0].current, 2);
+        assert_eq!(reader.views[0].current(), 2);
         reader.views[0].go_to_page(1);
         assert!(memory.sync(&mut reader, &HashMap::new()));
         let saved = serde_json::to_string(&memory.snapshot(&reader, &HashMap::new())).unwrap();
         let mut restored: ReaderMemory = serde_json::from_str(&saved).unwrap();
         restored = restored.load();
-        let mut second = PdfCraftApp::new();
-        second.open_path(path);
+        let mut second = PdfCraftApp::new_in_host(&ctx, None);
+        second
+            .open_bytes(
+                &ctx,
+                "bookmarks.pdf",
+                Some(path.to_owned()),
+                pdf.as_ref().clone(),
+            )
+            .unwrap();
         restored.sync(&mut second, &HashMap::new());
-        assert_eq!(second.views[0].current, 1);
+        assert_eq!(second.views[0].current(), 1);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

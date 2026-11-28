@@ -130,8 +130,12 @@ with (OUT / "app.log").open("w") as log:
         screenshot("reader-video-playing-dark")
         call("app.theme", {"dark": False})
         assert call("app.media.fullscreen", {"enabled": True})["queue"]["fullscreen"]
+        time.sleep(0.2)
+        call("ui.screenshot", {"path": str(OUT / "reader-video-fullscreen-entry.png")})
         time.sleep(1.2)
         screenshot("reader-video-fullscreen")
+        time.sleep(2.2)
+        screenshot("reader-video-fullscreen-idle")
         call("app.media.fullscreen", {"enabled": False})
         print(f"PASS: Reader layout screenshots in {OUT}", flush=True)
     finally:

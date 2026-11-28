@@ -1,0 +1,4 @@
+# Patch context lines and binary payloads must retain their exact bytes.
+*.patch -whitespace
+# Upstream notices are retained verbatim and recorded by checksum.
+crates/pocket-voice/LICENSE* -whitespace

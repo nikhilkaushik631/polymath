@@ -252,17 +252,19 @@ impl ArchiveView {
         let chrome = ui_kit::chrome(dark);
         let accent = Workspace::Reader.accent(dark);
         let theme = ui_kit::theme(dark, Workspace::Reader);
+        let phone = crate::mobile::enabled(ui.ctx());
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(chrome.canvas).inner_margin(0))
             .show(ui, |ui| {
-                egui::Frame::new().inner_margin(egui::Margin::symmetric(24, 18)).show(ui, |ui| {
+                egui::Frame::new().inner_margin(if phone { egui::Margin::symmetric(12, 10) } else { egui::Margin::symmetric(24, 18) }).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
                         ui.vertical(|ui| {
-                            ui.label(RichText::new("Archive").size(24.0).strong());
+                            if !phone { ui.label(RichText::new("Archive").size(24.0).strong()); }
                             let count = self.entries.len();
                             let kind = Path::new(&self.path).extension().and_then(|ext| ext.to_str()).unwrap_or("Archive").to_ascii_uppercase();
-                            ui.label(RichText::new(format!("{kind} · {count} items · Read only")).size(12.0).color(chrome.muted));
+                            ui.add(egui::Label::new(RichText::new(format!("{kind} · {count} items · Read only"))
+                                .size(if phone { 14.0 } else { 12.0 }).color(chrome.muted)).truncate());
                             let skipped = self.entries.iter().filter(|entry| !entry.extractable()).count();
                             if skipped > 0 {
                                 ui.label(RichText::new(format!("{skipped} unsafe or unsupported items will be skipped"))
@@ -270,7 +272,7 @@ impl ArchiveView {
                                     .color(if dark { Color32::from_rgb(232, 190, 119) } else { Color32::from_rgb(139, 88, 31) }));
                             }
                         });
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if !phone { ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             let all: Vec<_> = self.entries.iter().filter(|entry| entry.extractable()).cloned().collect();
                             let button = ui.add_enabled_ui(
                                 matches!(self.phase, Phase::Ready) && !all.is_empty() && self.extraction.is_none(),
@@ -279,9 +281,9 @@ impl ArchiveView {
                                     .show(ui, &theme),
                             ).inner;
                             if button.clicked() { self.choose_destination(all, frame, ui.ctx()); }
-                        });
+                        }); }
                     });
-                    ui.add_space(20.0);
+                    ui.add_space(if phone { 6.0 } else { 20.0 });
                     match &self.phase {
                         Phase::Loading => { ui.spinner(); ui.label("Reading archive contents…"); }
                         Phase::Failed(error) => {
@@ -293,11 +295,29 @@ impl ArchiveView {
                                 .fill(chrome.surface)
                                 .stroke(Stroke::new(1.0, chrome.line))
                                 .corner_radius(12)
-                                .inner_margin(14)
+                                .inner_margin(if phone { 8 } else { 14 })
                                 .show(ui, |ui| {
                                     ui.set_width(ui.available_width());
-                                    ui.horizontal(|ui| {
-                                        ui.add(pdfcraft_ui_egui::icons::image("search", 17.0, chrome.muted));
+                                    if phone {
+                                        ui.add_sized([ui.available_width(), 48.0],
+                                            egui::TextEdit::singleline(&mut self.search).hint_text("Find in archive"));
+                                        ui.horizontal(|ui| {
+                                            let width = ((ui.available_width() - ui.spacing().item_spacing.x) * 0.5).max(1.0);
+                                            let all: Vec<_> = self.entries.iter().filter(|entry| entry.extractable()).cloned().collect();
+                                            let selected = self.selected_entries();
+                                            let idle = self.extraction.is_none();
+                                            let all_button = ui.add_enabled_ui(idle && !all.is_empty(), |ui| {
+                                                ui.add_sized([width, 48.0], egui::Button::new("Extract all").truncate())
+                                            }).inner;
+                                            let selection_button = ui.add_enabled_ui(idle && !selected.is_empty(), |ui| {
+                                                ui.add_sized([width, 48.0], egui::Button::new(format!("Extract ({})", selected.len())).truncate())
+                                            }).inner.on_hover_text("Extract selected files");
+                                            if all_button.clicked() { self.choose_destination(all, frame, ui.ctx()); }
+                                            if selection_button.clicked() { self.choose_destination(selected, frame, ui.ctx()); }
+                                        });
+                                    } else {
+                                    ui.with_layout(Layout::left_to_right(Align::Center).with_main_wrap(phone), |ui| {
+                                        ui.add(crate::icons::image("search", 17.0, chrome.muted));
                                         ui.add(egui::TextEdit::singleline(&mut self.search)
                                             .hint_text("Find in archive")
                                             .desired_width((ui.available_width() - 170.0).max(130.0))
@@ -314,6 +334,7 @@ impl ArchiveView {
                                             if button.clicked() { self.choose_destination(selected, frame, ui.ctx()); }
                                         });
                                     });
+                                    }
                                     ui.separator();
                                     let query = self.search.to_ascii_lowercase();
                                     let visible: Vec<_> = self.entries.iter().enumerate()
@@ -322,23 +343,26 @@ impl ArchiveView {
                                     if visible.is_empty() {
                                         ui.label(RichText::new("No matching files").color(chrome.muted));
                                     } else {
+                                        polymath_mobile_ui::apply_scroll_style(ui);
+                                        polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+                                        let row_height = if phone { 52.0 } else { 32.0 };
                                         egui::ScrollArea::vertical()
                                             .id_salt(("archive-files", &self.path))
-                                            .max_height((ui.available_height() - 112.0).max(160.0))
-                                            .show_rows(ui, 32.0, visible.len(), |ui, rows| {
+                                            .max_height(if phone { (ui.available_height() - if self.extraction.is_some() { 62.0 } else if !self.notice.is_empty() { 44.0 } else { 0.0 }).max(1.0) } else { (ui.available_height() - 112.0).max(160.0) })
+                                            .show_rows(ui, row_height, visible.len(), |ui, rows| {
                                                 for row_index in rows {
                                                     let (index, entry) = visible[row_index];
                                                     let usable = entry.extractable();
                                                     let selected = self.selected.contains(&index);
                                                     let icon = if entry.directory { "folder" } else { "file-text" };
                                                     let row = ui.add_enabled(usable, egui::Button::image_and_text(
-                                                        pdfcraft_ui_egui::icons::image(icon, 16.0, if usable { accent } else { chrome.muted }),
+                                                        crate::icons::image(icon, 16.0, if usable { accent } else { chrome.muted }),
                                                         RichText::new(&entry.name).size(12.5).color(if usable { chrome.ink } else { chrome.muted }),
                                                     ).selected(selected)
                                                         .fill(if selected { chrome.hover } else { Color32::TRANSPARENT })
                                                         .stroke(Stroke::NONE)
                                                         .wrap_mode(egui::TextWrapMode::Truncate)
-                                                        .min_size(vec2(ui.available_width(), 31.0)))
+                                                        .min_size(vec2(ui.available_width(), row_height - 1.0)))
                                                         .on_hover_text(if usable { &entry.name } else { "Unsafe path or unsupported entry type" });
                                                     if row.clicked() {
                                                         if selected { self.selected.remove(&index); }
@@ -355,7 +379,9 @@ impl ArchiveView {
                         ui.horizontal(|ui| {
                             ui.spinner();
                             ui.label(format!("Extracting {} of {}", extraction.current, extraction.total));
-                            if ui.small_button("Cancel").clicked() { extraction.cancel.store(true, Ordering::Relaxed); }
+                            let cancel = if phone { ui.add_sized([80.0, 48.0], egui::Button::new("Cancel")) }
+                                else { ui.small_button("Cancel") };
+                            if cancel.clicked() { extraction.cancel.store(true, Ordering::Relaxed); }
                         });
                     } else if !self.notice.is_empty() {
                         ui.add_space(13.0);
@@ -376,13 +402,17 @@ impl Drop for ArchiveView {
 
 fn listing_output(archive: &Path, mode: &str) -> Result<Vec<u8>, String> {
     const MAX_BYTES: u64 = 16 * 1024 * 1024;
-    let mut child = Command::new("/usr/bin/bsdtar")
-        .arg(mode)
-        .arg(archive)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|error| format!("Could not run macOS archive reader: {error}"))?;
+    let mut child = Command::new(if cfg!(target_os = "windows") {
+        "tar"
+    } else {
+        "/usr/bin/bsdtar"
+    })
+    .arg(mode)
+    .arg(archive)
+    .stdout(Stdio::piped())
+    .stderr(Stdio::null())
+    .spawn()
+    .map_err(|error| format!("Could not run macOS archive reader: {error}"))?;
     let Some(stdout) = child.stdout.take() else {
         let _ = child.kill();
         let _ = child.wait();
@@ -409,30 +439,63 @@ fn listing_output(archive: &Path, mode: &str) -> Result<Vec<u8>, String> {
 }
 
 fn list_entries(archive: &Path) -> Result<Vec<Entry>, String> {
-    let list = listing_output(archive, "-tf")?;
-    let verbose = listing_output(archive, "-tvf")?;
-    let names =
-        String::from_utf8(list).map_err(|_| "Archive has names that are not UTF-8.".to_owned())?;
-    let types = String::from_utf8(verbose)
-        .map_err(|_| "Archive entry details are not UTF-8.".to_owned())?;
-    let names: Vec<_> = names.lines().collect();
-    let types: Vec<_> = types.lines().collect();
-    if names.len() != types.len() || names.len() > 20_000 {
-        return Err("Archive has too many entries or an unsupported listing.".into());
-    }
-    let mut entries: Vec<Entry> = names
-        .into_iter()
-        .zip(types)
-        .map(|(name, detail)| {
-            let kind = detail.chars().next().unwrap_or('?');
-            Entry {
-                name: name.to_owned(),
-                relative: safe_relative(name),
-                directory: kind == 'd' || name.ends_with('/'),
-                regular: kind == '-',
-            }
-        })
-        .collect();
+    let mut entries: Vec<Entry> = if archive
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
+    {
+        let file = fs::File::open(archive).map_err(|e| e.to_string())?;
+        let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("Could not open ZIP: {e}"))?;
+        if zip.len() > 20_000 {
+            return Err("Archive has too many entries to list.".into());
+        }
+        let mut entries = Vec::new();
+        for index in 0..zip.len() {
+            let entry = zip.by_index(index).map_err(|e| e.to_string())?;
+            let name = entry.name().to_owned();
+            let symlink = entry
+                .unix_mode()
+                .is_some_and(|mode| mode & 0o170000 == 0o120000);
+            entries.push(Entry {
+                relative: safe_relative(&name),
+                name,
+                directory: entry.is_dir(),
+                regular: entry.is_file() && !symlink,
+            });
+        }
+        entries
+    } else {
+        if cfg!(target_os = "android") {
+            return Err(
+                "This Android build can extract ZIP files. RAR and 7z are not supported yet."
+                    .into(),
+            );
+        }
+        let list = listing_output(archive, "-tf")?;
+        let verbose = listing_output(archive, "-tvf")?;
+        let names = String::from_utf8(list)
+            .map_err(|_| "Archive has names that are not UTF-8.".to_owned())?;
+        let types = String::from_utf8(verbose)
+            .map_err(|_| "Archive entry details are not UTF-8.".to_owned())?;
+        let names: Vec<_> = names.lines().collect();
+        let types: Vec<_> = types.lines().collect();
+        if names.len() != types.len() || names.len() > 20_000 {
+            return Err("Archive has too many entries or an unsupported listing.".into());
+        }
+        let entries: Vec<Entry> = names
+            .into_iter()
+            .zip(types)
+            .map(|(name, detail)| {
+                let kind = detail.chars().next().unwrap_or('?');
+                Entry {
+                    name: name.to_owned(),
+                    relative: safe_relative(name),
+                    directory: kind == 'd' || name.ends_with('/'),
+                    regular: kind == '-',
+                }
+            })
+            .collect();
+        entries
+    };
     let mut seen = HashSet::new();
     let mut duplicates = HashSet::new();
     for entry in &entries {
@@ -524,15 +587,27 @@ fn extract_entries(
                     format!("Could not create folder {}: {error}", parent.display())
                 })?;
             }
-            let mut child = Command::new("/usr/bin/bsdtar")
-                .arg("-xOf")
-                .arg(archive)
-                .arg("--")
-                .arg(&entry.name)
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .spawn()
-                .map_err(|error| format!("Could not extract {}: {error}", entry.name))?;
+            if archive
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
+            {
+                extract_zip_entry(archive, &entry.name, &target, cancel)?;
+                let _ = progress.send(Progress::Item(index + 1, entries.len()));
+                continue;
+            }
+            let mut child = Command::new(if cfg!(target_os = "windows") {
+                "tar"
+            } else {
+                "/usr/bin/bsdtar"
+            })
+            .arg("-xOf")
+            .arg(archive)
+            .arg("--")
+            .arg(&entry.name)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| format!("Could not extract {}: {error}", entry.name))?;
             let Some(mut stdout) = child.stdout.take() else {
                 return Err("Extractor did not return file data.".into());
             };
@@ -587,6 +662,52 @@ fn extract_entries(
         let _ = progress.send(Progress::Item(index + 1, entries.len()));
     }
     Ok(root)
+}
+
+fn extract_zip_entry(
+    archive: &Path,
+    name: &str,
+    target: &Path,
+    cancel: &AtomicBool,
+) -> Result<(), String> {
+    const LIMIT: u64 = 512 * 1024 * 1024;
+    let source = fs::File::open(archive).map_err(|e| e.to_string())?;
+    let mut zip = zip::ZipArchive::new(source).map_err(|e| e.to_string())?;
+    let mut entry = zip.by_name(name).map_err(|e| e.to_string())?;
+    if entry.size() > LIMIT {
+        return Err("An extracted file exceeds the 512 MB limit.".into());
+    }
+    let mut output = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open(target)
+        .map_err(|e| e.to_string())?;
+    let result = (|| {
+        let mut buffer = [0u8; 65536];
+        let mut total = 0u64;
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err("Extraction cancelled.".to_owned());
+            }
+            let count = entry.read(&mut buffer).map_err(|e| e.to_string())?;
+            if count == 0 {
+                break;
+            }
+            total = total.saturating_add(count as u64);
+            if total > LIMIT {
+                return Err("An extracted file exceeds the 512 MB limit.".to_owned());
+            }
+            output
+                .write_all(&buffer[..count])
+                .map_err(|e| e.to_string())?;
+        }
+        output.sync_all().map_err(|e| e.to_string())
+    })();
+    if result.is_err() {
+        drop(output);
+        let _ = fs::remove_file(target);
+    }
+    result
 }
 
 #[cfg(test)]
@@ -649,13 +770,13 @@ mod tests {
         assert!(fs::create_dir_all(&nested).is_ok());
         assert!(fs::write(nested.join("note.txt"), b"from archive").is_ok());
         let archive = root.join("sample.zip");
-        let status = Command::new("/usr/bin/zip")
-            .current_dir(&source)
-            .arg("-qr")
-            .arg(&archive)
-            .arg("nested")
-            .status();
-        assert!(status.is_ok_and(|status| status.success()));
+        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        zip.add_directory("nested/", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.start_file("nested/note.txt", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(b"from archive").unwrap();
+        zip.finish().unwrap();
         let entries = list_entries(&archive);
         assert!(entries.is_ok());
         let entries = entries.unwrap_or_default();

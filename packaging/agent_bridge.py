@@ -21,7 +21,8 @@ def connect(endpoint,launch):
         request(endpoint,'app.inspect');return
     if not launch:raise RuntimeError(f'Start Polymath with --control {endpoint} first, or pass --launch')
     bundle=ROOT/'dist/Polymath.app/Contents/MacOS/Polymath'
-    binary=bundle if bundle.is_file() else ROOT.parent/'reader/target/release/polymath'
+    installed=Path('/Applications/Polymath.app/Contents/MacOS/Polymath')
+    binary=next((path for path in (bundle,installed,ROOT.parent/'reader/target/release/polymath') if path.is_file()),bundle)
     if not binary.is_file():raise RuntimeError('Build Polymath first: cargo build --locked --release')
     endpoint.parent.mkdir(parents=True,exist_ok=True)
     log=endpoint.with_suffix('.log')
@@ -35,7 +36,7 @@ def connect(endpoint,launch):
         time.sleep(.2)
     raise RuntimeError('Polymath did not start in time')
 
-WORKSPACES={'type':'string','enum':['home','reader','tools','writer','sheets','slides','images','video']}
+WORKSPACES={'type':'string','enum':['home','reader','tools','writer','sheets','slides','images','video','compress','whiteboard']}
 def tool(name,description,properties,required=()):
     return {'name':name,'description':description,'inputSchema':{'type':'object','properties':properties,'required':list(required),'additionalProperties':False}}
 TOOLS=[
@@ -65,7 +66,6 @@ def main():
             elif method=='tools/list':result={'tools':TOOLS}
             elif method=='tools/call':
                 p=message.get('params',{});name=p.get('name');args=p.get('arguments',{})
-                if isinstance(name,str) and name.startswith('iris_'):name='polymath_'+name[5:]
                 if name not in ROUTES and name!='polymath_call':raise ValueError('Unknown Polymath tool')
                 connect(options.endpoint,options.launch)
                 value=request(options.endpoint,args['method'] if name=='polymath_call' else ROUTES[name],args.get('params',{}) if name=='polymath_call' else args)
