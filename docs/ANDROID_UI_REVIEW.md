@@ -1,5 +1,15 @@
 # Android interface review
 
+## Current delivery — 2026-11-29
+
+Android 0.8.8/code66 and the Mac 0.8.8/build66 DMG are built and verified.
+See [current validation](VALIDATION.md) and [Android validation](ANDROID_VALIDATION.md).
+Source, exact sibling pins and integration overlays are pushed to `main`; the
+earlier egui/GPUI source is preserved on `egui-gpui-baseline`.
+The dated implementation notes below are historical; pending-build statements
+in those notes have been superseded by the current receipts. Physical-phone
+acceptance, Windows packaging and full GPUI parity remain unfinished.
+
 Candidate: 0.8.8, Android version code 66. The APK previously shared on the Desktop is 0.8.7/code 65 until the replacement package is built and verified.
 
 ## Direction

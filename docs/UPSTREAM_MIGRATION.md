@@ -1,5 +1,15 @@
 # Full upstream migration
 
+## Current delivery and source publication — 2026-11-29
+
+Android 0.8.8/code66 and the Mac 0.8.8/build66 DMG are built and verified.
+See [current validation](VALIDATION.md) and [Android validation](ANDROID_VALIDATION.md).
+Source, exact sibling pins and integration overlays are pushed to `main`; the
+earlier egui/GPUI source is preserved on `egui-gpui-baseline`.
+The dated implementation notes below are historical; pending-build statements
+in those notes have been superseded by the current receipts. Physical-phone
+acceptance, Windows packaging and full GPUI parity remain unfinished.
+
 Status: in progress, started 2026-11-28. The installed egui 0.8.6 and GPUI apps remain the working baseline. Fetching upstream source does **not** mean its features are available in those installed apps.
 
 ## Source revisions

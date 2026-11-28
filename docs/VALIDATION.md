@@ -1,24 +1,31 @@
 # Local validation
 
-## Pending phone redesign — 0.8.8/code 66, 2026-11-28
+## Verified packages — 0.8.8/build66, 2026-11-29
 
-All **12 shared mobile-control tests passed**
-(`artifacts/android-design/mobile-controls-final-tests.log`). **20 focused host
-checks passed on an earlier source snapshot**, covering navigation/files (8),
-Reader/editors (10) and action sheets (2); see
-`artifacts/android-design/host-redesign-tests.json` and its referenced logs.
+The Android development APK and locally signed Mac candidate DMG are delivered.
+See [Android validation](ANDROID_VALIDATION.md) and the public
+[Mac receipt](validation/macos-0.8.8.json) for exact checksums and limitations.
 
-Native review then found undersized framework form controls. The source now
-adapts phone RootEnv metrics while preserving engine commands, settings and
-desktop sizing. Tools search also stays fixed above its scrolling command list.
-These later changes require fresh compilation, focused tests and native visual
-acceptance; the earlier 20 passing host checks do not cover the final source.
-The first host rebuild encountered a stale Reader dependency compiled before
-the new hook; a fresh dependency rebuild is in progress. No 0.8.8 APK is claimed.
+Mac checks passed: read-only document previews/source preservation, workspace
+routing, light/dark rendering, editor save/reopen, unsaved close guard, Voicebox
+supervisor cleanup, background close/reopen, native reopen events, read-aloud
+Stop/cancellation, deep code signatures, DMG integrity and mounted-app identity.
 
-The verified APK receipts below belong to **0.8.7/code 65**, which remains the
-previous shared package until the replacement passes packaging checks. Android
-device, keyboard, TalkBack and lifecycle acceptance remain pending.
+Release QA found and fixed two regressions: asynchronous PDF loading reset
+explicit Edit mode, and AppKit startup overwrote the Mac reopen handler. The
+focused PDF regression and original native assertions pass after the fixes.
+Final packaged-app slideshow checks passed for Escape and visible End Show in
+normal mode and single-display presenter fallback, retaining the deck/editor.
+
+The Android APK includes the phone redesign and local Raphael pack. Files (27)
+and Slides/Images dialog (25) native desktop checks passed, with focused host
+regressions recorded in the Android guide. Phone audio/likeness/performance,
+touch/IME/TalkBack/lifecycle, physical two-display presentation, Windows runtime,
+Finder routing between duplicate bundle IDs and global Control-R dispatch remain
+unverified. Installed Mac apps were not replaced.
+
+The records below document earlier source snapshots and do not replace the
+version-specific receipts above.
 
 ## Migration candidate phone design, input and layout — 0.8.7, 2026-11-28
 

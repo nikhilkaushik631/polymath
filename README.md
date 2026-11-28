@@ -2,15 +2,15 @@
 
 One local macOS application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-This migration checkout targets **0.8.8 (build 66)**. The Android development APK (code 66) is built and package-verified; the Mac candidate is still being packaged. Neither replaces the installed Mac app or establishes phone acceptance. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+This migration checkout targets **0.8.8 (build 66)**. The Android development APK (code 66) and Mac candidate DMG are built and verified. The installed Mac app remains 0.8.6; physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
-## Current delivery status — 28 November 2026
+## Current delivery status — 29 November 2026
 
 | Area | Available now | Work awaiting validation |
 | --- | --- | --- |
-| macOS egui | Installed 0.8.6, build 64 | 0.8.8 migration candidate and smaller Voicebox DMG |
+| macOS egui | Verified 0.8.8/build66 DMG in `../../installers/Polymath.dmg`; installed app remains 0.8.6 | Owner installation; physical two-display presenter check |
 | Android egui | Desktop `Polymath.apk` is 0.8.8, code 66, with local Raphael narration | Physical-phone playback, speed, likeness and touch/lifecycle checks |
-| Slides presentation | Four candidate native checks passed: Escape and End Show, including single-display presenter fallback | Candidate packaging; physical two-display presenter testing |
+| Slides presentation | Four final packaged-app checks passed: Escape and End Show, including single-display presenter fallback | Physical two-display presenter testing |
 | GPUI | Separate installed Mac app | Editor and feature parity remains incomplete |
 
 The candidate's **Present** action defaults to a fullscreen slide without a
@@ -35,9 +35,11 @@ down **128,659,344 bytes (20.8%)** from the full 0.7 runtime. Retained engine
 imports, local profile/sample APIs, chaptered exports and synthetic 0.5 profile
 migration passed without downloading models. Required Lux imports are included.
 Packaging now selects that lean runtime and its matching notices by default.
-Neural inference quality/latency and the new application bundle/DMG remain
-separate validation steps; the installed app has not been replaced. The shared
-Cargo cache is reused with one compiler.
+The signed application and mounted DMG passed verification, along with native
+document/editor checks, background/reopen behavior and read-aloud Stop. Neural
+inference quality/latency remain unverified; the installed app has not been replaced.
+The shared Cargo cache is reused with one compiler. See the
+[Mac package receipt](docs/validation/macos-0.8.8.json).
 
 This `main` branch contains the current egui migration and Android source. The
 earlier egui and separate GPUI application are preserved on
@@ -53,7 +55,11 @@ The installed egui release is **Polymath 0.8.6 (build 64)**. The two installed a
 | Polymath (egui) | `open /Applications/Polymath.app` | Shared header/file tabs, redesigned Settings, fitted presentation fullscreen, Android files and EPUB controls |
 | Polymath GPUI | `open "/Applications/Polymath GPUI.app"` | Separate [GPUI migration](docs/GPUI_MIGRATION.md); full parity is unfinished |
 
-The former preview bundles were moved into Applications, leaving no duplicate app copies in `dist/`. Packaging commands below recreate development outputs only when needed. The obsolete `../installers/Polymath.dmg` was removed on 2026-11-24 to reclaim storage. `~/Desktop/Polymath Installers` links to that folder. Save work and quit before replacing either app.
+The former preview bundles were moved into Applications. The new verified candidate is
+`dist/Polymath-verify.app`; the current installer is `../../installers/Polymath.dmg`
+(875,596,198 bytes). `~/Desktop/Polymath Installers` links to the installer folder.
+Save work and quit before replacing either installed app. The candidate is locally
+signed, not Apple-notarized.
 
 Release versions use three numeric parts: after `0.5.9`, the next version is `0.6.0`. Increment the macOS build number for each packaged release.
 
@@ -84,7 +90,7 @@ Preferences and recovery data live under `~/Library/Application Support/Polymath
 
 Keep this directory beside the five editor checkouts (`reader`, `writer`, `sheets`, `slides`, `lightcraft`) and `speech-engine`, the local whisper.cpp checkout. Rust 1.95 is pinned. Use one Cargo job on this Mac; the cache is shared with Reader.
 
-The migration bundle selects Voicebox 0.7.0 built locally from pinned upstream source, with verified runtime hashes and dependency notices under `../../installers/voicebox/`. This is not a published upstream release. Isolated offline profile, audio-preprocessing and chaptered export checks passed; full app release validation remains separate. See [migration packaging](docs/MIGRATION_PACKAGING.md) for provenance and path overrides. Speech models remain local and are not downloaded during packaging.
+The migration bundle selects Voicebox 0.7.0 built locally from pinned upstream source, with verified runtime hashes and dependency notices under `../../installers/voicebox/`. This is not a published upstream release. Isolated offline profile, audio-preprocessing and chaptered export checks passed; the candidate app and DMG have also passed their documented release checks. See [migration packaging](docs/MIGRATION_PACKAGING.md) for provenance and path overrides. Speech models remain local and are not downloaded during packaging.
 
 The repository includes the combined app plus exact sibling revision pins,
 integration patches and source overlays in [upstream/](upstream/README.md).

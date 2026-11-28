@@ -64,8 +64,9 @@ API/import/export checks and synthetic 0.5-to-0.7 profile-migration evidence are
 under `../../installers/voicebox/`. Promotion receipt:
 `voicebox-0.7.0-polymath-lean-promotion.json`. Bundle overrides remain supported;
 a custom runtime needs matching `POLYMATH_VOICEBOX_SHA256` and
-`POLYMATH_VOICEBOX_LICENSES` values. Application bundle/DMG validation is still
-pending; this promotion does not replace the installed app.
+`POLYMATH_VOICEBOX_LICENSES` values. Application bundle and mounted DMG verification
+passed on 2026-11-29; see [the package receipt](validation/macos-0.8.8.json).
+The delivered installer does not replace the installed app automatically.
 
 Qwen/base/trained, Qwen CustomVoice/VoiceDesign, LuxTTS, MLX multilingual
 Chatterbox and OmniVoice remain available. Unused Kokoro, TADA and Chatterbox

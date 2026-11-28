@@ -9,8 +9,9 @@ GPUI remains a separate macOS app. The installed macOS egui app remains 0.8.6.
 
 The **0.8.8 APK is built and development signed**, with package validation
 passed and a matching Desktop copy. It includes the phone redesign and local
-Raphael voice; physical-device and emulator acceptance remain pending. Windows ZIP and
-optimized macOS candidate acceptance are still pending. The historical section
+Raphael voice; physical-device and emulator acceptance remain pending. The Mac 0.8.8 DMG passed
+release checks and is delivered in `../../installers/Polymath.dmg`; the migration
+Windows ZIP remains pending. The historical section
 of [Android validation](ANDROID_VALIDATION.md) describes the November 18 build;
 its checksum and emulator results do not validate this migration. No physical
 phone or Windows runtime acceptance is claimed for the current candidate.
@@ -99,10 +100,11 @@ supported Office and image compression remain available. FFmpeg media importing,
 decoding and export are not bundled; a native Android editing pipeline is pending.
 Desktop mobile-preview retains desktop capabilities.
 
-Android also excludes Voicebox/Pocket speech, audiobook generation/export, macOS
-global dictation, clipboard history, Apple AI or USB phone browsing. Clipboard support is text/HTML,
-not image/file lists. ZIP extraction uses native Rust; RAR/7z extraction is absent.
-OCR models and private voice weights are not shipped. Full CJK font coverage in
+Android includes native Pocket Raphael narration with the verified private voice
+pack. It excludes the desktop Voicebox runtime, Qwen/Lux cloning, audiobook
+generation/export, macOS global dictation, clipboard history, Apple AI and USB
+phone browsing. Clipboard support is text/HTML, not image/file lists. ZIP
+extraction uses native Rust; RAR/7z extraction and OCR models are absent. Full CJK font coverage in
 Images and Android screen-reader behavior remain unverified for this migration.
 
 Windows media tools require a separately available FFmpeg installation. The
@@ -114,7 +116,8 @@ hashes and matching notices. See [migration packaging](MIGRATION_PACKAGING.md).
 ## Serial build order and storage
 
 Complete mobile/settings acceptance and patched Voicebox runtime validation first.
-Then build **Android → Windows → macOS**, one compiler at a time. The optimized
+Build one platform at a time. Android and macOS candidates are now verified;
+Windows remains a separate pending deliverable. The optimized
 macOS candidate command is `./packaging/verify.sh release`; it writes
 `dist/Polymath-verify.app` and `dist/verify/Polymath.dmg` without installing them.
 Run the final security audit after artifacts and their checksums are finalized.
@@ -135,5 +138,6 @@ checkout's old APK. It reclaimed about 6 GiB of actual disk space, leaving about
 13.7 GiB free at the time of cleanup. The current APK, SDK/Gradle distribution,
 active macOS release cache, sources and user documents were preserved. See
 `artifacts/upstream-migration/user-build-artifact-cleanup.json` for exact paths
-and measured space. The APK was not rebuilt for subsequent desktop-only
-presenter-default/root-window close changes.
+and measured space. That cleanup predates the final 0.8.8 rebuild. Current
+APK/DMG receipts above supersede the older artifact status; completed APK
+staging and Voicebox build environments were again removed after verification.

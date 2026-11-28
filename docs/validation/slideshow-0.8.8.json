@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "candidate": "0.8.8/build66",
-  "binary_sha256": "987942c614c99dee6d841c35b381d73d4f14a769c0dc96bff5fef4f523453f17",
+  "binary_sha256": "e235bfcb469d6bd77c9e40fae6a4c816ffd66a1fd318caaf050355df2b4d903c",
   "platform": "macOS, one physical display",
   "cases": [
     {
@@ -31,7 +31,7 @@
   ],
   "default_presenter_view": false,
   "limitations": [
-    "Separate presenter-window Escape and End Show require a second physical display; not validated on this one-display host."
+    "Separate presenter-window controls on a second physical display were not tested."
   ],
   "installed_app_updated": false
 }

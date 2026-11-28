@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-29",
+  "version": "0.8.8",
+  "build": 66,
+  "source_commit": "7533fc4257d1a03323faaaee470558d079d71b4a",
+  "status": "passed",
+  "dmg_bytes": 875596198,
+  "dmg_sha256": "d8d086e511eb41f5cd94d875840d5135d777955f49c9737bc253a8c1ef6b1e39",
+  "signed_executable_sha256": "e235bfcb469d6bd77c9e40fae6a4c816ffd66a1fd318caaf050355df2b4d903c",
+  "voicebox_runtime_bytes": 491204352,
+  "voicebox_input_sha256": "6cc2cbb42e4b173c94db4e8df433e9605f4ee8af2775c305f1a695e6489759d2",
+  "checks": [
+    "Native previews preserve source documents",
+    "Workspace routing, light/dark rendering, editor save/reopen and close guard",
+    "Asynchronous PDF Edit regression",
+    "Voicebox supervisor process cleanup",
+    "Background close and PID-targeted native reopen",
+    "Read-aloud HUD Stop/cancellation",
+    "Four final packaged slideshow exit cases",
+    "Deep strict code signature",
+    "DMG filesystem checksum",
+    "Read-only mounted app signature/version/executable identity",
+    "Delivered installer hash"
+  ],
+  "limitations": [
+    "Local code-signing certificate; not Apple-notarized",
+    "Installed app remains 0.8.6",
+    "No physical two-display presenter test",
+    "No global Control-R or duplicate-bundle Finder routing test",
+    "Neural Voicebox synthesis quality and speed not established"
+  ],
+  "delivery_path": "../../installers/Polymath.dmg"
+}
