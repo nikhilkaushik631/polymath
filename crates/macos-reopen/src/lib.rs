@@ -5,7 +5,10 @@
 use objc2::rc::Retained;
 use objc2::{DeclaredClass, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy, NSWindowCollectionBehavior};
-use objc2_foundation::{NSAppleEventDescriptor, NSAppleEventManager, NSObject, NSObjectProtocol};
+use objc2_foundation::{
+    NSAppleEventDescriptor, NSAppleEventManager, NSNotification, NSNotificationCenter, NSObject,
+    NSObjectProtocol, ns_string,
+};
 use std::cell::RefCell;
 
 define_class!(
@@ -15,6 +18,11 @@ define_class!(
     struct ReopenHandler;
     unsafe impl NSObjectProtocol for ReopenHandler {}
     impl ReopenHandler {
+        #[unsafe(method(installHandlers:))]
+        fn will_finish(&self, _notification: &NSNotification) {
+            self.register();
+        }
+
         #[unsafe(method(reopenApplication:withReplyEvent:))]
         fn reopen(&self, _event: &NSAppleEventDescriptor, _reply: &NSAppleEventDescriptor) {
             if let Some(wake) = self.ivars().borrow().as_ref() {
@@ -36,6 +44,19 @@ define_class!(
     }
 );
 
+impl ReopenHandler {
+    fn register(&self) {
+        let manager = NSAppleEventManager::sharedAppleEventManager();
+        // SAFETY: this retained main-thread handler has the required two-descriptor selector.
+        unsafe {
+            let _: () = msg_send![&*manager, setEventHandler: self,
+                andSelector: sel!(reopenApplication:withReplyEvent:),
+                forEventClass: u32::from_be_bytes(*b"aevt"),
+                andEventID: u32::from_be_bytes(*b"rapp")];
+        }
+    }
+}
+
 /// Retain for the lifetime of the native event loop.
 pub struct Registration {
     _handler: Retained<ReopenHandler>,
@@ -50,13 +71,17 @@ impl Registration {
                 init
             ]
         };
-        let manager = NSAppleEventManager::sharedAppleEventManager();
+        // AppKit installs its own Apple-event handlers during startup. Restore
+        // ours after setup, before Finder's launch event, without replacing winit's delegate.
         unsafe {
-            let _: () = msg_send![&*manager, setEventHandler: &*handler,
-                andSelector: sel!(reopenApplication:withReplyEvent:),
-                forEventClass: u32::from_be_bytes(*b"aevt"),
-                andEventID: u32::from_be_bytes(*b"rapp")];
+            NSNotificationCenter::defaultCenter().addObserver_selector_name_object(
+                &handler,
+                sel!(installHandlers:),
+                Some(ns_string!("NSApplicationWillFinishLaunchingNotification")),
+                None,
+            );
         }
+        handler.register();
         Self { _handler: handler }
     }
 
@@ -69,6 +94,7 @@ impl Drop for Registration {
     fn drop(&mut self) {
         let manager = NSAppleEventManager::sharedAppleEventManager();
         unsafe {
+            NSNotificationCenter::defaultCenter().removeObserver(&self._handler);
             let _: () = msg_send![&*manager,
                 removeEventHandlerForEventClass: u32::from_be_bytes(*b"aevt"),
                 andEventID: u32::from_be_bytes(*b"rapp")];
