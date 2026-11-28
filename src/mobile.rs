@@ -729,7 +729,8 @@ impl Polymath {
     }
 
     pub(crate) fn mobile_narration_status(&mut self, ui: &mut egui::Ui) {
-        if !cfg!(target_os = "android") || !self.voice.narration.busy() {
+        let busy = self.voice.narration.busy();
+        if !cfg!(target_os = "android") || (!busy && self.voice.narration.status.is_empty()) {
             return;
         }
         let colors = ui_kit::chrome(self.dark);
@@ -741,6 +742,44 @@ impl Polymath {
             )
             .show(ui, |ui| {
                 phone_typography(ui);
+                if !busy {
+                    ui.horizontal(|ui| {
+                        let width = (ui.available_width() - 120.0).max(48.0);
+                        ui.add_sized(
+                            [width, 48.0],
+                            egui::Label::new(
+                                RichText::new(crate::voice::POCKET_VOICE)
+                                    .size(13.0)
+                                    .strong(),
+                            )
+                            .wrap(),
+                        );
+                        if ui
+                            .add_sized([112.0, 48.0], Button::new("Dismiss"))
+                            .clicked()
+                        {
+                            self.voice.narration.status.clear();
+                        }
+                    });
+                    if !self.voice.narration.status.is_empty() {
+                        ScrollArea::vertical()
+                            .id_salt(("mobile_narration_result", &self.voice.narration.status))
+                            .scroll_source(egui::scroll_area::ScrollSource::ALL)
+                            .max_height((ui.ctx().content_rect().height() * 0.3).clamp(48.0, 140.0))
+                            .auto_shrink([false, true])
+                            .show(ui, |ui| {
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(&self.voice.narration.status)
+                                            .size(13.0)
+                                            .color(colors.ink),
+                                    )
+                                    .wrap(),
+                                );
+                            });
+                    }
+                    return;
+                }
                 ui.horizontal(|ui| {
                     let width = (ui.available_width() - 120.0).max(48.0);
                     ui.allocate_ui_with_layout(

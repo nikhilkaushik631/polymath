@@ -115,7 +115,9 @@ After the replacement APK passes package verification:
    likeness, pitch, time until speech starts and pauses between phrases; repeat
    once to distinguish first-use preparation from warmed-up playback.
 4. Choose **Stop reading** mid-passage. Start again, then background Polymath;
-   playback should stop. Return and explicitly start again. Test another app
+   playback should stop. Completion or error text stays visible until **Dismiss**
+   or the next reading request; long messages can be scrolled. Return and
+   explicitly start again. Test another app
    taking audio focus; speech should stop rather than continue over it.
 5. Confirm the original document and reading position remain intact. Report the
    phone model, Android version, passage length, startup delay and any error or
