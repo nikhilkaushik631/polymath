@@ -6,18 +6,18 @@
 `~/Desktop/Polymath.apk`. The repository output is
 `dist/android/Polymath-arm64-debug.apk`; both copies match.
 
-- Size: **475,999,711 bytes**.
-- SHA-256: `c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2`.
+- Size: **476,000,223 bytes**.
+- SHA-256: `c129c46ec8c5e4a50c239814297c8c5b57b82324b6ab85036fc475900d3f89e2`.
 - Passed: native release compilation, Gradle assembly, certificate continuity,
   APK signature, ZIP CRC, ARM64-only contents, 16 KiB ZIP/ELF alignment and
   resolution of every native dependency to a packaged or API-26 system library.
 - Approved Raphael model/tokenizer/private voice hashes and playback parameters
   match the embedded pack. No desktop transfer helper or Voicebox runtime is included.
 - Public [package receipt](validation/android-0.8.8.json); local detailed delivery
-  receipt: `artifacts/android-design/raphael-apk-delivery-verified.json`.
+  receipt: `artifacts/android-design/raphael-apk-pdf-edit-delivery.json`.
 
 Focused host regressions passed for mobile forms (6), shell (9), Images Settings
-Escape (1), narration (8), and source speech (1). Native desktop checks passed for
+Escape (1), narration (8), source speech (1), and asynchronous PDF edit routing (1). Native desktop checks passed for
 Files (27), Slides/Images dialogs (25), and slideshow exits (4). Their public
 receipts are in `docs/validation/`. These are desktop layout/behavior checks.
 

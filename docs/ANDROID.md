@@ -134,8 +134,8 @@ On macOS with JDK 17:
 ```
 
 The output path is `dist/android/Polymath-arm64-debug.apk`, also copied to
-`~/Desktop/Polymath.apk`: **0.8.8/code 66**, **475,999,711 bytes**, SHA-256
-`c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2`.
+`~/Desktop/Polymath.apk`: **0.8.8/code 66**, **476,000,223 bytes**, SHA-256
+`c129c46ec8c5e4a50c239814297c8c5b57b82324b6ab85036fc475900d3f89e2`.
 See the [package receipt](validation/android-0.8.8.json).
 Native Rust uses
 an optimized release profile, while Gradle creates a debug package signed with a

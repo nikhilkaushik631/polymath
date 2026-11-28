@@ -51,8 +51,8 @@ with the release profile (`opt-level=2`, LTO disabled), then packages
 This is a **development-signed APK containing optimized native code**. No
 production release signing configuration or Play Store package is supplied.
 
-The 0.8.8 APK is **475,999,711 bytes**, SHA-256
-`c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2`.
+The 0.8.8 APK is **476,000,223 bytes**, SHA-256
+`c129c46ec8c5e4a50c239814297c8c5b57b82324b6ab85036fc475900d3f89e2`.
 Signature and certificate continuity, ZIP CRC, ARM64-only contents, native dependency
 availability, exclusion of desktop USB/Voicebox runtimes, Raphael asset hashes,
 and 16 KiB ZIP/ELF LOAD alignment passed. See the public

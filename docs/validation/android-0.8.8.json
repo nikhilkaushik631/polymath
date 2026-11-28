@@ -1,8 +1,8 @@
 {
-  "recorded_utc": "2026-11-28T18:24:42.385887+00:00",
+  "recorded_utc": "2026-11-28T18:36:55.319107+00:00",
   "status": "passed",
-  "bytes": 475999711,
-  "sha256": "c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2",
+  "bytes": 476000223,
+  "sha256": "c129c46ec8c5e4a50c239814297c8c5b57b82324b6ab85036fc475900d3f89e2",
   "package": "app.polymath",
   "version_code": 66,
   "version_name": "0.8.8-android-dev",
@@ -32,8 +32,8 @@
     },
     {
       "name": "lib/arm64-v8a/libpolymath_android.so",
-      "bytes": 377876144,
-      "sha256": "b9565e55c5a44d394ab76b188d3293a1a2f77f5ca911d0c6bb50f44c4424a1b0",
+      "bytes": 377876656,
+      "sha256": "f57e7c4f641490b48962eecdac3746f59d68acbf49082a9e9e2ad4080d5a171e",
       "load_alignments": [
         16384,
         16384,
@@ -87,6 +87,6 @@
     "No physical-device or emulator test is implied",
     "DT_NEEDED resolution checks library availability, not runtime symbol/behavior compatibility"
   ],
-  "source_commit": "ced463f04c790a461acf71b83363ddfe63fa7df7",
+  "source_commit": "ddd24d71253fc88d7da9ed2b8896f3984320f210",
   "desktop_copy_matches": true
 }
