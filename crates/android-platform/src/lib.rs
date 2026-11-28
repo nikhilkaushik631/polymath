@@ -1,5 +1,6 @@
 //! Private, bounded requests to the Android Activity. No sockets or JNI pointer access.
 #![forbid(unsafe_code)]
+pub mod video;
 use serde_json::{Value, json};
 use std::{
     fs, io,
@@ -86,6 +87,10 @@ pub fn request(operation: &str, arguments: Value) -> Result<Value, String> {
     // Immediate services have no picker: a paused Activity must not stall an editor.
     let timeout = if operation.starts_with("clipboard.") || operation.starts_with("audio.") {
         Duration::from_secs(2)
+    } else if matches!(operation, "video.play" | "video.export") {
+        Duration::from_secs(10)
+    } else if operation.starts_with("video.") {
+        Duration::from_secs(30)
     } else {
         Duration::from_secs(300)
     };

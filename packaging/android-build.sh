@@ -29,7 +29,7 @@ cp "$LLVM/../sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" android/app
 "$LLVM/llvm-strip" --strip-unneeded android/app/src/main/jniLibs/arm64-v8a/libc++_shared.so
 mkdir -p android/app/src/main/res/drawable-nodpi
 cp assets/icons/polymath-1024.png android/app/src/main/res/drawable-nodpi/polymath.png
-python3 packaging/platform-notices.py android/app/src/main/assets/licenses
+python3 packaging/platform-notices.py --target android android/app/src/main/assets/licenses
 mkdir -p android/app/src/main/assets/licenses/android-ndk
 cp "$NDK_ROOT/NOTICE" "$NDK_ROOT/NOTICE.toolchain" android/app/src/main/assets/licenses/android-ndk/
 "$GRADLE" -p android --no-daemon --max-workers=1 :app:assembleDebug

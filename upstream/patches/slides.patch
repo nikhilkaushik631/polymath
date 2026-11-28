@@ -503,7 +503,7 @@ index cdf1acf1bb6d790586d29a3648328b704df61ac3..e52b4589c803b27eac5056900d98ddaf
  
  /// Fill in each audio and video clip's length and picture size from its bytes: a `.pptx` doesn't
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index 26b88ebfabe6397c9c93ec808d8ea53124f59c78..d35f997ea7fcb7c70a4499e796f8be6d54181a41 100644
+index 26b88ebfabe6397c9c93ec808d8ea53124f59c78..f2a1923a44f8a5dd97ee7153caf1a1e7160d7295 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -1,4 +1,4 @@
@@ -512,6 +512,14 @@ index 26b88ebfabe6397c9c93ec808d8ea53124f59c78..d35f997ea7fcb7c70a4499e796f8be6d
  //!
  //! Every user-visible action is a command with a stable id (`slide.new`, `shape.insert`,
  //! `text.insert`, `format.bold`…) and JSON parameters. The egui UI, the CLI, the control channel
+@@ -23,6 +23,7 @@ pub mod links;
+ pub mod media_refs;
+ pub mod recovery;
+ pub mod sample;
++mod selection_text;
+ pub mod sounds;
+ pub mod spell;
+ pub mod templates;
 diff --git a/crates/engine/src/recovery.rs b/crates/engine/src/recovery.rs
 index d8c9f23efbe286b27b543320e581de319a2d7ed0..b118eae1cffa17ae9dcbec8b869dcbd19472dbc7 100644
 --- a/crates/engine/src/recovery.rs
@@ -1173,6 +1181,22 @@ index 9a2768d0fce3802d0217a2eb164968534819de53..84ac2b0aad7082bb4cb40f299d4ee27f
      if !app.anim_preview_active() {
          overlays(app, ui, &painter, xf, &t);
          ime_output(app, ui, xf);
+diff --git a/crates/ui-egui/src/canvas/input.rs b/crates/ui-egui/src/canvas/input.rs
+index c5e7e8eeb4bbb3adf42c51b698998d37962c61ec..1b01b20c54aed055913ea2c3e204862fd1fb9430 100644
+--- a/crates/ui-egui/src/canvas/input.rs
++++ b/crates/ui-egui/src/canvas/input.rs
+@@ -114,7 +114,10 @@ pub(super) fn pointer(app: &mut SlideApp, ui: &Ui, resp: &egui::Response, xf: Xf
+         let _ = app.session.pointer(ev(PointerKind::Move));
+     }
+     let secondary = resp.hovered() && ui.input(|i| i.pointer.button_pressed(egui::PointerButton::Secondary));
+-    let r = if secondary && !app.session.tool.dragging() {
++    let touch_word = polymath_mobile_ui::enabled(ui.ctx()) && resp.long_touched();
++    let r = if touch_word {
++        app.session.pointer(ev(PointerKind::DoubleClick))
++    } else if secondary && !app.session.tool.dragging() {
+         // Select what's under the pointer before the context menu opens (on release).
+         app.session.pointer(ev(PointerKind::ContextClick))
+     } else if resp.triple_clicked() {
 diff --git a/crates/ui-egui/src/control.rs b/crates/ui-egui/src/control.rs
 index 8dc21d914a6aadca3ff6b3654a68680c9dae5c54..06df90bf805433053d50ffd1696eb17e840a0511 100644
 --- a/crates/ui-egui/src/control.rs

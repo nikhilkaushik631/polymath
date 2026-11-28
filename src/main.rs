@@ -492,10 +492,7 @@ impl Polymath {
             .collect()
     }
     fn activate(&mut self, w: Workspace, ctx: &egui::Context) {
-        let w = if cfg!(target_os = "android") && w == Workspace::Video {
-            self.notice = Some("Video editing is unavailable on Android. Use Polymath on desktop to import, trim and export clips.".into());
-            Workspace::Home
-        } else if (self.mobile.enabled || cfg!(target_os = "android")) && w == Workspace::Android {
+        let w = if (self.mobile.enabled || cfg!(target_os = "android")) && w == Workspace::Android {
             Workspace::Home
         } else {
             w
@@ -723,9 +720,6 @@ impl Polymath {
             return Ok(json!({"workspace":"tools","requested":path}));
         }
         if workspace::is_video_path(Path::new(path)) {
-            if cfg!(target_os = "android") {
-                return Err("Video editing is unavailable on Android. Use Polymath on desktop to import, trim and export clips.".into());
-            }
             self.video_editor.add_clip_path(path.into(), ctx)?;
             self.activate(Workspace::Video, ctx);
             self.recent.retain(|recent| recent != path);
@@ -1162,6 +1156,35 @@ impl Polymath {
         json!({"application":"Polymath","workspace":self.active,"dark":self.dark,"dirtyWorkspaces":self.dirty_workspaces(),"quitConfirmation":self.quit_requested,"localFolders":self.folders,"recent":self.recent,"readerTabs":self.reader_tabs_json(),"source":self.source.as_ref().map(|file| json!({"path":file.path,"language":file.language,"lines":file.line_count()})),"imagePreview":self.image_preview.as_ref().map(|image| image.inspect()),"epubPreview":self.epub_preview.as_ref().map(|epub| epub.inspect()),"archivePreview":self.archive_preview.as_ref().map(|archive| archive.inspect()),"media":self.media.as_ref().map(|media| media.inspect()),"videoEditor":self.video_editor.inspect(),"editors":{"reader":self.reader.session.docs().len(),"writer":1,"sheets":self.sheets.session.documents().len(),"slides":self.slides.session.documents().len(),"images":self.images.session.catalog.len(),"video":self.video_editor.inspect()["clipCount"]},"imagesError":self.images_error})
     }
     fn reader_content_ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        if self.mobile.enabled {
+            let capture = self
+                .source
+                .as_ref()
+                .is_some_and(|source| source.touch_select)
+                || self
+                    .epub_preview
+                    .as_ref()
+                    .is_some_and(|book| book.selection_enabled());
+            if capture && let Some(path) = self.current_reader_path() {
+                let previous = ui.ctx().data_mut(|data| {
+                    data.remove_temp::<(String, String)>(egui::Id::new("phone-document-selection"))
+                });
+                if let Some((selected_path, text)) = previous {
+                    if selected_path == path {
+                        if let Some(book) = &mut self.epub_preview {
+                            book.set_selected_text(text);
+                        } else {
+                            ui.ctx().data_mut(|data| {
+                                data.insert_temp(
+                                    egui::Id::new("phone-document-selection"),
+                                    (selected_path, text),
+                                )
+                            });
+                        }
+                    }
+                }
+            }
+        }
         if let Some(source) = &mut self.source {
             source_view::show(ui, source, self.dark);
             if let Some(text) = source.take_read_aloud_request() {
@@ -1725,6 +1748,9 @@ impl eframe::App for Polymath {
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         craft::ui::shell::embed::before_ui(ui.ctx(), frame);
+        ui.ctx().data_mut(|data| {
+            data.remove::<(String, egui::Rect)>(egui::Id::new("phone-selection-target"));
+        });
         // Workspace activation runs after the root Ui is created. Adopt its new
         // style so we never pair the previous editor's font names with Home fonts.
         ui.set_style(ui.ctx().global_style());
@@ -3488,5 +3514,264 @@ mod tests {
                 "mic visibility in {workspace:?}"
             );
         }
+    }
+    fn phone_selection_gesture(
+        harness: &mut egui_kittest::Harness<'_, Polymath>,
+        from: egui::Pos2,
+        to: egui::Pos2,
+    ) {
+        let points = [
+            (egui::TouchPhase::Start, from),
+            (egui::TouchPhase::Move, from.lerp(to, 0.35)),
+            (egui::TouchPhase::Move, from.lerp(to, 0.7)),
+            (egui::TouchPhase::Move, to),
+            (egui::TouchPhase::End, to),
+        ];
+        for (phase, pos) in points {
+            harness.event(egui::Event::Touch {
+                device_id: egui::TouchDeviceId(0),
+                id: egui::TouchId(1),
+                phase,
+                pos,
+                force: None,
+            });
+            if matches!(phase, egui::TouchPhase::Start | egui::TouchPhase::Move) {
+                harness.event(egui::Event::PointerMoved(pos));
+            }
+            if phase != egui::TouchPhase::Move {
+                harness.event(egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: phase == egui::TouchPhase::Start,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            }
+            if phase == egui::TouchPhase::End {
+                harness.event(egui::Event::PointerGone);
+            }
+            harness.run_steps(1);
+            if harness.state().source.is_none() {
+                let app = harness.state();
+                let view = &app.reader.views[0];
+                eprintln!(
+                    "PDF touch {phase:?} at {pos:?}: tool={:?}, scroll={}, selected={:?}, raw_selection={:?}, viewport={:?}, pointer={:?}",
+                    app.reader.quick_tool,
+                    polymath_mobile_ui::scroll_mode(&harness.ctx, "reader"),
+                    view.selected_text(),
+                    view.session.text.selection,
+                    view.viewport_rect(),
+                    harness.ctx.input(|input| (
+                        input.pointer.latest_pos(),
+                        input.pointer.interact_pos(),
+                        input.pointer.any_down(),
+                        input.events.clone()
+                    ))
+                );
+            }
+        }
+        harness.run_steps(3);
+    }
+
+    #[test]
+    fn phone_source_touch_selection_reaches_read_aloud_and_ignores_modal_text() {
+        let directory =
+            std::env::temp_dir().join(format!("polymath-source-selection-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("Morning reading with a long descriptive filename.txt");
+        let content = "Morning light makes reading easy.\nThe original text must remain unchanged.";
+        std::fs::write(&path, content).unwrap();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(360.0, 640.0))
+            .build_eframe(|cc| {
+                let mut app = app(&cc.egui_ctx);
+                app.enable_mobile(&cc.egui_ctx);
+                app.open(path.to_str().unwrap(), &cc.egui_ctx).unwrap();
+                app
+            });
+        harness.set_size(egui::vec2(360.0, 640.0));
+        harness.run_steps(5);
+        assert!((harness.ctx.content_rect().width() - 360.0).abs() < 1.0);
+        harness
+            .get_by_role_and_label(Role::Button, "Read aloud")
+            .click();
+        harness.run_steps(3);
+        harness
+            .get_by_role_and_label(Role::Button, "Select text")
+            .click();
+        harness.run_steps(3);
+        assert!(harness.state().source.as_ref().unwrap().touch_select);
+        let text = harness
+            .get_by_label("Morning light makes reading easy.")
+            .rect();
+        phone_selection_gesture(
+            &mut harness,
+            egui::pos2(text.left() + 1.0, text.center().y),
+            egui::pos2(text.left() + 104.0, text.center().y),
+        );
+        let selected = harness
+            .state()
+            .mobile_selected_reader_text(&harness.ctx)
+            .expect("a finger drag selects source text");
+        assert!(
+            !selected.trim().is_empty() && content.contains(selected.trim()),
+            "selected original text: {selected:?}"
+        );
+        harness
+            .get_by_role_and_label(Role::Button, "Read aloud")
+            .click();
+        harness.run_steps(3);
+        let action = harness.get_by_role_and_label(Role::Button, "Read selection");
+        action.scroll_to_me();
+        harness.run_steps(3);
+        let action = harness
+            .get_by_role_and_label(Role::Button, "Read selection")
+            .rect();
+        assert!(harness.ctx.content_rect().contains_rect(action));
+        assert!(action.height() >= 48.0);
+        let heading = harness.get_by_label("READ ALOUD").rect();
+        phone_selection_gesture(
+            &mut harness,
+            heading.left_center() + egui::vec2(1.0, 0.0),
+            heading.right_center() - egui::vec2(1.0, 0.0),
+        );
+        assert_eq!(
+            harness
+                .state()
+                .mobile_selected_reader_text(&harness.ctx)
+                .as_deref(),
+            Some(selected.as_str()),
+            "modal text must never replace document selection"
+        );
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        harness
+            .get_by_role_and_label(Role::Button, "Read aloud")
+            .click();
+        harness.run_steps(3);
+        harness
+            .get_by_role_and_label(Role::Button, "Scroll text")
+            .scroll_to_me();
+        harness.run_steps(3);
+        harness
+            .get_by_role_and_label(Role::Button, "Scroll text")
+            .click();
+        harness.run_steps(3);
+        assert!(
+            harness
+                .state()
+                .mobile_selected_reader_text(&harness.ctx)
+                .is_none()
+        );
+        assert_eq!(harness.state().source.as_ref().unwrap().text, content);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), content);
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn phone_pdf_touch_selects_word_and_exposes_read_selection() {
+        let content = "BT /F1 14 Tf 20 150 Td (The quick brown fox) Tj ET";
+        let bytes = format!(
+            "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF",
+            content.len()
+        );
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(360.0, 760.0))
+            .build_eframe(|cc| {
+                let mut app = app(&cc.egui_ctx);
+                app.enable_mobile(&cc.egui_ctx);
+                app.reader
+                    .open_bytes(
+                        &cc.egui_ctx,
+                        "Converted office document.pdf",
+                        None,
+                        bytes.into_bytes(),
+                    )
+                    .unwrap();
+                app.activate(Workspace::Reader, &cc.egui_ctx);
+                app
+            });
+        harness.set_size(egui::vec2(360.0, 760.0));
+        for _ in 0..60 {
+            harness.run_steps(1);
+            if harness.state().reader.views[0]
+                .glyph_screen_pos(0, 5)
+                .is_some()
+            {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let select = harness.get_by_role_and_label(Role::Button, "Select");
+        eprintln!(
+            "PDF Select node before click: {select:?}, rect={:?}, content={:?}, active={:?}",
+            select.rect(),
+            harness.ctx.content_rect(),
+            harness.state().reader.active
+        );
+        assert!(
+            harness.ctx.content_rect().contains_rect(select.rect()),
+            "Select must be visible before pointer interaction"
+        );
+        select.click();
+        harness.run_steps(3);
+        eprintln!(
+            "PDF Select node after click: {:?}",
+            harness.get_by_role_and_label(Role::Button, "Select")
+        );
+        assert!(
+            !polymath_mobile_ui::scroll_mode(&harness.ctx, "reader"),
+            "Select must disable the reading gesture interceptor"
+        );
+        assert_eq!(
+            harness.state().reader.quick_tool,
+            pdfcraft_ui_egui::QuickTool::Select
+        );
+        let point = harness.state().reader.views[0]
+            .glyph_screen_pos(0, 5)
+            .expect("PDF text is rendered");
+        phone_selection_gesture(&mut harness, point, point);
+        assert_eq!(
+            harness.state().reader.views[0].selected_text().as_deref(),
+            Some("quick")
+        );
+        let read = harness.get_by_role_and_label(Role::Button, "Read aloud");
+        eprintln!(
+            "Read aloud before: {read:?}, rect={:?}, layer={:?}, Copy rect={:?}, Done rect={:?}",
+            read.rect(),
+            harness.ctx.layer_id_at(read.rect().center()),
+            harness.get_by_role_and_label(Role::Button, "Copy").rect(),
+            harness.get_by_role_and_label(Role::Button, "Done").rect()
+        );
+        assert!(
+            harness.ctx.content_rect().contains_rect(read.rect()),
+            "Read aloud must be visible"
+        );
+        read.click();
+        harness.run_steps(1);
+        eprintln!(
+            "Read aloud first pass: sheet={:?}, pointer={:?}",
+            harness
+                .ctx
+                .data(|d| d.get_temp::<u8>(egui::Id::new("polymath-reader-phone-actions"))),
+            harness.ctx.input(|i| i.events.clone())
+        );
+        harness.run_steps(2);
+        harness
+            .get_by_role_and_label(Role::Button, "Read selection")
+            .scroll_to_me();
+        harness.run_steps(3);
+        assert!(
+            harness
+                .get_by_role_and_label(Role::Button, "Read selection")
+                .rect()
+                .height()
+                >= 48.0
+        );
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        harness.get_by_role_and_label(Role::Button, "Done").click();
+        harness.run_steps(3);
+        assert!(harness.state().reader.views[0].selected_text().is_none());
+        assert!(polymath_mobile_ui::scroll_mode(&harness.ctx, "reader"));
     }
 }

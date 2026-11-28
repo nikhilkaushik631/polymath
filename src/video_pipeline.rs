@@ -193,7 +193,7 @@ pub struct ExportRequest {
     pub quality: Quality,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Deserialize)]
 pub struct Probe {
     pub duration: f64,
     pub width: u32,
@@ -356,6 +356,7 @@ fn tool_path(name: &str) -> Result<PathBuf, String> {
 }
 
 /// Inspects a local media file on demand. No persistent process is started.
+#[cfg(not(target_os = "android"))]
 pub fn probe(path: &Path) -> Result<Probe, String> {
     let path = local_file(path)?;
     let ffprobe = tool_path("ffprobe")?;
@@ -421,6 +422,7 @@ pub fn probe(path: &Path) -> Result<Probe, String> {
 }
 
 /// Returns an encoded PNG thumbnail for the editor timeline.
+#[cfg(not(target_os = "android"))]
 pub fn thumbnail(path: &Path, seconds: f64, max_width: u32) -> Result<Vec<u8>, String> {
     let path = local_file(path)?;
     let info = probe(&path)?;
@@ -454,6 +456,22 @@ pub fn thumbnail(path: &Path, seconds: f64, max_width: u32) -> Result<Vec<u8>, S
         return Err(format!("Cannot make thumbnail: {}", brief(&output.stderr)));
     }
     Ok(output.stdout)
+}
+
+#[cfg(target_os = "android")]
+pub fn probe(path: &Path) -> Result<Probe, String> {
+    let path = local_file(path)?;
+    let value = polymath_android_platform::video::probe(&path)?;
+    serde_json::from_value(value)
+        .map_err(|error| format!("Cannot read Android media details: {error}"))
+}
+
+#[cfg(target_os = "android")]
+pub fn thumbnail(path: &Path, seconds: f64, max_width: u32) -> Result<Vec<u8>, String> {
+    if !seconds.is_finite() || seconds < 0.0 {
+        return Err("Choose a valid video position".into());
+    }
+    polymath_android_platform::video::thumbnail(&local_file(path)?, seconds, max_width)
 }
 
 fn local_file(path: &Path) -> Result<PathBuf, String> {
@@ -727,6 +745,149 @@ impl Drop for WorkDir {
     }
 }
 
+/// Android currently exports the edit operations that its phone controls expose.
+/// Reject unsupported imported/automated effects explicitly; never silently omit them.
+#[cfg(any(target_os = "android", test))]
+pub(crate) fn validate_android_edits(request: &ExportRequest) -> Result<(), String> {
+    if request.clips.is_empty() {
+        return Err("Add a video clip to export on this device".into());
+    }
+    if request.clips.len() > 64 {
+        return Err("A device video cut supports up to 64 clips.".into());
+    }
+    if request
+        .transitions
+        .iter()
+        .any(|t| t.kind != TransitionKind::Cut)
+        || !request.texts.is_empty()
+        || request.audio.iter().any(|track| {
+            !track.original || !track.gain.is_finite() || (track.gain - 1.0).abs() > f32::EPSILON
+        })
+    {
+        return Err("This device exports trimmed clips, cuts and original audio. Remove titles, transitions or additional audio tracks before exporting.".into());
+    }
+    let mut matched = std::collections::HashSet::new();
+    for track in &request.audio {
+        let mut position = 0.0;
+        let index = request.clips.iter().position(|clip| {
+            let matches = clip.path == track.path
+                && (track.start - position).abs() < 0.001
+                && (track.source_start - clip.start).abs() < 0.001
+                && (track.source_end - clip.end).abs() < 0.001;
+            position += clip.end - clip.start;
+            matches
+        });
+        if !index.is_some_and(|index| matched.insert(index)) {
+            return Err(
+                "Keep original audio aligned with its clip when exporting on this device.".into(),
+            );
+        }
+    }
+    Ok(())
+}
+
+#[cfg(any(target_os = "android", test))]
+pub(crate) fn android_clip_arguments(request: &ExportRequest) -> Result<Value, String> {
+    validate_android_edits(request)?;
+    let mut position = 0.0;
+    let clips: Vec<_> = request.clips.iter().map(|clip| {
+        let audio = !request.mute_original && request.audio.iter().any(|track| {
+            track.path == clip.path && (track.start - position).abs() < 0.001
+        });
+        position += clip.end - clip.start;
+        serde_json::json!({"path": clip.path, "start": clip.start, "end": clip.end, "audio": audio})
+    }).collect();
+    Ok(Value::Array(clips))
+}
+
+#[cfg(target_os = "android")]
+fn export(
+    request: &ExportRequest,
+    updates: &mpsc::Sender<ExportStatus>,
+    cancel: &AtomicBool,
+) -> Result<(), PipelineError> {
+    check_cancel(cancel)?;
+    validate_android_edits(request).map_err(fail)?;
+    let validated = validate(request)?;
+    let work = WorkDir::create(&validated.output)?;
+    let clips = android_clip_arguments(request).map_err(fail)?;
+    polymath_android_platform::video::begin_export(serde_json::json!({
+        "clips": clips, "mute": request.mute_original,
+        "width": validated.width, "height": validated.height, "workDir": work.0,
+    }))
+    .map_err(fail)?;
+    let status_file = work.0.join("status.json");
+    let started = std::time::Instant::now();
+    let mut cancellation = None;
+    loop {
+        let status_stale = fs::metadata(&status_file)
+            .and_then(|metadata| metadata.modified())
+            .ok()
+            .and_then(|modified| modified.elapsed().ok())
+            .unwrap_or_else(|| started.elapsed())
+            > Duration::from_secs(60);
+        if cancellation.is_none()
+            && (cancel.load(Ordering::Relaxed)
+                || status_stale
+                || started.elapsed() > Duration::from_secs(7200))
+        {
+            fs::write(work.0.join("cancel"), []).map_err(fail)?;
+            cancellation = Some(std::time::Instant::now());
+        }
+        let status = fs::metadata(&status_file)
+            .ok()
+            .filter(|m| m.len() <= 4096)
+            .and_then(|_| fs::read(&status_file).ok())
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+        if let Some(status) = status {
+            match status["state"].as_str() {
+                Some("done") => {
+                    check_cancel(cancel)?;
+                    let rendered = work.0.join("render.mp4");
+                    if !fs::metadata(&rendered)
+                        .is_ok_and(|m| m.len() > 0 && m.len() <= 512 * 1024 * 1024)
+                    {
+                        return Err(fail("Android returned an empty or oversized video"));
+                    }
+                    let _ = updates.send(ExportStatus::new(ExportPhase::Publishing, 0.99));
+                    publish(&rendered, &validated.output)?;
+                    return Ok(());
+                }
+                Some("error" | "cancelled") => {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err(PipelineError::Cancelled);
+                    }
+                    return Err(fail(
+                        status["error"]
+                            .as_str()
+                            .unwrap_or("Android video export stopped"),
+                    ));
+                }
+                _ => {
+                    let fraction = status["progress"].as_f64().unwrap_or(0.0) as f32;
+                    let _ = updates.send(ExportStatus::new(
+                        ExportPhase::Encoding {
+                            clip_index: 0,
+                            clip_count: 1,
+                        },
+                        fraction,
+                    ));
+                }
+            }
+        }
+        if cancellation.is_some_and(|time| time.elapsed() > Duration::from_secs(10)) {
+            // Do not remove a workspace while a stalled native encoder may still own it.
+            // It contains only this task's partial output and cancellation marker.
+            std::mem::forget(work);
+            return Err(fail(
+                "Android did not finish cancelling the export. Reopen Polymath before retrying.",
+            ));
+        }
+        thread::sleep(Duration::from_millis(160));
+    }
+}
+
+#[cfg(not(target_os = "android"))]
 fn export(
     request: &ExportRequest,
     updates: &mpsc::Sender<ExportStatus>,
@@ -1152,6 +1313,98 @@ fn parse_progress(line: &str) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn android_export_preserves_cuts_and_rejects_unsupported_effects() {
+        let mut request = ExportRequest {
+            clips: vec![Clip {
+                path: PathBuf::from("/private/clip.mp4"),
+                start: 1.0,
+                end: 4.0,
+            }],
+            audio: vec![],
+            transitions: vec![],
+            texts: vec![],
+            mute_original: false,
+            output: PathBuf::from("/private/export.mp4"),
+            quality: Quality::Balanced,
+        };
+        assert!(validate_android_edits(&request).is_ok());
+        request.mute_original = true;
+        assert!(validate_android_edits(&request).is_ok());
+        request.transitions.push(TransitionSpec {
+            kind: TransitionKind::Dissolve,
+            duration: 0.5,
+        });
+        assert!(validate_android_edits(&request).is_err());
+        request.transitions.clear();
+        request.texts.push(TextOverlay {
+            text: "Title".into(),
+            start: 0.0,
+            end: 1.0,
+            placement: TextPlacement::Center,
+            size: 24,
+        });
+        assert!(validate_android_edits(&request).is_err());
+        request.texts.clear();
+        request.audio.push(AudioTrack {
+            path: PathBuf::from("/private/music.m4a"),
+            start: 0.0,
+            source_start: 0.0,
+            source_end: 3.0,
+            gain: 1.0,
+            original: false,
+        });
+        assert!(validate_android_edits(&request).is_err());
+    }
+
+    #[test]
+    fn android_cut_arguments_preserve_trim_order_and_removed_original_audio() {
+        let first = PathBuf::from("/private/first.mp4");
+        let second = PathBuf::from("/private/second.mp4");
+        let mut request = ExportRequest {
+            clips: vec![
+                Clip {
+                    path: second.clone(),
+                    start: 2.0,
+                    end: 5.0,
+                },
+                Clip {
+                    path: first.clone(),
+                    start: 1.0,
+                    end: 3.0,
+                },
+            ],
+            audio: vec![AudioTrack {
+                path: first,
+                start: 3.0,
+                source_start: 1.0,
+                source_end: 3.0,
+                gain: 1.0,
+                original: true,
+            }],
+            transitions: vec![TransitionSpec::default()],
+            texts: vec![],
+            output: PathBuf::from("/private/cut.mp4"),
+            quality: Quality::Balanced,
+            mute_original: false,
+        };
+        let clips = android_clip_arguments(&request).unwrap();
+        assert_eq!(clips[0]["path"], serde_json::json!(second));
+        assert_eq!(clips[0]["start"], 2.0);
+        assert_eq!(clips[0]["end"], 5.0);
+        assert_eq!(clips[0]["audio"], false);
+        assert_eq!(clips[1]["audio"], true);
+        request.mute_original = true;
+        assert_eq!(android_clip_arguments(&request).unwrap()[1]["audio"], false);
+        request.audio[0].start = 0.0;
+        assert!(android_clip_arguments(&request).is_err());
+        request.audio[0].start = 3.0;
+        request.audio[0].gain = 0.5;
+        assert!(android_clip_arguments(&request).is_err());
+        request.audio[0].gain = f32::NAN;
+        assert!(android_clip_arguments(&request).is_err());
+    }
 
     #[test]
     fn dimensions_are_even_and_do_not_upscale() {

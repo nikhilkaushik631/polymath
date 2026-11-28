@@ -205,7 +205,8 @@ fn phone_file_row(
                 )
                 .fill(colors.surface)
                 .stroke(egui::Stroke::NONE)
-                .corner_radius(8),
+                .corner_radius(8)
+                .truncate(),
             );
             let r = response.rect;
             let icon_rect = egui::Rect::from_center_size(
@@ -265,7 +266,8 @@ fn phone_file_row(
                             )
                             .fill(colors.surface)
                             .stroke(egui::Stroke::NONE)
-                            .corner_radius(8),
+                            .corner_radius(8)
+                            .truncate(),
                         )
                     })
                     .inner;
@@ -408,6 +410,103 @@ fn phone_files_empty(ui: &mut egui::Ui, title: &str, detail: &str, dark: bool) {
     ui.add(egui::Label::new(RichText::new(detail).size(13.0).color(colors.muted)).wrap());
 }
 
+// Read settled label selection after every egui plugin has produced its output.
+// Only document-content gestures are accepted, never text in a search/settings field.
+#[derive(Default)]
+struct DocumentSelection {
+    // A label double-tap can settle on the pass after Android removes hover.
+    release: Option<(String, egui::Pos2, u64)>,
+}
+impl egui::Plugin for DocumentSelection {
+    fn debug_name(&self) -> &'static str {
+        "Polymath document selection"
+    }
+    fn output_hook(&mut self, ctx: &egui::Context, output: &mut egui::FullOutput) {
+        if egui::Popup::is_any_open(ctx) || ctx.memory(|memory| memory.top_modal_layer().is_some())
+        {
+            self.release = None;
+            return;
+        }
+        let target = ctx.data(|data| {
+            data.get_temp::<(String, egui::Rect)>(egui::Id::new("phone-selection-target"))
+        });
+        let Some((path, rect)) = target else {
+            self.release = None;
+            return;
+        };
+        let frame = ctx.cumulative_frame_nr();
+        let (press, release, cancel) = ctx.input(|input| {
+            let press = input.events.iter().find_map(|event| match event {
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    pos,
+                    ..
+                } => Some(*pos),
+                _ => None,
+            });
+            let release = input.events.iter().rev().find_map(|event| match event {
+                egui::Event::Touch {
+                    phase: egui::TouchPhase::End,
+                    pos,
+                    ..
+                }
+                | egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    pos,
+                    ..
+                } => Some(*pos),
+                _ => None,
+            });
+            let cancel = input.events.iter().any(|event| {
+                matches!(
+                    event,
+                    egui::Event::Touch {
+                        phase: egui::TouchPhase::Cancel,
+                        ..
+                    }
+                )
+            });
+            (press, release, cancel)
+        });
+        if press.is_some() || cancel {
+            self.release = None;
+        }
+        if press.is_some_and(|pos| rect.contains(pos)) {
+            ctx.data_mut(|data| {
+                data.remove::<(String, String)>(egui::Id::new("phone-document-selection"));
+            });
+        }
+        if let Some(pos) = release {
+            self.release = (!cancel && rect.contains(pos)).then(|| (path.clone(), pos, frame));
+        }
+        if !self.release.as_ref().is_some_and(|(owner, pos, ended)| {
+            owner == &path && rect.contains(*pos) && frame.saturating_sub(*ended) <= 1
+        }) {
+            return;
+        }
+        if let Some(text) = output
+            .platform_output
+            .commands
+            .iter()
+            .rev()
+            .find_map(|command| {
+                if let egui::OutputCommand::TextSelectionSettled(text) = command {
+                    Some(text.clone())
+                } else {
+                    None
+                }
+            })
+        {
+            ctx.data_mut(|data| {
+                data.insert_temp(egui::Id::new("phone-document-selection"), (path, text))
+            });
+            ctx.request_repaint();
+        }
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct MobileState {
     pub enabled: bool,
@@ -491,14 +590,15 @@ impl Polymath {
                 || self.media.as_ref().is_some_and(|v| v.fullscreen))
     }
     pub(crate) fn enable_mobile(&mut self, ctx: &egui::Context) {
+        if !self.mobile.enabled {
+            ctx.add_plugin(DocumentSelection::default());
+        }
         self.mobile.enabled = true;
         ctx.data_mut(|data| data.insert_temp(egui::Id::new(MOBILE_KEY), true));
         ctx.set_zoom_factor(1.0);
         self.sheets.ui.interface_scale = 100;
         self.slides.ui.ui_scale = 1.0;
-        if self.active == Workspace::Android
-            || (cfg!(target_os = "android") && self.active == Workspace::Video)
-        {
+        if self.active == Workspace::Android {
             self.activate(self.active, ctx);
         }
         let _ = self.writer.run("view.webLayout", serde_json::json!({}));
@@ -586,6 +686,7 @@ impl Polymath {
             .show(ui, |ui| {
                 phone_typography(ui);
                 ui.horizontal(|ui| {
+                    ui.set_min_height(48.0);
                     if let Some(sheet) = self.mobile.sheet {
                         ui.label(
                             RichText::new(match sheet {
@@ -614,44 +715,42 @@ impl Polymath {
                             );
                             ui.label(RichText::new("Polymath").size(19.0).strong());
                         } else {
-                            if ui
-                                .add_sized(
-                                    [48.0, 48.0],
-                                    Button::image_and_text(
-                                        crate::icons::image("chevron-left", 18.0, colors.ink),
-                                        RichText::new("Home").size(13.0),
-                                    )
-                                    .frame(false),
-                                )
-                                .clicked()
-                            {
-                                self.next = Some(Workspace::Home);
-                            }
-                            ui.label(
-                                RichText::new(self.active.label())
-                                    .size(18.0)
-                                    .strong()
-                                    .color(accent),
+                            ui.add(
+                                egui::Image::new(self.active.icon())
+                                    .fit_to_exact_size(Vec2::splat(22.0))
+                                    .tint(accent),
                             );
+                            ui.label(RichText::new(self.active.label()).size(19.0).strong());
                             if self.dirty(self.active) {
                                 ui.label(RichText::new("•").color(accent));
                             }
                         }
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui
-                                .add_sized(
-                                    [72.0, 48.0],
-                                    Button::image_and_text(
-                                        crate::icons::image("ellipsis", 20.0, colors.ink),
-                                        RichText::new("More").size(13.0),
-                                    )
-                                    .frame(false),
-                                )
-                                .clicked()
-                            {
-                                self.mobile.more_open = true;
-                            }
-                        });
+                        // Reader owns a single file-actions menu beside its filename.
+                        // Home navigation already lives in the persistent bottom bar.
+                        if self.active != Workspace::Reader {
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    let actions = ui.add_sized(
+                                        [48.0, 48.0],
+                                        Button::image(crate::icons::image(
+                                            "ellipsis", 22.0, colors.ink,
+                                        ))
+                                        .frame(false),
+                                    );
+                                    actions.widget_info(|| {
+                                        egui::WidgetInfo::labeled(
+                                            egui::WidgetType::Button,
+                                            true,
+                                            "Workspace actions",
+                                        )
+                                    });
+                                    if actions.clicked() {
+                                        self.mobile.more_open = true;
+                                    }
+                                },
+                            );
+                        }
                     }
                 });
             });
@@ -821,15 +920,252 @@ impl Polymath {
             ui.label(RichText::new(crate::voice::POCKET_VOICE).size(15.0).strong());
             ui.add_space(6.0);
             ui.label(RichText::new(if crate::voice::narration_available_in_ui(ui.ctx()) {
-                "Read PDF pages, text and book chapters on your device. Open a document, then choose Read page, Read chapter or Read aloud in More."
+                "Read PDF pages, text and book chapters on your device. Open a document, then use File actions to read its page, chapter or selected text."
             } else {
-                "The Pocket voice is not ready on this device. Read aloud becomes available when its local runtime and voice are ready."
+                "Raphael is not ready on this device. Restart Polymath and try again."
             }).size(13.0).color(colors.muted));
+            ui.add_space(12.0);
+            if self.voice.narration.busy() {
+                if ui.add_sized([ui.available_width(), 48.0], Button::new("Stop reading")).clicked() { self.voice.narration.stop(); }
+            } else if ui.add_enabled_ui(crate::voice::narration_available_in_ui(ui.ctx()), |ui| {
+                ui.add_sized([ui.available_width(), 48.0], Button::new("Preview Raphael"))
+            }).inner.clicked() { self.preview_mobile_voice(ui.ctx()); }
             if !self.voice.narration.status.is_empty() {
                 ui.add_space(6.0);
                 ui.label(RichText::new(&self.voice.narration.status).size(13.0).color(colors.muted));
             }
         });
+    }
+
+    pub(crate) fn mobile_file_actions(&mut self, ui: &mut egui::Ui) -> bool {
+        let ctx = ui.ctx().clone();
+        let dark = self.dark;
+        let mut chosen = false;
+        if let Some(path) = self.current_reader_path() {
+            let kind = if crate::workspace::is_video_path(Path::new(&path)) {
+                Some(Workspace::Video)
+            } else {
+                Workspace::for_path(Path::new(&path)).ok()
+            };
+            if matches!(
+                kind,
+                Some(
+                    Workspace::Writer
+                        | Workspace::Sheets
+                        | Workspace::Slides
+                        | Workspace::Images
+                        | Workspace::Video
+                )
+            ) || (kind == Some(Workspace::Reader)
+                && Path::new(&path)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf")))
+            {
+                let label = match kind {
+                    Some(Workspace::Reader) => "Edit PDF",
+                    Some(Workspace::Images) => "Edit image",
+                    Some(Workspace::Sheets) => "Edit spreadsheet",
+                    Some(Workspace::Slides) => "Edit presentation",
+                    Some(Workspace::Video) => "Edit video",
+                    _ => "Edit document",
+                };
+                if ui_kit::mobile_action_row(ui, label, "pencil", None, false, dark).clicked() {
+                    if let Err(error) = self.open_for_edit(&path, &ctx) {
+                        self.notice = Some(error);
+                    }
+                    chosen = true;
+                }
+            }
+            if kind == Some(Workspace::Slides)
+                && ui_kit::mobile_action_row(
+                    ui,
+                    "Slideshow",
+                    "play",
+                    Some("Present this file from the first slide"),
+                    false,
+                    dark,
+                )
+                .clicked()
+            {
+                if let Err(error) = self.present_slides(&path, 0, &ctx) {
+                    self.notice = Some(error);
+                }
+                chosen = true;
+            }
+        }
+        if let Some(source) = self.source.as_mut() {
+            if ui_kit::mobile_action_row(
+                ui,
+                if source.touch_select {
+                    "Scroll text"
+                } else {
+                    "Select text"
+                },
+                "text-cursor-input",
+                Some(if source.touch_select {
+                    "Drag to scroll the document"
+                } else {
+                    "Drag across words, then open File actions"
+                }),
+                source.touch_select,
+                dark,
+            )
+            .clicked()
+            {
+                source.touch_select = !source.touch_select;
+                ctx.data_mut(|data| {
+                    data.remove::<(String, String)>(egui::Id::new("phone-document-selection"));
+                });
+                chosen = true;
+            }
+        }
+        if chosen {
+            true
+        } else {
+            self.mobile_reading_actions(ui)
+        }
+    }
+
+    fn mobile_reading_actions(&mut self, ui: &mut egui::Ui) -> bool {
+        let ctx = ui.ctx().clone();
+        let dark = self.dark;
+        let ready = crate::voice::narration_available_in_ui(&ctx);
+        let mut chosen = false;
+        ui.separator();
+        ui.label(
+            RichText::new("READ ALOUD")
+                .size(12.0)
+                .color(ui_kit::chrome(dark).muted),
+        );
+        if self.voice.narration.busy() {
+            if ui_kit::mobile_action_row(
+                ui,
+                "Stop reading",
+                "square",
+                Some(crate::voice::POCKET_VOICE),
+                false,
+                dark,
+            )
+            .clicked()
+            {
+                self.voice.narration.stop();
+                chosen = true;
+            }
+        } else {
+            let selected = self.mobile_selected_reader_text(&ctx);
+            if let Some(text) = selected {
+                if ui
+                    .add_enabled_ui(ready, |ui| {
+                        ui_kit::mobile_action_row(
+                            ui,
+                            "Read selection",
+                            "headphones",
+                            Some(crate::voice::POCKET_VOICE),
+                            false,
+                            dark,
+                        )
+                    })
+                    .inner
+                    .clicked()
+                {
+                    self.voice.narration.start_text(
+                        &text,
+                        crate::voice::POCKET_VOICE,
+                        self.voice.rate_wpm,
+                    );
+                    chosen = true;
+                }
+                if ui_kit::mobile_action_row(ui, "Copy selection", "copy", None, false, dark)
+                    .clicked()
+                {
+                    ctx.copy_text(text);
+                    chosen = true;
+                }
+            }
+            let content_ready = self.reader_narration_available();
+            let label = if self.epub_preview.is_some() {
+                "Read chapter aloud"
+            } else if self.source.is_some() {
+                "Read document aloud"
+            } else {
+                "Read page aloud"
+            };
+            let detail = if content_ready {
+                "Raphael · No selection needed"
+            } else {
+                "Text is still loading, or this file has no readable text"
+            };
+            if ui
+                .add_enabled_ui(ready && content_ready, |ui| {
+                    ui_kit::mobile_action_row(ui, label, "headphones", Some(detail), false, dark)
+                })
+                .inner
+                .clicked()
+            {
+                self.start_reader_narration(&ctx);
+                chosen = true;
+            }
+            if ui
+                .add_enabled_ui(ready, |ui| {
+                    ui_kit::mobile_action_row(
+                        ui,
+                        "Preview Raphael",
+                        "play",
+                        Some("Listen to a short voice sample"),
+                        false,
+                        dark,
+                    )
+                })
+                .inner
+                .clicked()
+            {
+                self.preview_mobile_voice(&ctx);
+                chosen = true;
+            }
+            if !ready {
+                ui.add(
+                    egui::Label::new("Raphael is not ready. Restart Polymath and try again.")
+                        .wrap(),
+                );
+            }
+        }
+        chosen
+    }
+
+    fn preview_mobile_voice(&mut self, ctx: &egui::Context) {
+        self.voice.narration.start_text(
+            "Hello. I am Raphael, your reading voice in Polymath. Choose a page, a chapter, or selected text, and I will read it aloud.",
+            crate::voice::POCKET_VOICE, self.voice.rate_wpm);
+        ctx.request_repaint();
+    }
+
+    pub(crate) fn mobile_selected_reader_text(&self, ctx: &egui::Context) -> Option<String> {
+        if self.active != Workspace::Reader {
+            return None;
+        }
+        if self.source.is_none() && self.epub_preview.is_none() {
+            return self
+                .reader
+                .active
+                .and_then(|index| self.reader.views.get(index))
+                .and_then(|view| view.selected_text());
+        }
+        if let Some(book) = &self.epub_preview {
+            return book.selected_text();
+        }
+        if !self
+            .source
+            .as_ref()
+            .is_some_and(|source| source.touch_select)
+        {
+            return None;
+        }
+        let current = self.current_reader_path()?;
+        ctx.data(|data| {
+            data.get_temp::<(String, String)>(egui::Id::new("phone-document-selection"))
+        })
+        .filter(|(path, text)| path == &current && !text.trim().is_empty())
+        .map(|(_, text)| text)
     }
 
     fn mobile_more_actions(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
@@ -838,10 +1174,71 @@ impl Polymath {
         let dismissed = ui_kit::mobile_action_sheet(
             ctx,
             egui::Id::new("mobile-more-sheet"),
-            "More actions",
+            "Workspace actions",
             Some(self.active.label()),
             dark,
             |ui| {
+                let selection = match self.active {
+                    Workspace::Writer => self.writer.session.selected_text(),
+                    Workspace::Sheets => self.sheets.session.selected_text(50_001),
+                    Workspace::Slides => self.slides.session.selected_text(50_001),
+                    Workspace::Tools => self
+                        .reader
+                        .active
+                        .and_then(|index| self.reader.views.get(index))
+                        .and_then(|view| view.selected_text())
+                        .unwrap_or_default(),
+                    _ => String::new(),
+                };
+                if matches!(
+                    self.active,
+                    Workspace::Writer | Workspace::Sheets | Workspace::Slides | Workspace::Tools
+                ) {
+                    let ready = crate::voice::narration_available_in_ui(ctx);
+                    if ui
+                        .add_enabled_ui(ready && !selection.trim().is_empty(), |ui| {
+                            ui_kit::mobile_action_row(
+                                ui,
+                                "Read selection",
+                                "headphones",
+                                Some(if selection.trim().is_empty() {
+                                    "Select text or cells first"
+                                } else {
+                                    crate::voice::POCKET_VOICE
+                                }),
+                                false,
+                                dark,
+                            )
+                        })
+                        .inner
+                        .clicked()
+                    {
+                        self.voice.narration.start_text(
+                            &selection,
+                            crate::voice::POCKET_VOICE,
+                            self.voice.rate_wpm,
+                        );
+                        chosen = true;
+                    }
+                    if ui
+                        .add_enabled_ui(ready, |ui| {
+                            ui_kit::mobile_action_row(
+                                ui,
+                                "Preview Raphael",
+                                "play",
+                                Some("Listen to a short voice sample"),
+                                false,
+                                dark,
+                            )
+                        })
+                        .inner
+                        .clicked()
+                    {
+                        self.preview_mobile_voice(ctx);
+                        chosen = true;
+                    }
+                    ui.separator();
+                }
                 if ui_kit::mobile_action_row(
                     ui,
                     "Open a file",
@@ -1035,10 +1432,8 @@ impl Polymath {
             self.save_preferences();
         }
         ui.add_space(24.0);
-        if cfg!(target_os = "android") {
-            self.mobile_narration_settings(ui);
-            ui.add_space(24.0);
-        }
+        self.mobile_narration_settings(ui);
+        ui.add_space(24.0);
         section_heading(ui, "Files and privacy", "", self.dark);
         if ui_kit::mobile_action_row(
             ui,
@@ -1189,14 +1584,7 @@ impl Polymath {
             (Workspace::Whiteboard, "Draw & explore"),
             (Workspace::Tools, "Edit & organize PDFs"),
             (Workspace::Compress, "Make smaller copies"),
-            (
-                Workspace::Video,
-                if cfg!(target_os = "android") {
-                    "Available on desktop"
-                } else {
-                    "Trim & assemble"
-                },
-            ),
+            (Workspace::Video, "Trim & assemble"),
         ];
         let columns = if ui.available_width() >= 310.0 { 2 } else { 1 };
         let width = (ui.available_width() - (columns - 1) as f32 * 10.0) / columns as f32;
@@ -1204,7 +1592,7 @@ impl Polymath {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 10.0;
                 for &(workspace, detail) in row {
-                    let available = !(cfg!(target_os = "android") && workspace == Workspace::Video);
+                    let available = true;
                     let current = workspace == self.active;
                     let accent = if available {
                         workspace.accent(self.dark)
@@ -2215,7 +2603,13 @@ mod tests {
             let ctx = harness.ctx.clone();
             harness.state_mut().set_dark(dark, &ctx);
             harness.run_steps(4);
-            for label in ["Home", "Files", "Workspaces", "Settings", "More"] {
+            for label in [
+                "Home",
+                "Files",
+                "Workspaces",
+                "Settings",
+                "Workspace actions",
+            ] {
                 let button = harness.get_by_role_and_label(Role::Button, label);
                 assert!(button.rect().width() >= 48.0 && button.rect().height() >= 48.0);
                 assert!(

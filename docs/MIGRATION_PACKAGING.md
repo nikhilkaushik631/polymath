@@ -1,9 +1,30 @@
 # Migration packaging
 
-This checkout targets Polymath **0.8.8, build 66**, and Android development version
-code **66**. The installed egui app remains 0.8.6 build 64 until a candidate is
-validated and installed. Source migration and binary release availability are
-separate; see [upstream migration](UPSTREAM_MIGRATION.md).
+Android source now targets **0.8.9-android-dev, version code 67**; portrait
+redesign validation is in progress and no 0.8.9 APK is available yet. The last
+verified deliveries remain the **0.8.8/code 66 APK** and **0.8.8/build 66 Mac
+DMG**. The installed egui app remains **0.8.6/build 64**. Source versions,
+verified packages and installed applications are separate; see
+[release records](RELEASES.md), [the APK receipt](validation/android-0.8.8.json)
+and [the Mac receipt](validation/macos-0.8.8.json).
+
+## Pending Android portrait package
+
+The 0.8.9 source revision covers the simpler header and File actions,
+contextual read-aloud/Raphael preview, explicit text selection, book-proportioned
+EPUB reading and portrait Images forms/dialogs. Native Android Video supports
+local MP4 trim, reorder, cuts and mute, with the restrictions documented in
+[Android](ANDROID.md). These source changes are not a delivered package claim.
+
+The Android SDK and NDK are available; a real emulator is being prepared.
+No 0.8.9 emulator/device acceptance has run. Before delivery, build and verify
+the APK, then record actual Android checks for portrait layout, touch scrolling
+and selection, file access, keyboard/Back behavior, narration cancellation and
+Video playback/export. Host tests and native Mac phone previews provide
+separate evidence. Preserve the existing APK/DMG and their receipts until their
+replacements are verified; do not infer a new Mac release from Android's source
+version. Keep private Raphael assets outside Git and follow the existing
+[asset packaging instructions](ANDROID.md).
 
 ## Shared storage
 

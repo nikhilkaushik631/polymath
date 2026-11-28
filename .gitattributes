@@ -2,3 +2,5 @@
 *.patch -whitespace
 # Upstream notices are retained verbatim and recorded by checksum.
 crates/pocket-voice/LICENSE* -whitespace
+# Preserve the upstream font license byte-for-byte, including its whitespace.
+assets/fonts/literata/OFL.txt -whitespace

@@ -1,0 +1,19 @@
+AndroidX Media3 1.8.0
+Copyright The Android Open Source Project.
+https://github.com/androidx/media/tree/1.8.0
+Apache License, Version 2.0; see LICENSE-APACHE-2.0.txt.
+No upstream root NOTICE file is supplied at this tag.
+
+Guava 33.3.1-android, failureaccess 1.0.2, and listenablefuture
+Copyright Google LLC.
+https://github.com/google/guava/tree/v33.3.1
+Apache License, Version 2.0.
+
+AndroidX ExifInterface, RecyclerView and Concurrent Futures
+Copyright The Android Open Source Project.
+https://android.googlesource.com/platform/frameworks/support/
+Apache License, Version 2.0.
+
+artifacts.json records the local resolved media artifact checksums used for
+the Android Java compilation. It is not a complete APK dependency audit.
+Private videos and generated exports are not included.

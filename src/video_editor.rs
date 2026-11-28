@@ -81,6 +81,8 @@ impl UiAudio {
 }
 
 enum WorkerMessage {
+    #[cfg(target_os = "android")]
+    PhoneAction(Result<(), String>),
     Clip {
         id: u64,
         result: Result<(Probe, Option<Vec<u8>>), String>,
@@ -141,6 +143,8 @@ pub(crate) struct VideoEditor {
     worker_rx: Receiver<WorkerMessage>,
     notice: Option<String>,
     dirty: bool,
+    phone_action_pending: bool,
+    phone_export_after_picker: bool,
 }
 
 impl Default for VideoEditor {
@@ -184,6 +188,8 @@ impl VideoEditor {
             worker_rx,
             notice: None,
             dirty: false,
+            phone_action_pending: false,
+            phone_export_after_picker: false,
         }
     }
 
@@ -810,6 +816,8 @@ impl VideoEditor {
         while self.worker_rx.try_recv().is_ok() {}
         self.timeline_auto_fit = true;
         self.picker = None;
+        self.phone_action_pending = false;
+        self.phone_export_after_picker = false;
         self.output = None;
         self.mute_original = false;
         self.inspector_open = false;
@@ -821,8 +829,16 @@ impl VideoEditor {
     }
 
     fn poll_background(&mut self, ctx: &egui::Context) {
+        if self.phone_action_pending {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
         while let Ok(message) = self.worker_rx.try_recv() {
             match message {
+                #[cfg(target_os = "android")]
+                WorkerMessage::PhoneAction(result) => {
+                    self.phone_action_pending = false;
+                    self.notice = result.err();
+                }
                 WorkerMessage::Clip { id, result } => {
                     let mut source_audio = None;
                     if let Some(clip) = self.clips.iter_mut().find(|clip| clip.id == id) {
@@ -911,8 +927,11 @@ impl VideoEditor {
                         }
                     }
                     PickerKind::Output => {
+                        let export_after = std::mem::take(&mut self.phone_export_after_picker);
                         if let Some(path) = paths.into_iter().next() {
                             if let Err(error) = self.set_output_path(path) {
+                                self.notice = Some(error);
+                            } else if export_after && let Err(error) = self.start_export() {
                                 self.notice = Some(error);
                             }
                         }
@@ -920,6 +939,7 @@ impl VideoEditor {
                 }
             } else if matches!(result, Err(mpsc::TryRecvError::Disconnected)) {
                 self.picker = None;
+                self.phone_export_after_picker = false;
             }
         }
         if let Some(job) = &mut self.job {
@@ -1148,8 +1168,31 @@ impl VideoEditor {
         if self.playhead >= self.total_length() - 0.15 {
             self.update_playhead(0.0);
         }
-        let cut = self.cut_request(PathBuf::new(), Quality::Preview);
-        self.playback.play(cut, self.cut_revision(), self.playhead)
+        #[cfg(target_os = "android")]
+        {
+            if self.phone_action_pending {
+                return Err("A video action is still opening".into());
+            }
+            let clips = video_pipeline::android_clip_arguments(
+                &self.cut_request(PathBuf::new(), Quality::Preview),
+            )?;
+            let mute = self.mute_original;
+            let sender = self.worker_tx.clone();
+            std::thread::Builder::new()
+                .name("Android video preview".into())
+                .spawn(move || {
+                    let result = polymath_android_platform::video::preview(clips, mute);
+                    let _ = sender.send(WorkerMessage::PhoneAction(result));
+                })
+                .map_err(|error| error.to_string())?;
+            self.phone_action_pending = true;
+            Ok(())
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let cut = self.cut_request(PathBuf::new(), Quality::Preview);
+            self.playback.play(cut, self.cut_revision(), self.playhead)
+        }
     }
 
     pub(crate) fn pause_preview(&mut self) {
@@ -1331,6 +1374,10 @@ impl VideoEditor {
     pub(crate) fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool) {
         let ctx = ui.ctx().clone();
         self.poll_background(&ctx);
+        if crate::mobile::enabled(&ctx) {
+            self.show_phone(ui, frame, dark);
+            return;
+        }
         if !ctx.egui_wants_keyboard_input() && (!self.clips.is_empty() || !self.audios.is_empty()) {
             if ctx.input(|input| input.modifiers.is_none() && input.key_pressed(egui::Key::Space)) {
                 if self.playback.playing_or_preparing() {
@@ -1477,6 +1524,375 @@ impl VideoEditor {
         }
         if begin_export && let Err(error) = self.start_export() {
             self.notice = Some(error);
+        }
+    }
+
+    fn show_phone(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool) {
+        let ctx = ui.ctx().clone();
+        self.request_preview(&ctx);
+        let colors = crate::ui_kit::chrome(dark);
+        let mut picker = None;
+        let mut preview_cut = false;
+        let mut share = None;
+        let ready = !self.clips.is_empty()
+            && self.clips.iter().all(UiClip::ready)
+            && self.job.is_none()
+            && self.picker.is_none()
+            && !self.phone_action_pending;
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(colors.canvas)
+                    .inner_margin(egui::Margin::symmetric(14, 12)),
+            )
+            .show(ui, |ui| {
+                polymath_mobile_ui::apply_control_style(ui);
+                egui::ScrollArea::vertical()
+                    .id_salt("phone-video-cut")
+                    .show(ui, |ui| {
+                        ui.label(egui::RichText::new("Your video").size(22.0).strong());
+                        ui.label(
+                            egui::RichText::new(if self.clips.is_empty() {
+                                "Trim clips, arrange their order and save a new video."
+                            } else {
+                                "Your original clips stay unchanged."
+                            })
+                            .color(colors.muted)
+                            .size(14.0),
+                        );
+                        ui.add_space(8.0);
+                        if self.clips.is_empty() {
+                            if crate::ui_kit::mobile_action_row(
+                                ui,
+                                "Add videos",
+                                "plus",
+                                Some("Choose clips from this device"),
+                                false,
+                                dark,
+                            )
+                            .clicked()
+                            {
+                                picker = Some(PickerKind::Clips);
+                            }
+                        } else {
+                            let size = vec2(ui.available_width(), 190.0);
+                            let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+                            ui.painter().rect_filled(rect, 10, Color32::from_gray(20));
+                            let texture = self.preview.as_ref().or_else(|| {
+                                self.selected_index()
+                                    .and_then(|index| self.clips[index].thumbnail.as_ref())
+                            });
+                            if let Some(texture) = texture {
+                                let dimensions = texture.size_vec2();
+                                let scale = (rect.width() / dimensions.x.max(1.0))
+                                    .min(rect.height() / dimensions.y.max(1.0));
+                                let fit = Rect::from_center_size(rect.center(), dimensions * scale);
+                                ui.painter().image(
+                                    texture.id(),
+                                    fit,
+                                    Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                                    Color32::WHITE,
+                                );
+                            } else {
+                                ui.painter().text(
+                                    rect.center(),
+                                    egui::Align2::CENTER_CENTER,
+                                    if self.preview_pending {
+                                        "Preparing preview…"
+                                    } else {
+                                        "Select a clip"
+                                    },
+                                    egui::FontId::proportional(14.0),
+                                    Color32::from_gray(210),
+                                );
+                            }
+                            let total = format!(
+                                "{} clips · {}",
+                                self.clips.len(),
+                                timecode(self.total_length())
+                            );
+                            ui.add_enabled_ui(ready, |ui| {
+                                if crate::ui_kit::mobile_action_row(
+                                    ui,
+                                    "Play your cut",
+                                    "play",
+                                    Some(&total),
+                                    false,
+                                    dark,
+                                )
+                                .clicked()
+                                {
+                                    preview_cut = true;
+                                }
+                            });
+                            ui.separator();
+                            ui.horizontal(|ui| {
+                                ui.label(egui::RichText::new("Clips").size(17.0).strong());
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if ui
+                                            .add_enabled(
+                                                self.job.is_none(),
+                                                egui::Button::new("Add clips")
+                                                    .min_size(vec2(100.0, 48.0)),
+                                            )
+                                            .clicked()
+                                        {
+                                            picker = Some(PickerKind::Clips);
+                                        }
+                                    },
+                                );
+                            });
+                            let mut selected = None;
+                            for (index, clip) in self.clips.iter().enumerate() {
+                                let label = format!("{}. {}", index + 1, clip.filename());
+                                let detail = clip.error.clone().unwrap_or_else(|| {
+                                    if clip.ready() {
+                                        format!(
+                                            "{} – {}",
+                                            timecode_precise(clip.start),
+                                            timecode_precise(clip.end)
+                                        )
+                                    } else {
+                                        "Reading clip…".into()
+                                    }
+                                });
+                                if crate::ui_kit::mobile_action_row(
+                                    ui,
+                                    &label,
+                                    "film",
+                                    Some(&detail),
+                                    self.selected == Some(clip.id),
+                                    dark,
+                                )
+                                .clicked()
+                                {
+                                    selected = Some(clip.id);
+                                }
+                            }
+                            if let Some(id) = selected {
+                                self.select_clip(id);
+                            }
+                            if let Some(index) = self.selected_index() {
+                                let clip = self.clips[index].clone();
+                                if let Some(probe) = clip.probe.as_ref().filter(|_| clip.ready()) {
+                                    ui.separator();
+                                    ui.label(
+                                        egui::RichText::new("Trim selected clip")
+                                            .size(17.0)
+                                            .strong(),
+                                    );
+                                    ui.add_enabled_ui(self.job.is_none(), |ui| {
+                                        let mut start = clip.start;
+                                        let mut end = clip.end;
+                                        ui.label(format!("Start · {}", timecode_precise(start)));
+                                        let start_changed = ui
+                                            .add_sized(
+                                                [ui.available_width(), 48.0],
+                                                egui::Slider::new(
+                                                    &mut start,
+                                                    0.0..=(end - MIN_TRIM).max(0.0),
+                                                )
+                                                .show_value(false),
+                                            )
+                                            .changed();
+                                        ui.label(format!("End · {}", timecode_precise(end)));
+                                        let end_changed = ui
+                                            .add_sized(
+                                                [ui.available_width(), 48.0],
+                                                egui::Slider::new(
+                                                    &mut end,
+                                                    (start + MIN_TRIM).min(probe.duration)
+                                                        ..=probe.duration,
+                                                )
+                                                .show_value(false),
+                                            )
+                                            .changed();
+                                        if start_changed || end_changed {
+                                            if let Err(error) =
+                                                self.set_clip_trim(index, start, end)
+                                            {
+                                                self.notice = Some(error);
+                                            }
+                                            self.preview_source_time =
+                                                if start_changed { start } else { end };
+                                            self.preview_key = None;
+                                        }
+                                        ui.columns(2, |columns| {
+                                            let earlier_width = columns[0].available_width();
+                                            let later_width = columns[1].available_width();
+                                            if columns[0]
+                                                .add_enabled(
+                                                    index > 0,
+                                                    egui::Button::new("Move earlier")
+                                                        .min_size(vec2(earlier_width, 48.0)),
+                                                )
+                                                .clicked()
+                                            {
+                                                let _ = self.move_clip(index, index - 1);
+                                            }
+                                            if columns[1]
+                                                .add_enabled(
+                                                    index + 1 < self.clips.len(),
+                                                    egui::Button::new("Move later")
+                                                        .min_size(vec2(later_width, 48.0)),
+                                                )
+                                                .clicked()
+                                            {
+                                                let _ = self.move_clip(index, index + 1);
+                                            }
+                                        });
+                                    });
+                                }
+                                if ui
+                                    .add_enabled(
+                                        self.job.is_none(),
+                                        egui::Button::new("Remove selected clip")
+                                            .min_size(vec2(ui.available_width(), 48.0)),
+                                    )
+                                    .clicked()
+                                {
+                                    if let Err(error) = self.delete_selected() {
+                                        self.notice = Some(error);
+                                    }
+                                }
+                            }
+                            ui.separator();
+                            ui.label(egui::RichText::new("Export").size(17.0).strong());
+                            ui.add_enabled_ui(self.job.is_none(), |ui| {
+                                if crate::ui_kit::mobile_action_row(
+                                    ui,
+                                    "Mute original audio",
+                                    "volume-x",
+                                    None,
+                                    self.mute_original,
+                                    dark,
+                                )
+                                .clicked()
+                                {
+                                    self.set_mute_original(!self.mute_original);
+                                }
+                                ui.label("Video size");
+                                ui.columns(3, |columns| {
+                                    for (column, (quality, label)) in columns.iter_mut().zip([
+                                        (Quality::Small, "480p"),
+                                        (Quality::Balanced, "720p"),
+                                        (Quality::High, "1080p"),
+                                    ]) {
+                                        if column
+                                            .add(
+                                                egui::Button::new(label)
+                                                    .selected(self.quality == quality)
+                                                    .min_size(vec2(column.available_width(), 48.0)),
+                                            )
+                                            .clicked()
+                                        {
+                                            self.set_quality(quality);
+                                        }
+                                    }
+                                });
+                            });
+                            ui.add_enabled_ui(ready, |ui| {
+                                if crate::ui_kit::mobile_action_row(
+                                    ui,
+                                    "Export video",
+                                    "download",
+                                    Some("Save a new MP4 on this device"),
+                                    false,
+                                    dark,
+                                )
+                                .clicked()
+                                {
+                                    self.phone_export_after_picker = true;
+                                    picker = Some(PickerKind::Output);
+                                }
+                            });
+                            if let Some(status) = &self.export_status {
+                                ui.label(status.phase.label());
+                                if !status.phase.is_terminal() {
+                                    ui.add(
+                                        egui::ProgressBar::new(status.fraction).show_percentage(),
+                                    );
+                                    if ui
+                                        .add_sized(
+                                            [ui.available_width(), 48.0],
+                                            egui::Button::new("Cancel export"),
+                                        )
+                                        .clicked()
+                                    {
+                                        if let Some(job) = &self.job {
+                                            job.cancel();
+                                        }
+                                    }
+                                }
+                                if let Some(error) = &status.error {
+                                    ui.colored_label(ui.visuals().error_fg_color, error);
+                                }
+                                if let Some(path) = &status.output {
+                                    if crate::ui_kit::mobile_action_row(
+                                        ui,
+                                        "Save a copy to…",
+                                        "folder-open",
+                                        Some("Choose a device folder or document provider"),
+                                        false,
+                                        dark,
+                                    )
+                                    .clicked()
+                                    {
+                                        share = Some(("export", path.clone()));
+                                    }
+                                    if crate::ui_kit::mobile_action_row(
+                                        ui,
+                                        "Share video",
+                                        "share-2",
+                                        None,
+                                        false,
+                                        dark,
+                                    )
+                                    .clicked()
+                                    {
+                                        share = Some(("share", path.clone()));
+                                    }
+                                }
+                            }
+                        }
+                        if let Some(notice) = &self.notice {
+                            ui.label(notice);
+                        }
+                    });
+            });
+        if let Some(kind) = picker {
+            self.start_picker(kind, frame, &ctx);
+        }
+        if preview_cut && let Err(error) = self.play_preview() {
+            self.notice = Some(error);
+        }
+        if let Some((operation, path)) = share {
+            #[cfg(target_os = "android")]
+            {
+                let sender = self.worker_tx.clone();
+                let wake = ctx.clone();
+                match std::thread::Builder::new()
+                    .name("Android video share".into())
+                    .spawn(move || {
+                        let result = polymath_android_platform::request(
+                            operation,
+                            serde_json::json!({"path":path,"mime":"video/mp4"}),
+                        )
+                        .map(|_| ());
+                        let _ = sender.send(WorkerMessage::PhoneAction(result));
+                        wake.request_repaint();
+                    }) {
+                    Ok(_) => self.phone_action_pending = true,
+                    Err(error) => self.notice = Some(error.to_string()),
+                }
+            }
+            #[cfg(not(target_os = "android"))]
+            {
+                let _ = (operation, path);
+                self.notice = Some("Device sharing is available in the Android app.".into());
+            }
         }
     }
 

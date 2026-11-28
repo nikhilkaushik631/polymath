@@ -43,7 +43,7 @@ pub fn apply_control_style(ui: &mut Ui) {
     ui.spacing_mut().slider_width = (ui.available_width() - 100.0).max(48.0);
 }
 
-/// Scroll mode lets a finger move a canvas; Edit mode preserves selection/drawing drags.
+/// Scroll mode moves the canvas; Select/Edit mode preserves selection/drawing drags.
 pub fn scroll_mode(ctx: &egui::Context, name: &str) -> bool {
     enabled(ctx)
         && ctx.data(|d| {
@@ -140,6 +140,22 @@ fn icon(name: &str, size: f32, color: egui::Color32) -> egui::Image<'static> {
                 include_bytes!("../../../assets/icons/lucide/pencil.svg"),
             ),
             (
+                "select",
+                include_bytes!("../../../assets/icons/lucide/text-cursor-input.svg"),
+            ),
+            (
+                "selection",
+                include_bytes!("../../../assets/icons/lucide/text-select.svg"),
+            ),
+            (
+                "find",
+                include_bytes!("../../../assets/icons/lucide/search.svg"),
+            ),
+            (
+                "fit",
+                include_bytes!("../../../assets/icons/lucide/maximize.svg"),
+            ),
+            (
                 "save",
                 include_bytes!("../../../assets/icons/lucide/save.svg"),
             ),
@@ -205,7 +221,7 @@ fn action(
     .min_size(Vec2::new(width, 48.0))
     .truncate();
     // Only modes and the drawer are toggles; Save/Undo/etc. stay ordinary buttons.
-    let button = if matches!(glyph, "tools" | "scroll" | "edit") {
+    let button = if matches!(glyph, "tools" | "scroll" | "edit" | "select" | "selection") {
         button.selected(selected)
     } else {
         button
@@ -350,18 +366,21 @@ pub fn toolbar(
                         }
                         if has_mode {
                             let scrolling = scroll_mode(ui.ctx(), name);
+                            let selection_mode = matches!(name, "writer" | "sheets");
                             if action(
                                 ui,
-                                if scrolling { "Scroll" } else { "Edit" },
-                                if scrolling { "scroll" } else { "edit" },
+                                if scrolling { "Scroll" } else if selection_mode { "Select" } else { "Edit" },
+                                if scrolling { "scroll" } else if selection_mode { "selection" } else { "edit" },
                                 width,
                                 true,
                                 true,
                                 colors,
                             )
-                            .on_hover_text(
-                                "Scroll: drag the view. Edit: select, draw or move content.",
-                            )
+                            .on_hover_text(if selection_mode {
+                                "Tap to switch modes. Scroll moves the view; Select lets you drag across text or cells."
+                            } else {
+                                "Tap to switch modes. Scroll moves the view; Edit lets you select and edit slide objects."
+                            })
                             .clicked()
                             {
                                 ui.ctx().data_mut(|d| {
@@ -381,9 +400,15 @@ pub fn toolbar(
                                 "Format" => "format",
                                 "Slides" => "slides",
                                 "Export" => "export",
+                                "Select" => "select",
+                                "Find" => "find",
+                                "Fit" => "fit",
                                 _ => "tools",
                             };
-                            if action(ui, label, glyph, width, false, allowed, colors).clicked() {
+                            let active = name == "reader"
+                                && command == "view.select_tool"
+                                && !scroll_mode(ui.ctx(), name);
+                            if action(ui, label, glyph, width, active, allowed, colors).clicked() {
                                 selected = Some(command.to_owned());
                             }
                         }

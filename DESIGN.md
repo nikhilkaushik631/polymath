@@ -108,3 +108,19 @@ controls. Native screenshot checks must cover light/dark themes and narrow/short
 viewports; desktop preview cannot establish TalkBack, IME, provider or lifecycle
 correctness on Android. See [Android behavior](docs/ANDROID.md) for candidate
 validation status and platform limitations.
+
+### Portrait reading and file actions
+
+Phone headers use one workspace title and an icon-only, named overflow action.
+Home navigation stays in the bottom bar. Reader owns one File actions menu by
+the filename, with Edit, Slideshow when applicable, and Read aloud exposed in
+the file toolbar. Keep long filenames truncated within the allocated row; Export
+has a separate fixed touch target. Sheets use a fixed title/dismiss row and one
+scrolling body. Disabled capabilities remain visible with a useful reason.
+
+EPUB prose uses licensed Literata on portrait paper pages (1:√2) with stable
+margins and line spacing. Zoom reflows text inside the paper and preserves the
+source position. App controls retain the interface font. Select mode lets finger
+drags select text; Scroll mode pans. Reading a PDF page or EPUB chapter never
+requires selecting text first. Raphael preview belongs in Settings and file
+reading actions. Validate 320, 360, 390 and 412 point portrait widths.

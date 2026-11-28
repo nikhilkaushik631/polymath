@@ -1,21 +1,21 @@
 # Platform builds
 
-## Migration candidate status — 2026-11-28
+## Source and verified package status — 2026-11-29
 
-This checkout targets **Polymath 0.8.8, build 66**, using egui 0.37 and pinned
-framework sources in `../framework/`. Android uses version name
-`0.8.8-android-dev` and version code `66`. Windows and Android both use egui;
-GPUI remains a separate macOS app. The installed macOS egui app remains 0.8.6.
+The Android source revision is **Polymath 0.8.9 / code 67** (`0.8.9-android-dev`),
+using egui 0.37 and pinned framework sources in `../framework/`. Its portrait
+UI, selection and native Video changes are in validation. **No 0.8.9 APK or
+replacement DMG is delivered yet.** Windows and Android use egui; GPUI remains a
+separate macOS app.
 
-The **0.8.8 APK is built and development signed**, with package validation
-passed and a matching Desktop copy. It includes the phone redesign and local
-Raphael voice; physical-device and emulator acceptance remain pending. The Mac 0.8.8 DMG passed
-release checks and is delivered in `../../installers/Polymath.dmg`; the migration
-Windows ZIP remains pending. The historical section
-of [Android validation](ANDROID_VALIDATION.md) describes the November 18 build;
-its checksum and emulator results do not validate this migration. No physical
-phone or Windows runtime acceptance is claimed for the current candidate.
-See [upstream migration](UPSTREAM_MIGRATION.md) for source and test evidence.
+The verified **0.8.8/code 66 development APK** and matching Desktop copy remain
+current. The Mac **0.8.8/build 66 DMG** passed release checks and is delivered in
+`../../installers/Polymath.dmg`; the installed Mac app remains **0.8.6**. Windows
+packaging is still pending. Physical-device acceptance remains unverified; an
+actual emulator run for 0.8.9 is planned but has not run. Older emulator results
+and desktop phone previews do not validate this revision. See
+[Android source scope](ANDROID.md),
+[interface review](ANDROID_UI_REVIEW.md) and [upstream migration](UPSTREAM_MIGRATION.md).
 
 The migration depends on sibling engine/framework checkouts and integration
 changes. Exact pins, patches, overlays and the bootstrap script are published on
@@ -93,12 +93,20 @@ A Windows runtime test remains necessary. See [Windows notes](WINDOWS.md).
 
 ## Runtime boundaries
 
-Android disables the Video workspace with a visible explanation. A restored or
+The verified **0.8.8 APK** disables the Video workspace with a visible explanation. A restored or
 requested Video workspace returns Home, and edit-video imports are rejected
 before probing. Compress rejects audio/video files before queueing them; PDF,
 supported Office and image compression remain available. FFmpeg media importing,
 decoding and export are not bundled; a native Android editing pipeline is pending.
 Desktop mobile-preview retains desktop capabilities.
+
+The **0.8.9 source** adds Android-native local Video playback and MP4 export
+through Media3/platform codecs: up to 64 trimmed/reordered clips, cuts and
+mute/original audio. It rejects titles, non-cut transitions, extra audio tracks,
+modified gain and audio-only output; original audio must stay aligned with its
+clip. Native compilation, package checks and actual Android runtime acceptance
+must complete before this is described as delivered. Compress's audio/video
+restriction remains unchanged.
 
 Android includes native Pocket Raphael narration with the verified private voice
 pack. It excludes the desktop Voicebox runtime, Qwen/Lux cloning, audiobook
@@ -116,8 +124,9 @@ hashes and matching notices. See [migration packaging](MIGRATION_PACKAGING.md).
 ## Serial build order and storage
 
 Complete mobile/settings acceptance and patched Voicebox runtime validation first.
-Build one platform at a time. Android and macOS candidates are now verified;
-Windows remains a separate pending deliverable. The optimized
+Build one platform at a time. The 0.8.8 Android and macOS artifacts are verified;
+the 0.8.9 Android source requires new checks and a replacement package. Windows
+remains a separate pending deliverable. The optimized
 macOS candidate command is `./packaging/verify.sh release`; it writes
 `dist/Polymath-verify.app` and `dist/verify/Polymath.dmg` without installing them.
 Run the final security audit after artifacts and their checksums are finalized.

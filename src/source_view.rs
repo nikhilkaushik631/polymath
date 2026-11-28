@@ -40,6 +40,7 @@ struct DelimitedTable {
 
 pub struct SourceFile {
     pub path: String,
+    pub(crate) touch_select: bool,
     pub language: String,
     pub text: String,
     lines: Vec<String>,
@@ -108,6 +109,7 @@ impl SourceFile {
         }
         Ok(Self {
             path: path.to_string_lossy().into_owned(),
+            touch_select: false,
             language,
             text,
             lines,
@@ -338,7 +340,57 @@ fn decode_utf16(bytes: &[u8], little_endian: bool) -> Result<String, String> {
         .map_err(|_| "The file contains invalid UTF-16 text".into())
 }
 
+fn source_selection_sense(ui: &egui::Ui) -> egui::Sense {
+    if ui.ctx().data(|data| {
+        data.get_temp::<bool>(egui::Id::new("source-touch-select"))
+            .unwrap_or(false)
+    }) {
+        // egui Labels otherwise disable drag selection after detecting touch.
+        egui::Sense::click_and_drag()
+    } else {
+        egui::Sense::hover()
+    }
+}
+
+fn source_scroll_input(ui: &egui::Ui) -> egui::scroll_area::ScrollSource {
+    if crate::mobile::enabled(ui.ctx())
+        && ui.ctx().data(|data| {
+            data.get_temp::<bool>(egui::Id::new("source-touch-select"))
+                .unwrap_or(false)
+        })
+        && let Some(path) = ui
+            .ctx()
+            .data(|data| data.get_temp::<String>(egui::Id::new("source-selection-path")))
+    {
+        ui.ctx().data_mut(|data| {
+            data.insert_temp(
+                egui::Id::new("phone-selection-target"),
+                (path, ui.available_rect_before_wrap()),
+            )
+        });
+    }
+    source_scroll_flags(ui)
+}
+
+// Nested table scrollers use the same gesture policy without replacing the
+// document viewport used to attribute settled text selection.
+fn source_scroll_flags(ui: &egui::Ui) -> egui::scroll_area::ScrollSource {
+    if ui.ctx().data(|data| {
+        data.get_temp::<bool>(egui::Id::new("source-touch-select"))
+            .unwrap_or(false)
+    }) {
+        egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL
+    } else {
+        egui::scroll_area::ScrollSource::default()
+    }
+}
+
 pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
+    ui.ctx()
+        .data_mut(|data| data.insert_temp(egui::Id::new("source-touch-select"), file.touch_select));
+    ui.ctx().data_mut(|data| {
+        data.insert_temp(egui::Id::new("source-selection-path"), file.path.clone())
+    });
     let document = egui::Id::new(("source-document", &file.path));
     ui.push_id(document, |ui| show_document(ui, file, dark));
 }
@@ -533,8 +585,13 @@ fn markdown_preview(
     let accent = crate::Workspace::Reader.accent(dark);
     let phone = crate::mobile::enabled(ui.ctx());
     polymath_mobile_ui::apply_scroll_style(ui);
-    polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
-    egui::ScrollArea::vertical()
+    if !ui.ctx().data(|data| {
+        data.get_temp::<bool>(egui::Id::new("source-touch-select"))
+            .unwrap_or(false)
+    }) {
+        polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+    }
+    egui::ScrollArea::vertical().scroll_source(source_scroll_input(ui))
         .id_salt("markdown-preview")
         .auto_shrink([false, false])
         .show(ui, |ui| {
@@ -577,7 +634,7 @@ fn markdown_preview(
                                                     .size(12.5)
                                                     .color(chrome.ink),
                                             )
-                                            .selectable(true),
+                                            .selectable(true).sense(source_selection_sense(ui)),
                                         );
                                     });
                                 ui.add_space(7.0);
@@ -590,7 +647,7 @@ fn markdown_preview(
                                     )
                                 }
                                 FBlock::Table(table) => {
-                                    egui::ScrollArea::horizontal()
+                                    egui::ScrollArea::horizontal().scroll_source(source_scroll_flags(ui))
                                         .id_salt(("markdown-table-scroll", index))
                                         .show(ui, |ui| {
                                             egui::Frame::new()
@@ -682,7 +739,12 @@ fn render_markdown_paragraph(
                 .halign(Align::RIGHT),
             );
             read_aloud_paragraph_menu(
-                ui.add(egui::Label::new(job).selectable(true).wrap()),
+                ui.add(
+                    egui::Label::new(job)
+                        .selectable(true)
+                        .sense(source_selection_sense(ui))
+                        .wrap(),
+                ),
                 para,
                 read_aloud_request,
             );
@@ -695,7 +757,12 @@ fn render_markdown_paragraph(
             .inner_margin(egui::Margin::symmetric(12, 9))
             .show(ui, |ui| {
                 read_aloud_paragraph_menu(
-                    ui.add(egui::Label::new(job).selectable(true).wrap()),
+                    ui.add(
+                        egui::Label::new(job)
+                            .selectable(true)
+                            .sense(source_selection_sense(ui))
+                            .wrap(),
+                    ),
                     para,
                     read_aloud_request,
                 );
@@ -711,7 +778,12 @@ fn render_markdown_paragraph(
             );
         }
         read_aloud_paragraph_menu(
-            ui.add(egui::Label::new(job).selectable(true).wrap()),
+            ui.add(
+                egui::Label::new(job)
+                    .selectable(true)
+                    .sense(source_selection_sense(ui))
+                    .wrap(),
+            ),
             para,
             read_aloud_request,
         );
@@ -874,8 +946,14 @@ fn table_preview(ui: &mut egui::Ui, table: &DelimitedTable, dark: bool) {
     }
     let total_width: f32 = table.widths.iter().sum::<f32>() + table.widths.len() as f32 * 8.0;
     polymath_mobile_ui::apply_scroll_style(ui);
-    polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+    if !ui.ctx().data(|data| {
+        data.get_temp::<bool>(egui::Id::new("source-touch-select"))
+            .unwrap_or(false)
+    }) {
+        polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+    }
     egui::ScrollArea::horizontal()
+        .scroll_source(source_scroll_input(ui))
         .id_salt("source-table-horizontal")
         .auto_shrink([false, false])
         .show(ui, |ui| {
@@ -914,7 +992,8 @@ fn table_preview(ui: &mut egui::Ui, table: &DelimitedTable, dark: bool) {
                                         RichText::new(value).size(12.0).color(chrome.ink),
                                     )
                                     .truncate()
-                                    .selectable(true),
+                                    .selectable(true)
+                                    .sense(source_selection_sense(ui)),
                                 )
                                 .on_hover_text(value);
                             });
@@ -1043,6 +1122,7 @@ impl SourceViewer<'_> {
             _ => "text",
         };
         let mut scroll = egui::ScrollArea::both()
+            .scroll_source(source_scroll_input(ui))
             .id_salt((self.document_id, "source-lines"))
             .auto_shrink([false, false]);
         if let Some(index) = self.jump_to_line.take() {
@@ -1062,7 +1142,12 @@ impl SourceViewer<'_> {
                 // indices. Keep it identical to the spacing used by each row.
                 ui.spacing_mut().item_spacing = vec2(10.0, 0.0);
                 polymath_mobile_ui::apply_scroll_style(ui);
-                polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+                if !ui.ctx().data(|data| {
+                    data.get_temp::<bool>(egui::Id::new("source-touch-select"))
+                        .unwrap_or(false)
+                }) {
+                    polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+                }
                 scroll.show_rows(ui, row_height, self.lines.len(), |ui, range| {
                     for index in range {
                         let line = &self.lines[index];
@@ -1074,7 +1159,8 @@ impl SourceViewer<'_> {
                                         .font(FontId::monospace(11.0))
                                         .color(muted),
                                 )
-                                .halign(Align::RIGHT),
+                                .halign(Align::RIGHT)
+                                .selectable(false),
                             );
                             let mut highlighted = syntax_highlighting::highlight(
                                 ui.ctx(),
@@ -1091,6 +1177,7 @@ impl SourceViewer<'_> {
                             ui.add(
                                 egui::Label::new(highlighted)
                                     .selectable(true)
+                                    .sense(source_selection_sense(ui))
                                     .wrap_mode(TextWrapMode::Extend),
                             );
                         });
@@ -1112,7 +1199,12 @@ impl SourceViewer<'_> {
         ui.add_space(10.0);
         let phone = crate::mobile::enabled(ui.ctx());
         polymath_mobile_ui::apply_scroll_style(ui);
-        polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+        if !ui.ctx().data(|data| {
+            data.get_temp::<bool>(egui::Id::new("source-touch-select"))
+                .unwrap_or(false)
+        }) {
+            polymath_mobile_ui::touch::reading_surface(ui, ui.available_rect_before_wrap());
+        }
         TableBuilder::new(ui)
             .id_salt((self.document_id, "source-outline"))
             .auto_shrink([false, false])
@@ -1523,6 +1615,45 @@ mod tests {
             harness.render().unwrap().save(capture).unwrap();
         }
         fs::remove_file(path).expect("remove fixture");
+    }
+
+    #[test]
+    fn phone_markdown_table_preserves_document_selection_viewport() {
+        use egui_kittest::kittest::Queryable;
+        let path = std::env::temp_dir().join(format!(
+            "polymath-markdown-selection-{}.md",
+            std::process::id()
+        ));
+        fs::write(&path, "Opening paragraph before the table.\n\n| Name | Value |\n| --- | --- |\n| A | B |\n\nClosing paragraph after the table.\n").unwrap();
+        let mut harness = Harness::builder()
+            .with_size(vec2(360.0, 760.0))
+            .build_eframe(|cc| {
+                crate::home_fonts::install(&cc.egui_ctx);
+                cc.egui_ctx
+                    .data_mut(|data| data.insert_temp(egui::Id::new("polymath.mobile"), true));
+                let mut file = SourceFile::load(&path).unwrap();
+                file.touch_select = true;
+                MarkdownFixture(file)
+            });
+        harness.run_steps(4);
+        let (_, target) = harness
+            .ctx
+            .data(|data| {
+                data.get_temp::<(String, egui::Rect)>(egui::Id::new("phone-selection-target"))
+            })
+            .expect("document selection viewport");
+        for label in [
+            "Opening paragraph before the table.",
+            "Closing paragraph after the table.",
+        ] {
+            let paragraph = harness.get_by_label(label).rect();
+            assert!(
+                target.contains_rect(paragraph),
+                "selection target {target:?} must include {label}: {paragraph:?}"
+            );
+        }
+        assert!(harness.ctx.content_rect().contains_rect(target));
+        fs::remove_file(path).unwrap();
     }
 
     #[test]

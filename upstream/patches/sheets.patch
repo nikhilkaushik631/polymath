@@ -462,7 +462,7 @@ index 9df96f1c1e933b041ad50f13d7479c6eea876d00..c834d307b44404351c53b7f4e3449d81
      vec![
          ("Craft", [0xFFFFFF, 0x000000, 0xE8E8E8, 0x0E2841, 0x156082, 0xE97132, 0x196B24, 0x0F9ED5, 0xA02B93, 0x4EA72E, 0x467886, 0x96607D]),
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index 52a0c6482f79dba607fe4095bcbc8de6d398739c..32ff45f1cb2e19999f7ef38fb5e940edd0381732 100644
+index 52a0c6482f79dba607fe4095bcbc8de6d398739c..4b5acfb846e4a707573c95918f136980b86cd6cd 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -1,4 +1,4 @@
@@ -471,7 +471,15 @@ index 52a0c6482f79dba607fe4095bcbc8de6d398739c..32ff45f1cb2e19999f7ef38fb5e940ed
  //!
  //! Every user-visible action is a command with a stable id (`cell.set`, `home.bold`,
  //! `data.sortAscending`…) and JSON parameters. The egui UI, the CLI, the control channel and MCP
-@@ -468,7 +468,7 @@ impl Default for Prefs {
+@@ -25,6 +25,7 @@ pub mod recent;
+ pub mod record;
+ pub mod sample;
+ pub mod selection;
++mod selection_text;
+ pub mod tables;
+ pub mod windows;
+ 
+@@ -468,7 +469,7 @@ impl Default for Prefs {
          Prefs {
              enter_direction: "down".into(),
              autocomplete: true,

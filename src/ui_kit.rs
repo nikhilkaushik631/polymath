@@ -80,6 +80,13 @@ pub(crate) fn mobile_action_sheet(
     let bounds = ctx.content_rect();
     let width = (bounds.width() - 48.0).clamp(160.0, 440.0);
     let mut done = false;
+    let frame = ctx.cumulative_frame_nr();
+    let opening = ctx.data_mut(|data| {
+        let key = id.with("last-visible-frame");
+        let previous = data.get_temp::<u64>(key);
+        data.insert_temp(key, frame);
+        previous.is_none_or(|previous| previous.saturating_add(1) < frame)
+    });
     let owner = id.with("back");
     let escape = craft::keymap::Chord::plain(craft::keymap::Key::Escape);
     craft::ui::runtime::keys::capture(ctx, owner, escape);
@@ -105,15 +112,23 @@ pub(crate) fn mobile_action_sheet(
             ui.spacing_mut().item_spacing = egui::vec2(8.0, 4.0);
             ui.spacing_mut().interact_size = egui::vec2(48.0, 48.0);
             ui.horizontal(|ui| {
-                ui.add_sized(
-                    [width - 72.0, 48.0],
-                    egui::Label::new(egui::RichText::new(title).size(20.0).strong())
-                        .halign(egui::Align::Min)
-                        .truncate(),
+                ui.allocate_ui_with_layout(
+                    egui::vec2(width - 72.0, 48.0),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(title).size(20.0).strong())
+                                .truncate(),
+                        );
+                    },
                 );
-                done = ui
-                    .add_sized([64.0, 48.0], egui::Button::new("Done").frame(false))
-                    .clicked();
+                let dismiss = ui.add_sized([64.0, 48.0], egui::Button::new("Done").frame(false));
+                if opening {
+                    // Sliders otherwise receive initial focus and scroll their
+                    // captions out of view. Keep opening focus in the fixed header.
+                    dismiss.request_focus();
+                }
+                done = dismiss.clicked();
             });
             if let Some(subtitle) = subtitle {
                 ui.add(
@@ -123,11 +138,16 @@ pub(crate) fn mobile_action_sheet(
                 ui.add_space(8.0);
             }
             ui.separator();
-            egui::ScrollArea::vertical()
+            let options = egui::ScrollArea::vertical()
                 .id_salt(id.with("options"))
                 .max_height((bounds.height() - 164.0).max(48.0))
-                .auto_shrink([false, true])
-                .show(ui, content);
+                .auto_shrink([false, true]);
+            let options = if opening {
+                options.vertical_scroll_offset(0.0)
+            } else {
+                options
+            };
+            options.show(ui, content);
         });
     done || back || response.should_close()
 }

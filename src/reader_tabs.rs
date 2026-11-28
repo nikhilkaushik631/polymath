@@ -752,14 +752,16 @@ impl Polymath {
             source.toolbar_in_tab = false;
         }
         egui::Panel::top("polymath-reader-tabs")
-            .exact_size(56.0)
+            .exact_size(108.0)
             .frame(
                 egui::Frame::NONE
                     .fill(colors.surface)
                     .inner_margin(egui::Margin::symmetric(8, 2)),
             )
             .show(ui, |ui| {
-                ui.horizontal_centered(|ui| {
+                // Reserve only this row's 48-point controls; a centered row
+                // consumes the entire panel and pushes quick actions underneath the reader.
+                ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 4.0;
                     let title_width = (ui.available_width() - 104.0).max(48.0);
                     let title = if active.dirty {
@@ -809,6 +811,88 @@ impl Polymath {
                         sheet = 2;
                     }
                 });
+                ui.horizontal(|ui| {
+                    let kind = path.as_deref().and_then(|path| {
+                        if crate::workspace::is_video_path(Path::new(path)) {
+                            Some(Workspace::Video)
+                        } else {
+                            Workspace::for_path(Path::new(path)).ok()
+                        }
+                    });
+                    let is_pdf = path.as_deref().is_some_and(|path| {
+                        Path::new(path)
+                            .extension()
+                            .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
+                    });
+                    let editable = is_pdf
+                        || matches!(
+                            kind,
+                            Some(
+                                Workspace::Writer
+                                    | Workspace::Sheets
+                                    | Workspace::Slides
+                                    | Workspace::Images
+                                    | Workspace::Video
+                            )
+                        );
+                    let selectable = self
+                        .source
+                        .as_ref()
+                        .is_some_and(|source| source.speech_text().is_some());
+                    let slots = 1
+                        + usize::from(editable)
+                        + usize::from(selectable)
+                        + usize::from(kind == Some(Workspace::Slides));
+                    let width = (ui.available_width() - (slots - 1) as f32 * 8.0) / slots as f32;
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    if editable
+                        && ui
+                            .add_sized([width, 48.0], egui::Button::new("Edit").truncate())
+                            .clicked()
+                        && let Some(path) = path.as_deref()
+                        && let Err(error) = self.open_for_edit(path, &ctx)
+                    {
+                        self.notice = Some(error);
+                    }
+                    if selectable && let Some(source) = &mut self.source {
+                        if ui
+                            .add_sized(
+                                [width, 48.0],
+                                egui::Button::new(if source.touch_select {
+                                    "Scroll"
+                                } else {
+                                    "Select"
+                                })
+                                .selected(source.touch_select)
+                                .truncate(),
+                            )
+                            .clicked()
+                        {
+                            source.touch_select = !source.touch_select;
+                            ctx.data_mut(|data| {
+                                data.remove::<(String, String)>(egui::Id::new(
+                                    "phone-document-selection",
+                                ));
+                            });
+                        }
+                    }
+                    if kind == Some(Workspace::Slides)
+                        && ui
+                            .add_sized([width, 48.0], egui::Button::new("Slideshow").truncate())
+                            .clicked()
+                        && let Some(path) = path.as_deref()
+                        && let Err(error) = self.present_slides(path, 0, &ctx)
+                    {
+                        self.notice = Some(error);
+                    }
+                    if ui
+                        .add_sized([width, 48.0], egui::Button::new("Read aloud").truncate())
+                        .clicked()
+                    {
+                        // Always discoverable, including while extraction/voice startup is pending.
+                        sheet = 2;
+                    }
+                });
             });
         if sheet == 1 {
             let title = format!("Open files · {}", tabs.len());
@@ -852,6 +936,8 @@ impl Polymath {
                 Some(&active.title),
                 self.dark,
                 |ui| {
+                    performed |= self.mobile_file_actions(ui);
+                    ui.separator();
                     if let Some(path) = path.as_ref() {
                         let favorite = self.reading_memory.is_favorite(path);
                         if crate::ui_kit::mobile_action_row(

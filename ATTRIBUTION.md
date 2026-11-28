@@ -44,6 +44,15 @@ The bundled multilingual `ggml-small-q5_1.bin` is a converted [OpenAI Whisper](h
 
 ## Inter interface font and Lucide controls
 
+Phone playback and narration use `play.svg` and `headphones.svg`, copied unchanged
+from the pinned framework's Lucide Static 1.63.0 assets. Their ISC/MIT notices are
+retained in `assets/icons/LICENSE-lucide.txt` and packaged with platform notices.
+
+| File | SHA-256 |
+| --- | --- |
+| assets/icons/lucide/play.svg | 1682fc1b9485ea76673e88988a7d08d563d12fcdab662d43dbe1cc5ef2c4b299 |
+| assets/icons/lucide/headphones.svg | dfa62365292d9e8295b36f6f415c37244e137fef53613ec3f3b27f4b2c1fecf2 |
+
 Home embeds Inter Regular, Medium and Semibold from `../reader/assets/fonts`, licensed under SIL OFL-1.1 by the Inter Project Authors (including Rasmus Andersson), source https://github.com/rsms/inter. The license is `../reader/assets/fonts/OFL-Inter.txt` and is copied into the bundle. The theme controls use the vendored Lucide `sun` and `moon` SVGs; the library uses `clock`, `folder`, `folder-plus` and `search`. These retain the Lucide/Feather ISC and MIT notices in `../reader/assets/icons/LICENSE-lucide.txt`. Source, version and individual hashes are recorded in `../reader/ATTRIBUTION.toml`, included in every bundle. All assets load locally.
 
 ## Previous Manrope interface font
@@ -78,3 +87,10 @@ The Polymath-authored `packaging/PolymathAndroid.c` worker and `assets/icons/and
 `vendor/rfd` is based on rfd 0.17.2 (MIT), and `vendor/arboard` on arboard 3.6.1 (MIT OR Apache-2.0). Their upstream license files remain alongside the source. Polymath adds Android-only document-picker, message-dialog and text/HTML clipboard adapters; desktop backends retain upstream behavior. The Android Activity, private request bridge and mobile controls are Polymath-authored, MIT OR Apache-2.0. AndroidX GameActivity 4.4.0, Core 1.16.0 and AppCompat 1.7.1 use Apache-2.0. Android's launcher image is an unchanged copy of the original `assets/icons/polymath-1024.png`; no new third-party artwork is used. `packaging/platform-notices.py` collects project and embedded-font notices into platform packages.
 
 - `assets/icons/lucide/*.svg`: Lucide contributors, retained from the existing Reader icon set; ISC (`assets/icons/lucide/LICENSE-lucide.txt`).
+
+## EPUB book typography
+
+`assets/fonts/literata/` contains Literata regular and italic variable fonts from
+[Google Fonts](https://github.com/google/fonts/tree/main/ofl/literata), licensed
+under the SIL Open Font License 1.1 (`OFL.txt` alongside the fonts). Literata is
+used for EPUB book text; application controls retain the existing interface font.

@@ -1,6 +1,6 @@
 # Polymath for Android
 
-**Current development APK:** version `0.8.8-android-dev`, code `66`, egui 0.37,
+**Last verified development APK:** version `0.8.8-android-dev`, code `66`, egui 0.37,
 Android API 26 minimum and API 35 target. The ARM64 APK is built, package-verified
 and copied to `~/Desktop/Polymath.apk`, replacing 0.8.7/code 65. It retains the same
 development signing certificate. Physical-device and emulator acceptance remain
@@ -13,7 +13,45 @@ the desktop **Android files** USB workspace and from the GPUI app. The APK exclu
 the desktop USB/MTP transfer worker at compile time; a restored desktop transfer
 workspace redirects to Home. Use Android’s native picker to import and export.
 
-## Phone layout
+## Portrait revision in source — 0.8.9 / code 67
+
+The next Android source revision is **0.8.9-android-dev, code 67**. Compilation,
+focused regressions and native portrait review are in progress; no replacement
+APK is delivered yet. The Desktop APK and its receipt below remain **0.8.8/code
+66**. The Mac DMG remains 0.8.8/build 66 and the installed Mac app remains 0.8.6.
+
+The Android activity is locked to portrait. The source changes target widths
+of 320, 360, 390 and 412 points:
+
+- A simpler header keeps navigation separate from the current file's actions.
+  **File actions** groups Edit, presentation Slideshow, Copy selection and
+  **Read aloud**; Settings includes a local **Raphael voice preview**.
+- Reader exposes **Select text** separately from scrolling. EPUB uses book-like
+  page proportions and bundled, licensed Literata text; document fonts in the
+  editors remain separate from phone chrome.
+- Writer and Sheets distinguish **Scroll** from **Select**; Slides retains
+  **Edit**. Writer adds held-finger word selection and word-range dragging;
+  Slides uses long-press word selection. Sheets keeps cell/range selection and
+  its long-press Copy menu. Selection narration uses read-only bounded queries,
+  preserving document contents and the clipboard.
+- Images keeps Polymath's window identity, uses a compact Settings category
+  selector, and reserves visible dialog actions outside scrolling forms.
+  Crop, masks, photo information and face naming receive touch-sized controls.
+  Upstream About and license attribution remain intact.
+- Android Video gains a native local player and MP4 exporter for up to **64
+  clips**: trim, reorder, cuts and mute/original audio. It does not bundle
+  desktop FFmpeg. Titles, non-cut transitions, added audio tracks, changed audio
+  gain and audio-only export are unsupported and rejected rather than silently
+  omitted. Original audio must stay aligned with its clip. Codec/device support
+  and exported playback still need Android testing.
+
+An actual emulator run is planned but **has not run for 0.8.9**. Before replacing
+the verified APK, check portrait layouts and selection on Android, private-file
+import/export, Video playback/export/cancellation, Raphael playback/Stop, Back,
+keyboard insets and background/resume. Desktop preview checks alone do not
+establish those Android behaviors. No new package hash or delivery is claimed.
+
+## Phone layout in the verified 0.8.8 APK
 
 - **Home** puts **Open a file** first, then real recent documents and a compact
   two-column workspace grid. Empty states explain how to start without invented
@@ -184,6 +222,9 @@ keyboard, TalkBack or touch testing.
 
 ## Platform boundaries
 
+The following Video restriction describes the verified **0.8.8/code 66 APK**;
+the native Video implementation above is 0.8.9 source awaiting validation.
+
 The Android phone layout covers Reader/PDF Tools, Writer, Sheets, Slides, Images,
 Whiteboard and Compress. The existing engines remain responsible for document
 features; not every desktop helper is an Android implementation. **Video** stays
@@ -192,8 +233,8 @@ that workspace returns Home; edit-video imports are rejected before probing the
 file. Compress rejects audio/video files before adding them to its queue; PDFs,
 supported Office documents and images remain available.
 
-Video importing, decoding and export require the desktop FFmpeg pipeline. An
-Android-native media editing pipeline is pending. The desktop `--mobile-preview`
+Video importing, decoding and export require the desktop FFmpeg pipeline. The
+0.8.9 source adds the limited native editing pipeline described above. The desktop `--mobile-preview`
 retains desktop media capabilities and does not demonstrate Android support.
 macOS speech, global dictation, clipboard history, Apple AI and USB browsing are
 not Android features. ZIP
@@ -231,6 +272,6 @@ font pack or proprietary system font was downloaded or bundled for this build.
 
 ## Phone redesign follow-up
 
-See [Android interface review](ANDROID_UI_REVIEW.md) for the 0.8.8/code 66 surface
-inventory and remaining device checks. The shared APK is now 0.8.8/code 66;
-package verification is complete.
+See [Android interface review](ANDROID_UI_REVIEW.md) for the 0.8.9 source
+revision and historical 0.8.8 evidence. The shared APK remains 0.8.8/code 66;
+its package verification does not validate the newer source.

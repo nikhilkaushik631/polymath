@@ -2,7 +2,7 @@
 
 One local macOS application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-This migration checkout targets **0.8.8 (build 66)**. The Android development APK (code 66) and Mac candidate DMG are built and verified. The installed Mac app remains 0.8.6; physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The last verified packages are **0.8.8 (build 66)**: the Android development APK (code 66) and Mac candidate DMG. Android source has advanced to **0.8.9 (code 67)**, with validation in progress; it has not replaced those artifacts. The installed Mac app remains 0.8.6; physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 ## Current delivery status — 29 November 2026
 
@@ -127,3 +127,13 @@ The current egui build is installed as `/Applications/Polymath.app`; launch it w
 ## Windows and Android (egui)
 
 The platform work uses egui for both Windows and Android. Android has a dedicated phone layout over the shared engines; GPUI remains a separate desktop application. See [Android usage](docs/ANDROID.md) and [build status, requirements and limitations](docs/PLATFORM_BUILDS.md).
+
+### Android portrait revision (0.8.9 / build 67, validation in progress)
+
+The next APK adds a simpler phone header, bounded file rows, file-specific Edit
+and Slideshow actions, and Read aloud in File actions. Settings includes a
+Raphael voice preview. Reader has explicit PDF text selection and EPUB book
+pages with bundled Literata typography. Images uses compact phone sheets;
+Android Video adds local playback and cut/trim/reorder MP4 export. This source
+revision is not yet the verified Desktop APK; the delivered 0.8.8 artifact above
+remains current until its replacement passes packaging checks.

@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/google/fonts/tree/main/ofl/literata",
+  "license": "SIL Open Font License 1.1",
+  "use": "EPUB prose only",
+  "files": [
+    {
+      "file": "Literata-Italic[opsz,wght].ttf",
+      "bytes": 902728,
+      "sha256": "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465"
+    },
+    {
+      "file": "Literata[opsz,wght].ttf",
+      "bytes": 955132,
+      "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+    },
+    {
+      "file": "OFL.txt",
+      "bytes": 4389,
+      "sha256": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e"
+    }
+  ]
+}

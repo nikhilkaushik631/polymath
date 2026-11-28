@@ -2,6 +2,11 @@
 //! Generated from the contents of assets/icons/.
 
 pub static ICONS: &[(&str, &[u8])] = &[
+    ("play", include_bytes!("../assets/icons/lucide/play.svg")),
+    (
+        "headphones",
+        include_bytes!("../assets/icons/lucide/headphones.svg"),
+    ),
     (
         "accessibility",
         include_bytes!("../assets/icons/lucide/accessibility.svg"),

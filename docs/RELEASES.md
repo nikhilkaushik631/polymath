@@ -5,7 +5,7 @@
 As of 2026-11-25, `/Applications/Polymath.app` contains egui 0.8.6 build 64
 with shared header/tabs, Settings and presentation fixes, and `/Applications/Polymath GPUI.app` contains the GPUI
 migration build. The earlier relocation of preview bundles on November 17
-preserved their version numbers; the egui update on November 25 is a new release. The obsolete `../installers/Polymath.dmg` was removed on 2026-11-24 at the user’s request to reclaim storage. Keep one installed app per framework and remove
+preserved their version numbers; the egui update on November 25 is a new release. The obsolete installer was removed on 2026-11-24 at the user’s request to reclaim storage; a newly verified 0.8.8 installer has since been delivered to `../../installers/Polymath.dmg`. Keep one installed app per framework and remove
 superseded development copies after the replacement has been verified.
 
 ## Versioning
@@ -36,13 +36,38 @@ Version `0.8.6` uses build 64 and fits one centered slide in Reader's presentati
 fullscreen. It hides annotation tools and restores the reading layout and zoom
 on exit. The separate Slides editor's Present action remains available. Settings gains a compact responsive modal, theme previews, keyboard-safe dismissal and reading controls ahead of the expandable custom-voice form. The shared header and opened-file tabs now use consistent spacing and controls across all desktop workspaces; Reader groups presentation/editing actions and puts file utilities beside its tabs. File tabs use a tinted active state, fixed Open action, overflow arrows and an all-files menu shared with the document editors.
 
-## Migration candidate
+## Verified migration packages — 0.8.8 / build 66
 
-The migration checkout targets `0.8.8`, macOS build `66` and Android version code `66`. These identify the candidate, not an installed release. Preserve the installed `0.8.6` record until candidate validation and installation are complete. See [migration packaging](MIGRATION_PACKAGING.md).
+The delivered Android development APK remains **0.8.8-android-dev, version code
+66**, at `dist/android/Polymath-arm64-debug.apk` and `~/Desktop/Polymath.apk`.
+Its signature, package contents and native-library alignment were verified;
+this is not full device acceptance. See [the Android receipt](validation/android-0.8.8.json).
 
-The candidate selects the locally built Voicebox 0.7.0 runtime from source pin
-`a24f8ad99e024c6668bd74a536d5f5a97ed301a0`. Offline runtime checks passed for
-profile metadata, synthetic sample preprocessing and chaptered audiobook exports;
-no TTS weights were downloaded. The shared installer directory preserves the
-runtime hash, dependency freeze and license inventory. This does not establish
-installation or full application release validation.
+The delivered macOS DMG remains **0.8.8, build 66**, at
+`../../installers/Polymath.dmg`. Candidate app, native checks, signing and mounted
+DMG verification passed; see [the macOS receipt](validation/macos-0.8.8.json).
+Delivery did not replace the installed **0.8.6, build 64** app.
+
+The Mac package includes the locally built lean Voicebox 0.7.0 runtime from
+source pin `a24f8ad99e024c6668bd74a536d5f5a97ed301a0`. Its runtime hash,
+dependency freeze, licenses and isolated profile-migration/export checks are
+preserved under `../../installers/voicebox/`. No TTS weights were downloaded.
+
+## Android portrait revision in source — 0.8.9 / code 67
+
+Source now targets **0.8.9-android-dev, version code 67**. Validation is in
+progress; **no 0.8.9 APK has been delivered**. The 0.8.8 APK and Mac DMG above
+remain the verified packages.
+
+The revision simplifies the phone header and File actions, adds contextual
+read-aloud and a Raphael preview, separates scrolling from text selection,
+restores book-like EPUB proportions, and adapts Images forms and dialogs for
+portrait phones. Android Video adds local MP4 trim, reorder, cuts and mute;
+additional audio, effects and non-cut transitions remain unsupported. See
+[Android source status and limits](ANDROID.md).
+
+SDK and NDK tooling are available. A real Android emulator is being prepared;
+0.8.9 emulator/device acceptance has **not** run. Host regression and preview
+checks do not establish Android touch, keyboard, lifecycle, narration or codec
+behavior. Record new artifact hashes and device results before replacing the
+verified delivery records. See [migration packaging](MIGRATION_PACKAGING.md).

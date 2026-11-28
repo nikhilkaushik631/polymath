@@ -46,6 +46,7 @@ public final class PolymathActivity extends GameActivity {
     private AudioFocusRequest speechFocus;
     private String speechSession;
     private PocketAudio speechAudio;
+    private PolymathVideo video;
     static { System.loadLibrary("polymath_android"); }
 
     @Override protected void onCreate(Bundle state) {
@@ -56,6 +57,7 @@ public final class PolymathActivity extends GameActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { queueBackRequest(); }
         });
+        video = new PolymathVideo(this);
         requests = new File(getFilesDir(), "platform-requests");
         requests.mkdirs();
         new File(getFilesDir(), "Documents").mkdirs();
@@ -108,6 +110,7 @@ public final class PolymathActivity extends GameActivity {
     }
     @Override protected void onPause() {
         resumed = false;
+        if (video != null) video.pause();
         stopSpeechFocus("Playback stopped because Polymath left the foreground");
         try { writeAtomic(new File(getFilesDir(), "save-request.json"), new JSONObject()); }
         catch (Exception error) { showError(error); }
@@ -116,6 +119,7 @@ public final class PolymathActivity extends GameActivity {
     @Override protected void onDestroy() {
         destroyed = true;
         resumed = false;
+        if (video != null) video.close();
         stopSpeechFocus("Playback stopped because Polymath closed");
         if (pending != null) reply(JSONObject.NULL);
         handler.removeCallbacks(poll);
@@ -226,6 +230,30 @@ public final class PolymathActivity extends GameActivity {
     }
     private void handle(String operation, JSONObject args) throws Exception {
         switch (operation) {
+            case "video.probe":
+            case "video.thumbnail": {
+                File request = pending;
+                io.execute(() -> {
+                    try {
+                        JSONObject value = operation.equals("video.probe")
+                            ? video.probe(args.getString("path")) : video.thumbnail(args);
+                        handler.post(() -> { if (!destroyed && pending == request) reply(value); });
+                    } catch (Exception error) {
+                        handler.post(() -> { if (!destroyed && pending == request) fail(error); });
+                    }
+                });
+                break;
+            }
+            case "video.play":
+                if (!resumed) throw new IOException("Reopen Polymath to preview video");
+                stopSpeechFocus("Narration stopped for video playback");
+                video.play(args);
+                reply(JSONObject.NULL);
+                break;
+            case "video.export":
+                if (!resumed) throw new IOException("Reopen Polymath to export video");
+                reply(video.export(args));
+                break;
             case "audio.start": {
                 String session = args.getString("session");
                 if (!session.matches("[0-9]+-[0-9]+") || session.length() > 64) throw new IOException("Invalid audio session");

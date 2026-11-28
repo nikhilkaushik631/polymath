@@ -10,9 +10,18 @@ import tomllib
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("destination", type=Path)
-parser.add_argument("--target", choices=("windows",))
+parser.add_argument("--target", choices=("windows", "android"))
 args = parser.parse_args()
 destination = args.destination.resolve()
+if args.target == "android":
+    # Versioned notices for the Java device-codec implementation. These remain
+    # source controlled; generated APK assets can be rebuilt from this directory.
+    android_notices = root / "android/licenses"
+    for path in android_notices.rglob("*"):
+        if path.is_file():
+            target = destination / "android-media" / path.relative_to(android_notices)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
 projects = {"polymath": root}
 projects["polymath-pocket-voice"] = root / "crates/pocket-voice"
 projects.update({name: root.parent / name for name in ("reader", "writer", "sheets", "slides", "lightcraft")})

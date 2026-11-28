@@ -1111,7 +1111,7 @@ index ff05745afd53c96e80a7942d57fc9e772c6d4375..dc10e4f89f81605e8b0fd4f741c9a20d
  /// The square ArtCraft mark at `size`.
  pub(crate) fn mark(ui: &mut egui::Ui, size: PictureSize) {
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index eff7d08b73b6458dae587ca068ae73ba23fd3606..1f137a3b377c6f8445b40892814922e2d917e372 100644
+index eff7d08b73b6458dae587ca068ae73ba23fd3606..4c4c0419ea67e864f18b94b152111ca55f5ec598 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
 @@ -180,6 +180,8 @@ pub struct DocView {
@@ -1183,7 +1183,15 @@ index eff7d08b73b6458dae587ca068ae73ba23fd3606..1f137a3b377c6f8445b40892814922e2
  
      let preparing = app.is_preparing();
      // Prepare a form ▸ Calculation order: the order's steps and links on the page.
-@@ -1829,6 +1849,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+@@ -1762,6 +1782,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+         viewport: Rect::NOTHING,
+         view: CanvasView::new(Rect::NOTHING, craft::behavior::kurbo::Point::ORIGIN, 1.0),
+         button_held: false,
++        touch_selection: mobile && !polymath_mobile_ui::scroll_mode(ui.ctx(), "reader"),
+         text_style: &app.text_style,
+         allowed,
+         can_modify,
+@@ -1829,6 +1850,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
          .push_id(view_key, |ui| {
              PageView::new(tl!("Pages"), &source, state, DataColor::new(paper))
                  .navigation(navigation)
@@ -1191,6 +1199,209 @@ index eff7d08b73b6458dae587ca068ae73ba23fd3606..1f137a3b377c6f8445b40892814922e2
                  .border(border)
                  .pasteboard(surround)
                  .keep(&keep)
+diff --git a/crates/ui-egui/src/canvas/page_select.rs b/crates/ui-egui/src/canvas/page_select.rs
+index 71183c7f399ccaac29e2433a1476aea15f6d4e58..f7fd36a159765a646cc8a20bb7d53583fe10ec7b 100644
+--- a/crates/ui-egui/src/canvas/page_select.rs
++++ b/crates/ui-egui/src/canvas/page_select.rs
+@@ -52,6 +52,7 @@ pub(crate) struct PageSelectTool<'a> {
+     /// Cap multi-click selection at a word (double-click): markup tools mark a double-clicked word
+     /// without letting further rapid clicks widen to line/page selections.
+     cap_clicks: bool,
++    touch_words: bool,
+     /// Whether `drag` ran in the active gesture: a plain single click without a drag clears the
+     /// single-glyph press anchor on release, as production's text selection did.
+     dragged: &'a mut bool,
+@@ -74,7 +75,17 @@ impl<'a> PageSelectTool<'a> {
+         generation: u64,
+         dragged: &'a mut bool,
+     ) -> Self {
+-        Self { text: TextSelectTool::new(pages, texts, text), info, picks, xforms, generation, cap_clicks: false, dragged, column: false }
++        Self {
++            text: TextSelectTool::new(pages, texts, text),
++            info,
++            picks,
++            xforms,
++            generation,
++            cap_clicks: false,
++            touch_words: false,
++            dragged,
++            column: false,
++        }
+     }
+ 
+     /// The Column Select tool is active.
+@@ -90,6 +101,23 @@ impl<'a> PageSelectTool<'a> {
+         self
+     }
+ 
++    /// In deliberate phone selection mode, a single tap selects a whole word.
++    /// Normal phone swipes are intercepted by the reading surface before this tool.
++    pub(crate) fn touch_words(mut self, enabled: bool) -> Self {
++        self.touch_words = enabled;
++        self
++    }
++
++    fn effective_clicks(&self, clicks: u32) -> u32 {
++        if self.touch_words {
++            2
++        } else if self.cap_clicks && clicks > 2 {
++            1
++        } else {
++            clicks
++        }
++    }
++
+     /// A press asks for the picture under it, unless it is a double click or more, which select text.
+     fn pick(&mut self, pointer: &ToolPointer) {
+         self.picks.let_go();
+@@ -114,7 +142,7 @@ impl CanvasTool for PageSelectTool<'_> {
+         // would keep the bar hidden.
+         *self.picks.dismissed = None;
+         *self.dragged = false;
+-        let capped = if self.cap_clicks && pointer.clicks > 2 { pointer.clicks(1) } else { *pointer };
++        let capped = pointer.clicks(self.effective_clicks(pointer.clicks));
+         let action = self.text.press(&capped, cx);
+         self.pick(&capped);
+         if action == ToolAction::Done && self.picks.pending.is_some() { ToolAction::Claimed } else { action }
+@@ -127,8 +155,8 @@ impl CanvasTool for PageSelectTool<'_> {
+     }
+ 
+     fn release(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) {
+-        let clicks = if self.cap_clicks && pointer.clicks > 2 { 1 } else { pointer.clicks };
+-        self.text.release(pointer, cx);
++        let clicks = self.effective_clicks(pointer.clicks);
++        self.text.release(&pointer.clicks(clicks), cx);
+         if !*self.dragged && clicks < 2 && !pointer.mods.shift {
+             self.text.key(&ToolKey::Cancel, cx);
+         }
+diff --git a/crates/ui-egui/src/canvas/page_tools.rs b/crates/ui-egui/src/canvas/page_tools.rs
+index 36f2c06f47f0f126e519bfd6ca0fc6d64c6440fa..d177ec0177d0ec1533b8a3ee50e0d444d2cbe696 100644
+--- a/crates/ui-egui/src/canvas/page_tools.rs
++++ b/crates/ui-egui/src/canvas/page_tools.rs
+@@ -79,6 +79,7 @@ pub(crate) struct PageToolCx<'a> {
+     /// A pointer button is down this pass, filled from the body each run as `pages` is: a key waits for it to come
+     /// up where the press held would then name another item.
+     pub(crate) button_held: bool,
++    pub(crate) touch_selection: bool,
+     /// The style new text gets (Edit a PDF ▸ Format text).
+     pub(crate) text_style: &'a pdfcraft_engine::AddedText,
+     /// The document allows comments.
+@@ -304,7 +305,9 @@ pub(crate) fn page_tool<'a>(
+         QuickTool::Select | QuickTool::ColumnSelect | QuickTool::Comment(_) | QuickTool::Redact => {
+             let texts: &'a DocTexts<'a> = texts_slot.insert(DocTexts::new(&session.texts, &session.text_failed, cx.rotation, cx.sizes));
+             let picks = PickSlots::new(&mut session.pending_pick, &mut session.picked_image, &mut session.actions_dismissed);
+-            let select = select_tool(&cx, &mut session.text, texts, picks, xforms, &mut session.select_dragged).cap_clicks(tool != QuickTool::Select);
++            let select = select_tool(&cx, &mut session.text, texts, picks, xforms, &mut session.select_dragged)
++                .cap_clicks(tool != QuickTool::Select)
++                .touch_words(cx.touch_selection && tool == QuickTool::Select);
+             let over_text = {
+                 let pages = cx.pages;
+                 move |at: Pos2| {
+diff --git a/crates/ui-egui/src/canvas/selection.rs b/crates/ui-egui/src/canvas/selection.rs
+index 02bebad50a16062f62746e8106361d8330f06ff6..fdf0fd654b847b1869c3a51ee8cd536a412da0a3 100644
+--- a/crates/ui-egui/src/canvas/selection.rs
++++ b/crates/ui-egui/src/canvas/selection.rs
+@@ -460,6 +460,7 @@ enum SelectionAction {
+     Markup(comments::CommentTool),
+     Replace,
+     Copy,
++    Done,
+ }
+ 
+ /// Edits that each add a page's part of something marked on a text selection, as one undo step:
+@@ -537,24 +538,70 @@ pub(super) fn selection_bar(
+     // A comment or a replacement sits on one page: across pages, only markup and Copy.
+     let across_pages = selection.pages().start() != selection.pages().end();
+     let mut chosen = None;
++    let phone = polymath_mobile_ui::enabled(ui.ctx());
+     TaskBar::fixed(tl!("Selection"), &anchor).show(ui, body.rect, |ui, _| {
+-        for (label, action) in [
+-            (tl!("Add comment"), SelectionAction::Note),
+-            (tl!("Highlight"), SelectionAction::Markup(comments::CommentTool::Highlight)),
+-            (tl!("Underline"), SelectionAction::Markup(comments::CommentTool::Underline)),
+-            (tl!("Strikethrough"), SelectionAction::Markup(comments::CommentTool::StrikeOut)),
+-            (tl!("Replace text"), SelectionAction::Replace),
+-        ] {
+-            let one_page_only = matches!(action, SelectionAction::Note | SelectionAction::Replace);
+-            if Button::new(label).enabled(can_comment && !(across_pages && one_page_only)).show(ui).clicked() {
+-                chosen = Some(action);
++        if phone {
++            polymath_mobile_ui::apply_control_style(ui);
++            let width = (body.rect.width() - 32.0).clamp(240.0, 360.0);
++            ui.set_max_width(width);
++            let cell = ((width - 24.0) / 4.0).max(48.0);
++            ui.horizontal(|ui| {
++                ui.spacing_mut().button_padding.x = 4.0;
++                ui.spacing_mut().item_spacing.x = 8.0;
++                for (label, action, enabled) in [
++                    (tl!("Copy"), SelectionAction::Copy, can_copy),
++                    (tl!("Highlight"), SelectionAction::Markup(comments::CommentTool::Highlight), can_comment),
++                ] {
++                    if ui.add_enabled(enabled, egui::Button::new(egui::RichText::new(label).size(13.0)).min_size(egui::vec2(cell, 48.0))).clicked() {
++                        chosen = Some(action);
++                    }
++                }
++                egui::containers::menu::MenuButton::from_button(
++                    egui::Button::new(egui::RichText::new(tl!("More")).size(13.0)).min_size(egui::vec2(cell, 48.0)),
++                )
++                .ui(ui, |ui| {
++                    ui.set_min_width(208.0);
++                    for (label, action, enabled) in [
++                        (tl!("Add comment"), SelectionAction::Note, can_comment && !across_pages),
++                        (tl!("Underline"), SelectionAction::Markup(comments::CommentTool::Underline), can_comment),
++                        (tl!("Strikethrough"), SelectionAction::Markup(comments::CommentTool::StrikeOut), can_comment),
++                        (tl!("Replace text"), SelectionAction::Replace, can_comment && !across_pages),
++                    ] {
++                        if ui.add_enabled(enabled, egui::Button::new("").left_text(label).min_size(egui::vec2(ui.available_width(), 48.0))).clicked()
++                        {
++                            chosen = Some(action);
++                            ui.close();
++                        }
++                    }
++                });
++                if ui.add_sized([cell, 48.0], egui::Button::new(egui::RichText::new(tl!("Done")).size(13.0))).clicked() {
++                    chosen = Some(SelectionAction::Done);
++                }
++            });
++        } else {
++            for (label, action) in [
++                (tl!("Add comment"), SelectionAction::Note),
++                (tl!("Highlight"), SelectionAction::Markup(comments::CommentTool::Highlight)),
++                (tl!("Underline"), SelectionAction::Markup(comments::CommentTool::Underline)),
++                (tl!("Strikethrough"), SelectionAction::Markup(comments::CommentTool::StrikeOut)),
++                (tl!("Replace text"), SelectionAction::Replace),
++            ] {
++                let one_page_only = matches!(action, SelectionAction::Note | SelectionAction::Replace);
++                if Button::new(label).enabled(can_comment && !(across_pages && one_page_only)).show(ui).clicked() {
++                    chosen = Some(action);
++                }
++            }
++            if Button::new(tl!("Copy")).enabled(can_copy).show(ui).clicked() {
++                chosen = Some(SelectionAction::Copy);
+             }
+-        }
+-        if Button::new(tl!("Copy")).enabled(can_copy).show(ui).clicked() {
+-            chosen = Some(SelectionAction::Copy);
+         }
+     });
+     let Some(action) = chosen else { return false };
++    if let SelectionAction::Done = action {
++        session.clear_selection();
++        ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("mobile-scroll-mode", "reader")), true));
++        return false;
++    }
+     if let SelectionAction::Copy = action {
+         // Copying closes the bar but keeps the words selected, for ⌘C or a second action.
+         session.actions_dismissed = Some(selection);
+@@ -595,7 +642,7 @@ pub(super) fn selection_bar(
+             session.pending_edit = session.selection_marks_edit(edits.collect(), head_page_of(&selection));
+         }
+         // Copy is dispatched through the app after the view borrow ends.
+-        SelectionAction::Copy => {}
++        SelectionAction::Copy | SelectionAction::Done => {}
+     }
+     false
+ }
 diff --git a/crates/ui-egui/src/canvas/zoom.rs b/crates/ui-egui/src/canvas/zoom.rs
 index 08dee8eb269d37f7baae1ea5d8ff80334fbbd09f..d760975658bd1f9e57b5b6e5a4a1e0dde0f7b933 100644
 --- a/crates/ui-egui/src/canvas/zoom.rs
@@ -1207,10 +1418,10 @@ index 08dee8eb269d37f7baae1ea5d8ff80334fbbd09f..d760975658bd1f9e57b5b6e5a4a1e0dd
              self.view.fit = Fit::Page;
              self.view.go_to(self.view.current);
 diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
-index babb1ef5d0462de5649f47d774bb2eec584d4abd..1e7d91acc3a974dc82824d04a8e7515118c7878b 100644
+index babb1ef5d0462de5649f47d774bb2eec584d4abd..c76a45e3afe2845d9d66087444106a6d7b64226d 100644
 --- a/crates/ui-egui/src/chrome.rs
 +++ b/crates/ui-egui/src/chrome.rs
-@@ -28,10 +28,27 @@ pub(crate) const HOME_ICON: &str = "home";
+@@ -28,11 +28,37 @@ pub(crate) const HOME_ICON: &str = "home";
  pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
      // Production's dialogs end with their buttons: no close x in the title row.
      craft::ui::dialog::set_close_button(ui.ctx(), false);
@@ -1225,9 +1436,15 @@ index babb1ef5d0462de5649f47d774bb2eec584d4abd..1e7d91acc3a974dc82824d04a8e75151
 +                enabled: app.command_enabled(c),
 +            })
 +            .collect();
-+        if let Some(command) =
-+            polymath_mobile_ui::toolbar(ui, "reader", &[("Save", "file.save"), ("Find", "edit.find"), ("Fit", "view.fit_one_page")], &commands)
-+        {
++        if let Some(command) = polymath_mobile_ui::toolbar(
++            ui,
++            "reader",
++            &[("Select", "view.select_tool"), ("Find", "edit.find"), ("Fit", "view.fit_one_page")],
++            &commands,
++        ) {
++            if command == "view.select_tool" || command == "view.hand_tool" {
++                ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("mobile-scroll-mode", "reader")), command == "view.hand_tool"));
++            }
 +            app.run_command(ui.ctx(), &command);
 +        }
 +    }
@@ -1236,11 +1453,16 @@ index babb1ef5d0462de5649f47d774bb2eec584d4abd..1e7d91acc3a974dc82824d04a8e75151
 +    let modes_visible = !mobile && !app.host_read_only && !hidden.mode_bar(app.native_menu.is_some());
      let window_ui = !hidden.window_ui;
 -    let fallback_rail = window_ui && side_panels::rail_anchor(app).is_none();
+-    let out = AppShell::new(WindowKey::main())
 +    let fallback_rail = !mobile && window_ui && side_panels::rail_anchor(app).is_none();
-     let out = AppShell::new(WindowKey::main())
++    // The phone toolbar has already reserved its room. A window-mounted shell
++    // fills max_rect() again and covers that rail, including its touch targets.
++    let shell = if mobile { AppShell::embedded(WindowKey::main()) } else { AppShell::new(WindowKey::main()) };
++    let out = shell
          .toast_alignment(egui::Align2::CENTER_BOTTOM)
          .screen_mode(Bind::given(app.screen_mode))
-@@ -40,7 +57,7 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+         // A presentation shows the page and nothing else, so no reveal brings the bars back.
+@@ -40,7 +66,7 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
          // macOS with a right-to-left system language puts the traffic lights at the right: the title bar mirrors
          // with them, Home beside the lights and the tabs reading from the right (production 4448ee940).
          .title_follows_lights(true)
@@ -1880,6 +2102,42 @@ index 84a685fb04d40ba548e32a3f9974e30ca6ccade1..e06361d98996610b845418758384a96c
              };
              app.begin_image_import(ctx, images);
          });
+diff --git a/crates/ui-egui/src/workflows/export_ui.rs b/crates/ui-egui/src/workflows/export_ui.rs
+index 7c44ae1e866821c3a31a38343a17b97fe17eaf41..71a614f2a48b47e520f534debcfbeaf9c507ee60 100644
+--- a/crates/ui-egui/src/workflows/export_ui.rs
++++ b/crates/ui-egui/src/workflows/export_ui.rs
+@@ -132,6 +132,7 @@ pub(crate) fn open(app: &mut PdfCraftApp, ctx: &egui::Context, kind: ExportKind)
+         None => (0, 0),
+     };
+     let fields = fields_of(&app.export_draft);
++    let phone = polymath_mobile_ui::enabled(ctx);
+     let dialog = HostedParamDialog::new(ctx, kind.key(), fields, move |fields| {
+         let usable = PageRangeOptions::value(fields, "pages").is_some_and(|r| !r.pages(count, current, &[]).is_empty());
+         let (title, note) = match kind {
+@@ -149,11 +150,20 @@ pub(crate) fn open(app: &mut PdfCraftApp, ctx: &egui::Context, kind: ExportKind)
+                 tl!("Each image once, named after the document and page. JPEG images are saved unchanged; others as PNG.").to_string(),
+             ),
+         };
+-        ParamDialog::new(kind.key(), title, params(kind, count, current))
++        let dialog = ParamDialog::new(kind.key(), title, params(kind, count, current))
+             .values(Bind::bound(fields))
+             .ok_label(tl!("Export").into())
+-            .ok_enabled(usable)
+-            .footer_note(note)
++            .ok_enabled(usable);
++        if phone {
++            // Footer notes share the buttons' row on desktop. On a phone the
++            // explanation belongs to the scrolling body, leaving the fixed
++            // footer entirely available to Cancel and Export.
++            dialog.below(move |ui, _| {
++                ui.add(egui::Label::new(egui::RichText::new(&note).weak()).wrap());
++            })
++        } else {
++            dialog.footer_note(note)
++        }
+     });
+     crate::dialogs::host::open(app, dialog);
+ }
 diff --git a/crates/ui-egui/src/workflows/ocr_verify/panes.rs b/crates/ui-egui/src/workflows/ocr_verify/panes.rs
 index 9834364f58414864a7cf435229a95a442aec9624..727ae82695b90059bba56ed94bf995925b015447 100644
 --- a/crates/ui-egui/src/workflows/ocr_verify/panes.rs
@@ -1909,6 +2167,60 @@ index 672cb6680840a910e052c2cb92be9ac929f0efd5..18e27d6644aa8202666672ed19801273
          .footer_note(tl!("Each image is measured where pages draw it; an image is replaced only if the result is smaller."))
          .values(Bind::bound(fields))
  }
+diff --git a/crates/ui-egui/tests/it/text_select.rs b/crates/ui-egui/tests/it/text_select.rs
+index 064bd0d956b6e35468a7af8e45c16f33edd7effb..65b65439b86264d362cf7b7feb01a09a11d3516b 100644
+--- a/crates/ui-egui/tests/it/text_select.rs
++++ b/crates/ui-egui/tests/it/text_select.rs
+@@ -822,3 +822,49 @@ fn a_page_range_redaction_is_not_followed_up_as_a_selection() {
+     assert_eq!(app.views[0].session.comments.primary(), None, "no mark selected");
+     assert!(app.views[0].session.comments.panel.editing.is_none(), "no editor opened");
+ }
++
++/// Phone scrolling is the default; deliberately choosing Select makes one tap select a word.
++#[test]
++fn phone_select_word_exposes_copy_highlight_and_done_without_accidental_scroll_selection() {
++    use egui_kittest::kittest::Queryable;
++    let clipboard = RecordingClipboard::default();
++    let (mut h, _) = harness_clip(two_lines(), clipboard.clone(), |app| {
++        app.host_tabs = true;
++        app.host_read_only = true;
++    });
++    h.ctx.data_mut(|data| data.insert_temp(egui::Id::new("polymath.mobile"), true));
++    h.set_size(egui::vec2(360.0, 640.0));
++    h.run_steps(4);
++    crate::support::wait_until(&mut h, "phone text layer", |app| app.views[0].glyph_screen_pos(0, 5).is_some() && !app.render_pending());
++    let at = h.state().views[0].glyph_screen_pos(0, 5).expect("word on screen");
++    click(&mut h, at);
++    assert!(h.state().views[0].selected_text().is_none(), "a reading-mode tap must not select text");
++    h.get_by_role_and_label(egui::Role::Button, "Select").click();
++    h.run_steps(3);
++    assert!(!polymath_mobile_ui::scroll_mode(&h.ctx, "reader"));
++    click(&mut h, at);
++    h.run_steps(2);
++    assert_eq!(h.state().views[0].selected_text().as_deref(), Some("quick"));
++    for label in ["Copy", "Highlight", "Done"] {
++        let rect = h.get_by_role_and_label(egui::Role::Button, label).rect();
++        assert!(rect.min.x >= 0.0 && rect.max.x <= 360.0 && rect.height() >= 48.0, "{label}: {rect:?}");
++    }
++    h.get_by_role_and_label(egui::Role::Button, "Copy").click();
++    h.run_steps(3);
++    assert!(copied(&clipboard, "quick"));
++    click(&mut h, at);
++    h.run_steps(2);
++    h.get_by_role_and_label(egui::Role::Button, "Done").click();
++    h.run_steps(2);
++    assert!(polymath_mobile_ui::scroll_mode(&h.ctx, "reader"));
++    assert!(h.state().views[0].selected_text().is_none());
++    h.get_by_role_and_label(egui::Role::Button, "Select").click();
++    h.run_steps(2);
++    click(&mut h, at);
++    h.run_steps(2);
++    h.get_by_role_and_label(egui::Role::Button, "Highlight").click();
++    h.run_steps(3);
++    crate::support::wait_until(&mut h, "selected word highlight", |app| {
++        app.session.get(app.views[0].id).is_some_and(|doc| doc.info.annotations.iter().any(|mark| mark.subtype == "Highlight"))
++    });
++}
 diff --git a/crates/xfa/Cargo.toml b/crates/xfa/Cargo.toml
 index bb85274a3f27fac962c750683e7c51ec0eec03ef..9de1bbf761fcf9a0ba8be0318e7bfd49cb6a47cb 100644
 --- a/crates/xfa/Cargo.toml

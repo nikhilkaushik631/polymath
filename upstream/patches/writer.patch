@@ -784,36 +784,57 @@ index 4df7867807788e7130926f1a4ec6b201fb819ee1..fd5a818cdb56930459d1ab97bb7a1467
      let _ = Row::new().fill().show(ui, |ui, _| {
          side_menu(ui, band, &current, has_document, show_discord, &choice);
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index af56a8c812aa697417431047e290afe2a91567d8..5d733bb2c85121d1f26d411c6844278f4c90514b 100644
+index af56a8c812aa697417431047e290afe2a91567d8..892f87ba521b42cfdd508d50bfbdc122fcd977a3 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
-@@ -95,6 +95,7 @@ impl Default for ShownPages {
+@@ -95,6 +95,9 @@ impl Default for ShownPages {
  }
  
  pub struct CanvasState {
 +    mobile_hand: craft::ui::canvas::HandTool,
++    /// A stationary finger in Select mode may select a word without a keyboard.
++    mobile_touch_start: Option<(Pos2, f64)>,
      /// The page view's state: zoom, fit, offset and current page. The session's view settings are copied in at the
      /// start of each pass and the zoom the framework changed is written back after it.
      pub(crate) view: PageViewState,
-@@ -385,6 +386,7 @@ impl Default for CanvasState {
+@@ -385,6 +388,8 @@ impl Default for CanvasState {
      /// state.
      fn default() -> Self {
          CanvasState {
 +            mobile_hand: craft::ui::canvas::HandTool::new(navigation_options()),
++            mobile_touch_start: None,
              view: PageViewState::default(),
              reading: ReadingState::default(),
              shown: ShownPages::default(),
-@@ -687,6 +689,9 @@ fn overshoot(target: (f32, f32), view: (f32, f32)) -> f64 {
+@@ -687,6 +692,10 @@ fn overshoot(target: (f32, f32), view: (f32, f32)) -> f64 {
  
  /// Runs the one page tool of this pass: the ink or table pen while one is on, else the text tool.
  fn run_page_tool(app: &mut WordApp, ui: &Ui, layout: &Arc<DocLayout>, body: &PageBody<'_>, pass: &ToolPass) -> ToolHostResponse {
 +    if polymath_mobile_ui::scroll_mode(ui.ctx(), "writer") {
++        app.canvas.mobile_touch_start = None;
 +        return ToolHost::new().enabled(!app.modal_open()).run(ui, pass, &mut app.canvas.mobile_hand);
 +    }
      // Page keys reach the page in every tool mode, once per pass, before the host runs.
      // PLAN: assumed `keys::page_input(app: &mut WordApp, input: &[EditorInput], pass: &ToolPass, ctx: &egui::Context)` (canvas-w10).
      crate::keys::page_input(app, &pass.editor_input, pass, ui.ctx());
-@@ -832,16 +837,18 @@ fn show_pages(app: &mut WordApp, ui: &mut Ui, layout: &Arc<DocLayout>, full: Rec
+@@ -697,8 +706,14 @@ fn run_page_tool(app: &mut WordApp, ui: &Ui, layout: &Arc<DocLayout>, body: &Pag
+     if let Some(mut tool) = crate::table_pen::active_tool(app, body) {
+         return host.run(ui, pass, &mut tool);
+     }
+-    let mut tool = input::PageTextTool::new(app, layout.clone(), body, Env::of(ui).view().shell());
+-    host.run(ui, pass, &mut tool)
++    let mobile = polymath_mobile_ui::enabled(ui.ctx());
++    let mut tool = input::PageTextTool::new(app, layout.clone(), body, Env::of(ui).view().shell(), mobile);
++    tool.select_held_word(ui);
++    let response = host.run(ui, pass, &mut tool);
++    if mobile && app.canvas.mobile_touch_start.is_some() {
++        ui.ctx().request_repaint_after(std::time::Duration::from_millis(50));
++    }
++    response
+ }
+ 
+ /// The paper under each page, as the page raster draws it without a page color.
+@@ -832,16 +847,18 @@ fn show_pages(app: &mut WordApp, ui: &mut Ui, layout: &Arc<DocLayout>, full: Rec
              // Canvas controls take their presses first, then the tool host runs, then the caret shows over them.
              TextMarks::over(body.pages).areas(&areas).show_at(ui, body.rect);
              gridlines::show(app, ui, layout, body);
@@ -842,6 +863,133 @@ index af56a8c812aa697417431047e290afe2a91567d8..5d733bb2c85121d1f26d411c6844278f
              if let Some(pass) = body.pass {
                  ran = true;
                  let response = run_page_tool(app, ui, layout, body, pass);
+diff --git a/crates/ui-egui/src/canvas/input.rs b/crates/ui-egui/src/canvas/input.rs
+index 04d9e84749a686cfd7e54b5b01bb6871354cb4e3..aa92ff96aa194d6c74e2996f3a8824cf20f1d7d2 100644
+--- a/crates/ui-egui/src/canvas/input.rs
++++ b/crates/ui-egui/src/canvas/input.rs
+@@ -67,6 +67,7 @@ pub(crate) struct PageTextTool<'a> {
+     draws_ibeam: bool,
+     /// The modifier a link tip names for following the link.
+     link_key: &'static str,
++    mobile: bool,
+ }
+ 
+ /// What the page tool needs of a press, resolved once.
+@@ -96,10 +97,32 @@ impl<'a> PageTextTool<'a> {
+     /// The tool for this pass over `app`'s document. The shell facts say whether the I-beam is
+     /// drawn (Windows, native: on the web the host OS is the browser's) and which key follows a link.
+     // PLAN: the sheet's `pass` and `ctx` parameters are not taken: the page's keys run from `run_page_tool` (S-L240) and the tip goes through `ToolContext::tip`; canvas-w9 drops both from its call.
+-    pub(crate) fn new(app: &'a mut WordApp, layout: Arc<DocLayout>, body: &'a PageBody<'a>, shell: &ShellInfo) -> Self {
++    pub(crate) fn new(app: &'a mut WordApp, layout: Arc<DocLayout>, body: &'a PageBody<'a>, shell: &ShellInfo, mobile: bool) -> Self {
+         let draws_ibeam = shell.os == Os::Windows && shell.runtime == Runtime::Native;
+         let link_key = if shell.os == Os::Mac { "⌘" } else { "Ctrl" };
+-        PageTextTool { app, layout, body, draws_ibeam, link_key }
++        PageTextTool { app, layout, body, draws_ibeam, link_key, mobile }
++    }
++
++    /// A held finger selects the word through the same command as a double-click.
++    /// The existing unit drag can then extend that word selection; a pan never enters here.
++    pub(crate) fn select_held_word(&mut self, ui: &egui::Ui) {
++        let Some((origin, since)) = self.app.canvas.mobile_touch_start else { return };
++        let held = ui.input(|i| i.pointer.primary_down() && i.any_touches() && i.pointer.interact_pos().is_some_and(|p| p.distance(origin) <= 8.0));
++        if !self.mobile || self.app.modal_open() || !held {
++            self.app.canvas.mobile_touch_start = None;
++            return;
++        }
++        if ui.input(|i| i.time) - since < 0.5 {
++            return;
++        }
++        self.app.canvas.mobile_touch_start = None;
++        let Some((page, x, y, clicks)) = self.pointer_at(origin, 2) else { return };
++        if self.hf_zone(page, y).is_some() {
++            return;
++        }
++        let layout = self.layout.clone();
++        let pp = PagePointer { layout: &layout, page, x, y, story: self.app.session.sel.focus.story, clicks };
++        handle_primary_press(self.app, &pp, egui::Modifiers::NONE, None, false);
+     }
+ 
+     fn pointer_at(&self, pos: Pos2, clicks: u32) -> Option<(usize, f32, f32, u8)> {
+@@ -188,6 +211,8 @@ impl CanvasTool for PageTextTool<'_> {
+         let Some((page, x, y, clicks)) = self.pointer_at(pointer.pos, pointer.clicks) else {
+             return if over_text { ToolAction::Claimed } else { ToolAction::Ignored };
+         };
++        self.app.canvas.mobile_touch_start =
++            (self.mobile && pointer.kind == craft::behavior::PointerKind::Touch).then_some((pointer.pos, pointer.time));
+         let story = self.app.session.sel.focus.story;
+         let pp = PagePointer { layout: &layout, page, x, y, story, clicks };
+         let m = pointer.mods;
+@@ -204,6 +229,9 @@ impl CanvasTool for PageTextTool<'_> {
+     }
+ 
+     fn drag(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) {
++        if self.app.canvas.mobile_touch_start.is_some_and(|(p, _)| p.distance(pointer.pos) > 8.0) {
++            self.app.canvas.mobile_touch_start = None;
++        }
+         let layout = self.layout.clone();
+         if let Some(mut g) = self.app.canvas.object_gesture.take() {
+             g.drag(self.app, &layout, self.body, pointer, cx);
+@@ -220,6 +248,7 @@ impl CanvasTool for PageTextTool<'_> {
+     }
+ 
+     fn release(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) {
++        self.app.canvas.mobile_touch_start = None;
+         let layout = self.layout.clone();
+         if let Some(g) = self.app.canvas.object_gesture.take() {
+             // `false`: a click on the text under a Behind Text object, finished as a text click below.
+@@ -251,6 +280,7 @@ impl CanvasTool for PageTextTool<'_> {
+     }
+ 
+     fn cancel(&mut self, _reason: CancelReason, _cx: &mut ToolContext<'_>) {
++        self.app.canvas.mobile_touch_start = None;
+         if let Some(g) = self.app.canvas.object_gesture.take() {
+             g.cancel(self.app);
+         }
+diff --git a/crates/ui-egui/src/canvas/tests.rs b/crates/ui-egui/src/canvas/tests.rs
+index ef9c3001a7de0eb0b9f8ef1c054fe6f5e84fbbac..6bc92157a94b0da566e86c1337cd62c0bbae7720 100644
+--- a/crates/ui-egui/src/canvas/tests.rs
++++ b/crates/ui-egui/src/canvas/tests.rs
+@@ -2442,3 +2442,40 @@ fn hostile_numbers_are_ignored() {
+     assert!(h.state().canvas.view.zoom.is_finite() && h.state().canvas.view.zoom > 0.0);
+     assert!(h.state().canvas.view.offset.0.is_finite() && h.state().canvas.view.offset.1.is_finite());
+ }
++
++/// A stationary finger in Select mode selects a word without inserting text;
++/// the same gesture in Scroll mode leaves document selection alone.
++#[test]
++fn phone_hold_selects_word_only_in_selection_mode() {
++    for scrolling in [false, true] {
++        let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Alpha beta gamma")), Default::default());
++        app.run("view.zoom", json!({"value": 45})).unwrap();
++        let mut h = crate::test_harness::builder().with_size(egui::vec2(360.0, 640.0)).with_step_dt(1.0 / 60.0).build_ui_state(
++            move |ui, app: &mut WordApp| {
++                ui.ctx().data_mut(|d| {
++                    d.insert_temp(egui::Id::new("polymath.mobile"), true);
++                    d.insert_temp(egui::Id::new(("mobile-scroll-mode", "writer")), scrolling);
++                });
++                app.logic(ui.ctx());
++                app.ui(ui);
++            },
++            app,
++        );
++        for _ in 0..8 {
++            h.app_frame();
++        }
++        let c = h.state_mut().session.layout().caret(&Pos::body(0, 8)).unwrap();
++        let pos = page_to_screen(h.state_mut(), c.page, c.x + 1.0, c.top + c.height / 2.0).unwrap();
++        h.event(egui::Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(1), phase: egui::TouchPhase::Start, pos, force: None });
++        h.event(egui::Event::PointerMoved(pos));
++        h.event(egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() });
++        for _ in 0..40 {
++            h.app_frame();
++        }
++        assert_eq!(h.state().session.selected_text(), if scrolling { "" } else { "beta" });
++        h.event(egui::Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(1), phase: egui::TouchPhase::End, pos, force: None });
++        h.event(egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() });
++        h.app_frame();
++        assert_eq!(h.state().session.doc.plain_text(StoryRef::Body), "Alpha beta gamma");
++    }
++}
 diff --git a/crates/ui-egui/src/dialogs/dialogs_para.rs b/crates/ui-egui/src/dialogs/dialogs_para.rs
 index c7de1258b6bf8b3a09fb002734c6b51bd725bff8..e21388a9e8913ff6b1fde6575afb5ba15a1601e6 100644
 --- a/crates/ui-egui/src/dialogs/dialogs_para.rs

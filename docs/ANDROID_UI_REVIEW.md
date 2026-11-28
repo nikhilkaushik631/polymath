@@ -4,13 +4,36 @@
 
 Android 0.8.8/code66 and the Mac 0.8.8/build66 DMG are built and verified.
 See [current validation](VALIDATION.md) and [Android validation](ANDROID_VALIDATION.md).
-Source, exact sibling pins and integration overlays are pushed to `main`; the
+The 0.8.8 source, exact sibling pins and integration overlays are pushed to `main`; the
 earlier egui/GPUI source is preserved on `egui-gpui-baseline`.
 The dated implementation notes below are historical; pending-build statements
 in those notes have been superseded by the current receipts. Physical-phone
 acceptance, Windows packaging and full GPUI parity remain unfinished.
 
-Candidate: 0.8.8, Android version code 66. The APK previously shared on the Desktop is 0.8.7/code 65 until the replacement package is built and verified.
+## Current source revision — 0.8.9 / code 67
+
+The new portrait revision is **in validation, not delivered**. The verified
+Desktop APK remains 0.8.8/code 66, the Mac DMG remains 0.8.8/build 66, and the
+installed Mac app remains 0.8.6. Prior receipts below do not cover these changes.
+
+| Surface | New source behavior | Required acceptance |
+| --- | --- | --- |
+| Header / file actions | Simpler header; file-specific Edit and Slideshow; Read aloud and Copy selection in File actions | 320/360/390/412 portrait, light/dark, bounded labels and Back |
+| Raphael | Settings voice preview; existing local Pocket Fast worker and Stop | Actual Android voice preparation, playback, cancellation and lifecycle |
+| Text selection | Explicit Scroll/Select; Writer held-word selection; Slides long-press selection; Sheets cell/range selection; bounded read-only narration queries | Finger select/drag without unintended edits or clipboard changes; scrolling remains available |
+| EPUB | Book proportions and licensed Literata typography; selectable reading text | Page fit, chapter navigation, text size, selection and scroll on Android |
+| Images | Host identity; compact Settings categories; fixed actions and scrolling form bodies; touch-sized Crop/Mask/Info/face controls | All Settings categories and editing/output dialogs remain reachable in portrait |
+| Android Video | Native local playback; trim/reorder/cut and mute/original-audio MP4 export, up to 64 clips | Device codecs, export/playback, cancellation, background/resume and unchanged originals |
+
+Android Video rejects titles, non-cut transitions, additional audio tracks,
+modified gain and audio-only export; original audio must remain aligned with its
+clip. This is not desktop FFmpeg parity. An actual emulator run is planned but
+**has not run for 0.8.9**; no physical-device acceptance or new APK hash is claimed.
+
+## Historical 0.8.8 implementation review
+
+The following inventory and intermediate build notes belong to the previous
+revision. Its final delivery receipt supersedes the old pending-build notes.
 
 ## Direction
 
@@ -39,7 +62,7 @@ A document-first phone interface with the existing neutral light/dark palettes, 
 | Compress | Stack settings and file queue controls within phone width. |
 | Shared notices / confirmations | Stack action buttons on phones; retain cancellation and unsaved-work guards. |
 
-## Verification
+## Historical 0.8.8 verification
 
 Focused checks cover action-sheet geometry/dismissal, file selection versus close/export, touch scrolling over clickable/selectable content, cancellation, pinch separation, and mobile document fitting. Native phone-preview screenshots cover light/dark pages and menus. Build/package verification includes signatures, archive integrity and 16 KiB native-library alignment.
 
@@ -55,7 +78,7 @@ The optimized native preview built successfully in 1 minute 34 seconds (`artifac
 
 A desktop phone preview does not establish physical Android touch, TalkBack, keyboard, rotation or provider-permission correctness; no Android device is connected for this candidate. Individual editor command correctness is not implied by a shared visual-control redesign.
 
-## Final package receipt checklist
+## Replacement package receipt checklist
 
 Record actual values only after building and verifying the replacement:
 
@@ -66,4 +89,4 @@ Record actual values only after building and verifying the replacement:
 - Test/native-preview receipt paths and the source/binary versions they cover; explicit device, accessibility and lifecycle limitations.
 - Delivered Desktop path and matching size/SHA-256; any later staging cleanup recorded separately.
 
-Read-only verification found both `dist/android/Polymath-arm64-debug.apk` and `/Users/nikhilkaushik/Desktop/Polymath.apk` still match the prior **0.8.7/code 65** receipt: 379,083,865 bytes, SHA-256 `98f84ad268d66b8c771064871f4b4366ff4294452a6903d9ee2720b7b61fa110`. There is no mismatch between those copies; neither contains the pending redesign.
+Historical pre-0.8.8 verification found both `dist/android/Polymath-arm64-debug.apk` and `/Users/nikhilkaushik/Desktop/Polymath.apk` still match the prior **0.8.7/code 65** receipt: 379,083,865 bytes, SHA-256 `98f84ad268d66b8c771064871f4b4366ff4294452a6903d9ee2720b7b61fa110`. There is no mismatch between those copies; neither contains the pending redesign.

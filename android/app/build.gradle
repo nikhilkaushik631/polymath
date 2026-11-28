@@ -7,8 +7,8 @@ android {
         applicationId 'app.polymath'
         minSdk 26
         targetSdk 35
-        versionCode 66
-        versionName '0.8.8-android-dev'
+        versionCode 67
+        versionName '0.8.9-android-dev'
         ndk { abiFilters 'arm64-v8a' }
     }
     buildTypes {
@@ -21,4 +21,9 @@ dependencies {
     implementation 'androidx.games:games-activity:4.4.0'
     implementation 'androidx.core:core:1.16.0'
     implementation 'androidx.appcompat:appcompat:1.7.1'
+    // Device MediaCodec export/playback; no FFmpeg runtime or native codec bundle.
+    implementation 'androidx.media3:media3-transformer:1.8.0'
+    implementation 'androidx.media3:media3-effect:1.8.0'
+    implementation 'androidx.media3:media3-exoplayer:1.8.0'
+    implementation 'androidx.media3:media3-ui:1.8.0'
 }

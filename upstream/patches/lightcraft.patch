@@ -449,7 +449,7 @@ index fd3a7ecc651c8236f5ab9b4472f7384775a01962..39b615c7621d69d20047cf4d3e977e1a
              ui: UiState::default(),
              services,
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index 1a8709513b3402657455e6da687dcf96dcb3c6c7..e970e3787a3c459984ee58ce4d8a9ddb8fe25570 100644
+index 1a8709513b3402657455e6da687dcf96dcb3c6c7..3292e3c4bd8e482666af6c53ce4a84494cd13f0e 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
 @@ -92,7 +92,9 @@ impl LightcraftApp {
@@ -463,7 +463,18 @@ index 1a8709513b3402657455e6da687dcf96dcb3c6c7..e970e3787a3c459984ee58ce4d8a9ddb
          self.tick_preview_builds(ctx);
          self.save_status(ctx);
          self.ai_mask_detail(ctx, now);
-@@ -474,12 +476,79 @@ impl LightcraftApp {
+@@ -342,7 +344,9 @@ impl LightcraftApp {
+             settings.recent_opened.insert(path, (self.session.clock)());
+             settings.recent_opened.retain(|p, _| settings.recent_libraries.contains(p));
+         }
+-        ctx.send_viewport_cmd(egui::ViewportCommand::Title(self.window_title()));
++        if !self.embedded_host {
++            ctx.send_viewport_cmd(egui::ViewportCommand::Title(self.window_title()));
++        }
+     }
+ 
+     /// "LightCraft — <library name>" (just the channel's name for a library that isn't saved).
+@@ -474,12 +478,111 @@ impl LightcraftApp {
          }
          // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
          // right panels and left panel run to the bottom; the bottom bar sits between them).
@@ -476,12 +487,16 @@ index 1a8709513b3402657455e6da687dcf96dcb3c6c7..e970e3787a3c459984ee58ce4d8a9ddb
 +                .into_iter()
 +                .map(|c| polymath_mobile_ui::Command { id: c.id.into(), label: c.label.into(), group: c.menu.join(" / "), enabled: c.enabled })
 +                .collect();
-+            commands.extend(crate::menus::ui_commands().filter(|c| !c.3.is_empty()).map(|c| polymath_mobile_ui::Command {
-+                id: c.0.into(),
-+                label: c.1.into(),
-+                group: c.3.into(),
-+                enabled: true,
-+            }));
++            commands.extend(
++                crate::menus::ui_commands()
++                    .filter(|c| !c.3.is_empty() && !(self.embedded_host && matches!(c.0, "app.quit" | "app.checkForUpdates")))
++                    .map(|c| polymath_mobile_ui::Command {
++                        id: c.0.into(),
++                        label: c.1.into(),
++                        group: c.3.into(),
++                        enabled: crate::menus::ui_enabled(self, c.0),
++                    }),
++            );
 +            if let Some(command) =
 +                polymath_mobile_ui::toolbar(ui, "images", &[("Undo", "edit.undo"), ("Redo", "edit.redo"), ("Export", "dialog.export")], &commands)
 +            {
@@ -495,17 +510,28 @@ index 1a8709513b3402657455e6da687dcf96dcb3c6c7..e970e3787a3c459984ee58ce4d8a9ddb
 +            let tools_open = ctx.data(|d| d.get_temp::<bool>(egui::Id::new("mobile-tools-open"))).unwrap_or(false);
 +            // The command drawer already reserves the photo's remaining space.
 +            // Keep the chosen inspector, but hide its launcher until Tools closes.
-+            if !tools_open {
++            if !tools_open && self.session.active().is_some() {
 +                egui::Panel::top("mobile-photo-tools").show(ui, |ui| {
 +                    egui::ScrollArea::horizontal().show(ui, |ui| {
 +                        ui.horizontal(|ui| {
++                            let width = ((ui.available_width() - ui.spacing().item_spacing.x * 3.0) / 4.0).max(48.0);
 +                            for (label, panel) in [
 +                                ("Adjust", state::RightPanel::Edit),
 +                                ("Crop", state::RightPanel::Crop),
 +                                ("Mask", state::RightPanel::Masking),
 +                                ("Info", state::RightPanel::Info),
 +                            ] {
-+                                if ui.add_sized([64.0, 48.0], egui::Button::new(label).selected(self.ui.right == panel)).clicked() {
++                                if ui
++                                    .add_sized(
++                                        [width, 48.0],
++                                        egui::Button::new(label).selected(self.ui.right == panel).fill(if self.ui.right == panel {
++                                            theme::Tokens::get(ui.ctx()).pressed
++                                        } else {
++                                            theme::Tokens::get(ui.ctx()).button
++                                        }),
++                                    )
++                                    .clicked()
++                                {
 +                                    self.ui.right = if self.ui.right == panel { state::RightPanel::None } else { panel };
 +                                }
 +                            }
@@ -513,9 +539,26 @@ index 1a8709513b3402657455e6da687dcf96dcb3c6c7..e970e3787a3c459984ee58ce4d8a9ddb
 +                    });
 +                });
 +            }
-+            if !tools_open && self.ui.right != state::RightPanel::None {
-+                polymath_mobile_ui::side_panel(ui, "mobile-photo-inspector", false, 250.0).show(ui, |ui| {
++            if !tools_open && self.ui.right != state::RightPanel::None && self.session.active().is_some() {
++                egui::Panel::bottom("mobile-photo-inspector").exact_size((ui.available_height() * 0.62).min(420.0).max(0.0)).show(ui, |ui| {
 +                    polymath_mobile_ui::apply_control_style(ui);
++                    ui.horizontal(|ui| {
++                        let title = match self.ui.right {
++                            state::RightPanel::Edit => "Adjust photo",
++                            state::RightPanel::Crop => "Crop photo",
++                            state::RightPanel::Masking => "Masks",
++                            state::RightPanel::Info => "Photo information",
++                            _ => "Photo tools",
++                        };
++                        ui.add_sized(
++                            [(ui.available_width() - 80.0).max(1.0), 48.0],
++                            egui::Label::new(egui::RichText::new(title).strong()).truncate(),
++                        );
++                        if ui.add_sized([72.0, 48.0], egui::Button::new("Done")).clicked() {
++                            self.ui.right = state::RightPanel::None;
++                        }
++                    });
++                    ui.separator();
 +                    panels::right::show(self, ui);
 +                });
 +            }
@@ -547,10 +590,41 @@ index 1a8709513b3402657455e6da687dcf96dcb3c6c7..e970e3787a3c459984ee58ce4d8a9ddb
          panels::second::show(self, &ctx);
          if notice_blocks {
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..41d28eaf191e1e6d24136d206adcd7bb76947f5e 100644
+index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..ed4517af0f15dde91f8657725404019d96124d47 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -228,6 +228,33 @@ pub(crate) fn prepare(app: &LightcraftApp, ui: &mut egui::Ui) {
+@@ -153,7 +153,16 @@ pub(crate) fn welcome_opening(page: usize, opening: &str, keys: Option<&str>, we
+ /// The first-run tour: one page at a time, Back / Skip / Next under it. `close` is set when the
+ /// tour is finished (Next on the last page) or skipped.
+ fn welcome_body(app: &LightcraftApp, ui: &mut egui::Ui, t: &Tokens, page: &mut usize, close: &mut bool) {
+-    let pages = welcome_pages_host();
++    let phone_pages = [
++        ("Images in Polymath", "Edit photos while keeping your originals untouched.", "Open a photo from Files, then choose Edit image."),
++        (
++            "Make it yours",
++            "Adjust light and colour, crop, and use masks for local edits. Undo keeps every change reversible.",
++            "Choose Adjust, Crop or Mask below the photo name.",
++        ),
++        ("Save a new copy", "Export your finished photo in the format and size you need.", "Use Export at the bottom of Images."),
++    ];
++    let pages = if app.embedded_host && polymath_mobile_ui::enabled(ui.ctx()) { &phone_pages[..] } else { welcome_pages_host() };
+     let last = pages.len() - 1;
+     *page = (*page).min(last);
+     let (title, text, opening) = pages[*page];
+@@ -168,7 +177,11 @@ fn welcome_body(app: &LightcraftApp, ui: &mut egui::Ui, t: &Tokens, page: &mut u
+     let keys = welcome_page_command(*page)
+         .and_then(|id| crate::shortcuts::shortcut_of(&app.ui.settings.keymap, id))
+         .map(|sc| crate::menus::menubar::shortcut_text(sc, mac));
+-    let opening = welcome_opening(*page, opening, keys.as_deref(), cfg!(target_arch = "wasm32"));
++    let opening = if app.embedded_host && polymath_mobile_ui::enabled(ui.ctx()) {
++        opening.to_string()
++    } else {
++        welcome_opening(*page, opening, keys.as_deref(), cfg!(target_arch = "wasm32"))
++    };
+     ui.label(egui::RichText::new(opening).color(t.text_dim));
+     ui.add_space(8.0);
+     // progress dots, centred: the active page's is the accent
+@@ -228,6 +241,33 @@ pub(crate) fn prepare(app: &LightcraftApp, ui: &mut egui::Ui) {
      }
  }
  
@@ -584,17 +658,33 @@ index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..41d28eaf191e1e6d24136d206adcd7bb
  /// Draw the open dialog. `blocked` is true when a quit prompt or settings notice was on screen at
  /// the start of this frame: the dialog is still drawn (its state is preserved), but none of its raw
  /// keyboard/backdrop handling may act. The caller freezes `blocked` for the whole frame so the
-@@ -295,7 +322,8 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
+@@ -269,6 +309,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
+         confirm = true;
+     }
+     let title = dialog_title(app, &dlg);
++    let mobile = polymath_mobile_ui::enabled(ctx);
+     let frame = egui::Frame::window(&ctx.global_style()).inner_margin(egui::Margin::symmetric(16, 12));
+     // The import review can be resized (its photo grid takes the room); it keeps a window id of its
+     // own so the size it is given doesn't carry over to the other dialogs. Its content scrolls
+@@ -286,7 +327,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
+     // row stays where it is (centred like the others, the row jumped with each tab's height)
+     let settings = matches!(dlg, Dialog::Settings { .. });
+     let top = (screen.height() * 0.08).clamp(DIALOG_SCREEN_MARGIN, 96.0);
+-    let body_max =
++    let mut body_max =
+         if settings { screen.height() - top - DIALOG_SCREEN_MARGIN - chrome } else { screen.height() - 2.0 * DIALOG_SCREEN_MARGIN - chrome }
+             .max(DIALOG_MIN_BODY);
+     let widest_id = window_id.with("widest");
+@@ -295,7 +336,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
      let mut body_h = None;
      // before the window: drawing it closes a dropdown the click lands outside of
      let popup_was_open = egui::Popup::is_any_open(ctx);
 -    let shown = egui::Window::new(crate::i18n::tr(&title))
-+    let mobile = polymath_mobile_ui::enabled(ctx);
 +    let window = egui::Window::new(crate::i18n::tr(&title))
          .id(window_id)
          .collapsible(false)
          .resizable(import)
-@@ -316,34 +344,49 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
+@@ -316,34 +357,82 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
              Dialog::LensDatabase { .. } => 440.0,
              Dialog::ManageEffects { .. } => 560.0,
              _ => 380.0,
@@ -608,10 +698,67 @@ index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..41d28eaf191e1e6d24136d206adcd7bb
 -                ui.disable();
 -            }
 -            ui.spacing_mut().item_spacing.y = 8.0;
--            body_h = dialog_body(ui, (!import && !print).then_some(title.as_str()), body_max, |ui| {
--                dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg)
--            });
--            ui.add_space(4.0);
++        });
++    let window = if mobile {
++        // One fixed phone sheet: only its body scrolls. Keep the title and
++        // confirmation controls reachable, including above the software keyboard.
++        let size = (screen.size() - egui::vec2(48.0, 40.0)).max(egui::vec2(1.0, 1.0));
++        body_max = (size.y - 144.0).max(1.0);
++        window
++            .title_bar(false)
++            .resizable(false)
++            .hscroll(false)
++            .vscroll(false)
++            .min_size(egui::Vec2::ZERO)
++            .fixed_size(size)
++            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
++    } else {
++        window
++    };
++    let shown = window.show(ctx, |ui| {
++        polymath_mobile_ui::apply_control_style(ui);
++        if mobile {
++            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
++            ui.label(egui::RichText::new(crate::i18n::tr(&title)).size(20.0).strong());
++            ui.separator();
++        }
++        // Disabled, not skipped: the dialog keeps its layout and state, but a raw event in the
++        // first prompt frame cannot toggle a checkbox or press a button underneath it. The
++        // blocking library window gets the same treatment: it owns input while it is on screen,
++        // so the dialog behind it must not take focus or accept typed text either.
++        if raw_blocked {
++            ui.disable();
++        }
++        ui.spacing_mut().item_spacing.y = 8.0;
++        if mobile {
++            body_max = (ui.available_height() - 72.0).max(1.0);
++            let settings_page = matches!(dlg, Dialog::Settings { .. });
++            let body = ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), body_max), egui::Layout::top_down(egui::Align::Min), |ui| {
++                ui.set_min_height(body_max);
++                ui.shrink_clip_rect(ui.max_rect());
++                if settings_page {
++                    dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg);
++                } else {
++                    egui::ScrollArea::vertical()
++                        .id_salt(("phone-dialog-body", title.as_str()))
++                        .auto_shrink([false, false])
++                        .max_height(body_max)
++                        .show(ui, |ui| {
++                            dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg);
++                        });
++                }
++            });
++            body_h = Some(body.response.rect.height());
++            ui.separator();
++        } else {
+             body_h = dialog_body(ui, (!import && !print).then_some(title.as_str()), body_max, |ui| {
+                 dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg)
+             });
++        }
++        if mobile {
++            ui.add_space((ui.available_height() - 56.0).max(0.0));
++        } else {
+             ui.add_space(4.0);
 -            // the confirm on the right with Cancel to its left (macOS and GNOME's order), filled with
 -            // the accent when it is the dialog's primary action. The row spans the width the window
 -            // gives its content this frame (its default width, or its content's if wider), so it
@@ -625,35 +772,7 @@ index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..41d28eaf191e1e6d24136d206adcd7bb
 -                crate::import::note_dialog_bottom(ui);
 -            }
 -            content_w = ui.min_rect().width();
-         });
-+    let window = if mobile {
-+        window
-+            .min_width(0.0)
-+            .min_height(0.0)
-+            .max_width((screen.width() - 24.0).max(1.0))
-+            .max_height((screen.height() - 48.0).max(1.0))
-+            .hscroll(true)
-+            .vscroll(true)
-+    } else {
-+        window
-+    };
-+    let shown = window.show(ctx, |ui| {
-+        polymath_mobile_ui::apply_control_style(ui);
-+        if mobile && !raw_blocked && ui.add_sized([ui.available_width(), 48.0], egui::Button::new("Cancel")).clicked() {
-+            close = true;
 +        }
-+        // Disabled, not skipped: the dialog keeps its layout and state, but a raw event in the
-+        // first prompt frame cannot toggle a checkbox or press a button underneath it. The
-+        // blocking library window gets the same treatment: it owns input while it is on screen,
-+        // so the dialog behind it must not take focus or accept typed text either.
-+        if raw_blocked {
-+            ui.disable();
-+        }
-+        ui.spacing_mut().item_spacing.y = 8.0;
-+        body_h = dialog_body(ui, (!import && !print).then_some(title.as_str()), body_max, |ui| {
-+            dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg)
-+        });
-+        ui.add_space(4.0);
 +        // the confirm on the right with Cancel to its left (macOS and GNOME's order), filled with
 +        // the accent when it is the dialog's primary action. The row spans the width the window
 +        // gives its content this frame (its default width, or its content's if wider), so it
@@ -662,7 +781,7 @@ index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..41d28eaf191e1e6d24136d206adcd7bb
 +        let row_h = ui.spacing().interact_size.y;
 +        ui.allocate_ui_with_layout(egui::vec2(row_w, row_h), egui::Layout::left_to_right(egui::Align::Center), |ui| {
 +            button_row(app, ui, &dlg, &mut close, &mut confirm);
-+        });
+         });
 +        if import {
 +            crate::import::note_dialog_bottom(ui);
 +        }
@@ -671,7 +790,150 @@ index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..41d28eaf191e1e6d24136d206adcd7bb
      if settings && content_w > widest + 0.5 {
          ctx.data_mut(|d| d.insert_temp(widest_id, content_w));
      }
-@@ -2070,10 +2113,13 @@ fn remove_folder_body(ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) {
+@@ -684,6 +773,31 @@ fn button_row(app: &LightcraftApp, ui: &mut egui::Ui, dlg: &Dialog, close: &mut
+         .widget("button:dialogOk")
+         .id_salt(kind)
+         .min_width(72.0);
++    if polymath_mobile_ui::enabled(ui.ctx()) {
++        let count = usize::from(!informational) + usize::from(!ok.is_empty());
++        if count == 0 {
++            return;
++        }
++        let gap = ui.spacing().item_spacing.x;
++        let width = ((ui.available_width() - gap * count.saturating_sub(1) as f32) / count as f32).max(1.0);
++        if !informational {
++            let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 48.0), egui::Sense::hover());
++            if cancel_button.show_at(ui, rect).clicked() {
++                *close = true;
++            }
++        }
++        if !ok.is_empty() {
++            let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 48.0), egui::Sense::hover());
++            if ok_button.show_at(ui, rect).clicked() {
++                if informational {
++                    *close = true;
++                } else {
++                    *confirm = true;
++                }
++            }
++        }
++        return;
++    }
+     // (Cancel first, then the confirm: the keyboard goes through them as the eye does)
+     let gap = ui.spacing().item_spacing.x;
+     let mut buttons_w = 0.0;
+@@ -962,13 +1076,19 @@ fn lightroom_result_body(ui: &mut egui::Ui, dlg: &mut Dialog) {
+ /// The body of the SystemInfo dialog.
+ fn system_info_body(ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) {
+     let Dialog::SystemInfo { rows } = dlg else { return };
+-    egui::Grid::new("sysinfo").num_columns(2).spacing([16.0, 4.0]).striped(true).show(ui, |ui| {
+-        for (k, v) in rows.iter() {
+-            ui.label(egui::RichText::new(crate::i18n::tr(k)).color(t.text_dim));
+-            ui.add(egui::Label::new(egui::RichText::new(v).color(t.text_label)).wrap());
+-            ui.end_row();
+-        }
+-    });
++    egui::Grid::new("sysinfo").num_columns(if polymath_mobile_ui::enabled(ui.ctx()) { 1 } else { 2 }).spacing([16.0, 4.0]).striped(true).show(
++        ui,
++        |ui| {
++            for (k, v) in rows.iter() {
++                ui.label(egui::RichText::new(crate::i18n::tr(k)).color(t.text_dim));
++                if polymath_mobile_ui::enabled(ui.ctx()) {
++                    ui.end_row();
++                }
++                ui.add(egui::Label::new(egui::RichText::new(v).color(t.text_label)).wrap());
++                ui.end_row();
++            }
++        },
++    );
+     if ui.button(crate::i18n::tr("Copy to Clipboard")).clicked() {
+         let text: String = rows.iter().map(|(k, v)| format!("{k}: {v}\n")).collect();
+         ui.ctx().copy_text(text);
+@@ -1014,14 +1134,21 @@ fn all_metadata_body(ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) {
+         for (g, list) in &groups {
+             ui.add_space(6.0);
+             ui.label(egui::RichText::new(g).font(t.semibold(12.5)).color(t.text));
+-            egui::Grid::new(format!("meta-{g}")).num_columns(2).spacing([16.0, 3.0]).striped(true).show(ui, |ui| {
+-                for (n, v) in list {
+-                    ui.label(egui::RichText::new(n).color(t.text_dim));
+-                    // values (serial numbers, lens names) are copied out of here; the field names are not
+-                    ui.add(egui::Label::new(egui::RichText::new(v).color(t.text_label)).wrap().selectable(true));
+-                    ui.end_row();
+-                }
+-            });
++            egui::Grid::new(format!("meta-{g}"))
++                .num_columns(if polymath_mobile_ui::enabled(ui.ctx()) { 1 } else { 2 })
++                .spacing([16.0, 3.0])
++                .striped(true)
++                .show(ui, |ui| {
++                    for (n, v) in list {
++                        ui.label(egui::RichText::new(n).color(t.text_dim));
++                        if polymath_mobile_ui::enabled(ui.ctx()) {
++                            ui.end_row();
++                        }
++                        // values (serial numbers, lens names) are copied out of here; the field names are not
++                        ui.add(egui::Label::new(egui::RichText::new(v).color(t.text_label)).wrap().selectable(true));
++                        ui.end_row();
++                    }
++                });
+         }
+     });
+ }
+@@ -1237,15 +1364,24 @@ fn rename_body(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, dlg: &mut
+     let (preview, total) = rename_preview(app, ui.ctx(), template, *start as usize);
+     match &preview {
+         Some(rows) => {
+-            egui::Grid::new("rename-preview").num_columns(3).spacing([8.0, 2.0]).show(ui, |ui| {
+-                for pl in rows {
+-                    ui.label(egui::RichText::new(&pl.from).color(t.text_dim));
+-                    let (arrow, _) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::hover());
+-                    crate::icons::paint(ui.painter(), arrow, crate::icons::Icon::ChevronRight, t.text_dim);
+-                    ui.label(egui::RichText::new(&pl.to).color(t.text));
+-                    ui.end_row();
+-                }
+-            });
++            egui::Grid::new("rename-preview").num_columns(if polymath_mobile_ui::enabled(ui.ctx()) { 1 } else { 3 }).spacing([8.0, 2.0]).show(
++                ui,
++                |ui| {
++                    for pl in rows {
++                        ui.add(egui::Label::new(egui::RichText::new(&pl.from).color(t.text_dim)).wrap());
++                        if polymath_mobile_ui::enabled(ui.ctx()) {
++                            ui.end_row();
++                        }
++                        let (arrow, _) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::hover());
++                        crate::icons::paint(ui.painter(), arrow, crate::icons::Icon::ChevronRight, t.text_dim);
++                        if polymath_mobile_ui::enabled(ui.ctx()) {
++                            ui.end_row();
++                        }
++                        ui.add(egui::Label::new(egui::RichText::new(&pl.to).color(t.text)).wrap());
++                        ui.end_row();
++                    }
++                },
++            );
+         }
+         None => {
+             ui.horizontal(|ui| {
+@@ -1956,15 +2092,16 @@ fn keyword_set_body(ui: &mut egui::Ui, t: &Tokens, confirm: &mut bool, dlg: &mut
+     ui.label(egui::RichText::new(crate::i18n::tr("Keywords (⌥1–⌥9)")).color(t.text_dim));
+     slots.resize(9, String::new());
+     // equal columns of a set width (the window is still finding its own)
+-    let w = 130.0;
+-    egui::Grid::new("keyword-set-slots").num_columns(3).min_col_width(w).spacing([6.0, 4.0]).show(ui, |ui| {
++    let mobile = polymath_mobile_ui::enabled(ui.ctx());
++    let w = if mobile { ui.available_width() } else { 130.0 };
++    egui::Grid::new("keyword-set-slots").num_columns(if mobile { 1 } else { 3 }).min_col_width(w).spacing([6.0, 4.0]).show(ui, |ui| {
+         for (i, slot) in slots.iter_mut().enumerate() {
+             let r = crate::text_field::TextField::singleline(&format!("field:keywordSetSlot:{}", i + 1), slot)
+                 .hint(format!("⌥{}", i + 1))
+                 .width(w)
+                 .show(ui);
+             returned |= r.ending == Some(crate::text_field::Ending::Return);
+-            if i % 3 == 2 {
++            if mobile || i % 3 == 2 {
+                 ui.end_row();
+             }
+         }
+@@ -2070,10 +2207,13 @@ fn remove_folder_body(ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) {
  /// The body of the About dialog.
  fn about_body(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) {
      let Dialog::About = dlg else { return };
@@ -687,6 +949,88 @@ index c32ffe1be644a0d7cfe64bac5f5fa559bb347175..41d28eaf191e1e6d24136d206adcd7bb
          ui.spacing_mut().item_spacing.x = 4.0;
          for (i, (id, label)) in ABOUT_TABS.iter().enumerate() {
              if crate::widgets::text_button(ui, &format!("aboutTab-{id}"), label, usize::from(tab) == i).clicked() {
+diff --git a/crates/ui-egui/src/dialogs/faces.rs b/crates/ui-egui/src/dialogs/faces.rs
+index f97aeb9b6d8953cba229acdf8c6c28f1f784c02d..9c852c07cb4a457f08f7ac1efdc3d913625e3d21 100644
+--- a/crates/ui-egui/src/dialogs/faces.rs
++++ b/crates/ui-egui/src/dialogs/faces.rs
+@@ -647,10 +647,14 @@ pub fn name_editor(
+     let t = Tokens::get(ctx);
+     let mut outcome = Editor::Open;
+     let opening = edit.fresh;
++    let mobile = polymath_mobile_ui::enabled(ctx);
+     let shown = egui::Area::new(egui::Id::unique("face-name-editor")).order(egui::Order::Foreground).fixed_pos(at).constrain(true).show(ctx, |ui| {
+         egui::Frame::popup(ui.style()).show(ui, |ui| {
+-            ui.set_min_width(230.0);
+-            let r = ui.add(egui::TextEdit::singleline(&mut edit.text).hint_text("Name").desired_width(220.0));
++            polymath_mobile_ui::apply_control_style(ui);
++            let width = if mobile { (ctx.content_rect().width() - 56.0).clamp(1.0, 340.0) } else { 230.0 };
++            ui.set_width(width);
++            let edit_widget = egui::TextEdit::singleline(&mut edit.text).hint_text("Name").desired_width(width - 10.0);
++            let r = if mobile { ui.add_sized([width, 48.0], edit_widget) } else { ui.add(edit_widget) };
+             register(ui, "field:faceName", r.rect);
+             if edit.fresh {
+                 r.request_focus();
+@@ -671,16 +675,30 @@ pub fn name_editor(
+                     }
+                 }
+             }
+-            for (name, score) in offered {
+-                let label = match score {
+-                    Some(s) => format!("{name}   {:.0}%", (s * 100.0).max(0.0)),
+-                    None => name.clone(),
+-                };
+-                let b = ui.add(egui::Button::new(RichText::new(label).color(t.text_label)).frame(false).min_size(egui::vec2(220.0, 0.0)));
+-                register(ui, format!("faceName:pick:{name}"), b.rect);
+-                if b.clicked() {
+-                    outcome = Editor::Submit(name);
++            let draw_suggestions = |ui: &mut egui::Ui| {
++                for (name, score) in offered {
++                    let label = match score {
++                        Some(s) => format!("{name}   {:.0}%", (s * 100.0).max(0.0)),
++                        None => name.clone(),
++                    };
++                    let b = ui.add(
++                        egui::Button::new(RichText::new(label).color(t.text_label))
++                            .frame(false)
++                            .min_size(egui::vec2(width - 10.0, if mobile { 48.0 } else { 0.0 })),
++                    );
++                    register(ui, format!("faceName:pick:{name}"), b.rect);
++                    if b.clicked() {
++                        outcome = Editor::Submit(name);
++                    }
+                 }
++            };
++            if mobile {
++                egui::ScrollArea::vertical()
++                    .id_salt("face-name-suggestions")
++                    .max_height((ctx.content_rect().height() * 0.25).min(160.0))
++                    .show(ui, draw_suggestions);
++            } else {
++                draw_suggestions(ui);
+             }
+             if let Some(label) = setup.short() {
+                 let b = ui.add(egui::Button::new(RichText::new(crate::i18n::tr(label)).font(t.font(12.0)).color(t.accent)).frame(false));
+@@ -689,7 +707,19 @@ pub fn name_editor(
+                     outcome = Editor::Setup;
+                 }
+             }
+-            ui.label(RichText::new(crate::i18n::tr("Enter to confirm, Esc to cancel")).font(t.font(11.0)).color(t.text_dim));
++            if mobile {
++                ui.horizontal(|ui| {
++                    let width = (ui.available_width() - ui.spacing().item_spacing.x) / 2.0;
++                    if ui.add_sized([width, 48.0], egui::Button::new("Cancel")).clicked() {
++                        outcome = Editor::Cancel;
++                    }
++                    if ui.add_sized([width, 48.0], egui::Button::new("Save name")).clicked() {
++                        outcome = Editor::Submit(edit.text.trim().to_string());
++                    }
++                });
++            } else {
++                ui.label(RichText::new(crate::i18n::tr("Enter to confirm, Esc to cancel")).font(t.font(11.0)).color(t.text_dim));
++            }
+         });
+     });
+     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
 diff --git a/crates/ui-egui/src/dialogs/frame.rs b/crates/ui-egui/src/dialogs/frame.rs
 index 8a5f424e23a6c991e26e04495103977bca0993de..2c7960c57d96059b5dd233287ce4266fe7928b9b 100644
 --- a/crates/ui-egui/src/dialogs/frame.rs
@@ -714,8 +1058,530 @@ index 8a5f424e23a6c991e26e04495103977bca0993de..2c7960c57d96059b5dd233287ce4266f
      field(ui, label, |ui| {
          ui.vertical(|ui| {
              ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+diff --git a/crates/ui-egui/src/dialogs/merge.rs b/crates/ui-egui/src/dialogs/merge.rs
+index c9303b4981ee42238d09de56df43a0c60a38a2ae..6663d010bf7f5bdbf862fd5e705ef642c5c72ea0 100644
+--- a/crates/ui-egui/src/dialogs/merge.rs
++++ b/crates/ui-egui/src/dialogs/merge.rs
+@@ -427,10 +427,12 @@ fn preview_input(app: &mut LightcraftApp, ui: &egui::Ui, resp: &egui::Response,
+ /// The dialog body (options on the left, preview on the right).
+ pub fn body(app: &mut LightcraftApp, ui: &mut egui::Ui, opts: &mut MergeDialog) {
+     let t = crate::theme::Tokens::get(ui.ctx());
+-    ui.horizontal_top(|ui| {
++    let mobile = polymath_mobile_ui::enabled(ui.ctx());
++    let layout = if mobile { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) };
++    ui.with_layout(layout, |ui| {
+         // preview
+         ui.vertical(|ui| {
+-            let box_size = egui::vec2(520.0, 360.0);
++            let box_size = if mobile { egui::vec2(ui.available_width(), 220.0) } else { egui::vec2(520.0, 360.0) };
+             let (rect, resp) = ui.allocate_exact_size(box_size, egui::Sense::click_and_drag());
+             ui.painter().rect_filled(rect, 4.0, t.canvas);
+             crate::widgets::register(ui, "merge.preview", rect);
+@@ -475,7 +477,7 @@ pub fn body(app: &mut LightcraftApp, ui: &mut egui::Ui, opts: &mut MergeDialog)
+         ui.add_space(12.0);
+         // options
+         ui.vertical(|ui| {
+-            ui.set_width(220.0);
++            ui.set_width(if mobile { ui.available_width() } else { 220.0 });
+             if opts.is_pano() {
+                 ui.label(egui::RichText::new(crate::i18n::tr("Projection")).color(t.text_label));
+                 for (v, l) in [("auto", "Auto Select"), ("spherical", "Spherical"), ("cylindrical", "Cylindrical"), ("perspective", "Perspective")] {
+diff --git a/crates/ui-egui/src/dialogs/print_view.rs b/crates/ui-egui/src/dialogs/print_view.rs
+index 267596403220b055f21fd4723c7ffa91661d964e..c89448ec7fbddbf3d8e03d4005eab60cd1525b0d 100644
+--- a/crates/ui-egui/src/dialogs/print_view.rs
++++ b/crates/ui-egui/src/dialogs/print_view.rs
+@@ -93,8 +93,20 @@ fn heading(ui: &mut Ui, t: &Tokens, text: &str) {
+     ui.add_space(2.0);
+ }
+ 
++fn responsive_row<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
++    if polymath_mobile_ui::enabled(ui.ctx()) { ui.horizontal_wrapped(add) } else { ui.horizontal(add) }
++}
++
+ fn row<R>(ui: &mut Ui, t: &Tokens, label: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
+-    ui.horizontal(|ui| {
++    if polymath_mobile_ui::enabled(ui.ctx()) {
++        return ui
++            .vertical(|ui| {
++                ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr(label)).color(t.text_label)).wrap());
++                ui.horizontal_wrapped(add).inner
++            })
++            .inner;
++    }
++    responsive_row(ui, |ui| {
+         ui.allocate_ui_with_layout(vec2(86.0, 22.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+             ui.label(egui::RichText::new(crate::i18n::tr(label)).color(t.text_label));
+         });
+@@ -196,6 +208,17 @@ pub fn body(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens) {
+     if pu.selected.is_some_and(|c| st.layout.cell(c).is_none_or(|c| c.page as usize != pu.page)) && pu.drag.is_none() {
+         pu.selected = pu.selected.filter(|c| st.layout.cell(*c).is_some());
+     }
++    if polymath_mobile_ui::enabled(ui.ctx()) {
++        let preview_size = vec2(ui.available_width(), 220.0);
++        ui.allocate_ui_with_layout(preview_size, egui::Layout::top_down(egui::Align::Min), |ui| {
++            ui.set_min_size(preview_size);
++            preview(app, ui, t, &mut pu, &st, &ids, pages);
++        });
++        ui.separator();
++        settings(app, ui, t, &mut pu, &st, ids.len());
++        app.ui.print = pu;
++        return;
++    }
+     ui.horizontal_top(|ui| {
+         ui.allocate_ui_with_layout(vec2(SETTINGS_W, height), egui::Layout::top_down(egui::Align::Min), |ui| {
+             ui.set_min_size(vec2(SETTINGS_W, height));
+@@ -254,7 +277,7 @@ fn templates_section(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, pu: &mut
+         pu.save_folder = None;
+         pu.save_folder_chosen = false;
+     }
+-    ui.horizontal(|ui| {
++    responsive_row(ui, |ui| {
+         crate::text_field::TextField::singleline("field:printTemplateName", &mut pu.template_name)
+             .hint(crate::i18n::tr("Template name"))
+             .width(140.0)
+@@ -278,7 +301,7 @@ fn templates_section(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, pu: &mut
+     });
+     let folders: Vec<Option<String>> = std::iter::once(None).chain(app.session.print_template_folders.iter().cloned().map(Some)).collect();
+     let shown = shown_save_folder(app, pu);
+-    ui.horizontal(|ui| {
++    responsive_row(ui, |ui| {
+         ui.label(egui::RichText::new(crate::i18n::tr("Folder")).color(t.text_label));
+         let c = craft_ui::ComboBox::from_id_salt("printSaveFolder").width(120.0).selected_text(folder_label(shown.as_deref())).show_ui(ui, |ui| {
+             for (j, f) in folders.iter().enumerate() {
+@@ -311,7 +334,7 @@ fn templates_section(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, pu: &mut
+ fn folder_editor(app: &mut LightcraftApp, ui: &mut Ui, ctx: &egui::Context, pu: &mut PrintUi) {
+     let Some(mut edit) = pu.folder_edit.take() else { return };
+     let (mut confirm, mut cancel) = (false, false);
+-    ui.horizontal(|ui| {
++    responsive_row(ui, |ui| {
+         let r = crate::text_field::TextField::singleline("field:printFolderName", &mut edit.name)
+             .hint(crate::i18n::tr("Folder name"))
+             .width(140.0)
+@@ -364,7 +387,7 @@ fn folder_delete_confirmation(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens,
+     let question =
+         format!("{} {}", crate::i18n::tr_format!("Delete “{name}”?", name = name), crate::i18n::tr("Its templates move to User Templates."));
+     ui.label(egui::RichText::new(question).color(t.text_label));
+-    ui.horizontal(|ui| {
++    responsive_row(ui, |ui| {
+         if text_button(ui, "printFolderDeleteConfirm", "Delete Folder", false).clicked()
+             && run(app, ctx, "print.template.folder.delete", json!({"name": name})).is_some()
+         {
+@@ -455,7 +478,7 @@ fn folder_rows(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, pu: &mut PrintU
+         app.session.print_templates.iter().enumerate().filter(|(_, x)| x.folder.as_deref() == folder).map(|(i, x)| (i, x.name.clone())).collect();
+     for (i, name) in &rows {
+         let (i, name) = (*i, name.as_str());
+-        ui.horizontal(|ui| {
++        responsive_row(ui, |ui| {
+             ui.add_space(20.0);
+             let resp = ui.add(egui::Label::new(egui::RichText::new(name).color(t.text_label)).sense(Sense::click_and_drag()));
+             register(ui, format!("printTemplate-{i}"), resp.rect);
+@@ -533,7 +556,7 @@ fn image_section(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, st: &PrintSet
+         patch(app, &ctx, json!({"image": {"rotateToFit": v}}));
+     }
+     if l.style.is_package() {
+-        ui.horizontal(|ui| {
++        responsive_row(ui, |ui| {
+             if let Some(v) = check(ui, "printBorder", "Photo Border", im.border_enabled) {
+                 patch(app, &ctx, json!({"image": {"borderEnabled": v}}));
+             }
+@@ -545,7 +568,7 @@ fn image_section(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, st: &PrintSet
+             }
+         });
+     }
+-    ui.horizontal(|ui| {
++    responsive_row(ui, |ui| {
+         if let Some(v) = check(ui, "printStroke", "Inner Stroke", im.stroke_enabled) {
+             patch(app, &ctx, json!({"image": {"strokeEnabled": v}}));
+         }
+@@ -657,7 +680,7 @@ fn settings(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, pu: &mut PrintUi,
+                 }
+             });
+             pu.new_cell = Some((w, h));
+-            ui.horizontal(|ui| {
++            responsive_row(ui, |ui| {
+                 if text_button(ui, "printAddCustom", "Add Cell", false).clicked() {
+                     add_cell(app, &ctx, pu, w, h);
+                 }
+@@ -666,7 +689,7 @@ fn settings(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, pu: &mut PrintUi,
+                     pu.page = 0;
+                 }
+             });
+-            ui.horizontal(|ui| {
++            responsive_row(ui, |ui| {
+                 if text_button(ui, "printNewPage", "New Page", false).clicked()
+                     && let Some(r) = run(app, &ctx, "print.layout.newPage", json!({}))
+                 {
+@@ -960,7 +983,7 @@ fn preview(app: &mut LightcraftApp, ui: &mut Ui, t: &Tokens, pu: &mut PrintUi, s
+     }
+ 
+     // footer: page navigation and the selected cell
+-    ui.horizontal(|ui| {
++    responsive_row(ui, |ui| {
+         if text_button(ui, "printPagePrev", "◀", false).clicked() && pu.page > 0 {
+             pu.page -= 1;
+             pu.selected = None;
+diff --git a/crates/ui-egui/src/dialogs/rules_editor.rs b/crates/ui-egui/src/dialogs/rules_editor.rs
+index 402bd84b0756e76040aced4ae1e17ef2556e6f45..e2f32405d340e9f6b2a3299122efd4804b7b1b8a 100644
+--- a/crates/ui-egui/src/dialogs/rules_editor.rs
++++ b/crates/ui-egui/src/dialogs/rules_editor.rs
+@@ -311,7 +311,7 @@ pub fn edit(ui: &mut egui::Ui, rs: &mut RuleSet, salt: &str, depth: usize, path:
+     if depth == 0 {
+         reorder::begin(ui.ctx());
+     }
+-    ui.horizontal(|ui| {
++    ui.horizontal_wrapped(|ui| {
+         ui.label(RichText::new(crate::i18n::tr("Match")).color(t.text_label));
+         match_combo(ui, salt, &mut rs.mode);
+         ui.label(RichText::new(crate::i18n::tr("of the following rules:")).color(t.text_label));
+@@ -326,30 +326,37 @@ pub fn edit(ui: &mut egui::Ui, rs: &mut RuleSet, salt: &str, depth: usize, path:
+         match rule {
+             Rule::Group { group } => {
+                 let frame = egui::Frame::group(ui.style()).show(ui, |ui| {
+-                    ui.horizontal_top(|ui| {
+-                        let mode = group.mode;
+-                        reorder::grip(
+-                            ui,
+-                            &reorder::Row {
+-                                salt: &rsalt,
+-                                path: &here,
+-                                count,
+-                                group: Some((mode, group.rules.len())),
+-                                label: &|| reorder::group_heading(mode),
+-                            },
+-                        );
+-                        if ui.small_button("−").on_hover_text(crate::i18n::tr("Remove this group")).clicked() {
+-                            remove = Some(i);
+-                        }
+-                        ui.vertical(|ui| edit(ui, group, &rsalt, depth + 1, &here, env));
+-                    });
++                    ui.with_layout(
++                        if polymath_mobile_ui::enabled(ui.ctx()) {
++                            egui::Layout::top_down(egui::Align::Min)
++                        } else {
++                            egui::Layout::left_to_right(egui::Align::Min)
++                        },
++                        |ui| {
++                            let mode = group.mode;
++                            reorder::grip(
++                                ui,
++                                &reorder::Row {
++                                    salt: &rsalt,
++                                    path: &here,
++                                    count,
++                                    group: Some((mode, group.rules.len())),
++                                    label: &|| reorder::group_heading(mode),
++                                },
++                            );
++                            if ui.small_button("−").on_hover_text(crate::i18n::tr("Remove this group")).clicked() {
++                                remove = Some(i);
++                            }
++                            ui.vertical(|ui| edit(ui, group, &rsalt, depth + 1, &here, env));
++                        },
++                    );
+                     problem_note(ui, problem, &rsalt);
+                 });
+                 reorder::record(ui.ctx(), &here, frame.response.rect, true);
+             }
+             Rule::Field { field, op, value } => {
+                 let (row_left, row_top) = (ui.available_rect_before_wrap(), ui.cursor().top());
+-                ui.horizontal(|ui| {
++                ui.horizontal_wrapped(|ui| {
+                     let label = || reorder::rule_text(field, op, value, &env.albums);
+                     reorder::grip(ui, &reorder::Row { salt: &rsalt, path: &here, count, group: None, label: &label });
+                     field_menu(ui, &rsalt, field, op, value);
+@@ -402,7 +409,7 @@ pub fn edit(ui: &mut egui::Ui, rs: &mut RuleSet, salt: &str, depth: usize, path:
+         rs.rules.insert(i.min(rs.rules.len()), r);
+     }
+     if rs.rules.is_empty() || depth == 0 {
+-        ui.horizontal(|ui| {
++        ui.horizontal_wrapped(|ui| {
+             let add = ui.small_button(crate::i18n::tr("+ Rule"));
+             register(ui, format!("button:ruleAddEnd-{salt}"), add.rect);
+             if add.clicked() {
+diff --git a/crates/ui-egui/src/dialogs/settings.rs b/crates/ui-egui/src/dialogs/settings.rs
+index f64b41cdf51183c754b78968092836a1456e6afe..4d938cfba45192eb98d629c55ccb687243cd9d0c 100644
+--- a/crates/ui-egui/src/dialogs/settings.rs
++++ b/crates/ui-egui/src/dialogs/settings.rs
+@@ -114,7 +114,12 @@ const PINNED_PAGE_MIN_HEIGHT: f32 = 100.0;
+ /// On Slideshow the slide preview is pinned between the tab bar and the page (where the room
+ /// allows), and comes off that page's room.
+ pub fn window(app: &mut LightcraftApp, ui: &mut egui::Ui, tab: &mut String, max_height: f32) {
+-    ui.set_width((ui.ctx().content_rect().width() - 64.0).clamp(240.0, PAGE_SIZE.x));
++    let mobile = polymath_mobile_ui::enabled(ui.ctx());
++    if mobile {
++        ui.set_width(ui.available_width().max(1.0));
++    } else {
++        ui.set_width((ui.ctx().content_rect().width() - 64.0).clamp(240.0, PAGE_SIZE.x));
++    }
+     let top = ui.cursor().top();
+     // The page drawn is the one that was open when the frame began: a tab clicked now opens on
+     // the next frame, so a text box on the page being left is drawn once more and saves what was
+@@ -155,17 +160,35 @@ pub fn window(app: &mut LightcraftApp, ui: &mut egui::Ui, tab: &mut String, max_
+     let open_first = typed.ending == Some(crate::text_field::Ending::Return);
+     // (with something typed the page is what was found, of any tab: no tab is the open one)
+     let filtering = !filter.text.trim().is_empty();
+-    ui.horizontal_wrapped(|ui| {
+-        ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+-        for (id, label) in TABS {
+-            if crate::widgets::text_button(ui, &format!("settingsTab-{id}"), label, shown == *id && !filtering).clicked() {
+-                *tab = id.to_string();
+-                ui.ctx().request_repaint();
+-                // (a tab opened is its page asked for: the filter gives way)
+-                filter.text.clear();
++    if mobile {
++        let label = TABS.iter().find(|(id, _)| *id == shown).map_or("General", |(_, label)| *label);
++        let category = crate::widgets::combo_box("phone-settings-category")
++            .width(ui.available_width())
++            .selected_text(crate::i18n::tr(label))
++            .show_ui(ui, |ui| {
++                for (id, label) in TABS {
++                    if ui.add_sized([ui.available_width(), 48.0], egui::Button::new(crate::i18n::tr(label)).selected(shown == *id)).clicked() {
++                        *tab = id.to_string();
++                        filter.text.clear();
++                        ui.close();
++                    }
++                }
++            });
++        crate::widgets::name_combo(&category.response, "Settings category");
++        register(ui, "settings:category", category.response.rect);
++    } else {
++        ui.horizontal_wrapped(|ui| {
++            ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
++            for (id, label) in TABS {
++                if crate::widgets::text_button(ui, &format!("settingsTab-{id}"), label, shown == *id && !filtering).clicked() {
++                    *tab = id.to_string();
++                    ui.ctx().request_repaint();
++                    // (a tab opened is its page asked for: the filter gives way)
++                    filter.text.clear();
++                }
+             }
+-        }
+-    });
++        });
++    }
+     ui.separator();
+     // With something typed, the page gives way to the sections found, of whatever tab.
+     let words = filter.text.trim().to_lowercase();
+@@ -182,7 +205,7 @@ pub fn window(app: &mut LightcraftApp, ui: &mut egui::Ui, tab: &mut String, max_
+     // page, it scrolls with the page instead (as in the short window above). What was found
+     // is drawn in its place while the filter has something typed.
+     let mut pinned = false;
+-    if shown == "slideshow" && found.is_none() && room >= PAGE_MIN_HEIGHT {
++    if !mobile && shown == "slideshow" && found.is_none() && room >= PAGE_MIN_HEIGHT {
+         // (the filter row is taken off the page, not off the preview: the slide is as large as it was)
+         let slide_h = ((room + filter_row).min(PAGE_SIZE.y) * PINNED_PREVIEW_SHARE - PREVIEW_CHROME).max(crate::panels::slide_layout::PREVIEW_MIN_H);
+         if height - (slide_h + PREVIEW_CHROME_DRAWN) >= PINNED_PAGE_MIN_HEIGHT {
+@@ -213,12 +236,15 @@ pub fn window(app: &mut LightcraftApp, ui: &mut egui::Ui, tab: &mut String, max_
+             register(ui, "settings:page", ui.min_rect());
+         }
+     };
+-    if room < PAGE_MIN_HEIGHT {
++    if !mobile && room < PAGE_MIN_HEIGHT {
+         page(ui);
+     } else {
+         // A page that goes on below shows its scroll handle all the time: without it, a page a
+         // line or two too long looks cut off, not scrollable.
+-        ui.spacing_mut().scroll.dormant_handle_opacity = 0.6;
++        if !mobile {
++            ui.spacing_mut().scroll.dormant_handle_opacity = 0.6;
++        }
++        height = height.max(1.0);
+         let salt = if found.is_some() { "found" } else { shown.as_str() };
+         let area = egui::ScrollArea::vertical()
+             .id_salt(("settings-page", salt))
+diff --git a/crates/ui-egui/src/dialogs/settings/appearance.rs b/crates/ui-egui/src/dialogs/settings/appearance.rs
+index d92f625ba68b0ede570acfe6dc751c72f94b33ee..369d00f0bd282b7136336f703eedf2b0ce9d6d7d 100644
+--- a/crates/ui-egui/src/dialogs/settings/appearance.rs
++++ b/crates/ui-egui/src/dialogs/settings/appearance.rs
+@@ -55,7 +55,7 @@ fn theme_card<V: PartialEq + Copy>(ui: &mut egui::Ui, t: &Tokens, card: ThemeCar
+         .inner_margin(8)
+         .show(ui, |ui| {
+             ui.vertical(|ui| {
+-                let inner = (width - 18.0).clamp(120.0, 240.0);
++                let inner = if polymath_mobile_ui::enabled(ui.ctx()) { (width - 18.0).max(1.0) } else { (width - 18.0).clamp(120.0, 240.0) };
+                 ui.set_width(inner);
+                 ui.horizontal(|ui| {
+                     ui.label(RichText::new(crate::i18n::tr(title)).font(t.semibold(12.0)).color(t.text));
+@@ -67,14 +67,19 @@ fn theme_card<V: PartialEq + Copy>(ui: &mut egui::Ui, t: &Tokens, card: ThemeCar
+                 theme_preview(ui, shown, inner);
+                 for (v, kind) in options {
+                     let row = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(ui.available_width(), 24.0));
+-                    let hovered = ui.ctx().pointer_hover_pos().is_some_and(|p| row.contains(p));
++                    let hovered = polymath_mobile_ui::enabled(ui.ctx()) || ui.ctx().pointer_hover_pos().is_some_and(|p| row.contains(p));
+                     ui.horizontal(|ui| {
+                         let r = ui.radio_value(value, *v, crate::i18n::tr(kind.label()));
+                         register(ui, format!("radio:theme-{}", kind.id()), r.rect);
+                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                             let favorite = favorites.iter().any(|id| id == kind.id());
+                             let r = ui
+-                                .add_visible(favorite || hovered, egui::Button::new("").min_size(egui::vec2(24.0, 24.0)).frame(false))
++                                .add_visible(
++                                    favorite || hovered,
++                                    egui::Button::new("")
++                                        .min_size(if polymath_mobile_ui::enabled(ui.ctx()) { egui::vec2(48.0, 48.0) } else { egui::vec2(24.0, 24.0) })
++                                        .frame(false),
++                                )
+                                 .on_hover_text(crate::i18n::tr(if favorite { "Remove from favorites" } else { "Add to favorites" }));
+                             r.widget_info(|| {
+                                 egui::WidgetInfo::labeled(
+diff --git a/crates/ui-egui/src/dialogs/settings/general.rs b/crates/ui-egui/src/dialogs/settings/general.rs
+index 5bb7c57059534707147218bda656258efd46325c..0540ebeaacf9978602bbae614cb653b035af0a63 100644
+--- a/crates/ui-egui/src/dialogs/settings/general.rs
++++ b/crates/ui-egui/src/dialogs/settings/general.rs
+@@ -75,40 +75,46 @@ pub(super) fn general_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens
+     check(ui, "settings.askBeforeMove", &mut app.ui.settings.ask_before_move, "Confirm before moving photos to another folder on disk");
+     heading(ui, t, "Dialogs");
+     check(ui, "settings.closeDialogsOutside", &mut app.ui.settings.close_dialogs_outside, "Close a dialog by clicking outside it");
+-    heading(ui, t, "External Editing");
+-    row(ui, t, crate::i18n::tr("PhotoCraft"), |ui| {
+-        field(
++    if !cfg!(target_os = "android") {
++        heading(ui, t, "External Editing");
++        row(ui, t, crate::i18n::tr("PhotoCraft"), |ui| {
++            field(
++                ui,
++                crate::text_field::TextField::singleline("field:photocraftPath", &mut app.ui.settings.photocraft_path)
++                    .hint(crate::i18n::tr("Found automatically"))
++                    .width(220.0),
++            );
++        });
++        edit_file_rows(ui, t, "photocraftFile", &mut app.ui.settings.photocraft_file);
++        hint(
+             ui,
+-            crate::text_field::TextField::singleline("field:photocraftPath", &mut app.ui.settings.photocraft_path)
+-                .hint(crate::i18n::tr("Found automatically"))
+-                .width(220.0),
++            t,
++            crate::i18n::tr(
++                "Photo → Edit In → Edit in PhotoCraft (⇧⌘E, or right-click a photo) renders a copy with your edits, stacks it with the original and opens it in PhotoCraft. Save there and the copy updates here. As PSD, PhotoCraft saves straight back to it. Leave the location empty unless you use a portable copy.",
++            ),
+         );
+-    });
+-    edit_file_rows(ui, t, "photocraftFile", &mut app.ui.settings.photocraft_file);
+-    hint(
+-        ui,
+-        t,
+-        crate::i18n::tr(
+-            "Photo → Edit In → Edit in PhotoCraft (⇧⌘E, or right-click a photo) renders a copy with your edits, stacks it with the original and opens it in PhotoCraft. Save there and the copy updates here. As PSD, PhotoCraft saves straight back to it. Leave the location empty unless you use a portable copy.",
+-        ),
+-    );
+-    row(ui, t, crate::i18n::tr("Other editor"), |ui| {
+-        field(
++        row(ui, t, crate::i18n::tr("Other editor"), |ui| {
++            field(
++                ui,
++                crate::text_field::TextField::singleline("field:externalEditor", &mut app.ui.settings.external_editor)
++                    .hint(crate::i18n::tr("System default"))
++                    .width(220.0),
++            );
++        });
++        edit_file_rows(ui, t, "externalFile", &mut app.ui.settings.external_file);
++        hint(
+             ui,
+-            crate::text_field::TextField::singleline("field:externalEditor", &mut app.ui.settings.external_editor)
+-                .hint(crate::i18n::tr("System default"))
+-                .width(220.0),
++            t,
++            crate::i18n::tr("Edit in Other Editor (⌥⌘E) opens the copy in this application (an app name on macOS, a program path elsewhere)."),
+         );
+-    });
+-    edit_file_rows(ui, t, "externalFile", &mut app.ui.settings.external_file);
+-    hint(ui, t, crate::i18n::tr("Edit in Other Editor (⌥⌘E) opens the copy in this application (an app name on macOS, a program path elsewhere)."));
+-    hint(
+-        ui,
+-        t,
+-        crate::i18n::tr(
+-            "To hand this editor the original file itself instead (the raw, without a copy: DxO PhotoLab, for example), right-click a photo → Edit In → Open Original in Other Editor (RAW, no copy).",
+-        ),
+-    );
++        hint(
++            ui,
++            t,
++            crate::i18n::tr(
++                "To hand this editor the original file itself instead (the raw, without a copy: DxO PhotoLab, for example), right-click a photo → Edit In → Open Original in Other Editor (RAW, no copy).",
++            ),
++        );
++    }
+     #[cfg(not(target_arch = "wasm32"))]
+     lens_profiles(app, ui, t);
+ }
+@@ -143,7 +149,16 @@ fn lens_profiles(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens) {
+         }
+     });
+     let mut offer = app.ui.settings.lens_database != Offer::Declined;
+-    if check(ui, "settings.lensDatabaseOffer", &mut offer, "Offer the lens database download when LightCraft starts") {
++    if check(
++        ui,
++        "settings.lensDatabaseOffer",
++        &mut offer,
++        if app.embedded_host {
++            "Offer the lens database download when Images opens"
++        } else {
++            "Offer the lens database download when LightCraft starts"
++        },
++    ) {
+         app.ui.settings.lens_database = if offer { Offer::Ask } else { Offer::Declined };
+     }
+     hint(
+diff --git a/crates/ui-egui/src/dialogs/settings/import.rs b/crates/ui-egui/src/dialogs/settings/import.rs
+index f713c8033cfec4a031cce102afd5078ed262a718..4d8ae59779e4084f34f4fe4811150c1cf07f1f17 100644
+--- a/crates/ui-egui/src/dialogs/settings/import.rs
++++ b/crates/ui-egui/src/dialogs/settings/import.rs
+@@ -7,7 +7,14 @@ pub(super) fn import_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
+     heading(ui, t, "Raw defaults");
+     hint(ui, t, crate::i18n::tr("Settings new raw photos start from. Changing them doesn't touch photos already in the library."));
+     row(ui, t, crate::i18n::tr("Raw photos"), |ui| {
+-        if let Some(v) = preset_combo(app, ui, "settingsRawPreset", crate::i18n::tr("Raw default"), d.raw_preset.as_deref(), "LightCraft Default") {
++        if let Some(v) = preset_combo(
++            app,
++            ui,
++            "settingsRawPreset",
++            crate::i18n::tr("Raw default"),
++            d.raw_preset.as_deref(),
++            if app.embedded_host { "Default" } else { "LightCraft Default" },
++        ) {
+             let _ = app.run("library.preferences", json!({"import": {"rawPreset": v}}));
+         }
+     });
+@@ -35,7 +42,7 @@ pub(super) fn import_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
+                     let mut pick = None;
+                     let label = match current {
+                         Some(RAW_DEFAULT) => crate::i18n::tr("Same as raw default").to_string(),
+-                        None => crate::i18n::tr("LightCraft Default").to_string(),
++                        None => crate::i18n::tr(if app.embedded_host { "Default" } else { "LightCraft Default" }).to_string(),
+                         Some(pid) => app
+                             .session
+                             .presets
+@@ -49,7 +56,10 @@ pub(super) fn import_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
+                         if ui.selectable_label(current == Some(RAW_DEFAULT), crate::i18n::tr("Same as raw default")).clicked() {
+                             pick = Some(json!({"camera": cam, "remove": true}));
+                         }
+-                        if ui.selectable_label(current.is_none(), crate::i18n::tr("LightCraft Default")).clicked() {
++                        if ui
++                            .selectable_label(current.is_none(), crate::i18n::tr(if app.embedded_host { "Default" } else { "LightCraft Default" }))
++                            .clicked()
++                        {
+                             pick = Some(json!({"camera": cam, "preset": null}));
+                         }
+                         if let Some(pid) = crate::panels::presets::picker_rows(ui, &id, &app.session.presets, current) {
+@@ -197,6 +207,14 @@ pub(super) fn import_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
+         }
+     }
+     if app.session.library.is_none() {
+-        hint(ui, t, crate::i18n::tr("In-memory session: these settings last until LightCraft quits."));
++        hint(
++            ui,
++            t,
++            crate::i18n::tr(if app.embedded_host {
++                "These settings last until Polymath closes."
++            } else {
++                "In-memory session: these settings last until LightCraft quits."
++            }),
++        );
+     }
+ }
 diff --git a/crates/ui-egui/src/dialogs/settings/widgets.rs b/crates/ui-egui/src/dialogs/settings/widgets.rs
-index 853e66824a10634c924bac2abc0cced29882434e..625d053b723cad73d7480598bd641aad2a159377 100644
+index 853e66824a10634c924bac2abc0cced29882434e..adb5f680b4318d79c48d3d9d502b97013b1e2900 100644
 --- a/crates/ui-egui/src/dialogs/settings/widgets.rs
 +++ b/crates/ui-egui/src/dialogs/settings/widgets.rs
 @@ -73,6 +73,14 @@ pub(crate) fn heading(ui: &mut egui::Ui, t: &Tokens, text: &str) {
@@ -733,6 +1599,42 @@ index 853e66824a10634c924bac2abc0cced29882434e..625d053b723cad73d7480598bd641aad
      ui.horizontal(|ui| {
          ui.allocate_ui_with_layout(egui::vec2(LABEL_W, 24.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
              ui.set_min_width(LABEL_W);
+@@ -92,7 +100,12 @@ pub(crate) fn row<R>(ui: &mut egui::Ui, t: &Tokens, label: &str, add: impl FnOnc
+ }
+ 
+ pub(crate) fn hint(ui: &mut egui::Ui, t: &Tokens, text: &str) {
+-    ui.label(RichText::new(crate::i18n::tr(text)).size(11.0).color(t.text_dim));
++    ui.add(
++        egui::Label::new(
++            RichText::new(crate::i18n::tr(text)).size(if polymath_mobile_ui::enabled(ui.ctx()) { 13.0 } else { 11.0 }).color(t.text_dim),
++        )
++        .wrap(),
++    );
+ }
+ 
+ /// A checkbox addressable as `check:{id}`; true when toggled.
+@@ -105,6 +118,21 @@ pub(crate) fn check(ui: &mut egui::Ui, id: &str, value: &mut bool, label: &str)
+ /// Mutually exclusive buttons (`button:{id}-{index}`).
+ pub(crate) fn choices<V: PartialEq + Copy>(ui: &mut egui::Ui, id: &str, options: &[(V, &str)], value: &mut V) -> bool {
+     let mut changed = false;
++    if polymath_mobile_ui::enabled(ui.ctx()) && (options.len() > 3 || options.iter().any(|(_, label)| label.len() > 24)) {
++        let selected = options.iter().find(|(v, _)| *v == *value).map_or("", |(_, label)| *label);
++        crate::widgets::combo_box(id).width(ui.available_width()).selected_text(crate::i18n::tr(selected)).show_ui(ui, |ui| {
++            for (i, (v, label)) in options.iter().enumerate() {
++                let r = ui.add_sized([ui.available_width(), 48.0], egui::Button::new(crate::i18n::tr(label)).selected(*value == *v));
++                register(ui, format!("button:{id}-{i}"), r.rect);
++                if r.clicked() {
++                    changed |= *value != *v;
++                    *value = *v;
++                    ui.close();
++                }
++            }
++        });
++        return changed;
++    }
+     ui.spacing_mut().item_spacing.x = 4.0;
+     for (i, (v, l)) in options.iter().enumerate() {
+         if crate::widgets::text_button(ui, &format!("{id}-{i}"), l, *value == *v).clicked() && *value != *v {
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 index 6542dbe0974111de590569fcde5d0ef562b50aaf..617d9464feb290c1205c48a5b7e9266157a17bda 100644
 --- a/crates/ui-egui/src/lib.rs
@@ -746,15 +1648,56 @@ index 6542dbe0974111de590569fcde5d0ef562b50aaf..617d9464feb290c1205c48a5b7e92661
      /// Per-catalog-revision caches of library-wide results the panels show every frame
      /// (expensive on big libraries).
      pub caches: Caches,
+diff --git a/crates/ui-egui/src/panels.rs b/crates/ui-egui/src/panels.rs
+index f2830294173e8a3600aff4653d70fa0e7c5ef398..f35017e4d70fba0b394182c28967245c55b39b01 100644
+--- a/crates/ui-egui/src/panels.rs
++++ b/crates/ui-egui/src/panels.rs
+@@ -157,7 +157,7 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+     let body = centred(ui, crate::i18n::tr(body), t.font(13.0), t.text_dim);
+     let hint = hint.map(|h| centred(ui, h, t.font(12.0), t.text_dim));
+     // the buttons' widths, and whether they fit side by side (else one above the other)
+-    const BUTTON_H: f32 = 30.0;
++    let button_h = if polymath_mobile_ui::enabled(ui.ctx()) { 48.0 } else { 30.0 };
+     const GAP: f32 = 8.0;
+     let widths: Vec<f32> =
+         actions.iter().map(|a| ui.painter().layout_no_wrap(crate::i18n::tr(a.label).to_string(), t.semibold(13.0), t.text).size().x + 32.0).collect();
+@@ -165,8 +165,8 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+     let side_by_side = row_w <= wrap;
+     let buttons_h = match (actions.len(), side_by_side) {
+         (0, _) => 0.0,
+-        (_, true) => BUTTON_H,
+-        (n, false) => n as f32 * BUTTON_H + (n - 1) as f32 * GAP,
++        (_, true) => button_h,
++        (n, false) => n as f32 * button_h + (n - 1) as f32 * GAP,
+     };
+     let gap_above_buttons = if actions.is_empty() { 0.0 } else { 20.0 };
+     let hint_h = hint.as_ref().map_or(0.0, |g| 12.0 + g.size().y);
+@@ -181,12 +181,12 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+     let mut x = rect.center().x - row_w / 2.0;
+     for (i, (a, w)) in actions.iter().zip(&widths).enumerate() {
+         let r = if side_by_side {
+-            let r = Rect::from_min_size(pos2(x, buttons_top), vec2(*w, BUTTON_H));
++            let r = Rect::from_min_size(pos2(x, buttons_top), vec2(*w, button_h));
+             x += w + GAP;
+             r
+         } else {
+             let w = widths.iter().copied().fold(0.0, f32::max).min(wrap);
+-            Rect::from_min_size(pos2(rect.center().x - w / 2.0, buttons_top + i as f32 * (BUTTON_H + GAP)), vec2(w, BUTTON_H))
++            Rect::from_min_size(pos2(rect.center().x - w / 2.0, buttons_top + i as f32 * (button_h + GAP)), vec2(w, button_h))
+         };
+         let label = egui::RichText::new(crate::i18n::tr(a.label)).font(t.semibold(13.0));
+         let button =
 diff --git a/crates/ui-egui/src/panels/detail.rs b/crates/ui-egui/src/panels/detail.rs
-index 2538cdfdcf7fff6eac5e489d4a0cd91507f35e99..dc355053d8372757abad86981bedb4614ad65b88 100644
+index 2538cdfdcf7fff6eac5e489d4a0cd91507f35e99..5fa32957f12408026208a2ab1d9a12343d4a34c0 100644
 --- a/crates/ui-egui/src/panels/detail.rs
 +++ b/crates/ui-egui/src/panels/detail.rs
-@@ -151,10 +151,23 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+@@ -150,11 +150,24 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+     let t = Tokens::get(ui.ctx());
      let full = ui.max_rect();
      let fullscreen = app.ui.fullscreen;
-     let show_film = app.ui.filmstrip && !fullscreen;
+-    let show_film = app.ui.filmstrip && !fullscreen;
 -    let film_h = if show_film { t.film_h } else { 0.0 };
++    let show_film = app.ui.filmstrip && !fullscreen && !(polymath_mobile_ui::enabled(ui.ctx()) && app.ui.right != crate::state::RightPanel::None);
 +    let film_h = if show_film {
 +        if polymath_mobile_ui::enabled(ui.ctx()) {
 +            // Keep the photo visible above the filmstrip when a phone drawer or
@@ -800,17 +1743,245 @@ index 2f917ce01fc4c63e9af3ad57de2016057b801b14..d72217cd1ba0aef136f4a6c88de12c2c
      let t = Tokens::get(ui.ctx());
      ui.painter().rect_filled(r, 0.0, t.canvas);
      ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 4.0)), 0.0, Color32::from_gray(0x20));
+diff --git a/crates/ui-egui/src/panels/empty_library.rs b/crates/ui-egui/src/panels/empty_library.rs
+index c26c87f41c7cb8c5850cf08d21652ad9cc8d1058..586606f843cf8e335b1d90a99ef12cf66253d4b4 100644
+--- a/crates/ui-egui/src/panels/empty_library.rs
++++ b/crates/ui-egui/src/panels/empty_library.rs
+@@ -69,7 +69,8 @@ const IMPORT_LIGHTROOM: EmptyAction =
+ /// menu item does; a refusal shows as a toast.
+ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, rect: Rect) {
+     // the browser build can't read a Lightroom catalog from disk: only offer what works there
+-    let actions: &[EmptyAction] = if cfg!(target_arch = "wasm32") { &[IMPORT_PHOTOS] } else { &[IMPORT_PHOTOS, IMPORT_LIGHTROOM] };
++    let actions: &[EmptyAction] =
++        if cfg!(target_arch = "wasm32") || cfg!(target_os = "android") { &[IMPORT_PHOTOS] } else { &[IMPORT_PHOTOS, IMPORT_LIGHTROOM] };
+     let mac = ui.ctx().os() == egui::os::OperatingSystem::Mac;
+     let hint = hint(&app.ui.settings.keymap, mac);
+     let clicked = super::empty_state(
+@@ -78,7 +79,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, rect: Rect) {
+         "Your library is empty",
+         "Photos you import show up here. Nothing is copied or moved unless you choose to.",
+         actions,
+-        Some(&hint),
++        (!polymath_mobile_ui::enabled(ui.ctx())).then_some(hint.as_str()),
+     );
+     if let Some(command) = clicked
+         && let Err(e) = app.run(command, json!({}))
+diff --git a/crates/ui-egui/src/panels/library_problem.rs b/crates/ui-egui/src/panels/library_problem.rs
+index 0ed90f8eb41934b35a6b6eeffc46d2901464a47e..00ef3682fdcb21de9911531ce307e99d7c38cb36 100644
+--- a/crates/ui-egui/src/panels/library_problem.rs
++++ b/crates/ui-egui/src/panels/library_problem.rs
+@@ -1088,9 +1088,26 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
+     let frame = egui::Frame::window(&ctx.global_style()).inner_margin(egui::Margin::symmetric(18, 14));
+     // what the window says, in one piece, for a screen reader: the labels below are separate nodes
+     let description = if problem.path.is_empty() {
+-        format!("{} {} {EXPLANATION}", crate::i18n::tr("LightCraft couldn't find where to keep your library."), problem.error)
++        format!(
++            "{} {} {EXPLANATION}",
++            crate::i18n::tr(if app.embedded_host {
++                "Polymath couldn't find where to keep your image library."
++            } else {
++                "LightCraft couldn't find where to keep your library."
++            }),
++            problem.error
++        )
+     } else {
+-        format!("{} {}. {} {EXPLANATION}", crate::i18n::tr("LightCraft couldn't open the library at"), problem.path, problem.error)
++        format!(
++            "{} {}. {} {EXPLANATION}",
++            crate::i18n::tr(if app.embedded_host {
++                "Polymath couldn't open the image library at"
++            } else {
++                "LightCraft couldn't open the library at"
++            }),
++            problem.path,
++            problem.error
++        )
+     };
+     let shown = egui::Window::new(crate::i18n::tr("Your library couldn't be opened"))
+         .id(egui::Id::unique(ERROR_WINDOW_ID))
+@@ -1099,23 +1116,47 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) {
+         .resizable(false)
+         .frame(frame)
+         .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+-        .default_width(460.0)
++        .default_width(if polymath_mobile_ui::enabled(ctx) { (ctx.content_rect().width() - 64.0).max(1.0) } else { 460.0 })
++        .max_height((ctx.content_rect().height() - 64.0).max(1.0))
++        .vscroll(polymath_mobile_ui::enabled(ctx))
+         .show(ctx, |ui| {
+             // a fixed width: a wrapped label in an auto-sized, centred window would move it every frame
+-            ui.set_width(440.0);
++            polymath_mobile_ui::apply_control_style(ui);
++            ui.set_width(if polymath_mobile_ui::enabled(ctx) { (ctx.content_rect().width() - 64.0).max(1.0) } else { 440.0 });
+             ui.spacing_mut().item_spacing.y = 8.0;
+             if problem.path.is_empty() {
+-                ui.label(RichText::new(crate::i18n::tr("LightCraft couldn't find where to keep your library.")).color(t.text));
++                ui.label(
++                    RichText::new(crate::i18n::tr(if app.embedded_host {
++                        "Polymath couldn't find where to keep your image library."
++                    } else {
++                        "LightCraft couldn't find where to keep your library."
++                    }))
++                    .color(t.text),
++                );
+             } else {
+-                ui.label(RichText::new(crate::i18n::tr("LightCraft couldn't open the library at")).color(t.text_label));
++                ui.label(
++                    RichText::new(crate::i18n::tr(if app.embedded_host {
++                        "Polymath couldn't open the image library at"
++                    } else {
++                        "LightCraft couldn't open the library at"
++                    }))
++                    .color(t.text_label),
++                );
+                 ui.add(egui::Label::new(RichText::new(&problem.path).font(t.semibold(12.5)).color(t.text)).selectable(true));
+             }
+             ui.add(egui::Label::new(RichText::new(&problem.error).color(t.caution)).wrap().selectable(true));
+             ui.label(RichText::new(EXPLANATION).color(t.text_dim));
+             ui.add_space(4.0);
+-            ui.horizontal(|ui| {
++            ui.horizontal_wrapped(|ui| {
+                 let mut button = |ui: &mut egui::Ui, id: &str, label: &str, enabled: bool, c: Choice| {
+-                    let r = ui.add_enabled(enabled, egui::Button::new(crate::i18n::tr(label)).min_size(vec2(0.0, 26.0)));
++                    let r = ui.add_enabled(
++                        enabled,
++                        egui::Button::new(crate::i18n::tr(label)).min_size(if polymath_mobile_ui::enabled(ui.ctx()) {
++                            vec2(ui.available_width(), 48.0)
++                        } else {
++                            vec2(0.0, 26.0)
++                        }),
++                    );
+                     register(ui, format!("button:{id}"), r.rect);
+                     if r.clicked() {
+                         choice = Some(c);
+@@ -1205,10 +1246,13 @@ fn show_chooser(app: &mut LightcraftApp, ctx: &egui::Context, problem: &LibraryP
+         .resizable(false)
+         .frame(frame)
+         .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+-        .default_width(520.0)
++        .default_width(if polymath_mobile_ui::enabled(ctx) { (ctx.content_rect().width() - 64.0).max(1.0) } else { 520.0 })
++        .max_height((ctx.content_rect().height() - 64.0).max(1.0))
++        .vscroll(polymath_mobile_ui::enabled(ctx))
+         .show(ctx, |ui| {
+             // a fixed width: a wrapped label in an auto-sized, centred window would move it every frame
+-            ui.set_width(500.0);
++            polymath_mobile_ui::apply_control_style(ui);
++            ui.set_width(if polymath_mobile_ui::enabled(ctx) { (ctx.content_rect().width() - 64.0).max(1.0) } else { 500.0 });
+             ui.spacing_mut().item_spacing.y = 8.0;
+             ui.label(RichText::new(crate::i18n::tr("Choose the library to open.")).color(t.text_label));
+             if chooser.libraries.is_empty() {
+@@ -1231,18 +1275,25 @@ fn show_chooser(app: &mut LightcraftApp, ctx: &egui::Context, problem: &LibraryP
+             }
+             let selected = chooser.selected.and_then(|i| chooser.libraries.get(i));
+             let mut button = |ui: &mut egui::Ui, id: &str, label: &str, enabled: bool, c: Choice| {
+-                let r = ui.add_enabled(enabled, egui::Button::new(crate::i18n::tr(label)).min_size(vec2(0.0, 26.0)));
++                let r = ui.add_enabled(
++                    enabled,
++                    egui::Button::new(crate::i18n::tr(label)).min_size(if polymath_mobile_ui::enabled(ui.ctx()) {
++                        vec2(ui.available_width(), 48.0)
++                    } else {
++                        vec2(0.0, 26.0)
++                    }),
++                );
+                 register(ui, format!("button:{id}"), r.rect);
+                 if r.clicked() {
+                     choice = Some(c);
+                 }
+             };
+-            ui.horizontal(|ui| {
++            ui.horizontal_wrapped(|ui| {
+                 button(ui, "libraryForget", "Remove from List", selected.is_some(), Choice::Remove);
+                 ui.label(RichText::new(crate::i18n::tr("The library itself stays where it is.")).size(11.0).color(t.text_dim));
+             });
+             ui.add_space(4.0);
+-            ui.horizontal(|ui| {
++            ui.horizontal_wrapped(|ui| {
+                 button(ui, "libraryOpen", "Open", selected.is_some_and(|l| l.unavailable.is_none()), Choice::Open);
+                 button(ui, "libraryOpenAnother", "Open Another…", can_pick, Choice::Choose);
+                 button(ui, "libraryNew", "New Library…", can_pick, Choice::New);
+diff --git a/crates/ui-egui/src/panels/masking.rs b/crates/ui-egui/src/panels/masking.rs
+index 5b046e2f1f7ed94509d39f71f5ad81817cdc50c0..beac2c2ab91dd799033e1a91b30527da85663c2f 100644
+--- a/crates/ui-egui/src/panels/masking.rs
++++ b/crates/ui-egui/src/panels/masking.rs
+@@ -240,7 +240,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+                 }
+                 continue;
+             }
+-            let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::click());
++            let mobile = polymath_mobile_ui::enabled(ui.ctx());
++            let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), if mobile { 48.0 } else { 30.0 }), Sense::click());
+             crate::widgets::announce_selected(&resp, m.name.clone(), Some(m.id) == app.session.active_mask);
+             register(ui, format!("mask:{}", m.id), r);
+             ui.painter().rect_filled(
+@@ -255,10 +256,10 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+                 },
+             );
+             let icon = m.components.first().map(|c| kind_label(&c.shape).1).unwrap_or(Icon::Mask);
+-            paint(ui.painter(), Rect::from_min_size(r.min + vec2(8.0, 7.0), vec2(16.0, 16.0)), icon, t.text_label);
++            paint(ui.painter(), Rect::from_min_size(pos2(r.left() + 8.0, r.center().y - 8.0), vec2(16.0, 16.0)), icon, t.text_label);
+             // a long name is cut short (with …) before the eye, the full name on hover
+             let color = if m.visible { t.text } else { t.text_disabled };
+-            let g = one_line(ui.painter(), &m.name, t.font(13.0), color, r.width() - 32.0 - 32.0);
++            let g = one_line(ui.painter(), &m.name, t.font(13.0), color, r.width() - 32.0 - if mobile { 96.0 } else { 32.0 });
+             let elided = g.elided;
+             let at = pos2(r.left() + 32.0, r.center().y - g.size().y / 2.0);
+             register(ui, format!("maskName:{}", m.id), Rect::from_min_size(at, g.size()));
+@@ -268,14 +269,18 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+             // on and off: the pointer on it shows no overlay (a component row under it does)
+             // show / hide on hover (and always while hidden)
+             // (the pointer test, not `hovered`: over the eye, the row itself no longer counts as hovered)
+-            if ui.rect_contains_pointer(r) || !m.visible {
+-                let er = Rect::from_center_size(pos2(r.right() - 16.0, r.center().y), vec2(22.0, 22.0));
++            if mobile || ui.rect_contains_pointer(r) || !m.visible {
++                let er = if mobile {
++                    Rect::from_min_size(pos2(r.right() - 96.0, r.top()), vec2(48.0, 48.0))
++                } else {
++                    Rect::from_center_size(pos2(r.right() - 16.0, r.center().y), vec2(22.0, 22.0))
++                };
+                 register(ui, format!("maskVisible:{}", m.id), er);
+                 let eye = ui.interact(er, egui::Id::unique(("maskVisible", m.id)), Sense::click());
+                 crate::widgets::announce_selected(&eye, crate::i18n::tr("Show mask"), m.visible);
+                 paint(
+                     ui.painter(),
+-                    er.shrink(3.0),
++                    Rect::from_center_size(er.center(), vec2(18.0, 18.0)),
+                     if m.visible { Icon::Eye } else { Icon::EyeOff },
+                     if eye.hovered() { t.text } else { t.text_dim },
+                 );
+@@ -283,6 +288,13 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+                     let _ = app.run("mask.visible", json!({"id": m.id}));
+                 }
+             }
++            if mobile {
++                let more_rect = Rect::from_min_size(pos2(r.right() - 48.0, r.top()), vec2(48.0, 48.0));
++                let more = ui.put(more_rect, egui::Button::new("…"));
++                crate::widgets::announce(&more, "Mask options");
++                register(ui, format!("maskOptions:{}", m.id), more.rect);
++                egui::Popup::menu(&more).show(|ui| mask_menu(app, ui, m.id, &m.name, m.visible, index, count));
++            }
+             if resp.clicked() {
+                 let _ = app.run("mask.select", json!({"id": m.id}));
+             }
+@@ -351,7 +363,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+                 }
+                 // a long name is cut short (with …) before the options button, not past the panel
+                 let text = format!("{op}{label}{}", if c.invert { crate::i18n::tr(" (inverted)") } else { "" });
+-                let room = (ui.available_width() - 30.0).max(0.0);
++                let room = (ui.available_width() - if polymath_mobile_ui::enabled(ui.ctx()) { 56.0 } else { 30.0 }).max(0.0);
+                 let resp = ui.scope(|ui| {
+                     ui.set_max_width(room);
+                     ui.add(egui::Label::new(text.clone()).truncate().sense(Sense::click()))
 diff --git a/crates/ui-egui/src/panels/notices.rs b/crates/ui-egui/src/panels/notices.rs
-index 7a95a423e0473f1d6ec620e3c767b738d42ee63d..d01284a47a85d459df4772bcf511b627b60c3437 100644
+index 7a95a423e0473f1d6ec620e3c767b738d42ee63d..ac8f9cf979d7d5a8e39a9476c89af9000b60bdaf 100644
 --- a/crates/ui-egui/src/panels/notices.rs
 +++ b/crates/ui-egui/src/panels/notices.rs
-@@ -567,14 +567,14 @@ fn window(ctx: &egui::Context, id: &str, title: &str, text: &str, buttons: &[(&s
+@@ -567,33 +567,45 @@ fn window(ctx: &egui::Context, id: &str, title: &str, text: &str, buttons: &[(&s
          .resizable(false)
          .frame(frame)
          .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
 -        .default_width(440.0)
 +        .default_width(440.0_f32.min((ctx.content_rect().width() - 48.0).max(160.0)))
          .show(ctx, |ui| {
++            polymath_mobile_ui::apply_control_style(ui);
              // The prompt window has the same first-pass sizing rule as the dim above.
              if ui.is_sizing_pass() {
                  ctx.request_discard("notice prompt: settle its buttons before input");
@@ -821,6 +1992,154 @@ index 7a95a423e0473f1d6ec620e3c767b738d42ee63d..d01284a47a85d459df4772bcf511b627
              ui.spacing_mut().item_spacing.y = 8.0;
              ui.add(egui::Label::new(RichText::new(text).color(t.text_label)).wrap());
              ui.add_space(4.0);
+-            ui.horizontal(|ui| {
+-                for (i, (bid, label, _)) in buttons.iter().enumerate() {
+-                    let r = ui.add(egui::Button::new(crate::i18n::tr(label)).min_size(vec2(0.0, 26.0)));
+-                    let widget = format!("button:{bid}");
+-                    // The real response id is the AccessKit node a screen reader targets. A hover
+-                    // probe's id would make every Focus/Click action fail to match the button.
+-                    crate::widgets::register_response(widget.clone(), r.rect, &r);
+-                    if i == focus {
+-                        r.request_focus();
+-                    }
+-                    seen.push((widget, r.id));
+-                    if r.clicked() && chosen.is_none() {
+-                        chosen = Some(i);
++            ui.with_layout(
++                if polymath_mobile_ui::enabled(ui.ctx()) {
++                    egui::Layout::top_down(egui::Align::Min)
++                } else {
++                    egui::Layout::left_to_right(egui::Align::Center)
++                },
++                |ui| {
++                    for (i, (bid, label, _)) in buttons.iter().enumerate() {
++                        let r = ui.add(egui::Button::new(crate::i18n::tr(label)).min_size(if polymath_mobile_ui::enabled(ui.ctx()) {
++                            vec2(ui.available_width(), 48.0)
++                        } else {
++                            vec2(0.0, 26.0)
++                        }));
++                        let widget = format!("button:{bid}");
++                        // The real response id is the AccessKit node a screen reader targets. A hover
++                        // probe's id would make every Focus/Click action fail to match the button.
++                        crate::widgets::register_response(widget.clone(), r.rect, &r);
++                        if i == focus {
++                            r.request_focus();
++                        }
++                        seen.push((widget, r.id));
++                        if r.clicked() && chosen.is_none() {
++                            chosen = Some(i);
++                        }
+                     }
+-                }
+-            });
++                },
++            );
+         });
+     // A backdrop press can raise its area; keep the prompt buttons above it.
+     if let Some(window) = shown {
+diff --git a/crates/ui-egui/src/panels/right.rs b/crates/ui-egui/src/panels/right.rs
+index cca0b3e266569ee0fac3674126656986261e28c9..4195afdc4985a2f40950c541cd96105c875a1207 100644
+--- a/crates/ui-egui/src/panels/right.rs
++++ b/crates/ui-egui/src/panels/right.rs
+@@ -72,7 +72,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+             return;
+         };
+         // the Edit panel's histogram stays above its sliders as they scroll (#2679)
+-        if app.ui.right == RightPanel::Edit && app.ui.histogram {
++        if app.ui.right == RightPanel::Edit && app.ui.histogram && !polymath_mobile_ui::enabled(ui.ctx()) {
+             ui.spacing_mut().item_spacing.y = 0.0;
+             super::edit::histogram(app, ui, id);
+         }
+@@ -130,14 +130,15 @@ fn held_offset(ctx: &egui::Context) -> Option<f32> {
+ 
+ pub fn header(ui: &mut egui::Ui, title: &str) {
+     let t = Tokens::get(ui.ctx());
+-    let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::hover());
++    let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), if polymath_mobile_ui::enabled(ui.ctx()) { 48.0 } else { 46.0 }), Sense::hover());
+     ui.painter().text(pos2(r.left() + 24.0, r.center().y + 2.0), Align2::LEFT_CENTER, crate::i18n::tr(title), t.semibold(15.0), t.text);
+ }
+ 
+ /// A panel title that folds its section shut and open again (`section:{id}`; kept in
+ /// [`crate::state::UiState::folded_sections`]). Says whether the section is open.
+ pub fn fold_header(app: &mut LightcraftApp, ui: &mut egui::Ui, id: &str, title: &str) -> bool {
+-    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::click());
++    let (r, resp) =
++        ui.allocate_exact_size(vec2(ui.available_width(), if polymath_mobile_ui::enabled(ui.ctx()) { 48.0 } else { 46.0 }), Sense::click());
+     let title = crate::i18n::tr(title);
+     fold_title(app, ui, id, r, &resp, title)
+ }
+diff --git a/crates/ui-egui/src/panels/right/crop.rs b/crates/ui-egui/src/panels/right/crop.rs
+index b7ec15b1017fb856318ff45cb973d62e393da067..4042846dea315e77868e4ed1cd528f303cc5971d 100644
+--- a/crates/ui-egui/src/panels/right/crop.rs
++++ b/crates/ui-egui/src/panels/right/crop.rs
+@@ -79,26 +79,33 @@ pub(super) fn crop(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+             let (w, h) = (p.width.max(1) as f64, p.height.max(1) as f64);
+             if d.orientation.swaps_axes() { h / w } else { w / h }
+         });
+-        ui.horizontal(|ui| {
+-            ui.label(crate::i18n::tr("Aspect Ratio"));
+-            let cur = aspect_label(app.crop_tool_aspect(), original);
+-            let t = Tokens::get(ui.ctx());
+-            let r = crate::widgets::dropdown(ui, "cropAspect", crate::i18n::tr(&cur), t.font(12.5), t.text);
++        ui.with_layout(
++            if polymath_mobile_ui::enabled(ui.ctx()) {
++                egui::Layout::top_down(egui::Align::Min)
++            } else {
++                egui::Layout::left_to_right(egui::Align::Center)
++            },
++            |ui| {
++                ui.label(crate::i18n::tr("Aspect Ratio"));
++                let cur = aspect_label(app.crop_tool_aspect(), original);
++                let t = Tokens::get(ui.ctx());
++                let r = crate::widgets::dropdown(ui, "cropAspect", crate::i18n::tr(&cur), t.font(12.5), t.text);
+ 
+-            egui::Popup::menu(&r).show(|ui| {
+-                for (label, a) in ASPECT_PRESETS {
+-                    if ui.button(crate::i18n::tr(label)).clicked() {
+-                        let _ = app.run("crop.aspect", json!({"aspect": a}));
++                egui::Popup::menu(&r).show(|ui| {
++                    for (label, a) in ASPECT_PRESETS {
++                        if ui.button(crate::i18n::tr(label)).clicked() {
++                            let _ = app.run("crop.aspect", json!({"aspect": a}));
++                        }
+                     }
++                    ui.separator();
++                    custom_aspect(app, ui);
++                });
++                let locked = app.crop_tool_aspect().is_some();
++                if text_button(ui, "cropLock", if locked { "Locked" } else { "Lock" }, locked).clicked() {
++                    let _ = app.run("crop.aspect", json!({"aspect": "toggle"}));
+                 }
+-                ui.separator();
+-                custom_aspect(app, ui);
+-            });
+-            let locked = app.crop_tool_aspect().is_some();
+-            if text_button(ui, "cropLock", if locked { "Locked" } else { "Lock" }, locked).clicked() {
+-                let _ = app.run("crop.aspect", json!({"aspect": "toggle"}));
+-            }
+-        });
++            },
++        );
+         ui.add_space(6.0);
+         ui.horizontal_wrapped(|ui| {
+             if text_button(ui, "cropRotateLeft", crate::i18n::tr("Rotate Left"), false).clicked() {
+diff --git a/crates/ui-egui/src/panels/right/info.rs b/crates/ui-egui/src/panels/right/info.rs
+index f9db982bc592995108622c330c23d1e2521abaea..ae6a1a6ca7cc68e3bec1d161ef1c892fd97874fa 100644
+--- a/crates/ui-egui/src/panels/right/info.rs
++++ b/crates/ui-egui/src/panels/right/info.rs
+@@ -29,9 +29,10 @@ pub(super) fn info(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+         }
+         ui.add_space(6.0);
+         // colour label: one swatch per label (hover shows its name); clicking the current one clears it
+-        ui.horizontal(|ui| {
++        ui.horizontal_wrapped(|ui| {
+             for l in lightcraft_catalog::ColorLabel::ALL {
+-                let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
++                let (r, resp) =
++                    ui.allocate_exact_size(if polymath_mobile_ui::enabled(ui.ctx()) { vec2(48.0, 48.0) } else { vec2(22.0, 22.0) }, Sense::click());
+                 crate::widgets::announce(&resp, crate::i18n::tr(&format!("{l:?}")));
+                 let key = format!("{l:?}").to_lowercase();
+                 register(ui, format!("label:{key}"), r);
 diff --git a/crates/ui-egui/src/panels/topbar.rs b/crates/ui-egui/src/panels/topbar.rs
 index 407fc5f02f3463f793b8c61c9181367a42296456..3f7905cd7c1a58ccaed1bab5dc5e471cbec5b689 100644
 --- a/crates/ui-egui/src/panels/topbar.rs
@@ -836,11 +2155,116 @@ index 407fc5f02f3463f793b8c61c9181367a42296456..3f7905cd7c1a58ccaed1bab5dc5e471c
          });
      if let Some(slot) = slot {
          ui.ctx().layer_painter(ui.layer_id()).set(slot, egui::Shape::rect_filled(panel.response.rect, 0.0, t.chrome));
+diff --git a/crates/ui-egui/src/tests/dialog_fit.rs b/crates/ui-egui/src/tests/dialog_fit.rs
+index 13017055140d74fb79618ec3f4176b609facc575..83fb1ddd79c22666624646614dea4f8bdb378236 100644
+--- a/crates/ui-egui/src/tests/dialog_fit.rs
++++ b/crates/ui-egui/src/tests/dialog_fit.rs
+@@ -206,3 +206,49 @@ fn performance_tab_shows_where_ai_masks_run() {
+         assert_eq!(rect(&h, "settings:aiMasksDevice").min, device.min, "the device line stays put");
+     }
+ }
++
++/// Phone dialogs reserve their actions outside the scrolling content. Exercise
++/// every Settings category as well as forms, output and information dialogs.
++#[test]
++fn phone_dialogs_keep_actions_reachable_and_settings_categories_compact() {
++    for size in [[320.0, 640.0], [360.0, 520.0], [412.0, 850.0]] {
++        let mut h = demo(size);
++        h.app.embedded_host = true;
++        h.view.ctx.data_mut(|d| d.insert_temp(egui::Id::new("polymath.mobile"), true));
++        for (tab, _) in crate::panels::settings::TABS {
++            let result = h.app.run("app.settings", json!({"tab": tab}));
++            assert!(result.is_ok(), "{result:?}");
++            h.settle(T);
++            assert_fits(&h, tab);
++            let category = rect(&h, "settings:category");
++            let close = rect(&h, "button:dialogOk");
++            assert!(category.height() >= 47.5, "category hit target: {category:?}");
++            assert!(close.height() >= 47.5, "close hit target: {close:?}");
++            assert!(rect(&h, "settings:pageRoom").height() >= 80.0, "{tab} retains reading room");
++            h.request("ui.clickWidget", json!({"id": "button:dialogOk"}), T);
++            h.step();
++            h.step();
++            assert!(h.app.ui.dialog.is_none(), "{tab} Close is actionable without scrolling");
++        }
++        for command in [
++            "dialog.export",
++            "dialog.copySettings",
++            "dialog.pasteSettings",
++            "dialog.createPreset",
++            "dialog.contactSheet",
++            "dialog.print",
++            "app.about",
++            "app.systemInfo",
++            "dialog.smartAlbum",
++        ] {
++            open(&mut h, command);
++            assert_fits(&h, command);
++            let close = if h.app.widgets.iter().any(|(id, _)| id == "button:dialogCancel") { "button:dialogCancel" } else { "button:dialogOk" };
++            assert!(rect(&h, close).height() >= 47.5, "{command} touch-sized action");
++            h.request("ui.clickWidget", json!({"id": close}), T);
++            h.step();
++            h.step();
++            assert!(h.app.ui.dialog.is_none(), "{command} closes without horizontal scrolling");
++        }
++    }
++}
 diff --git a/crates/ui-egui/src/widgets.rs b/crates/ui-egui/src/widgets.rs
-index d785211d34e1f89af3363a8b5f02b53795780e75..1b6239b58df0a0931b6af669dafa3e5d05789a90 100644
+index d785211d34e1f89af3363a8b5f02b53795780e75..328db761df685f7e24785d1e16b70b93da55c9e8 100644
 --- a/crates/ui-egui/src/widgets.rs
 +++ b/crates/ui-egui/src/widgets.rs
-@@ -928,11 +928,20 @@ pub fn flyout_row(ui: &mut Ui, id: &str, title: &str, icon: Icon, open: bool) ->
+@@ -427,15 +427,26 @@ pub fn slider(ui: &mut Ui, spec: &ControlSpec, value: f64, enabled: bool, label_
+ pub fn slider_named(ui: &mut Ui, spec: &ControlSpec, value: f64, enabled: bool, label_override: Option<&str>, spoken: Option<&str>) -> SliderOut {
+     let t = Tokens::get(ui.ctx());
+     let w = ui.available_width();
+-    let (row, _) = ui.allocate_exact_size(vec2(w, t.slider_row_h), Sense::hover());
+-    let pad_l = 24.0;
+-    let pad_r = 22.0;
+-    let label_rect = Rect::from_min_size(pos2(row.left() + pad_l, row.top() + 4.0), vec2(w - pad_l - pad_r, 18.0));
+-    let track_rect = Rect::from_min_max(pos2(row.left() + pad_l, row.top() + 22.0), pos2(row.right() - pad_r, row.top() + 40.0));
++    let mobile = polymath_mobile_ui::enabled(ui.ctx());
++    let (row, _) = ui.allocate_exact_size(vec2(w, if mobile { 96.0 } else { t.slider_row_h }), Sense::hover());
++    let pad_l = if mobile { 16.0 } else { 24.0 };
++    let pad_r = if mobile { 16.0 } else { 22.0 };
++    let label_rect = Rect::from_min_size(
++        pos2(row.left() + pad_l, row.top() + if mobile { 0.0 } else { 4.0 }),
++        vec2((w - pad_l - pad_r).max(1.0), if mobile { 48.0 } else { 18.0 }),
++    );
++    let track_rect = Rect::from_min_max(
++        pos2(row.left() + pad_l, row.top() + if mobile { 48.0 } else { 22.0 }),
++        pos2(row.right() - pad_r, row.top() + if mobile { 96.0 } else { 40.0 }),
++    );
+     let value_rect = Rect::from_min_max(pos2(label_rect.right() - 64.0, label_rect.top()), label_rect.max);
+     let id = ui.scope_id().with(spec.id);
+     let g = SliderLayout { spec, value, enabled, id, track_rect, value_rect };
+-    let resp = ui.interact(track_rect.expand2(vec2(8.0, 2.0)), id, if enabled { Sense::click_and_drag() } else { Sense::hover() });
++    let resp = ui.interact(
++        if mobile { track_rect } else { track_rect.expand2(vec2(8.0, 2.0)) },
++        id,
++        if enabled { Sense::click_and_drag() } else { Sense::hover() },
++    );
+     let (wheel_armed, pointer_in_row) = update_wheel_arming(ui, id, &resp, row, enabled);
+     // screen readers: a slider named after its control, with its value
+     let label_text = spoken.map_or_else(|| crate::i18n::tr(label_override.unwrap_or(spec.label)).to_string(), str::to_string);
+@@ -491,9 +502,15 @@ pub fn slider_named(ui: &mut Ui, spec: &ControlSpec, value: f64, enabled: bool,
+     let hovered = resp.hovered() || resp.dragged();
+     let text_c = if enabled { t.text_label } else { t.text_disabled };
+     let p = ui.painter();
+-    p.text(label_rect.left_center(), Align2::LEFT_CENTER, crate::i18n::tr(label_override.unwrap_or(spec.label)), t.font(12.5), text_c);
++    p.text(
++        label_rect.left_center(),
++        Align2::LEFT_CENTER,
++        crate::i18n::tr(label_override.unwrap_or(spec.label)),
++        t.font(if mobile { 15.0 } else { 12.5 }),
++        text_c,
++    );
+     if typing.is_none() {
+-        p.text(label_rect.right_center(), Align2::RIGHT_CENTER, shown_value(spec, v), t.font(12.5), text_c);
++        p.text(label_rect.right_center(), Align2::RIGHT_CENTER, shown_value(spec, v), t.font(if mobile { 15.0 } else { 12.5 }), text_c);
+         // the scrub pointer, as over Lightroom's values: a drag here changes the value
+         if enabled && (value_resp.hovered() || scrub.is_some()) {
+             ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
+@@ -928,11 +945,20 @@ pub fn flyout_row(ui: &mut Ui, id: &str, title: &str, icon: Icon, open: bool) ->
  pub fn text_button(ui: &mut Ui, id: &str, label: &str, active: bool) -> Response {
      let label = if id.starts_with("labelSet-") { label } else { crate::i18n::tr(label) };
      let t = Tokens::get(ui.ctx());
@@ -865,7 +2289,7 @@ index d785211d34e1f89af3363a8b5f02b53795780e75..1b6239b58df0a0931b6af669dafa3e5d
      register(ui, format!("button:{id}"), r);
      let fill = if active {
          t.pressed
-@@ -944,6 +953,9 @@ pub fn text_button(ui: &mut Ui, id: &str, label: &str, active: bool) -> Response
+@@ -944,6 +970,9 @@ pub fn text_button(ui: &mut Ui, id: &str, label: &str, active: bool) -> Response
      let p = ui.painter();
      p.rect(r, CornerRadius::same(4), fill, Stroke::new(1.0, t.button_border), StrokeKind::Inside);
      p.galley(r.center() - galley.size() / 2.0, galley, t.text);
@@ -875,7 +2299,7 @@ index d785211d34e1f89af3363a8b5f02b53795780e75..1b6239b58df0a0931b6af669dafa3e5d
      resp
  }
  
-@@ -955,8 +967,9 @@ fn text_button_width(text_width: f32) -> f32 {
+@@ -955,8 +984,9 @@ fn text_button_width(text_width: f32) -> f32 {
  /// The width [`text_button`] takes for `label` (translated as it would be), to plan a row before drawing it.
  pub fn text_button_size(ui: &Ui, label: &str) -> f32 {
      let t = Tokens::get(ui.ctx());
@@ -887,8 +2311,31 @@ index d785211d34e1f89af3363a8b5f02b53795780e75..1b6239b58df0a0931b6af669dafa3e5d
  }
  
  /// A segmented control: `labels` share the available width equally, `per_row` per row. Each segment is
+@@ -1024,6 +1054,7 @@ pub(crate) fn accessible_label<'a>(resp: &egui::Response, tip: &'a str) -> &'a s
+ pub fn icon_button(ui: &mut Ui, id: &str, icon: Icon, size: egui::Vec2, active: bool, enabled: bool, tooltip: &str) -> Response {
+     let tooltip = crate::i18n::tr(tooltip);
+     let t = Tokens::get(ui.ctx());
++    let size = if polymath_mobile_ui::enabled(ui.ctx()) { size.max(vec2(48.0, 48.0)) } else { size };
+     let (r, resp) = ui.allocate_exact_size(size, if enabled { Sense::click() } else { Sense::hover() });
+     let name = accessible_label(&resp, tooltip);
+     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, active, name));
+@@ -1058,9 +1089,12 @@ pub fn dropdown(ui: &mut Ui, id: &str, text: &str, font: egui::FontId, color: Co
+ /// shown in full on hover.
+ pub fn dropdown_within(ui: &mut Ui, id: &str, text: &str, font: egui::FontId, color: Color32, max: f32) -> Response {
+     let t = Tokens::get(ui.ctx());
+-    let galley = one_line(ui.painter(), text, font, color, max - 20.0);
++    let mobile = polymath_mobile_ui::enabled(ui.ctx());
++    let max = if mobile { max.min(ui.available_width().max(48.0)) } else { max };
++    let font = if mobile { egui::FontId::new(font.size.max(14.0), font.family) } else { font };
++    let galley = one_line(ui.painter(), text, font, color, (max - 20.0).max(1.0));
+     let elided = galley.elided;
+-    let size = vec2(galley.size().x + 20.0, galley.size().y.max(20.0));
++    let size = vec2((galley.size().x + 20.0).max(if mobile { 48.0 } else { 0.0 }), galley.size().y.max(if mobile { 48.0 } else { 20.0 }));
+     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
+     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, text));
+     register(ui, format!("dropdown:{id}"), r);
 diff --git a/crates/ui-egui/src/widgets/button.rs b/crates/ui-egui/src/widgets/button.rs
-index aa94ff764785cd68c83f614abf3fb996d0c3bb2d..d5db60c4d865df304611a522ae19045224bd084e 100644
+index aa94ff764785cd68c83f614abf3fb996d0c3bb2d..29b884f7d59999b6200505848d4e94138be42c13 100644
 --- a/crates/ui-egui/src/widgets/button.rs
 +++ b/crates/ui-egui/src/widgets/button.rs
 @@ -308,7 +308,8 @@ impl<'a> Button<'a> {
@@ -901,12 +2348,58 @@ index aa94ff764785cd68c83f614abf3fb996d0c3bb2d..d5db60c4d865df304611a522ae190452
          let text_w = self.galley(ui).map_or(0.0, |g| g.size().x);
          let w = match (self.icon.is_some(), text_w > 0.0) {
              // an icon alone: a square
-@@ -316,7 +317,7 @@ impl<'a> Button<'a> {
+@@ -316,7 +317,8 @@ impl<'a> Button<'a> {
              (true, true) => self.size.padding() * 2.0 + self.size.icon() + self.size.gap() + text_w,
              (false, _) => self.size.padding() * 2.0 + text_w,
          };
 -        vec2(w.max(self.min_width), h)
-+        vec2(w.max(self.min_width).max(minimum), h)
++        let width = w.max(self.min_width).max(minimum);
++        vec2(if minimum > 0.0 { width.min(ui.available_width().max(1.0)) } else { width }, h)
      }
  
      /// Show it where the layout puts it.
+@@ -386,7 +388,16 @@ impl<'a> Button<'a> {
+         if resp.has_focus() {
+             p.rect_stroke(rect.expand(2.0), radius + 2.0, Stroke::new(2.0, t.accent), StrokeKind::Outside);
+         }
+-        let galley = self.galley(ui);
++        let galley = if polymath_mobile_ui::enabled(ui.ctx()) {
++            let mut font = self.font(&t);
++            font.size = font.size.max(14.0);
++            let icon = if self.icon.is_some() { self.size.icon() + self.size.gap() } else { 0.0 };
++            self.text
++                .filter(|s| !s.is_empty())
++                .map(|s| ui.painter().layout(crate::i18n::tr(s).to_string(), font, Color32::WHITE, (rect.width() - 24.0 - icon).max(1.0)))
++        } else {
++            self.galley(ui)
++        };
+         let icon_s = self.size.icon();
+         // busy: the spinner is the icon's slot; with text alone it is a smaller one in the button's
+         // own padding (a little tighter), so the button never grows
+diff --git a/crates/ui-egui/src/widgets/text_field.rs b/crates/ui-egui/src/widgets/text_field.rs
+index b0a585f4585dd422b283e83890f679c1f04466da..f47199e8ecb2c1443f00774f5466758fd1989834 100644
+--- a/crates/ui-egui/src/widgets/text_field.rs
++++ b/crates/ui-egui/src/widgets/text_field.rs
+@@ -223,7 +223,7 @@ impl<'a> TextField<'a> {
+             edit = edit.hint_text(hint);
+         }
+         if let Some(w) = self.width {
+-            edit = edit.desired_width(w);
++            edit = edit.desired_width(if polymath_mobile_ui::enabled(ui.ctx()) { w.min(ui.available_width()).max(1.0) } else { w });
+         }
+         if !self.frame {
+             edit = edit.frame(egui::Frame::NONE);
+@@ -248,7 +248,12 @@ impl<'a> TextField<'a> {
+         // would be gone
+         let right = ui.input(|i| i.pointer.button_down(egui::PointerButton::Secondary) || i.pointer.button_released(egui::PointerButton::Secondary));
+         let selection = egui::text_edit::TextEditState::load(ui.ctx(), id).and_then(|s| s.cursor.char_range());
+-        let mut response = ui.add(edit);
++        let mut response = if polymath_mobile_ui::enabled(ui.ctx()) && !self.multiline {
++            let width = self.width.unwrap_or(ui.available_width()).min(ui.available_width()).max(1.0);
++            ui.add_sized([width, 48.0], edit)
++        } else {
++            ui.add(edit)
++        };
+         // screen readers: the field by its caption, even once it holds text (egui names it by
+         // nothing but its contents)
+         if let Some(name) = name.filter(|n| !n.trim().is_empty()) {

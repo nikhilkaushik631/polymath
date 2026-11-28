@@ -9420,7 +9420,7 @@ dependencies = [
 
 [[package]]
 name = "polymath"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "android-activity",
  "arboard",
@@ -9476,7 +9476,7 @@ dependencies = [
 
 [[package]]
 name = "polymath-android"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "android-activity",
  "android_logger",
