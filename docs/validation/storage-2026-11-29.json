@@ -1,0 +1,19 @@
+{
+  "reason": "User-requested completed build storage cleanup after final APK and DMG verification",
+  "file_count": 9252,
+  "logical_bytes": 7714557870,
+  "free_before": 7616860160,
+  "free_after": 14712582144,
+  "observed_free_increase": 7095721984,
+  "preserved": [
+    "reader/target/release",
+    "reader/target/debug",
+    "Android SDK and Gradle tooling",
+    "Raphael assets",
+    "Final APKs and DMG",
+    "Installed apps and user documents"
+  ],
+  "date": "2026-11-29",
+  "removed": "reader/target/aarch64-linux-android",
+  "measurement_note": "Observed free-space change during cleanup, not a net comparison to the start of the entire development task."
+}

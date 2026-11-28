@@ -149,7 +149,10 @@ time. See the platform guide for signature and 16 KB alignment checks.
 The earlier user-requested cache cleanup required a full native rebuild for
 0.8.8. The build completed successfully; a transient dependency DNS failure was
 resolved by retrying packaging without recompiling native code. Both delivered
-APK copies have matching hashes.
+APK copies have matching hashes. After final delivery, the completed Android-only
+compile cache and packaging duplicates were removed to recover storage; the Mac
+cache and Android toolchain were preserved. A new native Android build will
+recreate that cache.
 
 The desktop entry supports `--mobile-preview` for quick layout iteration.
 For the 0.8.8 redesign, **12 shared mobile-control tests passed**, including

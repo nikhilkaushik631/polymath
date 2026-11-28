@@ -141,3 +141,15 @@ active macOS release cache, sources and user documents were preserved. See
 and measured space. That cleanup predates the final 0.8.8 rebuild. Current
 APK/DMG receipts above supersede the older artifact status; completed APK
 staging and Voicebox build environments were again removed after verification.
+
+### Final delivery cleanup — 2026-11-29
+
+After verifying the final Desktop/repository APK copies and delivered DMG,
+completed Gradle staging/JNI copies, Voicebox build environments and the
+superseded full 0.7 runtime were removed. The final Android-only compile cache
+(`../../reader/target/aarch64-linux-android`) was also removed under the owner's
+storage-cleanup request. This last step recovered **7,095,721,984 bytes** of
+available space, leaving **14,712,582,144 bytes (13.70 GiB)** free at measurement.
+The shared macOS `target/release` and `target/debug` caches, SDK/Gradle tooling,
+Raphael assets, installed apps and final packages were preserved. A future native
+Android rebuild will recreate its cache. See the [cleanup receipt](validation/storage-2026-11-29.json).
