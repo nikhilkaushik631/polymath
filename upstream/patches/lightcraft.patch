@@ -1,0 +1,1115 @@
+diff --git a/crates/catalog/Cargo.toml b/crates/catalog/Cargo.toml
+index 97d8868de734074292198d304f66fe681f58369d..b7db983173a276a7749733269bc9627016271151 100644
+--- a/crates/catalog/Cargo.toml
++++ b/crates/catalog/Cargo.toml
+@@ -22,3 +22,6 @@ web-time = { workspace = true }
+ [dev-dependencies]
+ lightcraft-geom = { workspace = true }
+ proptest = { workspace = true }
++
++[target.'cfg(target_os = "android")'.dependencies]
++rustix = { version = "1.1", features = ["fs"] }
+diff --git a/crates/catalog/src/lock.rs b/crates/catalog/src/lock.rs
+index d699da0491cd170bdf05136d5e7ce21048abb5e1..745bced896a1964b894c978db483af9e8b9eb666 100644
+--- a/crates/catalog/src/lock.rs
++++ b/crates/catalog/src/lock.rs
+@@ -108,7 +108,7 @@ impl LibraryLock {
+             Ok(f) => f,
+             Err(e) => return Ok(unlocked(e)),
+         };
+-        match file.try_lock() {
++        match try_lock(&file) {
+             Ok(()) => {}
+             Err(TryLockError::WouldBlock) => {
+                 let owner = std::fs::read(dir.join(OWNER)).ok().and_then(|b| serde_json::from_slice::<LockOwner>(&b).ok());
+@@ -153,10 +153,33 @@ impl Drop for LibraryLock {
+         if self.held {
+             let _ = std::fs::remove_file(self.dir.join(OWNER));
+             if let Some(f) = &self.file
+-                && let Err(e) = f.unlock()
++                && let Err(e) = unlock(f)
+             {
+                 log::warn!("library {}: can't release {LOCK}: {e}", self.dir.display());
+             }
+         }
+     }
+ }
++
++// Rust's standard file lock API is unavailable on Android; use its native flock
++// through rustix's safe descriptor API, preserving the same lifetime semantics.
++fn try_lock(file: &File) -> Result<(), TryLockError> {
++    #[cfg(target_os = "android")]
++    {
++        rustix::fs::flock(file, rustix::fs::FlockOperation::NonBlockingLockExclusive).map_err(|error| {
++            let error = io::Error::from(error);
++            if error.kind() == io::ErrorKind::WouldBlock { TryLockError::WouldBlock } else { TryLockError::Error(error) }
++        })
++    }
++    #[cfg(not(target_os = "android"))]
++    file.try_lock()
++}
++
++fn unlock(file: &File) -> io::Result<()> {
++    #[cfg(target_os = "android")]
++    {
++        rustix::fs::flock(file, rustix::fs::FlockOperation::Unlock).map_err(Into::into)
++    }
++    #[cfg(not(target_os = "android"))]
++    file.unlock()
++}
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 74bc800582e0e32af33a6a00e145e9b81e0879da..6a8e30e1e96fd29c858e497e2113b00d2aed8082 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -10,6 +10,7 @@ description = "LightCraft egui frontend (Lightroom-style UI); swappable — noth
+ workspace = true
+ 
+ [dependencies]
++polymath-mobile-ui = { path = "../../../polymath/crates/mobile-ui" }
+ craft-ui = { workspace = true }
+ lightcraft-geom = { workspace = true }
+ lightcraft-meta = { workspace = true }
+diff --git a/crates/ui-egui/src/control.rs b/crates/ui-egui/src/control.rs
+index 891914d1d03a9e5dc272b8ed57a87f61199eb704..0c7159240cdad0cd029cfa760e5ace883296d0c4 100644
+--- a/crates/ui-egui/src/control.rs
++++ b/crates/ui-egui/src/control.rs
+@@ -349,6 +349,9 @@ pub fn handle(app: &mut LightcraftApp, ctx: &egui::Context, req: &ControlRequest
+             lightcraft_develop::presets::deep_merge(&mut v, p);
+             match serde_json::from_value::<crate::UiState>(v) {
+                 Ok(mut u) => {
++                    if p.get("right").is_some() || p.get("docking").is_some() {
++                        u.right_explicitly_set = true;
++                    }
+                     if let Err(error) = crate::docking::set_widths(&mut u, p) {
+                         return err(error);
+                     }
+diff --git a/crates/ui-egui/src/docking.rs b/crates/ui-egui/src/docking.rs
+index 364fac08f937d30029c763f2829d3253f87e2d8e..3e40cd4eab38db54d9eeed6286d193dc7bfc02bf 100644
+--- a/crates/ui-egui/src/docking.rs
++++ b/crates/ui-egui/src/docking.rs
+@@ -408,6 +408,7 @@ pub fn show(app: &mut crate::LightcraftApp, ui: &mut egui::Ui) {
+     app.ui.docking = Some(workspace.clone());
+     let mut style = DockStyle::from_ui(ui);
+     style.min_pane = 96.0;
++    style.gap = 2.0;
+     style.float_label = crate::i18n::tr("Float panel").into();
+     style.close_label = crate::i18n::tr("Close panel").into();
+     style.move_label = crate::i18n::tr("Move to group").into();
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 37fb86df31e77fa5682c13d9f321f00cf586d7a2..52a7f98a387d06561db6227dc9b92139a8ab1672 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -294,6 +294,8 @@ pub struct LightcraftApp {
+     pub integrated_titlebar: bool,
+     /// The host installed a native menu bar (no in-window menus then).
+     pub native_menu: bool,
++    /// A larger application owns the shared navigation and appearance controls.
++    pub embedded_host: bool,
+     /// Shortcuts the native menu bar currently handles (`Cmd+Z`, `G`…): the egui shortcut handler
+     /// leaves them alone so nothing fires twice.
+     pub native_shortcuts: std::collections::HashSet<String>,
+@@ -333,6 +335,8 @@ pub struct LightcraftApp {
+     /// Browser font loaded separately from WASM so the module stays below its host's size limit.
+     chinese_font: Option<std::sync::Arc<egui::FontData>>,
+     fonts_ready: bool,
++    /// A host may replace egui's font atlas between frames; wait one pass after restoring ours.
++    host_font_pending: bool,
+     last_time: f64,
+     /// Rect of the photo canvas and the displayed image (screen points) from the last frame.
+     pub canvas_rect: Option<egui::Rect>,
+@@ -431,6 +435,7 @@ impl LightcraftApp {
+             caches: Caches::default(),
+             integrated_titlebar: false,
+             native_menu: false,
++            embedded_host: false,
+             native_shortcuts: Default::default(),
+             recording_shortcut: None,
+             text_focus: false,
+@@ -451,6 +456,7 @@ impl LightcraftApp {
+             font_language: i18n::Locale::En,
+             chinese_font: None,
+             fonts_ready: false,
++            host_font_pending: false,
+             last_time: 0.0,
+             canvas_rect: None,
+             image_rect: None,
+@@ -495,6 +501,18 @@ impl LightcraftApp {
+         }
+     }
+ 
++    /// Restore this editor's fonts and theme when a host switches back from another egui editor.
++    pub fn activate_in_host(&mut self, ctx: &egui::Context) {
++        theme::install_fonts_with_chinese(ctx, self.chinese_font.as_ref());
++        theme::apply_kind(ctx, self.ui.settings.theme(self.system_theme(ctx)));
++        self.font_language = self.ui.language;
++        self.fonts_ready = false;
++        self.host_font_pending = true;
++        self.styled = true;
++        ctx.request_discard("Load Images fonts after workspace switch");
++        ctx.request_repaint();
++    }
++
+     /// Supply the browser's separately downloaded Simplified Chinese font before the first frame.
+     pub fn with_chinese_font(mut self, bytes: Vec<u8>) -> Self {
+         if !bytes.is_empty() {
+@@ -523,6 +541,9 @@ impl LightcraftApp {
+         }
+         if let Some(r) = menus::run_ui_command(self, id, &params) {
+             if r.is_ok() {
++                if id.starts_with("panel.") || id.starts_with("section.") || id.starts_with("tool.") || id.starts_with("ui.dock") {
++                    self.ui.right_explicitly_set = true;
++                }
+                 docking::reveal_command(self, id)?;
+             }
+             return r.map_err(CommandError::from);
+@@ -1012,6 +1033,10 @@ impl LightcraftApp {
+             // the Simplified Chinese face for 简体中文): rebuild the fallback order.
+             theme::install_fonts_with_chinese(ctx, self.chinese_font.as_ref());
+             self.font_language = self.ui.language;
++        } else if self.host_font_pending {
++            self.host_font_pending = false;
++            self.fonts_ready = false;
++            ctx.request_discard("Load Images fonts after workspace switch");
+         } else {
+             self.fonts_ready = true;
+         }
+@@ -1309,6 +1334,12 @@ impl LightcraftApp {
+     /// Lay out the whole window.
+     pub fn ui(&mut self, ui: &mut egui::Ui) {
+         i18n::set_language(self.ui.language);
++        // Older preferences recorded Edit as the default right pane. Collapse it once;
++        // future user choices are persisted through the ordinary UI state.
++        if !self.ui.right_explicitly_set {
++            self.ui.right = state::RightPanel::None;
++            self.ui.right_explicitly_set = true;
++        }
+         let ctx = ui.ctx().clone();
+         if !self.fonts_ready {
+             ctx.request_repaint();
+@@ -1338,10 +1369,69 @@ impl LightcraftApp {
+         }
+         // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
+         // right panels and left panel run to the bottom; the bottom bar sits between them).
+-        panels::topbar::show(self, ui);
++        let mobile = polymath_mobile_ui::enabled(&ctx);
++        if mobile {
++            let mut commands: Vec<_> = self
++                .session
++                .commands()
++                .into_iter()
++                .map(|c| polymath_mobile_ui::Command { id: c.id.into(), label: c.label.into(), group: c.menu.join(" / "), enabled: c.enabled })
++                .collect();
++            commands.extend(menus::ui_commands().filter(|c| !c.3.is_empty()).map(|c| polymath_mobile_ui::Command {
++                id: c.0.into(),
++                label: c.1.into(),
++                group: c.3.into(),
++                enabled: true,
++            }));
++            if let Some(command) =
++                polymath_mobile_ui::toolbar(ui, "images", &[("Undo", "edit.undo"), ("Redo", "edit.redo"), ("Export", "dialog.export")], &commands)
++            {
++                if let Err(error) = self.run(&command, serde_json::json!({})) {
++                    self.toast_error(&ctx, error);
++                }
++            }
++            egui::Panel::top("mobile-photo-tools").show(ui, |ui| {
++                egui::ScrollArea::horizontal().show(ui, |ui| {
++                    ui.horizontal(|ui| {
++                        for (label, panel) in [
++                            ("Adjust", state::RightPanel::Edit),
++                            ("Crop", state::RightPanel::Crop),
++                            ("Mask", state::RightPanel::Masking),
++                            ("Info", state::RightPanel::Info),
++                        ] {
++                            if ui.add_sized([64.0, 48.0], egui::Button::new(label).selected(self.ui.right == panel)).clicked() {
++                                self.ui.right = if self.ui.right == panel { state::RightPanel::None } else { panel };
++                            }
++                        }
++                    })
++                });
++            });
++            if self.ui.right != state::RightPanel::None {
++                polymath_mobile_ui::side_panel(ui, "mobile-photo-inspector", false, 250.0).show(ui, |ui| panels::right::show(self, ui));
++            }
++        } else {
++            panels::topbar::show(self, ui);
++            panels::strip::show(self, ui);
++        }
+         panels::library_problem::banner(self, ui);
+-        panels::strip::show(self, ui);
+-        egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| docking::show(self, ui));
++        // Paint the dock's splitter gaps with the active chrome colour. Without this frame,
++        // the host's dark clear colour leaks through as a heavy black bar in light mode.
++        let chrome = theme::Tokens::get(&ctx).chrome;
++        egui::CentralPanel::default().frame(egui::Frame::NONE.fill(chrome)).show(ui, |ui| {
++            if mobile {
++                panels::compare::prepare(self);
++                match self.ui.view {
++                    state::ViewMode::PhotoGrid | state::ViewMode::SquareGrid => panels::grid::show(self, ui),
++                    state::ViewMode::Detail => panels::detail::show(self, ui),
++                    state::ViewMode::Compare => panels::compare::show_compare(self, ui),
++                    state::ViewMode::Survey => panels::compare::show_survey(self, ui),
++                    state::ViewMode::Reference => panels::compare::show_reference(self, ui),
++                    state::ViewMode::People => panels::people::show(self, ui),
++                }
++            } else {
++                docking::show(self, ui);
++            }
++        });
+         self.lights_out(&ctx);
+         panels::second::show(self, &ctx);
+         panels::notices::show(self, &ctx);
+diff --git a/crates/ui-egui/src/menubar.rs b/crates/ui-egui/src/menubar.rs
+index fe6905cadbc8dc268530392ff251bef7e38527b7..b15a934a9b3834e82849eea174ead5d6047abf1f 100644
+--- a/crates/ui-egui/src/menubar.rs
++++ b/crates/ui-egui/src/menubar.rs
+@@ -282,6 +282,7 @@ pub(crate) fn selection_deleted(app: &LightcraftApp) -> bool {
+ /// Restore and Delete Permanently replace Delete for photos in Recently Deleted.
+ fn host_supports(app: &LightcraftApp, id: &str) -> bool {
+     match id {
++        "app.discord" | "app.feedback" | "app.website" | "app.github" | "app.artcraft" | "app.help" => app.services.open_url.is_some(),
+         "file.backupLibrary" => app.services.backup_library.is_some(),
+         "file.restoreLibrary" => app.services.restore_library.is_some(),
+         "photo.restore" | "photo.deletePermanently" => selection_deleted(app),
+@@ -352,6 +353,7 @@ pub fn checked(app: &LightcraftApp, id: &str) -> Option<bool> {
+ fn live_label(app: &LightcraftApp, id: &str, label: &str) -> String {
+     let n = app.session.selection.ids.len();
+     match id {
++        "app.about" if app.services.open_url.is_none() => "About Images".into(),
+         "edit.undo" => {
+             app.session.undo.last().map(|e| crate::i18n::tr_format!("Undo {}", crate::i18n::tr(&e.label))).unwrap_or_else(|| "Undo".into())
+         }
+diff --git a/crates/ui-egui/src/panels/bottombar.rs b/crates/ui-egui/src/panels/bottombar.rs
+index b986b8995e5c6515ed576941cb504d6f5df8e6c8..f2a0075ada58c029a9c125a028a298fa14276572 100644
+--- a/crates/ui-egui/src/panels/bottombar.rs
++++ b/crates/ui-egui/src/panels/bottombar.rs
+@@ -21,13 +21,15 @@ const VIEW_MODES: &[(&str, Icon, ViewMode, &str)] = &[
+ 
+ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+     let t = Tokens::get(ui.ctx());
++    let has_active_photo = app.session.active().is_some();
++    let has_visible_photos = has_active_photo || !app.session.visible_shared().1.is_empty();
+     egui::Panel::bottom("bottom_bar")
+         .exact_size(t.bottom_bar_h)
+         .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin { left: 12, right: 12, top: 0, bottom: 0 }))
+         .show(ui, |ui| {
+             let full = ui.max_rect();
+             let compact_zoom = full.width() < 360.0;
+-            let right_start = right_side(app, ui, full, compact_zoom);
++            let right_start = right_side(app, ui, full, compact_zoom, has_active_photo, has_visible_photos);
+             let left_rect = Rect::from_min_max(full.min, pos2((right_start - 12.0).max(full.left()), full.bottom()));
+             let mut left_ui = ui.new_child(egui::UiBuilder::new().max_rect(left_rect));
+             let left_end = left_ui
+@@ -35,16 +37,21 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+                     ui.spacing_mut().item_spacing.x = 2.0;
+                     if left_rect.width() >= 270.0 {
+                         for &(id, icon, mode, tip) in VIEW_MODES {
++                            if !has_visible_photos && matches!(mode, ViewMode::Detail | ViewMode::Compare | ViewMode::Survey) {
++                                continue;
++                            }
+                             if icon_button(ui, id, icon, vec2(32.0, 32.0), app.ui.view == mode, true, tip).clicked() {
+                                 let _ = app.run(&format!("view.{id}"), json!({}));
+                             }
+                         }
+-                        ui.add_space(10.0);
+-                        let (sep, _) = ui.allocate_exact_size(vec2(1.0, 22.0), Sense::hover());
+-                        ui.painter().rect_filled(sep, 0.0, t.button_border);
+-                        ui.add_space(10.0);
+-                        let sort = icon_button(ui, "sort", Icon::Sort, vec2(30.0, 30.0), false, true, "Sort");
+-                        egui::Popup::menu(&sort).show(|ui| sort_menu(app, ui));
++                        if has_visible_photos {
++                            ui.add_space(10.0);
++                            let (sep, _) = ui.allocate_exact_size(vec2(1.0, 22.0), Sense::hover());
++                            ui.painter().rect_filled(sep, 0.0, t.button_border);
++                            ui.add_space(10.0);
++                            let sort = icon_button(ui, "sort", Icon::Sort, vec2(30.0, 30.0), false, true, "Sort");
++                            egui::Popup::menu(&sort).show(|ui| sort_menu(app, ui));
++                        }
+                     } else {
+                         let current_icon = VIEW_MODES.iter().find(|(_, _, mode, _)| *mode == app.ui.view).map_or(Icon::More, |(_, icon, _, _)| *icon);
+                         let more = icon_button(ui, "viewOptions", current_icon, vec2(40.0, 32.0), true, true, "View");
+@@ -56,14 +63,19 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+                         );
+                         egui::Popup::menu(&more).show(|ui| {
+                             for &(id, _, mode, label) in VIEW_MODES {
++                                if !has_visible_photos && matches!(mode, ViewMode::Detail | ViewMode::Compare | ViewMode::Survey) {
++                                    continue;
++                                }
+                                 if ui.selectable_label(app.ui.view == mode, crate::i18n::tr(label)).clicked() {
+                                     let _ = app.run(&format!("view.{id}"), json!({}));
+                                     ui.close();
+                                 }
+                             }
+-                            ui.separator();
+-                            ui.menu_button(crate::i18n::tr("Sort"), |ui| sort_menu(app, ui));
+-                            if compact_zoom && matches!(app.ui.view, ViewMode::Detail | ViewMode::Compare) {
++                            if has_visible_photos {
++                                ui.separator();
++                                ui.menu_button(crate::i18n::tr("Sort"), |ui| sort_menu(app, ui));
++                            }
++                            if has_active_photo && compact_zoom && matches!(app.ui.view, ViewMode::Detail | ViewMode::Compare) {
+                                 ui.menu_button(crate::i18n::tr_format!("Click {}:1", app.ui.click_zoom / 100), |ui| click_zoom_menu(app, ui));
+                             }
+                         });
+@@ -83,6 +95,9 @@ const PILL_W: f32 = 208.0;
+ /// The rating/flag pill and copy/paste settings, between `from` and `to` (the side groups): the
+ /// copy buttons go first when there is no room (they are in the Edit menu too), then the pill.
+ fn centre(app: &mut LightcraftApp, ui: &mut egui::Ui, full: Rect, from: f32, to: f32) {
++    if app.session.active().is_none() {
++        return;
++    }
+     let t = Tokens::get(ui.ctx());
+     let has_clip = app.session.clipboard.is_some();
+     let label = crate::i18n::tr(if has_clip { "Paste Edit Settings" } else { "Copy Edit Settings" });
+@@ -153,7 +168,10 @@ fn centre(app: &mut LightcraftApp, ui: &mut egui::Ui, full: Rect, from: f32, to:
+ }
+ 
+ /// The right-hand group (zoom, view toggles or thumbnail size); returns its left edge.
+-fn right_side(app: &mut LightcraftApp, ui: &mut egui::Ui, full: Rect, compact_zoom: bool) -> f32 {
++fn right_side(app: &mut LightcraftApp, ui: &mut egui::Ui, full: Rect, compact_zoom: bool, has_active_photo: bool, has_visible_photos: bool) -> f32 {
++    if !has_visible_photos || (matches!(app.ui.view, ViewMode::Detail | ViewMode::Compare | ViewMode::Survey) && !has_active_photo) {
++        return full.right();
++    }
+     let t = Tokens::get(ui.ctx());
+     let mut child = ui.new_child(
+         egui::UiBuilder::new()
+diff --git a/crates/ui-egui/src/panels/detail.rs b/crates/ui-egui/src/panels/detail.rs
+index 151d4a57a2ea2b51bb1a4444f6409d8d9afb6c2f..2f792e24634b0dbb406eabcae61873f826c9fe36 100644
+--- a/crates/ui-egui/src/panels/detail.rs
++++ b/crates/ui-egui/src/panels/detail.rs
+@@ -362,7 +362,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+     let t = Tokens::get(ui.ctx());
+     let full = ui.max_rect();
+     let fullscreen = app.ui.fullscreen;
+-    let show_film = app.ui.filmstrip && !fullscreen;
++    let has_visible_photos = app.session.active().is_some() || !app.session.visible_cloned().is_empty();
++    let show_film = app.ui.filmstrip && !fullscreen && has_visible_photos;
+     let film_h = if show_film { t.film_h } else { 0.0 };
+     let canvas = Rect::from_min_max(full.min, pos2(full.right(), full.bottom() - film_h));
+     app.canvas_rect = Some(canvas);
+@@ -370,7 +371,22 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+         filmstrip(app, ui, Rect::from_min_max(pos2(full.left(), canvas.bottom()), full.max));
+     }
+     let Some(id) = app.session.active() else {
+-        super::empty_message(ui, canvas, "No photo selected", "Choose a photo in the grid or filmstrip");
++        if has_visible_photos {
++            super::empty_message(ui, canvas, "No photo selected", "Choose a photo in the filmstrip or open Photo Grid");
++        } else if app.session.filter != Default::default() {
++            super::empty_message(ui, canvas, "No photos match your filters", "Clear filters to see your photos");
++        } else {
++            super::empty_message(
++                ui,
++                canvas,
++                "No photos in this library",
++                if polymath_mobile_ui::enabled(ui.ctx()) {
++                    "Use + to choose a photo from your device"
++                } else {
++                    "Import photos from File, or drag them into this window"
++                },
++            );
++        }
+         return;
+     };
+     let Some(photo) = app.session.catalog.photo(id).cloned() else { return };
+@@ -750,14 +766,16 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+                 // side by side / stacked: Before shows the same frame, so a click in its view (white
+                 // balance, colour samples, targeted adjustment) means the same point of the photo.
+                 // Zoomed in, a view's image reaches past its pane: what counts is the pane clicked.
++                // A click-zoom there centres both views on the point clicked (#1742).
+                 let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
+-                let map = match (split, areas.first(), pointer) {
++                let (map, img, pane) = match (split, areas.first(), pointer) {
+                     (true, Some(before), Some(q)) if before.contains(q) => {
+-                        CanvasMap::new(&frame, fit_rect(*before, aspect, app.ui.zoom, native, ppp, app.ui.pan))
++                        let br = fit_rect(*before, aspect, app.ui.zoom, native, ppp, app.ui.pan);
++                        (CanvasMap::new(&frame, br), br, *before)
+                     }
+-                    _ => map,
++                    _ => (map, img_rect, main_area),
+                 };
+-                general_interaction(app, ui, &resp, &map, img_rect, main_area, native, aspect)
++                general_interaction(app, ui, &resp, &map, img, pane, native, aspect)
+             }
+         }
+     }
+@@ -2259,7 +2277,7 @@ fn film_label(name: &str) -> String {
+ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+     let t = Tokens::get(ui.ctx());
+     ui.painter().rect_filled(r, 0.0, t.canvas);
+-    ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 4.0)), 0.0, Color32::from_gray(0x20));
++    ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 1.0)), 0.0, t.divider);
+     let ids = app.session.visible_cloned();
+     let active = app.session.selection.active;
+     let cell_w = 120.0;
+diff --git a/crates/ui-egui/src/panels/dialogs.rs b/crates/ui-egui/src/panels/dialogs.rs
+index a79261fdc7fa7c42cf41af15a35e67c04847a155..74ddd842fd145587aca5fa0b325ec18eb1703342 100644
+--- a/crates/ui-egui/src/panels/dialogs.rs
++++ b/crates/ui-egui/src/panels/dialogs.rs
+@@ -261,6 +261,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
+         // (nothing to download from in this build: the dialog explains the manual install)
+         Dialog::SamModel { .. } if sam_by_hand(&app.session.segmenter) => "Install the SAM 3 Model",
+         Dialog::SamModel { .. } => "Download the SAM 3 Model?",
++        Dialog::About if app.services.open_url.is_none() => "About Images",
+         Dialog::About => "About LightCraft",
+         Dialog::Shortcuts => "Keyboard Shortcuts",
+     }
+@@ -1162,14 +1163,15 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
+                         1 => crate::credits::contributors_ui(app, ui),
+                         2 => crate::credits::models_ui(ui),
+                         _ => {
+-                            ui.label(egui::RichText::new("LightCraft").font(t.semibold(20.0)).color(t.text));
+-                            ui.label(crate::i18n::tr_format!("Version {} — a clean-room, pure-Rust photo library and raw developer.", env!("CARGO_PKG_VERSION")));
++                            ui.label(egui::RichText::new(if app.services.open_url.is_none() { "Polymath Images" } else { "LightCraft" }).font(t.semibold(20.0)).color(t.text));
++                            ui.label(format!("LightCraft engine {} — a pure-Rust photo library and raw developer.", env!("CARGO_PKG_VERSION")));
+                             ui.label(crate::i18n::tr_format!(
+                                 "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",
+                                 crate::theme::font_credits(app.chinese_font.is_some())
+                             ));
++                            if app.services.open_url.is_some() {
+                             ui.add_space(10.0);
+-                            let discord = egui::Button::new(egui::RichText::new(crate::i18n::tr("Join the ArtCraft Discord")).font(t.semibold(15.0)).color(egui::Color32::WHITE))
++                            let discord = egui::Button::new(egui::RichText::new(crate::i18n::tr("Join the ArtCraft Discord")).font(t.semibold(15.0)).color(t.canvas))
+                                 .fill(t.accent)
+                                 .min_size(egui::vec2(260.0, 34.0));
+                             let r = ui.add(discord).on_hover_text(crate::links::DISCORD);
+@@ -1188,6 +1190,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
+                                     let _ = crate::links::open(app, url);
+                                 }
+                             }
++                            }
+                         }
+                     }
+                 }
+diff --git a/crates/ui-egui/src/panels/grid.rs b/crates/ui-egui/src/panels/grid.rs
+index 52edfa460c240ea839fd0ff39aed7c63abb47b52..33de7e2abd88ce7c6a85685722d85e072e933503 100644
+--- a/crates/ui-egui/src/panels/grid.rs
++++ b/crates/ui-egui/src/panels/grid.rs
+@@ -391,7 +391,7 @@ pub fn layout(aspects: &[f32], groups: &[(usize, usize)], avail_w: f32, target:
+     let n = aspects.len();
+     let whole = [(0, n)];
+     let (groups, headed) = if groups.is_empty() { (&whole[..], false) } else { (groups, true) };
+-    let gap = if square { 1.0 } else { 6.0 };
++    let gap = if square { 8.0 } else { 6.0 };
+     let mut out = GridLayout { cells: vec![Rect::NOTHING; n], headers: Vec::with_capacity(groups.len()), rows: Vec::new(), height: 0.0 };
+     let mut y = 4.0f32;
+     for &(start, count) in groups {
+@@ -580,7 +580,10 @@ fn cell(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId, r: Rect, square
+     let p = ui.painter();
+     let img_rect = if square {
+         let base = if selected { t.cell_selected } else { t.cell };
+-        p.rect_filled(r, 0.0, crate::theme::label_background(base, photo.label, selected));
++        let base = if resp.hovered() && !selected { t.hover } else { base };
++        p.rect_filled(r, 8.0, crate::theme::label_background(base, photo.label, selected));
++        let border = if active { t.accent } else { t.divider };
++        p.rect_stroke(r.shrink(0.5), 8.0, Stroke::new(if active { 1.5 } else { 1.0 }, border), StrokeKind::Inside);
+         Rect::from_min_max(r.min + vec2(10.0, 24.0), r.max - vec2(10.0, 10.0))
+     } else {
+         r
+@@ -593,18 +596,18 @@ fn cell(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId, r: Rect, square
+         // Preserve the decoded preview's ratio when it differs from the catalog dimensions.
+         let fit = super::detail::fit_texture_rect(img_rect, [tw, th]);
+         p.image(tex.tex.id(), fit, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+-        if active {
++        if active && !square {
+             p.rect_stroke(fit.expand(if square { 2.0 } else { 0.0 }), 0.0, Stroke::new(2.0, Color32::WHITE), StrokeKind::Outside);
+-        } else if selected {
++        } else if selected && !square {
+             p.rect_stroke(fit, 0.0, Stroke::new(2.0, Color32::from_gray(170)), StrokeKind::Outside);
+         }
+     } else {
+         let ph = img_rect.shrink(if square { 20.0 } else { 0.0 });
+-        p.rect_filled(ph, 0.0, Color32::from_gray(38));
++        p.rect_filled(ph, if square { 6.0 } else { 0.0 }, t.inset);
+         // not drawn yet (or unreadable): the selection is still visible
+-        if active {
++        if active && !square {
+             p.rect_stroke(ph, 0.0, Stroke::new(2.0, Color32::WHITE), StrokeKind::Outside);
+-        } else if selected {
++        } else if selected && !square {
+             p.rect_stroke(ph, 0.0, Stroke::new(2.0, Color32::from_gray(170)), StrokeKind::Outside);
+         }
+         if app.renderer.failure(Slot::Thumb(id)).is_some() {
+@@ -779,7 +782,7 @@ fn folder_header(app: &mut LightcraftApp, ui: &mut egui::Ui, b: &lightcraft_engi
+             if local_n > 0 {
+                 let label = crate::i18n::tr_format!("Add {local_n} to My Photos", local_n = local_n);
+                 let button =
+-                    ui.add(egui::Button::new(egui::RichText::new(label).font(t.semibold(11.5)).color(t.text)).wrap().min_size(vec2(37.0, 24.0)));
++                    ui.add(egui::Button::new(egui::RichText::new(label).font(t.semibold(13.0)).color(t.text)).wrap().min_size(vec2(37.0, 28.0)));
+                 register(ui.ctx(), "button:addToLibrary", button.rect);
+                 if button.clicked() {
+                     let local: Vec<u64> = ids.iter().filter(|id| app.session.catalog.photo(**id).is_some_and(|p| p.local)).map(|id| id.0).collect();
+@@ -871,7 +874,7 @@ pub fn drag_feedback(app: &mut LightcraftApp, ctx: &egui::Context) {
+         egui::Frame::NONE.fill(t.accent).corner_radius(10.0).inner_margin(egui::Margin::symmetric(9, 3)).show(ui, |ui| {
+             ui.label(
+                 egui::RichText::new(crate::i18n::tr_format!("{n} photo{}", if n == 1 { "" } else { "s" }, n = n))
+-                    .color(Color32::WHITE)
++                    .color(t.canvas)
+                     .font(t.semibold(12.0)),
+             );
+         });
+diff --git a/crates/ui-egui/src/panels/keyword_list.rs b/crates/ui-egui/src/panels/keyword_list.rs
+index 2d691112a44a54dcf343cef4aed5fb825c41f68e..d1f8c9b6b32048813144746022609c79c7d877a2 100644
+--- a/crates/ui-egui/src/panels/keyword_list.rs
++++ b/crates/ui-egui/src/panels/keyword_list.rs
+@@ -127,7 +127,7 @@ pub fn drag_feedback(app: &mut LightcraftApp, ctx: &egui::Context) {
+     let name = keyword.rsplit('|').next().unwrap_or(&keyword).to_string();
+     egui::Area::new(egui::Id::new("drag-keyword")).order(egui::Order::Tooltip).interactable(false).fixed_pos(at + vec2(14.0, 10.0)).show(ctx, |ui| {
+         egui::Frame::NONE.fill(t.accent).corner_radius(10.0).inner_margin(egui::Margin::symmetric(9, 3)).show(ui, |ui| {
+-            ui.label(egui::RichText::new(name).color(Color32::WHITE).font(t.semibold(12.0)));
++            ui.label(egui::RichText::new(name).color(t.canvas).font(t.semibold(12.0)));
+         });
+     });
+ }
+diff --git a/crates/ui-egui/src/panels/left.rs b/crates/ui-egui/src/panels/left.rs
+index fcaab2926e995ea0707ec348b62523abb209b4a5..b281453d1c692dfc3a83c6289aebeca9f91f1ce2 100644
+--- a/crates/ui-egui/src/panels/left.rs
++++ b/crates/ui-egui/src/panels/left.rs
+@@ -392,7 +392,7 @@ pub fn section_drag_feedback(app: &mut LightcraftApp, ctx: &egui::Context) {
+         ctx,
+         |ui| {
+             egui::Frame::NONE.fill(t.accent).corner_radius(10.0).inner_margin(egui::Margin::symmetric(9, 3)).show(ui, |ui| {
+-                ui.label(egui::RichText::new(crate::i18n::tr(section.title())).color(egui::Color32::WHITE).font(t.semibold(12.0)));
++                ui.label(egui::RichText::new(crate::i18n::tr(section.title())).color(t.canvas).font(t.semibold(12.0)));
+             });
+         },
+     );
+diff --git a/crates/ui-egui/src/panels/notices.rs b/crates/ui-egui/src/panels/notices.rs
+index 016323e95cbb8bd3f648f3573dbb748e36326072..ab9d99ea639dc69f4b19c24946baf570f534b822 100644
+--- a/crates/ui-egui/src/panels/notices.rs
++++ b/crates/ui-egui/src/panels/notices.rs
+@@ -105,10 +105,10 @@ fn window(ctx: &egui::Context, id: &str, title: &str, text: &str, buttons: &[(&s
+         .resizable(false)
+         .frame(frame)
+         .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+-        .default_width(440.0)
++        .default_width(440.0_f32.min((ctx.content_rect().width() - 48.0).max(160.0)))
+         .show(ctx, |ui| {
+             // a fixed width: a wrapped label in an auto-sized, centred window would move it every frame
+-            ui.set_width(420.0);
++            ui.set_width(420.0_f32.min((ctx.content_rect().width() - 64.0).max(160.0)));
+             ui.spacing_mut().item_spacing.y = 8.0;
+             ui.add(egui::Label::new(RichText::new(text).color(t.text_label)).wrap());
+             ui.add_space(4.0);
+diff --git a/crates/ui-egui/src/panels/right.rs b/crates/ui-egui/src/panels/right.rs
+index 8d0cc0d3a96755f83bc81bf686a9eacdc9ab41a2..7a5511c9d6f4c2c94db40090b8308516cb036a53 100644
+--- a/crates/ui-egui/src/panels/right.rs
++++ b/crates/ui-egui/src/panels/right.rs
+@@ -60,8 +60,8 @@ pub fn header(ui: &mut egui::Ui, title: &str) {
+ pub fn label_row(ui: &mut egui::Ui, label: &str, value: &str) {
+     let t = Tokens::get(ui.ctx());
+     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::hover());
+-    ui.painter().text(pos2(r.left() + 24.0, r.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), t.font(12.5), t.text_dim);
+-    ui.painter().text(pos2(r.left() + 110.0, r.center().y), Align2::LEFT_CENTER, value, t.font(12.5), t.text_label);
++    ui.painter().text(pos2(r.left() + 24.0, r.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), t.font(11.5), t.text_dim);
++    ui.painter().text(pos2(r.left() + 110.0, r.center().y), Align2::LEFT_CENTER, value, t.font(13.0), t.text_label);
+ }
+ 
+ fn padded(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+@@ -148,7 +148,7 @@ fn crop(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+             ui.label(crate::i18n::tr("Aspect Ratio"));
+             let cur = aspect_label(app.crop_tool_aspect(), original);
+             let t = Tokens::get(ui.ctx());
+-            let r = crate::widgets::dropdown(ui, "cropAspect", crate::i18n::tr(&cur), t.font(12.5), t.text);
++            let r = crate::widgets::dropdown(ui, "cropAspect", crate::i18n::tr(&cur), t.font(13.0), t.text);
+ 
+             egui::Popup::menu(&r).show(|ui| {
+                 for (label, a) in ASPECT_PRESETS {
+diff --git a/crates/ui-egui/src/panels/strip.rs b/crates/ui-egui/src/panels/strip.rs
+index ae1d6e55717439554be77a9bc0d374ce9455ad05..9c9635774c40446b94cf174bb71c921f594e75ae 100644
+--- a/crates/ui-egui/src/panels/strip.rs
++++ b/crates/ui-egui/src/panels/strip.rs
+@@ -25,6 +25,21 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+             ui.vertical_centered(|ui| {
+                 ui.spacing_mut().item_spacing.y = 6.0;
+                 let sz = vec2(t.strip_w, 40.0);
++                let tools_open = app.ui.right != RightPanel::None;
++                if icon_button(
++                    ui,
++                    "toggle-tools",
++                    if tools_open { Icon::ChevronRight } else { Icon::ChevronLeft },
++                    sz,
++                    false,
++                    true,
++                    if tools_open { "Hide edit tools" } else { "Show edit tools" },
++                )
++                .clicked()
++                {
++                    let _ = app.run(if tools_open { "panel.close" } else { "panel.edit" }, json!({}));
++                }
++                separator(ui, &t);
+                 if icon_button(ui, "presets", Icon::Presets, sz, app.ui.presets, has_photo, "Presets (Shift+P)").clicked() {
+                     let _ = app.run("panel.presets", json!({}));
+                 }
+diff --git a/crates/ui-egui/src/panels/topbar.rs b/crates/ui-egui/src/panels/topbar.rs
+index 03810aca96b8a60072cc514f5fdb1e2441d1ea1b..0723173c79f2bcdc0b16ec5db6a2b57feaff0658 100644
+--- a/crates/ui-egui/src/panels/topbar.rs
++++ b/crates/ui-egui/src/panels/topbar.rs
+@@ -63,8 +63,16 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+             let search_left = full.center().x - sw / 2.0;
+             ui.horizontal_centered(|ui| {
+                 ui.spacing_mut().item_spacing.x = 4.0;
+-                if icon_button(ui, "sidebar", Icon::Sidebar, vec2(30.0, 30.0), app.ui.left_panel, true, crate::i18n::tr("Show/hide My Photos panel"))
+-                    .clicked()
++                if icon_button(
++                    ui,
++                    "sidebar",
++                    if app.ui.left_panel { Icon::ChevronLeft } else { Icon::ChevronRight },
++                    vec2(30.0, 30.0),
++                    app.ui.left_panel,
++                    true,
++                    crate::i18n::tr("Show/hide My Photos panel"),
++                )
++                .clicked()
+                 {
+                     let _ = app.run("view.leftPanel", json!({}));
+                 }
+@@ -163,11 +171,14 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+             let cloud_tip = unsaved.as_deref().unwrap_or("Local library — no cloud account needed");
+             for (id, icon, tip, cmd) in [
+                 ("discord", Icon::Chat, "Join the ArtCraft community on Discord", "app.discord"),
+-                ("cloud", Icon::Cloud, cloud_tip, ""),
++                ("cloud", if app.services.open_url.is_some() { Icon::Cloud } else { Icon::Folder }, cloud_tip, ""),
+                 ("help", Icon::Help, "Keyboard shortcuts", "app.shortcuts"),
+                 ("share", Icon::Share, "Export", "dialog.export"),
+                 ("bell", Icon::Bell, "Activity", "panel.activity"),
+             ] {
++                if id == "discord" && app.services.open_url.is_none() {
++                    continue;
++                }
+                 let r = Rect::from_center_size(pos2(x, full.center().y), vec2(28.0, 28.0));
+                 let resp = ui.interact(r, egui::Id::new(("top", id)), Sense::click()).on_hover_text(crate::i18n::tr(tip));
+                 register(ui.ctx(), format!("icon:{id}"), r);
+@@ -191,40 +202,43 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+                 }
+                 x -= 40.0;
+             }
+-            // Appearance Mode: a click steps Auto → Light → Dark → Auto; the icon shows the mode
+-            let (icon, mode) = appearance_icon(app.ui.settings.appearance_mode);
+-            let r = Rect::from_center_size(pos2(x, full.center().y), vec2(28.0, 28.0));
+-            let tip = format!("{}: {}", crate::i18n::tr("Appearance Mode"), crate::i18n::tr(mode));
+-            let resp = ui.interact(r, egui::Id::new(("top", "appearance")), Sense::click()).on_hover_text(tip);
+-            register(ui.ctx(), "icon:appearance", r);
+-            paint(ui.painter(), r.shrink(5.0), icon, if resp.hovered() { t.text } else { t.icon });
+-            if resp.clicked() {
+-                let _ = app.run("view.appearance", json!({}));
+-            }
+-            resp.context_menu(|ui| {
+-                let settings = ui.button(crate::i18n::tr("Appearance Settings…"));
+-                register(ui.ctx(), "menu:appearanceSettings", settings.rect);
+-                if settings.clicked() {
+-                    let _ = app.run("app.settings", json!({"tab": "interface"}));
+-                    ui.close();
++            // The Polymath shell owns appearance when this editor is embedded.
++            if !app.embedded_host {
++                // Appearance Mode: a click steps Auto → Light → Dark → Auto; the icon shows the mode
++                let (icon, mode) = appearance_icon(app.ui.settings.appearance_mode);
++                let r = Rect::from_center_size(pos2(x, full.center().y), vec2(28.0, 28.0));
++                let tip = format!("{}: {}", crate::i18n::tr("Appearance Mode"), crate::i18n::tr(mode));
++                let resp = ui.interact(r, egui::Id::new(("top", "appearance")), Sense::click()).on_hover_text(tip);
++                register(ui.ctx(), "icon:appearance", r);
++                paint(ui.painter(), r.shrink(5.0), icon, if resp.hovered() { t.text } else { t.icon });
++                if resp.clicked() {
++                    let _ = app.run("view.appearance", json!({}));
+                 }
+-                let favorites = app.ui.settings.favorite_themes.clone();
+-                for dark in [false, true] {
+-                    let group: Vec<_> =
+-                        crate::theme::ThemeKind::ALL.iter().filter(|k| k.is_dark() == dark && favorites.iter().any(|id| id == k.id())).collect();
+-                    if !group.is_empty() {
+-                        ui.separator();
++                resp.context_menu(|ui| {
++                    let settings = ui.button(crate::i18n::tr("Appearance Settings…"));
++                    register(ui.ctx(), "menu:appearanceSettings", settings.rect);
++                    if settings.clicked() {
++                        let _ = app.run("app.settings", json!({"tab": "interface"}));
++                        ui.close();
+                     }
+-                    for kind in group {
+-                        let r = ui.selectable_label(app.ui.settings.theme(app.system_theme(ui.ctx())) == *kind, crate::i18n::tr(kind.label()));
+-                        register(ui.ctx(), format!("menu:themeFavorite-{}", kind.id()), r.rect);
+-                        if r.clicked() {
+-                            let _ = app.run("view.theme", json!({"theme": kind.id()}));
+-                            ui.close();
++                    let favorites = app.ui.settings.favorite_themes.clone();
++                    for dark in [false, true] {
++                        let group: Vec<_> =
++                            crate::theme::ThemeKind::ALL.iter().filter(|k| k.is_dark() == dark && favorites.iter().any(|id| id == k.id())).collect();
++                        if !group.is_empty() {
++                            ui.separator();
++                        }
++                        for kind in group {
++                            let r = ui.selectable_label(app.ui.settings.theme(app.system_theme(ui.ctx())) == *kind, crate::i18n::tr(kind.label()));
++                            register(ui.ctx(), format!("menu:themeFavorite-{}", kind.id()), r.rect);
++                            if r.clicked() {
++                                let _ = app.run("view.theme", json!({"theme": kind.id()}));
++                                ui.close();
++                            }
+                         }
+                     }
+-                }
+-            });
++                });
++            }
+             let _ = Align2::CENTER_CENTER;
+         });
+ }
+diff --git a/crates/ui-egui/src/state.rs b/crates/ui-egui/src/state.rs
+index cc583e7b34ffc2a52d2da4b2b7741143cb2b2577..296d9a6cd61350c379a59ebf18ac619aec6a27fa 100644
+--- a/crates/ui-egui/src/state.rs
++++ b/crates/ui-egui/src/state.rs
+@@ -475,7 +475,7 @@ impl PanelWidth {
+ /// The left sidebar (sources, albums, folders).
+ pub const LEFT_WIDTH: PanelWidth = PanelWidth { min: 200.0, default: 268.0, max: 480.0 };
+ /// The right panel (Edit, Masking, Info, …).
+-pub const RIGHT_WIDTH: PanelWidth = PanelWidth { min: 250.0, default: 270.0, max: 520.0 };
++pub const RIGHT_WIDTH: PanelWidth = PanelWidth { min: 250.0, default: 250.0, max: 520.0 };
+ /// The photo area the side panels always leave free (as far as their minimum widths allow).
+ pub const MIN_PHOTO_WIDTH: f32 = 360.0;
+ 
+@@ -507,6 +507,8 @@ pub struct UiState {
+     pub view: ViewMode,
+     pub left_panel: bool,
+     pub right: RightPanel,
++    /// Old settings saved the formerly open Edit pane; honor later explicit panel choices.
++    pub right_explicitly_set: bool,
+     /// Widths of the left sidebar and of the right panel in points (dragging their inner edge
+     /// resizes them; within [`LEFT_WIDTH`] / [`RIGHT_WIDTH`]).
+     pub left_width: f32,
+@@ -1052,7 +1054,8 @@ impl Default for UiState {
+             left_panel: false,
+             left_width: LEFT_WIDTH.default,
+             right_width: RIGHT_WIDTH.default,
+-            right: RightPanel::Edit,
++            right: RightPanel::None,
++            right_explicitly_set: false,
+             presets: false,
+             preset_thumbs: false,
+             filmstrip: true,
+diff --git a/crates/ui-egui/src/tests_before_after.rs b/crates/ui-egui/src/tests_before_after.rs
+index 50ec66cf436e34951a3b759a89d369a64ae08da9..8a89098fee1832ad61f3b207bdfbd4bead16aaa9 100644
+--- a/crates/ui-egui/src/tests_before_after.rs
++++ b/crates/ui-egui/src/tests_before_after.rs
+@@ -70,6 +70,45 @@ fn wb_selector_picks_the_same_point_in_the_before_view() {
+     }
+ }
+ 
++/// A click at Fit zooms in on the point clicked whichever view of a side-by-side or top/bottom
++/// Before / After layout it lands in: both views then show the same part of the photo. A click
++/// on the Before view used to be measured against the After view's rectangle, so it zoomed in on
++/// the photo's edge (#1742).
++#[test]
++fn a_click_in_the_before_view_zooms_in_on_the_point_clicked() {
++    let app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services { png: None, ..Default::default() });
++    let mut h = Headless::new(app, [1400.0, 900.0], 1.0);
++    let r = h.request("ui.set", json!({"view": "detail", "right": "none", "filmstrip": false}), T);
++    assert_eq!(r["ok"], true, "{r}");
++    let fit = |h: &mut Headless, mode: BeforeAfter| {
++        h.app.ui.before_after = mode;
++        h.app.ui.zoom = Zoom::Fit;
++        h.app.ui.pan = Default::default();
++        h.settle(SETTLE);
++        (h.app.image_rect.expect("After view on screen"), h.app.canvas_rect.expect("canvas"))
++    };
++    for mode in [BeforeAfter::SideBySide, BeforeAfter::TopBottom] {
++        let (img, canvas) = fit(&mut h, mode);
++        let shift = match mode {
++            BeforeAfter::SideBySide => egui::vec2(img.left() + img.right() - 2.0 * canvas.center().x, 0.0),
++            _ => egui::vec2(0.0, img.top() + img.bottom() - 2.0 * canvas.center().y),
++        };
++        assert!(shift.length() > 100.0, "{mode:?}: two views, {shift:?} apart");
++        // off the middle of the photo, so that a zoom on another point shows
++        let after = img.center() + egui::vec2(img.width() * 0.3, img.height() * -0.25);
++        let mut pans = Vec::new();
++        for before_view in [false, true] {
++            fit(&mut h, mode);
++            click_at(&mut h, if before_view { after - shift } else { after });
++            assert!(matches!(h.app.ui.zoom, Zoom::Percent(_)), "{mode:?}: the click zoomed in ({:?})", h.app.ui.zoom);
++            pans.push(h.app.ui.pan);
++        }
++        let (a, b) = (pans[0], pans[1]);
++        assert!((a.0 - 0.8).abs() < 0.02 && (a.1 - 0.25).abs() < 0.02, "{mode:?}: the After view zooms in on the point clicked ({a:?})");
++        assert!((b.0 - a.0).abs() < 1e-3 && (b.1 - a.1).abs() < 1e-3, "{mode:?}: the Before view zooms in on the same point ({b:?}, not {a:?})");
++    }
++}
++
+ /// Mean (r, g, b) of the 41 × 41 screen pixels around `at`.
+ fn mean_around(shot: &egui::ColorImage, at: egui::Pos2) -> [f32; 3] {
+     let mut sum = [0.0f32; 3];
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+index 282f9c70ef21306ad5df6508b9f95c4829a26077..11824f7a4dac82ed3fb07c65dd928b6b37a04084 100644
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -1,5 +1,5 @@
+-//! Design tokens (colours, sizes, fonts). Values measured from black-box observation of the
+-//! reference app's dark theme (see plan/lightroom/10-observed-ui.md); everything is our own code.
++//! Design tokens (colours, sizes, fonts). The standard Paper and Charcoal themes share
++//! Polymath's neutral chrome ramp while keeping photo labels and editing cues distinct.
+ //!
+ //! Themes come in two families, picked by the Appearance Mode setting (Settings ▸ Interface):
+ //! - dark: **Charcoal** (the default, the observed dark look) and **Midnight** (near black);
+@@ -120,37 +120,37 @@ impl ThemeKind {
+ impl Default for Tokens {
+     fn default() -> Self {
+         Tokens {
+-            chrome: Color32::from_rgb(0x2d, 0x2d, 0x2d),
+-            canvas: Color32::from_rgb(0x1c, 0x1c, 0x1c),
+-            grid_bg: Color32::from_rgb(0x0f, 0x0f, 0x0f),
+-            cell: Color32::from_rgb(0x1c, 0x1c, 0x1c),
+-            cell_selected: Color32::from_rgb(0x2d, 0x2d, 0x2d),
+-            divider: Color32::from_rgb(0x1c, 0x1c, 0x1c),
+-            inset: Color32::from_rgb(0x23, 0x23, 0x23),
+-            field: Color32::from_rgb(0x22, 0x22, 0x22),
+-            field_border: Color32::from_rgb(0x3c, 0x3c, 0x3c),
+-            button: Color32::from_rgb(0x24, 0x24, 0x24),
+-            button_border: Color32::from_rgb(0x4c, 0x4c, 0x4c),
+-            hover: Color32::from_rgb(0x3a, 0x3a, 0x3a),
+-            pressed: Color32::from_rgb(0x3f, 0x3f, 0x3f),
+-            tool_active: Color32::from_rgb(0x3f, 0x3f, 0x3f),
+-            text: Color32::from_rgb(0xe2, 0xe2, 0xe2),
+-            text_label: Color32::from_rgb(0xbc, 0xbc, 0xbc),
+-            text_dim: Color32::from_rgb(0x8e, 0x8e, 0x8e),
++            chrome: Color32::from_rgb(35, 35, 35),
++            canvas: Color32::from_rgb(22, 22, 22),
++            grid_bg: Color32::from_rgb(22, 22, 22),
++            cell: Color32::from_rgb(35, 35, 35),
++            cell_selected: Color32::from_rgb(49, 49, 49),
++            divider: Color32::from_rgb(62, 62, 62),
++            inset: Color32::from_rgb(35, 35, 35),
++            field: Color32::from_rgb(29, 29, 29),
++            field_border: Color32::from_rgb(62, 62, 62),
++            button: Color32::from_rgb(35, 35, 35),
++            button_border: Color32::from_rgb(62, 62, 62),
++            hover: Color32::from_rgb(49, 49, 49),
++            pressed: Color32::from_rgb(62, 62, 62),
++            tool_active: Color32::from_rgb(0x4e, 0x40, 0x2b),
++            text: Color32::from_rgb(240, 240, 240),
++            text_label: Color32::from_rgb(240, 240, 240),
++            text_dim: Color32::from_rgb(172, 172, 172),
+             text_disabled: Color32::from_rgb(0x5c, 0x5c, 0x5c),
+-            icon: Color32::from_rgb(0x9a, 0x9a, 0x9a),
++            icon: Color32::from_rgb(172, 172, 172),
+             track: Color32::from_rgb(0x5a, 0x5a, 0x5a),
+             thumb: Color32::from_rgb(0xa0, 0xa0, 0xa0),
+             thumb_hover: Color32::from_rgb(0xe0, 0xe0, 0xe0),
+-            accent: Color32::from_rgb(0x01, 0x65, 0xdd),
+-            star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
+-            pick: Color32::from_rgb(0xf0, 0xf0, 0xf0),
++            accent: Color32::from_rgb(0xe0, 0xc0, 0x80),
++            star: Color32::from_rgb(0xe0, 0xb6, 0x61),
++            pick: Color32::from_rgb(0x8e, 0xc7, 0x9c),
+             reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
+             caution: Color32::from_rgb(0xe3, 0xa8, 0x3c),
+             mask_overlay: Color32::from_rgba_unmultiplied(0xe0, 0x20, 0x30, 110),
+             top_bar_h: 42.0,
+             bottom_bar_h: 48.0,
+-            panel_w: 270.0,
++            panel_w: 250.0,
+             strip_w: 48.0,
+             slider_row_h: 45.0,
+             section_h: 57.0,
+@@ -180,7 +180,7 @@ impl Tokens {
+                 button_border: rgb(0x404040),
+                 hover: rgb(0x2e2e2e),
+                 pressed: rgb(0x343434),
+-                tool_active: rgb(0x343434),
++                tool_active: rgb(0x473927),
+                 ..base
+             },
+             ThemeKind::Silver => Tokens {
+@@ -197,7 +197,7 @@ impl Tokens {
+                 button_border: rgb(0xb0b0b0),
+                 hover: rgb(0xd2d2d2),
+                 pressed: rgb(0xc4c4c4),
+-                tool_active: rgb(0xcacaca),
++                tool_active: rgb(0xe8dcc5),
+                 text: rgb(0x1c1c1c),
+                 text_label: rgb(0x383838),
+                 text_dim: rgb(0x6a6a6a),
+@@ -206,39 +206,39 @@ impl Tokens {
+                 track: rgb(0xa8a8a8),
+                 thumb: rgb(0x5e5e5e),
+                 thumb_hover: rgb(0x262626),
+-                accent: rgb(0x0a62d0),
+-                star: rgb(0x3a3a3a),
+-                pick: rgb(0x2a2a2a),
++                accent: rgb(0x8e6832),
++                star: rgb(0xa97924),
++                pick: rgb(0x39754f),
+                 reject: rgb(0xc83434),
+                 caution: rgb(0xb0761a),
+                 ..base
+             },
+             ThemeKind::Paper => Tokens {
+                 chrome: rgb(0xfafafa),
+-                canvas: rgb(0xececec),
+-                grid_bg: rgb(0xf2f2f2),
+-                cell: rgb(0xe8e8e8),
+-                cell_selected: rgb(0xd2d2d2),
+-                divider: rgb(0xe0e0e0),
+-                inset: rgb(0xf0f0f0),
++                canvas: rgb(0xededed),
++                grid_bg: rgb(0xfafafa),
++                cell: rgb(0xffffff),
++                cell_selected: rgb(0xf2e9d8),
++                divider: rgb(0xdadada),
++                inset: rgb(0xfafafa),
+                 field: rgb(0xffffff),
+-                field_border: rgb(0xcccccc),
++                field_border: rgb(0xdadada),
+                 button: rgb(0xffffff),
+-                button_border: rgb(0xc6c6c6),
+-                hover: rgb(0xebebeb),
+-                pressed: rgb(0xdedede),
+-                tool_active: rgb(0xe2e2e2),
+-                text: rgb(0x161616),
+-                text_label: rgb(0x343434),
+-                text_dim: rgb(0x707070),
++                button_border: rgb(0xdadada),
++                hover: rgb(0xededed),
++                pressed: rgb(0xe1e1e1),
++                tool_active: rgb(0xf3e8d5),
++                text: rgb(0x191919),
++                text_label: rgb(0x191919),
++                text_dim: rgb(0x666666),
+                 text_disabled: rgb(0xababab),
+-                icon: rgb(0x585858),
++                icon: rgb(0x424242),
+                 track: rgb(0xbdbdbd),
+                 thumb: rgb(0x606060),
+                 thumb_hover: rgb(0x202020),
+-                accent: rgb(0x0a62d0),
+-                star: rgb(0x3a3a3a),
+-                pick: rgb(0x2a2a2a),
++                accent: rgb(0x8e6832),
++                star: rgb(0xa97924),
++                pick: rgb(0x39754f),
+                 reject: rgb(0xc83434),
+                 caution: rgb(0xb0761a),
+                 ..base
+@@ -409,12 +409,12 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
+     let dark = kind.is_dark();
+     let mut v = if dark { Visuals::dark() } else { Visuals::light() };
+     v.panel_fill = t.chrome;
+-    v.window_fill = t.chrome;
++    v.window_fill = t.cell;
+     v.extreme_bg_color = t.field;
+     v.faint_bg_color = t.inset;
+     v.window_stroke = Stroke::new(1.0, t.button_border);
+-    v.window_corner_radius = CornerRadius::same(6);
+-    v.menu_corner_radius = CornerRadius::same(6);
++    v.window_corner_radius = CornerRadius::same(14);
++    v.menu_corner_radius = CornerRadius::same(10);
+     v.selection.bg_fill = t.accent.gamma_multiply(0.6);
+     v.selection.stroke = Stroke::new(1.0, t.accent);
+     v.override_text_color = Some(t.text_label);
+@@ -424,7 +424,7 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
+     let w = &mut v.widgets;
+     craft_ui::theme::WidgetPalette { noninteractive: t.chrome, inactive: t.button, hovered: t.hover, active: t.pressed, open: t.hover }.apply_to(
+         w,
+-        CornerRadius::same(4),
++        CornerRadius::same(8),
+         Stroke::new(1.0, t.text_label),
+     );
+     w.noninteractive.bg_stroke = Stroke::new(1.0, t.divider);
+@@ -439,7 +439,7 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
+         s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(13.0));
+         s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(13.0));
+         s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(11.0));
+-        s.text_styles.insert(egui::TextStyle::Heading, FontId::new(16.0, FontFamily::Name(FONT_SEMIBOLD.into())));
++        s.text_styles.insert(egui::TextStyle::Heading, FontId::new(18.0, FontFamily::Name(FONT_SEMIBOLD.into())));
+         s.animation_time = 0.08;
+     });
+ }
+diff --git a/crates/ui-egui/src/widgets.rs b/crates/ui-egui/src/widgets.rs
+index a6af3dc7a873e84bf01bf6a68e0b3939b0ef5487..d4aae79edbca6771eb10737fe991fa8b251780c6 100644
+--- a/crates/ui-egui/src/widgets.rs
++++ b/crates/ui-egui/src/widgets.rs
+@@ -255,7 +255,7 @@ pub fn slider(ui: &mut Ui, spec: &ControlSpec, value: f64, enabled: bool, label_
+         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(value_rect).layout(egui::Layout::right_to_left(egui::Align::Center)));
+         // the old value is selected when the field takes the focus, so typing replaces it
+         let field = crate::text_field::TextField::singleline(&format!("sliderField:{}", spec.id), &mut text)
+-            .font(t.font(12.5))
++            .font(t.font(13.0))
+             .horizontal_align(egui::Align::RIGHT)
+             .width(value_rect.width())
+             .margin(egui::Margin::ZERO)
+@@ -384,9 +384,9 @@ pub fn slider(ui: &mut Ui, spec: &ControlSpec, value: f64, enabled: bool, label_
+     let hovered = resp.hovered() || resp.dragged();
+     let text_c = if enabled { t.text_label } else { t.text_disabled };
+     let p = ui.painter();
+-    p.text(label_rect.left_center(), Align2::LEFT_CENTER, crate::i18n::tr(label_override.unwrap_or(spec.label)), t.font(12.5), text_c);
++    p.text(label_rect.left_center(), Align2::LEFT_CENTER, crate::i18n::tr(label_override.unwrap_or(spec.label)), t.font(13.0), text_c);
+     if typing.is_none() {
+-        p.text(label_rect.right_center(), Align2::RIGHT_CENTER, shown_value(spec, v), t.font(12.5), text_c);
++        p.text(label_rect.right_center(), Align2::RIGHT_CENTER, shown_value(spec, v), t.font(13.0), text_c);
+         if enabled && value_resp.hovered() {
+             ui.ctx().set_cursor_icon(egui::CursorIcon::Text);
+         }
+@@ -502,9 +502,9 @@ pub fn flyout_row(ui: &mut Ui, id: &str, title: &str, icon: Icon, open: bool) ->
+ pub fn text_button(ui: &mut Ui, id: &str, label: &str, active: bool) -> Response {
+     let label = if id.starts_with("labelSet-") { label } else { crate::i18n::tr(label) };
+     let t = Tokens::get(ui.ctx());
+-    let font = t.semibold(11.5);
++    let font = t.semibold(13.0);
+     let galley = ui.painter().layout_no_wrap(label.to_string(), font, t.text);
+-    let size = vec2((galley.size().x + 18.0).max(37.0), 24.0);
++    let size = vec2((galley.size().x + 14.0).max(38.0), 28.0);
+     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
+     resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, active, label));
+     register(ui.ctx(), format!("button:{id}"), r);
+@@ -516,7 +516,10 @@ pub fn text_button(ui: &mut Ui, id: &str, label: &str, active: bool) -> Response
+         t.button
+     };
+     let p = ui.painter();
+-    p.rect(r, CornerRadius::same(4), fill, Stroke::new(1.0, t.button_border), StrokeKind::Inside);
++    p.rect(r, CornerRadius::same(8), fill, Stroke::new(1.0, t.button_border), StrokeKind::Inside);
++    if resp.has_focus() {
++        p.rect_stroke(r.expand(1.0), 8.0, Stroke::new(1.5, t.accent), StrokeKind::Outside);
++    }
+     p.galley(r.center() - galley.size() / 2.0, galley, t.text);
+     resp
+ }
+@@ -536,7 +539,7 @@ pub fn segmented(ui: &mut Ui, id: &str, items: &[(&str, &str)], active: Option<u
+             for (j, (label, key)) in row.iter().enumerate() {
+                 let label = crate::i18n::tr(label);
+                 let i = row_i * per_row + j;
+-                let (r, resp) = ui.allocate_exact_size(vec2(seg_w, 24.0), Sense::click());
++                let (r, resp) = ui.allocate_exact_size(vec2(seg_w, 28.0), Sense::click());
+                 register(ui.ctx(), format!("button:{id}-{key}"), r);
+                 let fill = if active == Some(i) {
+                     t.pressed
+@@ -546,8 +549,11 @@ pub fn segmented(ui: &mut Ui, id: &str, items: &[(&str, &str)], active: Option<u
+                     t.button
+                 };
+                 let p = ui.painter();
+-                p.rect(r, CornerRadius::same(4), fill, Stroke::new(1.0, t.button_border), StrokeKind::Inside);
+-                p.text(r.center(), Align2::CENTER_CENTER, label, t.semibold(11.5), t.text);
++                p.rect(r, CornerRadius::same(8), fill, Stroke::new(1.0, t.button_border), StrokeKind::Inside);
++                if resp.has_focus() {
++                    p.rect_stroke(r.expand(1.0), 8.0, Stroke::new(1.5, t.accent), StrokeKind::Outside);
++                }
++                p.text(r.center(), Align2::CENTER_CENTER, label, t.semibold(13.0), t.text);
+                 if resp.clicked() {
+                     clicked = Some(i);
+                 }
+@@ -567,14 +573,17 @@ pub fn icon_button(ui: &mut Ui, id: &str, icon: Icon, size: egui::Vec2, active:
+     let p = ui.painter();
+     let sq = Rect::from_center_size(r.center(), vec2(32.0f32.min(size.x), 32.0f32.min(size.y)));
+     if active {
+-        p.rect_filled(sq, 4.0, t.tool_active);
++        p.rect_filled(sq, 8.0, t.tool_active);
+     } else if resp.hovered() && enabled {
+-        p.rect_filled(sq, 4.0, t.hover.gamma_multiply(0.7));
++        p.rect_filled(sq, 8.0, t.hover);
++    }
++    if resp.has_focus() {
++        p.rect_stroke(sq.expand(1.0), 8.0, Stroke::new(1.5, t.accent), StrokeKind::Outside);
+     }
+     let c = if !enabled {
+         t.text_disabled
+     } else if active {
+-        t.pick
++        t.accent
+     } else if resp.hovered() {
+         t.text
+     } else {

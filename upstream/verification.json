@@ -1,0 +1,12 @@
+{
+  "variant": "egui-gpui-baseline",
+  "repositories": 8,
+  "changed_entries": 690,
+  "overlay_files": 113,
+  "patch_bytes": 2933270,
+  "overlay_bytes": 971528,
+  "manifest_sha256": "df99a9bdd5d0ee49779dee1ca7b6ab9f0f877873fee7fc97f2be1a213adbbc78",
+  "offline_patch_verification": "passed",
+  "source_hash_verification": "passed",
+  "credential_signature_scan": "no matches in exported changed source; not a security audit"
+}

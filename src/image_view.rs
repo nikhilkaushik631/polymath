@@ -199,9 +199,6 @@ impl ImageView {
                         );
                         let (rect, response) =
                             ui.allocate_exact_size(viewport, Sense::click_and_drag());
-                        let response = response.on_hover_text(
-                            "Pinch to zoom · Drag or scroll to pan · Double-click for full screen",
-                        );
                         let painter = ui.painter().with_clip_rect(rect);
                         painter.rect_filled(
                             rect,
@@ -265,86 +262,98 @@ impl ImageView {
                         } else {
                             Color32::from_rgb(242, 244, 246)
                         };
-                        egui::Frame::new()
-                            .fill(strip)
-                            .corner_radius(10.0)
-                            .inner_margin(egui::Margin::symmetric(12, 6))
-                            .show(ui, |ui| {
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.label(
-                                        egui::RichText::new(format!(
-                                            "{} × {}",
-                                            image.original_width, image.original_height
-                                        ))
-                                        .size(11.0)
-                                        .color(muted),
-                                    );
-                                    ui.add_space(8.0);
-                                    if crate::theme_button::icon(
-                                        ui,
-                                        "scan",
-                                        "Fit image to window",
-                                        dark,
-                                        false,
-                                        ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        self.zoom = 1.0;
-                                        self.pan = Vec2::ZERO;
-                                    }
-                                    if crate::theme_button::icon(
-                                        ui, "minus", "Zoom out", dark, false, ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        self.zoom = (self.zoom / 1.25).max(1.0);
-                                    }
-                                    ui.label(
-                                        egui::RichText::new(format!("{:.2}×", self.zoom))
-                                            .monospace()
+                        let toolbar_width = ui.available_width().min(680.0);
+                        ui.horizontal(|ui| {
+                            ui.add_space(((ui.available_width() - toolbar_width) * 0.5).max(0.0));
+                            egui::Frame::new()
+                                .fill(strip)
+                                .corner_radius(10.0)
+                                .inner_margin(egui::Margin::symmetric(12, 6))
+                                .show(ui, |ui| {
+                                    ui.set_width((toolbar_width - 24.0).max(0.0));
+                                    let mut controls = |ui: &mut egui::Ui| {
+                                        ui.label(
+                                            egui::RichText::new(format!(
+                                                "{} × {}",
+                                                image.original_width, image.original_height
+                                            ))
+                                            .size(11.0)
                                             .color(muted),
-                                    )
-                                    .on_hover_text("Zoom relative to Fit to window");
-                                    if crate::theme_button::icon(
-                                        ui, "plus", "Zoom in", dark, false, ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        self.zoom = (self.zoom * 1.25).min(8.0);
-                                    }
-                                    if crate::theme_button::icon(
-                                        ui,
-                                        "maximize",
-                                        "View full screen · double-click image",
-                                        dark,
-                                        false,
-                                        ink,
-                                    )
-                                    .clicked()
-                                    {
-                                        toggle_fullscreen = true;
-                                    }
-                                    ui.add_space(12.0);
-                                    if ui
-                                        .add(
-                                            egui::Button::new(
-                                                egui::RichText::new("Edit image").color(if dark {
-                                                    Color32::BLACK
-                                                } else {
-                                                    Color32::WHITE
-                                                }),
-                                            )
-                                            .fill(crate::Workspace::Images.accent(dark))
-                                            .corner_radius(7),
+                                        );
+                                        ui.add_space(8.0);
+                                        if crate::theme_button::icon(
+                                            ui,
+                                            "scan",
+                                            "Fit image to window",
+                                            dark,
+                                            false,
+                                            ink,
                                         )
-                                        .on_hover_text("Open the original in Images")
                                         .clicked()
-                                    {
-                                        edit_requested = true;
+                                        {
+                                            self.zoom = 1.0;
+                                            self.pan = Vec2::ZERO;
+                                        }
+                                        if crate::theme_button::icon(
+                                            ui, "minus", "Zoom out", dark, false, ink,
+                                        )
+                                        .clicked()
+                                        {
+                                            self.zoom = (self.zoom / 1.25).max(1.0);
+                                        }
+                                        ui.label(
+                                            egui::RichText::new(format!("{:.2}×", self.zoom))
+                                                .monospace()
+                                                .color(muted),
+                                        )
+                                        .on_hover_text("Zoom relative to Fit to window");
+                                        if crate::theme_button::icon(
+                                            ui, "plus", "Zoom in", dark, false, ink,
+                                        )
+                                        .clicked()
+                                        {
+                                            self.zoom = (self.zoom * 1.25).min(8.0);
+                                        }
+                                        if crate::theme_button::icon(
+                                            ui,
+                                            "maximize",
+                                            "View full screen · double-click image",
+                                            dark,
+                                            false,
+                                            ink,
+                                        )
+                                        .clicked()
+                                        {
+                                            toggle_fullscreen = true;
+                                        }
+                                        ui.add_space(12.0);
+                                        if ui
+                                            .add(
+                                                egui::Button::new(
+                                                    egui::RichText::new("Edit image").color(
+                                                        if dark {
+                                                            Color32::BLACK
+                                                        } else {
+                                                            Color32::WHITE
+                                                        },
+                                                    ),
+                                                )
+                                                .fill(crate::Workspace::Images.accent(dark))
+                                                .corner_radius(7),
+                                            )
+                                            .on_hover_text("Open the original in Images")
+                                            .clicked()
+                                        {
+                                            edit_requested = true;
+                                        }
+                                    };
+                                    if toolbar_width < 620.0 {
+                                        ui.horizontal_wrapped(&mut controls);
+                                    } else {
+                                        ui.horizontal_centered(&mut controls);
                                     }
-                                })
-                            });
+                                });
+                        });
                     }
                 }
             });

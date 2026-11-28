@@ -1,4 +1,5 @@
 //! Read-only source and plain-text viewing inside Reader. Files never execute.
+use egui::text::{LayoutJob, TextFormat};
 use egui::{Align, Color32, FontId, Layout, RichText, Stroke, TextWrapMode, vec2};
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabViewer};
 use egui_extras::syntax_highlighting::{self, CodeTheme};
@@ -9,6 +10,7 @@ use std::{
     path::Path,
     sync::Arc,
 };
+use wordcraft_formats::model::{FBlock, Flow, Inline, Kind, Para};
 
 const MAX_SOURCE_BYTES: u64 = 16 * 1024 * 1024;
 
@@ -44,6 +46,9 @@ pub struct SourceFile {
     symbols: Vec<Symbol>,
     svg: Option<SvgPreview>,
     table: Option<DelimitedTable>,
+    markdown: Option<Flow>,
+    render_markdown: bool,
+    read_aloud_request: Option<String>,
     dock: DockState<SourcePane>,
     show_outline: bool,
     pub query: String,
@@ -93,6 +98,8 @@ impl SourceFile {
         } else {
             None
         };
+        let markdown = (language == "MD" || language == "MARKDOWN")
+            .then(|| wordcraft_formats::markdown::parse(&text));
         let mut dock = DockState::new(vec![SourcePane::Document]);
         if !symbols.is_empty() {
             dock.main_surface_mut()
@@ -106,6 +113,9 @@ impl SourceFile {
             symbols,
             svg,
             table,
+            render_markdown: markdown.is_some(),
+            read_aloud_request: None,
+            markdown,
             dock,
             show_outline: false,
             query: String::new(),
@@ -117,6 +127,14 @@ impl SourceFile {
 
     pub fn line_count(&self) -> usize {
         self.lines.len()
+    }
+
+    pub(crate) fn has_markdown(&self) -> bool {
+        self.markdown.is_some()
+    }
+
+    pub(crate) fn take_read_aloud_request(&mut self) -> Option<String> {
+        self.read_aloud_request.take()
     }
 
     /// Queue a read-only jump for the next rendered frame. Lines are one-based.
@@ -342,6 +360,7 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
         if let Some(table) = file.table.as_mut() {
             table.filter(&query);
         } else if !query.is_empty() {
+            file.render_markdown = false;
             file.jump_to_line = file
                 .lines
                 .iter()
@@ -382,7 +401,11 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
                 language: &file.language,
                 dark,
             };
-            if let Some(table) = &file.table {
+            if file.render_markdown {
+                if let Some(flow) = &file.markdown {
+                    markdown_preview(ui, flow, dark, &mut file.read_aloud_request);
+                }
+            } else if let Some(table) = &file.table {
                 table_preview(ui, table, dark);
             } else if let Some(svg) = &file.svg {
                 ui.columns(2, |columns| {
@@ -402,12 +425,22 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
 }
 
 pub(crate) fn tab_toolbar(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
-    ui.horizontal_centered(|ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
-        source_details(ui, file, dark);
-        ui.separator();
-        source_actions(ui, file, dark, 144.0);
-    });
+    let width = ui.available_width();
+    ui.allocate_ui_with_layout(
+        vec2(width, 32.0),
+        Layout::left_to_right(Align::Center),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            source_details(ui, file, dark);
+            let action_width = if file.symbols.is_empty() {
+                190.0
+            } else {
+                228.0
+            } + if file.markdown.is_some() { 140.0 } else { 0.0 };
+            ui.add_space((ui.available_width() - action_width).max(8.0));
+            source_actions(ui, file, dark, 144.0);
+        },
+    );
 }
 
 fn source_details(ui: &mut egui::Ui, file: &SourceFile, dark: bool) {
@@ -416,15 +449,310 @@ fn source_details(ui: &mut egui::Ui, file: &SourceFile, dark: bool) {
         || format!("{} lines", file.line_count()),
         |table| format!("{} rows", table.rows.len()),
     );
-    ui.label(
-        RichText::new(&file.language)
-            .size(11.5)
-            .strong()
-            .color(crate::Workspace::Reader.accent(dark)),
+    egui::Frame::new()
+        .fill(if dark {
+            Color32::from_rgb(31, 43, 49)
+        } else {
+            Color32::from_rgb(237, 245, 249)
+        })
+        .corner_radius(6)
+        .inner_margin(egui::Margin::symmetric(8, 4))
+        .show(ui, |ui| {
+            ui.horizontal_centered(|ui| {
+                ui.spacing_mut().item_spacing.x = 7.0;
+                ui.label(
+                    RichText::new(&file.language)
+                        .size(11.5)
+                        .strong()
+                        .color(crate::Workspace::Reader.accent(dark)),
+                );
+                ui.label(RichText::new(count).size(11.5).color(chrome.muted));
+                ui.add(pdfcraft_ui_egui::icons::image("lock", 11.0, chrome.muted))
+                    .on_hover_text("Read only");
+            });
+        });
+}
+
+fn markdown_preview(
+    ui: &mut egui::Ui,
+    flow: &Flow,
+    dark: bool,
+    read_aloud_request: &mut Option<String>,
+) {
+    let chrome = crate::ui_kit::chrome(dark);
+    let accent = crate::Workspace::Reader.accent(dark);
+    egui::ScrollArea::vertical()
+        .id_salt("markdown-preview")
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            let width = ui.available_width().min(940.0);
+            ui.horizontal(|ui| {
+                ui.add_space(((ui.available_width() - width) / 2.0).max(0.0));
+                egui::Frame::new()
+                    .fill(chrome.surface)
+                    .stroke(Stroke::new(1.0, chrome.line))
+                    .corner_radius(8)
+                    .inner_margin(egui::Margin::symmetric(38, 32))
+                    .show(ui, |ui| {
+                        ui.vertical(|ui| {
+                        ui.set_width((width - 76.0).max(220.0));
+                        ui.spacing_mut().item_spacing.y = 7.0;
+                        let mut ordered = [0usize; 9];
+                        let mut index = 0;
+                        while index < flow.blocks.len() {
+                            if matches!(&flow.blocks[index], FBlock::Para(p) if p.kind == Kind::Code)
+                            {
+                                let mut code = Vec::new();
+                                while let Some(FBlock::Para(p)) = flow.blocks.get(index) {
+                                    if p.kind != Kind::Code {
+                                        break;
+                                    }
+                                    code.push(p.text());
+                                    index += 1;
+                                }
+                                egui::Frame::new()
+                                    .fill(chrome.canvas)
+                                    .stroke(Stroke::new(1.0, chrome.line))
+                                    .corner_radius(6)
+                                    .inner_margin(egui::Margin::symmetric(12, 10))
+                                    .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
+                                        ui.add(
+                                            egui::Label::new(
+                                                RichText::new(code.join("\n"))
+                                                    .monospace()
+                                                    .size(12.5)
+                                                    .color(chrome.ink),
+                                            )
+                                            .selectable(true),
+                                        );
+                                    });
+                                ui.add_space(7.0);
+                                continue;
+                            }
+                            match &flow.blocks[index] {
+                                FBlock::Para(para) => {
+                                    render_markdown_paragraph(
+                                        ui, para, dark, accent, &mut ordered, read_aloud_request,
+                                    )
+                                }
+                                FBlock::Table(table) => {
+                                    egui::ScrollArea::horizontal()
+                                        .id_salt(("markdown-table-scroll", index))
+                                        .show(ui, |ui| {
+                                            egui::Frame::new()
+                                                .fill(chrome.canvas)
+                                                .stroke(Stroke::new(1.0, chrome.line))
+                                                .corner_radius(5)
+                                                .inner_margin(egui::Margin::symmetric(12, 9))
+                                                .show(ui, |ui| {
+                                                    egui::Grid::new(("markdown-table", index))
+                                                        .striped(true)
+                                                        .spacing(vec2(20.0, 10.0))
+                                                        .show(ui, |ui| {
+                                                            for row in &table.rows {
+                                                                for cell in row {
+                                                                    let content = cell.text();
+                                                                    let label = RichText::new(content)
+                                                                        .size(13.0)
+                                                                        .color(chrome.ink);
+                                                                    ui.label(if cell.header {
+                                                                        label.strong()
+                                                                    } else {
+                                                                        label
+                                                                    });
+                                                                }
+                                                                ui.end_row();
+                                                            }
+                                                        });
+                                                });
+                                        });
+                                    ui.add_space(10.0);
+                                }
+                            }
+                            index += 1;
+                        }
+                        });
+                    });
+            });
+        });
+}
+
+fn render_markdown_paragraph(
+    ui: &mut egui::Ui,
+    para: &Para,
+    dark: bool,
+    accent: Color32,
+    ordered: &mut [usize; 9],
+    read_aloud_request: &mut Option<String>,
+) {
+    let chrome = crate::ui_kit::chrome(dark);
+    if para.kind == Kind::Rule {
+        ui.add_space(7.0);
+        ui.separator();
+        ui.add_space(7.0);
+        return;
+    }
+    let size = match para.kind {
+        Kind::Heading(1) | Kind::Title => 27.0,
+        Kind::Heading(2) => 22.0,
+        Kind::Heading(3) => 18.0,
+        Kind::Heading(_) => 15.0,
+        _ => 13.5,
+    };
+    let is_heading = matches!(para.kind, Kind::Heading(_) | Kind::Title);
+    let job = markdown_inline_job(
+        para,
+        size,
+        chrome.ink,
+        accent,
+        is_heading,
+        crate::home_fonts::ready(ui.ctx()),
     );
-    ui.label(RichText::new(count).size(11.5).color(chrome.muted));
-    ui.add(pdfcraft_ui_egui::icons::image("lock", 11.0, chrome.muted))
-        .on_hover_text("Read only");
+    if let Some(list) = para.list {
+        let level = usize::from(list.level).min(8);
+        if list.ordered {
+            ordered[level] += 1;
+        } else {
+            ordered[level] = 0;
+        }
+        ordered[level + 1..].fill(0);
+        ui.horizontal(|ui| {
+            ui.add_space(level as f32 * 20.0);
+            ui.add_sized(
+                [27.0, 20.0],
+                egui::Label::new(if list.ordered {
+                    format!("{}.", ordered[level])
+                } else {
+                    "•".into()
+                })
+                .halign(Align::RIGHT),
+            );
+            read_aloud_paragraph_menu(
+                ui.add(egui::Label::new(job).selectable(true).wrap()),
+                para,
+                read_aloud_request,
+            );
+        });
+    } else if para.kind == Kind::Quote {
+        egui::Frame::new()
+            .fill(chrome.canvas)
+            .stroke(Stroke::new(1.0, chrome.line))
+            .corner_radius(5)
+            .inner_margin(egui::Margin::symmetric(12, 9))
+            .show(ui, |ui| {
+                read_aloud_paragraph_menu(
+                    ui.add(egui::Label::new(job).selectable(true).wrap()),
+                    para,
+                    read_aloud_request,
+                );
+            });
+        ui.add_space(5.0);
+    } else {
+        if is_heading {
+            ui.add_space(
+                para.kind
+                    .eq(&Kind::Heading(1))
+                    .then_some(11.0)
+                    .unwrap_or(6.0),
+            );
+        }
+        read_aloud_paragraph_menu(
+            ui.add(egui::Label::new(job).selectable(true).wrap()),
+            para,
+            read_aloud_request,
+        );
+        ui.add_space(if is_heading { 9.0 } else { 4.0 });
+    }
+}
+
+fn read_aloud_paragraph_menu(
+    response: egui::Response,
+    para: &Para,
+    read_aloud_request: &mut Option<String>,
+) {
+    response.context_menu(|ui| {
+        if ui.button("Read paragraph aloud").clicked() {
+            *read_aloud_request = Some(para.text());
+            ui.close();
+        }
+    });
+}
+
+fn markdown_speech_text(flow: &Flow) -> String {
+    let mut text = String::new();
+    for block in &flow.blocks {
+        match block {
+            FBlock::Para(para) if para.kind != Kind::Rule => {
+                text.push_str(&para.text());
+                text.push_str("\n\n");
+            }
+            FBlock::Table(table) => {
+                for row in &table.rows {
+                    text.push_str(
+                        &row.iter()
+                            .map(|cell| cell.text())
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                    );
+                    text.push('\n');
+                }
+                text.push('\n');
+            }
+            _ => {}
+        }
+    }
+    text.chars().take(50_000).collect()
+}
+
+fn markdown_inline_job(
+    para: &Para,
+    size: f32,
+    ink: Color32,
+    accent: Color32,
+    heading: bool,
+    fonts_ready: bool,
+) -> LayoutJob {
+    let mut job = LayoutJob::default();
+    for inline in &para.inlines {
+        let (text, fmt) = match inline {
+            Inline::Text(text, fmt) => (text.as_str(), Some(fmt)),
+            Inline::Image(image) => (image.alt.as_str(), None),
+            Inline::Figure(alt) => (alt.as_str(), None),
+            Inline::Equation { linear, .. } => (linear.as_str(), None),
+            Inline::Anchor(_) => continue,
+        };
+        let mut style = TextFormat {
+            font_id: if fmt.is_some_and(|fmt| fmt.code) {
+                FontId::monospace(size * 0.94)
+            } else {
+                FontId::proportional(size)
+            },
+            color: if fmt.is_some_and(|fmt| fmt.link.is_some()) {
+                accent
+            } else {
+                ink
+            },
+            ..Default::default()
+        };
+        if let Some(fmt) = fmt {
+            style.italics = fmt.italic;
+            if fmt.underline || fmt.link.is_some() {
+                style.underline = Stroke::new(1.0, style.color);
+            }
+            if fmt.strike {
+                style.strikethrough = Stroke::new(1.0, style.color);
+            }
+        }
+        if (fmt.is_some_and(|fmt| fmt.bold) || heading)
+            && !fmt.is_some_and(|fmt| fmt.code)
+            && fonts_ready
+        {
+            style.font_id = crate::home_fonts::heading(size);
+        }
+        job.append(text, 0.0, style);
+    }
+    job
 }
 
 fn table_preview(ui: &mut egui::Ui, table: &DelimitedTable, dark: bool) {
@@ -757,6 +1085,41 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
             .placeholder(placeholder)
             .width(search_width),
     );
+    if file.markdown.is_some() {
+        if ui
+            .add(egui::Button::image_and_text(
+                pdfcraft_ui_egui::icons::image("book-open", 14.0, chrome.ink),
+                "Read aloud",
+            ))
+            .on_hover_text("Read the Markdown document aloud")
+            .clicked()
+        {
+            file.read_aloud_request = file.markdown.as_ref().map(markdown_speech_text);
+        }
+        let label = if file.render_markdown {
+            "View source"
+        } else {
+            "Preview Markdown"
+        };
+        let preview_toggle = ui.add(
+            egui::Button::image(pdfcraft_ui_egui::icons::image(
+                if file.render_markdown {
+                    "code-xml"
+                } else {
+                    "book-open"
+                },
+                15.0,
+                chrome.ink,
+            ))
+            .min_size(vec2(29.0, 29.0))
+            .corner_radius(6),
+        );
+        preview_toggle
+            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+        if preview_toggle.on_hover_text(label).clicked() {
+            file.render_markdown = !file.render_markdown;
+        }
+    }
     let copy = ui.add(
         egui::Button::image(pdfcraft_ui_egui::icons::image("copy", 15.0, chrome.ink))
             .min_size(vec2(29.0, 29.0))
@@ -766,7 +1129,7 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
     if copy.on_hover_text("Copy source").clicked() {
         ui.ctx().copy_text(file.text.clone());
     }
-    if !file.symbols.is_empty() {
+    if !file.symbols.is_empty() && !file.render_markdown {
         let label = if file.show_outline {
             "Hide outline"
         } else {
@@ -795,6 +1158,81 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
 #[cfg(test)]
 mod tests {
     use super::*;
+    use egui_kittest::Harness;
+
+    struct MarkdownFixture(SourceFile);
+
+    impl eframe::App for MarkdownFixture {
+        fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+            show(ui, &mut self.0, false);
+        }
+    }
+
+    #[test]
+    fn markdown_opens_in_formatted_preview_with_source_available() {
+        let path = std::env::temp_dir().join(format!(
+            "polymath-markdown-preview-{}.md",
+            std::process::id()
+        ));
+        fs::write(
+            &path,
+            "# Notes\n\n**Important** text.\n\n| Item | Status |\n| --- | --- |\n| One | Done |\n",
+        )
+        .expect("write markdown fixture");
+        let mut file = SourceFile::load(&path).expect("load markdown");
+        assert!(file.render_markdown);
+        assert!(file.markdown.as_ref().is_some_and(|flow| {
+            flow.blocks
+                .iter()
+                .any(|block| matches!(block, FBlock::Table(_)))
+        }));
+        file.render_markdown = false;
+        assert_eq!(file.lines[0], "# Notes");
+        fs::remove_file(path).expect("remove fixture");
+    }
+
+    #[test]
+    fn markdown_read_aloud_uses_rendered_text() {
+        let flow = wordcraft_formats::markdown::parse(
+            "# Notes\n\nThis is **important**.\n\n| Item | Status |\n| --- | --- |\n| One | Done |\n",
+        );
+        let speech = markdown_speech_text(&flow);
+        assert!(speech.contains("Notes"));
+        assert!(speech.contains("This is important."));
+        assert!(speech.contains("One, Done"));
+        assert!(!speech.contains("**"));
+        assert!(!speech.contains("---"));
+    }
+
+    #[test]
+    fn markdown_preview_renders_blocks_as_a_page() {
+        let path = std::env::temp_dir().join(format!(
+            "polymath-markdown-render-{}.md",
+            std::process::id()
+        ));
+        fs::write(
+            &path,
+            "# A heading\n\nA **bold** paragraph.\n\n- First\n- Second\n\n| Name | Value |\n| --- | --- |\n| A | B |\n",
+        )
+        .expect("write markdown fixture");
+        let mut harness = Harness::builder()
+            .with_size(vec2(1000.0, 720.0))
+            .with_theme(egui::Theme::Light)
+            .build_eframe(|cc| {
+                egui_extras::install_image_loaders(&cc.egui_ctx);
+                crate::home_fonts::install(&cc.egui_ctx);
+                MarkdownFixture(SourceFile::load(&path).expect("load markdown"))
+            });
+        harness.run_steps(4);
+        assert!(harness.state().0.render_markdown);
+        if std::env::var_os("POLYMATH_RENDER_MARKDOWN_TESTS").is_some() {
+            let capture = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("target/native-qa/markdown-0610/preview.png");
+            fs::create_dir_all(capture.parent().unwrap()).unwrap();
+            harness.render().unwrap().save(capture).unwrap();
+        }
+        fs::remove_file(path).expect("remove fixture");
+    }
 
     #[test]
     fn reads_utf8_utf16_and_rejects_binary() {

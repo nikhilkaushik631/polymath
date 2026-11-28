@@ -1,4 +1,4 @@
-//! Theme action shared by the native shell and its UI tests.
+//! Icon controls shared by the native shell.
 use egui::{Color32, Sense, Stroke, StrokeKind, vec2};
 
 /// The shell's compact icon control. Keep hover, selected, focus and labels
@@ -11,7 +11,12 @@ pub fn icon(
     selected: bool,
     accent: Color32,
 ) -> egui::Response {
-    let (rect, response) = ui.allocate_exact_size(vec2(34.0, 34.0), Sense::click());
+    let size = if crate::mobile::enabled(ui.ctx()) {
+        48.0
+    } else {
+        34.0
+    };
+    let (rect, response) = ui.allocate_exact_size(vec2(size, size), Sense::click());
     response.widget_info(|| {
         egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label)
     });
@@ -54,20 +59,4 @@ pub fn icon(
             egui::CursorIcon::Default
         })
         .on_hover_text(label)
-}
-
-pub fn show(ui: &mut egui::Ui, dark: bool) -> egui::Response {
-    let label = if dark {
-        "Switch to light mode"
-    } else {
-        "Switch to dark mode"
-    };
-    icon(
-        ui,
-        if dark { "sun" } else { "moon" },
-        label,
-        dark,
-        false,
-        crate::ui_kit::chrome(dark).ink,
-    )
 }

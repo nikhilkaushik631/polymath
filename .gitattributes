@@ -1,0 +1,2 @@
+# Patch context lines and binary payloads must retain their exact bytes.
+upstream/patches/*.patch -whitespace

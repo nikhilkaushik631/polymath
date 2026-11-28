@@ -1,0 +1,4 @@
+Original geometric icon for Iris Sheets.
+Copyright (c) 2026 Iris contributors.
+Licensed under MIT OR Apache-2.0; see LICENSE-MIT and LICENSE-APACHE.
+No upstream brand artwork is used.

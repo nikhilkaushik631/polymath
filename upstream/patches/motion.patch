@@ -1,0 +1,463 @@
+diff --git a/.gitignore b/.gitignore
+index ac19000c8af26aa4f80c442909da63fadf4e92fa..f431e64477c40db7cc5a4350ad9438002500bd45 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -8,3 +8,7 @@ site/
+ site-repo/
+ *.zip
+ *.gltf
++
++local-dist/
++playwright-report/
++test-results/
+diff --git a/README.md b/README.md
+index 7c1bf6ae8d49b0e92702c976d9c5fcf770dcf2a0..25441090f0ed1f21e503c3961d1bccf47b72aa2e 100644
+--- a/README.md
++++ b/README.md
+@@ -1,212 +1,24 @@
+-<p align="center">
++# Iris Motion
+ 
+-  ![Spark logo](https://github.com/user-attachments/assets/5287631a-083c-4c86-80f6-4dca24aa263f#gh-light-mode-only)
+-  ![Spark logo](https://github.com/user-attachments/assets/91e8d74b-84a5-4073-bd72-d7228f948dc6#gh-dark-mode-only)
++For document or scene work with Claude and Codex, start with [Using Iris with coding agents](docs/USING_WITH_AGENTS.md). Use the documented application tools for authoring; change application code only when the task calls for it.
+ 
+-  <h3 align="center">An advanced 3D Gaussian Splatting renderer for THREE.js</h3>
+-  <div align="center">
++A local Three.js workspace based on the MIT-licensed Spark renderer. Includes an original orbit study, local PLY/SPLAT/KSPLAT/SPZ loading, camera controls, rotation playback, PNG export, and black-and-white light/dark themes.
+ 
+-  [Features](#features) -
+-  [Getting Started](#getting-started) -
+-  <a href="https://sparkjs.dev/">Documentation</a> -
+-  <a href="https://sparkjs.dev/">FAQ</a>
+-  </div>
+-  </p>
+-
+-   <div align="center">
+-
+-  [![License](https://img.shields.io/badge/license-MIT-%23d43e4c)](https://github.com/sparkjsdev/spark/blob/main/LICENSE)
+-  [![npm version](https://img.shields.io/npm/v/@sparkjsdev/spark?color=d43e4c)](https://www.npmjs.com/package/@sparkjsdev/spark)
+-
+-  </div>
+-
+-<p>
+-  <a href="https://sparkjs.dev" target="_blank">
+-    <picture>
+-    </picture>
+-  </a>
+-
+-## Features
+-
+-- Integrates with THREE.js rendering pipeline to fuse splat and mesh-based objects
+-- Portable: Works across almost all devices, targeting 98%+ WebGL2 support
+-- Renders fast even on low-powered mobile devices
+-- Render multiple splat objects together with correct sorting
+-- Most major splat file formats supported including: [.PLY](https://github.com/graphdeco-inria/gaussian-splatting) (also [compressed](https://blog.playcanvas.com/compressing-gaussian-splats/#compressed-ply-format)), [.SPZ](https://github.com/nianticlabs/spz), [.SPLAT](https://github.com/antimatter15/splat), [.KSPLAT](https://github.com/mkkellogg/GaussianSplats3D), [.SOG](https://developer.playcanvas.com/user-manual/gaussian-splatting/formats/sog/)
+-- Render multiple viewpoints simultaneously
+-- Fully dynamic: each splat can be transformed and edited for animation
+-- Real-time splat color editing, displacement, and skeletal animation
+-- Shader graph system to dynamically create/edit splats on the GPU
+-
+-Check out all the [examples](https://sparkjs.dev/examples/)
+-
+-## Getting Started
+-
+-### Copy Code
+-
+-Copy the following code into an `index.html` file.
+-
+-
+-```html
+-<style> body {margin: 0;} </style>
+-<script type="importmap">
+-  {
+-    "imports": {
+-      "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.178.0/three.module.js",
+-      "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/0.1.10/spark.module.js"
+-    }
+-  }
+-</script>
+-<script type="module">
+-  import * as THREE from "three";
+-  import { SplatMesh } from "@sparkjsdev/spark";
+-
+-  const scene = new THREE.Scene();
+-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+-  const renderer = new THREE.WebGLRenderer();
+-  renderer.setSize(window.innerWidth, window.innerHeight);
+-  document.body.appendChild(renderer.domElement)
+-
+-  const splatURL = "https://sparkjs.dev/assets/splats/butterfly.spz";
+-  const butterfly = new SplatMesh({ url: splatURL });
+-  butterfly.quaternion.set(1, 0, 0, 0);
+-  butterfly.position.set(0, 0, -3);
+-  scene.add(butterfly);
+-
+-  renderer.setAnimationLoop(function animate(time) {
+-    renderer.render(scene, camera);
+-    butterfly.rotation.y += 0.01;
+-  });
+-</script>
+-```
+-
+-### Web Editor
+-
+-Remix the [glitch starter template](https://glitch.com/edit/#!/sparkjs-dev)
+-
+-### CDN
+-
+-```html
+-<script type="importmap">
+-  {
+-    "imports": {
+-      "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.178.0/three.module.js",
+-      "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/0.1.9/spark.module.js"
+-     }
+-  }
+-</script>
+-```
+-
+-### NPM
+-
+-```shell
+-npm install @sparkjsdev/spark
+-```
+-
+-## Run Examples locally
+-
+-Install [Rust](https://www.rust-lang.org/tools/install) if it's not already installed in your machine.
+-
+-Next, build Spark by running:
+-```
+-npm install
+-npm run build
+-```
+-This will first build the Rust Wasm component (can be invoked via `npm run build:wasm`), then Spark itself (`npm run build`).
+-
+-The examples fetch assets from a remote URL. This step is optional, but offline development and faster loading times are possible if you download and cache the assets files locally with the following command:
+-```
+-npm run assets:download
+-```
+-
+-Once you've built Spark and optionally downloaded the assets, you can now run the examples:
+-```
++```sh
++npm ci --ignore-scripts
+ npm start
+ ```
+-This will run a dev server by default at [http://localhost:8080/](http://localhost:8080/). Check the console log output to see if yours is served on a different port.
+-
+-## Develop and contribute to the project
+ 
+-### Build troubleshooting
++On macOS, you can also double-click `Launch Motion.command`.
+ 
+-First try cleaning all the build files and re-building everything:
+-```
+-npm run clean
+-npm install
+-npm run build
+-```
+-
+-There's no versioning system for assets. If you need to re-download a specific file you can delete that asset file individually or download all assets from scratch:
++Open http://127.0.0.1:5180. The server binds only to this computer. To use the production build, run `npm run build` then `npm run preview`. Dependencies download during setup; scene files and normal operation stay local. The app has no CDN imports or remote sample downloads.
+ 
+-```
+- npm run assets:clean
+- npm run assets:download
+-```
++This repository is a rendering library plus a local viewer, not a full animation editor. The new viewer uses the upstream renderer already included in `dist/`, including its embedded WebAssembly. Its source remains in `src/` and `rust/`; advanced renderer development can use `npm run build:wasm` and `npm run build:renderer`. Upstream examples are retained for source reference and are not part of the local application.
+ 
+-### Ignore dist directory during development
+-
+-To ignore the dist directory and prevent accidental commits and merge conflicts
+-
+-```
+-git update-index --assume-unchanged dist/*
+-```
+-
+-To revert and be able to commit into to the dist directory again:
+-
+-```
+-git update-index --no-assume-unchanged dist/*
+-```
+-
+-To list ignored files in case of need to troubleshoot
+-
+-```
+-git ls-files -v | grep '^[a-z]' | cut -c3-
+-```
+-
+-### Build docs and site
+-
+-Install [Mkdocs Material](https://squidfunk.github.io/mkdocs-material/)
+-
+-```
+-pip install mkdocs-material
+-```
+-
+-If you hit an `externally managed environment` error on macOS and if you installed python via `brew` try:
+-
+-```
+-brew install mkdocs-material
+-```
+-
+-Edit markdown in `/docs` directory
+-
+-```
+-npm run docs
+-```
+-
+-### Build Spark website
+-
+-Build the static site and docs in a `site` directory.
+-
+-```
+-npm run site:build
+-```
+-
+-You can run any static server in the `site` directory but for convenience you can run
+-
+-```
+-npm run site:serve
+-```
+-
+-### Deploy Spark website
+-
+-The following command will generate a static site from the `docs` directory and push it to the [repo](https://github.com/sparkjsdev/sparkjsdev.github.io) that hosts the site via `gh-pages`
+-
+-```
+-npm run site:deploy
+-```
++## Credits
+ 
+-### Compress splats
++Forked from https://github.com/storytold/spark (Spark / sparkjs-dev). See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). Original Iris interface, icon, and procedural artwork are licensed under MIT. Internal Spark API names are preserved for compatibility.
+ 
+-To compress a splat to [spz](https://scaniverse.com/spz) run
++## Working with Claude or Codex
+ 
+-`npm run assets:compress <file or URL to ply>`
++Both agents use [AGENTS.md](AGENTS.md) and the [shared agent guide](docs/AGENT_GUIDE.md). `CLAUDE.md` imports the same instructions. The guide covers the local viewer, renderer boundaries, browser checks, and handoff expectations.
+diff --git a/package-lock.json b/package-lock.json
+index c09f5af29e16a0b3a188fd5ea39748264775cd66..b8566cfc4ce9adec0e761220c52c2efba268ed2a 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,11 +1,11 @@
+ {
+-  "name": "@sparkjsdev/spark",
++  "name": "iris-motion",
+   "version": "0.1.10",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+-      "name": "@sparkjsdev/spark",
++      "name": "iris-motion",
+       "version": "0.1.10",
+       "license": "MIT",
+       "dependencies": {
+@@ -13,6 +13,7 @@
+       },
+       "devDependencies": {
+         "@biomejs/biome": "1.9.4",
++        "@playwright/test": "^1.64.0",
+         "@types/three": "0.178.0",
+         "lefthook": "1.11.12",
+         "lil-gui": "^0.20.0",
+@@ -784,6 +785,22 @@
+         "resolve": "~1.22.2"
+       }
+     },
++    "node_modules/@playwright/test": {
++      "version": "1.64.0",
++      "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.64.0.tgz",
++      "integrity": "sha512-oTN9FNYuN6bqQMwiho6jJKLCG2/QOYCixGXuCjRmzOq23eODeukuY2XiAVoVpAECbuezMt1MHQjAiQxK8F+Y+g==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "playwright": "1.64.0"
++      },
++      "bin": {
++        "playwright": "cli.js"
++      },
++      "engines": {
++        "node": ">=20"
++      }
++    },
+     "node_modules/@rollup/pluginutils": {
+       "version": "5.1.4",
+       "resolved": "https://registry.npmjs.org/@rollup/pluginutils/-/pluginutils-5.1.4.tgz",
+@@ -2353,6 +2370,35 @@
+         "pathe": "^2.0.3"
+       }
+     },
++    "node_modules/playwright": {
++      "version": "1.64.0",
++      "resolved": "https://registry.npmjs.org/playwright/-/playwright-1.64.0.tgz",
++      "integrity": "sha512-kVzTnYFYEyQ9RGzBjNCd2+yEqWmVbxl3AHPynv3qQ6JTjv4a+kwRcnqQwIpuP3NnrnIrE/Q6wWAIAvMfIE2/Yg==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "playwright-core": "1.64.0"
++      },
++      "bin": {
++        "playwright": "cli.js"
++      },
++      "engines": {
++        "node": ">=20"
++      }
++    },
++    "node_modules/playwright-core": {
++      "version": "1.64.0",
++      "resolved": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.0.tgz",
++      "integrity": "sha512-T9r+MZkTECl2+oUcZ26YgZzTrYidTsIhYYkJix+6iDOymOb1FB2RLLSOxRGnZGv5DStt+aduIVbt+E8WygXYpg==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "bin": {
++        "playwright-core": "cli.js"
++      },
++      "engines": {
++        "node": ">=20"
++      }
++    },
+     "node_modules/postcss": {
+       "version": "8.5.3",
+       "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.3.tgz",
+diff --git a/package.json b/package.json
+index df10ba1fdd5ce17024fa9099aff8cfed741afb76..7b171e8f2b89210227ca5f095ea51fcd715cf94b 100644
+--- a/package.json
++++ b/package.json
+@@ -1,8 +1,7 @@
+ {
+-  "name": "@sparkjsdev/spark",
++  "name": "iris-motion",
+   "version": "0.1.10",
+-  "description": "An advanced 3D Gaussian Splatting renderer for THREE.js",
+-  "homepage": "https://sparkjs.dev/",
++  "description": "A local Three.js and Gaussian splat workspace",
+   "type": "module",
+   "main": "./dist/spark.cjs.js",
+   "module": "./dist/spark.module.js",
+@@ -18,13 +17,13 @@
+     "assets:clean": "node scripts/clean-assets.js",
+     "assets:compress": "node scripts/compress-to-spz.js",
+     "assets:download": "node scripts/download-assets.js",
+-    "build": "npm run build:production && npm run build:dev",
++    "build": "vite build --config vite.local.config.ts",
+     "build:dev": "vite build --mode dev",
+     "build:production": "vite build --mode production",
+     "build:wasm": "node rust/build_wasm.js",
+     "build:watch": "onchange 'src/**/*.{ts,glsl}' -- npm run build:dev",
+     "clean": "rm -rf dist/ && rm -rf node_modules/ && rm -rf rust/target/ && rm -rf rust/spark-internal-rs/pkg/ && npm run assets:clean",
+-    "dev": "npm run build:dev && (vite --host & npm run build:watch)",
++    "dev": "vite --config vite.local.config.ts",
+     "docs": "node scripts/clean-site-files.js && node scripts/copy-site-files.js && mkdocs serve",
+     "format": "biome format .",
+     "format:fix": "biome format . --fix",
+@@ -34,31 +33,46 @@
+     "prepare": "",
+     "site:build": "npm run build && npm run site:clean && node scripts/copy-site-files.js && mkdocs build && node scripts/rename-assets-to-static.js",
+     "site:clean": "node scripts/clean-site-files.js && node scripts/clean-site.js",
+-    "site:deploy": "npm run site:build && node scripts/deploy-site.js",
+     "site:serve": "node scripts/serve-site.js site",
+-    "start": "npm run dev",
+-    "test": "node --no-warnings --loader ts-node/esm --test test/**/*.test.ts"
++    "start": "vite --config vite.local.config.ts",
++    "test": "node --no-warnings --loader ts-node/esm --test test/**/*.test.ts",
++    "build:renderer": "npm run build:production && npm run build:dev",
++    "dev:renderer": "npm run build:dev && (vite --host & npm run build:watch)",
++    "preview": "vite preview --config vite.local.config.ts",
++    "test:local": "playwright test",
++    "typecheck:local": "tsc -p app/tsconfig.json"
+   },
+   "repository": "sparkjs-dev/spark",
+-  "files": ["dist"],
++  "files": [
++    "dist"
++  ],
+   "license": "MIT",
+   "devDependencies": {
+     "@biomejs/biome": "1.9.4",
++    "@playwright/test": "^1.64.0",
+     "@types/three": "0.178.0",
+     "lefthook": "1.11.12",
+     "lil-gui": "^0.20.0",
+     "onchange": "7.1.0",
++    "spark-internal-rs": "file:rust/spark-internal-rs/pkg",
+     "stats.js": "^0.17.0",
+     "three": "^0.178.0",
+     "ts-node": "10.9.2",
+     "typescript": "^5.7.3",
+     "vite": "^6.0.11",
+     "vite-plugin-dts": "^4.5.4",
+-    "vite-plugin-glsl": "^1.3.1",
+-    "spark-internal-rs": "file:rust/spark-internal-rs/pkg"
++    "vite-plugin-glsl": "^1.3.1"
+   },
+   "dependencies": {
+     "fflate": "^0.8.2"
+   },
+-  "keywords": ["3d", "three.js", "gsplats", "3dgs", "gaussian", "splats"]
++  "keywords": [
++    "3d",
++    "three.js",
++    "gsplats",
++    "3dgs",
++    "gaussian",
++    "splats"
++  ],
++  "private": true
+ }
+diff --git a/.github/workflows/deploy-site.yml b/.github/workflows/deploy-site.yml
+deleted file mode 100644
+index 4fc6d2b28cbfdbdb0c765e54273c8a7d3c938aa0..0000000000000000000000000000000000000000
+--- a/.github/workflows/deploy-site.yml
++++ /dev/null
+@@ -1,46 +0,0 @@
+-name: Deploy site
+-
+-on:
+-  push:
+-    branches:
+-      - main  # Or your default branch
+-    paths:
+-      - 'docs/**'
+-
+-jobs:
+-  build-and-deploy:
+-    runs-on: ubuntu-latest
+-
+-    steps:
+-      - name: Checkout repository
+-        uses: actions/checkout@v4
+-
+-      - name: Set up Node.js
+-        uses: actions/setup-node@v4
+-        with:
+-          node-version: '22.x'
+-
+-      - name: Install dependencies
+-        run: npm install
+-
+-      - name: Install mkdocs
+-        run: pip install mkdocs-material
+-
+-      - name: Build Site
+-        run: npm run site:build
+-
+-      - name: Generate GitHub App token
+-        id: generate-token
+-        uses: tibdex/github-app-token@v2
+-        with:
+-          app_id: ${{ secrets.APP_ID }}
+-          private_key: ${{ secrets.APP_PRIVATE_KEY }}
+-
+-      - name: Deploy to site gh-pages
+-        uses: peaceiris/actions-gh-pages@v4
+-        with:
+-          external_repository: sparkjsdev/sparkjsdev.github.io
+-          publish_branch: main
+-          publish_dir: ./site
+-          personal_token: ${{ steps.generate-token.outputs.token }}
+-          commit_message: "Deploy Spark site – ${{ github.sha }}"

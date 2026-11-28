@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.polymath'
+    compileSdk 35
+    ndkVersion '28.2.13676358'
+    defaultConfig {
+        applicationId 'app.polymath'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.8.5-android-dev'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    packaging { jniLibs { useLegacyPackaging = false } }
+}
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.games:games-activity:4.4.0'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+}

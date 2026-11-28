@@ -1,0 +1,33 @@
+[package]
+name = "polymath-android"
+version = "0.8.5"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+polymath = { path = "../.." }
+android-activity = { version = "0.6.1", features = ["game-activity"] }
+android_logger = "0.15"
+log = "0.4"
+
+[profile.release]
+opt-level = 2
+lto = false
+codegen-units = 16
+strip = "debuginfo"
+
+[patch.crates-io]
+rfd = { path = "../../vendor/rfd" }
+arboard = { path = "../../vendor/arboard" }
+hayro-interpret = { path = "../../../reader/vendor/hayro-interpret" }
+hayro = { path = "../../../reader/vendor/hayro" }
+hayro-syntax = { path = "../../../reader/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "../../../reader/vendor/hayro-jbig2" }
+lopdf = { path = "../../../reader/vendor/lopdf" }
+winit = { path = "../../../reader/vendor/winit" }
+egui-wgpu = { path = "../../../reader/vendor/egui-wgpu" }

@@ -25,8 +25,118 @@ pub struct AudioTrack {
     pub path: PathBuf,
     /// Placement in the output timeline, in seconds.
     pub start: f64,
+    /// Selected interval within the source file, in seconds.
+    pub source_start: f64,
+    pub source_end: f64,
     pub gain: f32,
-    pub replace_original: bool,
+    pub original: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TransitionKind {
+    #[default]
+    Cut,
+    Dissolve,
+    FadeBlack,
+    WipeLeft,
+    WipeRight,
+    SlideLeft,
+    SlideRight,
+}
+
+impl TransitionKind {
+    pub const ALL: [Self; 7] = [
+        Self::Cut,
+        Self::Dissolve,
+        Self::FadeBlack,
+        Self::WipeLeft,
+        Self::WipeRight,
+        Self::SlideLeft,
+        Self::SlideRight,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Cut => "Cut",
+            Self::Dissolve => "Dissolve",
+            Self::FadeBlack => "Fade through black",
+            Self::WipeLeft => "Wipe left",
+            Self::WipeRight => "Wipe right",
+            Self::SlideLeft => "Slide left",
+            Self::SlideRight => "Slide right",
+        }
+    }
+
+    fn ffmpeg_name(self) -> &'static str {
+        match self {
+            Self::Cut => "",
+            Self::Dissolve => "fade",
+            Self::FadeBlack => "fadeblack",
+            Self::WipeLeft => "wipeleft",
+            Self::WipeRight => "wiperight",
+            Self::SlideLeft => "slideleft",
+            Self::SlideRight => "slideright",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct TransitionSpec {
+    pub kind: TransitionKind,
+    pub duration: f64,
+}
+
+impl Default for TransitionSpec {
+    fn default() -> Self {
+        Self {
+            kind: TransitionKind::Cut,
+            duration: 0.6,
+        }
+    }
+}
+
+impl TransitionSpec {
+    pub fn overlap(self) -> f64 {
+        if self.kind == TransitionKind::Cut {
+            0.0
+        } else {
+            self.duration
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TextPlacement {
+    Top,
+    #[default]
+    Center,
+    Bottom,
+}
+
+impl TextPlacement {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Top => "Top",
+            Self::Center => "Center",
+            Self::Bottom => "Bottom",
+        }
+    }
+    fn ffmpeg_y(self) -> &'static str {
+        match self {
+            Self::Top => "h*0.10",
+            Self::Center => "(h-text_h)/2",
+            Self::Bottom => "h-text_h-h*0.10",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct TextOverlay {
+    pub text: String,
+    pub start: f64,
+    pub end: f64,
+    pub placement: TextPlacement,
+    pub size: u32,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -36,6 +146,8 @@ pub enum Quality {
     #[default]
     Balanced,
     Small,
+    /// Temporary, low-resolution playback media; never offered as an export preset.
+    Preview,
 }
 
 impl Quality {
@@ -45,6 +157,7 @@ impl Quality {
             Self::High => "High quality",
             Self::Balanced => "Balanced",
             Self::Small => "Small file",
+            Self::Preview => "Preview",
         }
     }
 
@@ -54,6 +167,7 @@ impl Quality {
             Self::High => 21,
             Self::Balanced => 24,
             Self::Small => 29,
+            Self::Preview => 30,
         }
     }
 
@@ -63,6 +177,7 @@ impl Quality {
             Self::High => 1920,
             Self::Balanced => 1280,
             Self::Small => 854,
+            Self::Preview => 640,
         }
     }
 }
@@ -70,7 +185,9 @@ impl Quality {
 #[derive(Clone, Debug)]
 pub struct ExportRequest {
     pub clips: Vec<Clip>,
-    pub audio: Option<AudioTrack>,
+    pub audio: Vec<AudioTrack>,
+    pub transitions: Vec<TransitionSpec>,
+    pub texts: Vec<TextOverlay>,
     pub mute_original: bool,
     pub output: PathBuf,
     pub quality: Quality,
@@ -155,8 +272,8 @@ pub struct ExportJob {
 impl ExportJob {
     /// Starts processing only after the user explicitly requests an export.
     pub fn spawn(request: ExportRequest) -> Result<Self, String> {
-        if request.clips.is_empty() {
-            return Err("Add at least one clip before exporting".into());
+        if request.clips.is_empty() && request.audio.is_empty() {
+            return Err("Add a video or audio segment before exporting".into());
         }
         let (tx, updates) = mpsc::channel();
         let cancel_flag = Arc::new(AtomicBool::new(false));
@@ -375,12 +492,11 @@ struct ValidatedClip {
     path: PathBuf,
     start: f64,
     duration: f64,
-    has_audio: bool,
 }
 
 struct ValidatedExport {
     clips: Vec<ValidatedClip>,
-    audio: Option<AudioTrack>,
+    audio: Vec<AudioTrack>,
     output: PathBuf,
     total_duration: f64,
     width: u32,
@@ -389,17 +505,27 @@ struct ValidatedExport {
 }
 
 fn validate(request: &ExportRequest) -> Result<ValidatedExport, PipelineError> {
-    if request.clips.is_empty() || request.clips.len() > 100 {
-        return Err(fail("Choose between 1 and 100 video clips"));
+    if request.clips.len() > 100 || request.audio.len() > 100 {
+        return Err(fail(
+            "This cut supports up to 100 video and 100 audio segments",
+        ));
     }
+    if request.clips.is_empty() && request.audio.is_empty() {
+        return Err(fail("Add a video or audio segment before exporting"));
+    }
+    let extension = if request.clips.is_empty() {
+        "m4a"
+    } else {
+        "mp4"
+    };
     if !request.output.is_absolute()
         || !request
             .output
             .extension()
             .and_then(|ext| ext.to_str())
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("mp4"))
+            .is_some_and(|ext| ext.eq_ignore_ascii_case(extension))
     {
-        return Err(fail("Choose an absolute .mp4 output path"));
+        return Err(fail(format!("Choose an absolute .{extension} output path")));
     }
     let parent = request
         .output
@@ -452,39 +578,106 @@ fn validate(request: &ExportRequest) -> Result<ValidatedExport, PipelineError> {
             path,
             start: clip.start,
             duration,
-            has_audio: use_source_audio(info.has_audio, request.mute_original),
+        });
+    }
+    if request.transitions.len() != clips.len().saturating_sub(1) {
+        return Err(fail("Transition count does not match the video cut"));
+    }
+    for (index, transition) in request.transitions.iter().enumerate() {
+        if transition.kind != TransitionKind::Cut {
+            let maximum = clips[index].duration.min(clips[index + 1].duration) * 0.5;
+            if !transition.duration.is_finite()
+                || transition.duration < 0.1
+                || transition.duration > maximum
+                || transition.duration > 2.0
+            {
+                return Err(fail(format!(
+                    "Transition {} is too long for its clips",
+                    index + 1
+                )));
+            }
+            total_duration -= transition.duration;
+        }
+    }
+    if request.texts.len() > 32 || (clips.is_empty() && !request.texts.is_empty()) {
+        return Err(fail(
+            "Text overlays require video and support up to 32 titles",
+        ));
+    }
+    for (index, overlay) in request.texts.iter().enumerate() {
+        if overlay.text.trim().is_empty()
+            || overlay.text.len() > 500
+            || overlay.text.contains('\0')
+            || !overlay.start.is_finite()
+            || !overlay.end.is_finite()
+            || overlay.start < 0.0
+            || overlay.end <= overlay.start
+            || overlay.end > total_duration + 0.05
+            || !(16..=96).contains(&overlay.size)
+        {
+            return Err(fail(format!(
+                "Text overlay {} is outside the video",
+                index + 1
+            )));
+        }
+    }
+    let mut audio = Vec::with_capacity(request.audio.len());
+    for track in &request.audio {
+        if track.original && request.mute_original {
+            continue;
+        }
+        let path = local_file(&track.path).map_err(fail)?;
+        if path == output {
+            return Err(fail("Output cannot replace a source audio file"));
+        }
+        let info = probe(&path).map_err(fail)?;
+        if !info.has_audio {
+            return Err(fail("Selected source has no audio"));
+        }
+        if !track.start.is_finite() || track.start < 0.0 {
+            return Err(fail("Audio start is outside the timeline"));
+        }
+        if !track.source_start.is_finite()
+            || !track.source_end.is_finite()
+            || track.source_start < 0.0
+            || track.source_end - track.source_start < 0.1
+            || track.source_end > info.duration + 0.05
+        {
+            return Err(fail("Audio trim points are outside the source"));
+        }
+        if !track.gain.is_finite() || !(0.0..=2.0).contains(&track.gain) {
+            return Err(fail("Audio level must be between 0% and 200%"));
+        }
+        if request.clips.is_empty() {
+            total_duration =
+                total_duration.max(track.start + track.source_end - track.source_start);
+        } else if track.start >= total_duration {
+            continue;
+        }
+        audio.push(AudioTrack {
+            path,
+            ..track.clone()
         });
     }
     if total_duration > 24.0 * 60.0 * 60.0 {
         return Err(fail("Export is limited to 24 hours"));
     }
+    if request.clips.is_empty() && audio.is_empty() {
+        return Err(fail("No audible segments remain to export"));
+    }
 
-    let audio = if let Some(track) = &request.audio {
-        let path = local_file(&track.path).map_err(fail)?;
-        let info = probe(&path).map_err(fail)?;
-        if !info.has_audio {
-            return Err(fail("Selected soundtrack has no audio"));
-        }
-        if !track.start.is_finite() || track.start < 0.0 || track.start >= total_duration {
-            return Err(fail("Soundtrack start is outside the video timeline"));
-        }
-        if !track.gain.is_finite() || !(0.0..=2.0).contains(&track.gain) {
-            return Err(fail("Soundtrack volume must be between 0% and 200%"));
-        }
-        Some(AudioTrack {
-            path,
-            ..track.clone()
-        })
+    let (width, height, fps) = if let Some(first) = first {
+        let (width, height) = output_size(first.width, first.height, request.quality.max_edge());
+        let fps = if request.quality == Quality::Original || request.quality == Quality::High {
+            first.fps.unwrap_or(30.0).round().clamp(24.0, 60.0) as u32
+        } else if request.quality == Quality::Preview {
+            24
+        } else {
+            30
+        };
+        (width, height, fps)
     } else {
-        None
-    };
-
-    let first = first.ok_or_else(|| fail("No video clips selected"))?;
-    let (width, height) = output_size(first.width, first.height, request.quality.max_edge());
-    let fps = if request.quality == Quality::Original || request.quality == Quality::High {
-        first.fps.unwrap_or(30.0).round().clamp(24.0, 60.0) as u32
-    } else {
-        30
+        (0, 0, 0)
     };
     Ok(ValidatedExport {
         clips,
@@ -495,10 +688,6 @@ fn validate(request: &ExportRequest) -> Result<ValidatedExport, PipelineError> {
         height,
         fps,
     })
-}
-
-fn use_source_audio(source_has_audio: bool, mute_original: bool) -> bool {
-    source_has_audio && !mute_original
 }
 
 fn output_size(width: u32, height: u32, max_edge: u32) -> (u32, u32) {
@@ -550,6 +739,14 @@ fn export(
     let work = WorkDir::create(&validated.output)?;
     let count = validated.clips.len();
 
+    if count == 0 {
+        let finished = render_audio(&ffmpeg, &work, &validated, None, updates, cancel)?;
+        check_cancel(cancel)?;
+        let _ = updates.send(ExportStatus::new(ExportPhase::Publishing, 0.99));
+        publish(&finished, &validated.output)?;
+        return Ok(());
+    }
+
     for (index, clip) in validated.clips.iter().enumerate() {
         check_cancel(cancel)?;
         let segment = work.0.join(format!("segment-{index:04}.mp4"));
@@ -573,32 +770,38 @@ fn export(
         .arg(format!("{:.6}", clip.start))
         .arg("-i")
         .arg(&clip.path);
-        if !clip.has_audio {
-            cmd.args([
-                "-f",
-                "lavfi",
-                "-i",
-                "anullsrc=channel_layout=stereo:sample_rate=48000",
-            ]);
-        }
-        cmd.args(["-map", "0:v:0"]);
-        if clip.has_audio {
-            cmd.args(["-map", "0:a:0"]);
-        } else {
-            cmd.args(["-map", "1:a:0"]);
-        }
+        cmd.args([
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=channel_layout=stereo:sample_rate=48000",
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+        ]);
         cmd.arg("-vf").arg(format!(
             "scale={}:{}:force_original_aspect_ratio=decrease,pad={}:{}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={},format=yuv420p",
             validated.width, validated.height, validated.width, validated.height, validated.fps
         ));
-        cmd.args(["-c:v", "libx264", "-preset", "veryfast", "-crf"])
-            .arg(request.quality.crf().to_string())
-            .args([
-                "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-af", "apad", "-t",
-            ])
-            .arg(format!("{:.6}", clip.duration))
-            .args(["-movflags", "+faststart", "-progress", "pipe:1", "-n"])
-            .arg(segment);
+        cmd.args([
+            "-c:v",
+            "libx264",
+            "-preset",
+            if request.quality == Quality::Preview {
+                "ultrafast"
+            } else {
+                "veryfast"
+            },
+            "-crf",
+        ])
+        .arg(request.quality.crf().to_string())
+        .args([
+            "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-af", "apad", "-t",
+        ])
+        .arg(format!("{:.6}", clip.duration))
+        .args(["-movflags", "+faststart", "-progress", "pipe:1", "-n"])
+        .arg(segment);
         run_ffmpeg(
             &mut cmd,
             &work.0,
@@ -613,7 +816,14 @@ fn export(
 
     check_cancel(cancel)?;
     let _ = updates.send(ExportStatus::new(ExportPhase::Joining, 0.83));
-    let joined = if count == 1 {
+    let joined = if request
+        .transitions
+        .iter()
+        .any(|transition| transition.kind != TransitionKind::Cut)
+        || !request.texts.is_empty()
+    {
+        render_effects(&ffmpeg, &work, request, &validated, updates, cancel)?
+    } else if count == 1 {
         work.0.join("segment-0000.mp4")
     } else {
         let manifest = work.0.join("concat.ffconcat");
@@ -662,68 +872,192 @@ fn export(
         joined
     };
 
-    let finished = if let Some(audio) = &validated.audio {
-        check_cancel(cancel)?;
-        let mixed = work.0.join("mixed.mp4");
-        let filter = soundtrack_filter(audio);
-        let mut cmd = Command::new(&ffmpeg);
-        cmd.args([
-            "-nostdin",
-            "-v",
-            "error",
-            "-protocol_whitelist",
-            "file,pipe,fd",
-            "-i",
-        ])
-        .arg(&joined)
-        .args(["-stream_loop", "-1", "-protocol_whitelist", "file,pipe,fd"])
-        .arg("-i")
-        .arg(&audio.path)
-        .arg("-filter_complex")
-        .arg(filter)
-        .args([
-            "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t",
-        ])
-        .arg(format!("{:.6}", validated.total_duration))
-        .args(["-movflags", "+faststart", "-progress", "pipe:1", "-n"])
-        .arg(&mixed);
-        run_ffmpeg(
-            &mut cmd,
-            &work.0,
-            updates,
-            cancel,
-            ExportPhase::AddingAudio,
-            0.90,
-            0.08,
-            validated.total_duration,
-        )?;
-        mixed
-    } else {
+    let finished = if validated.audio.is_empty() {
         joined
+    } else {
+        render_audio(&ffmpeg, &work, &validated, Some(&joined), updates, cancel)?
     };
 
     check_cancel(cancel)?;
     let _ = updates.send(ExportStatus::new(ExportPhase::Publishing, 0.99));
-    // The workdir is in the destination folder, so hard-linking publishes atomically
-    // and fails if another process created the requested name meanwhile.
-    fs::hard_link(&finished, &validated.output).map_err(|error| {
-        if fs::symlink_metadata(&validated.output).is_ok() {
+    publish(&finished, &validated.output)?;
+    Ok(())
+}
+
+fn render_effects(
+    ffmpeg: &Path,
+    work: &WorkDir,
+    request: &ExportRequest,
+    validated: &ValidatedExport,
+    updates: &mpsc::Sender<ExportStatus>,
+    cancel: &AtomicBool,
+) -> Result<PathBuf, PipelineError> {
+    let mut cmd = Command::new(ffmpeg);
+    cmd.current_dir(&work.0)
+        .args(["-nostdin", "-v", "error", "-stats_period", "0.2"]);
+    for index in 0..validated.clips.len() {
+        cmd.args(["-i", &format!("segment-{index:04}.mp4")]);
+    }
+    let mut filters = Vec::new();
+    for index in 0..validated.clips.len() {
+        filters.push(format!(
+            "[{index}:v]settb=AVTB,setpts=PTS-STARTPTS[v{index}]"
+        ));
+    }
+    let mut current = "v0".to_owned();
+    let mut elapsed = validated.clips[0].duration;
+    for (index, transition) in request.transitions.iter().enumerate() {
+        let next = format!("v{}", index + 1);
+        let output = format!("joined{index}");
+        if transition.kind == TransitionKind::Cut {
+            filters.push(format!("[{current}][{next}]concat=n=2:v=1:a=0[{output}]"));
+            elapsed += validated.clips[index + 1].duration;
+        } else {
+            let offset = (elapsed - transition.duration).max(0.0);
+            filters.push(format!(
+                "[{current}][{next}]xfade=transition={}:duration={:.6}:offset={offset:.6}[{output}]",
+                transition.kind.ffmpeg_name(), transition.duration,
+            ));
+            elapsed += validated.clips[index + 1].duration - transition.duration;
+        }
+        current = output;
+    }
+    for (index, overlay) in request.texts.iter().enumerate() {
+        let filename = format!("overlay-{index}.txt");
+        fs::write(work.0.join(&filename), &overlay.text)
+            .map_err(|error| fail(format!("Cannot prepare title text: {error}")))?;
+        let output = format!("title{index}");
+        filters.push(format!(
+            "[{current}]drawtext=textfile={filename}:expansion=none:fontsize={}:fontcolor=white:box=1:boxcolor=black@0.58:boxborderw=12:x=(w-text_w)/2:y={}:enable='between(t,{:.6},{:.6})'[{output}]",
+            overlay.size, overlay.placement.ffmpeg_y(), overlay.start, overlay.end,
+        ));
+        current = output;
+    }
+    let output = work.0.join("effects.mp4");
+    cmd.arg("-filter_complex")
+        .arg(filters.join(";"))
+        .args([
+            "-map",
+            &format!("[{current}]"),
+            "-an",
+            "-c:v",
+            "libx264",
+            "-preset",
+            if request.quality == Quality::Preview {
+                "ultrafast"
+            } else {
+                "veryfast"
+            },
+            "-crf",
+        ])
+        .arg(request.quality.crf().to_string())
+        .args([
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            "-progress",
+            "pipe:1",
+            "-n",
+        ])
+        .arg(&output);
+    run_ffmpeg(
+        &mut cmd,
+        &work.0,
+        updates,
+        cancel,
+        ExportPhase::Joining,
+        0.83,
+        0.07,
+        validated.total_duration,
+    )?;
+    Ok(output)
+}
+
+fn publish(finished: &Path, output: &Path) -> Result<(), PipelineError> {
+    // The workdir is in the destination folder, so hard-linking publishes atomically.
+    fs::hard_link(finished, output).map_err(|error| {
+        if fs::symlink_metadata(output).is_ok() {
             fail("Output file already exists. Choose a new name.")
         } else {
-            fail(format!("Cannot save video: {error}"))
+            fail(format!("Cannot save export: {error}"))
         }
     })?;
     Ok(())
 }
 
-fn soundtrack_filter(audio: &AudioTrack) -> String {
-    let delay_ms = (audio.start * 1_000.0).round() as u64;
-    let prefix = format!("[1:a]volume={:.3},adelay={delay_ms}:all=1", audio.gain);
-    if audio.replace_original {
-        format!("{prefix}[a]")
-    } else {
-        format!("{prefix}[music];[0:a][music]amix=inputs=2:duration=first:dropout_transition=0[a]")
+fn audio_filter(tracks: &[AudioTrack], first_input: usize, total: f64) -> String {
+    let mut parts = Vec::with_capacity(tracks.len() + 1);
+    for (index, track) in tracks.iter().enumerate() {
+        let delay_ms = (track.start * 1_000.0).round() as u64;
+        parts.push(format!(
+            "[{}:a:0]atrim=start={:.6}:end={:.6},asetpts=PTS-STARTPTS,volume={:.3},adelay={delay_ms}:all=1[a{index}]",
+            first_input + index,
+            track.source_start,
+            track.source_end,
+            track.gain,
+        ));
     }
+    let inputs = (0..tracks.len())
+        .map(|index| format!("[a{index}]"))
+        .collect::<String>();
+    if tracks.len() == 1 {
+        parts.push(format!("{inputs}apad,atrim=duration={total:.6},aresample=48000,asettb=1/48000,asetpts=N/SR/TB[a]"));
+    } else {
+        parts.push(format!(
+            "{inputs}amix=inputs={}:duration=longest:dropout_transition=0,apad,atrim=duration={total:.6},aresample=48000,asettb=1/48000,asetpts=N/SR/TB[a]",
+            tracks.len()
+        ));
+    }
+    parts.join(";")
+}
+
+fn render_audio(
+    ffmpeg: &Path,
+    work: &WorkDir,
+    validated: &ValidatedExport,
+    joined: Option<&Path>,
+    updates: &mpsc::Sender<ExportStatus>,
+    cancel: &AtomicBool,
+) -> Result<PathBuf, PipelineError> {
+    check_cancel(cancel)?;
+    let audio_only = joined.is_none();
+    let output = work
+        .0
+        .join(if audio_only { "audio.m4a" } else { "mixed.mp4" });
+    let mut cmd = Command::new(ffmpeg);
+    cmd.args(["-nostdin", "-v", "error", "-stats_period", "0.2"]);
+    if let Some(video) = joined {
+        cmd.args(["-protocol_whitelist", "file,pipe,fd", "-i"])
+            .arg(video);
+    }
+    for track in &validated.audio {
+        cmd.args(["-protocol_whitelist", "file,pipe,fd", "-i"])
+            .arg(&track.path);
+    }
+    cmd.arg("-filter_complex").arg(audio_filter(
+        &validated.audio,
+        usize::from(joined.is_some()),
+        validated.total_duration,
+    ));
+    if !audio_only {
+        cmd.args(["-map", "0:v:0", "-c:v", "copy"]);
+    }
+    cmd.args(["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-t"])
+        .arg(format!("{:.6}", validated.total_duration))
+        .args(["-movflags", "+faststart", "-progress", "pipe:1", "-n"])
+        .arg(&output);
+    run_ffmpeg(
+        &mut cmd,
+        &work.0,
+        updates,
+        cancel,
+        ExportPhase::AddingAudio,
+        if audio_only { 0.05 } else { 0.90 },
+        if audio_only { 0.93 } else { 0.08 },
+        validated.total_duration,
+    )?;
+    Ok(output)
 }
 
 fn check_cancel(cancel: &AtomicBool) -> Result<(), PipelineError> {
@@ -842,23 +1176,18 @@ mod tests {
     }
 
     #[test]
-    fn muting_uses_silence_even_when_source_has_audio() {
-        assert!(use_source_audio(true, false));
-        assert!(!use_source_audio(true, true));
-        assert!(!use_source_audio(false, false));
-    }
-
-    #[test]
-    fn soundtrack_start_delays_audio_on_output_timeline() {
+    fn separated_audio_uses_its_trim_and_timeline_start() {
         let audio = AudioTrack {
             path: PathBuf::from("/tmp/music.mp3"),
             start: 1.5,
+            source_start: 0.25,
+            source_end: 1.25,
             gain: 0.75,
-            replace_original: true,
+            original: false,
         };
         assert_eq!(
-            soundtrack_filter(&audio),
-            "[1:a]volume=0.750,adelay=1500:all=1[a]"
+            audio_filter(&[audio], 1, 3.0),
+            "[1:a:0]atrim=start=0.250000:end=1.250000,asetpts=PTS-STARTPTS,volume=0.750,adelay=1500:all=1[a0];[a0]apad,atrim=duration=3.000000,aresample=48000,asettb=1/48000,asetpts=N/SR/TB[a]"
         );
     }
 }

@@ -45,6 +45,21 @@ const LANGUAGES: &[(&str, &str)] = &[
     ("Chinese", "zh"),
 ];
 
+pub(crate) const POCKET_VOICE: &str = "Raphael (Pocket Fast)";
+
+fn pocket_embedding() -> Option<PathBuf> {
+    let path = crate::platform_paths::data_dir()?.join("PocketTTS/samantha.safetensors");
+    path.is_file().then_some(path)
+}
+
+fn pocket_helper() -> Option<PathBuf> {
+    let path = std::env::current_exe()
+        .ok()?
+        .parent()?
+        .join("PolymathPocketSpeech");
+    path.is_file().then_some(path)
+}
+
 struct Dictation {
     child: Child,
     workspace: Workspace,
@@ -66,10 +81,15 @@ pub struct DictationResult {
 
 pub struct Narration {
     preparing: Option<Receiver<Result<PathBuf, String>>>,
+    generating: Option<Receiver<Result<PathBuf, String>>>,
     cancelled: Arc<AtomicBool>,
     child: Option<Child>,
     text_path: Option<PathBuf>,
+    audio_path: Option<PathBuf>,
+    pocket_state: Option<PathBuf>,
     voice: String,
+    rate_wpm: u32,
+    selection_text: Option<String>,
     pub status: String,
 }
 
@@ -77,10 +97,15 @@ impl Default for Narration {
     fn default() -> Self {
         Self {
             preparing: None,
+            generating: None,
             cancelled: Arc::new(AtomicBool::new(false)),
             child: None,
             text_path: None,
+            audio_path: None,
+            pocket_state: None,
             voice: String::new(),
+            rate_wpm: 190,
+            selection_text: None,
             status: String::new(),
         }
     }
@@ -88,13 +113,14 @@ impl Default for Narration {
 
 impl Narration {
     pub fn busy(&self) -> bool {
-        self.preparing.is_some() || self.child.is_some()
+        self.preparing.is_some() || self.generating.is_some() || self.child.is_some()
     }
 
-    pub fn start(&mut self, source: ExportSource, page: usize, voice: &str) {
+    pub fn start(&mut self, source: ExportSource, page: usize, voice: &str, rate_wpm: u32) {
         self.stop();
         self.cancelled = Arc::new(AtomicBool::new(false));
         self.voice = voice.to_string();
+        self.rate_wpm = rate_wpm.clamp(140, 260);
         self.status = format!("Preparing text from page {}…", page + 1);
         let (tx, rx) = mpsc::channel();
         let cancelled = self.cancelled.clone();
@@ -111,26 +137,177 @@ impl Narration {
         self.preparing = Some(rx);
     }
 
-    pub fn poll(&mut self) {
+    pub fn start_text(&mut self, text: &str, voice: &str, rate_wpm: u32) {
+        let text = text.trim();
+        if self.busy() && self.voice == voice && self.selection_text.as_deref() == Some(text) {
+            return;
+        }
+        self.stop();
+        self.cancelled = Arc::new(AtomicBool::new(false));
+        if text.is_empty() {
+            self.status = "Select text to read aloud.".into();
+            return;
+        }
+        let mut random = [0u8; 8];
+        if let Err(error) = getrandom::fill(&mut random) {
+            self.status = format!("Could not prepare narration: {error}");
+            return;
+        }
+        let path = std::env::temp_dir().join(format!(
+            "polymath-selection-{}-{}.txt",
+            std::process::id(),
+            u64::from_le_bytes(random)
+        ));
+        let result = (|| -> Result<(), String> {
+            let mut options = OpenOptions::new();
+            options.write(true).create_new(true);
+            #[cfg(unix)]
+            options.mode(0o600);
+            let mut file = options.open(&path).map_err(|error| error.to_string())?;
+            file.write_all(text.as_bytes())
+                .map_err(|error| error.to_string())
+        })();
+        if let Err(error) = result {
+            let _ = fs::remove_file(&path);
+            self.status = format!("Could not prepare narration: {error}");
+            return;
+        }
+        self.voice = voice.to_owned();
+        self.rate_wpm = rate_wpm.clamp(140, 260);
+        self.status = "Preparing selected text…".into();
+        self.selection_text = Some(text.to_owned());
+        self.text_path = Some(path.clone());
+        let (tx, rx) = mpsc::channel();
+        let _ = tx.send(Ok(path));
+        self.preparing = Some(rx);
+    }
+
+    pub fn poll(&mut self, ctx: &egui::Context) {
         if let Some(result) = self.preparing.as_ref().and_then(|rx| rx.try_recv().ok()) {
             self.preparing = None;
             match result {
                 Ok(path) => {
-                    let mut child = Command::new("/usr/bin/say");
-                    child.arg("-v").arg(&self.voice).arg("-f").arg(&path);
-                    match child.spawn() {
-                        Ok(child) => {
-                            self.child = Some(child);
-                            self.text_path = Some(path);
-                            self.status = format!("Reading with {}", self.voice);
+                    if self.voice == POCKET_VOICE {
+                        let state = path.with_extension("speech-state.json");
+                        self.text_path = Some(path.clone());
+                        self.pocket_state = Some(state.clone());
+                        let result = pocket_helper()
+                            .zip(pocket_embedding())
+                            .ok_or_else(|| {
+                                "The fast voice is not installed on this Mac.".to_owned()
+                            })
+                            .and_then(|(helper, embedding)| {
+                                Command::new(helper)
+                                    .arg("--text")
+                                    .arg(path)
+                                    .arg("--voice")
+                                    .arg(embedding)
+                                    .arg("--state")
+                                    .arg(state)
+                                    .arg("--parent-pid")
+                                    .arg(std::process::id().to_string())
+                                    .arg("--rate")
+                                    .arg("0.85")
+                                    .stdout(Stdio::null())
+                                    .stderr(Stdio::null())
+                                    .spawn()
+                                    .map_err(|e| e.to_string())
+                            });
+                        match result {
+                            Ok(child) => {
+                                self.child = Some(child);
+                                self.status = "Preparing fast voice…".into();
+                            }
+                            Err(error) => {
+                                self.clean_text();
+                                self.status = error;
+                            }
                         }
-                        Err(error) => {
-                            let _ = fs::remove_file(path);
-                            self.status = format!("Could not start narration: {error}");
+                    } else if let Some(profile) = crate::voicebox::profile_id(&self.voice) {
+                        let (tx, rx) = mpsc::channel();
+                        let profile = profile.to_owned();
+                        let text = path.clone();
+                        let cancelled = self.cancelled.clone();
+                        let wake = ctx.clone();
+                        self.text_path = Some(path);
+                        self.generating = Some(rx);
+                        self.status =
+                            "Generating speech locally… Playback starts when audio is ready."
+                                .into();
+                        if let Err(error) = std::thread::Builder::new()
+                            .name("voicebox-narration".into())
+                            .spawn(move || {
+                                let result = crate::voicebox::generate(&text, &profile, &cancelled);
+                                if cancelled.load(Ordering::Relaxed) {
+                                    if let Ok(path) = result {
+                                        let _ = fs::remove_file(path);
+                                    }
+                                } else {
+                                    let _ = tx.send(result);
+                                    wake.request_repaint();
+                                }
+                            })
+                        {
+                            self.generating = None;
+                            self.clean_text();
+                            self.status =
+                                format!("Could not start cloned-voice narration: {error}");
+                        }
+                    } else {
+                        let mut child = Command::new("/usr/bin/say");
+                        child
+                            .arg("-v")
+                            .arg(&self.voice)
+                            .arg("-r")
+                            .arg(self.rate_wpm.to_string())
+                            .arg("-f")
+                            .arg(&path);
+                        match child.spawn() {
+                            Ok(child) => {
+                                self.child = Some(child);
+                                self.text_path = Some(path);
+                                self.status = format!("Reading with {}", self.voice);
+                            }
+                            Err(error) => {
+                                let _ = fs::remove_file(path);
+                                self.status = format!("Could not start narration: {error}");
+                            }
                         }
                     }
                 }
                 Err(error) => self.status = error,
+            }
+        }
+        if let Some(result) = self.generating.as_ref().and_then(|rx| rx.try_recv().ok()) {
+            self.generating = None;
+            match result {
+                Ok(path) => {
+                    let player = if cfg!(target_os = "macos") {
+                        "/usr/bin/afplay"
+                    } else {
+                        "ffplay"
+                    };
+                    let mut child = Command::new(player);
+                    if !cfg!(target_os = "macos") {
+                        child.args(["-nodisp", "-autoexit"]);
+                    }
+                    match child.arg(&path).spawn() {
+                        Ok(child) => {
+                            self.child = Some(child);
+                            self.audio_path = Some(path);
+                            self.status = "Reading with your cloned voice".into();
+                        }
+                        Err(error) => {
+                            let _ = fs::remove_file(path);
+                            self.status = format!("Could not play Voicebox speech: {error}");
+                            self.clean_text();
+                        }
+                    }
+                }
+                Err(error) => {
+                    self.status = error;
+                    self.clean_text();
+                }
             }
         }
         if let Some(result) = self
@@ -140,20 +317,44 @@ impl Narration {
             .flatten()
         {
             self.child = None;
+            let pocket_error = self.pocket_status().and_then(|value| {
+                (value["phase"] == "error").then(|| {
+                    value["message"]
+                        .as_str()
+                        .unwrap_or("Fast voice failed")
+                        .to_owned()
+                })
+            });
             self.clean_text();
-            self.status = if result.success() {
-                "Finished reading"
-            } else {
-                "Narration stopped"
-            }
-            .into();
+            self.status = pocket_error.unwrap_or_else(|| {
+                if result.success() {
+                    "Finished reading"
+                } else {
+                    "Narration stopped"
+                }
+                .into()
+            });
         }
     }
 
     pub fn stop(&mut self) {
         self.cancelled.store(true, Ordering::Relaxed);
         self.preparing = None;
+        self.generating = None;
         if let Some(mut child) = self.child.take() {
+            if self.pocket_state.is_some() {
+                // Let the native owner stop audio and reap its model process first.
+                let _ = Command::new("/bin/kill")
+                    .args(["-TERM", &child.id().to_string()])
+                    .status();
+                let deadline = std::time::Instant::now() + Duration::from_secs(2);
+                while std::time::Instant::now() < deadline {
+                    if matches!(child.try_wait(), Ok(Some(_))) {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+            }
             let _ = child.kill();
             let _ = child.wait();
         }
@@ -161,8 +362,42 @@ impl Narration {
         self.status = "Narration stopped".into();
     }
 
+    pub(crate) fn hud_state(&self, label: &str, reduce_motion: bool) -> serde_json::Value {
+        let pocket = self.pocket_status();
+        let phase = if self.child.is_some() && self.pocket_state.is_some() {
+            pocket
+                .as_ref()
+                .and_then(|v| v["phase"].as_str())
+                .unwrap_or("preparing")
+        } else if self.child.is_some() {
+            "speaking"
+        } else if self.preparing.is_some() || self.generating.is_some() {
+            "preparing"
+        } else if self.status.is_empty()
+            || self.status == "Finished reading"
+            || self.status == "Narration stopped"
+        {
+            "idle"
+        } else {
+            "error"
+        };
+        serde_json::json!({"phase":phase, "voice":label, "message":self.status,
+            "audioPath":self.audio_path, "reduceMotion":reduce_motion})
+    }
+
+    fn pocket_status(&self) -> Option<serde_json::Value> {
+        serde_json::from_slice(&fs::read(self.pocket_state.as_ref()?).ok()?).ok()
+    }
+
     fn clean_text(&mut self) {
+        if let Some(path) = self.pocket_state.take() {
+            let _ = fs::remove_file(path);
+        }
+        self.selection_text = None;
         if let Some(path) = self.text_path.take() {
+            let _ = fs::remove_file(path);
+        }
+        if let Some(path) = self.audio_path.take() {
             let _ = fs::remove_file(path);
         }
     }
@@ -235,29 +470,32 @@ pub struct Voice {
     pub narration: Narration,
     pub language: String,
     pub voice: String,
+    pub rate_wpm: u32,
     pub voices: Vec<(String, String)>,
+    pub voicebox: crate::voicebox::Bridge,
+    pub settings_read_aloud: bool,
     pub panel_open: bool,
     pub last_transcript: String,
+    pub tts_text: String,
     pub notice: String,
 }
 
 impl Default for Voice {
     fn default() -> Self {
         let voices = installed_voices();
-        let voice = voices
-            .iter()
-            .find(|(name, _)| name == "Samantha")
-            .or_else(|| voices.iter().find(|(_, language)| language == "en_US"))
-            .map(|(name, _)| name.clone())
-            .unwrap_or_default();
+        let voice = preferred_voice(&voices);
         Self {
             dictation: None,
             narration: Narration::default(),
             language: "auto".into(),
             voice,
+            rate_wpm: 190,
             voices,
+            voicebox: crate::voicebox::Bridge::default(),
+            settings_read_aloud: true,
             panel_open: false,
             last_transcript: String::new(),
+            tts_text: String::new(),
             notice: String::new(),
         }
     }
@@ -332,8 +570,8 @@ impl Voice {
         }
         Ok(())
     }
-    pub fn poll(&mut self) -> Option<DictationResult> {
-        self.narration.poll();
+    pub fn poll(&mut self, ctx: &egui::Context) -> Option<DictationResult> {
+        self.narration.poll(ctx);
         let finished = self
             .dictation
             .as_mut()
@@ -499,7 +737,7 @@ fn installed_voices() -> Vec<(String, String)> {
     let Ok(output) = Command::new("/usr/bin/say").args(["-v", "?"]).output() else {
         return Vec::new();
     };
-    String::from_utf8_lossy(&output.stdout)
+    let mut voices: Vec<_> = String::from_utf8_lossy(&output.stdout)
         .lines()
         .filter_map(|line| {
             let before_sample = line.split_once('#')?.0.trim();
@@ -510,7 +748,28 @@ fn installed_voices() -> Vec<(String, String)> {
             }
             Some((name.trim().to_string(), language.to_string()))
         })
-        .collect()
+        .collect();
+    voices.dedup();
+    if pocket_embedding().is_some() && pocket_helper().is_some() {
+        voices.insert(0, (POCKET_VOICE.to_owned(), "en_US".to_owned()));
+    }
+    voices.sort_by_key(|(name, _)| {
+        ["Samantha (English (US))", "Aman", "Tara", "Daniel"]
+            .iter()
+            .position(|preferred| name == preferred)
+            .unwrap_or(usize::MAX)
+    });
+    voices
+}
+
+fn preferred_voice(voices: &[(String, String)]) -> String {
+    voices
+        .iter()
+        .find(|(name, _)| name == "Samantha (English (US))" || name == "Samantha")
+        .or_else(|| voices.iter().find(|(name, _)| name == "Aman"))
+        .or_else(|| voices.iter().find(|(_, language)| language == "en_US"))
+        .map(|(name, _)| name.clone())
+        .unwrap_or_default()
 }
 
 pub fn request_repaint(ctx: &egui::Context, voice: &Voice) {
@@ -523,6 +782,47 @@ pub fn request_repaint(ctx: &egui::Context, voice: &Voice) {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
+    #[test]
+    fn selected_text_is_staged_privately_and_removed_on_stop() {
+        let mut narration = Narration::default();
+        narration.start_text("  A selected paragraph.  ", "Samantha", 190);
+        let path = narration
+            .preparing
+            .take()
+            .expect("prepared")
+            .try_recv()
+            .expect("text path")
+            .expect("private file");
+        assert_eq!(
+            fs::read_to_string(&path).expect("text"),
+            "A selected paragraph."
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(&path).expect("metadata").permissions().mode() & 0o777,
+                0o600
+            );
+        }
+        narration.text_path = Some(path.clone());
+        narration.stop();
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn normal_system_voice_wins_over_alphabetical_effect_voice() {
+        let voices = vec![
+            ("Albert".into(), "en_US".into()),
+            ("Samantha (English (US))".into(), "en_US".into()),
+            ("Aman".into(), "en_IN".into()),
+        ];
+        assert_eq!(preferred_voice(&voices), "Samantha (English (US))");
+        let mut narration = Narration::default();
+        narration.start_text("A test sentence.", "Samantha (English (US))", 300);
+        assert_eq!(narration.rate_wpm, 260);
+        narration.stop();
+    }
     #[test]
     fn blank_pdf_text_is_not_narrated() {
         let mut engine = pdfcraft_engine::Session::new();

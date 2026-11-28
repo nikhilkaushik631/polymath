@@ -54,6 +54,8 @@ pub fn install(ctx: &egui::Context) {
 /// Add installed macOS script faces after each workspace installs its own UI fonts.
 /// They are read locally and never copied into the app bundle.
 pub fn add_indic_system_fallbacks(ctx: &egui::Context) {
+    #[cfg(not(target_os = "macos"))]
+    let _ = ctx;
     #[cfg(target_os = "macos")]
     {
         const SENTINEL: &str = "polymath-devanagari";

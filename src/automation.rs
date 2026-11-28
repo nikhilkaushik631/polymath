@@ -30,6 +30,47 @@ impl Polymath {
         let p = &req.params;
         let result = match req.method.as_str() {
             "app.inspect" => control::ok(self.summary()),
+            "app.window.close" => {
+                let background = self.close_main_window(ctx);
+                control::ok(json!({"background":background}))
+            }
+            "app.window.show" => {
+                Self::show_main_window(ctx);
+                control::ok(json!({"visible":true}))
+            }
+            "app.ai.inspect" => control::ok(self.ai.inspect()),
+            "app.ai.open" => {
+                self.open_ai();
+                control::ok(self.ai.inspect())
+            }
+            "app.ai.generate" => {
+                if p.get("model")
+                    .and_then(Value::as_str)
+                    .is_some_and(|model| model != "system")
+                {
+                    control::error(
+                        "This build supports the on-device Apple model only; Private Cloud Compute requires an Apple app entitlement",
+                    )
+                } else if let (Some(text), Some(instruction)) = (
+                    p.get("text").and_then(Value::as_str),
+                    p.get("instruction").and_then(Value::as_str),
+                ) {
+                    self.ai.visible = true;
+                    self.ai.set_request(text, instruction);
+                    self.ai.start(ctx);
+                    control::ok(self.ai.inspect())
+                } else {
+                    control::error("Provide text and instruction for the on-device Apple model")
+                }
+            }
+            "app.ai.close" => {
+                self.ai.close();
+                control::ok(self.ai.inspect())
+            }
+            "app.ai.insert" => match self.insert_ai_in_writer() {
+                Ok(()) => control::ok(self.ai.inspect()),
+                Err(error) => control::error(error),
+            },
             "app.workspace" => match p
                 .get("workspace")
                 .and_then(Value::as_str)
@@ -60,7 +101,121 @@ impl Polymath {
                 },
                 None => control::error("missing path"),
             },
+            "app.presentation.start" => {
+                let path = p
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .or_else(|| self.editable_reader_path());
+                match path {
+                    Some(path) => {
+                        let from = p.get("from").and_then(Value::as_u64).unwrap_or(0) as usize;
+                        match self.present_slides(&path, from, ctx) {
+                            Ok(()) => {
+                                ctx.request_repaint();
+                                control::ok(
+                                    json!({"workspace":"slides","show":true,"from":from,"path":path}),
+                                )
+                            }
+                            Err(error) => control::error(error),
+                        }
+                    }
+                    None => control::error("Open a presentation in Reader or provide a path"),
+                }
+            }
+            "app.presentation.end" => {
+                if self.slides.show.take().is_some() {
+                    self.slides
+                        .media
+                        .stop_owned(deckcraft_ui_egui::media::Owner::Show);
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(false));
+                    ctx.request_repaint();
+                }
+                control::ok(json!({"show":false}))
+            }
             "app.video.inspect" => control::ok(self.video_editor.inspect()),
+            "app.video.play" => match self.video_editor.play_preview() {
+                Ok(()) => control::ok(self.video_editor.inspect()),
+                Err(error) => control::error(error),
+            },
+            "app.video.pause" => {
+                self.video_editor.pause_preview();
+                control::ok(self.video_editor.inspect())
+            }
+            "app.video.close" => {
+                if self.video_editor.close_opened_video() {
+                    control::ok(self.video_editor.inspect())
+                } else {
+                    control::error("No open cut to close, or an export is running")
+                }
+            }
+            "app.video.seek" => match p.get("seconds").and_then(Value::as_f64) {
+                Some(seconds) => match self.video_editor.seek(seconds) {
+                    Ok(()) => control::ok(self.video_editor.inspect()),
+                    Err(error) => control::error(error),
+                },
+                None => control::error("Provide playhead seconds"),
+            },
+            "app.video.select" => match (
+                p.get("kind").and_then(Value::as_str),
+                p.get("id").and_then(Value::as_u64),
+            ) {
+                (Some(kind), Some(id)) => match self.video_editor.select_segment(kind, id) {
+                    Ok(()) => control::ok(self.video_editor.inspect()),
+                    Err(error) => control::error(error),
+                },
+                _ => control::error("Provide segment kind and id"),
+            },
+            "app.video.split" => match self.video_editor.split_selected() {
+                Ok(()) => control::ok(self.video_editor.inspect()),
+                Err(error) => control::error(error),
+            },
+            "app.video.delete" => match self.video_editor.delete_selected() {
+                Ok(()) => control::ok(self.video_editor.inspect()),
+                Err(error) => control::error(error),
+            },
+            "app.video.transition" => {
+                let kind = match p.get("kind").and_then(Value::as_str) {
+                    Some("cut") => Some(crate::video_pipeline::TransitionKind::Cut),
+                    Some("dissolve") => Some(crate::video_pipeline::TransitionKind::Dissolve),
+                    Some("fadeblack") => Some(crate::video_pipeline::TransitionKind::FadeBlack),
+                    Some("wipeleft") => Some(crate::video_pipeline::TransitionKind::WipeLeft),
+                    Some("wiperight") => Some(crate::video_pipeline::TransitionKind::WipeRight),
+                    Some("slideleft") => Some(crate::video_pipeline::TransitionKind::SlideLeft),
+                    Some("slideright") => Some(crate::video_pipeline::TransitionKind::SlideRight),
+                    _ => None,
+                };
+                match (
+                    p.get("index").and_then(Value::as_u64),
+                    kind,
+                    p.get("duration").and_then(Value::as_f64),
+                ) {
+                    (Some(index), Some(kind), Some(duration)) => match self
+                        .video_editor
+                        .set_transition(index as usize, kind, duration)
+                    {
+                        Ok(()) => control::ok(self.video_editor.inspect()),
+                        Err(error) => control::error(error),
+                    },
+                    _ => control::error("Provide boundary index, kind and duration"),
+                }
+            }
+            "app.video.text.add" => {
+                match (
+                    p.get("text").and_then(Value::as_str),
+                    p.get("start").and_then(Value::as_f64),
+                    p.get("end").and_then(Value::as_f64),
+                ) {
+                    (Some(text), Some(start), Some(end)) => match self
+                        .video_editor
+                        .add_text_overlay(text.to_owned(), start, end)
+                    {
+                        Ok(()) => control::ok(self.video_editor.inspect()),
+                        Err(error) => control::error(error),
+                    },
+                    _ => control::error("Provide title text, start and end seconds"),
+                }
+            }
             "app.video.add" => match p.get("path").and_then(Value::as_str) {
                 Some(path) if crate::workspace::is_video_path(std::path::Path::new(path)) => {
                     match self.open_for_edit(path, ctx) {
@@ -170,6 +325,56 @@ impl Polymath {
                 _ => control::error("Open an image in Reader first"),
             },
             "app.reader.tabs" => control::ok(self.reader_tabs_json()),
+            "app.editor.tabs" => control::ok(self.editor_tabs_json()),
+            "app.editor.select" => match p.get("path").and_then(Value::as_str) {
+                Some(path) if self.select_editor_tab_path(path) => {
+                    ctx.request_repaint();
+                    control::ok(self.editor_tabs_json())
+                }
+                _ => control::error("Choose a path in the current editor's open tabs"),
+            },
+            "app.editor.close" => match p.get("path").and_then(Value::as_str) {
+                Some(path) if self.close_editor_tab_path(path) => {
+                    ctx.request_repaint();
+                    control::ok(self.editor_tabs_json())
+                }
+                _ => control::error(
+                    "Choose a clean file tab in the current editor; save changes before closing",
+                ),
+            },
+            "app.reader.split" => {
+                if p.get("enabled").and_then(Value::as_bool) == Some(false) {
+                    let _ = self.set_reader_secondary_tab(None, ctx);
+                    control::ok(self.reader_tabs_json())
+                } else {
+                    let target = p
+                        .get("id")
+                        .and_then(Value::as_str)
+                        .and_then(crate::reader_tabs::TabId::parse)
+                        .or_else(|| {
+                            p.get("path")
+                                .and_then(Value::as_str)
+                                .and_then(|path| self.find_reader_tab_by_path(path))
+                        })
+                        .or_else(|| {
+                            (p.get("id").is_none() && p.get("path").is_none())
+                                .then(|| {
+                                    self.reader_tabs()
+                                        .iter()
+                                        .rev()
+                                        .find(|tab| Some(tab.id) != self.active_reader_tab())
+                                        .map(|tab| tab.id)
+                                })
+                                .flatten()
+                        });
+                    match target {
+                        Some(id) if self.set_reader_secondary_tab(Some(id), ctx) => {
+                            control::ok(self.reader_tabs_json())
+                        }
+                        _ => control::error("Choose a different open Reader tab for split view"),
+                    }
+                }
+            }
             "app.source.goto" => match (
                 self.active == Workspace::Reader,
                 self.source.as_mut(),
@@ -447,6 +652,23 @@ impl Polymath {
                     }
                     Workspace::Reader | Workspace::Tools => {
                         if self.active == Workspace::Reader
+                            && let Some(epub) = &self.epub_preview
+                        {
+                            let response = if matches!(
+                                req.method.as_str(),
+                                "document.inspect" | "ui.inspect"
+                            ) {
+                                control::ok(epub.inspect())
+                            } else {
+                                control::error(
+                                    "EPUB books are read-only. Use the chapter controls in Reader.",
+                                )
+                            };
+                            let _ = req.reply.send(response);
+                            return;
+                        }
+
+                        if self.active == Workspace::Reader
                             && let Some(image) = &self.image_preview
                         {
                             if matches!(req.method.as_str(), "document.inspect" | "ui.inspect") {
@@ -545,6 +767,15 @@ impl Polymath {
                             )
                         }
                     }
+                    Workspace::Compress => control::error(
+                        "Compress uses the native queue. Add files in its workspace.",
+                    ),
+                    Workspace::Android => control::error(
+                        "Android files uses the native USB browser. Select a phone in its workspace.",
+                    ),
+                    Workspace::Whiteboard => control::error(
+                        "Whiteboard uses the native canvas. Draw and arrange items in its workspace.",
+                    ),
                 }
             }
         };
@@ -559,7 +790,7 @@ impl Polymath {
                     ctx.request_repaint();
                 } else {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::new(
-                        "iris-suite-shot",
+                        "polymath-shot",
                     )));
                     shot.issued = true;
                 }
@@ -575,7 +806,7 @@ impl Polymath {
                     .data
                     .as_ref()
                     .and_then(|d| d.downcast_ref::<&str>())
-                    == Some(&"iris-suite-shot") =>
+                    == Some(&"polymath-shot") =>
                 {
                     Some(image.clone())
                 }

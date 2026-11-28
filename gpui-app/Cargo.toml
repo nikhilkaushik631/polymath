@@ -1,0 +1,62 @@
+[package]
+name = "polymath-gpui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Native GPUI migration of the local Polymath workspace"
+
+# Keep the migration independently buildable without changing the existing app.
+[workspace]
+
+[dependencies]
+toml = "1"
+roxmltree = "0.20"
+quick-xml = { version = "0.38.4", features = ["escape-html"] }
+# Use GPUI's supported runtime Metal shader compilation on Macs with Command
+# Line Tools but no full Xcode installation. No platform settings are changed.
+# font-kit is required for the macOS text backend; without it GPUI silently uses
+# a no-op text system that measures text but does not rasterize any glyphs.
+gpui = { version = "=0.2.2", default-features = false, features = ["font-kit", "runtime_shaders"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp"] }
+
+pdfcraft-engine = { path = "../../reader/crates/engine" }
+pdfcraft-render = { path = "../../reader/crates/render" }
+wordcraft-engine = { path = "../../writer/crates/engine" }
+wordcraft-fonts = { path = "../../writer/crates/fonts" }
+kurbo = "0.13"
+gridcraft-engine = { path = "../../sheets/crates/engine" }
+gridcraft-chart = { path = "../../sheets/crates/chart" }
+deckcraft-engine = { path = "../../slides/crates/engine" }
+deckcraft-color = { path = "../../slides/crates/color" }
+deckcraft-anim = { path = "../../slides/crates/anim" }
+lightcraft-engine = { path = "../../lightcraft/crates/engine" }
+lightcraft-codecs = { path = "../../lightcraft/crates/codecs" }
+lightcraft-raw = { path = "../../lightcraft/crates/raw" }
+lightcraft-geom = { path = "../../lightcraft/crates/geom" }
+lightcraft-color = { path = "../../lightcraft/crates/color" }
+deckcraft-media = { path = "../../slides/crates/media" }
+cpal = "0.16"
+symphonia = { version = "0.5.5", default-features = false }
+unicode-segmentation = "1.13"
+log = "0.4"
+getrandom = "0.4"
+base64 = "0.22"
+csv = "1.3"
+resvg = { version = "0.45.1", default-features = false, features = ["text", "system-fonts", "raster-images"] }
+zip = { version = "3", default-features = false, features = ["deflate"] }
+
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0
+
+[patch.crates-io]
+hayro-interpret = { path = "../../reader/vendor/hayro-interpret" }
+hayro = { path = "../../reader/vendor/hayro" }
+hayro-syntax = { path = "../../reader/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "../../reader/vendor/hayro-jbig2" }
+lopdf = { path = "../../reader/vendor/lopdf" }

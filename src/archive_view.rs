@@ -376,13 +376,17 @@ impl Drop for ArchiveView {
 
 fn listing_output(archive: &Path, mode: &str) -> Result<Vec<u8>, String> {
     const MAX_BYTES: u64 = 16 * 1024 * 1024;
-    let mut child = Command::new("/usr/bin/bsdtar")
-        .arg(mode)
-        .arg(archive)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|error| format!("Could not run macOS archive reader: {error}"))?;
+    let mut child = Command::new(if cfg!(target_os = "windows") {
+        "tar"
+    } else {
+        "/usr/bin/bsdtar"
+    })
+    .arg(mode)
+    .arg(archive)
+    .stdout(Stdio::piped())
+    .stderr(Stdio::null())
+    .spawn()
+    .map_err(|error| format!("Could not run macOS archive reader: {error}"))?;
     let Some(stdout) = child.stdout.take() else {
         let _ = child.kill();
         let _ = child.wait();
@@ -409,30 +413,63 @@ fn listing_output(archive: &Path, mode: &str) -> Result<Vec<u8>, String> {
 }
 
 fn list_entries(archive: &Path) -> Result<Vec<Entry>, String> {
-    let list = listing_output(archive, "-tf")?;
-    let verbose = listing_output(archive, "-tvf")?;
-    let names =
-        String::from_utf8(list).map_err(|_| "Archive has names that are not UTF-8.".to_owned())?;
-    let types = String::from_utf8(verbose)
-        .map_err(|_| "Archive entry details are not UTF-8.".to_owned())?;
-    let names: Vec<_> = names.lines().collect();
-    let types: Vec<_> = types.lines().collect();
-    if names.len() != types.len() || names.len() > 20_000 {
-        return Err("Archive has too many entries or an unsupported listing.".into());
-    }
-    let mut entries: Vec<Entry> = names
-        .into_iter()
-        .zip(types)
-        .map(|(name, detail)| {
-            let kind = detail.chars().next().unwrap_or('?');
-            Entry {
-                name: name.to_owned(),
-                relative: safe_relative(name),
-                directory: kind == 'd' || name.ends_with('/'),
-                regular: kind == '-',
-            }
-        })
-        .collect();
+    let mut entries: Vec<Entry> = if archive
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
+    {
+        let file = fs::File::open(archive).map_err(|e| e.to_string())?;
+        let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("Could not open ZIP: {e}"))?;
+        if zip.len() > 20_000 {
+            return Err("Archive has too many entries to list.".into());
+        }
+        let mut entries = Vec::new();
+        for index in 0..zip.len() {
+            let entry = zip.by_index(index).map_err(|e| e.to_string())?;
+            let name = entry.name().to_owned();
+            let symlink = entry
+                .unix_mode()
+                .is_some_and(|mode| mode & 0o170000 == 0o120000);
+            entries.push(Entry {
+                relative: safe_relative(&name),
+                name,
+                directory: entry.is_dir(),
+                regular: entry.is_file() && !symlink,
+            });
+        }
+        entries
+    } else {
+        if cfg!(target_os = "android") {
+            return Err(
+                "This Android build can extract ZIP files. RAR and 7z are not supported yet."
+                    .into(),
+            );
+        }
+        let list = listing_output(archive, "-tf")?;
+        let verbose = listing_output(archive, "-tvf")?;
+        let names = String::from_utf8(list)
+            .map_err(|_| "Archive has names that are not UTF-8.".to_owned())?;
+        let types = String::from_utf8(verbose)
+            .map_err(|_| "Archive entry details are not UTF-8.".to_owned())?;
+        let names: Vec<_> = names.lines().collect();
+        let types: Vec<_> = types.lines().collect();
+        if names.len() != types.len() || names.len() > 20_000 {
+            return Err("Archive has too many entries or an unsupported listing.".into());
+        }
+        let entries: Vec<Entry> = names
+            .into_iter()
+            .zip(types)
+            .map(|(name, detail)| {
+                let kind = detail.chars().next().unwrap_or('?');
+                Entry {
+                    name: name.to_owned(),
+                    relative: safe_relative(name),
+                    directory: kind == 'd' || name.ends_with('/'),
+                    regular: kind == '-',
+                }
+            })
+            .collect();
+        entries
+    };
     let mut seen = HashSet::new();
     let mut duplicates = HashSet::new();
     for entry in &entries {
@@ -524,15 +561,27 @@ fn extract_entries(
                     format!("Could not create folder {}: {error}", parent.display())
                 })?;
             }
-            let mut child = Command::new("/usr/bin/bsdtar")
-                .arg("-xOf")
-                .arg(archive)
-                .arg("--")
-                .arg(&entry.name)
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .spawn()
-                .map_err(|error| format!("Could not extract {}: {error}", entry.name))?;
+            if archive
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
+            {
+                extract_zip_entry(archive, &entry.name, &target, cancel)?;
+                let _ = progress.send(Progress::Item(index + 1, entries.len()));
+                continue;
+            }
+            let mut child = Command::new(if cfg!(target_os = "windows") {
+                "tar"
+            } else {
+                "/usr/bin/bsdtar"
+            })
+            .arg("-xOf")
+            .arg(archive)
+            .arg("--")
+            .arg(&entry.name)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| format!("Could not extract {}: {error}", entry.name))?;
             let Some(mut stdout) = child.stdout.take() else {
                 return Err("Extractor did not return file data.".into());
             };
@@ -587,6 +636,52 @@ fn extract_entries(
         let _ = progress.send(Progress::Item(index + 1, entries.len()));
     }
     Ok(root)
+}
+
+fn extract_zip_entry(
+    archive: &Path,
+    name: &str,
+    target: &Path,
+    cancel: &AtomicBool,
+) -> Result<(), String> {
+    const LIMIT: u64 = 512 * 1024 * 1024;
+    let source = fs::File::open(archive).map_err(|e| e.to_string())?;
+    let mut zip = zip::ZipArchive::new(source).map_err(|e| e.to_string())?;
+    let mut entry = zip.by_name(name).map_err(|e| e.to_string())?;
+    if entry.size() > LIMIT {
+        return Err("An extracted file exceeds the 512 MB limit.".into());
+    }
+    let mut output = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open(target)
+        .map_err(|e| e.to_string())?;
+    let result = (|| {
+        let mut buffer = [0u8; 65536];
+        let mut total = 0u64;
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err("Extraction cancelled.".to_owned());
+            }
+            let count = entry.read(&mut buffer).map_err(|e| e.to_string())?;
+            if count == 0 {
+                break;
+            }
+            total = total.saturating_add(count as u64);
+            if total > LIMIT {
+                return Err("An extracted file exceeds the 512 MB limit.".to_owned());
+            }
+            output
+                .write_all(&buffer[..count])
+                .map_err(|e| e.to_string())?;
+        }
+        output.sync_all().map_err(|e| e.to_string())
+    })();
+    if result.is_err() {
+        drop(output);
+        let _ = fs::remove_file(target);
+    }
+    result
 }
 
 #[cfg(test)]
@@ -649,13 +744,13 @@ mod tests {
         assert!(fs::create_dir_all(&nested).is_ok());
         assert!(fs::write(nested.join("note.txt"), b"from archive").is_ok());
         let archive = root.join("sample.zip");
-        let status = Command::new("/usr/bin/zip")
-            .current_dir(&source)
-            .arg("-qr")
-            .arg(&archive)
-            .arg("nested")
-            .status();
-        assert!(status.is_ok_and(|status| status.success()));
+        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        zip.add_directory("nested/", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.start_file("nested/note.txt", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(b"from archive").unwrap();
+        zip.finish().unwrap();
         let entries = list_entries(&archive);
         assert!(entries.is_ok());
         let entries = entries.unwrap_or_default();

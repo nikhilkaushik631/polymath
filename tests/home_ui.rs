@@ -1,5 +1,5 @@
 //! Exercise the real Home renderer with synthetic, in-memory file names only.
-//! Layout and interaction tests need no GPU. Set IRIS_RENDER_HOME_TESTS=1 to
+//! Layout and interaction tests need no GPU. Set POLYMATH_RENDER_HOME_TESTS=1 to
 //! additionally save CPU-rendered previews of the actual egui meshes. Native
 //! window screenshots use tests/native_smoke.py and the application's Glow renderer.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -18,8 +18,6 @@ mod archive_view;
 #[allow(dead_code)]
 #[path = "../src/home_fonts.rs"]
 mod home_fonts;
-#[path = "../src/theme_button.rs"]
-mod theme_button;
 #[path = "../src/ui_kit.rs"]
 mod ui_kit;
 use egui_kittest::{Harness, kittest::Queryable};
@@ -142,7 +140,7 @@ fn capture(harness: &mut Harness<'_, HomeFixture>, name: &str, size: Vec2) {
 
 #[test]
 fn layout_home_light_dark_empty_and_populated_at_desktop_and_minimum_width() {
-    let render_snapshots = std::env::var("IRIS_RENDER_HOME_TESTS").as_deref() == Ok("1");
+    let render_snapshots = std::env::var("POLYMATH_RENDER_HOME_TESTS").as_deref() == Ok("1");
     for (size_label, size) in [
         ("wide", vec2(1152.0, 672.0)),
         ("narrow", vec2(720.0, 800.0)),
@@ -365,26 +363,6 @@ fn home_recovers_after_an_editor_replaces_its_font_families() {
         harness.run_steps(3);
         assert!(home_fonts::ready(&harness.ctx));
         assert!(button_present(&harness, "Writer"));
-    }
-}
-
-#[test]
-fn theme_icon_is_named_and_keyboard_operable_in_both_modes() {
-    let mut harness = Harness::new_ui_state(
-        |ui, dark| {
-            egui_extras::install_image_loaders(ui.ctx());
-            if theme_button::show(ui, *dark).clicked() {
-                *dark = !*dark;
-            }
-        },
-        false,
-    );
-    for label in ["Switch to dark mode", "Switch to light mode"] {
-        harness.get_by_role_and_label(Role::Button, label).focus();
-        harness.run_steps(2);
-        harness.key_press(egui::Key::Enter);
-        harness.run_steps(3);
-        assert_eq!(*harness.state(), label == "Switch to dark mode");
     }
 }
 

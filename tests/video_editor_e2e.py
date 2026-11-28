@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +44,13 @@ def rgb(path: Path, second: float) -> tuple[int, int, int]:
     return tuple(pixel)
 
 
+def bright_text_pixels(path: Path, second: float) -> int:
+    frame = ffmpeg('-ss', str(second), '-i', str(path), '-frames:v', '1',
+                   '-vf', 'scale=480:270', '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1')
+    return sum(1 for red, green, blue in zip(frame[0::3], frame[1::3], frame[2::3])
+               if red > 220 and green > 220 and blue > 220)
+
+
 def rms(path: Path, second: float) -> float:
     pcm = ffmpeg('-ss', str(second), '-i', str(path), '-t', '0.2', '-map', '0:a:0',
                  '-ac', '1', '-ar', '16000', '-f', 's16le', 'pipe:1')
@@ -50,15 +58,23 @@ def rms(path: Path, second: float) -> float:
     return (sum(sample * sample for sample in samples) / len(samples)) ** .5
 
 
+def rss_mib(pid: int) -> float:
+    result = subprocess.run(['ps', '-o', 'rss=', '-p', str(pid)],
+                            capture_output=True, text=True, check=True)
+    return int(result.stdout.strip()) / 1024
+
+
 def main() -> None:
-    binary = ROOT / 'dist' / 'Polymath.app' / 'Contents' / 'MacOS' / 'Polymath'
+    binary = Path(os.environ['POLYMATH_TEST_BINARY']) if 'POLYMATH_TEST_BINARY' in os.environ else ROOT / 'dist' / 'Polymath.app' / 'Contents' / 'MacOS' / 'Polymath'
     assert binary.is_file(), 'Build and bundle Polymath before running this test'
     red = OUT / 'red-source.mp4'
     blue = OUT / 'blue-source.mp4'
     soundtrack = OUT / 'soundtrack.wav'
     output = OUT / 'ordered-trimmed-muted-small.mp4'
     mixed = OUT / 'ordered-trimmed-mixed.mp4'
-    for path in (red, blue, soundtrack, output, mixed):
+    audio_only = OUT / 'split-audio-only.m4a'
+    effects = OUT / 'transition-and-title.mp4'
+    for path in (red, blue, soundtrack, output, mixed, audio_only, effects):
         path.unlink(missing_ok=True)
     for color, frequency, path in [('red', '220', red), ('blue', '330', blue)]:
         ffmpeg('-f', 'lavfi', '-i', f'color=c={color}:s=960x540:r=24',
@@ -82,6 +98,7 @@ def main() -> None:
             while not endpoint.is_file():
                 assert app.poll() is None and time.monotonic() < deadline, 'Polymath did not start'
                 time.sleep(.2)
+            baseline_rss = rss_mib(app.pid)
 
             def call(method: str, params: dict | None = None):
                 return bridge.request(endpoint, method, params)
@@ -112,6 +129,24 @@ def main() -> None:
             call('app.video.quality', {'preset': 'small'})
             call('app.video.output', {'path': str(output)})
             assert call('app.video.inspect')['audioMode'] == 'strip original'
+            call('app.video.seek', {'seconds': 0.0})
+            state = call('app.video.play')
+            assert state['playback'] in ('preparing', 'playing'), state
+            deadline = time.monotonic() + 40
+            while True:
+                state = call('app.video.inspect')
+                if state['playback'] == 'playing' and state['playheadSeconds'] > .15:
+                    break
+                assert state['playback'] != 'error' and time.monotonic() < deadline, state
+                time.sleep(.05)
+            preview = next(Path(tempfile.gettempdir()).glob(f'polymath-preview-{app.pid}-*/preview.mp4'))
+            assert rms(preview, .15) < 100, 'Preview ignored mute source audio'
+            assert rms(preview, .9) > 300, 'Preview omitted added soundtrack'
+            state = call('app.video.pause')
+            assert state['playback'] == 'paused', state
+            paused_at = state['playheadSeconds']
+            time.sleep(.25)
+            assert abs(call('app.video.inspect')['playheadSeconds'] - paused_at) < .08
             time.sleep(.8)
             call('ui.screenshot', {'path': str(OUT / 'timeline.png')})
             call('app.video.export')
@@ -154,9 +189,122 @@ def main() -> None:
             assert mixed.is_file()
             assert abs(float(probe(mixed)['format']['duration']) - 3) < .15
             assert rms(mixed, .15) > 300, 'Original clip sound was not preserved in mix mode'
+            state = call('app.video.transition', {'index': 0, 'kind': 'dissolve', 'duration': .5})
+            assert abs(state['timelineSeconds'] - 2.5) < .03, state
+            state = call('app.video.text.add', {'text': 'A native title', 'start': .1, 'end': .9})
+            assert state['texts'][0]['text'] == 'A native title', state
+            call('app.video.seek', {'seconds': .5})
+            time.sleep(.6)
+            call('ui.screenshot', {'path': str(OUT / 'text-panel.png')})
+            call('app.video.output', {'path': str(effects)})
+            call('app.video.export')
+            deadline = time.monotonic() + 120
+            while True:
+                state = call('app.video.inspect')
+                if state['phase'] == 'Export complete' and not state['exporting']:
+                    break
+                assert state['phase'] != 'Export failed', state
+                assert time.monotonic() < deadline, state
+                time.sleep(.3)
+            assert effects.is_file(), state
+            assert abs(float(probe(effects)['format']['duration']) - 2.5) < .15, probe(effects)
+            blend = rgb(effects, 1.25)
+            assert blend[0] > 40 and blend[2] > 40, blend
+            assert bright_text_pixels(effects, .5) > 100, 'Timed title did not render'
+            call('app.video.seek', {'seconds': 1.0})
+            call('app.video.play')
+            deadline = time.monotonic() + 40
+            while call('app.video.inspect')['playback'] != 'playing':
+                state = call('app.video.inspect')
+                assert state['playback'] != 'error' and time.monotonic() < deadline, state
+                time.sleep(.05)
+            call('app.video.pause')
+            opened_rss = rss_mib(app.pid)
+            call('app.video.transition', {'index': 0, 'kind': 'cut', 'duration': .5})
+            first_id = state['clips'][0]['id']
+            call('app.video.select', {'kind': 'video', 'id': first_id})
+            call('app.video.seek', {'seconds': .75})
+            state = call('app.video.split')
+            assert state['clipCount'] == 3, state
+            assert len(state['audioClips']) == 4, state
+            assert abs(sum(clip['duration'] for clip in state['clips']) - 3) < .02, state
+            source_audio = next(track for track in state['audioClips'] if track['original'] and track['start'] == 0)
+            call('app.video.select', {'kind': 'audio', 'id': source_audio['id']})
+            call('app.video.seek', {'seconds': .4})
+            state = call('app.video.split')
+            assert len(state['audioClips']) == 5, state
+            assert state['selectedAudio'] is not None
+            state = call('app.video.delete')
+            assert len(state['audioClips']) == 4, state
+            for clip_id in [clip['id'] for clip in state['clips']]:
+                call('app.video.select', {'kind': 'video', 'id': clip_id})
+                state = call('app.video.delete')
+            assert state['clipCount'] == 0 and len(state['audioClips']) == 4, state
+            assert state['audioMode'] == 'audio only', state
+            call('app.video.seek', {'seconds': 0.0})
+            call('app.video.play')
+            deadline = time.monotonic() + 40
+            while call('app.video.inspect')['playback'] != 'playing':
+                state = call('app.video.inspect')
+                assert state['playback'] != 'error' and time.monotonic() < deadline, state
+                time.sleep(.05)
+            call('app.video.pause')
+            call('app.video.output', {'path': str(audio_only)})
+            call('app.video.export')
+            deadline = time.monotonic() + 120
+            while True:
+                state = call('app.video.inspect')
+                if state['phase'] == 'Export complete' and not state['exporting']:
+                    break
+                assert state['phase'] != 'Export failed', state
+                assert time.monotonic() < deadline, state
+                time.sleep(.3)
+            streams = probe(audio_only)['streams']
+            assert any(stream['codec_type'] == 'audio' for stream in streams), streams
+            assert not any(stream['codec_type'] == 'video' for stream in streams), streams
+            assert rms(audio_only, .15) > 300, 'Audio was lost after removing all video'
+            state = call('app.video.close')
+            assert state['clipCount'] == 0 and state['audioClips'] == [] and state['output'] is None, state
+            assert state['transitions'] == [] and state['texts'] == [], state
+            preview_dirs = lambda: list(Path(tempfile.gettempdir()).glob(f'polymath-preview-{app.pid}-*'))
+            deadline = time.monotonic() + 5
+            while preview_dirs() and time.monotonic() < deadline:
+                time.sleep(.1)
+            assert not preview_dirs(), preview_dirs()
+            call('app.video.add', {'path': str(red)})
+            deadline = time.monotonic() + 20
+            while not call('app.video.inspect')['clips'][0]['ready']:
+                assert time.monotonic() < deadline, call('app.video.inspect')
+                time.sleep(.2)
+            call('app.video.seek', {'seconds': .6})
+            time.sleep(.8)
+            call('ui.screenshot', {'path': str(OUT / 'before-close.png')})
+            before_close_rss = rss_mib(app.pid)
+            state = call('app.video.close')
+            assert state['clipCount'] == 0 and state['audioClips'] == [] and state['texts'] == [], state
+            time.sleep(1)
+            closed_rss = rss_mib(app.pid)
+            closed_samples = [closed_rss]
+            for _ in range(2):
+                call('app.video.add', {'path': str(red)})
+                deadline = time.monotonic() + 20
+                while not call('app.video.inspect')['clips'][0]['ready']:
+                    assert time.monotonic() < deadline, call('app.video.inspect')
+                    time.sleep(.2)
+                call('app.video.seek', {'seconds': .6})
+                time.sleep(.5)
+                state = call('app.video.close')
+                assert state['clipCount'] == 0 and state['audioClips'] == [], state
+                time.sleep(.6)
+                closed_samples.append(rss_mib(app.pid))
+            assert closed_samples[-1] - closed_samples[0] < 80, closed_samples
             assert all(hashlib.sha256(path.read_bytes()).hexdigest() == digest
                        for path, digest in originals.items()), 'A source file changed'
-            print('PASS: trim, reorder, merge, strip or mix audio, delayed soundtrack, small MP4, Recent and unchanged sources')
+            print('PASS: trim, reorder, transition, timed title, split, delete, close/reset, MP4 and audio-only M4A exports, Recent and unchanged sources')
+            print(f'Memory RSS: start {baseline_rss:.1f} MiB, after video work {opened_rss:.1f} MiB, '
+                  f'before close {before_close_rss:.1f} MiB, after close {closed_rss:.1f} MiB; '
+                  f'close delta {closed_rss - before_close_rss:+.1f} MiB; '
+                  f'repeated-close RSS {[round(sample, 1) for sample in closed_samples]} MiB')
         finally:
             if app.poll() is None:
                 try:

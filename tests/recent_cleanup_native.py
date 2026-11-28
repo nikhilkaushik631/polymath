@@ -31,7 +31,6 @@ with tempfile.TemporaryDirectory(prefix="polymath-recent-", dir=ROOT / "target")
     endpoint = folder / "control.json"
     env = os.environ.copy()
     env.pop("POLYMATH_NO_PREFS", None)
-    env.pop("IRIS_NO_PREFS", None)
     env["POLYMATH_PREFS_PATH"] = str(prefs)
     with (folder / "app.log").open("w") as log:
         process = subprocess.Popen(

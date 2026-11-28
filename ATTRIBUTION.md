@@ -5,17 +5,21 @@ The original assets below are contributor-original Polymath artwork, licensed un
 | File | Author / source | License | SHA-256 | Use |
 | --- | --- | --- | --- | --- |
 | assets/icons/archive.svg | Polymath contributors / original local SVG | MIT OR Apache-2.0 | 99173875d520f8ab740a92dc1cabc1cf6e4ce23d4a3a5c2d848090ebdb5379a1 | Archive entry and Reader tab symbol |
+| assets/icons/compress.svg | Polymath contributors / original local SVG | MIT OR Apache-2.0 | 979f72796d3b4075ba99e0df92d48943e9286b3684b8f8de7f3b83c80bd83677 | Compress workspace symbol |
 | assets/icons/home.svg | Original project contributors / local SVG | MIT OR Apache-2.0 | 5b058e1f43effffebc882d71ed7f5e336f3edfbacf0721d18cf6476b9efbbba0 | Application / workspace icon |
 | assets/icons/images.svg | Polymath contributors / original local SVG | MIT OR Apache-2.0 | 3c0d1c667eec8b60297bae8b5645d9fd1532492bcb479d42313f434802397c27 | Images workspace symbol |
 | assets/icons/music.svg | Polymath contributors / original local SVG | MIT OR Apache-2.0 | e8cd19ceb89f877ab7459bf099940bdd1b20bce9f8d78b38215475736052548a | Music launch card symbol |
 | assets/icons/polymath-1024.png | Original project contributors / local SVG | MIT OR Apache-2.0 | 1b9a3ee6df90bbc15f71615285aa083668f464c08c023b933b9402648d405464 | Application / workspace icon |
 | assets/icons/polymath.icns | Original project contributors / local SVG | MIT OR Apache-2.0 | 708ff304a3d09d3510a766ec597482dbe440ab9c48bc669985169a5f74f11c35 | Application / workspace icon |
 | assets/icons/polymath.svg | Original project contributors / local SVG | MIT OR Apache-2.0 | 6f27e55ced86bdfb2ab30d9fd0e81c6a5fd4afac1213369938a1798fd6b22b36 | Application / workspace icon |
+| assets/icons/polymath-menubar.svg | Original project contributors / local SVG | MIT OR Apache-2.0 | 45708943d8972145918a59a02e17ea8e563ac27d6dbd00b79ea81d4948696fef | Menu bar icon master |
+| assets/icons/polymath-menubar.png | Original project contributors / local SVG | MIT OR Apache-2.0 | fb316601c25c05d7f26bb7f271deca57df9c71a900e0f2b62855528fc006aacd | Menu bar icon image |
 | assets/icons/reader.svg | Original project contributors / local SVG | MIT OR Apache-2.0 | 0489aca32556dc7a7468c044fbfe88089b57caffbb7a2c8f35866d94400df771 | Application / workspace icon |
 | assets/icons/sheets.svg | Original project contributors / local SVG | MIT OR Apache-2.0 | bfd1fec00b3d0e0a47e6dd7e2682a36c4a5fa1e43d66a359ae72157637e6843f | Application / workspace icon |
 | assets/icons/slides.svg | Original project contributors / local SVG | MIT OR Apache-2.0 | 94914025362737dc151563b5a95cb3d68e3952b4c38e8260ad31f109e09d55f1 | Application / workspace icon |
 | assets/icons/tools.svg | Polymath contributors / original local SVG | MIT OR Apache-2.0 | 601fcefa55176de4fd04aae8d5803ed222b2c6a0e1198ad117751199989dcb54 | PDF Tools workspace symbol |
 | assets/icons/video.svg | Polymath contributors / original local SVG | MIT OR Apache-2.0 | e40203988c325425f21becd9a760c96eadfa2aad5aa8d37601f55cb5d0ce8ad2 | Video workspace symbol |
+| assets/icons/whiteboard.svg | Polymath contributors / original local SVG | MIT OR Apache-2.0 | efaf4798b74aac5c5203b70fd2f0ddb47dbe0aa69171405c81ae929ba78617d1 | Whiteboard workspace symbol |
 | assets/icons/writer.svg | Original project contributors / local SVG | MIT OR Apache-2.0 | 267c370e36f570548c521eb8cc770ebf5a0eda2e2e0259d4c35b589e945a5da1 | Application / workspace icon |
 
 The document previews on Home are original geometric drawings in `src/home_art.rs`, also licensed under MIT OR Apache-2.0. They do not embed screenshots or artwork from another application.
@@ -27,6 +31,10 @@ The macOS close path uses [craft-quit](https://github.com/storytold/craft-libs/t
 Embedded editor fonts, icons and technical data retain the attribution ledgers and notices in ../reader, ../writer, ../sheets, ../slides and ../lightcraft. The bundle copies these ledgers and their license directories into Contents/Resources/licenses. Lightcraft's ArtCraft trademark artwork is not embedded in Polymath. The UI libraries embed their permitted fonts and icons locally.
 
 ## Local speech
+
+Cloned-voice speech uses the bundled standalone server from [Voicebox 0.5.0](https://github.com/jamiepine/voicebox/releases/tag/v0.5.0) by Voicebox Contributors, MIT licensed. The binary extracted from `Voicebox_0.5.0_aarch64.dmg` has SHA-256 `c8e7fd28b0177ad2c0bd9feb8de5f5415f73fbf3588afedd0f03a0621263967a`; the source DMG has SHA-256 `1ef6d28d17b96e1b331340831bf59ea2dd3c526dbbdcadb3d2b90f186e9b3070`. The Voicebox license and responsible-use document are copied into `Contents/Resources/licenses/voicebox`. The pinned executable is preserved as `Contents/MacOS/PolymathVoiceboxRuntime`; the original Polymath `PolymathVoicebox` supervisor launches it in a dedicated process group and stops that group if its owner exits, including during cold startup. Polymath starts this engine only on demand on loopback and stores downloaded model weights outside the bundle in the user's Application Support folder.
+
+The optional local [Qwen3-TTS 0.6B MLX model](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-bf16) is Apache-2.0 licensed and downloaded into the user's model cache, not bundled in the installer. The verified `model.safetensors` SHA-256 is `d7c7ed3e3464e3e59de0f955b3755891fa8319ff061c3f0307fe2e1343bc122d`.
 
 Dictation uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp) at commit `0c7be696371069e0baa2515ed7aa08d5a5473aa6`, MIT licensed. The statically linked `whisper-cli` is built without Metal and copied into the app as `PolymathWhisper`; SHA-256 of this local build is `d6473db6989998dd39d030718e24312f4ffff562a11e2b0d268b6a96b076d9d3`. Its license is copied into `Contents/Resources/licenses/whisper/LICENSE`.
 
@@ -49,3 +57,22 @@ Copyright 2018 The Manrope Project Authors. Source: Google Fonts, commit `669287
 | assets/fonts/Manrope-Medium.ttf | f45d1fec9ad5bb21d11e66d03f1e0db2a74f2b5ec68261fa7fbe0fcad587c86b | Previous Home font; retained source, no longer embedded by Home |
 | assets/fonts/Manrope-SemiBold.ttf | bd145da72692c9d0416a1330b6f47e5056b272ee66f4261b3f73b7e9a0326dd2 | Previous Home font; retained source, no longer embedded by Home |
 | assets/fonts/OFL-Manrope.txt | d6a309fcfb963d329a93baf9df66fa5f3c23a4be2b5f67edf24d6cafecde12ac | Font license |
+
+## Pocket TTS native speech runtime
+
+The optional fast read-aloud path uses Kyutai's MIT-licensed Pocket TTS native
+macOS ARM64 executable, version 3.3.0 from upstream release v4.0.1:
+https://github.com/kyutai-labs/pocket-tts/releases/tag/v4.0.1.
+Original executable SHA-256 before local signing:
+`447d95181e133b3fda268d248126041722cf1bdf767093f44f2a0d047ab192be`.
+The upstream LICENSE is bundled under `Resources/licenses/pocket-tts/`.
+The cloning weights and the owner's permitted reference embedding are downloaded
+or prepared privately; neither is distributed inside the app or installer.
+
+## Android USB file access
+
+The Polymath-authored `packaging/PolymathAndroid.c` worker and `assets/icons/android-files.svg` use MIT OR Apache-2.0. The worker dynamically links [libmtp](https://github.com/libmtp/libmtp) 1.1.23 and [libusb](https://libusb.info/), both LGPL-2.1-or-later. `packaging/android-helper.sh` verifies the libmtp source archive SHA-256 `74a2b6e8cb4a0304e95b995496ea3ac644c29371649b892b856e22f12a0bdeed`, builds locally, and packages replaceable dynamic libraries plus both COPYING notices. The libmtp source archive is available at https://downloads.sourceforge.net/project/libmtp/libmtp/1.1.23/libmtp-1.1.23.tar.gz; libusb source releases are at https://github.com/libusb/libusb/releases. The helper uses the locally installed libusb development library at build time; it makes no runtime downloads. It is independent of Google’s Android File Transfer application.
+
+## Android platform adapters
+
+`vendor/rfd` is based on rfd 0.17.2 (MIT), and `vendor/arboard` on arboard 3.6.1 (MIT OR Apache-2.0). Their upstream license files remain alongside the source. Polymath adds Android-only document-picker, message-dialog and text/HTML clipboard adapters; desktop backends retain upstream behavior. The Android Activity, private request bridge and mobile controls are Polymath-authored, MIT OR Apache-2.0. AndroidX GameActivity 4.4.0, Core 1.16.0 and AppCompat 1.7.1 use Apache-2.0. Android's launcher image is an unchanged copy of the original `assets/icons/polymath-1024.png`; no new third-party artwork is used. `packaging/platform-notices.py` collects project and embedded-font notices into platform packages.

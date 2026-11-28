@@ -1,6 +1,6 @@
 # Slides
 
-Slides is the presentation workspace. Open a `.pptx`, `.potx`, `.ppsx` or native Deckcraft file from Home to edit it. Reader can preview a presentation locally as an in-memory PDF; **Edit in Slides** opens the original. Polymath preserves the presentation session while you move to another workspace and checks its unsaved state on quit.
+Slides is the presentation workspace. Open a `.pptx`, `.potx`, `.ppsx` or native Deckcraft file from Home to edit it. Reader can preview a presentation locally as an in-memory PDF; **Edit in Slides** opens the original. **Present** in the Reader toolbar or F5 starts a full-screen slide show from the beginning. Shift+F5 starts at the previewed slide. Press Escape to end the show. Polymath preserves the presentation session while you move to another workspace and checks its unsaved state on quit.
 
 Use the slide rail, canvas and editing ribbon to compose the deck. Save an editable presentation or export PDF when you need a shareable fixed-layout copy. Check exported slides visually and reopen the editable file before handing it off, especially when fonts, images or page geometry matter.
 

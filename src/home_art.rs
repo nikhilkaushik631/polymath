@@ -226,6 +226,27 @@ pub fn document(p: &Painter, center: Pos2, workspace: Workspace, dark: bool) {
                 Stroke::new(2.0, Color32::WHITE),
             );
         }
+        Workspace::Compress => {
+            for (offset, size) in [(-32.0, 92.0), (20.0, 65.0)].into_iter() {
+                let file =
+                    Rect::from_center_size(center + vec2(offset, 0.0), vec2(size * 0.72, size));
+                sheet(p, file, dark);
+                for n in 0..3 {
+                    let y = file.top() + 18.0 + n as f32 * 14.0;
+                    block(
+                        p,
+                        pos2(file.left() + 10.0, y),
+                        file.width() - 20.0,
+                        3.0,
+                        134,
+                    );
+                }
+            }
+            p.line_segment(
+                [center + vec2(1.0, 30.0), center + vec2(29.0, 30.0)],
+                Stroke::new(2.0, gray(54)),
+            );
+        }
         Workspace::Home => {}
     }
 }

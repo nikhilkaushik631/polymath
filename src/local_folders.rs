@@ -196,7 +196,7 @@ mod tests {
         }
         let root = std::env::temp_dir();
         let path = root
-            .join("iris-picked-folder")
+            .join("polymath-picked-folder")
             .to_string_lossy()
             .into_owned();
         let prefs: Prefs =
@@ -207,7 +207,7 @@ mod tests {
         for i in 0..100 {
             let _ = add(
                 &mut folders,
-                root.join(format!("iris-folder-{i}"))
+                root.join(format!("polymath-folder-{i}"))
                     .to_string_lossy()
                     .into_owned(),
             );
@@ -222,7 +222,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root =
-            std::env::temp_dir().join(format!("iris-folders-{}-{unique}", std::process::id()));
+            std::env::temp_dir().join(format!("polymath-folders-{}-{unique}", std::process::id()));
         std::fs::create_dir(&root).unwrap();
         let picked = root.join("picked");
         std::fs::create_dir(&picked).unwrap();

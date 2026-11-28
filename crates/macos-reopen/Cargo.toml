@@ -1,0 +1,9 @@
+[package]
+name = "polymath-macos-reopen"
+version = "0.8.2"
+edition = "2024"
+
+[dependencies]
+objc2 = { version = "0.6.4", default-features = false, features = ["std"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSWindow"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSObject", "NSAppleEventDescriptor", "NSAppleEventManager"] }

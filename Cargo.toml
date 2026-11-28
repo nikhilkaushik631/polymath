@@ -1,11 +1,22 @@
 [package]
 name = "polymath"
-version = "0.5.0"
+autobins = false
+version = "0.8.6"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "One local Polymath workspace for documents, images, audio, and video"
 
+[[bin]]
+name = "polymath"
+path = "src/bin/polymath.rs"
+
+[lib]
+name = "polymath_app"
+path = "src/main.rs"
+
 [workspace]
+members = ["crates/mobile-ui", "crates/android-platform"]
+exclude = ["android/native", "vendor/rfd", "vendor/arboard"]
 
 [dependencies]
 eframe = { version = "0.36", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "persistence"] }
@@ -23,6 +34,7 @@ lightcraft-raster = { path = "../lightcraft/crates/raster" }
 lightcraft-raw = { path = "../lightcraft/crates/raw" }
 lightcraft-geom = { path = "../lightcraft/crates/geom" }
 wordcraft-doc = { path = "../writer/crates/doc" }
+wordcraft-formats = { path = "../writer/crates/formats" }
 deckcraft-media = { path = "../slides/crates/media" }
 symphonia = { version = "0.5.5", default-features = false }
 cpal = "0.16"
@@ -33,8 +45,11 @@ deckcraft-engine = { path = "../slides/crates/engine" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rfd = "0.17"
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+resvg = { version = "0.45.1", default-features = false, features = ["text", "system-fonts", "raster-images"] }
 getrandom = "0.4"
+roxmltree = "0.20"
+quick-xml = { version = "0.38.4", features = ["escape-html"] }
 base64 = "0.22"
 csv = "1.3"
 arboard = { version = "3.6", features = ["image-data"] }
@@ -42,10 +57,15 @@ pollster = "1"
 log = "0.4"
 egui_dock = "0.21.1"
 egui-shadcn = { path = "vendor/egui-shadcn" }
+zip = { version = "3", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 fmv-macos-events = "=0.1.0"
 craft-quit = { git = "https://github.com/storytold/craft-libs", rev = "a01382de4f5415b5a7a9133093be47c9488c1b6b", features = ["egui"] }
+dispatch2 = { version = "0.3.1", default-features = false, features = ["std"] }
+objc2 = { version = "0.6.4", default-features = false, features = ["std"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSWindow"] }
+polymath-macos-reopen = { path = "crates/macos-reopen" }
 
 [dev-dependencies]
 egui_kittest = { version = "0.36", features = ["eframe", "wgpu"] }
@@ -55,6 +75,8 @@ lto = "thin"
 codegen-units = 1
 
 [patch.crates-io]
+rfd = { path = "vendor/rfd" }
+arboard = { path = "vendor/arboard" }
 hayro-interpret = { path = "../reader/vendor/hayro-interpret" }
 hayro = { path = "../reader/vendor/hayro" }
 hayro-syntax = { path = "../reader/vendor/hayro-syntax" }
@@ -62,3 +84,8 @@ hayro-jbig2 = { path = "../reader/vendor/hayro-jbig2" }
 lopdf = { path = "../reader/vendor/lopdf" }
 winit = { path = "../reader/vendor/winit" }
 egui-wgpu = { path = "../reader/vendor/egui-wgpu" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.36", default-features = false, features = ["android-game-activity"] }
+polymath-android-platform = { path = "crates/android-platform" }
+android-activity = { version = "0.6.1", features = ["game-activity"] }

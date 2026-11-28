@@ -1,0 +1,11 @@
+# Apple Foundation Models in Polymath
+
+The sparkle action in Reader, PDF Tools and Writer opens **Ask Polymath**. It fills the text field from a PDF or Writer selection. For a source file, it loads at most the first 6,000 characters and says when it has shortened the input. You can replace the text, choose Summarize, Explain or Rewrite, or write your own instruction. Press **Generate** to start. The result remains a suggestion until you copy it or press **Insert into Writer**; the latter uses Writer's normal undoable text insertion.
+
+Polymath 0.5.3 calls Apple's [Foundation Models framework](https://developer.apple.com/foundation-models-framework/) through its signed `PolymathAI` Swift helper. The helper receives one request on standard input, runs `SystemLanguageModel.default`, returns JSON, and exits. It starts only after Generate or an authenticated `app.ai.generate` call. Polymath starts no AI server and does not save prompt or result text to preferences. The helper checks model availability and reports a system error when Apple Intelligence is not ready. This is separate from the bundled Whisper dictation model.
+
+The `fm` command shown in Terminal is a developer CLI. Polymath does not call it. The on-device model was verified here with synthetic text through the supported framework API. Keep requests to 6,000 characters or fewer; the model can still reject a request that exceeds its token context or guardrails.
+
+**Private Cloud Compute:** The currently installed Polymath build has no PCC entitlement, so its cloud option is unavailable and text is never sent to PCC. Apple's [PCC access requirements](https://developer.apple.com/private-cloud-compute/) require an eligible Apple Developer account and an assigned entitlement for app distribution. A future entitled build should use Apple's `PrivateCloudComputeLanguageModel` API, show its availability in the app, and require an explicit cloud choice for each request. The Terminal CLI showing `pcc` as available does not grant this app that entitlement.
+
+Authenticated agent control provides `app.ai.open`, `app.ai.generate {model:"system",text,instruction}`, `app.ai.inspect`, `app.ai.insert` in Writer, and `app.ai.close`. Agent requests are explicit and use the same on-device helper. `model:"pcc"` returns an error in this build.

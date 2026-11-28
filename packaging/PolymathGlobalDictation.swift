@@ -21,6 +21,8 @@ private final class DictationBridge {
     private var recordingURL: URL?
     private var targetPID: pid_t?
     private var language: String
+    private var shortcut: String
+    private var shortcutFlags: NSEvent.ModifierFlags
     private var panel: NSPanel?
     private var panelLabel: NSTextField?
     private var hideGeneration = 0
@@ -28,10 +30,33 @@ private final class DictationBridge {
     private let parentPID: pid_t
     private let hotkeyTest: Bool
 
-    init(language: String, parentPID: pid_t, hotkeyTest: Bool = false) {
+    init(language: String, parentPID: pid_t, shortcut: String = "cmd+option", hotkeyTest: Bool = false) {
         self.language = Self.validLanguage(language) ? language : "auto"
+        self.shortcut = Self.shortcutFlags(shortcut) == nil ? "cmd+option" : shortcut
+        self.shortcutFlags = Self.shortcutFlags(shortcut) ?? [.command, .option]
         self.parentPID = parentPID
         self.hotkeyTest = hotkeyTest
+    }
+
+    private static func shortcutFlags(_ shortcut: String) -> NSEvent.ModifierFlags? {
+        switch shortcut {
+        case "cmd+option": return [.command, .option]
+        case "ctrl+option": return [.control, .option]
+        case "ctrl+shift": return [.control, .shift]
+        case "option+shift": return [.option, .shift]
+        case "cmd+shift": return [.command, .shift]
+        default: return nil
+        }
+    }
+
+    private var shortcutDisplay: String {
+        switch shortcut {
+        case "ctrl+option": return "⌃ + ⌥"
+        case "ctrl+shift": return "⌃ + ⇧"
+        case "option+shift": return "⌥ + ⇧"
+        case "cmd+shift": return "⌘ + ⇧"
+        default: return "⌘ + ⌥"
+        }
     }
 
     private static func validLanguage(_ value: String) -> Bool {
@@ -85,7 +110,7 @@ private final class DictationBridge {
         if monitor == nil {
             monitor = NSEvent.addGlobalMonitorForEvents(matching: [.flagsChanged, .keyDown]) { [weak self] event in
                 if self?.hotkeyTest == true {
-                    self?.send("status", "TEST_EVENT_\(event.keyCode)_\(event.modifierFlags.rawValue)")
+                    self?.send("event", "TEST_EVENT_\(event.keyCode)_\(event.modifierFlags.rawValue)")
                 }
                 if event.type == .flagsChanged {
                     self?.modifierChanged(event)
@@ -101,7 +126,7 @@ private final class DictationBridge {
                 return
             }
             send("status", accessibility
-                ? "Ready · hold ⌘ + ⌥ in any app"
+                ? "Ready · hold \(shortcutDisplay) in any app"
                 : "Shortcut ready · allow Accessibility for automatic paste")
         }
     }
@@ -110,7 +135,7 @@ private final class DictationBridge {
         // macOS combines the left and right variants in modifierFlags. Accept
         // either side, including a mixed pair. The short hold distinguishes
         // dictation from ordinary Command-Option keyboard shortcuts.
-        modifiersHeld = event.modifierFlags.contains([.command, .option])
+        modifiersHeld = event.modifierFlags.contains(shortcutFlags)
         if modifiersHeld && !held && !pending && !suppressedUntilRelease {
             pending = true
             pendingGeneration += 1
@@ -391,6 +416,14 @@ private final class DictationBridge {
                     if command["quit"] as? Bool == true { self.shutdown() }
                     if let language = command["language"] as? String,
                        Self.validLanguage(language) { self.language = language }
+                    if let shortcut = command["shortcut"] as? String,
+                       let flags = Self.shortcutFlags(shortcut) {
+                        self.shortcut = shortcut
+                        self.shortcutFlags = flags
+                        self.modifiersHeld = false
+                        self.cancelPending()
+                        self.send("status", "Ready · hold \(self.shortcutDisplay) in any app")
+                    }
                 }
             }
             DispatchQueue.main.async { self?.shutdown() }
@@ -417,7 +450,18 @@ private final class DictationBridge {
 private struct PolymathHelperMain {
     static func main() {
         let args = CommandLine.arguments
-        if args.contains("--clipboard-self-test") {
+        if let index = args.firstIndex(of: "--clipboard-restore") {
+            guard args.indices.contains(index + 1),
+                  let directory = ProcessInfo.processInfo.environment["POLYMATH_CLIPBOARD_DIR"],
+                  directory.hasPrefix("/"),
+                  restorePolymathClip(id: args[index + 1],
+                                      folder: URL(fileURLWithPath: directory),
+                                      pasteboard: .general) else {
+                FileHandle.standardError.write(Data("Clipboard item unavailable.\n".utf8))
+                exit(1)
+            }
+            print("Copied")
+        } else if args.contains("--clipboard-self-test") {
             print(testPolymathClipboard() ? "PASS: clipboard persistence and pinning" : "FAIL: clipboard history")
         } else if args.contains("--self-test") {
             // The helper must be able to run without either privacy permission.
@@ -427,12 +471,18 @@ private struct PolymathHelperMain {
             DictationBridge(language: "auto", parentPID: 0).testPaste(args[index + 1])
         } else if args.count > 1 && args[1] == "--clipboard" {
             let parent = args.count > 2 ? pid_t(args[2]) ?? 0 : 0
-            let shortcut = args.count > 3 ? args[3] : "cmd+d"
-            runPolymathClipboard(parentPID: parent, shortcut: shortcut)
+            let shortcut = args.count > 3 ? args[3] : "cmd+w"
+            let enabled = args.count <= 4 || args[4] != "paused"
+            let readShortcut = args.count > 5 ? args[5] : "ctrl+option+r"
+            let readerShortcut = args.count > 6 ? args[6] : "ctrl+r"
+            runPolymathClipboard(parentPID: parent, shortcut: shortcut,
+                                 readShortcut: readShortcut,
+                                 readerShortcut: readerShortcut, captureEnabled: enabled)
         } else {
             let language = args.count > 1 ? args[1] : "auto"
             let parent = args.count > 2 ? pid_t(args[2]) ?? 0 : 0
-            DictationBridge(language: language, parentPID: parent,
+            let shortcut = args.count > 3 ? args[3] : "cmd+option"
+            DictationBridge(language: language, parentPID: parent, shortcut: shortcut,
                             hotkeyTest: args.contains("--test-hotkey")).run()
         }
     }

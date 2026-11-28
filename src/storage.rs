@@ -1,4 +1,4 @@
-use crate::Polymath;
+use crate::{Polymath, Workspace};
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -21,11 +21,36 @@ struct Preferences {
     images: Option<lightcraft_ui_egui::state::UiState>,
     voice_language: String,
     global_dictation: bool,
+    #[serde(default = "dictation_shortcut_default")]
+    dictation_shortcut: String,
     #[serde(default = "clipboard_enabled_default")]
     clipboard_enabled: bool,
     #[serde(default = "clipboard_shortcut_default")]
     clipboard_shortcut: String,
+    #[serde(default = "read_aloud_shortcut_default")]
+    read_aloud_shortcut: String,
+    #[serde(default = "reader_shortcut_default")]
+    reader_shortcut: String,
     narration_voice: String,
+    #[serde(default = "narration_rate_default")]
+    narration_rate: u32,
+    open_tabs: OpenTabs,
+}
+
+#[derive(Default, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct OpenTabs {
+    pub(crate) workspace: Workspace,
+    pub(crate) reader: Vec<String>,
+    pub(crate) reader_active: Option<String>,
+    pub(crate) writer: Vec<String>,
+    pub(crate) writer_active: Option<String>,
+    pub(crate) sheets: Vec<String>,
+    pub(crate) sheets_active: Option<String>,
+    pub(crate) slides: Vec<String>,
+    pub(crate) slides_active: Option<String>,
+    pub(crate) images: Vec<u64>,
+    pub(crate) images_active: Option<u64>,
 }
 
 fn clipboard_enabled_default() -> bool {
@@ -33,20 +58,28 @@ fn clipboard_enabled_default() -> bool {
 }
 
 fn clipboard_shortcut_default() -> String {
-    "cmd+d".into()
+    "cmd+w".into()
+}
+fn read_aloud_shortcut_default() -> String {
+    "ctrl+option+r".into()
+}
+fn reader_shortcut_default() -> String {
+    "ctrl+r".into()
+}
+fn dictation_shortcut_default() -> String {
+    "cmd+option".into()
+}
+fn narration_rate_default() -> u32 {
+    190
 }
 fn path() -> Option<PathBuf> {
-    if cfg!(test)
-        || (std::env::var_os("POLYMATH_NO_PREFS").is_some()
-            || std::env::var_os("IRIS_NO_PREFS").is_some())
-    {
+    if cfg!(test) || std::env::var_os("POLYMATH_NO_PREFS").is_some() {
         return None;
     }
     if let Some(path) = std::env::var_os("POLYMATH_PREFS_PATH") {
         return Some(PathBuf::from(path));
     }
-    std::env::var_os("HOME")
-        .map(|h| PathBuf::from(h).join("Library/Application Support/Polymath/preferences.json"))
+    crate::platform_paths::data_dir().map(|p| p.join("preferences.json"))
 }
 impl Polymath {
     /// Remove paths that no longer name files from every Recent list. Favorites
@@ -70,17 +103,7 @@ impl Polymath {
         let Some(path) = path() else {
             return;
         };
-        // Read the previous application's settings on first launch, then save under Polymath.
-        let source = if path.exists() {
-            path
-        } else {
-            std::env::var_os("HOME")
-                .map(|h| {
-                    PathBuf::from(h).join("Library/Application Support/Iris Suite/preferences.json")
-                })
-                .unwrap_or(path)
-        };
-        let Some(p) = fs::read(source)
+        let Some(p) = fs::read(path)
             .ok()
             .and_then(|b| serde_json::from_slice::<Preferences>(&b).ok())
         else {
@@ -91,6 +114,7 @@ impl Polymath {
             self.home_state.reduce_motion = reduce_motion;
         }
         self.recent = p.recent.into_iter().take(16).collect();
+        self.open_tabs_to_restore = p.open_tabs;
         self.folders = p.folders;
         self.reader.restore(&p.reader);
         self.reading_memory = p.reading_memory.load();
@@ -109,20 +133,60 @@ impl Polymath {
             self.voice.language = p.voice_language;
         }
         self.global_dictation.enabled = p.global_dictation;
+        self.global_dictation.shortcut = match p.dictation_shortcut.as_str() {
+            "ctrl+option" | "ctrl+shift" | "option+shift" | "cmd+shift" => p.dictation_shortcut,
+            _ => dictation_shortcut_default(),
+        };
         self.clipboard_history.enabled = p.clipboard_enabled;
         self.clipboard_history.shortcut = if p.clipboard_shortcut.is_empty() {
             clipboard_shortcut_default()
         } else {
             p.clipboard_shortcut
         };
+        self.clipboard_history.read_aloud_shortcut = if p.read_aloud_shortcut.is_empty() {
+            read_aloud_shortcut_default()
+        } else {
+            p.read_aloud_shortcut
+        };
+        // 0.7.6 only supported an in-app ⌘R. Upgrade that default to the
+        // requested global ⌃R without changing other saved custom keys.
+        let requested_reader_shortcut = if p.reader_shortcut == "cmd+r" {
+            reader_shortcut_default()
+        } else if crate::settings::reader_shortcut_allowed(&p.reader_shortcut) {
+            p.reader_shortcut
+        } else {
+            reader_shortcut_default()
+        };
+        self.reader_shortcut = [
+            requested_reader_shortcut.as_str(),
+            "ctrl+r",
+            "ctrl+shift+r",
+            "ctrl+option+shift+r",
+        ]
+        .into_iter()
+        .find(|shortcut| {
+            *shortcut != self.clipboard_history.shortcut
+                && *shortcut != self.clipboard_history.read_aloud_shortcut
+        })
+        .unwrap_or("ctrl+r")
+        .to_owned();
+        self.clipboard_history.reader_shortcut = self.reader_shortcut.clone();
+        // Migrate only the former Pocket name; installed macOS voices keep their names.
+        let narration_voice = if p.narration_voice == "Samantha (Pocket Fast)" {
+            crate::voice::POCKET_VOICE.to_owned()
+        } else {
+            p.narration_voice
+        };
         if self
             .voice
             .voices
             .iter()
-            .any(|(name, _)| name == &p.narration_voice)
+            .any(|(name, _)| name == &narration_voice)
+            || crate::voicebox::profile_id(&narration_voice).is_some()
         {
-            self.voice.voice = p.narration_voice;
+            self.voice.voice = narration_voice;
         }
+        self.voice.rate_wpm = p.narration_rate.clamp(140, 260);
     }
     pub(crate) fn save_preferences(&self) {
         let Some(path) = path() else {
@@ -143,9 +207,14 @@ impl Polymath {
             images: Some(self.images.ui.clone()),
             voice_language: self.voice.language.clone(),
             global_dictation: self.global_dictation.enabled,
+            dictation_shortcut: self.global_dictation.shortcut.clone(),
             clipboard_enabled: self.clipboard_history.enabled,
             clipboard_shortcut: self.clipboard_history.shortcut.clone(),
+            read_aloud_shortcut: self.clipboard_history.read_aloud_shortcut.clone(),
+            reader_shortcut: self.reader_shortcut.clone(),
             narration_voice: self.voice.voice.clone(),
+            narration_rate: self.voice.rate_wpm,
+            open_tabs: self.open_tabs_snapshot(),
         };
         let result = (|| -> Result<(), Box<dyn std::error::Error>> {
             if let Some(parent) = path.parent() {

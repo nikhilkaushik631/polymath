@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob: data:; object-src 'none'; base-uri 'self'" />
+  <title>Iris Motion</title>
+  <link rel="icon" href="/iris-motion.svg" type="image/svg+xml" />
+</head>
+<body>
+  <div class="workspace">
+    <header>
+      <div class="identity"><img src="/iris-motion.svg" width="36" height="36" alt="" /><div><h1>Iris Motion</h1><span>Local 3D workspace</span></div></div>
+      <div class="header-actions"><button id="theme" aria-label="Switch to light theme">Light mode</button><button id="open" class="primary">Open a scene</button><input id="file" type="file" accept=".ply,.splat,.ksplat,.spz" hidden /></div>
+    </header>
+    <main>
+      <section class="viewport" aria-label="Interactive 3D scene" tabindex="0">
+        <div id="canvas"></div>
+        <div class="scene-heading"><span class="eyebrow">SCENE</span><h2 id="scene-name">Orbit study</h2><p id="scene-detail">An original procedural scene</p></div>
+        <div class="viewport-guide">Drag to orbit <span>·</span> Scroll to zoom</div>
+        <div id="drop-hint" hidden>Drop your scene here</div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+      <aside aria-label="Scene controls">
+        <div class="panel-heading"><h2>Scene controls</h2><span class="local-badge">Local</span></div>
+        <section><h3>Playback</h3><button id="play" class="wide" aria-pressed="true">Pause animation</button><div class="label-row"><label for="speed">Rotation speed</label><output id="speed-value" for="speed">1.0×</output></div><input id="speed" type="range" min="0" max="3" step="0.1" value="1" /></section>
+        <section><h3>View</h3><button id="reset" class="wide">Reset camera</button><button id="snapshot" class="wide">Save image</button><p class="hint">Export the current view as a PNG.</p></section>
+        <section><h3>Your files, on your computer</h3><p>Open a Gaussian splat scene to explore it in 3D. Nothing is uploaded.</p><p class="formats">PLY · SPLAT · KSPLAT · SPZ</p><button id="demo" class="text-button">Restore orbit study</button></section>
+        <footer><button id="credits-button" class="text-button">Credits &amp; licenses</button></footer>
+      </aside>
+    </main>
+    <div class="statusbar"><span id="render-state">Preparing scene…</span><span>Three.js · WebGL2</span></div>
+  </div>
+  <dialog id="credits"><h2>Iris Motion</h2><p>A local 3D viewer built with the open-source Spark renderer and Three.js.</p><p>Spark: World Labs Technologies, Inc., MIT. Three.js: Three.js authors, MIT. Original Iris interface, icon, and orbit study: MIT.</p><p>Complete license texts are included with this installation in <code>LICENSE</code> and <code>THIRD-PARTY-NOTICES.txt</code>.</p><button id="close-credits">Close</button></dialog>
+  <script type="module" src="/main.ts"></script>
+</body>
+</html>

@@ -50,6 +50,10 @@ private final class ClipLibrary: ObservableObject {
     var recent: [Clip] { visible.filter { !$0.pinned } }
     var count: Int { clips.count }
 
+    func ignoreCurrentPasteboardChange(_ board: NSPasteboard = .general) {
+        lastChange = board.changeCount
+    }
+
     private var visible: [Clip] {
         let word = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return clips.filter { clip in
@@ -222,7 +226,7 @@ private final class ClipLibrary: ObservableObject {
     }
 }
 
-private enum ClipStyle {
+enum ClipStyle {
     static let background = Color(red: 0.075, green: 0.092, blue: 0.106)
     static let surface = Color(red: 0.105, green: 0.125, blue: 0.145)
     static let elevated = Color(red: 0.155, green: 0.185, blue: 0.205)
@@ -504,20 +508,32 @@ private struct ClipPanelView: View {
     }
 }
 
-private final class ClipboardBridge: NSObject {
+private final class ClipboardBridge: NSObject, NSMenuDelegate {
     private let parentPID: pid_t
     private let library: ClipLibrary
     private var shortcut: String
+    private var readShortcut: String
+    private var readerShortcut: String
+    private var captureEnabled: Bool
     private var hotkey: EventHotKeyRef?
+    private var readHotkey: EventHotKeyRef?
+    private var readerHotkey: EventHotKeyRef?
     private var handler: EventHandlerRef?
     private var panel: NSPanel?
     private var localKeys: Any?
     private var target: NSRunningApplication?
     private var statusItem: NSStatusItem?
+    private var selectionTarget: NSRunningApplication?
+    private var activationObserver: NSObjectProtocol?
+    private lazy var readingHUD = ReadAloudHUD { [weak self] in self?.sendEvent("stopReading") }
 
-    init(parentPID: pid_t, shortcut: String) {
+    init(parentPID: pid_t, shortcut: String, readShortcut: String,
+         readerShortcut: String, captureEnabled: Bool = true) {
         self.parentPID = parentPID
         self.shortcut = shortcut
+        self.readShortcut = readShortcut
+        self.readerShortcut = readerShortcut
+        self.captureEnabled = captureEnabled
         let folder = ProcessInfo.processInfo.environment["POLYMATH_CLIPBOARD_DIR"].map(URL.init(fileURLWithPath:))
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("Polymath/Clipboard History", isDirectory: true)
@@ -530,7 +546,25 @@ private final class ClipboardBridge: NSObject {
         application.setActivationPolicy(.accessory)
         application.finishLaunching()
         installStatusItem()
-        installHotkey(shortcut)
+        // Launch Services can activate an accessory app without delivering rapp.
+        // Route that activation through the parent event loop, rather than only
+        // ordering its native window while the renderer still considers it hidden.
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let self,
+                  let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                  app.processIdentifier == self.parentPID else { return }
+            let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String:Any]] ?? []
+            let visible = windows.contains {
+                ($0[kCGWindowOwnerPID as String] as? Int32) == self.parentPID
+                    && (($0[kCGWindowBounds as String] as? [String:Any])?["Height"] as? Double ?? 0) > 100
+            }
+            if !visible { self.sendEvent("openApp") }
+        }
+        if captureEnabled { installHotkey(shortcut) }
+        installReadHotkey(readShortcut)
+        installReaderHotkey(readerShortcut)
         readCommands()
         Timer.scheduledTimer(withTimeInterval: 0.7, repeats: true) { [weak self] _ in
             guard let self else { return }
@@ -538,7 +572,7 @@ private final class ClipboardBridge: NSObject {
                 self.shutdown()
                 return
             }
-            self.library.capture()
+            if self.captureEnabled { self.library.capture() }
         }
         application.run()
     }
@@ -546,18 +580,149 @@ private final class ClipboardBridge: NSObject {
     private func installStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         guard let button = item.button else { return }
-        let icon = NSImage(systemSymbolName: "camera.aperture", accessibilityDescription: "Polymath")
+        let resource = (Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0]))
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Resources/PolymathMenuBar.png")
+        let icon = NSImage(contentsOf: resource)
+            ?? NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "Polymath")
+        icon?.size = NSSize(width: 18, height: 18)
         icon?.isTemplate = true
         button.image = icon
         button.imageScaling = .scaleProportionallyDown
-        button.toolTip = "Polymath · Open Clipboard History"
-        button.target = self
-        button.action = #selector(openFromStatusItem)
+        button.toolTip = "Polymath · Runs in the menu bar"
+        let menu = NSMenu(title: "Polymath")
+        let open = NSMenuItem(title: "Open Polymath", action: #selector(openAppFromStatusItem), keyEquivalent: "")
+        open.target = self
+        menu.addItem(open)
+        let clipboard = NSMenuItem(title: "Clipboard History", action: #selector(openFromStatusItem), keyEquivalent: "")
+        clipboard.target = self
+        menu.addItem(clipboard)
+        let readSelection = NSMenuItem(title: "Read Selection Aloud", action: #selector(readSelectionFromStatusItem), keyEquivalent: "")
+        readSelection.target = self
+        menu.addItem(readSelection)
+        let stopReading = NSMenuItem(title: "Stop Reading", action: #selector(stopReadingFromStatusItem), keyEquivalent: "")
+        stopReading.target = self
+        menu.addItem(stopReading)
+        menu.addItem(.separator())
+        let quit = NSMenuItem(title: "Quit Polymath", action: #selector(quitAppFromStatusItem), keyEquivalent: "")
+        quit.target = self
+        menu.addItem(quit)
+        menu.delegate = self
+        item.menu = menu
         statusItem = item
     }
 
+    func menuWillOpen(_ menu: NSMenu) {
+        if let front = NSWorkspace.shared.frontmostApplication,
+           front.processIdentifier != getpid() {
+            selectionTarget = front
+        }
+    }
+
+    @objc private func readSelectionFromStatusItem() {
+        let destination = selectionTarget ?? NSWorkspace.shared.frontmostApplication
+        readSelection(in: destination)
+    }
+
+    fileprivate func readSelectionFromHotkey() {
+        readSelection(in: NSWorkspace.shared.frontmostApplication)
+    }
+
+    private func readSelection(in destination: NSRunningApplication?) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            guard let self, let destination,
+                  let text = self.selectedText(in: destination), !text.isEmpty else {
+                self?.sendEvent("readHotkeyStatus", text: "Select text, then press the key. Accessibility access may be needed.")
+                return
+            }
+            self.readingHUD.update(["phase":"preparing", "voice":"Selected voice", "message":"Preparing voice"])
+            self.sendEvent("readHotkeyStatus", text: "Selection sent to Read Aloud")
+            self.sendEvent("readSelection", text: text)
+        }
+    }
+
+    @objc private func stopReadingFromStatusItem() { sendEvent("stopReading") }
+
+    private func selectedText(in app: NSRunningApplication) -> String? {
+        guard AXIsProcessTrusted() else { return nil }
+        let application = AXUIElementCreateApplication(app.processIdentifier)
+        var focused: CFTypeRef?
+        if AXUIElementCopyAttributeValue(application, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+           let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() {
+            let element = focused as! AXUIElement
+            var subrole: CFTypeRef?
+            if AXUIElementCopyAttributeValue(element, kAXSubroleAttribute as CFString, &subrole) == .success,
+               (subrole as? String) == "AXSecureTextField" { return nil }
+            var selected: CFTypeRef?
+            if AXUIElementCopyAttributeValue(element, kAXSelectedTextAttribute as CFString, &selected) == .success,
+               let text = selected as? String, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return String(text.prefix(50_000))
+            }
+        }
+        // Web editors do not always expose AXSelectedText. Copy the current
+        // selection briefly, then restore every original pasteboard item.
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier != app.processIdentifier {
+            _ = app.activate(options: [])
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else { return nil }
+        let board = NSPasteboard.general
+        let saved = (board.pasteboardItems ?? []).map { item in
+            item.types.compactMap { type in item.data(forType: type).map { (type, $0) } }
+        }
+        let before = board.changeCount
+        guard let down = CGEvent(keyboardEventSource: nil, virtualKey: 8, keyDown: true),
+              let up = CGEvent(keyboardEventSource: nil, virtualKey: 8, keyDown: false) else { return nil }
+        down.flags = .maskCommand
+        up.flags = .maskCommand
+        down.post(tap: .cghidEventTap)
+        up.post(tap: .cghidEventTap)
+        Thread.sleep(forTimeInterval: 0.18)
+        guard board.changeCount != before else { return nil }
+        let copiedChange = board.changeCount
+        let text = board.string(forType: .string).map { String($0.prefix(50_000)) }
+        if board.changeCount == copiedChange {
+            board.clearContents()
+            let restored = saved.map { source in
+                let item = NSPasteboardItem()
+                for (type, data) in source { item.setData(data, forType: type) }
+                return item
+            }
+            if !restored.isEmpty { _ = board.writeObjects(restored) }
+            library.ignoreCurrentPasteboardChange(board)
+        }
+        return text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? text : nil
+    }
+
     @objc private func openFromStatusItem() {
-        toggle()
+        show()
+    }
+
+    @objc private func openAppFromStatusItem() {
+        sendEvent("openApp")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self else { return }
+            NSRunningApplication(processIdentifier: self.parentPID)?.activate(options: [.activateAllWindows])
+        }
+    }
+
+    fileprivate func openReaderFromHotkey() {
+        sendEvent("openReader")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self else { return }
+            NSRunningApplication(processIdentifier: self.parentPID)?.activate(options: [.activateAllWindows])
+        }
+    }
+
+    @objc private func quitAppFromStatusItem() { sendEvent("quitApp") }
+
+    private func sendEvent(_ kind: String, text: String? = nil) {
+        var event: [String: String] = ["kind": kind]
+        if let text { event["text"] = text }
+        guard let data = try? JSONSerialization.data(withJSONObject: event),
+              let line = String(data: data, encoding: .utf8) else { return }
+        FileHandle.standardOutput.write(Data((line + "\n").utf8))
     }
 
     private func send(_ message: String) {
@@ -576,9 +741,26 @@ private final class ClipboardBridge: NSObject {
                 DispatchQueue.main.async {
                     guard let self else { return }
                     if command["quit"] as? Bool == true { self.shutdown(); return }
+                    if let reading = command["reading"] as? [String: Any] { self.readingHUD.update(reading) }
                     if command["show"] as? Bool == true { self.show(); return }
                     if let shortcut = command["shortcut"] as? String {
-                        self.installHotkey(shortcut)
+                        self.shortcut = shortcut
+                        if self.captureEnabled { self.installHotkey(shortcut) }
+                    }
+                    if let readShortcut = command["readShortcut"] as? String {
+                        self.installReadHotkey(readShortcut)
+                    }
+                    if let readerShortcut = command["readerShortcut"] as? String {
+                        self.installReaderHotkey(readerShortcut)
+                    }
+                    if let capture = command["capture"] as? Bool {
+                        self.captureEnabled = capture
+                        if capture { self.installHotkey(self.shortcut) }
+                        else {
+                            if let hotkey = self.hotkey { UnregisterEventHotKey(hotkey) }
+                            self.hotkey = nil
+                            self.send("Paused · Clipboard History is off")
+                        }
                     }
                 }
             }
@@ -617,6 +799,68 @@ private final class ClipboardBridge: NSObject {
         send("Ready · press \(display) anywhere")
     }
 
+    private func installReadHotkey(_ requested: String) {
+        guard let (code, modifiers, display) = Self.parse(requested) else {
+            sendEvent("readHotkeyStatus", text: "Choose ⌘, ⌥ or ⌃ with a letter or number.")
+            return
+        }
+        if let readHotkey { UnregisterEventHotKey(readHotkey) }
+        readHotkey = nil
+        if handler == nil {
+            var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
+                                     eventKind: UInt32(kEventHotKeyPressed))
+            let pointer = Unmanaged.passUnretained(self).toOpaque()
+            let result = InstallEventHandler(GetApplicationEventTarget(), clipboardHotkeyHandler,
+                                             1, &type, pointer, &handler)
+            if result != noErr {
+                sendEvent("readHotkeyStatus", text: "Could not watch this shortcut (macOS error \(result)).")
+                return
+            }
+        }
+        var registered: EventHotKeyRef?
+        let identity = EventHotKeyID(signature: 0x50434C50, id: 2)
+        let result = RegisterEventHotKey(code, modifiers, identity,
+                                         GetApplicationEventTarget(), 0, &registered)
+        guard result == noErr, let registered else {
+            sendEvent("readHotkeyStatus", text: "\(display) is used by another app. Choose another key.")
+            return
+        }
+        readHotkey = registered
+        readShortcut = requested
+        sendEvent("readHotkeyStatus", text: "Ready · select text and press \(display)")
+    }
+
+    private func installReaderHotkey(_ requested: String) {
+        guard let (code, modifiers, display) = Self.parse(requested) else {
+            sendEvent("readerHotkeyStatus", text: "Choose ⌘, ⌥ or ⌃ with a letter or number.")
+            return
+        }
+        if let readerHotkey { UnregisterEventHotKey(readerHotkey) }
+        readerHotkey = nil
+        if handler == nil {
+            var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
+                                     eventKind: UInt32(kEventHotKeyPressed))
+            let pointer = Unmanaged.passUnretained(self).toOpaque()
+            let result = InstallEventHandler(GetApplicationEventTarget(), clipboardHotkeyHandler,
+                                             1, &type, pointer, &handler)
+            if result != noErr {
+                sendEvent("readerHotkeyStatus", text: "Could not watch Reader shortcut (macOS error \(result)).")
+                return
+            }
+        }
+        var registered: EventHotKeyRef?
+        let identity = EventHotKeyID(signature: 0x50434C50, id: 3)
+        let result = RegisterEventHotKey(code, modifiers, identity,
+                                         GetApplicationEventTarget(), 0, &registered)
+        guard result == noErr, let registered else {
+            sendEvent("readerHotkeyStatus", text: "\(display) is used by another app. Choose another key.")
+            return
+        }
+        readerHotkey = registered
+        readerShortcut = requested
+        sendEvent("readerHotkeyStatus", text: "Ready · press \(display) in any app")
+    }
+
     private static func parse(_ text: String) -> (UInt32, UInt32, String)? {
         let parts = text.lowercased().split(separator: "+").map(String.init)
         guard let key = parts.last, parts.count >= 2 else { return nil }
@@ -646,7 +890,7 @@ private final class ClipboardBridge: NSObject {
     }
 
     private func show() {
-        library.capture()
+        if captureEnabled { library.capture() }
         library.query = ""
         library.filter = "All"
         library.selectFirstVisible()
@@ -739,8 +983,12 @@ private final class ClipboardBridge: NSObject {
     }
 
     private func shutdown() {
+        if let activationObserver { NSWorkspace.shared.notificationCenter.removeObserver(activationObserver) }
+        readingHUD.hide()
         if let statusItem { NSStatusBar.system.removeStatusItem(statusItem) }
         if let hotkey { UnregisterEventHotKey(hotkey) }
+        if let readHotkey { UnregisterEventHotKey(readHotkey) }
+        if let readerHotkey { UnregisterEventHotKey(readerHotkey) }
         if let handler { RemoveEventHandler(handler) }
         if let localKeys { NSEvent.removeMonitor(localKeys) }
         NSApp.stop(nil)
@@ -773,6 +1021,13 @@ private final class ClipboardBridge: NSObject {
         loaded.capture(board)
         guard let fileClip = loaded.selected, fileClip.kind == "Files" else { return false }
         loaded.togglePin(fileClip)
+        let fileBoard = NSPasteboard.withUniqueName()
+        guard restorePolymathClip(id: fileClip.id, folder: folder, pasteboard: fileBoard),
+              let copiedFiles = fileBoard.readObjects(forClasses: [NSURL.self]) as? [URL],
+              copiedFiles == [file] else { return false }
+        let beforeMissing = fileBoard.changeCount
+        guard !restorePolymathClip(id: "missing-fixture", folder: folder, pasteboard: fileBoard),
+              fileBoard.changeCount == beforeMissing else { return false }
 
         guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 2,
                                             pixelsHigh: 2, bitsPerSample: 8,
@@ -797,14 +1052,51 @@ private final class ClipboardBridge: NSObject {
 
 private func clipboardHotkeyHandler(_ next: EventHandlerCallRef?, _ event: EventRef?,
                                     _ pointer: UnsafeMutableRawPointer?) -> OSStatus {
-    guard let pointer else { return OSStatus(eventNotHandledErr) }
+    guard let pointer, let event else { return OSStatus(eventNotHandledErr) }
     let bridge = Unmanaged<ClipboardBridge>.fromOpaque(pointer).takeUnretainedValue()
-    bridge.toggle()
+    var identity = EventHotKeyID(signature: 0, id: 0)
+    let result = GetEventParameter(event, EventParamName(kEventParamDirectObject),
+                                   EventParamType(typeEventHotKeyID), nil,
+                                   MemoryLayout<EventHotKeyID>.size, nil, &identity)
+    guard result == noErr, identity.signature == 0x50434C50 else {
+        return OSStatus(eventNotHandledErr)
+    }
+    switch identity.id {
+    case 1: bridge.toggle()
+    case 2: bridge.readSelectionFromHotkey()
+    case 3: bridge.openReaderFromHotkey()
+    default: return OSStatus(eventNotHandledErr)
+    }
     return noErr
 }
 
-func runPolymathClipboard(parentPID: pid_t, shortcut: String) {
-    ClipboardBridge(parentPID: parentPID, shortcut: shortcut).run()
+func runPolymathClipboard(parentPID: pid_t, shortcut: String,
+                          readShortcut: String, readerShortcut: String,
+                          captureEnabled: Bool = true) {
+    ClipboardBridge(parentPID: parentPID, shortcut: shortcut,
+                    readShortcut: readShortcut, readerShortcut: readerShortcut,
+                    captureEnabled: captureEnabled).run()
 }
 
 func testPolymathClipboard() -> Bool { ClipboardBridge.selfTest() }
+
+// Explicit one-shot restoration for the native GPUI clipboard surface. No
+// monitor, global shortcut, application activation or capture loop is started.
+func restorePolymathClip(id: String, folder: URL, pasteboard: NSPasteboard) -> Bool {
+    let index = folder.appendingPathComponent("history.json")
+    guard let values = try? index.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]),
+          values.isRegularFile == true,
+          let size = values.fileSize, size <= 32 * 1024 * 1024 else { return false }
+    let library = ClipLibrary(folder: folder, pasteboard: pasteboard)
+    guard let clip = library.clips.first(where: { $0.id == id }),
+          ["Text", "Files", "Images"].contains(clip.kind) else { return false }
+    if clip.kind == "Images" {
+        guard let name = clip.imageName, name == URL(fileURLWithPath: name).lastPathComponent,
+              name.lowercased().hasSuffix(".png"),
+              let image = try? folder.appendingPathComponent("Images").appendingPathComponent(name)
+                .resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]),
+              image.isRegularFile == true,
+              let bytes = image.fileSize, bytes <= 8 * 1024 * 1024 else { return false }
+    }
+    return library.restore(clip, on: pasteboard)
+}

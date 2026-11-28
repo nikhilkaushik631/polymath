@@ -93,10 +93,10 @@ fn clipboard_picture() -> Option<ClipboardPicture> {
     })
 }
 
-pub fn sheets() -> gridcraft_ui_egui::Services {
+pub fn sheets(_ctx: &egui::Context) -> gridcraft_ui_egui::Services {
     // Keep the owner alive: X11/Wayland serve clipboard data from this handle.
     let mut clipboard: Option<arboard::Clipboard> = None;
-    gridcraft_ui_egui::Services {
+    let services = gridcraft_ui_egui::Services {
         pick_folder: Some(Box::new(|| {
             rfd::FileDialog::new()
                 .set_title("Choose a folder for Polymath")
@@ -149,11 +149,29 @@ pub fn sheets() -> gridcraft_ui_egui::Services {
                 .and_then(|p| p.to_str().map(str::to_string))
         })),
         ..Default::default()
-    }
+    };
+    #[cfg(target_os = "android")]
+    let services = {
+        let mut services = services;
+        let inbox = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        services.inbox = Some(inbox.clone());
+        let wake = _ctx.clone();
+        services.open_async = Some(Box::new(move || {
+            android_pick_bytes(inbox.clone(), wake.clone(), "Spreadsheets")
+        }));
+        let wake = _ctx.clone();
+        services.pick_picture_async = Some(Box::new(move |inbox| {
+            android_pick_bytes(inbox, wake.clone(), "Images")
+        }));
+        services.pick_open = None;
+        services.pick_picture = None;
+        services
+    };
+    services
 }
 
-pub fn slides() -> deckcraft_ui_egui::Services {
-    deckcraft_ui_egui::Services {
+pub fn slides(_ctx: &egui::Context) -> deckcraft_ui_egui::Services {
+    let services = deckcraft_ui_egui::Services {
         pick_folder: Some(Box::new(|| {
             rfd::FileDialog::new()
                 .set_title("Choose a folder for Polymath")
@@ -213,5 +231,39 @@ pub fn slides() -> deckcraft_ui_egui::Services {
             Box::new(crate::audio::CpalOut::default()) as Box<dyn deckcraft_media::AudioOut>
         }),
         ..Default::default()
-    }
+    };
+    #[cfg(target_os = "android")]
+    let services = {
+        let mut services = services;
+        let inbox = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        services.inbox = Some(inbox.clone());
+        let wake = _ctx.clone();
+        services.open_async = Some(Box::new(move |_| {
+            android_pick_bytes(inbox.clone(), wake.clone(), "Presentations and media")
+        }));
+        services.pick_open = None;
+        services
+    };
+    services
+}
+
+#[cfg(target_os = "android")]
+fn android_pick_bytes(
+    inbox: std::sync::Arc<std::sync::Mutex<Vec<(String, Vec<u8>)>>>,
+    ctx: egui::Context,
+    title: &'static str,
+) {
+    // The Android Activity must remain free to pause/resume while its system picker is open.
+    let _ = std::thread::Builder::new()
+        .name("Android editor picker".into())
+        .spawn(move || {
+            if let Some(path) = rfd::FileDialog::new().set_title(title).pick_file() {
+                if let Ok(bytes) = std::fs::read(&path) {
+                    if let Ok(mut files) = inbox.lock() {
+                        files.push((path.to_string_lossy().into_owned(), bytes));
+                    }
+                }
+            }
+            ctx.request_repaint();
+        });
 }

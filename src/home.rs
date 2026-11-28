@@ -2,10 +2,7 @@ use crate::{Polymath, Workspace, home_view};
 use egui::{Color32, RichText, Stroke, vec2};
 
 pub(crate) fn system_reduce_motion() -> bool {
-    if cfg!(test)
-        || (std::env::var_os("POLYMATH_NO_PREFS").is_some()
-            || std::env::var_os("IRIS_NO_PREFS").is_some())
-    {
+    if cfg!(test) || std::env::var_os("POLYMATH_NO_PREFS").is_some() {
         return false;
     }
     #[cfg(target_os = "macos")]
@@ -25,12 +22,12 @@ impl Polymath {
         // The toolbar button can take focus on click. Capture the editor field first.
         let focused_before_toolbar = ui.ctx().memory(|memory| memory.focused());
         let chrome = crate::ui_kit::chrome(self.dark);
+        let compact_header = ui.available_width() < 840.0;
         egui::Panel::top("polymath-workspaces")
-            .exact_size(48.0)
+            .exact_size(44.0)
             .frame(
                 egui::Frame::new()
                     .fill(chrome.surface)
-                    .stroke(Stroke::new(1.0, chrome.line))
                     .inner_margin(egui::Margin::symmetric(8, 5)),
             )
             .show(ui, |ui| {
@@ -56,15 +53,15 @@ impl Polymath {
                     ui.add_space(4.0);
                     ui.add(
                         egui::Image::new(egui::include_image!("../assets/icons/polymath.svg"))
-                            .fit_to_exact_size(vec2(28.0, 28.0)),
+                            .fit_to_exact_size(vec2(24.0, 24.0)),
                     );
-                    ui.label(RichText::new("Polymath").size(17.0).strong());
-                    ui.add_space(9.0);
+                    if !compact_header {
+                        ui.label(RichText::new("Polymath").size(16.0).strong());
+                    }
+                    ui.add_space(8.0);
                     ui.separator();
                     ui.add_space(5.0);
-                    if self.active == Workspace::Home {
-                        ui.label(RichText::new("Home").size(13.0).color(chrome.muted));
-                    } else {
+                    if self.active != Workspace::Home {
                         let image = egui::Image::new(Workspace::Home.icon())
                             .fit_to_exact_size(vec2(16.0, 16.0))
                             .tint(ui.visuals().text_color());
@@ -81,61 +78,37 @@ impl Polymath {
                         {
                             self.next = Some(Workspace::Home);
                         }
-                        ui.label(RichText::new("/").size(13.0).color(chrome.muted));
-                        let accent = self.active.accent(self.dark);
-                        let capsule = chrome.hover;
-                        egui::Frame::new()
-                            .fill(capsule)
-                            .stroke(Stroke::new(1.0, chrome.line))
-                            .corner_radius(7)
-                            .inner_margin(egui::Margin::symmetric(9, 4))
-                            .show(ui, |ui| {
-                                ui.horizontal_centered(|ui| {
-                                    ui.add(
-                                        egui::Image::new(self.active.icon())
-                                            .fit_to_exact_size(vec2(15.0, 15.0))
-                                            .tint(accent),
-                                    );
-                                    ui.label(
-                                        RichText::new(self.active.label())
-                                            .size(13.0)
-                                            .strong()
-                                            .color(chrome.ink),
-                                    );
-                                    if self.dirty(self.active) {
-                                        ui.label(RichText::new("•").size(15.0).color(accent));
-                                    }
-                                });
+                        ui.add_space(4.0);
+                    }
+                    let accent = self.active.accent(self.dark);
+                    let active_fill = chrome
+                        .surface
+                        .lerp_to_gamma(accent, if self.dark { 0.15 } else { 0.10 });
+                    egui::Frame::new()
+                        .fill(active_fill)
+                        .corner_radius(8)
+                        .inner_margin(egui::Margin::symmetric(10, 5))
+                        .show(ui, |ui| {
+                            ui.horizontal_centered(|ui| {
+                                ui.spacing_mut().item_spacing.x = 6.0;
+                                ui.add(
+                                    egui::Image::new(self.active.icon())
+                                        .fit_to_exact_size(vec2(16.0, 16.0))
+                                        .tint(accent),
+                                );
+                                ui.label(
+                                    RichText::new(self.active.label())
+                                        .size(13.0)
+                                        .strong()
+                                        .color(chrome.ink),
+                                );
+                                if self.dirty(self.active) {
+                                    ui.label(RichText::new("•").size(15.0).color(accent));
+                                }
                             });
-                    }
-                    if self.active == Workspace::Reader
-                        && let Some(path) = self.current_reader_path()
-                    {
-                        let favorite = self.reading_memory.is_favorite(&path);
-                        let label = if favorite {
-                            "Remove from Favorites"
-                        } else {
-                            "Add to Favorites"
-                        };
-                        if crate::theme_button::icon(
-                            ui,
-                            "star",
-                            label,
-                            self.dark,
-                            favorite,
-                            Workspace::Reader.accent(self.dark),
-                        )
-                        .clicked()
-                        {
-                            self.reading_memory.toggle_favorite(&path);
-                            self.save_preferences();
-                        }
-                    }
+                        });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let ctx = ui.ctx().clone();
-                        if crate::theme_button::show(ui, self.dark).clicked() {
-                            self.set_dark(!self.dark, &ctx);
-                        }
                         if crate::theme_button::icon(
                             ui,
                             "settings",
@@ -208,7 +181,27 @@ impl Polymath {
                                 ctx.request_repaint();
                             }
                         }
+                        if matches!(
+                            self.active,
+                            Workspace::Reader | Workspace::Writer | Workspace::Tools
+                        ) && crate::theme_button::icon(
+                            ui,
+                            "sparkles",
+                            "Ask Apple Intelligence about text",
+                            self.dark,
+                            self.ai.visible,
+                            self.active.accent(self.dark),
+                        )
+                        .clicked()
+                        {
+                            self.open_ai();
+                        }
                         if self.active == Workspace::Reader {
+                            if self.editable_reader_path().is_some() || self.media.is_some() {
+                                ui.add_space(4.0);
+                                ui.separator();
+                                ui.add_space(4.0);
+                            }
                             if let Some(path) = self
                                 .media
                                 .as_ref()
@@ -233,8 +226,24 @@ impl Polymath {
                                 let editor = Workspace::for_path(std::path::Path::new(&path))
                                     .map(|workspace| workspace.label())
                                     .unwrap_or("Writer");
+                                if editor == Workspace::Slides.label()
+                                    && egui_shadcn::Button::new("Present")
+                                        .variant(egui_shadcn::ButtonVariant::Solid)
+                                        .size(egui_shadcn::ButtonSize::Sm)
+                                        .show(
+                                            ui,
+                                            &crate::ui_kit::theme(self.dark, Workspace::Slides),
+                                        )
+                                        .on_hover_text(
+                                            "Start a full-screen slide show · Esc to exit",
+                                        )
+                                        .clicked()
+                                    && let Err(error) = self.present_slides(&path, 0, &ctx)
+                                {
+                                    self.notice = Some(error);
+                                }
                                 if egui_shadcn::Button::new(format!("Edit in {editor}"))
-                                    .variant(egui_shadcn::ButtonVariant::Solid)
+                                    .variant(egui_shadcn::ButtonVariant::Outline)
                                     .size(egui_shadcn::ButtonSize::Sm)
                                     .show(ui, &crate::ui_kit::theme(self.dark, self.active))
                                     .on_hover_text("Open the original file for editing")
@@ -246,7 +255,7 @@ impl Polymath {
                             } else if self.source.is_none()
                                 && self.media.is_none()
                                 && self.image_preview.is_none()
-                                && self.archive_preview.is_none()
+                                && (self.archive_preview.is_none() && self.epub_preview.is_none())
                                 && self.active_office_preview_path().is_none()
                                 && self.reader.first_dirty().is_some()
                                 && ui.button("Save PDF").clicked()
@@ -254,10 +263,22 @@ impl Polymath {
                                 self.reader.run_command("file.save");
                             }
                         }
+                        if self.active == Workspace::Tools
+                            && let Some(index) = self.reader.active
+                            && ui
+                                .button("Close PDF")
+                                .on_hover_text("Close this PDF in PDF Tools")
+                                .clicked()
+                        {
+                            self.reader.request_close_tab(index);
+                        }
                         if !matches!(
                             self.active,
-                            Workspace::Home | Workspace::Reader | Workspace::Tools
-                        ) && egui_shadcn::Button::new("Open…")
+                            Workspace::Home
+                                | Workspace::Reader
+                                | Workspace::Tools
+                                | Workspace::Compress
+                        ) && egui_shadcn::Button::new("Open")
                             .variant(egui_shadcn::ButtonVariant::Outline)
                             .size(egui_shadcn::ButtonSize::Sm)
                             .show(ui, &crate::ui_kit::theme(self.dark, self.active))
@@ -345,6 +366,7 @@ impl Polymath {
             chrome: crate::ui_kit::chrome(self.dark),
             accent: Workspace::Reader.accent(self.dark),
             reduce_motion: self.home_state.reduce_motion,
+            dark: self.dark,
         };
         let recent: Vec<_> = self
             .recent
@@ -369,7 +391,11 @@ impl Polymath {
         let mut selected = None;
         let mut unfavorite = None;
         egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(colors.chrome.canvas).inner_margin(0))
+            .frame(
+                egui::Frame::new()
+                    .fill(colors.chrome.canvas)
+                    .inner_margin(0),
+            )
             .show(ui, |ui| {
                 for font in ui.style_mut().text_styles.values_mut() {
                     font.family = egui::FontFamily::Proportional;
@@ -384,43 +410,78 @@ impl Polymath {
                         let padding = if ui.available_width() < 760.0 { 20 } else { 30 };
                         egui::Frame::new().inner_margin(padding).show(ui, |ui| {
                             ui.set_width(ui.available_width());
-                            ui.horizontal_top(|ui| {
-                                ui.vertical(|ui| {
-                                    ui.label(RichText::new("Reader").size(27.0).strong());
-                                    ui.label(RichText::new("Documents, images and media, in one place.").size(13.0).color(colors.chrome.muted));
-                                });
-                                ui.allocate_ui_with_layout(
-                                    vec2(ui.available_width(), 44.0),
-                                    egui::Layout::right_to_left(egui::Align::Center),
-                                    |ui| {
-                                        let open = egui_shadcn::Button::new("Open a file…")
-                                            .variant(egui_shadcn::ButtonVariant::Solid)
-                                            .min_width(138.0)
-                                            .show(ui, &crate::ui_kit::theme(self.dark, Workspace::Reader))
-                                            .on_hover_text("Open a file in Reader · ⌘O");
-                                        reader_reveal_focus(&open, colors.reduce_motion);
-                                        if open.clicked() {
-                                            choose = true;
-                                        }
-                                    },
-                                );
-                            });
+                            ui.with_layout(
+                                if crate::mobile::enabled(ui.ctx()) {
+                                    egui::Layout::top_down(egui::Align::Min)
+                                } else {
+                                    egui::Layout::left_to_right(egui::Align::Min)
+                                },
+                                |ui| {
+                                    ui.vertical(|ui| {
+                                        ui.label(RichText::new("Reader").size(27.0).strong());
+                                        ui.label(
+                                            RichText::new("A quiet place for everything you open.")
+                                                .size(13.0)
+                                                .color(colors.chrome.muted),
+                                        );
+                                    });
+                                    if !recent.is_empty() || !favorites.is_empty() {
+                                        ui.allocate_ui_with_layout(
+                                            vec2(ui.available_width(), 44.0),
+                                            egui::Layout::right_to_left(egui::Align::Center),
+                                            |ui| {
+                                                let open = egui_shadcn::Button::new("Open a file…")
+                                                    .variant(egui_shadcn::ButtonVariant::Solid)
+                                                    .min_width(138.0)
+                                                    .show(
+                                                        ui,
+                                                        &crate::ui_kit::theme(
+                                                            self.dark,
+                                                            Workspace::Reader,
+                                                        ),
+                                                    )
+                                                    .on_hover_text("Open a file in Reader · ⌘O");
+                                                reader_reveal_focus(&open, colors.reduce_motion);
+                                                if open.clicked() {
+                                                    choose = true;
+                                                }
+                                            },
+                                        );
+                                    }
+                                },
+                            );
                             ui.add_space(18.0);
-                            reader_open_hint(ui, colors);
-                            ui.add_space(24.0);
-                            reader_favorites(ui, colors, &favorites, &mut selected, &mut unfavorite);
-                            ui.add_space(22.0);
-                            reader_section_heading(ui, "Recent files", "clock", recent.len(), colors);
-                            ui.add_space(8.0);
-                            if recent.is_empty() {
-                                egui::Frame::new().fill(colors.chrome.surface).corner_radius(12).inner_margin(20).show(ui, |ui| {
-                                    ui.set_width(ui.available_width());
-                                    ui.label(RichText::new("Start with a file on your Mac").size(15.0).strong());
-                                    ui.add_space(4.0);
-                                    ui.label(RichText::new("Files you open will appear here, with saved reading positions for PDFs and office documents.").size(12.5).color(colors.chrome.muted));
-                                });
+                            if recent.is_empty() && favorites.is_empty() {
+                                choose = reader_open_hint(ui, colors);
                             } else {
-                                reader_file_list(ui, colors, &recent, false, &mut selected, &mut unfavorite);
+                                if !favorites.is_empty() {
+                                    reader_favorites(
+                                        ui,
+                                        colors,
+                                        &favorites,
+                                        &mut selected,
+                                        &mut unfavorite,
+                                    );
+                                    ui.add_space(22.0);
+                                }
+                                if !recent.is_empty() {
+                                    reader_section_heading(
+                                        ui,
+                                        "Recent files",
+                                        "clock",
+                                        recent.len(),
+                                        colors,
+                                    );
+                                    ui.add_space(8.0);
+                                    reader_file_list(
+                                        ui,
+                                        colors,
+                                        &recent,
+                                        false,
+                                        &mut selected,
+                                        &mut unfavorite,
+                                    );
+                                }
                             }
                             ui.add_space(16.0);
                         });
@@ -446,6 +507,7 @@ struct ReaderColors {
     chrome: crate::ui_kit::Chrome,
     accent: Color32,
     reduce_motion: bool,
+    dark: bool,
 }
 
 struct ReaderFile {
@@ -454,38 +516,73 @@ struct ReaderFile {
     available: bool,
 }
 
-fn reader_open_hint(ui: &mut egui::Ui, colors: ReaderColors) {
-    let tint = colors.chrome.surface.lerp_to_gamma(colors.accent, 0.09);
+fn reader_open_hint(ui: &mut egui::Ui, colors: ReaderColors) -> bool {
+    let tint = colors
+        .chrome
+        .surface
+        .lerp_to_gamma(colors.accent, if colors.dark { 0.11 } else { 0.06 });
+    let mut choose = false;
     egui::Frame::new()
         .fill(tint)
-        .corner_radius(12)
-        .inner_margin(16)
+        .stroke(Stroke::new(
+            1.0,
+            colors.chrome.line.lerp_to_gamma(colors.accent, 0.25),
+        ))
+        .corner_radius(14)
+        .inner_margin(24)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                ui.add(
-                    egui::Image::new(Workspace::Reader.icon())
-                        .fit_to_exact_size(vec2(27.0, 27.0))
-                        .tint(colors.accent),
-                );
-                ui.add_space(8.0);
-                ui.vertical(|ui| {
-                    ui.label(
-                        RichText::new("Drop a file here to open it")
-                            .size(14.0)
-                            .strong()
-                            .color(colors.chrome.ink),
-                    );
-                    ui.label(
-                        RichText::new(
-                            "PDF and office files · Text and code · Images, audio and video",
-                        )
-                        .size(12.0)
-                        .color(colors.chrome.muted),
-                    );
-                });
-            });
+            let wide = ui.available_width() >= 730.0;
+            let height = if wide { 94.0 } else { 146.0 };
+            let (rect, _) = ui.allocate_exact_size(
+                vec2(ui.available_width(), height),
+                egui::Sense::hover(),
+            );
+            ui.painter().text(
+                rect.left_top() + vec2(0.0, 2.0),
+                egui::Align2::LEFT_TOP,
+                "OPEN IN READER",
+                egui::FontId::proportional(10.0),
+                colors.accent,
+            );
+            reader_row_text(
+                ui,
+                rect.left_top() + vec2(0.0, 26.0),
+                "Read the file. Keep the original.",
+                20.0,
+                colors.chrome.ink,
+                rect.width() - if wide { 190.0 } else { 0.0 },
+            );
+            reader_row_text(
+                ui,
+                rect.left_top() + vec2(0.0, 62.0),
+                "PDFs, documents, code, images, audio and video. Drop a file anywhere in this window.",
+                12.5,
+                colors.chrome.muted,
+                rect.width() - if wide { 190.0 } else { 0.0 },
+            );
+            let button_rect = if wide {
+                egui::Rect::from_center_size(
+                    rect.right_center() - vec2(76.0, 0.0),
+                    vec2(152.0, 38.0),
+                )
+            } else {
+                egui::Rect::from_min_size(
+                    rect.left_bottom() - vec2(0.0, 38.0),
+                    vec2(152.0, 38.0),
+                )
+            };
+            let button_text = if colors.dark { Color32::BLACK } else { Color32::WHITE };
+            let open = ui.put(
+                button_rect,
+                egui::Button::new(RichText::new("Open a file…").color(button_text))
+                    .fill(colors.accent)
+                    .stroke(Stroke::NONE)
+                    .corner_radius(8),
+            ).on_hover_text("Open a file in Reader · ⌘O");
+            reader_reveal_focus(&open, colors.reduce_motion);
+            choose = open.clicked();
         });
+    choose
 }
 
 fn reader_section_heading(
@@ -603,8 +700,9 @@ fn reader_file_row(
         .unwrap_or(&file.path);
     let parent = path
         .parent()
-        .map(|parent| parent.to_string_lossy())
-        .unwrap_or_default();
+        .and_then(|parent| parent.file_name())
+        .and_then(|name| name.to_str())
+        .unwrap_or("Local file");
     let kind = path
         .extension()
         .and_then(|extension| extension.to_str())
@@ -652,25 +750,29 @@ fn reader_file_row(
         colors.chrome.muted
     };
     let workspace = Workspace::for_path(path).unwrap_or(Workspace::Reader);
+    let icon_back =
+        egui::Rect::from_center_size(open_rect.left_center() + vec2(28.0, 0.0), vec2(34.0, 34.0));
+    ui.painter().rect_filled(
+        icon_back,
+        8,
+        colors
+            .chrome
+            .surface
+            .lerp_to_gamma(colors.accent, if colors.dark { 0.20 } else { 0.10 }),
+    );
     egui::Image::new(workspace.icon())
-        .fit_to_exact_size(vec2(22.0, 22.0))
+        .fit_to_exact_size(vec2(19.0, 19.0))
         .tint(colors.accent)
-        .paint_at(
-            ui,
-            egui::Rect::from_center_size(
-                open_rect.left_center() + vec2(25.0, 0.0),
-                vec2(22.0, 22.0),
-            ),
-        );
+        .paint_at(ui, icon_back.shrink(7.5));
     let detail = if file.available {
-        parent.as_ref()
+        parent
     } else {
         "File unavailable"
     };
-    let text_width = (open_rect.width() - 166.0).max(70.0);
+    let text_width = (open_rect.width() - 184.0).max(70.0);
     reader_row_text(
         ui,
-        open_rect.min + vec2(48.0, 11.0),
+        open_rect.min + vec2(56.0, 11.0),
         name,
         13.0,
         ink,
@@ -678,17 +780,23 @@ fn reader_file_row(
     );
     reader_row_text(
         ui,
-        open_rect.min + vec2(48.0, 33.0),
+        open_rect.min + vec2(56.0, 33.0),
         detail,
         11.5,
         colors.chrome.muted,
         text_width,
     );
+    let badge_width = kind.chars().count() as f32 * 6.5 + 18.0;
+    let badge = egui::Rect::from_min_size(
+        open_rect.right_top() + vec2(-badge_width - 12.0, 10.0),
+        vec2(badge_width, 21.0),
+    );
+    ui.painter().rect_filled(badge, 5, colors.chrome.hover);
     ui.painter().text(
-        open_rect.right_top() + vec2(-12.0, 14.0),
-        egui::Align2::RIGHT_TOP,
+        badge.center(),
+        egui::Align2::CENTER_CENTER,
         kind,
-        egui::FontId::proportional(11.0),
+        egui::FontId::proportional(10.5),
         colors.chrome.muted,
     );
     if file.available

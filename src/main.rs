@@ -8,11 +8,18 @@
     clippy::todo,
     clippy::unreachable
 )]
+mod ai;
+mod android_files;
 mod archive_view;
 mod audio;
 mod automation;
 mod clipboard_history;
+mod compress_engine;
+mod compress_view;
 mod control;
+mod editor_tabs;
+mod epub_document;
+mod epub_view;
 mod file_dialogs;
 mod global_dictation;
 mod home;
@@ -20,9 +27,13 @@ mod home_fonts;
 mod home_view;
 mod image_view;
 mod local_folders;
+#[cfg(target_os = "macos")]
+mod macos_window;
 mod media_queue;
 mod media_view;
+mod mobile;
 mod office_preview;
+mod platform_paths;
 mod print;
 mod reader_memory;
 mod reader_tabs;
@@ -34,8 +45,12 @@ mod theme_button;
 mod ui_kit;
 mod video_editor;
 mod video_pipeline;
+mod video_preview;
 mod voice;
+mod voicebox;
+mod whiteboard;
 mod workspace;
+use eframe::App as _;
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,
@@ -53,22 +68,35 @@ struct Shot {
     issued: bool,
 }
 struct Polymath {
+    mobile: mobile::MobileState,
     reader: pdfcraft_ui_egui::PdfCraftApp,
     source: Option<source_view::SourceFile>,
     media: Option<media_view::MediaView>,
     image_preview: Option<image_view::ImageView>,
     archive_preview: Option<archive_view::ArchiveView>,
+    epub_preview: Option<epub_view::EpubView>,
     active_preview_id: Option<u64>,
     inactive_reader_previews: Vec<reader_tabs::PreviewSlot>,
+    restored_reader_tabs: Vec<reader_tabs::RestoredTab>,
     reader_tab_order: Vec<reader_tabs::TabId>,
+    reader_secondary_tab: Option<reader_tabs::TabId>,
     next_reader_preview_id: u64,
     office_previews: HashMap<pdfcraft_engine::DocId, String>,
     writer: wordcraft_ui_egui::WordApp,
+    writer_inactive: Vec<editor_tabs::WriterSlot>,
+    writer_tab_order: Vec<u64>,
+    writer_active_id: u64,
+    next_writer_tab_id: u64,
+    pending_editor_close: Option<(editor_tabs::Target, String)>,
     sheets: gridcraft_ui_egui::SheetApp,
     slides: deckcraft_ui_egui::SlideApp,
     images: lightcraft_ui_egui::LightcraftApp,
+    image_tabs: Vec<lightcraft_engine::catalog::PhotoId>,
     images_error: Option<String>,
     video_editor: video_editor::VideoEditor,
+    compressor: compress_view::CompressView,
+    android_files: android_files::AndroidFiles,
+    whiteboard: whiteboard::Whiteboard,
     active: Workspace,
     next: Option<Workspace>,
     dark: bool,
@@ -77,6 +105,7 @@ struct Polymath {
     reading_memory: reader_memory::ReaderMemory,
     reading_memory_dirty: bool,
     reading_memory_saved_at: Instant,
+    open_tabs_to_restore: storage::OpenTabs,
     editor_recent_snapshots: [Vec<String>; 4],
     folders: Vec<String>,
     listing: local_folders::LocalFolders,
@@ -84,9 +113,14 @@ struct Polymath {
     notice: Option<String>,
     external_link: Option<String>,
     voice: voice::Voice,
+    ai: ai::AiAssistant,
     global_dictation: global_dictation::GlobalDictation,
     clipboard_history: clipboard_history::ClipboardHistory,
+    reader_shortcut: String,
+    recording_reader_shortcut: bool,
+    reader_shortcut_warning: String,
     settings_page: settings::Page,
+    settings_scroll_key: Option<(settings::Page, bool)>,
     default_apps: settings::DefaultApps,
     format_filter: String,
     quit_requested: bool,
@@ -107,13 +141,77 @@ struct Polymath {
     apple: fmv_macos_events::Inbox,
 }
 impl Polymath {
+    fn close_main_window(&mut self, ctx: &egui::Context) -> bool {
+        self.video_editor.stop_preview();
+        if self.clipboard_history.menu_bar_available() || self.global_dictation.running() {
+            #[cfg(target_os = "macos")]
+            macos_window::hide_later();
+            #[cfg(not(target_os = "macos"))]
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+            true
+        } else {
+            self.quit_requested = true;
+            ctx.request_repaint();
+            false
+        }
+    }
+
+    fn show_main_window(ctx: &egui::Context) {
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        #[cfg(target_os = "macos")]
+        macos_window::show_later();
+    }
+
+    fn selected_text_speech(&mut self, ctx: &egui::Context, allow_pdf_selection: bool) {
+        if self.voice.panel_open || self.voice.voice.is_empty() {
+            return;
+        }
+        let selected = allow_pdf_selection
+            .then(|| {
+                self.reader
+                    .active
+                    .and_then(|index| self.reader.views.get(index))
+                    .and_then(|view| view.selected_text())
+            })
+            .flatten();
+        if selected.is_none() || self.voice.narration.busy() {
+            return;
+        }
+        let palette = ui_kit::chrome(self.dark);
+        egui::Area::new(egui::Id::new("polymath-read-selection"))
+            .order(egui::Order::Foreground)
+            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-20.0, -28.0))
+            .show(ctx, |ui| {
+                egui::Frame::new()
+                    .fill(palette.surface)
+                    .stroke(egui::Stroke::new(1.0, palette.line))
+                    .corner_radius(9)
+                    .inner_margin(egui::Margin::symmetric(9, 7))
+                    .shadow(egui::Shadow::default())
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            if let Some(text) = selected.as_deref()
+                                && ui.button("▶ Read selection aloud").clicked()
+                            {
+                                self.voice.narration.start_text(
+                                    text,
+                                    &self.voice.voice,
+                                    self.voice.rate_wpm,
+                                );
+                            }
+                        });
+                    });
+            });
+    }
+
     fn new(
         ctx: &egui::Context,
         #[cfg(target_os = "macos")] apple: fmv_macos_events::Inbox,
     ) -> Self {
         egui_extras::install_image_loaders(ctx);
         home_fonts::install(ctx);
-        ctx.set_zoom_factor(1.25);
+        ctx.set_zoom_factor(if mobile::enabled(ctx) { 1.0 } else { 1.25 });
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
         let (hook, dialogs) = file_dialogs::hook(ctx);
         let mut reader = pdfcraft_ui_egui::PdfCraftApp::new();
@@ -123,14 +221,10 @@ impl Polymath {
         let mut image_session = lightcraft_engine::Session::new()
             .with_fs()
             .with_system_clock();
-        let images_error = if cfg!(test)
-            || std::env::var_os("POLYMATH_NO_PREFS").is_some()
-            || std::env::var_os("IRIS_NO_PREFS").is_some()
-        {
+        let images_error = if cfg!(test) || std::env::var_os("POLYMATH_NO_PREFS").is_some() {
             None
-        } else if let Some(home) = std::env::var_os("HOME") {
-            let library = std::path::PathBuf::from(home)
-                .join("Library/Application Support/Polymath/Images Library");
+        } else if let Some(data) = platform_paths::data_dir() {
+            let library = data.join("Images Library");
             image_session
                 .open_library(&library, false)
                 .err()
@@ -153,31 +247,48 @@ impl Polymath {
             services::writer(hook),
         );
         writer.host_external_links = true;
-        let mut sheets =
-            gridcraft_ui_egui::SheetApp::new(gridcraft_engine::Session::new(), services::sheets());
+        writer.host_file_tabs = true;
+        let mut sheets = gridcraft_ui_egui::SheetApp::new(
+            gridcraft_engine::Session::new(),
+            services::sheets(ctx),
+        );
         sheets.host_external_links = true;
         sheets.embedded_host = true;
-        let mut slides =
-            deckcraft_ui_egui::SlideApp::new(deckcraft_engine::Session::new(), services::slides());
+        let mut slides = deckcraft_ui_egui::SlideApp::new(
+            deckcraft_engine::Session::new(),
+            services::slides(ctx),
+        );
         slides.host_external_links = true;
         slides.embedded_host = true;
         let mut app = Self {
+            mobile: mobile::MobileState::default(),
             reader,
             source: None,
             media: None,
             image_preview: None,
             archive_preview: None,
+            epub_preview: None,
             active_preview_id: None,
             inactive_reader_previews: Vec::new(),
+            restored_reader_tabs: Vec::new(),
             reader_tab_order: Vec::new(),
+            reader_secondary_tab: None,
             next_reader_preview_id: 1,
             office_previews: HashMap::new(),
             writer,
+            writer_inactive: Vec::new(),
+            writer_tab_order: Vec::new(),
+            writer_active_id: 1,
+            next_writer_tab_id: 2,
+            pending_editor_close: None,
             sheets,
             slides,
             images,
+            image_tabs: Vec::new(),
             images_error,
             video_editor: video_editor::VideoEditor::new(),
+            compressor: compress_view::CompressView::default(),
+            whiteboard: whiteboard::Whiteboard::default(),
             active: Workspace::Home,
             next: None,
             dark: false,
@@ -186,6 +297,7 @@ impl Polymath {
             reading_memory: reader_memory::ReaderMemory::default(),
             reading_memory_dirty: false,
             reading_memory_saved_at: Instant::now(),
+            open_tabs_to_restore: storage::OpenTabs::default(),
             editor_recent_snapshots: Default::default(),
             folders: vec![],
             listing: Default::default(),
@@ -193,12 +305,18 @@ impl Polymath {
                 reduce_motion: home::system_reduce_motion(),
                 ..Default::default()
             },
+            android_files: android_files::AndroidFiles::default(),
             notice: None,
             external_link: None,
             voice: voice::Voice::default(),
+            ai: ai::AiAssistant::default(),
             global_dictation: global_dictation::GlobalDictation::default(),
             clipboard_history: clipboard_history::ClipboardHistory::default(),
+            reader_shortcut: "ctrl+r".into(),
+            recording_reader_shortcut: false,
+            reader_shortcut_warning: String::new(),
             settings_page: settings::Page::default(),
+            settings_scroll_key: None,
             default_apps: settings::DefaultApps::default(),
             format_filter: String::new(),
             quit_requested: false,
@@ -216,18 +334,11 @@ impl Polymath {
         };
         if !cfg!(test) {
             app.load_preferences();
-            if (std::env::var_os("POLYMATH_NO_PREFS").is_none()
-                && std::env::var_os("IRIS_NO_PREFS").is_none())
-                && let Some(home) = std::env::var_os("HOME")
+            app.whiteboard.load();
+            if std::env::var_os("POLYMATH_NO_PREFS").is_none()
+                && let Some(data) = platform_paths::data_dir()
             {
-                let support = std::path::PathBuf::from(home).join("Library/Application Support");
-                let recovery = support.join("Polymath/recovery");
-                let legacy = support.join("Iris Suite/recovery");
-                let recovery = if !recovery.exists() && legacy.exists() {
-                    legacy
-                } else {
-                    recovery
-                };
+                let recovery = data.join("recovery");
                 app.reader
                     .enable_recovery(pdfcraft_ui_egui::RecoveryStore::new(
                         recovery.join("reader"),
@@ -245,13 +356,13 @@ impl Polymath {
         }
         app.apply_theme();
         app.home_theme(ctx);
-        if app.global_dictation.enabled {
+        app.restore_open_tabs(ctx);
+        if cfg!(target_os = "macos") && app.global_dictation.enabled {
             app.global_dictation
                 .set_enabled(true, ctx, &app.voice.language);
         }
-        if app.clipboard_history.enabled
+        if cfg!(target_os = "macos")
             && std::env::var_os("POLYMATH_NO_PREFS").is_none()
-            && std::env::var_os("IRIS_NO_PREFS").is_none()
             && !cfg!(test)
         {
             app.clipboard_history.start(ctx);
@@ -270,7 +381,10 @@ impl Polymath {
             Workspace::Home => false,
             Workspace::Reader => self.reader.first_dirty().is_some(),
             Workspace::Tools => false,
-            Workspace::Writer => self.writer.session.dirty,
+            Workspace::Writer => {
+                self.writer.session.dirty
+                    || self.writer_inactive.iter().any(|slot| slot.session.dirty)
+            }
             Workspace::Sheets => {
                 self.sheets.editor.is_some()
                     || self.sheets.text_box_editor.is_some()
@@ -289,6 +403,9 @@ impl Polymath {
             Workspace::Video => {
                 self.video_editor.has_unsaved_work() || self.video_editor.has_export_running()
             }
+            Workspace::Compress => self.compressor.has_running(),
+            Workspace::Whiteboard => self.whiteboard.has_unsaved_work(),
+            Workspace::Android => self.android_files.busy(),
         }
     }
     fn dirty_workspaces(&self) -> Vec<Workspace> {
@@ -301,6 +418,10 @@ impl Polymath {
         if self.active == w {
             return;
         }
+        if self.active == Workspace::Video {
+            self.video_editor.stop_preview();
+        }
+        self.pending_editor_close = None;
         if self.active == Workspace::Reader && w != Workspace::Reader {
             if let Some(media) = &mut self.media {
                 media.pause();
@@ -313,6 +434,11 @@ impl Polymath {
             {
                 image.set_fullscreen(ctx, false);
             }
+            if let Some(epub) = &mut self.epub_preview
+                && epub.fullscreen
+            {
+                epub.set_fullscreen(ctx, false);
+            }
         }
         self.active = w;
         if matches!(
@@ -323,8 +449,11 @@ impl Polymath {
                 | Workspace::Sheets
                 | Workspace::Images
                 | Workspace::Video
+                | Workspace::Compress
+                | Workspace::Whiteboard
+                | Workspace::Android
         ) {
-            ctx.set_zoom_factor(1.25);
+            ctx.set_zoom_factor(if mobile::enabled(ctx) { 1.0 } else { 1.25 });
         }
         ctx.all_styles_mut(|style| *style = egui::Style::default());
         // Each editor installs its own named fonts. Reinstall only on activation, never rebuild sessions.
@@ -342,7 +471,7 @@ impl Polymath {
                 if self.source.is_some()
                     || self.media.is_some()
                     || self.image_preview.is_some()
-                    || self.archive_preview.is_some()
+                    || (self.archive_preview.is_some() || self.epub_preview.is_some())
                 {
                     home_fonts::install(ctx);
                     self.home_theme(ctx);
@@ -366,6 +495,14 @@ impl Polymath {
             Workspace::Slides => self.slides.activate_in_host(),
             Workspace::Images => self.images.activate_in_host(ctx),
             Workspace::Video => {
+                home_fonts::install(ctx);
+                self.home_theme(ctx);
+            }
+            Workspace::Compress => {
+                home_fonts::install(ctx);
+                self.home_theme(ctx);
+            }
+            Workspace::Whiteboard | Workspace::Android => {
                 home_fonts::install(ctx);
                 self.home_theme(ctx);
             }
@@ -394,12 +531,16 @@ impl Polymath {
         self.dark = dark;
         self.apply_theme();
         match self.active {
-            Workspace::Home | Workspace::Video => self.home_theme(ctx),
+            Workspace::Home
+            | Workspace::Video
+            | Workspace::Compress
+            | Workspace::Whiteboard
+            | Workspace::Android => self.home_theme(ctx),
             Workspace::Reader
                 if self.source.is_some()
                     || self.media.is_some()
                     || self.image_preview.is_some()
-                    || self.archive_preview.is_some() =>
+                    || (self.archive_preview.is_some() || self.epub_preview.is_some()) =>
             {
                 self.home_theme(ctx)
             }
@@ -472,8 +613,28 @@ impl Polymath {
         self.open(path, ctx).map(|_| ())
     }
     fn open_for_edit(&mut self, path: &str, ctx: &egui::Context) -> Result<Value, String> {
-        if archive_view::is_archive(Path::new(path)) {
+        if archive_view::is_archive(Path::new(path)) || epub_view::is_epub(Path::new(path)) {
             return self.open_in_reader(path, ctx);
+        }
+        if Path::new(path)
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
+        {
+            if !Path::new(path).is_file() {
+                return Err(format!("File not found: {path}"));
+            }
+            self.activate(Workspace::Tools, ctx);
+            self.reader.open_recent(path);
+            self.reader.mode = pdfcraft_ui_egui::Mode::Edit;
+            self.reader.left = pdfcraft_ui_egui::LeftPanel::Tool("edit");
+            self.reader.left_open = true;
+            self.reader.right = None;
+            self.sync_reader_tabs();
+            self.recent.retain(|recent| recent != path);
+            self.recent.insert(0, path.to_owned());
+            self.recent.truncate(16);
+            return Ok(json!({"workspace":"tools","requested":path}));
         }
         if workspace::is_video_path(Path::new(path)) {
             self.video_editor.add_clip_path(path.into(), ctx)?;
@@ -485,6 +646,20 @@ impl Polymath {
         }
         self.open_routed(path, ctx, true)
     }
+
+    fn present_slides(
+        &mut self,
+        path: &str,
+        from: usize,
+        ctx: &egui::Context,
+    ) -> Result<(), String> {
+        if Workspace::for_path(Path::new(path)) != Ok(Workspace::Slides) {
+            return Err("Open a presentation to start a slide show.".into());
+        }
+        self.open_for_edit(path, ctx)?;
+        self.slides.start_show(from, false);
+        Ok(())
+    }
     fn open_routed(
         &mut self,
         path: &str,
@@ -492,7 +667,7 @@ impl Polymath {
         edit: bool,
     ) -> Result<Value, String> {
         let p = Path::new(path);
-        if archive_view::is_archive(p) {
+        if archive_view::is_archive(p) || epub_view::is_epub(p) {
             return self.open_in_reader(path, ctx);
         }
         if !p.is_file() {
@@ -560,8 +735,7 @@ impl Polymath {
             self.activate(w, ctx);
             match w {
                 Workspace::Writer => {
-                    self.writer.run("file.open", json!({"path":path}))?;
-                    self.writer.ui.backstage = false;
+                    self.open_writer_tab(path, ctx)?;
                 }
                 Workspace::Sheets => {
                     self.sheets.run("file.open", json!({"path":path}))?;
@@ -571,7 +745,20 @@ impl Polymath {
                     lightcraft_ui_egui::import::start_paths(&mut self.images, vec![path.into()])?;
                     self.images.ui.view = lightcraft_ui_egui::state::ViewMode::Detail;
                 }
-                Workspace::Home | Workspace::Reader | Workspace::Tools | Workspace::Video => {}
+                Workspace::Tools => {
+                    self.reader.open_recent(path);
+                    self.reader.mode = pdfcraft_ui_egui::Mode::Edit;
+                    self.reader.left = pdfcraft_ui_egui::LeftPanel::Tool("edit");
+                    self.reader.left_open = true;
+                    self.reader.right = None;
+                    self.sync_reader_tabs();
+                }
+                Workspace::Home
+                | Workspace::Reader
+                | Workspace::Video
+                | Workspace::Compress
+                | Workspace::Whiteboard
+                | Workspace::Android => {}
             }
         }
         self.recent.retain(|p| p != path);
@@ -586,6 +773,14 @@ impl Polymath {
             return Err(format!("File not found: {path}"));
         }
         if self.select_reader_path(path, ctx) {
+            self.recent.retain(|item| item != path);
+            self.recent.insert(0, path.to_owned());
+            self.recent.truncate(16);
+            return Ok(json!({"workspace":"reader","requested":path,"readOnly":true}));
+        }
+        if epub_view::is_epub(file) {
+            let preview = epub_view::EpubView::open(file, ctx)?;
+            self.open_reader_preview(reader_tabs::Preview::Epub(preview), ctx);
             self.recent.retain(|item| item != path);
             self.recent.insert(0, path.to_owned());
             self.recent.truncate(16);
@@ -650,10 +845,13 @@ impl Polymath {
             self.reader.host_tabs = true;
             self.reader
                 .open_bytes(&format!("{name} · preview.pdf"), None, pdf)?;
-            let (_, id) = self
+            let (index, id) = self
                 .reader
                 .active_ids()
                 .ok_or("The office preview did not open")?;
+            if let Some(view) = self.reader.views.get_mut(index) {
+                view.presentation = Workspace::for_path(file) == Ok(Workspace::Slides);
+            }
             self.office_previews.insert(id, path.to_owned());
             self.sync_reader_tabs();
             if self.active == Workspace::Reader {
@@ -726,6 +924,9 @@ impl Polymath {
             })
     }
     fn current_reader_path(&self) -> Option<String> {
+        if let Some(epub) = &self.epub_preview {
+            return Some(epub.path.clone());
+        }
         if let Some(archive) = &self.archive_preview {
             return Some(archive.path.clone());
         }
@@ -748,7 +949,7 @@ impl Polymath {
         if self.source.is_some()
             || self.media.is_some()
             || self.image_preview.is_some()
-            || self.archive_preview.is_some()
+            || (self.archive_preview.is_some() || self.epub_preview.is_some())
         {
             return None;
         }
@@ -764,6 +965,31 @@ impl Polymath {
         frame: &eframe::Frame,
         ctx: &egui::Context,
         extensions: &'static [&'static str],
+    ) {
+        self.pick_filtered_with_mode(folder, frame, ctx, extensions, false);
+    }
+    fn pick_for_editor(&mut self, frame: &eframe::Frame, ctx: &egui::Context) {
+        const WRITER: &[&str] = &[
+            "docx", "docm", "dotx", "dotm", "doc", "dot", "odt", "rtf", "md", "txt",
+        ];
+        const SHEETS: &[&str] = &["xlsx", "xlsm", "xltx", "xltm", "xlsb", "ods", "csv", "tsv"];
+        const SLIDES: &[&str] = &["pptx", "potx", "ppsx", "deckcraft"];
+        let extensions = match self.active {
+            Workspace::Writer => WRITER,
+            Workspace::Sheets => SHEETS,
+            Workspace::Slides => SLIDES,
+            Workspace::Images => workspace::IMAGE_EXTENSIONS,
+            _ => return,
+        };
+        self.pick_filtered_with_mode(false, frame, ctx, extensions, true);
+    }
+    fn pick_filtered_with_mode(
+        &mut self,
+        folder: bool,
+        frame: &eframe::Frame,
+        ctx: &egui::Context,
+        extensions: &'static [&'static str],
+        edit: bool,
     ) {
         if self.picker.is_some() {
             return;
@@ -797,7 +1023,7 @@ impl Polymath {
                 );
                 wake.request_repaint();
             }) {
-            Ok(_) => self.picker = Some((folder, self.active == Workspace::Reader, rx)),
+            Ok(_) => self.picker = Some((folder, edit, rx)),
             Err(e) => self.notice = Some(e.to_string()),
         }
     }
@@ -805,18 +1031,18 @@ impl Polymath {
         let answer = self
             .picker
             .as_ref()
-            .and_then(|(folder, preview, rx)| match rx.try_recv() {
-                Ok(v) => Some((*folder, *preview, v)),
-                Err(std::sync::mpsc::TryRecvError::Disconnected) => Some((*folder, *preview, None)),
+            .and_then(|(folder, edit, rx)| match rx.try_recv() {
+                Ok(v) => Some((*folder, *edit, v)),
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => Some((*folder, *edit, None)),
                 _ => None,
             });
-        if let Some((folder, preview, path)) = answer {
+        if let Some((folder, edit, path)) = answer {
             self.picker = None;
             if let Some(path) = path {
                 let result = if folder {
                     local_folders::add(&mut self.folders, path).map(|_| ())
-                } else if preview {
-                    self.open_in_reader(&path, ctx).map(|_| ())
+                } else if edit {
+                    self.open_for_edit(&path, ctx).map(|_| ())
                 } else {
                     self.open(&path, ctx).map(|_| ())
                 };
@@ -827,21 +1053,64 @@ impl Polymath {
         }
     }
     fn summary(&self) -> Value {
-        json!({"application":"Polymath","workspace":self.active,"dark":self.dark,"dirtyWorkspaces":self.dirty_workspaces(),"quitConfirmation":self.quit_requested,"localFolders":self.folders,"recent":self.recent,"readerTabs":self.reader_tabs_json(),"source":self.source.as_ref().map(|file| json!({"path":file.path,"language":file.language,"lines":file.line_count()})),"imagePreview":self.image_preview.as_ref().map(|image| image.inspect()),"archivePreview":self.archive_preview.as_ref().map(|archive| archive.inspect()),"media":self.media.as_ref().map(|media| media.inspect()),"videoEditor":self.video_editor.inspect(),"editors":{"reader":self.reader.session.docs().len(),"writer":1,"sheets":self.sheets.session.documents().len(),"slides":self.slides.session.documents().len(),"images":self.images.session.catalog.len(),"video":self.video_editor.inspect()["clipCount"]},"imagesError":self.images_error})
+        json!({"application":"Polymath","workspace":self.active,"dark":self.dark,"dirtyWorkspaces":self.dirty_workspaces(),"quitConfirmation":self.quit_requested,"localFolders":self.folders,"recent":self.recent,"readerTabs":self.reader_tabs_json(),"source":self.source.as_ref().map(|file| json!({"path":file.path,"language":file.language,"lines":file.line_count()})),"imagePreview":self.image_preview.as_ref().map(|image| image.inspect()),"epubPreview":self.epub_preview.as_ref().map(|epub| epub.inspect()),"archivePreview":self.archive_preview.as_ref().map(|archive| archive.inspect()),"media":self.media.as_ref().map(|media| media.inspect()),"videoEditor":self.video_editor.inspect(),"editors":{"reader":self.reader.session.docs().len(),"writer":1,"sheets":self.sheets.session.documents().len(),"slides":self.slides.session.documents().len(),"images":self.images.session.catalog.len(),"video":self.video_editor.inspect()["clipCount"]},"imagesError":self.images_error})
+    }
+    fn reader_content_ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        if let Some(source) = &mut self.source {
+            source_view::show(ui, source, self.dark);
+            if let Some(text) = source.take_read_aloud_request() {
+                self.voice
+                    .narration
+                    .start_text(&text, &self.voice.voice, self.voice.rate_wpm);
+            }
+            self.selected_text_speech(ui.ctx(), false);
+        } else if let Some(media) = &mut self.media {
+            media.show(ui, self.dark);
+        } else if let Some(image) = &mut self.image_preview {
+            let path = image.path.clone();
+            if image.show(ui, self.dark)
+                && let Err(error) = self.open_for_edit(&path, ui.ctx())
+            {
+                self.notice = Some(error);
+            }
+        } else if let Some(epub) = &mut self.epub_preview {
+            epub.show(
+                ui,
+                self.dark,
+                !self.voice.panel_open
+                    && !self.ai.visible
+                    && self.notice.is_none()
+                    && self.external_link.is_none()
+                    && !self.quit_requested
+                    && self.picker.is_none(),
+            );
+        } else if let Some(archive) = &mut self.archive_preview {
+            archive.show(ui, frame, self.dark);
+        } else if self.reader.active.is_none() {
+            self.reader_landing(ui, frame);
+        } else {
+            self.reader.ui(ui, frame);
+            self.selected_text_speech(ui.ctx(), true);
+        }
     }
 }
 impl eframe::App for Polymath {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         if !self.force_quit {
+            let mut close_requested = false;
             for viewport in raw.viewports.values_mut() {
                 viewport.events.retain(|e| {
                     if matches!(e, egui::ViewportEvent::Close) {
-                        self.quit_requested = true;
+                        close_requested = true;
                         false
                     } else {
                         true
                     }
                 });
+            }
+            if close_requested {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.close_main_window(ctx);
             }
             if self.quit_requested {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -849,7 +1118,13 @@ impl eframe::App for Polymath {
         }
         let mut switch = None;
         let mut open = false;
+        let recording_shortcut = self.recording_reader_shortcut
+            || self.clipboard_history.recording_shortcut
+            || self.clipboard_history.recording_read_aloud_shortcut;
         raw.events.retain(|e| {
+            if recording_shortcut {
+                return true;
+            }
             if let egui::Event::Key {
                 key,
                 pressed: true,
@@ -879,8 +1154,24 @@ impl eframe::App for Polymath {
                     egui::Key::Num5 => switch = Some(Workspace::Images),
                     egui::Key::Num6 => switch = Some(Workspace::Tools),
                     egui::Key::Num7 => switch = Some(Workspace::Video),
-                    _ => return true,
+                    egui::Key::Num8 => switch = Some(Workspace::Compress),
+                    egui::Key::Num9 => switch = Some(Workspace::Whiteboard),
+                    _ => {}
                 }
+                if switch.is_some() {
+                    return false;
+                }
+            }
+            if let egui::Event::Key {
+                key,
+                pressed: true,
+                modifiers,
+                ..
+            } = e
+                && settings::shortcut_from_key(*key, *modifiers)
+                    .is_some_and(|shortcut| shortcut == self.reader_shortcut)
+            {
+                switch = Some(Workspace::Reader);
                 return false;
             }
             true
@@ -889,16 +1180,23 @@ impl eframe::App for Polymath {
             self.next = Some(w);
         }
         if open {
-            ctx.data_mut(|d| d.insert_temp(egui::Id::new("iris-open"), true));
+            ctx.data_mut(|d| d.insert_temp(egui::Id::new("polymath-open"), true));
         }
         for f in std::mem::take(&mut raw.dropped_files) {
-            if let Some(path) = f.path().to_str()
-                && let Err(e) = self.open(path, ctx)
-            {
-                self.notice = Some(e);
+            if let Some(path) = f.path().to_str() {
+                let result = if self.active == Workspace::Compress {
+                    self.compressor.add(std::path::PathBuf::from(path))
+                } else if self.active == Workspace::Whiteboard {
+                    self.whiteboard.add_image_path(std::path::Path::new(path))
+                } else {
+                    self.open(path, ctx).map(|_| ())
+                };
+                if let Err(error) = result {
+                    self.notice = Some(error);
+                }
             }
         }
-        if let Some(result) = self.voice.poll() {
+        if let Some(result) = self.voice.poll(ctx) {
             if result.workspace == self.active {
                 if let Some(focus) = result.focus {
                     ctx.memory_mut(|memory| memory.request_focus(focus));
@@ -935,9 +1233,19 @@ impl eframe::App for Polymath {
                 if self.source.is_none()
                     && self.media.is_none()
                     && self.image_preview.is_none()
-                    && self.archive_preview.is_none() =>
+                    && (self.archive_preview.is_none() && self.epub_preview.is_none()) =>
             {
                 self.reader.raw_input_hook(ctx, raw)
+            }
+            Workspace::Reader => {
+                if let Some(reader_tabs::TabId::Pdf(id)) = self.reader_secondary_tab
+                    && let Some(index) = self.reader.views.iter().position(|view| view.id == id)
+                {
+                    let previous = self.reader.active;
+                    self.reader.active = Some(index);
+                    self.reader.raw_input_hook(ctx, raw);
+                    self.reader.active = previous;
+                }
             }
             Workspace::Tools => self.reader.raw_input_hook(ctx, raw),
             Workspace::Writer => self.writer.raw_input_hook(raw),
@@ -948,16 +1256,22 @@ impl eframe::App for Polymath {
         }
     }
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        #[cfg(target_os = "android")]
+        self.android_tick(ctx);
         #[cfg(target_os = "macos")]
         for event in self.apple.drain() {
             match event {
                 fmv_macos_events::Event::Open(paths) => {
+                    let has_paths = !paths.is_empty();
                     for p in paths {
                         if let Some(p) = p.to_str()
                             && let Err(e) = self.open(p, ctx)
                         {
                             self.notice = Some(e);
                         }
+                    }
+                    if has_paths {
+                        Self::show_main_window(ctx);
                     }
                 }
                 fmv_macos_events::Event::Quit => self.quit_requested = true,
@@ -968,10 +1282,14 @@ impl eframe::App for Polymath {
         }
         self.poll_picker(ctx);
         if ctx
-            .data_mut(|d| d.remove_temp::<bool>(egui::Id::new("iris-open")))
+            .data_mut(|d| d.remove_temp::<bool>(egui::Id::new("polymath-open")))
             .unwrap_or(false)
         {
-            self.pick(false, frame, ctx);
+            if self.active == Workspace::Compress {
+                self.compressor.pick_files(frame, ctx);
+            } else {
+                self.pick(false, frame, ctx);
+            }
         }
         self.poll_control(ctx, frame);
         match self.active {
@@ -980,17 +1298,28 @@ impl eframe::App for Polymath {
                 if self.source.is_none()
                     && self.media.is_none()
                     && self.image_preview.is_none()
-                    && self.archive_preview.is_none() =>
+                    && (self.archive_preview.is_none() && self.epub_preview.is_none()) =>
             {
                 self.reader.logic(ctx, frame)
             }
-            Workspace::Reader => {}
+            Workspace::Reader => {
+                if let Some(reader_tabs::TabId::Pdf(id)) = self.reader_secondary_tab
+                    && let Some(index) = self.reader.views.iter().position(|view| view.id == id)
+                {
+                    let previous = self.reader.active;
+                    self.reader.active = Some(index);
+                    self.reader.logic(ctx, frame);
+                    self.reader.active = previous;
+                }
+            }
             Workspace::Tools => self.reader.logic(ctx, frame),
             Workspace::Writer => self.writer.logic(ctx),
             Workspace::Sheets => self.sheets.logic(ctx),
             Workspace::Slides => self.slides.logic(ctx),
             Workspace::Images => self.images.logic(ctx),
             Workspace::Video => {}
+            Workspace::Compress => {}
+            Workspace::Whiteboard | Workspace::Android => {}
         }
         if self.active == Workspace::Reader {
             if let Some(media) = &mut self.media {
@@ -999,8 +1328,30 @@ impl eframe::App for Polymath {
             if let Some(image) = &mut self.image_preview {
                 image.tick(ctx);
             }
+            if let Some(reader_tabs::TabId::Preview(id)) = self.reader_secondary_tab
+                && let Some(slot) = self
+                    .inactive_reader_previews
+                    .iter_mut()
+                    .find(|slot| slot.id == id)
+            {
+                match &mut slot.preview {
+                    reader_tabs::Preview::Media(media) => media.tick(ctx),
+                    reader_tabs::Preview::Image(image) => image.tick(ctx),
+                    _ => {}
+                }
+            }
         }
-        self.video_editor.tick(ctx);
+        self.video_editor.tick(ctx, self.active == Workspace::Video);
+        self.compressor.tick(ctx);
+        self.whiteboard.tick(ctx);
+        for path in self.compressor.take_completed() {
+            if let Some(path) = path.to_str() {
+                self.recent.retain(|recent| recent != path);
+                self.recent.insert(0, path.to_owned());
+                self.recent.truncate(16);
+                self.save_preferences();
+            }
+        }
         if let Some(result) = self.global_dictation.poll() {
             self.voice.last_transcript = result.text;
             self.voice.notice = if result.pasted {
@@ -1009,8 +1360,49 @@ impl eframe::App for Polymath {
                 "Global dictation copied to the clipboard. Paste it where you want it.".into()
             };
         }
+        self.ai.poll(ctx);
         self.global_dictation.sync_language(&self.voice.language);
-        self.clipboard_history.poll();
+        for action in self.clipboard_history.poll() {
+            match action {
+                clipboard_history::ClipboardAction::OpenApp => {
+                    Self::show_main_window(ctx);
+                }
+                clipboard_history::ClipboardAction::OpenReader => {
+                    self.activate(Workspace::Reader, ctx);
+                    Self::show_main_window(ctx);
+                }
+                clipboard_history::ClipboardAction::QuitApp => {
+                    Self::show_main_window(ctx);
+                    self.quit_requested = true;
+                }
+                clipboard_history::ClipboardAction::ReadSelection(text) => {
+                    self.voice
+                        .narration
+                        .start_text(&text, &self.voice.voice, self.voice.rate_wpm);
+                    ctx.request_repaint();
+                }
+                clipboard_history::ClipboardAction::StopReading => {
+                    self.voice.narration.stop();
+                    ctx.request_repaint();
+                }
+            }
+        }
+        let reading_label = if let Some(profile) = voicebox::profile_id(&self.voice.voice) {
+            self.voice
+                .voicebox
+                .profiles
+                .iter()
+                .find(|voice| voice.id == profile)
+                .map(|voice| voice.name.as_str())
+                .unwrap_or("Cloned voice")
+        } else {
+            &self.voice.voice
+        };
+        self.clipboard_history.update_reading(
+            self.voice
+                .narration
+                .hud_state(reading_label, self.home_state.reduce_motion),
+        );
         if self
             .reading_memory
             .sync(&mut self.reader, &self.office_previews)
@@ -1048,7 +1440,7 @@ impl eframe::App for Polymath {
                 if self.source.is_none()
                     && self.media.is_none()
                     && self.image_preview.is_none()
-                    && self.archive_preview.is_none() =>
+                    && (self.archive_preview.is_none() && self.epub_preview.is_none()) =>
             {
                 Some(self.reader.theme == pdfcraft_ui_egui::theme::ThemeKind::Dark)
             }
@@ -1074,15 +1466,38 @@ impl eframe::App for Polymath {
             self.writer.quit_requested = false;
             self.quit_requested = true;
         }
+        self.android_files.poll(ctx);
+        if self.quit_requested {
+            self.android_files.cancel();
+            self.video_editor.stop_preview();
+        }
         if self.quit_requested && self.dirty_workspaces().is_empty() {
             self.force_quit = true;
         }
-        if self.force_quit {
+        if self.force_quit && self.android_files.busy() {
+            self.android_files.cancel();
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        } else if self.force_quit {
             #[cfg(target_os = "macos")]
             if !self.native_quit_scheduled {
                 self.native_quit_scheduled = craft_quit::quit();
             }
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(target_os = "android")]
+            {
+                // Keep the native event loop alive when leaving the task. Finishing
+                // GameActivity cannot restart that loop in the same Android process.
+                self.android_save_work();
+                if let Some(root) = polymath_android_platform::files_dir() {
+                    if let Err(error) = std::fs::write(root.join("background-request"), b"") {
+                        self.notice = Some(format!("Could not background the app: {error}"));
+                    }
+                }
+                self.force_quit = false;
+                self.quit_requested = false;
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            }
+            #[cfg(not(any(target_os = "macos", target_os = "android")))]
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         } else if self.quit_requested {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -1093,68 +1508,117 @@ impl eframe::App for Polymath {
         self.collect_shots(ctx);
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
-        let full_screen = self.active == Workspace::Reader
-            && (self.reader.full_screen
-                && self.source.is_none()
-                && self.media.is_none()
-                && self.image_preview.is_none()
-                && self.archive_preview.is_none()
-                || self.media.as_ref().is_some_and(|media| media.fullscreen)
-                || self
-                    .image_preview
-                    .as_ref()
-                    .is_some_and(|image| image.fullscreen));
+        // egui's root UI spans the entire viewport, including Android system bars.
+        // Lay out the mobile shell inside the live content insets (also updated by IME).
+        let mut phone_ui;
+        let ui = if self.mobile.enabled {
+            let content = ui.ctx().content_rect();
+            phone_ui = ui.new_child(
+                egui::UiBuilder::new()
+                    .id_salt("phone_content")
+                    .max_rect(content),
+            );
+            phone_ui.set_clip_rect(content);
+            &mut phone_ui
+        } else {
+            ui
+        };
+        if self.mobile.enabled {
+            ui.painter()
+                .rect_filled(ui.max_rect(), 0.0, ui_kit::chrome(self.dark).canvas);
+        }
+        if self.active == Workspace::Reader
+            && ui.ctx().input(|input| input.key_pressed(egui::Key::F5))
+            && let Some(path) = self.editable_reader_path()
+            && Workspace::for_path(Path::new(&path)) == Ok(Workspace::Slides)
+        {
+            let from = if ui.ctx().input(|input| input.modifiers.shift) {
+                self.reader
+                    .active
+                    .and_then(|index| self.reader.views.get(index))
+                    .map(|view| view.current)
+                    .unwrap_or(0)
+            } else {
+                0
+            };
+            if let Err(error) = self.present_slides(&path, from, ui.ctx()) {
+                self.notice = Some(error);
+            }
+        }
+        let full_screen = (self.active == Workspace::Slides && self.slides.show.is_some())
+            || self.active == Workspace::Reader
+                && (self.reader.full_screen
+                    && self.source.is_none()
+                    && self.media.is_none()
+                    && self.image_preview.is_none()
+                    && (self.archive_preview.is_none() && self.epub_preview.is_none())
+                    || self.media.as_ref().is_some_and(|media| media.fullscreen)
+                    || self
+                        .epub_preview
+                        .as_ref()
+                        .is_some_and(|epub| epub.fullscreen)
+                    || self
+                        .image_preview
+                        .as_ref()
+                        .is_some_and(|image| image.fullscreen));
+        let mut navigation_sheet = false;
         if !full_screen {
-            self.bar(ui, frame);
-            if self.active == Workspace::Reader {
+            if self.mobile.enabled {
+                navigation_sheet = self.mobile_chrome(ui, frame);
+            } else {
+                self.bar(ui, frame);
+            }
+            if !navigation_sheet && self.active == Workspace::Reader {
                 if self.reader_tabs_ui(ui) {
                     self.pick(false, frame, &ui.ctx().clone());
                 }
+            } else if !navigation_sheet
+                && matches!(
+                    self.active,
+                    Workspace::Writer | Workspace::Sheets | Workspace::Slides | Workspace::Images
+                )
+            {
+                self.editor_tabs_ui(ui, frame);
             }
         }
-        ui.push_id(self.active.label(), |ui| match self.active {
-            Workspace::Home => self.home(ui, frame),
-            Workspace::Reader if self.source.is_some() => {
-                if let Some(source) = &mut self.source {
-                    source_view::show(ui, source, self.dark);
+        // Do not let a hidden editor's floating controls escape its zero-height
+        // canvas and cover the phone navigation sheet.
+        if !navigation_sheet
+            && self.active == Workspace::Reader
+            && self.reader_secondary_tab.is_some()
+            && !full_screen
+        {
+            ui.push_id(self.active.label(), |ui| self.reader_split_ui(ui, frame));
+        } else if !navigation_sheet {
+            ui.push_id(self.active.label(), |ui| match self.active {
+                Workspace::Home if self.mobile.enabled => self.mobile_home(ui, frame),
+                Workspace::Home => self.home(ui, frame),
+                Workspace::Reader => self.reader_content_ui(ui, frame),
+                Workspace::Tools => {
+                    self.reader.ui(ui, frame);
+                    self.selected_text_speech(ui.ctx(), true);
                 }
-            }
-            Workspace::Reader if self.media.is_some() => {
-                if let Some(media) = &mut self.media {
-                    media.show(ui, self.dark);
+                Workspace::Writer => {
+                    self.writer.ui(ui);
+                    self.collect_writer_replacements();
                 }
-            }
-            Workspace::Reader if self.image_preview.is_some() => {
-                if let Some(image) = &mut self.image_preview {
-                    let path = image.path.clone();
-                    if image.show(ui, self.dark)
-                        && let Err(error) = self.open_for_edit(&path, ui.ctx())
-                    {
-                        self.notice = Some(error);
+                Workspace::Sheets => self.sheets.ui(ui),
+                Workspace::Slides => self.slides.ui(ui),
+                Workspace::Images => {
+                    if let Some(error) = &self.images_error {
+                        ui.heading("Images library unavailable");
+                        ui.label(error);
+                    } else {
+                        self.images.ui(ui);
                     }
                 }
-            }
-            Workspace::Reader if self.archive_preview.is_some() => {
-                if let Some(archive) = &mut self.archive_preview {
-                    archive.show(ui, frame, self.dark);
-                }
-            }
-            Workspace::Reader if self.reader.active.is_none() => self.reader_landing(ui, frame),
-            Workspace::Reader => self.reader.ui(ui, frame),
-            Workspace::Tools => self.reader.ui(ui, frame),
-            Workspace::Writer => self.writer.ui(ui),
-            Workspace::Sheets => self.sheets.ui(ui),
-            Workspace::Slides => self.slides.ui(ui),
-            Workspace::Images => {
-                if let Some(error) = &self.images_error {
-                    ui.heading("Images library unavailable");
-                    ui.label(error);
-                } else {
-                    self.images.ui(ui);
-                }
-            }
-            Workspace::Video => self.video_editor.show(ui, frame, self.dark),
-        });
+                Workspace::Video => self.video_editor.show(ui, frame, self.dark),
+                Workspace::Compress => self.compressor.show(ui, frame, self.dark),
+                Workspace::Whiteboard => self.whiteboard.show(ui, frame, self.dark),
+                Workspace::Android => self.android_files.show(ui, frame, self.dark),
+            });
+        }
+        self.ai_window(ui.ctx());
         let requested = match self.active {
             Workspace::Writer => self.writer.external_url_requested.take(),
             Workspace::Sheets => self.sheets.external_url_requested.take(),
@@ -1165,6 +1629,8 @@ impl eframe::App for Polymath {
             self.queue_external_link(address);
         }
         if let Some(address) = self.external_link.clone() {
+            let colors = ui_kit::chrome(self.dark);
+            let accent = Workspace::Reader.accent(self.dark);
             let email = address
                 .get(..7)
                 .is_some_and(|s| s.eq_ignore_ascii_case("mailto:"));
@@ -1174,44 +1640,85 @@ impl eframe::App for Polymath {
                 "Open in browser"
             };
             let mut decision = None;
-            let modal =
-                egui::Modal::new(egui::Id::new("polymath-external-link")).show(ui.ctx(), |ui| {
-                    ui.set_width(440.0);
-                    ui.heading("Open document link?");
-                    ui.label(if email {
-                        "This link will open your default email app."
-                    } else {
-                        "This link will open in your default browser."
-                    });
+            let modal = egui::Modal::new(egui::Id::new("polymath-external-link"))
+                .frame(ui_kit::modal_frame(self.dark))
+                .show(ui.ctx(), |ui| {
+                    ui.set_width(
+                        440.0_f32.min((ui.ctx().content_rect().width() - 64.0).max(160.0)),
+                    );
+                    ui.visuals_mut().override_text_color = Some(colors.ink);
+                    ui.label(
+                        egui::RichText::new("Open document link?")
+                            .size(18.0)
+                            .strong(),
+                    );
+                    ui.add_space(3.0);
+                    ui.label(
+                        egui::RichText::new(if email {
+                            "Continue in your default email app."
+                        } else {
+                            "Continue in your default browser."
+                        })
+                        .size(13.0)
+                        .color(colors.muted),
+                    );
+                    ui.add_space(12.0);
                     if let Some(host) = pdfcraft_engine::links::display_host(&address) {
-                        ui.label(egui::RichText::new(host.ascii).strong());
+                        ui.label(egui::RichText::new(host.ascii).size(14.0).strong());
                         if host.mixed_scripts {
                             ui.colored_label(
-                                egui::Color32::from_rgb(185, 55, 55),
+                                if self.dark {
+                                    egui::Color32::from_rgb(245, 153, 132)
+                                } else {
+                                    egui::Color32::from_rgb(160, 55, 40)
+                                },
                                 "This address mixes letters from different alphabets.",
                             );
                         }
                     }
-                    egui::ScrollArea::vertical()
-                        .max_height(100.0)
+                    egui::Frame::new()
+                        .fill(colors.canvas)
+                        .stroke(egui::Stroke::new(1.0, colors.line))
+                        .corner_radius(8)
+                        .inner_margin(egui::Margin::same(10))
                         .show(ui, |ui| {
-                            ui.add(
-                                egui::Label::new(egui::RichText::new(&address).monospace().small())
-                                    .wrap()
-                                    .selectable(true),
-                            );
+                            egui::ScrollArea::vertical()
+                                .max_height(85.0)
+                                .show(ui, |ui| {
+                                    ui.add(
+                                        egui::Label::new(
+                                            egui::RichText::new(&address).monospace().size(11.5),
+                                        )
+                                        .wrap()
+                                        .selectable(true),
+                                    );
+                                });
                         });
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        if ui.button("Cancel").clicked() {
-                            decision = Some(false);
+                    ui.add_space(14.0);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui
+                            .add(
+                                egui::Button::new(egui::RichText::new(action).color(
+                                    if self.dark {
+                                        egui::Color32::BLACK
+                                    } else {
+                                        egui::Color32::WHITE
+                                    },
+                                ))
+                                .fill(accent)
+                                .corner_radius(7)
+                                .min_size(egui::vec2(108.0, 34.0)),
+                            )
+                            .clicked()
+                        {
+                            decision = Some(true);
                         }
                         if ui.button("Copy address").clicked() {
                             ui.ctx().copy_text(address.clone());
                             decision = Some(false);
                         }
-                        if ui.button(action).clicked() {
-                            decision = Some(true);
+                        if ui.button("Cancel").clicked() {
+                            decision = Some(false);
                         }
                     });
                 });
@@ -1226,38 +1733,86 @@ impl eframe::App for Polymath {
             }
         }
         if self.quit_requested && !self.force_quit {
-            egui::Modal::new(egui::Id::new("iris-quit")).show(ui.ctx(), |ui| {
-                for font in ui.style_mut().text_styles.values_mut() {
-                    font.family = egui::FontFamily::Proportional;
-                }
-                ui.set_width(420.0);
-                ui.heading("Save your changes before leaving Polymath");
-                ui.label("These workspaces have unsaved changes:");
-                for w in self.dirty_workspaces() {
-                    if ui.button(format!("Review {}", w.label())).clicked() {
-                        self.quit_requested = false;
-                        self.next = Some(w);
+            let colors = ui_kit::chrome(self.dark);
+            let danger = if self.dark {
+                egui::Color32::from_rgb(245, 153, 132)
+            } else {
+                egui::Color32::from_rgb(163, 53, 42)
+            };
+            egui::Modal::new(egui::Id::new("polymath-quit"))
+                .frame(ui_kit::modal_frame(self.dark))
+                .show(ui.ctx(), |ui| {
+                    for font in ui.style_mut().text_styles.values_mut() {
+                        font.family = egui::FontFamily::Proportional;
                     }
-                }
-                ui.separator();
-                ui.horizontal(|ui| {
-                    if ui.button("Keep working").clicked() {
-                        self.quit_requested = false;
+                    ui.visuals_mut().override_text_color = Some(colors.ink);
+                    ui.set_width(
+                        420.0_f32.min((ui.ctx().content_rect().width() - 64.0).max(160.0)),
+                    );
+                    ui.label(egui::RichText::new("Unsaved work").size(18.0).strong());
+                    ui.add_space(4.0);
+                    ui.label(
+                        egui::RichText::new("Review these workspaces before quitting.")
+                            .size(13.0)
+                            .color(colors.muted),
+                    );
+                    ui.add_space(12.0);
+                    for w in self.dirty_workspaces() {
+                        let icon =
+                            egui::Image::new(w.icon()).fit_to_exact_size(egui::vec2(16.0, 16.0));
+                        if ui
+                            .add(
+                                egui::Button::image_and_text(icon, format!("Review {}", w.label()))
+                                    .min_size(egui::vec2(ui.available_width(), 34.0)),
+                            )
+                            .clicked()
+                        {
+                            self.quit_requested = false;
+                            self.next = Some(w);
+                        }
                     }
-                    if ui.button("Quit without saving").clicked() {
-                        self.force_quit = true;
-                        ui.ctx().request_repaint();
-                    }
+                    ui.add_space(10.0);
+                    ui.label(
+                        egui::RichText::new("Quitting without saving discards those changes.")
+                            .size(12.0)
+                            .color(colors.muted),
+                    );
+                    ui.add_space(13.0);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    egui::RichText::new("Quit without saving").color(
+                                        if self.dark {
+                                            egui::Color32::BLACK
+                                        } else {
+                                            egui::Color32::WHITE
+                                        },
+                                    ),
+                                )
+                                .fill(danger)
+                                .corner_radius(7)
+                                .min_size(egui::vec2(150.0, 34.0)),
+                            )
+                            .clicked()
+                        {
+                            self.force_quit = true;
+                            ui.ctx().request_repaint();
+                        }
+                        if ui.button("Keep working").clicked() {
+                            self.quit_requested = false;
+                        }
+                    });
                 });
-            });
         }
         if let Some(message) = self.notice.clone() {
             let colors = ui_kit::chrome(self.dark);
             let missing = message.strip_prefix("File not found: ");
-            let modal = egui::Modal::new(egui::Id::new("polymath-notice")).show(ui.ctx(), |ui| {
-                ui.set_width(420.0);
+            let modal = egui::Modal::new(egui::Id::new("polymath-notice"))
+                .frame(ui_kit::modal_frame(self.dark)).show(ui.ctx(), |ui| {
+                ui.set_width(420.0_f32.min((ui.ctx().content_rect().width() - 64.0).max(160.0)));
                 ui.vertical(|ui| {
-                    ui.label(egui::RichText::new(if missing.is_some() { "File unavailable" } else { "Couldn't complete the action" })
+                    ui.label(egui::RichText::new(if missing.is_some() { "File unavailable" } else if message == "A copy was exported." { "Export complete" } else if message == "Export cancelled." { "Export cancelled" } else { "Couldn't complete the action" })
                         .size(18.0).strong().color(colors.ink));
                     ui.add_space(8.0);
                     if let Some(path) = missing {
@@ -1293,6 +1848,9 @@ impl eframe::App for Polymath {
     }
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.save_preferences();
+        self.whiteboard.save();
+        self.clipboard_history.shutdown();
+        self.global_dictation.shutdown();
         self.reader.shutdown_recovery();
         if let Err(error) = self.images.session.close_library() {
             eprintln!("Polymath Images library could not be saved: {error}");
@@ -1300,12 +1858,40 @@ impl eframe::App for Polymath {
         let _ = self.images.shutdown(std::time::Duration::from_secs(2));
     }
 }
-fn main() -> eframe::Result {
+
+/// Entry called by the minimal Android host; all application code remains safe Rust.
+#[cfg(target_os = "android")]
+pub fn run_android(android: android_activity::AndroidApp) -> Result<(), String> {
+    let files = android
+        .internal_data_path()
+        .ok_or("Android did not provide private storage")?;
+    polymath_android_platform::initialize(files)?;
+    let options = eframe::NativeOptions {
+        android_app: Some(android),
+        renderer: eframe::Renderer::Glow,
+        ..Default::default()
+    };
+    eframe::run_native(
+        "Polymath",
+        options,
+        Box::new(move |cc| {
+            let mut app = Polymath::new(&cc.egui_ctx);
+            app.enable_mobile(&cc.egui_ctx);
+            Ok(Box::new(app))
+        }),
+    )
+    .map_err(|error| error.to_string())
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn run_desktop() -> eframe::Result {
+    let mut mobile_preview = false;
     let mut control_path = None;
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
+            "--mobile-preview" => mobile_preview = true,
             "--control" => control_path = args.next().map(std::path::PathBuf::from),
             "--version" => {
                 println!("Polymath {}", env!("CARGO_PKG_VERSION"));
@@ -1313,7 +1899,7 @@ fn main() -> eframe::Result {
             }
             "--help" => {
                 println!(
-                    "Polymath [--control <new-private-endpoint.json>] [files…]\nOne local window for PDFs, documents, spreadsheets, presentations and images."
+                    "Polymath [--mobile-preview] [--control <new-private-endpoint.json>] [files…]\nOne local window for PDFs, documents, spreadsheets, presentations and images."
                 );
                 return Ok(());
             }
@@ -1326,10 +1912,22 @@ fn main() -> eframe::Result {
     }
     #[cfg(target_os = "macos")]
     let (_registration, inbox) = fmv_macos_events::Registration::install();
+    #[cfg(target_os = "macos")]
+    let _reopen_registration = polymath_macos_reopen::Registration::install();
+    #[cfg(target_os = "macos")]
+    let reopen_registration = &_reopen_registration;
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Polymath")
-        .with_inner_size([1440.0, 900.0])
-        .with_min_inner_size([980.0, 650.0])
+        .with_inner_size(if mobile_preview {
+            [412.0, 850.0]
+        } else {
+            [1440.0, 900.0]
+        })
+        .with_min_inner_size(if mobile_preview {
+            [320.0, 480.0]
+        } else {
+            [980.0, 650.0]
+        })
         .with_app_id("local.polymath.app")
         .with_drag_and_drop(true);
     if let Ok(icon) =
@@ -1350,12 +1948,20 @@ fn main() -> eframe::Result {
             {
                 let wake = cc.egui_ctx.clone();
                 inbox.set_wake(move || wake.request_repaint());
+                let wake = cc.egui_ctx.clone();
+                reopen_registration.set_wake(move || {
+                    Polymath::show_main_window(&wake);
+                    wake.request_repaint();
+                });
             }
             let mut app = Polymath::new(
                 &cc.egui_ctx,
                 #[cfg(target_os = "macos")]
                 inbox,
             );
+            if mobile_preview {
+                app.enable_mobile(&cc.egui_ctx);
+            }
             if let Some(path) = control_path {
                 match control::start(path, cc.egui_ctx.clone()) {
                     Ok(s) => app.server = Some(s),
@@ -1367,6 +1973,8 @@ fn main() -> eframe::Result {
                     app.notice = Some(e);
                 }
             }
+            #[cfg(target_os = "macos")]
+            macos_window::show_later();
             Ok(Box::new(app))
         }),
     )
@@ -1428,11 +2036,17 @@ mod tests {
         }
         assert_eq!(app.reader_tabs().len(), 3);
         assert_eq!(app.reader_tabs().iter().filter(|tab| tab.active).count(), 1);
+        let note_id = app.find_reader_tab_by_path(&note).expect("note tab");
+        let pdf_id = app.find_reader_tab_by_path(&pdf).expect("pdf tab");
+        assert!(app.set_reader_secondary_tab(Some(note_id), &ctx));
+        assert_eq!(app.reader_secondary_tab, Some(note_id));
+        assert!(!app.set_reader_secondary_tab(Some(pdf_id), &ctx));
         assert!(app.select_reader_path(&note, &ctx));
         assert_eq!(app.current_reader_path().as_deref(), Some(note.as_str()));
+        assert_eq!(app.reader_secondary_tab, Some(pdf_id));
+        assert!(app.set_reader_secondary_tab(None, &ctx));
         assert!(app.select_reader_path(&table, &ctx));
         assert_eq!(app.current_reader_path().as_deref(), Some(table.as_str()));
-        let note_id = app.find_reader_tab_by_path(&note).expect("note tab");
         assert!(app.close_reader_tab(note_id, &ctx));
         assert_eq!(app.reader_tabs().len(), 2);
         assert!(!app.select_reader_path(&note, &ctx));
@@ -1513,6 +2127,76 @@ mod tests {
         assert_eq!(app.reader_tabs().len(), 1);
         std::fs::remove_dir_all(dir).expect("remove scratch directory");
     }
+    #[test]
+    fn slideshow_ends_when_native_fullscreen_exits_but_waits_for_entry() {
+        let ctx = egui::Context::default();
+        let mut slides = app(&ctx).slides;
+        slides
+            .run("file.new", serde_json::json!({}))
+            .expect("new deck");
+        slides.start_show(0, false);
+        slides.show.as_mut().expect("show").presenter = false;
+        let mut frame = |fullscreen: bool| {
+            let mut input = egui::RawInput::default();
+            input
+                .viewports
+                .get_mut(&egui::ViewportId::ROOT)
+                .expect("root")
+                .fullscreen = Some(fullscreen);
+            let _ = ctx.run_ui(input, |ui| {
+                deckcraft_ui_egui::show::ui(&mut slides, ui);
+            });
+            slides.show.is_some()
+        };
+        assert!(frame(false), "wait for the native fullscreen animation");
+        assert!(frame(true), "continue while fullscreen");
+        assert!(!frame(false), "native Escape must return to the editor");
+    }
+
+    #[test]
+    fn presentation_fullscreen_fits_one_slide_and_restores_reader_view() {
+        use pdfcraft_ui_egui::canvas::{Fit, PageLayout};
+        let ctx = egui::Context::default();
+        let mut reader = pdfcraft_ui_egui::PdfCraftApp::new();
+        let bytes = reader.session.create_blank(960.0, 540.0, 3).unwrap();
+        reader
+            .open_bytes("slides-preview.pdf", None, bytes.as_ref().clone())
+            .unwrap();
+        let index = reader.active.unwrap();
+        let view = &mut reader.views[index];
+        view.presentation = true;
+        view.set_layout(PageLayout::TwoUp);
+        view.set_zoom(1.4);
+        view.go_to_page(1);
+
+        reader.set_full_screen(&ctx, true);
+        reader.set_full_screen(&ctx, true); // Repeated requests must not replace the saved view.
+        let view = &mut reader.views[index];
+        assert_eq!(
+            (view.layout, view.fit, view.current),
+            (PageLayout::Single, Fit::Page, 1)
+        );
+        view.step_page(true);
+        assert_eq!(view.current, 2);
+        reader.set_full_screen(&ctx, false);
+        let view = &reader.views[index];
+        assert_eq!(
+            (view.layout, view.fit, view.current),
+            (PageLayout::TwoUp, Fit::None, 2)
+        );
+        assert_eq!(view.zoom, 1.4);
+        assert!(!reader.session.get(view.id).unwrap().dirty);
+
+        reader.views[index].presentation = false;
+        reader.set_full_screen(&ctx, true);
+        assert_eq!(
+            reader.views[index].layout,
+            PageLayout::TwoUp,
+            "ordinary PDFs keep their reading layout"
+        );
+        reader.set_full_screen(&ctx, false);
+    }
+
     #[test]
     fn editor_histories_and_new_saves_appear_in_home_recent() {
         let ctx = egui::Context::default();
@@ -1618,7 +2302,7 @@ mod tests {
         assert_eq!(app.writer.session.word_count(), 0);
     }
     #[test]
-    fn native_close_is_guarded_when_dirty_editor_is_inactive() {
+    fn native_close_is_guarded_when_menu_bar_is_unavailable() {
         let ctx = egui::Context::default();
         let mut app = app(&ctx);
         app.writer
@@ -1640,6 +2324,47 @@ mod tests {
                 .all(|v| !v.events.contains(&egui::ViewportEvent::Close))
         );
         assert_eq!(app.writer.session.word_count(), 1);
+    }
+
+    #[test]
+    fn reader_shortcut_uses_saved_key_and_releases_previous_key() {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx);
+        let key_event = |key, modifiers| egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers,
+        };
+        let mut raw = egui::RawInput::default();
+        raw.events
+            .push(key_event(egui::Key::R, egui::Modifiers::COMMAND));
+        eframe::App::raw_input_hook(&mut app, &ctx, &mut raw);
+        assert_eq!(app.next, Some(Workspace::Reader));
+        assert!(raw.events.is_empty());
+
+        app.next = None;
+        app.reader_shortcut = "ctrl+option+k".into();
+        let mut raw = egui::RawInput::default();
+        raw.events
+            .push(key_event(egui::Key::R, egui::Modifiers::COMMAND));
+        eframe::App::raw_input_hook(&mut app, &ctx, &mut raw);
+        assert_eq!(app.next, None);
+        assert_eq!(raw.events.len(), 1);
+
+        let mut raw = egui::RawInput::default();
+        raw.events.push(key_event(
+            egui::Key::K,
+            egui::Modifiers {
+                ctrl: true,
+                alt: true,
+                ..Default::default()
+            },
+        ));
+        eframe::App::raw_input_hook(&mut app, &ctx, &mut raw);
+        assert_eq!(app.next, Some(Workspace::Reader));
+        assert!(raw.events.is_empty());
     }
     #[test]
     fn all_editor_fonts_survive_repeated_real_ui_passes() {
@@ -1668,11 +2393,36 @@ mod tests {
             .with_size(egui::vec2(1200.0, 800.0))
             .build_eframe(|cc| app(&cc.egui_ctx));
         harness.run_steps(4);
+        assert!(
+            harness
+                .query_by_role_and_label(Role::Button, "Switch to dark mode")
+                .is_none()
+        );
         harness
             .get_by_role_and_label(Role::Button, "Settings")
             .click();
         harness.run_steps(3);
         assert!(harness.state().voice.panel_open);
+        let light = harness.get_by_role_and_label(Role::Button, "Light").rect();
+        let dark = harness.get_by_role_and_label(Role::Button, "Dark").rect();
+        let done = harness.get_by_role_and_label(Role::Button, "Done").rect();
+        let voice = harness.get_by_role_and_label(Role::Button, "Voice").rect();
+        let viewport = harness.ctx.content_rect();
+        for rect in [light, dark, done, voice] {
+            assert!(
+                viewport.contains_rect(rect),
+                "Settings control escaped the viewport: {rect:?}"
+            );
+        }
+        assert!(light.right() <= dark.left());
+        assert!(done.bottom() < light.top());
+        assert!(voice.right() < light.left());
+        harness.get_by_role_and_label(Role::Button, "Dark").click();
+        harness.run_steps(3);
+        assert!(harness.state().dark);
+        harness.get_by_role_and_label(Role::Button, "Light").click();
+        harness.run_steps(3);
+        assert!(!harness.state().dark);
         harness.get_by_role_and_label(Role::Button, "Voice").click();
         harness.run_steps(2);
         assert_eq!(harness.state().settings_page, settings::Page::Voice);
