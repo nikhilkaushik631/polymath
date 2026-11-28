@@ -1,6 +1,32 @@
 # Android validation
 
-## Migration candidate — 2026-11-28
+## Raphael development APK — 2026-11-28
+
+**Polymath 0.8.8-android-dev, code 66** is built and copied to
+`~/Desktop/Polymath.apk`. The repository output is
+`dist/android/Polymath-arm64-debug.apk`; both copies match.
+
+- Size: **475,999,711 bytes**.
+- SHA-256: `c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2`.
+- Passed: native release compilation, Gradle assembly, certificate continuity,
+  APK signature, ZIP CRC, ARM64-only contents, 16 KiB ZIP/ELF alignment and
+  resolution of every native dependency to a packaged or API-26 system library.
+- Approved Raphael model/tokenizer/private voice hashes and playback parameters
+  match the embedded pack. No desktop transfer helper or Voicebox runtime is included.
+- Public [package receipt](validation/android-0.8.8.json); local detailed delivery
+  receipt: `artifacts/android-design/raphael-apk-delivery-verified.json`.
+
+Focused host regressions passed for mobile forms (6), shell (9), Images Settings
+Escape (1), narration (8), and source speech (1). Native desktop checks passed for
+Files (27), Slides/Images dialogs (25), and slideshow exits (4). Their public
+receipts are in `docs/validation/`. These are desktop layout/behavior checks.
+
+**No phone or emulator acceptance is claimed for this APK.** The owner will test
+Raphael audio, startup speed, likeness, Stop/background behavior, document pickers,
+touch scrolling, IME and rotation. The portable CPU probe on Mac does not establish
+Android performance. Development signing is not Play Store release signing.
+
+## Historical migration APK 0.8.7 — 2026-11-28
 
 **Polymath 0.8.7-android-dev, code 65** is built for ARM64 with optimized native
 code and development signing. This candidate has **not** been installed or

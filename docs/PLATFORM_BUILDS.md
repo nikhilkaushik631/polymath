@@ -7,18 +7,20 @@ framework sources in `../framework/`. Android uses version name
 `0.8.8-android-dev` and version code `66`. Windows and Android both use egui;
 GPUI remains a separate macOS app. The installed macOS egui app remains 0.8.6.
 
-The previous **0.8.7 APK is built and development signed**, with package validation
-passed. The 0.8.8 redesign and Raphael voice integration are not yet packaged;
-physical-device and emulator acceptance remain pending. Windows ZIP and
+The **0.8.8 APK is built and development signed**, with package validation
+passed and a matching Desktop copy. It includes the phone redesign and local
+Raphael voice; physical-device and emulator acceptance remain pending. Windows ZIP and
 optimized macOS candidate acceptance are still pending. The historical section
 of [Android validation](ANDROID_VALIDATION.md) describes the November 18 build;
 its checksum and emulator results do not validate this migration. No physical
 phone or Windows runtime acceptance is claimed for the current candidate.
 See [upstream migration](UPSTREAM_MIGRATION.md) for source and test evidence.
 
-The migration depends on sibling engine/framework checkouts and local integration
-changes; cloning the host alone is insufficient. These changes have not been
-committed, pushed or published by this migration work.
+The migration depends on sibling engine/framework checkouts and integration
+changes. Exact pins, patches, overlays and the bootstrap script are published on
+`main`; follow [the reconstruction guide](../upstream/README.md). The earlier
+egui/GPUI source is preserved on `egui-gpui-baseline`. Private model and runtime
+inputs remain separately provisioned.
 
 ## Android
 
@@ -49,12 +51,12 @@ with the release profile (`opt-level=2`, LTO disabled), then packages
 This is a **development-signed APK containing optimized native code**. No
 production release signing configuration or Play Store package is supplied.
 
-The previous 0.8.7 APK is **379,083,865 bytes**, SHA-256
-`98f84ad268d66b8c771064871f4b4366ff4294452a6903d9ee2720b7b61fa110`.
-Signature verification, ZIP CRC, ARM64-only contents, exclusion of the desktop
-USB helper, and 16 KiB ZIP/ELF LOAD alignment passed. Evidence:
-`artifacts/android-design/apk-final-package.json` and `apk-final-build.log` in the
-same directory. The 119-check phone preview matrix and 49-check Reader/PDF Tools
+The 0.8.8 APK is **475,999,711 bytes**, SHA-256
+`c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2`.
+Signature and certificate continuity, ZIP CRC, ARM64-only contents, native dependency
+availability, exclusion of desktop USB/Voicebox runtimes, Raphael asset hashes,
+and 16 KiB ZIP/ELF LOAD alignment passed. See the public
+[package receipt](validation/android-0.8.8.json). The 119-check phone preview matrix and 49-check Reader/PDF Tools
 follow-up ran on desktop; they are not Android runtime acceptance.
 
 After a successful build, verify the APK before installation:

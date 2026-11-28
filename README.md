@@ -2,14 +2,14 @@
 
 One local macOS application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-This migration checkout targets **0.8.8 (build 66)**, including Android development version code 66. It is not an installed or validated release yet. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+This migration checkout targets **0.8.8 (build 66)**. The Android development APK (code 66) is built and package-verified; the Mac candidate is still being packaged. Neither replaces the installed Mac app or establishes phone acceptance. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 ## Current delivery status — 28 November 2026
 
 | Area | Available now | Work awaiting validation |
 | --- | --- | --- |
 | macOS egui | Installed 0.8.6, build 64 | 0.8.8 migration candidate and smaller Voicebox DMG |
-| Android egui | Desktop `Polymath.apk` is 0.8.7, code 65 | 0.8.8 phone redesign and local Raphael narration; final APK/device checks pending |
+| Android egui | Desktop `Polymath.apk` is 0.8.8, code 66, with local Raphael narration | Physical-phone playback, speed, likeness and touch/lifecycle checks |
 | Slides presentation | Four candidate native checks passed: Escape and End Show, including single-display presenter fallback | Candidate packaging; physical two-display presenter testing |
 | GPUI | Separate installed Mac app | Editor and feature parity remains incomplete |
 

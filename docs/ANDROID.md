@@ -1,10 +1,10 @@
 # Polymath for Android
 
-**Next migration candidate:** version `0.8.8-android-dev`, code `66`, egui 0.37,
-Android API 26 minimum and API 35 target. This replacement APK is **pending**.
-The previously verified and shared ARM64 APK is **0.8.7/code 65**, development
-signed; its package checks passed. Neither candidate has current physical-device
-or emulator acceptance. The November 18 validation record belongs to an earlier
+**Current development APK:** version `0.8.8-android-dev`, code `66`, egui 0.37,
+Android API 26 minimum and API 35 target. The ARM64 APK is built, package-verified
+and copied to `~/Desktop/Polymath.apk`, replacing 0.8.7/code 65. It retains the same
+development signing certificate. Physical-device and emulator acceptance remain
+unverified. The November 18 validation record belongs to an earlier
 build; its emulator results do not validate this candidate.
 
 The Android app uses egui and the same local document engines as the desktop app.
@@ -83,8 +83,8 @@ formats are not implemented in this Android host.
 
 ## Raphael read aloud: implementation and phone check
 
-The **0.8.8/code 66 replacement APK is still awaiting package verification and
-phone acceptance**. The previous 0.8.7 APK does not include narration.
+The **0.8.8/code 66 APK includes Raphael and passed package verification**.
+Phone audio, speed, likeness and lifecycle acceptance still require the owner’s test.
 
 The new source uses **Raphael (Pocket Fast)** locally: the existing English 18M
 Pocket checkpoint, tokenizer and Raphael reference, not the Qwen or Lux cloned
@@ -133,8 +133,10 @@ On macOS with JDK 17:
 ./packaging/android-build.sh
 ```
 
-The output path is `dist/android/Polymath-arm64-debug.apk`. It currently contains
-the **previous 0.8.7/code 65** APK (379,083,865 bytes), whose SHA-256 is `98f84ad268d66b8c771064871f4b4366ff4294452a6903d9ee2720b7b61fa110`.
+The output path is `dist/android/Polymath-arm64-debug.apk`, also copied to
+`~/Desktop/Polymath.apk`: **0.8.8/code 66**, **475,999,711 bytes**, SHA-256
+`c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2`.
+See the [package receipt](validation/android-0.8.8.json).
 Native Rust uses
 an optimized release profile, while Gradle creates a debug package signed with a
 development key. It supports ARM64 Android 8/API 26 or later and targets API 35.
@@ -144,11 +146,10 @@ Only run the tools bootstrap if the local toolchain is missing. Cargo shares
 `../../reader/target`; Gradle caches are stored in `.toolchains`. Use one build at a
 time. See the platform guide for signature and 16 KB alignment checks.
 
-After packaging, user-requested cleanup removed the completed Android target
-cache and `.toolchains/gradle-cache`, along with staging/JNI duplicates and the
-old APK. The previous verified APK, Android SDK/Gradle distribution and active macOS build
-cache remain. No Android rebuild was run for the later desktop-only presenter
-default and root-window close changes.
+The earlier user-requested cache cleanup required a full native rebuild for
+0.8.8. The build completed successfully; a transient dependency DNS failure was
+resolved by retrying packaging without recompiling native code. Both delivered
+APK copies have matching hashes.
 
 The desktop entry supports `--mobile-preview` for quick layout iteration.
 For the 0.8.8 redesign, **12 shared mobile-control tests passed**, including
@@ -156,8 +157,9 @@ touch arbitration, narrow/short Tools layouts and keyboard activation
 (`artifacts/android-design/mobile-controls-final-tests.log`). **20 focused host
 checks passed on an earlier source snapshot** (`host-redesign-tests.json` in the
 same directory). Subsequent framework-control sizing and Reader-hook changes
-are awaiting fresh host validation; these results do not establish a finished
-0.8.8 APK.
+were subsequently covered by focused Files, Slides and Images checks recorded
+in [Android validation](ANDROID_VALIDATION.md). Desktop checks do not establish
+phone acceptance.
 
 For the **previous 0.8.7 candidate**, the native desktop phone
 matrix passed **119 checks**, covering light/dark layouts at 412×850 and 360×520
@@ -193,7 +195,7 @@ retains desktop media capabilities and does not demonstrate Android support.
 macOS speech, global dictation, clipboard history, Apple AI and USB browsing are
 not Android features. ZIP
 browsing/extraction is native Rust; RAR/7z extraction is unavailable on Android.
-Local Raphael narration is implemented for the next candidate; see the
+Local Raphael narration is bundled in 0.8.8; see the
 [implementation and phone check](#raphael-read-aloud-implementation-and-phone-check)
 above for scope and pending validation. Voicebox/Qwen/Lux cloning, dictation and desktop audiobook workflows
 remain unavailable. OCR models are not bundled. TalkBack behavior
@@ -227,5 +229,5 @@ font pack or proprietary system font was downloaded or bundled for this build.
 ## Phone redesign follow-up
 
 See [Android interface review](ANDROID_UI_REVIEW.md) for the 0.8.8/code 66 surface
-inventory and pending checks. The previously shared APK is 0.8.7/code 65 until
-the replacement has passed packaging validation.
+inventory and remaining device checks. The shared APK is now 0.8.8/code 66;
+package verification is complete.

@@ -1,0 +1,92 @@
+{
+  "recorded_utc": "2026-11-28T18:24:42.385887+00:00",
+  "status": "passed",
+  "bytes": 475999711,
+  "sha256": "c4f918cc4a6ec321990ba091d57e3edf9f7dd983b961347dd696b4215c0e2ce2",
+  "package": "app.polymath",
+  "version_code": 66,
+  "version_name": "0.8.8-android-dev",
+  "minimum_sdk": 26,
+  "target_sdk": 35,
+  "permissions": [
+    "uses-permission: name='app.polymath.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+  ],
+  "certificate_sha256": "972edb1226a8edd72e38c97e8aba0a9b545603d9a677b7c4a9c82925c3db5245",
+  "native_libraries": [
+    {
+      "name": "lib/arm64-v8a/libc++_shared.so",
+      "bytes": 1253544,
+      "sha256": "cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c",
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "needed_packaged": [],
+      "needed_android_api26": [
+        "libc.so",
+        "libdl.so",
+        "libm.so"
+      ]
+    },
+    {
+      "name": "lib/arm64-v8a/libpolymath_android.so",
+      "bytes": 377876144,
+      "sha256": "b9565e55c5a44d394ab76b188d3293a1a2f77f5ca911d0c6bb50f44c4424a1b0",
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "needed_packaged": [
+        "libc++_shared.so"
+      ],
+      "needed_android_api26": [
+        "libaaudio.so",
+        "libandroid.so",
+        "libc.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so"
+      ]
+    }
+  ],
+  "voice_assets": [
+    {
+      "name": "model.safetensors",
+      "bytes": 111728528,
+      "sha256": "0232b521bda3a94068855bc0d8d8b5c93f9058fbdfb2778678f08dda1009ce76"
+    },
+    {
+      "name": "tokenizer.model",
+      "bytes": 59339,
+      "sha256": "d461765ae179566678c93091c5fa6f2984c31bbe990bf1aa62d92c64d91bc3f6"
+    },
+    {
+      "name": "voice.safetensors",
+      "bytes": 5211792,
+      "sha256": "5d1351a8f3ec316ce821605757eec225afbf890c6bc6600234517de45e72a8a5"
+    }
+  ],
+  "passed": [
+    "Build 66 metadata",
+    "Existing developer certificate retained",
+    "APK signature",
+    "ZIP CRC",
+    "ARM64 only",
+    "16 KiB ZIP alignment",
+    "Every ELF LOAD segment 16 KiB aligned",
+    "Every DT_NEEDED resolves to packaged library or Android API-26 system stub",
+    "Approved Raphael model/tokenizer/voice hashes and playback parameters",
+    "Desktop transfer/Voicebox runtime absent"
+  ],
+  "limitations": [
+    "Development certificate; not Play Store release signing",
+    "No physical-device or emulator test is implied",
+    "DT_NEEDED resolution checks library availability, not runtime symbol/behavior compatibility"
+  ],
+  "source_commit": "ced463f04c790a461acf71b83363ddfe63fa7df7",
+  "desktop_copy_matches": true
+}
