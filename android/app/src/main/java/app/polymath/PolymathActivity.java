@@ -49,6 +49,14 @@ public final class PolymathActivity extends GameActivity {
     private PolymathVideo video;
     static { System.loadLibrary("polymath_android"); }
 
+    @Override protected void onContentRectChangedNative(long handle, int x, int y, int width, int height) {
+        // GameActivity reports the SurfaceView's origin in window coordinates.
+        // Rust renders and receives touch coordinates within that same surface;
+        // its content rectangle must therefore be surface-local. Android already
+        // fits/resizes the surface around system bars and the software keyboard.
+        super.onContentRectChangedNative(handle, 0, 0, width, height);
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         // GameActivity defaults to an edge-to-edge game surface. Editors need the

@@ -32,8 +32,11 @@ cp assets/icons/polymath-1024.png android/app/src/main/res/drawable-nodpi/polyma
 python3 packaging/platform-notices.py --target android android/app/src/main/assets/licenses
 mkdir -p android/app/src/main/assets/licenses/android-ndk
 cp "$NDK_ROOT/NOTICE" "$NDK_ROOT/NOTICE.toolchain" android/app/src/main/assets/licenses/android-ndk/
-"$GRADLE" -p android --no-daemon --max-workers=1 :app:assembleDebug
+# Incremental APK updates can retain the old native-library payload as unused
+# ZIP space. Recreate the final archive while retaining compilation caches.
 APK="$ROOT/android/app/build/outputs/apk/debug/app-debug.apk"
+rm -f -- "$APK"
+"$GRADLE" -p android --no-daemon --max-workers=1 :app:assembleDebug
 BUILD_TOOLS="$SDK_ROOT/build-tools/35.0.0"
 "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
 "$BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
@@ -50,6 +53,13 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     if archive.testzip() is not None:
         raise SystemExit('APK checksum validation failed')
     names = archive.namelist()
+    # Headers, signing data and 16 KiB alignment need little space. A large gap
+    # indicates stale incremental ZIP payloads that must not ship to phones.
+    archive_overhead = pathlib.Path(sys.argv[1]).stat().st_size - sum(
+        entry.compress_size for entry in archive.infolist()
+    )
+    if archive_overhead > 8 * 1024 * 1024:
+        raise SystemExit(f'APK contains excessive unused archive space: {archive_overhead} bytes')
     library = 'lib/arm64-v8a/libpolymath_android.so'
     if archive.getinfo(library).file_size == 0:
         raise SystemExit('APK native library is empty')

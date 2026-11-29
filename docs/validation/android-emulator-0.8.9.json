@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-29",
+  "status": "delivered_with_scoped_runtime_checks_and_documented_limitations",
+  "scope": "Ordinary functional Android emulator QA using original synthetic fixtures; not a security reproduction or full release acceptance.",
+  "environment": {
+    "platform": "Android API 35 AOSP",
+    "abi": "arm64-v8a",
+    "page_bytes": 4096,
+    "emulator_version": "37.3.10",
+    "system_image_revision": 2,
+    "cpu_acceleration": "Hypervisor.Framework",
+    "graphics": "gfxstream/ANGLE SwiftShader software GPU",
+    "orientation": "portrait",
+    "reviewed_widths_dp": [
+      320,
+      360,
+      390,
+      412
+    ],
+    "reviewed_app_themes": [
+      "light",
+      "dark"
+    ],
+    "boot_receipt": "artifacts/android-emulator/boot.json",
+    "fixture_receipt": "artifacts/android-emulator/prepare-20261129T042038-886000/result.json",
+    "coverage_note": "Different flows were sampled at different widths/themes; this is not a full cross-product matrix."
+  },
+  "candidates": [
+    {
+      "id": "initial",
+      "version_name": "0.8.9-android-dev",
+      "version_code": 67,
+      "bytes": 482166037,
+      "sha256": "9b18c6bbf3de84d32725fc47612e20cebee48432fc1ee228f9b6cebc7dd542fd",
+      "package_verification": "passed",
+      "package_receipt": "artifacts/android-design/portrait-089-apk-package.json",
+      "status": "superseded_candidate",
+      "note": "Initial portrait candidate; superseded after emulator findings."
+    },
+    {
+      "id": "insets",
+      "version_name": "0.8.9-android-dev",
+      "version_code": 67,
+      "bytes": 482166037,
+      "sha256": "99a01311230c03dac6b666f471326e73141107cafb23bc05c21d2d3afe06ce1a",
+      "package_verification": "passed",
+      "package_receipt": "artifacts/android-design/portrait-089-insets-apk-package.json",
+      "status": "superseded_candidate",
+      "note": "Surface-local content rectangle correction; superseded by the final clean package awaiting runtime acceptance."
+    },
+    {
+      "id": "runtime_oversize",
+      "version_name": "0.8.9-android-dev",
+      "version_code": 67,
+      "bytes": 862626878,
+      "sha256": "8d710ce8ec6b793f10eabd35b2a3ad92512b03be8af343491df15f4141c70ada",
+      "package_verification": "passed",
+      "package_receipt": "artifacts/android-design/portrait-089-runtime-apk-package.json",
+      "status": "rejected_oversize_intermediate",
+      "note": "The previous verifier passed signature/content checks, but incremental ZIP packaging retained obsolete native payload. Parent inspection found 482,043,005 bytes of live compressed payload and 380,583,873 bytes of archive overhead. Rejected for delivery; the replacement clean package enforces an 8 MiB overhead limit."
+    },
+    {
+      "id": "runtime_clean",
+      "status": "superseded_candidate",
+      "version_name": "0.8.9-android-dev",
+      "version_code": 67,
+      "bytes": 482221061,
+      "sha256": "b4cec5bf65a4fa2850620b285d8e80472430b682dc8e55e4c369b111006ab157",
+      "package_receipt": "artifacts/android-design/portrait-089-final-apk-package.json",
+      "zip_overhead_bytes": 153832,
+      "note": "Clean APK with bounded packaging and runtime fixes. Export publication succeeds, but reopened portrait exports reveal rotation-metadata incompatibility; portrait encoding and Images toast contrast are being rebuilt. Not delivered."
+    }
+  ],
+  "final_candidate": {
+    "id": "delivery",
+    "status": "package_verified_scoped_runtime_checked_desktop_delivered",
+    "version_name": "0.8.9-android-dev",
+    "version_code": 67,
+    "bytes": 482228421,
+    "sha256": "7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732",
+    "package_receipt": "artifacts/android-design/portrait-089-delivery-apk-package.json",
+    "zip_overhead_bytes": 153820,
+    "source_snapshot_log": "artifacts/android-design/portrait-089-delivery-upstream.log",
+    "note": "Includes the four final changes. Final runtime captures cover new portrait export/reopen, Images notice contrast and compact Writer toolbar; the Slides reading counter has no direct runtime check."
+  },
+  "observations": [
+    {
+      "id": "files_scroll",
+      "candidate": "initial",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "The list changed from early files to images/EPUB after a swipe while remaining in Your files.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T042654-831000/result.json",
+        "artifacts/android-emulator/capture-20261129T042730-583000/result.json"
+      ]
+    },
+    {
+      "id": "files_long_name",
+      "candidate": "initial",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "The long filename is truncated within its row; the separate Export action remains visible.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T042654-831000/result.json",
+        "artifacts/android-emulator/capture-20261129T043045-656000/result.json"
+      ]
+    },
+    {
+      "id": "pdf_selection_actions",
+      "candidate": "initial",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "Dragged PDF words are highlighted; File actions offers Read selection and Copy selection after opening the sheet.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T042838-507000/result.json",
+        "artifacts/android-emulator/capture-20261129T042838-191000/result.json"
+      ]
+    },
+    {
+      "id": "pdf_selected_narration",
+      "candidate": "initial",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "The short selected PDF passage completed. Android AudioFlinger records a 24kHz app track and output activity; the UI then says Finished reading. This is not a listening-quality or physical-phone speed result.",
+      "evidence": [
+        "artifacts/android-emulator/voice-watch-20261129T042941-967000/result.json",
+        "artifacts/android-emulator/voice-watch-20261129T042941-967000/voice-audio-flinger.txt",
+        "artifacts/android-emulator/capture-20261129T043019-803000/result.json"
+      ]
+    },
+    {
+      "id": "epub_reading_surface",
+      "candidate": "initial",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "EPUB shows serif text on a bounded paper surface, chapter controls, and bottom page/section progress.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043256-845000/result.json"
+      ]
+    },
+    {
+      "id": "epub_selection_actions",
+      "candidate": "initial",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "After the selection gesture, File actions offers Read selection, Copy selection and Read chapter aloud.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043315-595000/result.json"
+      ]
+    },
+    {
+      "id": "epub_chapter_selection_reset",
+      "candidate": "insets",
+      "width_dp": 360,
+      "status": "inconclusive",
+      "result": "The later sheet has no Read selection action, but restart/reinstall intervened and the evidence does not establish a completed chapter change. Repeat a direct selection then chapter-change sequence.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043514-183000/result.json",
+        "artifacts/android-emulator/capture-20261129T043555-204000/result.json"
+      ],
+      "superseded_by": "epub_chapter_selection_reset_retest"
+    },
+    {
+      "id": "epub_reading_controls",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Reading view opens with Text size, Zoom, the selection option and Fit to page visible within the narrow sheet.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043609-021000/result.json"
+      ]
+    },
+    {
+      "id": "surface_insets",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "The duplicate top gap is absent after the Java content-coordinate correction. With the keyboard open, the Files search field and navigation stay above the keyboard.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043514-183000/result.json",
+        "artifacts/android-emulator/capture-20261129T043625-436000/result.json"
+      ]
+    },
+    {
+      "id": "image_reader_fit",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Reader shows all four quadrants of the portrait image inside the viewport; explicit Edit opens Images with Polymath identity.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043717-936000/result.json",
+        "artifacts/android-emulator/capture-20261129T043740-992000/result.json"
+      ]
+    },
+    {
+      "id": "image_editor_fit",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "needs_retest",
+      "result": "The photo is too small with the adjustment panel open; a single-photo filmstrip also consumes space when closed. Phone margin/inspector/filmstrip changes await a new APK check.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043752-450000/result.json",
+        "artifacts/android-emulator/capture-20261129T043813-212000/result.json"
+      ],
+      "superseded_by": "image_editor_fit_retest"
+    },
+    {
+      "id": "slideshow_present_back",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Present shows one complete 16:9 slide with portrait letterboxing and no timer. Android Back returns to the Slides editor with the deck retained and app still visible.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043925-344000/result.json",
+        "artifacts/android-emulator/capture-20261129T043950-495000/result.json"
+      ]
+    },
+    {
+      "id": "slideshow_next",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "inconclusive",
+      "result": "The capture after a Next tap still shows First slide; this does not establish successful slide advancement.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043948-535000/result.json"
+      ],
+      "superseded_by": "slideshow_navigation_retest"
+    },
+    {
+      "id": "slides_font_notice",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "needs_retest",
+      "result": "The missing-font toast extends beyond the screen. Phone wrapping/bounds changes await a new APK check.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T043950-495000/result.json"
+      ],
+      "superseded_by": "slides_font_notice_retest"
+    },
+    {
+      "id": "video_reader_playback",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Starting the synthetic video shows its red frame and changes the transport to Pause. This establishes the observed playback path, not every device codec.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T044038-887000/result.json",
+        "artifacts/android-emulator/capture-20261129T044052-208000/result.json"
+      ]
+    },
+    {
+      "id": "video_reader_controls",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "needs_retest",
+      "result": "Portrait video transport extends beyond the right edge. Independent control width is being rebuilt for retest.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T044052-208000/result.json"
+      ],
+      "superseded_by": "video_reader_controls_retest"
+    },
+    {
+      "id": "video_export",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "failed",
+      "result": "The encoder produced 72 frames, but Android SELinux denied hard-link publication of render.mp4 and no output appeared in Documents. A no-replace rename fix awaits export/reopen/collision validation.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T044358-384000/result.json",
+        "artifacts/android-emulator/capture-20261129T044416-749000/result.json",
+        "artifacts/android-emulator/capture-20261129T044416-749000/video-export-completed-320.log"
+      ],
+      "superseded_by": "video_export_publication_retest"
+    },
+    {
+      "id": "text_selection_actions",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "The plain-text selection gesture is followed by Read selection and Copy selection in File actions.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T044519-189000/result.json"
+      ]
+    },
+    {
+      "id": "raphael_visible_stop",
+      "candidate": "insets",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Long-document narration shows Reading with Raphael and an active audio session. The visible Stop reading button changes the UI to Narration stopped and the session reports Speech cancelled.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T044602-527000/result.json",
+        "artifacts/android-emulator/capture-20261129T044617-311000/result.json"
+      ]
+    },
+    {
+      "id": "image_editor_fit_retest",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "The portrait photo fills more available space with all four quadrants visible; the redundant single-photo filmstrip is gone. The Adjust preview is larger and keeps Done available. This does not validate every image tool.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052152-347000/result.json",
+        "artifacts/android-emulator/capture-20261129T052217-482000/result.json"
+      ]
+    },
+    {
+      "id": "image_toast_contrast",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "needs_retest",
+      "result": "The Already in library notification uses dark text on a dark surface. Its contrast correction awaits the next APK.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052152-347000/result.json"
+      ],
+      "superseded_by": "image_toast_contrast_delivery"
+    },
+    {
+      "id": "slideshow_navigation_retest",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Idle presentation retains visible Previous, Next and End show controls. Next displays Second slide, Previous returns to First slide, and End show returns to the editor with the deck retained.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052245-351000/result.json",
+        "artifacts/android-emulator/capture-20261129T052305-212000/result.json",
+        "artifacts/android-emulator/capture-20261129T052324-026000/result.json",
+        "artifacts/android-emulator/capture-20261129T052326-135000/result.json"
+      ]
+    },
+    {
+      "id": "slides_font_notice_retest",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "The missing-font notice wraps within the phone width above the editor controls.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052326-135000/result.json"
+      ]
+    },
+    {
+      "id": "video_reader_controls_retest",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Playback controls fit within the portrait viewport independently of the narrow video image; playback displays the synthetic red frame.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052338-856000/result.json",
+        "artifacts/android-emulator/capture-20261129T052358-562000/result.json"
+      ]
+    },
+    {
+      "id": "video_export_publication_retest",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "Two clips were reordered blue then red and the red clip trimmed to 2.11 seconds. Export creates a playable MP4 with audio and approximately 5.10 seconds duration; sampled frames confirm blue at 1 second and red at 4 seconds. A second muted export contains video only and leaves the first output unchanged. This validates collision-safe UI naming/publication, not a forced concurrent destination race.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052620-423000/result.json",
+        "artifacts/android-emulator/capture-20261129T052638-147000/result.json",
+        "artifacts/android-emulator/capture-20261129T052711-861000/result.json",
+        "artifacts/android-emulator/capture-20261129T052738-066000/result.json",
+        "artifacts/android-emulator/capture-20261129T052759-870000/result.json",
+        "artifacts/android-design/portrait-089-video-export-verification.json"
+      ]
+    },
+    {
+      "id": "video_portrait_reopen",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "failed",
+      "result": "Reopening the exported portrait video displays it in landscape. The output encodes 640x360 pixels with a -90-degree display matrix; the playback path does not preserve the intended presentation. Explicit portrait encoding is pending retest.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052819-923000/result.json",
+        "artifacts/android-design/portrait-089-video-export-verification.json"
+      ],
+      "superseded_by": "portrait_export_delivery",
+      "resolution_scope": "Newly encoded exports only; existing rotation-tagged imports remain affected."
+    },
+    {
+      "id": "epub_chapter_selection_reset_retest",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "status": "observed",
+      "result": "A selected passage exposes Read selection; direct navigation reaches Afternoon chapter, section 2/2, and the subsequent File actions sheet no longer offers the previous selection. No restart intervened in this sequence.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T052941-688000/result.json",
+        "artifacts/android-emulator/capture-20261129T052954-201000/result.json",
+        "artifacts/android-emulator/capture-20261129T052956-874000/result.json"
+      ]
+    },
+    {
+      "id": "settings_dark_320",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "theme": "dark",
+      "status": "observed",
+      "result": "The Settings sheet displays Light/Dark choices, Comfort and the start of Read aloud within 320 dp; this is a scoped appearance check, not every settings category.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T053110-798000/result.json"
+      ]
+    },
+    {
+      "id": "settings_dark_412",
+      "candidate": "runtime_clean",
+      "width_dp": 412,
+      "theme": "dark",
+      "status": "observed",
+      "result": "The dark Settings sheet shows appearance, comfort and Read aloud with Preview Raphael within the wider portrait layout.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T053112-456000/result.json"
+      ]
+    },
+    {
+      "id": "writer_text_selection",
+      "candidate": "runtime_clean",
+      "width_dp": 412,
+      "theme": "dark",
+      "status": "observed",
+      "result": "A text selection in Writer is visible after entering Select mode. Workspace actions then enables Read selection for Raphael; the earlier attempt without text selected correctly showed Select text or cells first.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T053206-993000/result.json",
+        "artifacts/android-emulator/capture-20261129T053222-235000/result.json",
+        "artifacts/android-emulator/capture-20261129T053236-977000/result.json",
+        "artifacts/android-emulator/capture-20261129T053238-231000/result.json"
+      ]
+    },
+    {
+      "id": "sheets_cell_selection",
+      "candidate": "runtime_clean",
+      "width_dp": 412,
+      "theme": "dark",
+      "status": "observed",
+      "result": "Cell B2 with value 42 is selected and Workspace actions enables Read selection for Raphael.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T053306-761000/result.json",
+        "artifacts/android-emulator/capture-20261129T053321-426000/result.json"
+      ]
+    },
+    {
+      "id": "slides_text_selection",
+      "candidate": "runtime_clean",
+      "width_dp": 412,
+      "theme": "dark",
+      "status": "observed",
+      "result": "The initial shape-only action sheet has no readable text selection. After entering text editing and selecting text, Workspace actions enables Read selection for Raphael.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T053351-966000/result.json",
+        "artifacts/android-emulator/capture-20261129T053407-828000/result.json",
+        "artifacts/android-emulator/capture-20261129T053425-012000/result.json"
+      ]
+    },
+    {
+      "id": "pdf_scroll_selection_dark",
+      "candidate": "runtime_clean",
+      "width_dp": 390,
+      "theme": "dark",
+      "status": "observed",
+      "result": "The PDF scroll reaches Reading page 2. A subsequent text selection is available to Read selection and Copy selection in File actions.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T053443-810000/result.json",
+        "artifacts/android-emulator/capture-20261129T053502-700000/result.json"
+      ]
+    },
+    {
+      "id": "raphael_preview_retest",
+      "candidate": "runtime_clean",
+      "width_dp": 320,
+      "theme": "light",
+      "status": "observed",
+      "result": "Preview Raphael from File actions transitions from Preparing to an active speech session and Finished reading. AudioFlinger records the app 24000 Hz track and playback activity. No physical listening or latency comparison is inferred.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T053017-828000/result.json",
+        "artifacts/android-emulator/capture-20261129T053043-719000/result.json",
+        "artifacts/android-emulator/voice-watch-20261129T053018-975000/result.json",
+        "artifacts/android-emulator/voice-watch-20261129T053018-975000/voice-audio-flinger.txt"
+      ]
+    },
+    {
+      "id": "writer_compact_toolbar_delivery",
+      "candidate": "delivery",
+      "width_dp": 360,
+      "theme": "dark",
+      "status": "observed",
+      "result": "The short Writer fixture shows a compact 6-pixel indicator after the keyboard closes. This is not proof of scrolling a long document.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T054929-361000/result.json",
+        "artifacts/android-emulator/capture-20261129T054931-478000/result.json"
+      ]
+    },
+    {
+      "id": "image_toast_contrast_delivery",
+      "candidate": "delivery",
+      "width_dp": 360,
+      "theme": "light",
+      "status": "observed",
+      "result": "The Images notification uses legible white text on its dark neutral surface.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T054949-088000/result.json"
+      ]
+    },
+    {
+      "id": "portrait_export_delivery",
+      "candidate": "delivery",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "The final APK exports the trimmed, reordered two-clip fixture with audio. Independent probing reports actual 360x640 video without rotation metadata and a 5.12-second container; samples are blue at 1 second and red at 4 seconds. The new output reopens and plays in portrait. Existing rotation-tagged imports remain a known Reader limitation.",
+      "evidence": [
+        "artifacts/android-design/portrait-089-delivery-video-verification.json",
+        "artifacts/android-emulator/capture-20261129T055139-038000/result.json",
+        "artifacts/android-emulator/capture-20261129T055205-462000/result.json"
+      ]
+    },
+    {
+      "id": "slideshow_navigation_delivery",
+      "candidate": "delivery",
+      "width_dp": 360,
+      "status": "observed",
+      "result": "On the 4:3 fixture, Next after idle reaches the second slide. End show and Android Back return to the live editor. The final Slides reading counter was not directly checked.",
+      "evidence": [
+        "artifacts/android-emulator/capture-20261129T055239-546000/result.json",
+        "artifacts/android-emulator/capture-20261129T055240-102000/result.json",
+        "artifacts/android-emulator/capture-20261129T055301-345000/result.json"
+      ]
+    }
+  ],
+  "limitations": [
+    "Capture labels are descriptive filenames, not test outcomes; screenshot/OCR/log evidence determines each observation.",
+    "Fixtures were seeded into app-private Documents/PolymathQA. Some format openings used the same app-private open-document request consumed after import; this does not validate an external document provider.",
+    "These observations span multiple APKs. Superseded candidates do not validate subsequent source changes or the final APK unless explicitly attributed to it.",
+    "No physical-phone, TalkBack or 16 KiB runtime acceptance is established here. Width/theme observations are scoped to the recorded flows, not every module at every size.",
+    "Physical audible quality, Raphael likeness and real-device latency remain owner checks. AudioTrack ready alone is not audio-output proof.",
+    "Complete settings/dialog coverage, provider import/export, video cancellation and background/resume remain incomplete. Editor selection has scoped observations; narration quality and edits/undo preservation are not exhaustively established. Newly encoded portrait export reopening is covered on the delivery APK; imported rotation-tagged video remains affected.",
+    "Independent security review is incomplete after its coordinator was stopped by a service content flag. Emulator QA does not constitute a security-audit pass.",
+    "Known limitation: Reader does not apply video display-rotation metadata. Existing rotation-tagged videos can therefore display in the wrong orientation, as the earlier exported file demonstrated. The new portrait-encoding fix addresses newly created exports only; this is not full Video acceptance.",
+    "Some app-private fixture-open requests were missed because an early ignored QA helper wrote the JSON non-atomically. The helper was corrected to write then rename; those missed requests are not recorded as application failures. Actual Files opening of the blue clip was observed.",
+    "The final Slides reading counter has no direct runtime check. The compact Writer indicator was checked with a short fixture, not a long-document scrolling test."
+  ],
+  "host_regressions": {
+    "status": "passed",
+    "scope": "Host tests only; filter sets overlap and are not summed as unique cases. They predate the final Images toast contrast, Slides reading-counter, compact Writer toolbar and Media3 portrait-encoding changes. Those changes require their own build/runtime checks; host tests do not validate Android-specific publication or device behavior.",
+    "groups": [
+      {
+        "filter": "mobile_",
+        "passed": 17,
+        "failed": 0,
+        "log": "artifacts/android-design/portrait-089-final-mobile-tests.log"
+      },
+      {
+        "filter": "phone_",
+        "passed": 22,
+        "failed": 0,
+        "log": "artifacts/android-design/portrait-089-final-phone-tests.log"
+      },
+      {
+        "filter": "epub_view::paper_tests",
+        "passed": 4,
+        "failed": 0,
+        "log": "artifacts/android-design/portrait-089-final-epub-tests.log"
+      },
+      {
+        "filter": "video_pipeline::tests::android_",
+        "passed": 2,
+        "failed": 0,
+        "log": "artifacts/android-design/portrait-089-final-android-video-tests.log"
+      }
+    ],
+    "format_log": "artifacts/android-design/portrait-089-final-format.log",
+    "format": "passed",
+    "whitespace": "passed per parent report"
+  },
+  "staging_cleanup": {
+    "receipt": "artifacts/android-design/portrait-089-delivery-staging-cleanup.json",
+    "reported_free_bytes_increase": 2689941504,
+    "scope": "Completed Android build/JNI staging only; emulator, useful caches and final APK retained. Earlier cleanup receipts are separate events and are not added as current free space."
+  },
+  "delivery": {
+    "path": "/Users/nikhilkaushik/Desktop/Polymath.apk",
+    "bytes": 482228421,
+    "sha256": "7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732",
+    "status": "independently_verified_copy",
+    "receipt": "artifacts/android-design/portrait-089-desktop-delivery.json",
+    "installed_package_receipt": "artifacts/android-design/portrait-089-installed-package.json",
+    "installed_base_matches": true,
+    "observed_crash_buffer_empty": true,
+    "signing": "development certificate; not Play Store release signing"
+  }
+}

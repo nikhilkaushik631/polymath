@@ -1136,8 +1136,22 @@ fn render_effects(
 }
 
 fn publish(finished: &Path, output: &Path) -> Result<(), PipelineError> {
-    // The workdir is in the destination folder, so hard-linking publishes atomically.
-    fs::hard_link(finished, output).map_err(|error| {
+    // Both paths are on the destination filesystem. Android's app policy forbids
+    // hard links; a no-replace rename still publishes the complete file atomically
+    // and refuses an existing destination, including a symlink. Never fall back
+    // to a check-then-rename or a visible partial copy.
+    #[cfg(target_os = "android")]
+    let result = rustix::fs::renameat_with(
+        rustix::fs::CWD,
+        finished,
+        rustix::fs::CWD,
+        output,
+        rustix::fs::RenameFlags::NOREPLACE,
+    )
+    .map_err(std::io::Error::from);
+    #[cfg(not(target_os = "android"))]
+    let result = fs::hard_link(finished, output);
+    result.map_err(|error| {
         if fs::symlink_metadata(output).is_ok() {
             fail("Output file already exists. Choose a new name.")
         } else {

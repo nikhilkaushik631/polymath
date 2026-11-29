@@ -1668,9 +1668,20 @@ index 38b8d76bd219a6cf09cbf184cea3b7d30102dbd5..595fc6eae30f0ce6e09bd69f31c215fa
              if !keyboard(ui.ctx(), show, doc, now, true) {
                  *keep = false;
 diff --git a/crates/ui-egui/src/show/ui.rs b/crates/ui-egui/src/show/ui.rs
-index df2e8b460504cda16dcf1eec0e504b2f332a845c..34608ceee9124a52ea442e62ede229f8eb82dce4 100644
+index df2e8b460504cda16dcf1eec0e504b2f332a845c..468f759b55d71ff130b22bdefb7340ea32dcfd0e 100644
 --- a/crates/ui-egui/src/show/ui.rs
 +++ b/crates/ui-egui/src/show/ui.rs
+@@ -5,8 +5,8 @@ use super::media::{
+ use super::presenter::{PresenterTimer, format_elapsed, presenter_window};
+ use super::render::{below_playing_video, fit, part_textures, quad_mesh, render_frame, render_overlay, render_threads, start_prefetch};
+ use super::zoom::{
+-    Zoom, grid_indices, norm_on_slide, paint_grid, see_all_hit, slide_aspect, slide_box, slide_to_screen, toggle_blank, tool_bar_rect, unit_uv,
+-    wheel_zoom_lines,
++    Zoom, grid_indices, norm_on_slide, paint_grid, phone_tool_bar_rect, see_all_hit, slide_aspect, slide_box, slide_to_screen, toggle_blank,
++    tool_bar_rect, unit_uv, wheel_zoom_lines,
+ };
+ use super::{
+     Align2, BackKey, Click, Color32, CornerRadius, Key, Layer, LinkJump, Pos2, Rect, RenderOpts, Sense, ShapeId, ShapeState, Show, ShowAction,
 @@ -76,6 +76,13 @@ pub fn ui(app: &mut SlideApp, ui: &mut Ui) {
      show.observe_visible_frame(now, web_time::Instant::now());
      begin_show(&ctx, &mut show, &doc, now, app.services.presenter.is_some());
@@ -1685,8 +1696,125 @@ index df2e8b460504cda16dcf1eec0e504b2f332a845c..34608ceee9124a52ea442e62ede229f8
      if show.presenter
          && !show.reading
          && let Some(host) = app.services.presenter.as_mut()
+@@ -121,7 +128,14 @@ pub fn ui(app: &mut SlideApp, ui: &mut Ui) {
+         show.last_move = now;
+     }
+     let full = ui.max_rect();
+-    let avail = if show.reading { Rect::from_min_max(full.min, pos2(full.max.x, full.max.y - 34.0)) } else { full };
++    let avail = if polymath_mobile_ui::enabled(&ctx) && !show.grid {
++        let gap = if show.reading { 32.0 } else { 8.0 };
++        Rect::from_min_max(full.min, pos2(full.right(), (phone_tool_bar_rect(full).top() - gap).max(full.top())))
++    } else if show.reading {
++        Rect::from_min_max(full.min, pos2(full.max.x, full.max.y - 34.0))
++    } else {
++        full
++    };
+     let srect = fit(avail, &doc);
+     let pointer = ctx.input(|i| i.pointer.interact_pos());
+     show.expire_goto(now);
+@@ -199,7 +213,14 @@ const REMOTE_THUMB: f64 = 96.0;
+ fn paint_hidden(ui: &Ui, doc: &Presentation, show: &Show) {
+     if show.started {
+         let full = ui.max_rect();
+-        let avail = if show.reading { Rect::from_min_max(full.min, pos2(full.max.x, full.max.y - 34.0)) } else { full };
++        let avail = if polymath_mobile_ui::enabled(ui.ctx()) && !show.grid {
++            let gap = if show.reading { 32.0 } else { 8.0 };
++            Rect::from_min_max(full.min, pos2(full.right(), (phone_tool_bar_rect(full).top() - gap).max(full.top())))
++        } else if show.reading {
++            Rect::from_min_max(full.min, pos2(full.max.x, full.max.y - 34.0))
++        } else {
++            full
++        };
+         let srect = fit(avail, doc);
+         let painter = ui.painter_at(full);
+         painter.rect_filled(full, CornerRadius::ZERO, Color32::BLACK);
+@@ -315,6 +336,7 @@ fn handle_wheel_and_swipe(show: &mut Show, f: &Fr, out: &mut Out) {
+     // A trackpad swipe (and the mouse wheel) turns the page. The pen is drawing, so a flick
+     // there stays on the slide. Pinch zoom is not a show gesture.
+     if !show.pen
++        && !(polymath_mobile_ui::enabled(ctx) && show.reading_bar_hit(ctx))
+         && let Some(next) = crate::canvas::page_flick(ctx.input(|i| i.smooth_scroll_delta))
+         && now - show.last_swipe > 0.35
+     {
+@@ -753,6 +775,12 @@ fn draw_pen_and_hints(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Pain
+ 
+ fn draw_bars(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out: &mut Out) {
+     let Fr { ctx, doc, now, full, .. } = *f;
++    if polymath_mobile_ui::enabled(ctx) {
++        if !show.grid {
++            draw_phone_bar(ui, show, f, painter, out);
++        }
++        return;
++    }
+     // Reading view bar / on-screen controls.
+     if show.reading {
+         let bar = Rect::from_min_max(pos2(full.min.x, full.max.y - 34.0), full.max);
+@@ -823,6 +851,63 @@ fn draw_bars(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out:
+     }
+ }
+ 
++/// Touch has no persistent hover: keep navigation mounted even after the pointer sleeps.
++fn draw_phone_bar(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out: &mut Out) {
++    let Fr { doc, now, full, .. } = *f;
++    let bar = phone_tool_bar_rect(full);
++    if show.reading {
++        painter.text(
++            pos2(bar.center().x, bar.top() - 16.0),
++            Align2::CENTER_CENTER,
++            format!("Slide {} of {}", show.state.slide + 1, doc.slides.len()),
++            theme::font(14.0),
++            Color32::from_gray(220),
++        );
++    }
++    painter.rect_filled(bar, CornerRadius::same(8), Color32::from_gray(24));
++    let mut child = ui
++        .new_child(egui::UiBuilder::new().id_salt("phone-show-controls").max_rect(bar.shrink(6.0)).layout(egui::Layout::top_down(egui::Align::Min)));
++    child.set_clip_rect(bar);
++    child.spacing_mut().item_spacing = vec2(4.0, 4.0);
++    let button = |label: &str| egui::Button::new(egui::RichText::new(label).size(15.0).color(Color32::WHITE)).fill(Color32::from_gray(42));
++    child.horizontal(|ui| {
++        let width = ((ui.available_width() - 8.0) / 3.0).max(48.0);
++        if ui.add_sized([width, 48.0], button("Previous")).clicked() {
++            let action = show.state.prev(doc);
++            show.apply(action, doc, now);
++        }
++        if ui.add_sized([width, 48.0], button("Next")).clicked() {
++            let action = show.state.next(doc);
++            out.keep &= show.apply(action, doc, now);
++        }
++        if ui.add_sized([width, 48.0], button("End show")).clicked() {
++            out.keep = false;
++        }
++    });
++    egui::ScrollArea::horizontal().id_salt("phone-show-tools").max_height(48.0).show(&mut child, |ui| {
++        ui.horizontal(|ui| {
++            if ui.add_sized([56.0, 48.0], button("Pen").selected(show.pen)).clicked() {
++                show.set_pen(!show.pen);
++            }
++            if ui.add_sized([64.0, 48.0], button("Laser").selected(show.laser)).clicked() {
++                show.set_laser(!show.laser);
++            }
++            if ui.add_sized([64.0, 48.0], button("Black")).clicked() {
++                toggle_blank(show, Color32::BLACK);
++            }
++            if ui.add_sized([64.0, 48.0], button("White")).clicked() {
++                toggle_blank(show, Color32::WHITE);
++            }
++            if ui.add_sized([80.0, 48.0], button("All slides")).clicked() {
++                show.grid = true;
++            }
++            if ui.add_sized([80.0, 48.0], button(show.zoom_label())).clicked() {
++                show.zoom_key();
++            }
++        });
++    });
++}
++
+ fn draw_extras(show: &mut Show, f: &Fr, painter: &egui::Painter, out: &mut Out) {
+     let Fr { ctx, doc, now, full, .. } = *f;
+     if show.grid && !show.ended {
 diff --git a/crates/ui-egui/src/show/zoom.rs b/crates/ui-egui/src/show/zoom.rs
-index da6104905660a40de9ac6343154e8c60be971e90..1650b8155be632038863a48a4d5858f9a5129951 100644
+index da6104905660a40de9ac6343154e8c60be971e90..449b3a5e61e3003d65bffa187f8df14d661af936 100644
 --- a/crates/ui-egui/src/show/zoom.rs
 +++ b/crates/ui-egui/src/show/zoom.rs
 @@ -146,8 +146,11 @@ impl Show {
@@ -1701,6 +1829,33 @@ index da6104905660a40de9ac6343154e8c60be971e90..1650b8155be632038863a48a4d5858f9
              "notesPx": self.notes_px,
              "custom": self.state.custom_name(),
              "goto": if self.goto.is_empty() { None } else { Some(self.goto.clone()) },
+@@ -165,7 +168,11 @@ impl Show {
+         // Clicks on the on-screen controls must not also advance.
+         ctx.input(|i| i.pointer.interact_pos()).is_some_and(|p| {
+             let r = ctx.content_rect();
+-            (self.reading && p.y > r.max.y - 34.0) || (!self.reading && tool_bar_rect(r).expand(8.0).contains(p))
++            if polymath_mobile_ui::enabled(ctx) {
++                !self.grid && phone_tool_bar_rect(r).expand(8.0).contains(p)
++            } else {
++                (self.reading && p.y > r.max.y - 34.0) || (!self.reading && tool_bar_rect(r).expand(8.0).contains(p))
++            }
+         })
+     }
+ }
+@@ -268,6 +275,13 @@ pub(super) fn tool_bar_rect(full: Rect) -> Rect {
+     Rect::from_min_size(pos2(full.min.x + 16.0, full.max.y - 50.0), vec2(w, 34.0))
+ }
+ 
++/// Two touch-sized rows, shared by drawing and the slide-advance hit guard.
++pub(super) fn phone_tool_bar_rect(full: Rect) -> Rect {
++    let width = (full.width() - 16.0).max(0.0);
++    let height = 112.0_f32.min((full.height() - 16.0).max(0.0));
++    Rect::from_min_size(pos2(full.left() + 8.0, full.bottom() - 8.0 - height), vec2(width, height))
++}
++
+ pub(super) fn grid_indices(n: usize) -> Vec<usize> {
+     (0..n.min(GRID_CAP)).collect()
+ }
 diff --git a/crates/ui-egui/src/sorter.rs b/crates/ui-egui/src/sorter.rs
 index b521b068f0c70e8e4eece5908f781374b346f971..32179d64d95e58bbf34a401c66ffe59567388d7a 100644
 --- a/crates/ui-egui/src/sorter.rs
@@ -1803,6 +1958,67 @@ index 2b25e65ffaaaac4ff374c9a9b89b64cc2688fd31..ff0f0964e8a45d8a4377732c24afd560
      }
      icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 11.0, r.center().y), vec2(15.0, 15.0)), icon, t.text_dim, false);
      ui.painter().text(pos2(r.min.x + 22.0, r.center().y), Align2::LEFT_CENTER, label, theme::font(12.0), t.text_dim);
+diff --git a/crates/ui-egui/src/toast.rs b/crates/ui-egui/src/toast.rs
+index 896f9049af27c206ac35cc022a8c327f35afe48a..cea8cbf5581dd8ee2a14f60994462962a9c8dd61 100644
+--- a/crates/ui-egui/src/toast.rs
++++ b/crates/ui-egui/src/toast.rs
+@@ -49,7 +49,18 @@ pub fn show(app: &mut SlideApp, ctx: &egui::Context) {
+     let t = Tokens::get(ctx);
+     let text = toast.text.clone();
+     let mut close = false;
+-    egui::Area::new(egui::Id::unique("toast")).anchor(Align2::CENTER_BOTTOM, vec2(0.0, -44.0)).order(egui::Order::Foreground).show(ctx, |ui| {
++    let mobile = polymath_mobile_ui::enabled(ctx);
++    let content = ctx.content_rect();
++    let mut area = egui::Area::new(egui::Id::unique("toast")).order(egui::Order::Foreground);
++    if mobile {
++        // Stay above the editor actions and host navigation, inside system/IME insets.
++        let mut bounds = content.shrink(8.0);
++        bounds.max.y = (bounds.bottom() - 120.0).max(bounds.top());
++        area = area.fixed_pos(bounds.center_bottom()).pivot(Align2::CENTER_BOTTOM).constrain_to(bounds);
++    } else {
++        area = area.anchor(Align2::CENTER_BOTTOM, vec2(0.0, -44.0));
++    }
++    area.show(ctx, |ui| {
+         egui::Frame::NONE
+             .fill(t.card)
+             .stroke(Stroke::new(1.0, t.card_border))
+@@ -57,15 +68,32 @@ pub fn show(app: &mut SlideApp, ctx: &egui::Context) {
+             .inner_margin(Margin::symmetric(14, 10))
+             .shadow(egui::epaint::Shadow { offset: [0, 2], blur: 8, spread: 0, color: t.shadow })
+             .show(ui, |ui| {
+-                ui.set_max_width(520.0);
++                if mobile {
++                    ui.set_width((content.width() - 44.0).max(1.0));
++                } else {
++                    ui.set_max_width(520.0);
++                }
+                 ui.horizontal(|ui| {
+-                    ui.add(egui::Label::new(egui::RichText::new(&text).font(theme::font(13.0)).color(t.text)).wrap());
+-                    let (r, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), egui::Sense::click());
++                    let label = egui::Label::new(egui::RichText::new(&text).font(theme::font(if mobile { 14.0 } else { 13.0 })).color(t.text)).wrap();
++                    if mobile {
++                        let width = (ui.available_width() - 48.0 - ui.spacing().item_spacing.x).max(1.0);
++                        ui.allocate_ui_with_layout(vec2(width, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
++                            ui.set_width(width);
++                            egui::ScrollArea::vertical()
++                                .id_salt("phone-toast-copy")
++                                .max_height((content.height() - 160.0).clamp(1.0, 160.0))
++                                .show(ui, |ui| ui.add(label));
++                        });
++                    } else {
++                        ui.add(label);
++                    }
++                    let close_size = if mobile { 48.0 } else { 20.0 };
++                    let (r, resp) = ui.allocate_exact_size(vec2(close_size, close_size), egui::Sense::click());
+                     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Close"));
+                     if resp.hovered() {
+                         ui.painter().rect_filled(r, CornerRadius::same(4), t.hover);
+                     }
+-                    icons::paint(ui.painter(), r.shrink(3.0), Icon::Close, t.text_dim, false);
++                    icons::paint(ui.painter(), r.shrink(if mobile { 14.0 } else { 3.0 }), Icon::Close, t.text_dim, false);
+                     if resp.on_hover_text("Close").clicked() {
+                         close = true;
+                     }
 diff --git a/docs/ui-parity.md b/docs/ui-parity.md
 index c015d30cf232b614262d2c1f89d417798f1fbf85..94987cef44694257cf358d92fd629cc71f51c07f 100644
 --- a/docs/ui-parity.md

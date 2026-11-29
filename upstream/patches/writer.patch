@@ -784,7 +784,7 @@ index 4df7867807788e7130926f1a4ec6b201fb819ee1..fd5a818cdb56930459d1ab97bb7a1467
      let _ = Row::new().fill().show(ui, |ui, _| {
          side_menu(ui, band, &current, has_document, show_discord, &choice);
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index af56a8c812aa697417431047e290afe2a91567d8..892f87ba521b42cfdd508d50bfbdc122fcd977a3 100644
+index af56a8c812aa697417431047e290afe2a91567d8..4f3a0b5decd77e0c578f5ae8977a2f534fb505ae 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
 @@ -95,6 +95,9 @@ impl Default for ShownPages {
@@ -834,7 +834,15 @@ index af56a8c812aa697417431047e290afe2a91567d8..892f87ba521b42cfdd508d50bfbdc122
  }
  
  /// The paper under each page, as the page raster draws it without a page color.
-@@ -832,16 +847,18 @@ fn show_pages(app: &mut WordApp, ui: &mut Ui, layout: &Arc<DocLayout>, full: Rec
+@@ -816,6 +831,7 @@ fn show_pages(app: &mut WordApp, ui: &mut Ui, layout: &Arc<DocLayout>, full: Rec
+         .filter(|(_, id)| !crate::app::command_board::command_enabled(app, id))
+         .fold(EditSet::NONE, |set, (command, _)| set.with(command));
+     let out = PageView::new(tl!("Document"), &source, &mut state, paper)
++        .compact(polymath_mobile_ui::enabled(ui.ctx()))
+         .options(options)
+         // Hide White Space cuts each page to its text area: without the bodies the pages show whole.
+         .bodies(&bodies)
+@@ -832,16 +848,18 @@ fn show_pages(app: &mut WordApp, ui: &mut Ui, layout: &Arc<DocLayout>, full: Rec
              // Canvas controls take their presses first, then the tool host runs, then the caret shows over them.
              TextMarks::over(body.pages).areas(&areas).show_at(ui, body.rect);
              gridlines::show(app, ui, layout, body);

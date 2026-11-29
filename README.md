@@ -2,14 +2,14 @@
 
 One local macOS application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-The last verified packages are **0.8.8 (build 66)**: the Android development APK (code 66) and Mac candidate DMG. Android source has advanced to **0.8.9 (code 67)**, with validation in progress; it has not replaced those artifacts. The installed Mac app remains 0.8.6; physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.8.9 (code 67)**, with focused Android emulator checks and local Raphael narration. The verified Mac candidate DMG remains **0.8.8 (build 66)**; the installed Mac app remains 0.8.6. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 ## Current delivery status — 29 November 2026
 
 | Area | Available now | Work awaiting validation |
 | --- | --- | --- |
 | macOS egui | Verified 0.8.8/build66 DMG in `../../installers/Polymath.dmg`; installed app remains 0.8.6 | Owner installation; physical two-display presenter check |
-| Android egui | Desktop `Polymath.apk` is 0.8.8, code 66, with local Raphael narration | Physical-phone playback, speed, likeness and touch/lifecycle checks |
+| Android egui | Desktop `Polymath.apk` is 0.8.9, code 67; selection/read-aloud, image fit, slideshow exits and portrait video export exercised in the emulator | Physical-phone voice likeness/speed, provider and lifecycle coverage; existing rotation-tagged video display |
 | Slides presentation | Four final packaged-app checks passed: Escape and End Show, including single-display presenter fallback | Physical two-display presenter testing |
 | GPUI | Separate installed Mac app | Editor and feature parity remains incomplete |
 
@@ -25,8 +25,9 @@ CPU engine and the owner's existing voice reference. Reader offers Read aloud
 for PDF/text and Read chapter for EPUB, plus Stop while preparing or speaking.
 Playback targets the existing 0.85× pace without lowering pitch. The private
 model, tokenizer and voice assets total 116,999,659 bytes; packaging verifies
-their hashes and does not download weights. Android inference, audible output,
-latency and voice likeness are still awaiting validation. This does not include
+their hashes and does not download weights. The 0.8.9 candidate produced Android audio frames and passed a visible Stop
+check in the emulator. Physical-phone audible quality, speed and voice likeness
+still need owner validation. This does not include
 Qwen/Lux cloning, dictation or the Voicebox Python runtime. See
 [Android](docs/ANDROID.md) and [Pocket integration](crates/pocket-voice/README.md).
 
@@ -45,6 +46,14 @@ This `main` branch contains the current egui migration and Android source. The
 earlier egui and separate GPUI application are preserved on
 [`egui-gpui-baseline`](https://github.com/nikhilkaushik631/polymath/tree/egui-gpui-baseline).
 Source updates are separate from packaged releases and device acceptance.
+
+Android Studio is not required: the local Android SDK emulator runs the actual
+ARM64 APK. The latest APK is **482,228,421 bytes**; its signature, native libraries,
+Raphael assets and matching Desktop copy are recorded in the
+[package receipt](docs/validation/android-0.8.9.json). The
+[emulator record](docs/validation/android-emulator-0.8.9.json) separates final-build
+checks from earlier candidates. The security audit remains incomplete and is
+not a release clearance.
 
 ## Installed Mac apps
 
@@ -122,18 +131,21 @@ Settings → Info & defaults lists every Reader format and its editing destinati
 
 Home → **Android files** browses USB phone storage inside Polymath. **Open** accepts DRM-free `.epub` books in read-only Reader tabs with chapter navigation and adjustable text. See [Android files](docs/ANDROID_FILES.md) and [Reader](docs/READER.md). These additions are implemented in the egui application; GPUI migration follows separately.
 
-The current egui build is installed as `/Applications/Polymath.app`; launch it with `open /Applications/Polymath.app`. The GPUI migration is a separate app at `/Applications/Polymath GPUI.app`. There is one installed app per framework, without additional preview copies. The shared installer has not been refreshed. USB transfers still need acceptance on a physical phone.
+The installed egui app is `/Applications/Polymath.app`; launch it with `open /Applications/Polymath.app`. The GPUI migration is a separate app at `/Applications/Polymath GPUI.app`. There is one installed app per framework. The verified Mac installer is 0.8.8/build 66; the installed egui app remains 0.8.6. USB transfers still need acceptance on a physical phone.
 
 ## Windows and Android (egui)
 
 The platform work uses egui for both Windows and Android. Android has a dedicated phone layout over the shared engines; GPUI remains a separate desktop application. See [Android usage](docs/ANDROID.md) and [build status, requirements and limitations](docs/PLATFORM_BUILDS.md).
 
-### Android portrait revision (0.8.9 / build 67, validation in progress)
+### Android portrait revision (0.8.9 / build 67, delivered)
 
-The next APK adds a simpler phone header, bounded file rows, file-specific Edit
+The delivered APK adds a simpler phone header, bounded file rows, file-specific Edit
 and Slideshow actions, and Read aloud in File actions. Settings includes a
 Raphael voice preview. Reader has explicit PDF text selection and EPUB book
 pages with bundled Literata typography. Images uses compact phone sheets;
 Android Video adds local playback and cut/trim/reorder MP4 export. This source
-revision is not yet the verified Desktop APK; the delivered 0.8.8 artifact above
-remains current until its replacement passes packaging checks.
+revision is verified and available as `~/Desktop/Polymath.apk`. Focused API 35
+emulator checks cover selection, Raphael playback, slideshow controls and video
+export. Physical-phone voice quality and performance still need acceptance.
+Existing rotation-tagged videos may display incorrectly; new portrait exports
+encode upright pixels. See the [validation record](docs/ANDROID_VALIDATION.md).

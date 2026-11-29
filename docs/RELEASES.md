@@ -38,8 +38,9 @@ on exit. The separate Slides editor's Present action remains available. Settings
 
 ## Verified migration packages — 0.8.8 / build 66
 
-The delivered Android development APK remains **0.8.8-android-dev, version code
-66**, at `dist/android/Polymath-arm64-debug.apk` and `~/Desktop/Polymath.apk`.
+The historical Android delivery was **0.8.8-android-dev, version code 66**, at
+`~/Desktop/Polymath.apk` and `dist/android/Polymath-arm64-debug.apk`. Both paths
+now contain the 0.8.9 delivery below; the 0.8.8 receipt remains historical.
 Its signature, package contents and native-library alignment were verified;
 this is not full device acceptance. See [the Android receipt](validation/android-0.8.8.json).
 
@@ -53,11 +54,14 @@ source pin `a24f8ad99e024c6668bd74a536d5f5a97ed301a0`. Its runtime hash,
 dependency freeze, licenses and isolated profile-migration/export checks are
 preserved under `../../installers/voicebox/`. No TTS weights were downloaded.
 
-## Android portrait revision in source — 0.8.9 / code 67
+## Android portrait delivery — 0.8.9 / code 67
 
-Source now targets **0.8.9-android-dev, version code 67**. Validation is in
-progress; **no 0.8.9 APK has been delivered**. The 0.8.8 APK and Mac DMG above
-remain the verified packages.
+**0.8.9-android-dev, version code 67** is delivered to `~/Desktop/Polymath.apk`
+and `dist/android/Polymath-arm64-debug.apk`. Both verified copies are
+**482,228,421 bytes**, SHA-256
+`7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
+See [the package receipt](validation/android-0.8.9.json). The Mac DMG remains
+0.8.8/build66; installed Mac apps were not replaced by this Android delivery.
 
 The revision simplifies the phone header and File actions, adds contextual
 read-aloud and a Raphael preview, separates scrolling from text selection,
@@ -66,8 +70,23 @@ portrait phones. Android Video adds local MP4 trim, reorder, cuts and mute;
 additional audio, effects and non-cut transitions remain unsupported. See
 [Android source status and limits](ANDROID.md).
 
-SDK and NDK tooling are available. A real Android emulator is being prepared;
-0.8.9 emulator/device acceptance has **not** run. Host regression and preview
-checks do not establish Android touch, keyboard, lifecycle, narration or codec
-behavior. Record new artifact hashes and device results before replacing the
-verified delivery records. See [migration packaging](MIGRATION_PACKAGING.md).
+SDK/NDK tooling and an AOSP API 35 ARM64 emulator are available; full Android
+Studio is not installed. Focused host filters passed (17 mobile, 22 phone,
+4 EPUB paper and 2 Android video; overlapping, not additive). Actual emulator
+checks at 320/360/390/412 dp observed PDF/Writer/Sheets/Slides selection actions,
+EPUB chapter-selection clearing, narration output, inset correction, dark
+Settings, and slide-only Next/Previous/End show/Back. Video trim/reorder/mute
+export passed after the publication fix, but rotation-tagged portrait output
+reopened wide. The delivered APK includes portrait pixel encoding, Images toast
+contrast, the Slides Reading counter and Writer's compact scrollbar. These four
+changes postdate the host filters. Final APK retests confirmed legible Images
+toast text, Writer's 3-point scrollbar, 4:3 slideshow Next/End show/Back and a
+360×640, rotation-zero two-clip export with AAC audio and verified order/trim.
+The Reading counter was not independently checked in Reading mode. Existing
+imported rotation-tagged videos remain a known Reader display limitation.
+See [Android validation](ANDROID_VALIDATION.md).
+
+This is not full application acceptance. Physical-phone testing and the
+requested separate security audit remain incomplete; a service flag and
+unavailable required sandbox controls prevented audit completion. See
+[migration packaging](MIGRATION_PACKAGING.md).

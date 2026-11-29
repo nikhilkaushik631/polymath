@@ -449,7 +449,7 @@ index fd3a7ecc651c8236f5ab9b4472f7384775a01962..39b615c7621d69d20047cf4d3e977e1a
              ui: UiState::default(),
              services,
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index 1a8709513b3402657455e6da687dcf96dcb3c6c7..3292e3c4bd8e482666af6c53ce4a84494cd13f0e 100644
+index 1a8709513b3402657455e6da687dcf96dcb3c6c7..a7ec31cfed375486987d76cfbb2a1af080e3b334 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
 @@ -92,7 +92,9 @@ impl LightcraftApp {
@@ -474,7 +474,7 @@ index 1a8709513b3402657455e6da687dcf96dcb3c6c7..3292e3c4bd8e482666af6c53ce4a8449
      }
  
      /// "LightCraft — <library name>" (just the channel's name for a library that isn't saved).
-@@ -474,12 +478,111 @@ impl LightcraftApp {
+@@ -474,12 +478,112 @@ impl LightcraftApp {
          }
          // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
          // right panels and left panel run to the bottom; the bottom bar sits between them).
@@ -540,7 +540,8 @@ index 1a8709513b3402657455e6da687dcf96dcb3c6c7..3292e3c4bd8e482666af6c53ce4a8449
 +                });
 +            }
 +            if !tools_open && self.ui.right != state::RightPanel::None && self.session.active().is_some() {
-+                egui::Panel::bottom("mobile-photo-inspector").exact_size((ui.available_height() * 0.62).min(420.0).max(0.0)).show(ui, |ui| {
++                // Keep half the working area for the photo while adjustments scroll.
++                egui::Panel::bottom("mobile-photo-inspector").exact_size((ui.available_height() * 0.5).min(420.0).max(0.0)).show(ui, |ui| {
 +                    polymath_mobile_ui::apply_control_style(ui);
 +                    ui.horizontal(|ui| {
 +                        let title = match self.ui.right {
@@ -1649,10 +1650,21 @@ index 6542dbe0974111de590569fcde5d0ef562b50aaf..617d9464feb290c1205c48a5b7e92661
      /// (expensive on big libraries).
      pub caches: Caches,
 diff --git a/crates/ui-egui/src/panels.rs b/crates/ui-egui/src/panels.rs
-index f2830294173e8a3600aff4653d70fa0e7c5ef398..f35017e4d70fba0b394182c28967245c55b39b01 100644
+index f2830294173e8a3600aff4653d70fa0e7c5ef398..fea90edfeed80cc7fd97a6ab79f6c67dfb453515 100644
 --- a/crates/ui-egui/src/panels.rs
 +++ b/crates/ui-egui/src/panels.rs
-@@ -157,7 +157,7 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+@@ -103,7 +103,9 @@ pub fn toast(app: &mut LightcraftApp, ctx: &egui::Context) {
+     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("toast")));
+     // long messages (a save warning, the web build's notices) wrap within the canvas
+     let wrap = (canvas.width() - 80.0).clamp(200.0, 720.0);
+-    let (background, foreground) = label.map(crate::theme::label_toast_colors).unwrap_or((egui::Color32::from_black_alpha(200), t.text));
++    // Neutral HUDs keep a dark backdrop in every theme, so their text must not follow light-theme chrome.
++    let (background, foreground) =
++        label.map(crate::theme::label_toast_colors).unwrap_or((egui::Color32::from_black_alpha(200), egui::Color32::WHITE));
+     let foreground = foreground.gamma_multiply(fade);
+     let galley = painter.layout(text, t.font(14.0), foreground, wrap);
+     let size = vec2(galley.size().x + 40.0, (galley.size().y + 22.0).max(40.0));
+@@ -157,7 +159,7 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
      let body = centred(ui, crate::i18n::tr(body), t.font(13.0), t.text_dim);
      let hint = hint.map(|h| centred(ui, h, t.font(12.0), t.text_dim));
      // the buttons' widths, and whether they fit side by side (else one above the other)
@@ -1661,7 +1673,7 @@ index f2830294173e8a3600aff4653d70fa0e7c5ef398..f35017e4d70fba0b394182c28967245c
      const GAP: f32 = 8.0;
      let widths: Vec<f32> =
          actions.iter().map(|a| ui.painter().layout_no_wrap(crate::i18n::tr(a.label).to_string(), t.semibold(13.0), t.text).size().x + 32.0).collect();
-@@ -165,8 +165,8 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+@@ -165,8 +167,8 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
      let side_by_side = row_w <= wrap;
      let buttons_h = match (actions.len(), side_by_side) {
          (0, _) => 0.0,
@@ -1672,7 +1684,7 @@ index f2830294173e8a3600aff4653d70fa0e7c5ef398..f35017e4d70fba0b394182c28967245c
      };
      let gap_above_buttons = if actions.is_empty() { 0.0 } else { 20.0 };
      let hint_h = hint.as_ref().map_or(0.0, |g| 12.0 + g.size().y);
-@@ -181,12 +181,12 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+@@ -181,12 +183,12 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
      let mut x = rect.center().x - row_w / 2.0;
      for (i, (a, w)) in actions.iter().zip(&widths).enumerate() {
          let r = if side_by_side {
@@ -1688,18 +1700,22 @@ index f2830294173e8a3600aff4653d70fa0e7c5ef398..f35017e4d70fba0b394182c28967245c
          let label = egui::RichText::new(crate::i18n::tr(a.label)).font(t.semibold(13.0));
          let button =
 diff --git a/crates/ui-egui/src/panels/detail.rs b/crates/ui-egui/src/panels/detail.rs
-index 2538cdfdcf7fff6eac5e489d4a0cd91507f35e99..5fa32957f12408026208a2ab1d9a12343d4a34c0 100644
+index 2538cdfdcf7fff6eac5e489d4a0cd91507f35e99..f61871db50bc66dd7dd19118501549f1e478974e 100644
 --- a/crates/ui-egui/src/panels/detail.rs
 +++ b/crates/ui-egui/src/panels/detail.rs
-@@ -150,11 +150,24 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+@@ -150,11 +150,28 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
      let t = Tokens::get(ui.ctx());
      let full = ui.max_rect();
      let fullscreen = app.ui.fullscreen;
 -    let show_film = app.ui.filmstrip && !fullscreen;
 -    let film_h = if show_film { t.film_h } else { 0.0 };
-+    let show_film = app.ui.filmstrip && !fullscreen && !(polymath_mobile_ui::enabled(ui.ctx()) && app.ui.right != crate::state::RightPanel::None);
++    let mobile = polymath_mobile_ui::enabled(ui.ctx());
++    // A single thumbnail repeats the open photo without providing navigation.
++    // Keep the preference so importing another photo restores the strip.
++    let show_film =
++        app.ui.filmstrip && !fullscreen && !(mobile && (app.ui.right != crate::state::RightPanel::None || app.session.visible().len() == 1));
 +    let film_h = if show_film {
-+        if polymath_mobile_ui::enabled(ui.ctx()) {
++        if mobile {
 +            // Keep the photo visible above the filmstrip when a phone drawer or
 +            // inspector reduces the available canvas; never invert its bounds.
 +            let height = t.film_h.min((full.height() * 0.3).max(0.0));
@@ -1719,6 +1735,30 @@ index 2538cdfdcf7fff6eac5e489d4a0cd91507f35e99..5fa32957f12408026208a2ab1d9a1234
          filmstrip(app, ui, Rect::from_min_max(pos2(full.left(), canvas.bottom()), full.max));
      }
      let Some(id) = app.session.active() else {
+@@ -170,7 +187,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
+     let frame = Frame::with_lens(photo.width.max(1) as usize, photo.height.max(1) as usize, &d, !crop_tool, photo.embedded_lens.as_deref());
+     let aspect = frame.aspect() as f32;
+     let ppp = ui.ctx().pixels_per_point();
+-    let area = canvas.shrink(loupe_margin(fullscreen, crop_tool));
++    let area = canvas.shrink(loupe_margin(fullscreen, crop_tool, mobile));
+     let native = output_px(&frame);
+     let texture_side = texture_side(ui.ctx());
+     // two views (before, after): side by side or stacked
+@@ -1060,9 +1077,13 @@ fn show_no_photo(app: &mut LightcraftApp, ui: &mut egui::Ui, canvas: Rect) {
+ }
+ 
+ /// The margin round the photo: none full screen, wide in the crop tool.
+-fn loupe_margin(fullscreen: bool, crop_tool: bool) -> f32 {
++fn loupe_margin(fullscreen: bool, crop_tool: bool, mobile: bool) -> f32 {
+     if fullscreen {
+         0.0
++    } else if mobile {
++        // The phone canvas already sits between touch-sized control rails.
++        // Leave room for crop handles without reusing desktop-sized gutters.
++        if crop_tool { 24.0 } else { 8.0 }
+     } else if crop_tool {
+         48.0
+     } else {
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
 index 2f917ce01fc4c63e9af3ad57de2016057b801b14..d72217cd1ba0aef136f4a6c88de12c2c51bfdacc 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs

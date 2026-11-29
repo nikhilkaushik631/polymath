@@ -237,7 +237,9 @@ final class PolymathVideo {
         Composition composition = new Composition.Builder(new EditedMediaItemSequence.Builder(edited).experimentalSetForceAudioTrack(!args.optBoolean("mute", false)).build())
             .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).build();
         final long generation = ++exportGeneration;
-        Transformer next = new Transformer.Builder(activity).setUsePlatformDiagnostics(false).setVideoMimeType(MimeTypes.VIDEO_H264)
+        // Keep display orientation in the pixels rather than a rotated landscape stream.
+        Transformer next = new Transformer.Builder(activity).setUsePlatformDiagnostics(false).setPortraitEncodingEnabled(true)
+            .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(new Transformer.Listener() {
                 @Override public void onCompleted(Composition unused, ExportResult result) {
                     if (generation != exportGeneration || transformer == null) return;

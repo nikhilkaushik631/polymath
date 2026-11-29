@@ -565,6 +565,9 @@ impl MediaView {
                         } else {
                             viewport_width.min(1060.0)
                         };
+                        // Portrait videos can be much narrower than the phone.
+                        // Playback targets and seeking use the full reading width.
+                        let controls_width = if phone { viewport_width } else { width };
                         let painter = ui.painter().clone();
                         if !video_view {
                             let (header, response) =
@@ -711,7 +714,7 @@ impl MediaView {
                                 ui.add_space(if video { 3.0 } else { 17.0 });
                                 let (seek_rect, seek_response) = ui.allocate_exact_size(
                                     vec2(
-                                        width,
+                                        controls_width,
                                         if phone {
                                             48.0
                                         } else if video {
@@ -724,8 +727,10 @@ impl MediaView {
                                 );
                                 let seek_response = seek_response
                                     .on_hover_text("Seek through media · ← / → move 5 seconds");
-                                let track =
-                                    Rect::from_center_size(seek_rect.center(), vec2(width, 5.0));
+                                let track = Rect::from_center_size(
+                                    seek_rect.center(),
+                                    vec2(controls_width, 5.0),
+                                );
                                 painter.rect_filled(
                                     track,
                                     3.0,
@@ -772,7 +777,7 @@ impl MediaView {
                                 }
                                 ui.allocate_ui_with_layout(
                                     vec2(
-                                        width,
+                                        controls_width,
                                         if phone {
                                             48.0
                                         } else if video {
@@ -784,7 +789,8 @@ impl MediaView {
                                     egui::Layout::left_to_right(egui::Align::Center),
                                     |ui| {
                                         ui.add_space(
-                                            ((width - if phone { 256.0 } else { 238.0 }) * 0.5)
+                                            ((controls_width - if phone { 256.0 } else { 238.0 })
+                                                * 0.5)
                                                 .max(0.0),
                                         );
                                         show_transport(

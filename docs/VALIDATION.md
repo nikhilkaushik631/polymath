@@ -1,8 +1,51 @@
 # Local validation
 
-## Verified packages — 0.8.8/build66, 2026-11-29
+## Android portrait delivery — 0.8.9/code67, 2026-11-29
 
-The Android development APK and locally signed Mac candidate DMG are delivered.
+The delivered **0.8.9-android-dev, code 67** APK is at `~/Desktop/Polymath.apk`
+and `dist/android/Polymath-arm64-debug.apk`; independent copy checks passed.
+Size: **482,228,421 bytes**. SHA-256:
+`7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
+Package identity, signature/certificate, ZIP CRC, ARM64/native alignment and
+dependency availability, and approved Raphael assets passed verification.
+See [the package receipt](validation/android-0.8.9.json).
+
+Focused host filters passed: `mobile_` **17**, `phone_` **22**, EPUB paper
+**4**, and Android video **2**, with zero failures in each run. These filters
+overlap and must not be summed. Evidence:
+`artifacts/android-design/portrait-089-final-{mobile,phone,epub,android-video}-tests.log`.
+These runs predate the final Images toast, Slides Reading counter, Writer
+compact scrollbar and Media3 portrait-encoding changes. The delivered Android
+build includes them; scoped runtime checks below are not a host-suite rerun.
+
+Intermediate APKs were exercised on an actual AOSP API 35 ARM64 emulator at
+320, 360, 390 and 412 dp portrait widths. Files touch scrolling, PDF selection
+and page-two scrolling, EPUB selection clearing on chapter change, corrected
+system insets, image fitting and dark Settings were observed. Writer text,
+Sheets cell and Slides text selection enabled Read selection. Phone slideshow
+Next, Previous, End show and Back retained the editor/deck without a timer.
+AudioFlinger recorded Raphael output frames; this does not establish voice
+likeness or physical-device speed. Video playback and two-clip trim/reorder
+export passed after the no-overwrite rename fix; a muted second export omitted
+audio and left the first output unchanged. Portrait export reopened wide due
+to rotation metadata, prompting the final Media3 portrait-pixel encoding fix.
+
+Delivered-APK retests confirmed white Images toast text, Writer's 6-device-pixel
+scrollbar, and 4:3 slideshow Next/End show/Android Back. The two-clip workflow
+exported 360×640 pixels with zero display rotation, AAC audio and 5.12 seconds
+container duration; frame samples confirmed the requested blue/red order.
+Existing imported rotation-tagged videos remain a known Reader limitation;
+the encoder correction covers new exports only. The included Reading counter
+was not independently checked in Reading mode. See
+[Android validation](ANDROID_VALIDATION.md) for evidence and exact boundaries.
+
+No physical phone acceptance is claimed. The requested separate security audit
+is incomplete because of a service flag and unavailable required sandbox
+controls; functional emulator checks are not a security-audit pass.
+
+## Historical verified packages — 0.8.8/build66, 2026-11-29
+
+The Android development APK and locally signed Mac candidate DMG were delivered.
 See [Android validation](ANDROID_VALIDATION.md) and the public
 [Mac receipt](validation/macos-0.8.8.json) for exact checksums and limitations.
 

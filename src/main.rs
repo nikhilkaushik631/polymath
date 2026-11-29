@@ -2440,7 +2440,12 @@ mod tests {
         harness.run_steps(3);
         harness
             .get_by_role_and_label(Role::Button, "Close current file")
-            .click();
+            .scroll_to_me();
+        harness.run_steps(3);
+        let close = harness.get_by_role_and_label(Role::Button, "Close current file");
+        assert!(harness.ctx.content_rect().contains_rect(close.rect()));
+        assert!(close.rect().width() >= 48.0 && close.rect().height() >= 48.0);
+        close.click();
         harness.run_steps(3);
         assert_eq!(harness.state().reader_tabs().len(), 1);
         assert_eq!(
@@ -2544,7 +2549,9 @@ mod tests {
         harness.run_steps(5);
         let document = harness.state().writer.session.document_id();
         for dismiss in ["Done", "Escape"] {
-            harness.get_by_role_and_label(Role::Button, "More").click();
+            harness
+                .get_by_role_and_label(Role::Button, "Workspace actions")
+                .click();
             harness.run_steps(4);
             let open = harness
                 .get_by_role_and_label(Role::Button, "Open a file")
@@ -2725,7 +2732,19 @@ mod tests {
         harness.run_steps(3);
         assert!(
             harness
-                .query_by_role_and_label(Role::Button, "Edit")
+                .query_by_role_and_label(Role::Button, "Select")
+                .is_some()
+        );
+        assert!(!polymath_mobile_ui::scroll_mode(&harness.ctx, "writer"));
+        let select = harness.get_by_role_and_label(Role::Button, "Select");
+        assert!(viewport.contains_rect(select.rect()));
+        assert!(select.rect().height() >= 48.0);
+        select.click();
+        harness.run_steps(3);
+        assert!(polymath_mobile_ui::scroll_mode(&harness.ctx, "writer"));
+        assert!(
+            harness
+                .query_by_role_and_label(Role::Button, "Scroll")
                 .is_some()
         );
         harness.get_by_role_and_label(Role::Button, "Tools").click();
@@ -2831,6 +2850,7 @@ mod tests {
             skip.click();
             harness.run_steps(3);
         }
+        let active_photo = harness.state().images.session.active();
         harness.get_by_role_and_label(Role::Button, "Tools").click();
         harness.run_steps(3);
         let done = harness.get_by_role_and_label(Role::Button, "Done");
@@ -2838,16 +2858,43 @@ mod tests {
         done.click();
         harness.run_steps(3);
         assert!(
-            harness
-                .query_by_role_and_label(Role::Button, "Done")
-                .is_none()
+            !harness
+                .ctx
+                .data(|d| d.get_temp::<bool>(egui::Id::new("mobile-tools-open")))
+                .unwrap_or(false),
+            "Done must close the command drawer"
         );
+        assert!(harness.query_by_label("Image tools").is_none());
+        // Closing the drawer restores the selected inspector. Its separate Done
+        // action is intentionally visible and must remain usable above the photo.
+        assert!(harness.query_by_label("Adjust photo").is_some());
+        let inspector_done = harness.get_by_role_and_label(Role::Button, "Done");
+        assert!(
+            harness
+                .ctx
+                .content_rect()
+                .contains_rect(inspector_done.rect())
+        );
+        assert!(inspector_done.rect().height() >= 48.0);
         assert_eq!(harness.state().active, Workspace::Images);
         assert_eq!(
             harness.state().images.ui.right,
             lightcraft_ui_egui::state::RightPanel::Edit,
             "closing Tools must preserve the selected photo inspector"
         );
+        assert_eq!(harness.state().images.session.active(), active_photo);
+        inspector_done.click();
+        harness.run_steps(3);
+        assert_eq!(
+            harness.state().images.ui.right,
+            lightcraft_ui_egui::state::RightPanel::None
+        );
+        assert!(
+            harness
+                .query_by_role_and_label(Role::Button, "Done")
+                .is_none()
+        );
+        assert_eq!(harness.state().images.session.active(), active_photo);
         drop(harness);
         std::fs::remove_dir_all(dir).expect("remove phone image fixture");
     }

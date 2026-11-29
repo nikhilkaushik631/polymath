@@ -22,9 +22,11 @@ import json
 import re
 import shlex
 import shutil
+import struct
 import subprocess
 import time
 import zipfile
+import zlib
 
 from mobile_shell_native import fixture_pdf, fixture_png
 
@@ -46,9 +48,33 @@ def fixtures(directory, ffmpeg=None):
     """Generate only original QA content; no user documents or online assets."""
     directory.mkdir(parents=True, exist_ok=False)
     fixture_pdf(directory / "Reading.pdf")
+    from reportlab.pdfgen import canvas
+    pdf = canvas.Canvas(str(directory / "Scrolling.pdf"), pagesize=(300, 400))
+    for page in range(1, 4):
+        pdf.setFont("Helvetica", 20)
+        pdf.drawString(24, 350, f"Reading page {page}")
+        pdf.setFont("Helvetica", 12)
+        pdf.drawString(24, 320, "Select these words and read them aloud.")
+        pdf.drawString(24, 290, "Swipe to reach the next numbered page.")
+        pdf.showPage()
+    pdf.save()
     fixture_png(directory / "Image.png")
+    # Four distinct corners make incorrect cropping/default fit visible.
+    def png_chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
+    width, height = 900, 1200
+    top = b"\0" + bytes((43, 108, 139)) * (width // 2) + bytes((210, 159, 77)) * (width // 2)
+    bottom = b"\0" + bytes((106, 136, 108)) * (width // 2) + bytes((147, 102, 122)) * (width // 2)
+    (directory / "Portrait.png").write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        + png_chunk(b"IDAT", zlib.compress(top * (height // 2) + bottom * (height // 2)))
+        + png_chunk(b"IEND", b""))
     (directory / "Reading.txt").write_text("Polymath voice and scrolling test.\n" +
         "Morning light falls across a quiet garden. This is synthetic test text.\n" * 80)
+    (directory / "A very long reference document name for portrait file actions and export.txt").write_text(
+        "The file name should truncate while Open, Export, and File actions stay reachable.\n")
     entries = {
         "mimetype": "application/epub+zip",
         "META-INF/container.xml": '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
@@ -56,9 +82,36 @@ def fixtures(directory, ffmpeg=None):
         "OPS/nav.xhtml": '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body><nav epub:type="toc"><ol><li><a href="one.xhtml">Opening chapter</a></li></ol></nav></body></html>',
         "OPS/one.xhtml": '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Opening chapter</title></head><body><h1>Opening chapter</h1>' + '<p>Morning light falls across a quiet garden. Reading should remain comfortable while scrolling.</p>' * 80 + '</body></html>',
     }
+    entries["OPS/book.opf"] = entries["OPS/book.opf"].replace(
+        '</manifest>', '<item id="two" href="two.xhtml" media-type="application/xhtml+xml"/></manifest>'
+    ).replace('</spine>', '<itemref idref="two"/></spine>')
+    entries["OPS/nav.xhtml"] = entries["OPS/nav.xhtml"].replace(
+        '</ol>', '<li><a href="two.xhtml">Afternoon chapter</a></li></ol>')
+    entries["OPS/two.xhtml"] = '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Afternoon chapter</title></head><body><h1>Afternoon chapter</h1><p>The second chapter verifies contents navigation and clearing an earlier text selection.</p></body></html>'
     with zipfile.ZipFile(directory / "Reading.epub", "w") as archive:
         for name, text in entries.items():
             archive.writestr(name, text, compress_type=zipfile.ZIP_STORED if name == "mimetype" else zipfile.ZIP_DEFLATED)
+    # Reuse the installed fixture libraries from native_smoke.py. These small,
+    # original documents exercise Reader → Edit and slideshow → Back on Android.
+    from docx import Document
+    from openpyxl import Workbook
+    from pptx import Presentation
+    document = Document()
+    document.add_heading("Portrait editing", 1)
+    document.add_paragraph("Select these words, then read them aloud.")
+    document.save(directory / "Writing.docx")
+    workbook = Workbook()
+    workbook.active.append(["Item", "Value"])
+    workbook.active.append(["Morning", 42])
+    workbook.save(directory / "Table.xlsx")
+    presentation = Presentation()
+    for title in ("First slide", "Second slide"):
+        slide = presentation.slides.add_slide(presentation.slide_layouts[0])
+        slide.shapes.title.text = title
+        slide.placeholders[1].text = "Portrait slideshow and return-to-editor check"
+    presentation.save(directory / "Slides.pptx")
+    presentation.slide_width, presentation.slide_height = 12192000, 6858000
+    presentation.save(directory / "WideSlides.pptx")
     if ffmpeg:
         for name, color, tone in [("Clip-red.mp4", "red", "440"), ("Clip-blue.mp4", "blue", "660")]:
             command([ffmpeg, "-nostdin", "-v", "error", "-f", "lavfi", "-i", f"color=c={color}:s=360x640:r=24",
@@ -140,8 +193,11 @@ class Emulator:
         # Audio diagnostics contain state only; never copy voice files or PCM.
         audio = self.shell("dumpsys", "audio")
         (directory / f"{label}-audio.txt").write_bytes(audio[:128 * 1024])
+        flinger = self.shell("dumpsys", "media.audio_flinger")
+        (directory / f"{label}-audio-flinger.txt").write_bytes(flinger[:256 * 1024])
         result = {"status": "observations_only", "screenshot": str(shot), "pid": pid or None,
-                  "speech": self.speech(), "audioDiagnostics": f"{label}-audio.txt"}
+                  "speech": self.speech(), "audioDiagnostics": f"{label}-audio.txt",
+                  "audioFlingerDiagnostics": f"{label}-audio-flinger.txt"}
         if ocr:
             result["ocr"] = json.loads(command([ocr, "ocr-rects", shot], timeout=30).stdout)
         return result
@@ -158,8 +214,8 @@ def main():
     prepare.add_argument("--apk", required=True, type=Path)
     prepare.add_argument("--aapt", type=Path, default=ROOT / ".toolchains/android-sdk/build-tools/35.0.0/aapt")
     prepare.add_argument("--ffmpeg", default=shutil.which("ffmpeg"))
-    view = commands.add_parser("view", help="Set one portrait viewport/theme, then launch Polymath")
-    view.add_argument("--width", type=int, choices=(360, 390), required=True)
+    view = commands.add_parser("view", help="Set portrait viewport/system theme, then launch Polymath")
+    view.add_argument("--width", type=int, choices=(320, 360, 390, 412), required=True)
     view.add_argument("--theme", choices=("light", "dark"), required=True)
     capture = commands.add_parser("capture")
     capture.add_argument("--label", required=True)
@@ -202,14 +258,17 @@ def main():
         else:
             result["version"] = emulator.version()
             if args.action == "view":
-                width, height = (720, 1280) if args.width == 360 else (780, 1688)
+                width = args.width * 2
+                height = {320: 1280, 360: 1280, 390: 1688, 412: 1700}[args.width]
                 emulator.shell("wm", "size", f"{width}x{height}")
                 emulator.shell("wm", "density", "320")
                 emulator.shell("settings", "put", "system", "accelerometer_rotation", "0")
                 emulator.shell("settings", "put", "system", "user_rotation", "0")
                 emulator.shell("cmd", "uimode", "night", "yes" if args.theme == "dark" else "no")
                 emulator.shell("am", "start", "-n", PACKAGE + "/.PolymathActivity")
-                result.update(status="configured_not_visual_validated", widthDp=args.width, theme=args.theme)
+                result.update(status="configured_not_visual_validated", widthDp=args.width,
+                              systemTheme=args.theme,
+                              appTheme="Select Light/Dark in Polymath Settings and verify visually")
             elif args.action == "capture":
                 result.update(emulator.evidence(directory, args.label, args.ocr_helper))
             elif args.action == "voice-watch":

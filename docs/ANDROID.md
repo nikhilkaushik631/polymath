@@ -1,11 +1,10 @@
 # Polymath for Android
 
-**Last verified development APK:** version `0.8.8-android-dev`, code `66`, egui 0.37,
-Android API 26 minimum and API 35 target. The ARM64 APK is built, package-verified
-and copied to `~/Desktop/Polymath.apk`, replacing 0.8.7/code 65. It retains the same
-development signing certificate. Physical-device and emulator acceptance remain
-unverified. The November 18 validation record belongs to an earlier
-build; its emulator results do not validate this candidate.
+**Delivered development APK:** `0.8.9-android-dev`, code `67`, egui 0.37,
+Android API 26 minimum and API 35 target. The ARM64 APK is package-verified and
+copied to `~/Desktop/Polymath.apk`, retaining the existing development signing
+certificate. Focused tests ran on an actual API 35 ARM64 emulator; physical-phone
+voice likeness, speed and full device acceptance remain pending.
 
 The Android app uses egui and the same local document engines as the desktop app.
 It has its own phone navigation and Android document picker. It is separate from
@@ -13,12 +12,13 @@ the desktop **Android files** USB workspace and from the GPUI app. The APK exclu
 the desktop USB/MTP transfer worker at compile time; a restored desktop transfer
 workspace redirects to Home. Use Android’s native picker to import and export.
 
-## Portrait revision in source — 0.8.9 / code 67
+## Portrait revision — 0.8.9 / code 67
 
-The next Android source revision is **0.8.9-android-dev, code 67**. Compilation,
-focused regressions and native portrait review are in progress; no replacement
-APK is delivered yet. The Desktop APK and its receipt below remain **0.8.8/code
-66**. The Mac DMG remains 0.8.8/build 66 and the installed Mac app remains 0.8.6.
+The delivered APK includes the emulator-driven layout, slideshow and export
+fixes below. The Mac DMG remains 0.8.8/build 66 and the installed Mac app remains
+0.8.6. Package identity and runtime observations have separate
+[package](validation/android-0.8.9.json) and
+[emulator](validation/android-emulator-0.8.9.json) receipts.
 
 The Android activity is locked to portrait. The source changes target widths
 of 320, 360, 390 and 412 points:
@@ -43,15 +43,21 @@ of 320, 360, 390 and 412 points:
   desktop FFmpeg. Titles, non-cut transitions, added audio tracks, changed audio
   gain and audio-only export are unsupported and rejected rather than silently
   omitted. Original audio must stay aligned with its clip. Codec/device support
-  and exported playback still need Android testing.
+  on physical phones still need testing.
 
-An actual emulator run is planned but **has not run for 0.8.9**. Before replacing
-the verified APK, check portrait layouts and selection on Android, private-file
-import/export, Video playback/export/cancellation, Raphael playback/Stop, Back,
-keyboard insets and background/resume. Desktop preview checks alone do not
-establish those Android behaviors. No new package hash or delivery is claimed.
+Actual API 35 ARM64 checks covered selected workflows at 320/360/390/412-point
+widths in light/dark themes. PDF, EPUB, plain text, Writer, Sheets and Slides
+selection reached Read selection. Raphael produced Android audio frames; its
+visible Stop control stopped a long passage. EPUB chapter changes clear selection.
+Final-package checks confirmed compact Writer scrollbars, readable Images
+notifications, slideshow Next/End/Back and upright portrait video export/reopen.
+Two-clip trim/order/audio checks and a muted second export are recorded against
+their exact tested APKs. This is focused coverage, not every page/option tested at
+every width. Physical-phone performance, TalkBack, provider and lifecycle coverage
+remain incomplete. The separate security audit is incomplete and grants no
+security clearance.
 
-## Phone layout in the verified 0.8.8 APK
+## Phone layout
 
 - **Home** puts **Open a file** first, then real recent documents and a compact
   two-column workspace grid. Empty states explain how to start without invented
@@ -63,8 +69,9 @@ establish those Android behaviors. No new package hash or delivery is claimed.
 - **Files**, **Workspaces** and **Settings** fill the available content area,
   keeping their heading and **Done** visible while the contents scroll. Opening
   these destinations preserves the current editor and its undo history.
-- The header's **More** menu opens files, enters the appropriate editor from
-  Reader, and exports the current document.
+- The header uses an icon-only **Workspace actions** control. Reader keeps
+  **File actions** beside the filename, with Edit, Slideshow and Read aloud
+  available for the relevant file types; the menu includes Preview Raphael.
 - Editor files use a readable current filename with fixed Open/Close actions and
   a separate open-file sheet. Common commands use a compact, labeled
   icon rail below the canvas. **Tools** opens a workspace-specific sheet with
@@ -96,10 +103,10 @@ focus outlines.
 The phone shell uses the Android display density with a 100% egui zoom and
 48-point minimum primary touch targets inside 56-point navigation/action rails.
 Desktop keeps its existing 125% zoom.
-The host maps Android's reported content bounds to safe insets and redraws when
-those bounds change, reserving space for system bars and the keyboard. Actual
-device validation of keyboard transitions, rotation and system-bar layouts is
-still pending.
+Android fits the drawing surface around system bars and the keyboard; the host
+normalizes the reported content origin to surface coordinates to avoid a duplicate
+top inset. Keyboard transitions and portrait system-bar layout were checked in
+the API 35 emulator. Physical-device acceptance remains pending.
 
 ## Files and saving
 
@@ -147,8 +154,10 @@ After the replacement APK passes package verification:
    `adb install -r dist/android/Polymath-arm64-debug.apk`. Do not uninstall to
    resolve a signing mismatch; first export any important working files.
 2. In Reader, open a PDF with selectable text, an EPUB chapter or a text file.
-   Open **More** and choose **Read page**, **Read chapter** or **Read aloud**.
+   Open **File actions** and choose **Read page**, **Read chapter** or **Read aloud**.
    Allow the first offline preparation to finish. Try a short passage first.
+   In the 0.8.9 revision, **Settings → Read aloud → Preview Raphael** also provides
+   a short sample without needing to select document text first.
 3. Listen to the same passage used in the approved Raphael samples. Compare
    likeness, pitch, time until speech starts and pauses between phrases; repeat
    once to distinguish first-use preparation from warmed-up playback.
@@ -172,9 +181,12 @@ On macOS with JDK 17:
 ```
 
 The output path is `dist/android/Polymath-arm64-debug.apk`, also copied to
-`~/Desktop/Polymath.apk`: **0.8.8/code 66**, **476,000,223 bytes**, SHA-256
-`c129c46ec8c5e4a50c239814297c8c5b57b82324b6ab85036fc475900d3f89e2`.
-See the [package receipt](validation/android-0.8.8.json).
+`~/Desktop/Polymath.apk`: **0.8.9/code 67**, **482,228,421 bytes**, SHA-256
+`7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
+See the [package receipt](validation/android-0.8.9.json). Packaging recreates the
+APK archive and rejects excessive unused ZIP space. Completed Gradle/JNI staging
+copies were removed after verification; the shared Cargo cache is retained.
+
 Native Rust uses
 an optimized release profile, while Gradle creates a debug package signed with a
 development key. It supports ARM64 Android 8/API 26 or later and targets API 35.
@@ -183,6 +195,20 @@ engines and `../framework` checkouts together; relative dependencies are require
 Only run the tools bootstrap if the local toolchain is missing. Cargo shares
 `../../reader/target`; Gradle caches are stored in `.toolchains`. Use one build at a
 time. See the platform guide for signature and 16 KB alignment checks.
+
+Android Studio is optional; the command-line SDK/NDK and Gradle build this app.
+For actual Android UI checks, an ARM64 API 35 AOSP emulator is now installed
+locally (emulator 37.3.10, system-image revision 2). Its hardware-acceleration
+check passed; **focused 0.8.9 runtime checks are recorded** above. Emulator
+tools and images occupy approximately 2.9 GiB before guest data. Keep AVD data
+under `.toolchains`, and stop Cargo before booting the emulator on this 8 GB Mac.
+
+`tests/android_portrait_smoke.py` installs the exact candidate on an explicitly
+named ARM64 emulator and seeds original PDF, EPUB, text, office, image and video
+fixtures. It captures evidence at 320/360/390/412-point portrait widths; captures
+alone are not feature passes. Select the app's Light/Dark theme in Polymath
+Settings: the helper's `view --theme` option changes Android system chrome only.
+Keep emulator codec/audio checks separate from physical-phone speed and likeness.
 
 The earlier user-requested cache cleanup required a full native rebuild for
 0.8.8. The build completed successfully; a transient dependency DNS failure was
@@ -222,30 +248,22 @@ keyboard, TalkBack or touch testing.
 
 ## Platform boundaries
 
-The following Video restriction describes the verified **0.8.8/code 66 APK**;
-the native Video implementation above is 0.8.9 source awaiting validation.
+The phone layout covers Reader/PDF Tools, Writer, Sheets, Slides, Images,
+Whiteboard, Compress and Video. Native Video supports local clips, trimming,
+reordering, cut transitions and mute/original audio; it does not bundle desktop
+FFmpeg. Titles, added audio tracks, non-cut transitions and audio-only export
+remain unsupported. Existing videos that store orientation only as rotation
+metadata can display incorrectly in Reader. New portrait exports encode portrait
+pixels and have passed export/reopen checks. Android media compression remains
+unavailable; PDF, supported Office and image compression remain available.
 
-The Android phone layout covers Reader/PDF Tools, Writer, Sheets, Slides, Images,
-Whiteboard and Compress. The existing engines remain responsible for document
-features; not every desktop helper is an Android implementation. **Video** stays
-visible as a disabled workspace with an explanation. Restoring or requesting
-that workspace returns Home; edit-video imports are rejected before probing the
-file. Compress rejects audio/video files before adding them to its queue; PDFs,
-supported Office documents and images remain available.
-
-Video importing, decoding and export require the desktop FFmpeg pipeline. The
-0.8.9 source adds the limited native editing pipeline described above. The desktop `--mobile-preview`
-retains desktop media capabilities and does not demonstrate Android support.
 macOS speech, global dictation, clipboard history, Apple AI and USB browsing are
-not Android features. ZIP
-browsing/extraction is native Rust; RAR/7z extraction is unavailable on Android.
-Local Raphael narration is bundled in 0.8.8; see the
-[implementation and phone check](#raphael-read-aloud-implementation-and-phone-check)
-above for scope and pending validation. Voicebox/Qwen/Lux cloning, dictation and desktop audiobook workflows
-remain unavailable. OCR models are not bundled. TalkBack behavior
-and current-candidate physical-device performance remain unverified. Desktop preview can check layout but cannot
-establish Android accessibility, IME, file-provider or lifecycle correctness.
-Consult version-specific validation before relying on a workflow on a phone.
+not Android features. ZIP browsing/extraction is native Rust; RAR/7z extraction
+is unavailable. Local Raphael is bundled; Voicebox/Qwen/Lux cloning, dictation
+and desktop audiobook workflows remain unavailable. OCR models are not bundled.
+TalkBack, physical-phone performance, complex IMEs, provider variants and full
+lifecycle behavior remain unverified. Consult the version-specific validation
+record before relying on a workflow on a phone.
 
 ## Fonts and script coverage
 

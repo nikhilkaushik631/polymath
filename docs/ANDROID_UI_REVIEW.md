@@ -2,7 +2,9 @@
 
 ## Current delivery — 2026-11-29
 
-Android 0.8.8/code66 and the Mac 0.8.8/build66 DMG are built and verified.
+Android **0.8.9/code 67** is built, package-verified, checked in the emulator and
+delivered to `/Users/nikhilkaushik/Desktop/Polymath.apk`. The Mac DMG remains
+0.8.8/build 66; the installed Mac app remains 0.8.6.
 See [current validation](VALIDATION.md) and [Android validation](ANDROID_VALIDATION.md).
 The 0.8.8 source, exact sibling pins and integration overlays are pushed to `main`; the
 earlier egui/GPUI source is preserved on `egui-gpui-baseline`.
@@ -12,9 +14,13 @@ acceptance, Windows packaging and full GPUI parity remain unfinished.
 
 ## Current source revision — 0.8.9 / code 67
 
-The new portrait revision is **in validation, not delivered**. The verified
-Desktop APK remains 0.8.8/code 66, the Mac DMG remains 0.8.8/build 66, and the
-installed Mac app remains 0.8.6. Prior receipts below do not cover these changes.
+The portrait revision has **scoped emulator validation and Desktop delivery**.
+The final APK is 482,228,421 bytes with SHA-256
+`7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
+The independent copy receipt confirms the Desktop file and installed emulator
+package match. This is a development-signed APK, not Play Store release signing.
+The required acceptance column below describes the broader scope; not every
+item has been checked.
 
 | Surface | New source behavior | Required acceptance |
 | --- | --- | --- |
@@ -27,8 +33,82 @@ installed Mac app remains 0.8.6. Prior receipts below do not cover these changes
 
 Android Video rejects titles, non-cut transitions, additional audio tracks,
 modified gain and audio-only export; original audio must remain aligned with its
-clip. This is not desktop FFmpeg parity. An actual emulator run is planned but
-**has not run for 0.8.9**; no physical-device acceptance or new APK hash is claimed.
+clip. This is not desktop FFmpeg parity.
+
+## Actual Android emulator review — 29 November 2026
+
+The API 35 ARM64 emulator now runs the APK. The checks below use original
+synthetic files at **320/360 dp in light mode**, plus **320/390/412 dp dark-mode
+flows**, with 4 KiB memory pages and software graphics. This is scoped coverage,
+not every module at every width and theme. The [runtime receipt](validation/android-emulator-0.8.9.json)
+links local screenshots, OCR and Android audio/codec logs to the exact candidate.
+It records observations and gaps, rather than treating every capture as a pass.
+
+The early package-verified 0.8.9/code 67 candidates were initial SHA-256
+`9b18c6bbf3de84d32725fc47612e20cebee48432fc1ee228f9b6cebc7dd542fd`,
+then inset-corrected
+`99a01311230c03dac6b666f471326e73141107cafb23bc05c21d2d3afe06ce1a`.
+Both are superseded by the clean package described below. The receipt keeps
+each observation attached to its actual APK; these historical candidates were
+not delivered.
+An intermediate package with SHA-256
+`8d710ce8ec6b793f10eabd35b2a3ad92512b03be8af343491df15f4141c70ada`
+was rejected for delivery: its 862,626,878-byte ZIP retained obsolete native
+payload despite passing the previous signature/content verifier. Packaging now
+recreates that generated archive and limits overhead to 8 MiB.
+
+The clean replacement is package-verified: **482,221,061 bytes**, SHA-256
+`b4cec5bf65a4fa2850620b285d8e80472430b682dc8e55e4c369b111006ab157`,
+with **153,832 bytes** of ZIP overhead. Actual Android checks found and verified
+the improvements below, then found a portrait-export orientation problem and
+low-contrast Images notice. The delivery build fixes newly encoded portrait
+exports and the notice contrast; this candidate is superseded.
+
+The newest package is **482,228,421 bytes**, SHA-256
+`7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
+Its package verification and scoped final runtime checks passed. The Desktop
+copy was independently verified, and the installed emulator base APK matches
+this hash. The recorded crash buffer is empty. The receipt distinguishes final
+checks from earlier candidate observations.
+
+| Observed on Android | Result and limit |
+| --- | --- |
+| Files | A swipe scrolls the list without opening a file; the long filename truncates while Export remains visible. |
+| PDF, EPUB and plain text | Selection is available to Read selection and Copy selection in File actions. EPUB shows serif text, paper bounds and bottom progress; Reading view keeps Text size and Zoom visible at 320 dp. |
+| Raphael | The short selected PDF passage and File actions voice preview complete with Android audio-output activity. Long-document narration stops through the visible Stop reading button. Voice likeness and physical-phone speed are untested. |
+| Editor selection | Writer text, Sheets cell B2 and Slides text selections enable Read selection in Workspace actions at 412 dp dark. Shape-only Slides selection does not falsely enable narration. |
+| Dark-mode layout | Settings was sampled at 320/412 dp; PDF scrolling to page 2 and selection were checked at 390 dp. This does not establish every dialog or theme combination. |
+| System bars / keyboard | The inset correction removes the duplicate top gap; Files search and navigation stay above the keyboard. |
+| Presentation | One complete widescreen slide appears without a timer. The clean build keeps controls visible while idle; Next reaches the second slide, Previous returns to the first, and End show returns to the editor. The delivery APK also passes Next after idle, End show and Android Back on a 4:3 fixture, returning to the editor. |
+| Images / Video | Reader fits the portrait image and plays the synthetic video. The clean build enlarges the Images editor preview, hides the redundant single-photo filmstrip, and keeps video controls within the narrow viewport. |
+| Video export | The no-replace publication fix saves the trimmed, reordered two-clip MP4. Frame samples confirm blue then red; a muted second export has no audio and leaves the first unchanged. The earlier candidate reopened wide because of rotation metadata. The delivery APK instead exports actual 360×640 video with no rotation metadata; the 5.12-second output has audio, blue/red frame order, and reopens playing in portrait. |
+
+The Slides font notice now wraps within the phone width. A new uninterrupted
+EPUB selection → Afternoon chapter → File actions sequence confirms that the
+previous selection clears. Earlier inconclusive attempts remain in the receipt.
+The delivery APK shows a legible white Images notice and a compact 6-pixel
+Writer indicator in dark mode. The Writer fixture is short, so this does not
+prove long-document scrolling. The Slides reading counter has no direct runtime
+check. Complete
+settings/dialog coverage, provider import/export, video cancellation, lifecycle
+and accessibility remain incomplete. Some fixture openings used the app-private import
+request path; they do not establish external-provider behavior. Package alignment
+checks do not establish a 16 KiB runtime pass.
+
+The independent security review is **incomplete** after its coordinator stopped
+on a service content flag. These functional emulator checks are separate and do
+not constitute security clearance.
+
+The updated host regressions pass: `mobile_` **17/17**, `phone_` **22/22**,
+`epub_view::paper_tests` **4/4**, and `video_pipeline::tests::android_` **2/2**.
+The filter sets overlap and must not be summed as distinct cases. Formatting
+and whitespace checks also pass. These test runs predate the four final changes
+listed above; their logs are linked in the runtime receipt. The final Android
+build and scoped delivery captures provide later evidence, without claiming a
+repeat of those host filters. **Known limitation:** Reader does not apply
+video display-rotation metadata, so existing rotation-tagged videos can display
+in the wrong orientation. The portrait-encoding fix addresses new exports only;
+it is not full Video acceptance.
 
 ## Historical 0.8.8 implementation review
 

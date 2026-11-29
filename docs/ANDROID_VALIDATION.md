@@ -1,10 +1,83 @@
 # Android validation
 
-## Raphael development APK — 2026-11-28
+## Portrait delivery — 0.8.9/code67, 2026-11-29
 
-**Polymath 0.8.8-android-dev, code 66** is built and copied to
-`~/Desktop/Polymath.apk`. The repository output is
-`dist/android/Polymath-arm64-debug.apk`; both copies match.
+**0.8.9-android-dev, code 67** is built and delivered to
+`~/Desktop/Polymath.apk`, matching `dist/android/Polymath-arm64-debug.apk`.
+
+- Size: **482,228,421 bytes**.
+- SHA-256: `7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
+- Passed: package identity, certificate continuity, APK signature, ZIP CRC,
+  ARM64-only contents, 16 KiB ZIP/ELF alignment, native dependency availability,
+  approved Raphael pack hashes/parameters, and independent Desktop copy checks.
+- Desktop transfer helpers and the Voicebox runtime are absent.
+- Public [package receipt](validation/android-0.8.9.json); local delivery receipt:
+  `artifacts/android-design/portrait-089-desktop-delivery.json`.
+
+Focused host filters passed: `mobile_` **17**, `phone_` **22**, EPUB paper
+**4**, and Android video **2**. These filters overlap; they are not a combined
+test total or Android runtime acceptance. Logs are
+`artifacts/android-design/portrait-089-final-{mobile,phone,epub,android-video}-tests.log`.
+These runs predate four final changes: Images toast contrast, the Slides Reading
+counter, Writer's compact phone scrollbar, and Media3 portrait pixel encoding.
+The final Android build includes those changes; the scoped runtime retests
+below cover the delivered APK without implying a complete host-suite rerun.
+
+### Actual emulator observations
+
+Intermediate 0.8.9 APKs ran on the local **AOSP API 35 ARM64 emulator**, at
+320, 360, 390 and 412 dp portrait widths, using original synthetic documents. This is
+real Android execution, separate from earlier desktop phone-preview checks.
+The emulator uses 4 KiB pages; package alignment does not establish 16 KiB-device
+runtime compatibility. Evidence is under `artifacts/android-emulator/`; the
+[emulator receipt](validation/android-emulator-0.8.9.json) identifies the tested
+intermediate and delivered APKs and separates observed, failed and inconclusive cases.
+
+| Flow | Observed result and boundary |
+| --- | --- |
+| Files | A long filename and Export stayed bounded; a list swipe advanced without opening a file. |
+| PDF and narration | Touch selection exposed Read selection and Copy; page-two scrolling and selection also worked at 390 dp in dark theme. Selected-text narration and Preview Raphael reached ready and Finished reading; AudioFlinger recorded 24 kHz output frames. Listening quality, likeness and physical-phone speed are untested. |
+| EPUB | Book proportions, Literata text, page/chapter footer and selection actions rendered; Text size and Zoom were visible at 320 dp. A later direct chapter change to chapter 2/2 cleared the prior selection, superseding the initial inconclusive restart sequence. |
+| Insets and IME | The corrected intermediate APK removed the extra top gap; the Files keyboard layout was captured at 320 dp. This is not a complete IME/lifecycle matrix. |
+| Settings | Dark-theme Settings was inspected at 320 and 412 dp; this does not cover every setting or popup. |
+| Writer and Sheets | Writer touch text selection enabled Read selection at 412 dp in dark theme. Selecting Sheets B2 containing `42` also enabled Read selection. Writer's oversized scrollbar prompted the final compact-mode change. |
+| Images | Reader fitted all four corners of a portrait image. The revised editor preview measured 399×532 pixels versus the previous 224×300 in the 320 dp capture. A light-theme toast contrast defect prompted the final explicit white-text change. |
+| Slides | Present showed one 16:9 slide without a timer. Later Next, Previous and End show checks passed with the deck retained, superseding the initial inconclusive tiny-toolbar tap. Android Back also returned to the editor; the font notice was bounded. Text selection enabled Read selection; selecting only a shape did not. |
+| Video | Full-width controls and decoded playback were observed. After the no-overwrite rename fix, two-clip trim/reorder export succeeded; a muted second export omitted audio and left the first output unchanged. Probe/frame checks confirmed clip order. The exported portrait stream used rotation metadata and reopened wide in Reader, prompting the final encoder change. |
+
+### Delivered APK retests
+
+The delivered APK was installed and exercised separately. Images' toast now
+has legible white text, and Writer's compact scrollbar measured 6 device pixels
+(3 logical points). A 4:3 slideshow passed Next, End show and Android Back,
+retaining the editor/deck. The phone Slides Reading counter is included in the
+build; these slideshow checks do not independently establish that counter's
+Reading-mode rendering.
+
+The reused two-clip trim/reorder workflow exported H.264 at **360×640**, with
+**zero display rotation**, AAC audio and **5.12 seconds** container duration.
+Frame samples confirmed blue then red in the requested order. Evidence:
+`artifacts/android-design/portrait-089-delivery-video-verification.json`.
+The earlier mute/unchanged-output checks are recorded separately in
+`artifacts/android-design/portrait-089-video-export-verification.json`.
+Existing imported rotation-tagged videos remain a **known Reader limitation**:
+Reader does not apply display-rotation metadata, so their orientation/proportions
+can be wrong. The export correction covers newly encoded output only.
+
+### Remaining validation
+
+No physical phone has been tested. Full application acceptance, TalkBack,
+background/Stop behavior, document-provider variants, complex IMEs and device
+performance remain open. Development signing is not Play Store release signing.
+The requested separate security audit is **incomplete**: its agent stopped after
+a service cybersecurity flag, and the required execution sandbox was not fully
+established. Source review and ordinary emulator QA are not security clearance.
+
+## Historical Raphael delivery — 0.8.8/code66, 2026-11-28
+
+**Polymath 0.8.8-android-dev, code 66** was built and copied to
+`~/Desktop/Polymath.apk`. The repository output at delivery was
+`dist/android/Polymath-arm64-debug.apk`; both copies matched at that time.
 
 - Size: **476,000,223 bytes**.
 - SHA-256: `c129c46ec8c5e4a50c239814297c8c5b57b82324b6ab85036fc475900d3f89e2`.
