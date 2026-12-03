@@ -55,6 +55,15 @@ Raphael assets and matching Desktop copy are recorded in the
 checks from earlier candidates. The security audit remains incomplete and is
 not a release clearance.
 
+## LaTeX compilation
+
+The 0.9.0 macOS source adds an explicit **Compile PDF** workflow for `.tex`,
+`.latex` and `.ltx` files, using bundled offline Tectonic resources. Source stays
+read-only; successful output opens in Reader with a side-by-side source/PDF view
+on wide windows. **Save PDF** writes a chosen copy. See [LaTeX usage and limits](docs/LATEX.md).
+This source update does not change the delivered Android APK or establish a new
+installed Mac release; candidate validation is recorded separately.
+
 ## Installed Mac apps
 
 The installed egui release is **Polymath 0.8.6 (build 64)**. The two installed apps are:
@@ -125,7 +134,7 @@ open "dist/Polymath.app"
 
 See the [guide index](docs/README.md) for every workspace and [CODEX.md](CODEX.md) or [Using Polymath with coding agents](docs/USING_WITH_AGENTS.md) for the opt-in authenticated control channel and project-local Claude/Codex connection. See [architecture](docs/ARCHITECTURE.md) for integration details and limitations. See [local validation](docs/VALIDATION.md) for the checks and tested platform. Upstream licenses and attribution are retained; see NOTICE and ATTRIBUTION.md.
 
-Settings → Info & defaults lists every Reader format and its editing destination. **Set as default** requests macOS to make the installed Polymath the default for 122 eligible file extensions, with system consent where required. The utility backs up previous handlers under `~/Library/Application Support/Polymath/`. It can also be run explicitly with `swift packaging/default-documents.swift --set /Applications/Polymath.app`; `--check` verifies Finder's handlers. HTML (`.html`, `.htm`) stays with your browser so website links keep opening there; Polymath can still open an HTML file through **Open With** or its own file picker. The app and DMG never change defaults automatically. Legacy Excel `.xls` is not included because its import workflow is not implemented.
+Settings → Info & defaults lists every Reader format and its editing destination. **Set as default** requests macOS to make the installed Polymath the default for its declared eligible file extensions, with system consent where required. The count follows that installed bundle’s format manifest. The utility backs up previous handlers under `~/Library/Application Support/Polymath/`. It can also be run explicitly with `swift packaging/default-documents.swift --set /Applications/Polymath.app`; `--check` verifies Finder's handlers. HTML (`.html`, `.htm`) stays with your browser so website links keep opening there; Polymath can still open an HTML file through **Open With** or its own file picker. The app and DMG never change defaults automatically. Legacy Excel `.xls` is not included because its import workflow is not implemented.
 
 ### Android files and EPUB (egui source)
 

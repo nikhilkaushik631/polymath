@@ -90,3 +90,11 @@ This is not full application acceptance. Physical-phone testing and the
 requested separate security audit remain incomplete; a service flag and
 unavailable required sandbox controls prevented audit completion. See
 [migration packaging](MIGRATION_PACKAGING.md).
+
+## LaTeX candidate — 0.9.0 / build 68
+
+The Mac candidate adds bundled offline LaTeX compilation and a rendered Reader
+preview, explicit cancellation and diagnostics, and native PDF saving. Source
+files remain read-only; see [LaTeX](LATEX.md). Packaging and native validation
+are pending until a dated candidate receipt is recorded. This entry does not
+change the installed Mac version or the delivered 0.8.9 Android APK.

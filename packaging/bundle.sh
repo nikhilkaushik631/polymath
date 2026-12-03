@@ -12,6 +12,7 @@ voicebox_binary=${POLYMATH_VOICEBOX_BINARY:-"$runtimes/voicebox/voicebox-server-
 voicebox_expected_sha=${POLYMATH_VOICEBOX_SHA256:-6cc2cbb42e4b173c94db4e8df433e9605f4ee8af2775c305f1a695e6489759d2}
 voicebox_licenses=${POLYMATH_VOICEBOX_LICENSES:-"$runtimes/voicebox/voicebox-0.7.0-polymath-lean-licenses"}
 pocket=${POLYMATH_POCKET_BINARY:-"$runtimes/pocket-tts/pocket-tts-3.3.0"}
+latex=${POLYMATH_TECTONIC_RUNTIME:-"$runtimes/tectonic"}
 # Validate inputs before creating a partially populated bundle. Never download models here.
 for input in "$binary" "$model" "$cli" "$voicebox_binary" "$pocket"; do
     [ -f "$input" ] || { echo "Missing bundle input: $input. See docs/MIGRATION_PACKAGING.md." >&2; exit 1; }
@@ -24,6 +25,7 @@ check_sha() {
 check_sha "$model" ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb
 check_sha "$voicebox_binary" "$voicebox_expected_sha"
 check_sha "$pocket" 447d95181e133b3fda268d248126041722cf1bdf767093f44f2a0d047ab192be
+python3 "$root/packaging/latex-runtime.py" verify --runtime "$latex"
 # An ad-hoc signature identifies each build by its hash. macOS then treats an
 # update as a different app for microphone, Input Monitoring and Accessibility.
 # Prefer a persistent local signing identity when one has been installed.
@@ -65,6 +67,13 @@ cp "$pocket" "$app/Contents/MacOS/PolymathPocketRuntime"
 /usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.pocket-speech "$app/Contents/MacOS/PolymathPocketSpeech"
 mkdir -p "$app/Contents/Resources/licenses/pocket-tts"
 cp "$runtimes/pocket-tts/LICENSE" "$app/Contents/Resources/licenses/pocket-tts/LICENSE"
+# A compact, explicit offline TeX bundle. No document-triggered downloads or
+# dependency on a system TeX Live installation; preparation is a separate step.
+mkdir -p "$app/Contents/Resources/tectonic" "$app/Contents/Resources/licenses/tectonic"
+cp "$latex/tectonic" "$app/Contents/MacOS/PolymathTectonic"
+cp "$latex/resources.zip" "$latex/manifest.json" "$app/Contents/Resources/tectonic/"
+/usr/bin/ditto "$latex/licenses" "$app/Contents/Resources/licenses/tectonic"
+/usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.latex-runtime "$app/Contents/MacOS/PolymathTectonic"
 ocr_models=${POLYMATH_OCR_MODELS:-"$root/../../reader/assets/models"}
 if [ -d "$ocr_models" ]; then
     /usr/bin/ditto "$ocr_models" "$app/Contents/Resources/models"

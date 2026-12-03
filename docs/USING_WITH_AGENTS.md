@@ -64,6 +64,9 @@ Full engine/control references remain in the sibling projects:
 | `app.reader.split` | `{id?: string, path?: string, enabled?: bool}` | Show a second Reader tab beside the active one; `enabled:false` closes the split |
 | `app.reader.select` | `{id?: string, path?: string}` | Activate an existing Reader tab |
 | `app.reader.close` | `{id?: string, path?: string}` | Close one Reader tab, defaulting to the active tab; unsaved PDFs ask before closing |
+| `app.latex.compile` / `app.latex.inspect` | `{path?:"/absolute/main.tex"}` / `{}` | Explicit local Mac LaTeX build; inspect asynchronous status and preview IDs |
+| `app.latex.cancel` | `{}` | Stop the active LaTeX compilation |
+| `app.latex.preview` / `app.latex.save` | `{path?:"/absolute/main.tex"}` | Show the latest compiled PDF or open its native Save PDF dialog |
 | `app.source.goto` | `{line: 75}` | Jump to a one-based line in the active read-only source preview |
 | `app.media.inspect` | `{}` | Inspect the active audio/video file, codec, duration, playback state and folder queue summary |
 | `app.media.queue` | `{offset?: number, limit?: number}` | List up to 100 local queue entries per call, including real music tags when present |

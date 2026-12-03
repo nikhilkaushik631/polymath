@@ -19,7 +19,14 @@ EPUB prose fills the reading area with small margins; zoom changes text size and
 - In the contents list, **Up/Down**, **Page Up/Down** and **Home/End** move focus and reveal the row; **Enter** opens it.
 - **Tab/Shift+Tab:** move between controls. Reading keys are suspended while menus or Settings are open.
 
-Code and other plain-text files open in a bounded read-only viewer with line numbers, find-in-file search and **Copy all**. It accepts UTF-8 and BOM-marked UTF-16 text up to 16 MB and rejects binary content. Examples include `.py`, `.js`, `.tsx`, `.html`, `.css`, `.json`, `.toml`, `.rs` and many other text extensions. An unknown extension can still open if its contents decode as text. Files are displayed; they are never executed.
+Code and other plain-text files open in a bounded read-only viewer with line numbers, find-in-file search and **Copy all**. It accepts UTF-8 and BOM-marked UTF-16 text up to 16 MB and rejects binary content. Examples include `.py`, `.js`, `.tsx`, `.html`, `.css`, `.json`, `.toml`, `.rs` and many other text extensions. An unknown extension can still open if its contents decode as text. Opening source only displays it. LaTeX has a separate explicit compilation action described below.
+
+LaTeX source (`.tex`, `.latex`, `.ltx`) stays read-only. In the macOS build with
+the bundled compiler, **Compile PDF** runs a local background build and shows the
+result beside the source on wide windows. **Cancel**, **Compiler output**,
+**Show PDF** and **Save PDF** manage the build and result. Recompile after saving
+source changes in an external editor; there is no automatic compilation on open.
+See [LaTeX](LATEX.md) for offline package coverage and platform limits.
 
 Images open read-only with Fit, zoom and pan; **Edit in Images** in the top bar imports the original into the editor without moving it. Camera RAW files with an embedded preview can be viewed; RAWs without one need the Images editor. The viewer limits a source file to 256 MB and a preview to 2400 pixels on its longest edge.
 

@@ -11,6 +11,7 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | --- | --- | --- |
 | Home and Settings | [Home and Settings](HOME_AND_SETTINGS.md) | Library, chosen folders, theme, local access |
 | Reader | [Reader](READER.md) | PDF, EPUB, office, Markdown, text and code previews; edit handoff |
+| LaTeX | [LaTeX](LATEX.md) | Explicit offline macOS compilation, source/PDF preview and saving |
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations and current capability gaps |

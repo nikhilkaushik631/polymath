@@ -32,6 +32,8 @@ mod home_view;
 mod icon_data;
 mod icons;
 mod image_view;
+mod latex;
+mod latex_ui;
 mod local_folders;
 #[cfg(target_os = "macos")]
 mod macos_window;
@@ -78,6 +80,9 @@ struct Polymath {
     mobile: mobile::MobileState,
     reader: pdfcraft_ui_egui::PdfCraftApp,
     source: Option<source_view::SourceFile>,
+    latex: latex::Compiler,
+    latex_ready: Option<latex::CompiledPdf>,
+    latex_previews: HashMap<pdfcraft_engine::DocId, String>,
     media: Option<media_view::MediaView>,
     image_preview: Option<image_view::ImageView>,
     archive_preview: Option<archive_view::ArchiveView>,
@@ -338,6 +343,9 @@ impl Polymath {
             mobile: mobile::MobileState::default(),
             reader,
             source: None,
+            latex: latex::Compiler::default(),
+            latex_ready: None,
+            latex_previews: HashMap::new(),
             media: None,
             image_preview: None,
             archive_preview: None,
@@ -1153,7 +1161,7 @@ impl Polymath {
         }
     }
     fn summary(&self) -> Value {
-        json!({"application":"Polymath","workspace":self.active,"dark":self.dark,"dirtyWorkspaces":self.dirty_workspaces(),"quitConfirmation":self.quit_requested,"localFolders":self.folders,"recent":self.recent,"readerTabs":self.reader_tabs_json(),"source":self.source.as_ref().map(|file| json!({"path":file.path,"language":file.language,"lines":file.line_count()})),"imagePreview":self.image_preview.as_ref().map(|image| image.inspect()),"epubPreview":self.epub_preview.as_ref().map(|epub| epub.inspect()),"archivePreview":self.archive_preview.as_ref().map(|archive| archive.inspect()),"media":self.media.as_ref().map(|media| media.inspect()),"videoEditor":self.video_editor.inspect(),"editors":{"reader":self.reader.session.docs().len(),"writer":1,"sheets":self.sheets.session.documents().len(),"slides":self.slides.session.documents().len(),"images":self.images.session.catalog.len(),"video":self.video_editor.inspect()["clipCount"]},"imagesError":self.images_error})
+        json!({"application":"Polymath","latex":self.latex.inspect(),"workspace":self.active,"dark":self.dark,"dirtyWorkspaces":self.dirty_workspaces(),"quitConfirmation":self.quit_requested,"localFolders":self.folders,"recent":self.recent,"readerTabs":self.reader_tabs_json(),"source":self.source.as_ref().map(|file| json!({"path":file.path,"language":file.language,"lines":file.line_count()})),"imagePreview":self.image_preview.as_ref().map(|image| image.inspect()),"epubPreview":self.epub_preview.as_ref().map(|epub| epub.inspect()),"archivePreview":self.archive_preview.as_ref().map(|archive| archive.inspect()),"media":self.media.as_ref().map(|media| media.inspect()),"videoEditor":self.video_editor.inspect(),"editors":{"reader":self.reader.session.docs().len(),"writer":1,"sheets":self.sheets.session.documents().len(),"slides":self.slides.session.documents().len(),"images":self.images.session.catalog.len(),"video":self.video_editor.inspect()["clipCount"]},"imagesError":self.images_error})
     }
     fn reader_content_ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         if self.mobile.enabled {
@@ -1479,6 +1487,7 @@ impl eframe::App for Polymath {
             self.activate(w, ctx);
         }
         self.poll_picker(ctx);
+        self.poll_latex(ctx);
         if ctx
             .data_mut(|d| d.remove_temp::<bool>(egui::Id::new("polymath-open")))
             .unwrap_or(false)
@@ -2375,6 +2384,269 @@ mod tests {
             Default::default(),
         )
     }
+    #[test]
+    fn latex_preview_recompile_keeps_source_and_replaces_clean_pdf() {
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 800.0))
+            .build_eframe(|cc| app(&cc.egui_ctx));
+        let ctx = harness.ctx.clone();
+        let path =
+            std::env::temp_dir().join(format!("polymath-latex-preview-{}.tex", std::process::id()));
+        let source = "\\documentclass{article}\n\\begin{document}Unchanged source.\\end{document}";
+        std::fs::write(&path, source).expect("write LaTeX fixture");
+        let path_text = path.to_string_lossy().into_owned();
+        harness
+            .state_mut()
+            .open_in_reader(&path_text, &ctx)
+            .expect("open source");
+        harness.run_steps(2);
+        assert!(
+            harness
+                .query_by_role_and_label(Role::Button, "Compile PDF")
+                .is_some()
+        );
+        assert!(
+            !harness.state().latex.running(),
+            "opening source must not execute it"
+        );
+        let source_id = harness.state().active_reader_tab().expect("source tab");
+        let pdf = b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R /PageMode /UseOutlines /Outlines 4 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 400] >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R >> endobj\n4 0 obj << /Type /Outlines /First 5 0 R /Last 5 0 R /Count 1 >> endobj\n5 0 obj << /Title (Section) /Parent 4 0 R /Dest [3 0 R /Fit] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF";
+        for _ in 0..2 {
+            // Preview opening overrides even a visible navigation pane, without
+            // saving a new default for how ordinary PDFs open their panels.
+            harness.state_mut().reader.set_left_open(true);
+            harness
+                .state_mut()
+                .reader
+                .choose_right_panel(Some(pdfcraft_ui_egui::RightPanel::Bookmarks));
+            assert_eq!(
+                pdfcraft_ui_egui::side_panels::state(&harness.state().reader)["side_panel"],
+                "Bookmarks"
+            );
+            let panel_preference = harness.state().reader.right_panel_closed;
+            let comments_preference = harness.state().reader.comments_panel_closed;
+            harness.state_mut().latex_ready = Some(latex::CompiledPdf {
+                source: path.clone(),
+                pdf: pdf.to_vec(),
+                log: "Fixture compilation completed.".into(),
+            });
+            harness
+                .state_mut()
+                .show_latex_pdf(&path_text, &ctx)
+                .expect("show compiled PDF");
+            harness.state_mut().poll_latex(&ctx);
+            harness.run_steps(2);
+            assert!(!harness.state().reader.left_open());
+            // Closed navigation panels retain a rail icon in the dock layout;
+            // test whether the content pane is expanded, not icon membership.
+            let panels = pdfcraft_ui_egui::side_panels::state(&harness.state().reader);
+            assert_eq!(
+                panels["side_open"], false,
+                "compiled preview must leave room for the PDF canvas"
+            );
+            assert!(panels["side_panel"].is_null());
+            assert_eq!(harness.state().reader.right_panel_closed, panel_preference);
+            assert_eq!(
+                harness.state().reader.comments_panel_closed,
+                comments_preference
+            );
+            assert!(matches!(
+                harness.state().reader.views[0].view.fit,
+                craft::pages::Fit::Page
+            ));
+            assert_eq!(harness.state().active_reader_tab(), Some(source_id));
+            assert_eq!(
+                harness.state().reader.views.len(),
+                1,
+                "recompile replaces the old clean preview"
+            );
+            assert_eq!(harness.state().reader_tabs().len(), 2);
+            assert_eq!(
+                harness.state().find_reader_tab_by_path(&path_text),
+                Some(source_id)
+            );
+            assert!(matches!(
+                harness.state().reader_secondary_tab,
+                Some(reader_tabs::TabId::Pdf(_))
+            ));
+            assert_eq!(
+                harness
+                    .state()
+                    .source
+                    .as_ref()
+                    .expect("source retained")
+                    .text,
+                source
+            );
+        }
+        let edited_id = *harness
+            .state()
+            .latex_previews
+            .keys()
+            .next()
+            .expect("compiled document");
+        harness
+            .state_mut()
+            .reader
+            .session
+            .apply(
+                edited_id,
+                pdfcraft_engine::Edit::RotatePages {
+                    pages: vec![0],
+                    degrees: 90,
+                },
+            )
+            .expect("edit prior result");
+        assert!(
+            harness
+                .state()
+                .reader
+                .session
+                .get(edited_id)
+                .expect("edited PDF")
+                .dirty
+        );
+        harness.state_mut().latex_ready = Some(latex::CompiledPdf {
+            source: path.clone(),
+            pdf: pdf.to_vec(),
+            log: "New result.".into(),
+        });
+        harness
+            .state_mut()
+            .show_latex_pdf(&path_text, &ctx)
+            .expect("recompile after editing old result");
+        assert_eq!(
+            harness.state().reader.views.len(),
+            2,
+            "edited prior result must remain open"
+        );
+        assert!(
+            harness
+                .state()
+                .reader
+                .session
+                .get(edited_id)
+                .expect("edited result retained")
+                .dirty
+        );
+        assert!(!harness.state().latex_previews.contains_key(&edited_id));
+        let result_id = harness
+            .state()
+            .reader_secondary_tab
+            .expect("compiled PDF split");
+        assert!(harness.state_mut().close_reader_tab(result_id, &ctx));
+        assert!(harness.state_mut().select_reader_tab(source_id, &ctx));
+        harness.state_mut().poll_latex(&ctx);
+        assert!(
+            !harness
+                .state()
+                .source
+                .as_ref()
+                .expect("source remains")
+                .latex
+                .as_ref()
+                .expect("LaTeX controls")
+                .preview_ready
+        );
+        assert_eq!(std::fs::read_to_string(&path).expect("read source"), source);
+        std::fs::remove_file(path).expect("remove source fixture");
+    }
+
+    #[test]
+    fn latex_save_pdf_uses_save_picker_and_keeps_source_unchanged() {
+        use craft::host::{Host, PickKind, Picked, ScriptedFiles, Wake};
+        use craft::platform::{clipboard::Clipboard, open::FileIntake, watch::FileWatch};
+        use std::sync::Arc;
+
+        let files = Arc::new(ScriptedFiles::held());
+        let host = Arc::new(
+            Host::builder(pdfcraft_ui_egui::APP_INFO)
+                .files(files.clone())
+                .build(),
+        );
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 800.0))
+            .build_eframe(|cc| {
+                let mut app = app(&cc.egui_ctx);
+                app.reader = pdfcraft_ui_egui::PdfCraftApp::with_host(
+                    host,
+                    pdfcraft_ui_egui::AppServices::new(
+                        Wake::none(),
+                        Clipboard::new(craft::platform::clipboard::SystemClipboard::new()),
+                        None,
+                        None,
+                        FileIntake::new(Wake::none()).0,
+                        FileWatch::new(Wake::none()).inline(),
+                    ),
+                );
+                app
+            });
+        let ctx = harness.ctx.clone();
+        let source = "\\documentclass{article}\n\\begin{document}Keep source.\\end{document}";
+        let path =
+            std::env::temp_dir().join(format!("polymath-latex-save-{}.tex", std::process::id()));
+        std::fs::write(&path, source).expect("write source fixture");
+        let path_text = path.to_string_lossy().into_owned();
+        harness
+            .state_mut()
+            .open_in_reader(&path_text, &ctx)
+            .expect("open source");
+        let pdf = b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 400] >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF";
+        harness.state_mut().latex_ready = Some(latex::CompiledPdf {
+            source: path.clone(),
+            pdf: pdf.to_vec(),
+            log: String::new(),
+        });
+        harness
+            .state_mut()
+            .show_latex_pdf(&path_text, &ctx)
+            .expect("show compiled preview");
+        assert!(
+            harness.state().source.is_some(),
+            "save begins from the source split"
+        );
+        harness
+            .state_mut()
+            .save_latex_pdf(&path_text, &ctx)
+            .expect("start Save PDF");
+        assert!(
+            harness.state().source.is_none(),
+            "save must activate the PDF"
+        );
+        let requests = files.requests();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0].kind, PickKind::Save);
+        assert_eq!(files.open(), 1, "save waits for the picker response");
+        let destination = path.with_extension("pdf");
+        assert!(
+            files
+                .answer(Picked::Saved {
+                    path: destination.clone(),
+                    file_type: None,
+                })
+                .is_some()
+        );
+        harness.run_steps(4);
+        let saved = files
+            .file(&destination)
+            .expect("PDF written through host save flow");
+        assert!(saved.starts_with(b"%PDF-"));
+        let (_, id) = harness.state().reader.active_ids().expect("PDF active");
+        assert_eq!(
+            harness
+                .state()
+                .reader
+                .session
+                .get(id)
+                .expect("saved PDF")
+                .path
+                .as_deref(),
+            destination.to_str()
+        );
+        assert_eq!(std::fs::read_to_string(&path).expect("read source"), source);
+        std::fs::remove_file(path).expect("remove source fixture");
+    }
+
     #[test]
     fn mobile_redirects_desktop_transfer_workspace_without_losing_documents() {
         let ctx = egui::Context::default();

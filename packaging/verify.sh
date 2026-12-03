@@ -83,6 +83,7 @@ PY_CHECK_CANDIDATE
         POLYMATH_BUNDLE_PATH="$candidate" ./packaging/bundle.sh
         POLYMATH_VOICE_SUPERVISOR="$candidate/Contents/MacOS/PolymathVoicebox" python3 tests/voice_supervisor_smoke.py
         POLYMATH_QA_BINARY="$candidate/Contents/MacOS/Polymath" python3 tests/native_smoke.py
+        POLYMATH_QA_BINARY="$candidate/Contents/MacOS/Polymath" python3 tests/latex_smoke.py
         POLYMATH_TEST_APP="$candidate" python3 tests/background_smoke.py
         POLYMATH_TEST_APP="$candidate" python3 tests/reopen_smoke.py
         POLYMATH_CLIPBOARD_HELPER="$candidate/Contents/MacOS/PolymathGlobalDictation" python3 tests/read_aloud_hud_smoke.py

@@ -1,4 +1,5 @@
-//! Read-only source and plain-text viewing inside Reader. Files never execute.
+//! Read-only source and plain-text viewing inside Reader. Opening never executes files.
+//! The explicit LaTeX compile action is handed to the host’s bounded local compiler.
 use egui::text::{LayoutJob, TextFormat};
 use egui::{Align, Color32, FontId, Layout, RichText, Stroke, TextWrapMode, vec2};
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabViewer};
@@ -38,8 +39,27 @@ struct DelimitedTable {
     visible_rows: Vec<usize>,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum LatexAction {
+    Compile,
+    Cancel,
+    Preview,
+    SavePdf,
+}
+
+#[derive(Default)]
+pub(crate) struct LatexSourceState {
+    pub running: bool,
+    pub blocked: bool,
+    pub preview_ready: bool,
+    pub message: String,
+    pub log: String,
+    pub action: Option<LatexAction>,
+}
+
 pub struct SourceFile {
     pub path: String,
+    pub(crate) latex: Option<LatexSourceState>,
     pub(crate) touch_select: bool,
     pub language: String,
     pub text: String,
@@ -109,6 +129,7 @@ impl SourceFile {
         }
         Ok(Self {
             path: path.to_string_lossy().into_owned(),
+            latex: crate::latex::is_source(path).then(LatexSourceState::default),
             touch_select: false,
             language,
             text,
@@ -395,6 +416,88 @@ pub fn show(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
     ui.push_id(document, |ui| show_document(ui, file, dark));
 }
 
+fn latex_toolbar(ui: &mut egui::Ui, state: &mut LatexSourceState, dark: bool) {
+    let chrome = crate::ui_kit::chrome(dark);
+    let phone = crate::mobile::enabled(ui.ctx());
+    egui::Panel::top("latex-controls")
+        .frame(
+            egui::Frame::new()
+                .fill(chrome.surface)
+                .inner_margin(egui::Margin::symmetric(14, 8)),
+        )
+        .show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let height = if phone { 48.0 } else { 32.0 };
+                let supported = cfg!(target_os = "macos");
+                if ui
+                    .add_enabled(
+                        supported && !state.running && !state.blocked,
+                        egui::Button::new("Compile PDF").min_size(vec2(112.0, height)),
+                    )
+                    .on_hover_text(
+                        "Compile the saved LaTeX source locally; the source file stays unchanged",
+                    )
+                    .clicked()
+                {
+                    state.action = Some(LatexAction::Compile);
+                }
+                if state.running {
+                    ui.spinner();
+                    ui.label("Compiling…");
+                    if ui
+                        .add(egui::Button::new("Cancel").min_size(vec2(64.0, height)))
+                        .clicked()
+                    {
+                        state.action = Some(LatexAction::Cancel);
+                    }
+                }
+                if state.preview_ready
+                    && ui
+                        .add(egui::Button::new("Show PDF").min_size(vec2(94.0, height)))
+                        .clicked()
+                {
+                    state.action = Some(LatexAction::Preview);
+                }
+                if state.preview_ready
+                    && ui
+                        .add(egui::Button::new("Save PDF").min_size(vec2(94.0, height)))
+                        .on_hover_text(
+                            "Save a copy of the compiled PDF; the LaTeX source stays unchanged",
+                        )
+                        .clicked()
+                {
+                    state.action = Some(LatexAction::SavePdf);
+                }
+                ui.label(
+                    RichText::new(if !supported {
+                        "LaTeX compilation is available in Polymath for Mac."
+                    } else if state.blocked {
+                        "Another LaTeX file is compiling."
+                    } else if state.message.is_empty() {
+                        "Save source changes, then compile to preview."
+                    } else {
+                        &state.message
+                    })
+                    .color(chrome.muted)
+                    .size(12.0),
+                );
+            });
+            if !state.log.is_empty() {
+                egui::CollapsingHeader::new("Compiler output").show(ui, |ui| {
+                    egui::ScrollArea::both()
+                        .id_salt("latex-output")
+                        .max_height(150.0)
+                        .show(ui, |ui| {
+                            ui.add(
+                                egui::Label::new(RichText::new(&state.log).monospace().size(11.5))
+                                    .selectable(true),
+                            );
+                        });
+                });
+            }
+        });
+}
+
 fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
     let chrome = crate::ui_kit::chrome(dark);
     let (canvas, panel, rule) = (chrome.canvas, chrome.surface, chrome.line);
@@ -405,7 +508,9 @@ fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
             .exact_size(if phone {
                 60.0
             } else if compact {
-                75.0
+                // Badge row, 32-point controls, row spacing and frame padding.
+                // Keep the Find/Copy row fully inside the compact header.
+                88.0
             } else {
                 43.0
             })
@@ -420,7 +525,7 @@ fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
                     ui.horizontal(|ui| source_actions(ui, file, dark, ui.available_width()));
                     return;
                 }
-                ui.horizontal_centered(|ui| {
+                ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
                     source_details(ui, file, dark);
                     if !compact {
@@ -430,11 +535,15 @@ fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
                 });
                 if compact {
                     ui.add_space(5.0);
-                    ui.horizontal_centered(|ui| {
+                    ui.horizontal(|ui| {
                         source_actions(ui, file, dark, 118.0);
                     });
                 }
             });
+    }
+
+    if let Some(latex) = &mut file.latex {
+        latex_toolbar(ui, latex, dark);
     }
 
     if file.query != file.last_query {
@@ -560,7 +669,7 @@ fn source_details(ui: &mut egui::Ui, file: &SourceFile, dark: bool) {
         .corner_radius(6)
         .inner_margin(egui::Margin::symmetric(8, 4))
         .show(ui, |ui| {
-            ui.horizontal_centered(|ui| {
+            ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 7.0;
                 ui.label(
                     RichText::new(&file.language)

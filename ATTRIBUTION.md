@@ -94,3 +94,23 @@ The Polymath-authored `packaging/PolymathAndroid.c` worker and `assets/icons/and
 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/literata), licensed
 under the SIL Open Font License 1.1 (`OFL.txt` alongside the fonts). Literata is
 used for EPUB book text; application controls retain the existing interface font.
+
+## Tectonic LaTeX runtime
+
+The macOS LaTeX workflow bundles the official Tectonic 0.17.0 Apple ARM64
+executable from [the upstream release](https://github.com/tectonic-typesetting/tectonic/releases/tag/tectonic%400.17.0).
+The downloaded archive SHA-256 is
+`a3f1cac7c5678f01661a92212f58480ae3b0634115d880dbc59e2953ded45667`.
+Tectonic's MIT notice, its release Cargo lockfile, LaTeX Project Public License
+and TeX Live copying conditions are retained under `Resources/licenses/tectonic`.
+The engine incorporates upstream components with their respective licenses;
+Tectonic's MIT license does not replace those component licenses.
+
+`packaging/latex-runtime.py` creates an offline resource ZIP from unmodified
+support files fetched from Tectonic's default v33 bundle. Original file headers
+retain their copyright/license notices. `RESOURCE-MANIFEST.json` records each
+selected filename/hash and the upstream bundle digest. The bundled subset covers
+the documented starter packages rather than all of TeX Live. A runtime manifest
+records the compiler and ZIP hashes before local code signing. The compiler runs
+with `--untrusted --only-cached` and an explicit local ZIP; compilation does not
+fetch packages or upload source documents.

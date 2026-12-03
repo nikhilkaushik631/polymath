@@ -385,6 +385,61 @@ impl Polymath {
                     }
                 }
             }
+            "app.latex.inspect" => control::ok(self.latex_inspect()),
+            "app.latex.cancel" => {
+                self.latex.cancel();
+                control::ok(self.latex_inspect())
+            }
+            "app.latex.compile" => {
+                let path = p
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .or_else(|| self.source.as_ref().map(|file| file.path.clone()));
+                match path {
+                    Some(path) => {
+                        let result = if crate::latex::is_source(std::path::Path::new(&path)) {
+                            self.open_in_reader(&path, ctx)
+                                .and_then(|_| self.start_latex(&path, ctx))
+                        } else {
+                            Err("Choose a .tex, .latex or .ltx source file.".into())
+                        };
+                        match result {
+                            Ok(()) => control::ok(self.latex_inspect()),
+                            Err(error) => control::error(error),
+                        }
+                    }
+                    None => control::error("Open a LaTeX source file or provide its path."),
+                }
+            }
+            "app.latex.save" => {
+                let path = p
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .or_else(|| self.source.as_ref().map(|file| file.path.clone()));
+                match path {
+                    Some(path) => match self.save_latex_pdf(&path, ctx) {
+                        Ok(()) => control::ok(json!({"saveDialog":true})),
+                        Err(error) => control::error(error),
+                    },
+                    None => control::error("Choose a compiled LaTeX source."),
+                }
+            }
+            "app.latex.preview" => {
+                let path = p
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .or_else(|| self.source.as_ref().map(|file| file.path.clone()));
+                match path {
+                    Some(path) => match self.show_latex_pdf(&path, ctx) {
+                        Ok(()) => control::ok(self.reader_tabs_json()),
+                        Err(error) => control::error(error),
+                    },
+                    None => control::error("Choose a compiled LaTeX source."),
+                }
+            }
             "app.source.goto" => match (
                 self.active == Workspace::Reader,
                 self.source.as_mut(),

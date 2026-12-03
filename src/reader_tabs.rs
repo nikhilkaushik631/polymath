@@ -374,6 +374,8 @@ impl Polymath {
         }
         self.office_previews
             .retain(|id, _| self.reader.views.iter().any(|view| view.id == *id));
+        self.latex_previews
+            .retain(|id, _| self.reader.views.iter().any(|view| view.id == *id));
     }
 
     pub(crate) fn reader_tabs(&self) -> Vec<TabInfo> {
@@ -395,7 +397,9 @@ impl Polymath {
                     Some(TabInfo {
                         id: TabId::Pdf(*id),
                         title,
-                        kind: if self.office_previews.contains_key(id) {
+                        kind: if self.latex_previews.contains_key(id) {
+                            "LaTeX PDF"
+                        } else if self.office_previews.contains_key(id) {
                             "Preview"
                         } else {
                             "PDF"

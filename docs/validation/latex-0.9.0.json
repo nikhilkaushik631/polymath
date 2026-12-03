@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Kolkata",
+  "recorded_utc": "2026-12-03T18:33:43.197183+00:00",
+  "version": "0.9.0",
+  "build": 68,
+  "status": "passed",
+  "scope": "macOS egui LaTeX compilation and native PDF save",
+  "signed_executable_sha256": "fce34cb12f5f8a95a8336dfcffa8aa7f51a9ccd8f192cebfd74240645a5b3aee",
+  "host_and_runtime_regressions": {
+    "passed": 5,
+    "failed": 0,
+    "log": "/tmp/polymath-latex-tests-final.log"
+  },
+  "native_receipt": "artifacts/latex/native-20261203T183315-571058/receipt.json",
+  "native_checks": [
+    {
+      "check": "Real compiled PDF: math, table, image, include and reference",
+      "result": "passed",
+      "detail": {
+        "id": "pdf:1",
+        "pages": 1,
+        "bytes": 19141,
+        "sha256": "a5b9d3e0af4da872809535a366fe35f3c190c387b6dc3dfa7fcc741b271311bb"
+      }
+    },
+    {
+      "check": "Recompile reloads saved source and replaces clean preview",
+      "result": "passed",
+      "detail": {
+        "id": "pdf:2",
+        "pages": 1,
+        "bytes": 18952,
+        "sha256": "8e5fbd63d82a8517259864d08532e76931eaedfbc1ee1cf5b70065d25e11281b"
+      }
+    },
+    {
+      "check": "Invalid LaTeX reports bounded compiler diagnostics",
+      "result": "passed",
+      "detail": "LaTeX compilation failed. Check the compiler output below.\n\nnote: using only cached resource files\nnote: generating format \"latex\"\nnote: Running TeX ...\nerror: invalid.tex:1: Undefined control sequence\nnote: Writing `/private/var/folders/3_/1y9gg4bj2k56nqdc8zzc6ghr0000gn/T/polymath-latex-93e80d358fbd896263457be4ea60d981/output/invalid.log` (2.1455078125 KiB)\nerror: something bad happened inside XeTeX; its output follows:\n\n===============================================================================\n(invalid.tex\nLaTeX2e <2021-11-15> patch level 1\nL3 programming layer <2022-02-24> (article.cls\nDocument Class: article 2021/10/04 v1.4n Standard LaTeX document class\n(size10.clo)) (l3backend-xetex.def)\nNo file invalid.aux.\n(ts1cmr.fd)\n! Undefined control sequence.\nl.1 ...le}\\begin{document}\\notarealpolymathcommand\n                                                  \\end{document}\nNo pages of output.\nTranscript written on invalid.log.\n===============================================================================\nerror: the XeTeX engine had an unrecoverable error\ncaused by: halted on potentially-recoverable error as specified\n"
+    },
+    {
+      "check": "Cancel ends an unfinished build",
+      "result": "passed",
+      "detail": "failed"
+    },
+    {
+      "check": "Completion preserves navigation; explicit Show PDF opens result",
+      "result": "passed",
+      "detail": {
+        "id": "pdf:3",
+        "pages": 1,
+        "bytes": 19207,
+        "sha256": "f29deaa93ec4471d18f94cdc7bb5797c36aa7c6581694ff07c6ac9c556c32d1b"
+      }
+    },
+    {
+      "check": "Compilation leaves source files and project folder unchanged",
+      "result": "passed",
+      "detail": [
+        "cancel.ltx",
+        "chapter.tex",
+        "deferred.latex",
+        "invalid.tex",
+        "sample with spaces.tex",
+        "shapes.png"
+      ]
+    }
+  ],
+  "native_exit_code": 0,
+  "screenshots": [
+    "artifacts/latex/native-20261203T183315-571058/source-light.png",
+    "artifacts/latex/native-20261203T183315-571058/source-pdf-split-light.png",
+    "artifacts/latex/native-20261203T183315-571058/source-pdf-split-dark.png",
+    "artifacts/latex/native-20261203T183315-571058/compiler-error-light.png"
+  ],
+  "save_validation": "Actual native Save sheet via PID-targeted System Events",
+  "limitations": [
+    "ui.pick save returns Picked::Paths, while upstream SaveFlow expects Picked::Saved; native save is exercised instead.",
+    "One final-candidate run hit a foreground screenshot timeout; PID reactivation on each retry allowed the final targeted run to pass without an application change.",
+    "Compact bundled package set, not full TeX Live.",
+    "Polling thresholds are not hard disk or process-memory quotas.",
+    "Compiler runtime is macOS Apple Silicon only; Android and Windows compiler execution not tested or included.",
+    "Focused runtime confinement checks are not a comprehensive security audit."
+  ],
+  "build_environment": {
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16",
+    "CARGO_PROFILE_RELEASE_OPT_LEVEL": "2",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0"
+  }
+}

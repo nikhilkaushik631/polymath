@@ -1,0 +1,45 @@
+{
+  "recorded_utc": "2026-12-03T17:50:11.213919+00:00",
+  "compiler_version": "0.17.0",
+  "target": "aarch64-apple-darwin",
+  "archive_url": "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-aarch64-apple-darwin.tar.gz",
+  "archive_sha256": "a3f1cac7c5678f01661a92212f58480ae3b0634115d880dbc59e2953ded45667",
+  "files": [
+    {
+      "path": "tectonic",
+      "bytes": 53998928,
+      "sha256": "b52b5a730e2b0b33087304f7720f649603953f270a6b1c88bb031e1ae01f7f9c"
+    },
+    {
+      "path": "resources.zip",
+      "bytes": 13488237,
+      "sha256": "4ef7f1a7ac331ef7f579722ab16d0a796a2938baf05c1f4d9ce0234934b6f42f"
+    }
+  ],
+  "support_file_count": 985,
+  "offline_prepare_checks": [
+    "article10pt",
+    "article11pt",
+    "article12pt",
+    "report",
+    "book"
+  ],
+  "sandbox_checks": [
+    {
+      "fixture": "bare-inline",
+      "returncode": 0,
+      "elapsed_seconds": 1.153,
+      "pages": 1,
+      "text_found": true
+    },
+    {
+      "fixture": "relative-image",
+      "returncode": 0,
+      "elapsed_seconds": 1.28,
+      "pages": 1,
+      "text_found": true
+    }
+  ],
+  "validation_scope": "Synthetic documents, explicit local resource ZIP, empty format cache, application macOS sandbox; no claim of full CTAN compatibility or security audit.",
+  "removed_staging_bytes": 80267108
+}
