@@ -2,18 +2,19 @@
 
 One local macOS application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-The delivered Android development APK is **0.8.9 (code 67)**, with focused Android emulator checks and local Raphael narration. The verified Mac candidate DMG remains **0.8.8 (build 66)**; the installed Mac app remains 0.8.6. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.8.9 (code 67)**, with focused Android emulator checks and local Raphael narration. The verified Mac DMG is **0.9.0 (build 68)** with bundled offline LaTeX compilation; the installed Mac app remains 0.8.6. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
-## Current delivery status — 29 November 2026
+## Current delivery status — 4 December 2026
 
 | Area | Available now | Work awaiting validation |
 | --- | --- | --- |
-| macOS egui | Verified 0.8.8/build66 DMG in `../../installers/Polymath.dmg`; installed app remains 0.8.6 | Owner installation; physical two-display presenter check |
+| macOS egui | Verified 0.9.0/build68 DMG in `../../installers/Polymath.dmg`; installed app remains 0.8.6 | Owner installation; physical two-display presenter check |
 | Android egui | Desktop `Polymath.apk` is 0.8.9, code 67; selection/read-aloud, image fit, slideshow exits and portrait video export exercised in the emulator | Physical-phone voice likeness/speed, provider and lifecycle coverage; existing rotation-tagged video display |
 | Slides presentation | Four final packaged-app checks passed: Escape and End Show, including single-display presenter fallback | Physical two-display presenter testing |
+| LaTeX | Mac Compile PDF, fitted source/PDF view, diagnostics, cancellation and native Save PDF verified | Additional TeX packages; Android/Windows compiler runtime |
 | GPUI | Separate installed Mac app | Editor and feature parity remains incomplete |
 
-The candidate's **Present** action defaults to a fullscreen slide without a
+The **Present** behavior verified in the 0.8.8 slideshow checks defaults to a fullscreen slide without a
 timer or notes. Presenter-window close events no longer close the main app.
 Native checks returned to the editor with the deck retained and the app visible.
 These fixes are not yet installed in the 0.8.6 app. See [Slides](docs/SLIDES.md).
@@ -31,7 +32,7 @@ still need owner validation. This does not include
 Qwen/Lux cloning, dictation or the Voicebox Python runtime. See
 [Android](docs/ANDROID.md) and [Pocket integration](crates/pocket-voice/README.md).
 
-The lean Mac Voicebox runtime is validated and promoted: **491,204,352 bytes**,
+The lean Mac Voicebox runtime validated with 0.8.8 remains the packaging default: **491,204,352 bytes**,
 down **128,659,344 bytes (20.8%)** from the full 0.7 runtime. Retained engine
 imports, local profile/sample APIs, chaptered exports and synthetic 0.5 profile
 migration passed without downloading models. Required Lux imports are included.
@@ -57,12 +58,14 @@ not a release clearance.
 
 ## LaTeX compilation
 
-The 0.9.0 macOS source adds an explicit **Compile PDF** workflow for `.tex`,
+The delivered 0.9.0/build 68 macOS package adds an explicit **Compile PDF** workflow for `.tex`,
 `.latex` and `.ltx` files, using bundled offline Tectonic resources. Source stays
 read-only; successful output opens in Reader with a side-by-side source/PDF view
 on wide windows. **Save PDF** writes a chosen copy. See [LaTeX usage and limits](docs/LATEX.md).
-This source update does not change the delivered Android APK or establish a new
-installed Mac release; candidate validation is recorded separately.
+Five host/runtime regressions and six native workflow checks passed, including
+real PDF saving and unchanged source files. See the [Mac package receipt](docs/validation/macos-0.9.0.json)
+and [LaTeX validation](docs/validation/latex-0.9.0.json). The Android APK and
+installed Mac app have not been replaced.
 
 ## Installed Mac apps
 
@@ -75,7 +78,7 @@ The installed egui release is **Polymath 0.8.6 (build 64)**. The two installed a
 
 The former preview bundles were moved into Applications. The new verified candidate is
 `dist/Polymath-verify.app`; the current installer is `../../installers/Polymath.dmg`
-(875,596,198 bytes). `~/Desktop/Polymath Installers` links to the installer folder.
+(912,484,544 bytes). `~/Desktop/Polymath Installers` links to the installer folder.
 Save work and quit before replacing either installed app. The candidate is locally
 signed, not Apple-notarized.
 
@@ -134,7 +137,7 @@ open "dist/Polymath.app"
 
 See the [guide index](docs/README.md) for every workspace and [CODEX.md](CODEX.md) or [Using Polymath with coding agents](docs/USING_WITH_AGENTS.md) for the opt-in authenticated control channel and project-local Claude/Codex connection. See [architecture](docs/ARCHITECTURE.md) for integration details and limitations. See [local validation](docs/VALIDATION.md) for the checks and tested platform. Upstream licenses and attribution are retained; see NOTICE and ATTRIBUTION.md.
 
-Settings → Info & defaults lists every Reader format and its editing destination. **Set as default** requests macOS to make the installed Polymath the default for its declared eligible file extensions, with system consent where required. The count follows that installed bundle’s format manifest. The utility backs up previous handlers under `~/Library/Application Support/Polymath/`. It can also be run explicitly with `swift packaging/default-documents.swift --set /Applications/Polymath.app`; `--check` verifies Finder's handlers. HTML (`.html`, `.htm`) stays with your browser so website links keep opening there; Polymath can still open an HTML file through **Open With** or its own file picker. The app and DMG never change defaults automatically. Legacy Excel `.xls` is not included because its import workflow is not implemented.
+Settings → Info & defaults lists every Reader format and its editing destination. **Set as default** requests macOS to make the installed Polymath the default for its declared eligible file extensions, with system consent where required. The 0.9.0 [bundle manifest](packaging/plist.py) declares **131 extensions**, of which **129** are eligible for default handling; the installed version’s count may differ. The utility backs up previous handlers under `~/Library/Application Support/Polymath/`. It can also be run explicitly with `swift packaging/default-documents.swift --set /Applications/Polymath.app`; `--check` verifies Finder's handlers. HTML (`.html`, `.htm`) stays with your browser so website links keep opening there; Polymath can still open an HTML file through **Open With** or its own file picker. The app and DMG never change defaults automatically. Legacy Excel `.xls` is not included because its import workflow is not implemented.
 
 ### Android files and EPUB (egui source)
 

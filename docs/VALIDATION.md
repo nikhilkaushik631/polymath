@@ -1,5 +1,53 @@
 # Local validation
 
+## macOS LaTeX delivery — 0.9.0/build 68, 2026-12-04
+
+The verified installer is delivered at `../../installers/Polymath.dmg`,
+**912,484,544 bytes**. Its SHA-256 is
+`77035bc112ee70dae4841cd31a58c9aee8b86e4ed6cc7a7145218235fd38b0aa`.
+The signed executable SHA-256 is
+`fce34cb12f5f8a95a8336dfcffa8aa7f51a9ccd8f192cebfd74240645a5b3aee`.
+Source anchor: `cf26eb29e764dee5a0cbcd3978df8d421e0a7ba6`.
+See the [package receipt](validation/macos-0.9.0.json).
+
+Five focused host/runtime regressions passed, including source/output bounds,
+cleanup, clean-preview replacement, native save-flow semantics, real offline
+compilation and refusal of out-of-project reads. The final native run
+`artifacts/latex/native-20261203T183315-571058/receipt.json` passed six workflows:
+PDF generation and native saving with mathematics/table/image/relative input/
+resolved reference; saved-source recompilation and clean-preview replacement;
+syntax diagnostics; cancellation; navigation-preserving completion and explicit
+preview; and unchanged project files apart from the test's deliberate edit. Light/dark split
+captures show a fitted PDF and bounded source controls. Saved PDFs were parsed
+with PyMuPDF; the main document has one page and an embedded image. See the
+[LaTeX receipt](validation/latex-0.9.0.json).
+
+General native routing/editor save/reopen/close-guard checks, voice-supervisor
+cleanup, owned background close/reopen and the read-aloud HUD/Stop checks passed.
+Strict deep signatures, DMG filesystem checksum and read-only mounted app
+version/executable/runtime/resource identity passed. The delivered installer
+matches the verified image and shares its inode, avoiding a second payload.
+Tectonic 0.17.0 adds a 53,703,168-byte signed executable and a 13,488,237-byte
+resource ZIP containing 985 files. The manifest declares 131 extensions;
+129 are eligible for macOS default handling.
+
+The release reused the shared cache with one compiler, incremental compilation
+disabled, release LTO disabled, 16 codegen units, optimization level 2 and debug
+information disabled. It was checked with the matching candidate, not a later
+Android source build. Earlier scripted saves exposed an upstream `ui.pick`
+reply mismatch; validation therefore exercised the actual native Save sheet
+through PID-targeted macOS Accessibility. One final-binary screenshot run hit
+a foreground timeout; reactivating the test process before each capture retry
+passed on the same binary. These are documented automation limitations.
+
+The installed Mac app remains **0.8.6/build 64**; the Android delivery remains
+**0.8.9/code 67**. The package is locally signed, not Apple-notarized. Full TeX
+package compatibility, Android/Windows compiler execution, physical two-display
+presentation, global Control-R, duplicate-bundle Finder routing and neural
+voice quality/speed are not established here. Polling limits are not hard disk
+or process-memory quotas, and these checks do not complete the separate
+requested security audit.
+
 ## Android portrait delivery — 0.8.9/code67, 2026-11-29
 
 The delivered **0.8.9-android-dev, code 67** APK is at `~/Desktop/Polymath.apk`

@@ -2,11 +2,13 @@
 
 ## Installed apps and installer storage
 
-As of 2026-11-25, `/Applications/Polymath.app` contains egui 0.8.6 build 64
-with shared header/tabs, Settings and presentation fixes, and `/Applications/Polymath GPUI.app` contains the GPUI
-migration build. The earlier relocation of preview bundles on November 17
-preserved their version numbers; the egui update on November 25 is a new release. The obsolete installer was removed on 2026-11-24 at the user’s request to reclaim storage; a newly verified 0.8.8 installer has since been delivered to `../../installers/Polymath.dmg`. Keep one installed app per framework and remove
-superseded development copies after the replacement has been verified.
+As of 2026-12-04, `/Applications/Polymath.app` remains egui 0.8.6/build 64,
+and `/Applications/Polymath GPUI.app` remains the separate GPUI migration app.
+The verified 0.9.0/build 68 Mac installer is delivered at
+`../../installers/Polymath.dmg`; installation is still the owner's choice.
+It replaces the earlier shared installer without an extra duplicate payload.
+Keep one installed app per framework and remove superseded development copies
+after the replacement has been verified.
 
 ## Versioning
 
@@ -91,10 +93,17 @@ requested separate security audit remain incomplete; a service flag and
 unavailable required sandbox controls prevented audit completion. See
 [migration packaging](MIGRATION_PACKAGING.md).
 
-## LaTeX candidate — 0.9.0 / build 68
+## Verified LaTeX package — 0.9.0 / build 68
 
-The Mac candidate adds bundled offline LaTeX compilation and a rendered Reader
-preview, explicit cancellation and diagnostics, and native PDF saving. Source
-files remain read-only; see [LaTeX](LATEX.md). Packaging and native validation
-are pending until a dated candidate receipt is recorded. This entry does not
-change the installed Mac version or the delivered 0.8.9 Android APK.
+Delivered on 4 December 2026 at `../../installers/Polymath.dmg`
+(**912,484,544 bytes**). The Mac package adds offline Tectonic compilation,
+fitted source/PDF preview, cancellation, diagnostics and native PDF saving.
+Source remains read-only; see [LaTeX](LATEX.md).
+
+Five focused host/runtime regressions and six native LaTeX workflow checks
+passed. General document/editor, background/reopen, voice-supervisor and
+read-aloud HUD checks passed; the signed app, DMG checksum, mounted contents
+and delivered hash were verified. See the [Mac receipt](validation/macos-0.9.0.json)
+and [LaTeX receipt](validation/latex-0.9.0.json) for scope, hashes and limitations.
+The installed Mac app remains 0.8.6/build 64 and the delivered Android APK
+remains 0.8.9/code 67. The separate security audit remains incomplete.

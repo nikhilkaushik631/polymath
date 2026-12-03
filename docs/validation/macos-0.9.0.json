@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Kolkata",
+  "version": "0.9.0",
+  "build": 68,
+  "source_commit": "cf26eb29e764dee5a0cbcd3978df8d421e0a7ba6",
+  "status": "passed",
+  "dmg_bytes": 912484544,
+  "dmg_sha256": "77035bc112ee70dae4841cd31a58c9aee8b86e4ed6cc7a7145218235fd38b0aa",
+  "signed_executable_sha256": "fce34cb12f5f8a95a8336dfcffa8aa7f51a9ccd8f192cebfd74240645a5b3aee",
+  "signed_executable_bytes": 449187968,
+  "tectonic": {
+    "version": "0.17.0",
+    "architecture": "aarch64-apple-darwin",
+    "signed_executable_bytes": 53703168,
+    "signed_executable_sha256": "95768ec812182b1158008cbba37a717566289ca0ba04f57b580ddbc80b6a8d2f",
+    "resources_zip_bytes": 13488237,
+    "resources_zip_sha256": "4ef7f1a7ac331ef7f579722ab16d0a796a2938baf05c1f4d9ce0234934b6f42f",
+    "resource_files": 985
+  },
+  "declared_extensions": 131,
+  "default_handler_eligible_extensions": 129,
+  "checks": [
+    "Formatting and offline compiler check",
+    "Five focused LaTeX host/runtime regressions including explicit runtime test",
+    "Native preview/editor routing, source preservation, light/dark, save/reopen and close guard",
+    "Six native LaTeX workflows including actual native Save dialog and parsed PDF content",
+    "Voicebox supervisor cleanup",
+    "Owned background window close and PID-targeted reopen",
+    "Read-aloud HUD preparing/waveform/reduced-motion rendering and Stop cancellation",
+    "Strict deep application code signature",
+    "DMG filesystem checksum",
+    "Read-only mounted application signature, version, executable and runtime/resource identity",
+    "Delivered installer size/hash match"
+  ],
+  "latex_receipt": "latex-0.9.0.json",
+  "build_environment": {
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16",
+    "CARGO_PROFILE_RELEASE_OPT_LEVEL": "2",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0"
+  },
+  "logs": [
+    "/tmp/polymath-latex-check.log",
+    "/tmp/polymath-latex-tests-final.log",
+    "/tmp/polymath-latex-delivery.log",
+    "/tmp/polymath-latex-native-delivery.log",
+    "/tmp/polymath-latex-release-rest.log",
+    "/tmp/polymath-latex-dmg-verification.json"
+  ],
+  "limitations": [
+    "Locally signed; not Apple-notarized",
+    "Installed macOS app remains 0.8.6/build64; owner installation pending",
+    "Android APK remains 0.8.9/code67; this delivery does not add an Android LaTeX runtime",
+    "No physical two-display presenter test, global Control-R dispatch or duplicate-bundle Finder routing test",
+    "Neural voice quality and latency not established by these checks",
+    "Compact TeX package coverage; polling limits are not hard disk/process-memory quotas",
+    "Requested separate comprehensive security audit remains incomplete",
+    "Upstream ui.pick save reply is incompatible with Reader SaveFlow; native Save dialog was tested instead",
+    "One final-candidate screenshot run timed out; PID reactivation on each screenshot retry passed on the same binary"
+  ],
+  "delivery_path": "../../installers/Polymath.dmg",
+  "delivery_shares_inode_with_verified_candidate": true
+}
