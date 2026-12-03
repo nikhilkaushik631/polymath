@@ -13,7 +13,7 @@
     "version": "0.17.0",
     "architecture": "aarch64-apple-darwin",
     "signed_executable_bytes": 53703168,
-    "signed_executable_sha256": "95768ec812182b1158008cbba37a717566289ca0ba04f57b580ddbc80b6a8d2f",
+    "signed_executable_sha256": "1c5c02ca7eb997b99921f8674e5c51ac305ca92d97cda9812b182b89c3e24447",
     "resources_zip_bytes": 13488237,
     "resources_zip_sha256": "4ef7f1a7ac331ef7f579722ab16d0a796a2938baf05c1f4d9ce0234934b6f42f",
     "resource_files": 985
