@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-11-29T00:05:45.058192+00:00",
+  "generated_utc": "2026-12-03T18:42:37.278008+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -12,8 +12,8 @@
       "revision": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
       "patch": {
         "path": "patches/reader.patch",
-        "sha256": "a9c6301a86942131ff0d0f1fa19e0448f90121c6d1e058d3a146c64fb99c87af",
-        "bytes": 181779
+        "sha256": "49dcaf67e1b72185cb57814c7e948f3156dd37f6347017ad9f9d1935b50dc134",
+        "bytes": 183485
       },
       "overlay": [
         {
@@ -484,8 +484,8 @@
           "path": "crates/ui-egui/src/app/files.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "51eb4794519462a35a7b942a8216450ed4ca1047dd2d5d9bdf20fed65c039c90",
-          "bytes": 55596
+          "sha256": "48515300f9f5b9f86ef91fa5741be888ddc6c945f35b35dfad055a7f0641e8f6",
+          "bytes": 55865
         },
         {
           "path": "crates/ui-egui/src/app/frame.rs",
@@ -528,6 +528,13 @@
           "mode": "100644",
           "sha256": "ad98b38ee4845594fc31da094b5f6e1fb422ffa456ab96a370398be4e1e6a7c4",
           "bytes": 118030
+        },
+        {
+          "path": "crates/ui-egui/src/canvas/cache.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "8a57df066329b0e40834e432fe74b6cfb9fd7d85dc208f3b08b2d79457f1d9b0",
+          "bytes": 12182
         },
         {
           "path": "crates/ui-egui/src/canvas/page_select.rs",
@@ -958,7 +965,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "30ee80a6963a983973e79dcddc005f9ef305cc4d"
+      "result_tree": "380a3aeaebb4fd47d647bfa0d2303e35d481597d"
     },
     {
       "path": "writer",

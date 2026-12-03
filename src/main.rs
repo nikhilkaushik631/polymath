@@ -185,6 +185,11 @@ impl Polymath {
             && self.image_preview.is_none()
             && self.archive_preview.is_none()
             && self.reader.active_ids().is_some()
+            && self
+                .reader
+                .active
+                .and_then(|index| self.reader.views.get(index))
+                .is_some_and(|view| view.has_readable_page_text(view.current()))
     }
 
     fn start_reader_narration(&mut self, ctx: &egui::Context) {
@@ -3987,6 +3992,112 @@ mod tests {
     }
 
     #[test]
+    fn phone_read_aloud_requires_text_in_the_current_file() {
+        let directory = std::env::temp_dir().join(format!(
+            "polymath-narration-eligibility-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let text = directory.join("Readable.txt");
+        let blank = directory.join("Blank.txt");
+        let video = directory.join("Unavailable video.mp4");
+        std::fs::write(&text, "A short readable document.").unwrap();
+        std::fs::write(&blank, " \n\t ").unwrap();
+        std::fs::write(&video, []).unwrap();
+        let image =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/icons/polymath-1024.png");
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(360.0, 760.0))
+            .build_eframe(|cc| {
+                let mut app = app(&cc.egui_ctx);
+                app.enable_mobile(&cc.egui_ctx);
+                app.open(text.to_str().unwrap(), &cc.egui_ctx).unwrap();
+                app
+            });
+        harness.run_steps(5);
+        assert!(harness.state().reader_narration_available());
+        assert!(
+            harness
+                .query_by_role_and_label(Role::Button, "Read aloud")
+                .is_some()
+        );
+        for path in [&blank, &image, &video] {
+            let ctx = harness.ctx.clone();
+            harness
+                .state_mut()
+                .open(path.to_str().unwrap(), &ctx)
+                .unwrap();
+            harness.run_steps(5);
+            assert!(
+                !harness.state().reader_narration_available(),
+                "{}",
+                path.display()
+            );
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, "Read aloud")
+                    .is_none()
+            );
+            harness
+                .get_by_role_and_label(Role::Button, "File actions")
+                .click();
+            harness.run_steps(3);
+            assert!(harness.query_by_label("READ ALOUD").is_none());
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, "Read selection")
+                    .is_none()
+            );
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, "Preview Raphael")
+                    .is_none()
+            );
+            harness.key_press(egui::Key::Escape);
+            harness.run_steps(3);
+        }
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn phone_blank_pdf_has_no_read_aloud_action_after_text_loading() {
+        let bytes = b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF";
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(360.0, 760.0))
+            .build_eframe(|cc| {
+                let mut app = app(&cc.egui_ctx);
+                app.enable_mobile(&cc.egui_ctx);
+                app.reader
+                    .open_bytes(&cc.egui_ctx, "Blank.pdf", None, bytes.to_vec())
+                    .unwrap();
+                app.activate(Workspace::Reader, &cc.egui_ctx);
+                app
+            });
+        for _ in 0..60 {
+            harness.run_steps(1);
+            if harness.state().reader.views[0].has_page_text(0) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(
+            harness.state().reader.views[0].has_page_text(0),
+            "wait for an actual empty text layer"
+        );
+        assert!(!harness.state().reader_narration_available());
+        harness
+            .get_by_role_and_label(Role::Button, "File actions")
+            .click();
+        harness.run_steps(3);
+        assert!(harness.query_by_label("READ ALOUD").is_none());
+        assert!(
+            harness
+                .query_by_role_and_label(Role::Button, "Read page aloud")
+                .is_none()
+        );
+    }
+
+    #[test]
     fn phone_pdf_touch_selects_word_and_exposes_read_selection() {
         let content = "BT /F1 14 Tf 20 150 Td (The quick brown fox) Tj ET";
         let bytes = format!(
@@ -4053,40 +4164,56 @@ mod tests {
             harness.state().reader.views[0].selected_text().as_deref(),
             Some("quick")
         );
-        let read = harness.get_by_role_and_label(Role::Button, "Read aloud");
-        eprintln!(
-            "Read aloud before: {read:?}, rect={:?}, layer={:?}, Copy rect={:?}, Done rect={:?}",
-            read.rect(),
-            harness.ctx.layer_id_at(read.rect().center()),
-            harness.get_by_role_and_label(Role::Button, "Copy").rect(),
-            harness.get_by_role_and_label(Role::Button, "Done").rect()
-        );
+        let actions = harness.get_by_role_and_label(Role::Button, "File actions");
         assert!(
-            harness.ctx.content_rect().contains_rect(read.rect()),
-            "Read aloud must be visible"
+            harness.ctx.content_rect().contains_rect(actions.rect()),
+            "File actions must stay visible while selecting PDF text"
         );
-        read.click();
-        harness.run_steps(1);
-        eprintln!(
-            "Read aloud first pass: sheet={:?}, pointer={:?}",
-            harness
-                .ctx
-                .data(|d| d.get_temp::<u8>(egui::Id::new("polymath-reader-phone-actions"))),
-            harness.ctx.input(|i| i.events.clone())
-        );
-        harness.run_steps(2);
+        actions.click();
+        harness.run_steps(3);
         harness
             .get_by_role_and_label(Role::Button, "Read selection")
             .scroll_to_me();
         harness.run_steps(3);
+        let selection_action = harness
+            .get_by_role_and_label(Role::Button, "Read selection")
+            .rect();
+        assert!(selection_action.height() >= 48.0);
+        assert!(harness.ctx.content_rect().contains_rect(selection_action));
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        let ctx = harness.ctx.clone();
+        let pdf_tab = harness.state().active_reader_tab().unwrap();
+        let image =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/icons/polymath-1024.png");
+        harness
+            .state_mut()
+            .open(image.to_str().unwrap(), &ctx)
+            .unwrap();
+        harness.run_steps(3);
+        assert_eq!(
+            harness.state().reader.views[0].selected_text().as_deref(),
+            Some("quick"),
+            "switching tabs preserves the PDF selection"
+        );
+        assert!(
+            harness.state().mobile_selected_reader_text(&ctx).is_none(),
+            "an image must not narrate the hidden PDF selection"
+        );
+        assert!(!harness.state().reader_narration_available());
+        harness
+            .get_by_role_and_label(Role::Button, "File actions")
+            .click();
+        harness.run_steps(3);
         assert!(
             harness
-                .get_by_role_and_label(Role::Button, "Read selection")
-                .rect()
-                .height()
-                >= 48.0
+                .query_by_role_and_label(Role::Button, "Read selection")
+                .is_none()
         );
+        assert!(harness.query_by_label("READ ALOUD").is_none());
         harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        assert!(harness.state_mut().select_reader_tab(pdf_tab, &ctx));
         harness.run_steps(3);
         harness.get_by_role_and_label(Role::Button, "Done").click();
         harness.run_steps(3);

@@ -41,13 +41,13 @@ on exit. The separate Slides editor's Present action remains available. Settings
 ## Verified migration packages — 0.8.8 / build 66
 
 The historical Android delivery was **0.8.8-android-dev, version code 66**, at
-`~/Desktop/Polymath.apk` and `dist/android/Polymath-arm64-debug.apk`. Both paths
-now contain the 0.8.9 delivery below; the 0.8.8 receipt remains historical.
+`~/Desktop/Polymath.apk` and `dist/android/Polymath-arm64-debug.apk`. It was
+superseded by the 0.8.9 delivery below; the 0.8.8 receipt remains historical.
 Its signature, package contents and native-library alignment were verified;
 this is not full device acceptance. See [the Android receipt](validation/android-0.8.8.json).
 
-The delivered macOS DMG remains **0.8.8, build 66**, at
-`../../installers/Polymath.dmg`. Candidate app, native checks, signing and mounted
+The historical macOS delivery was **0.8.8, build 66**, at
+`../../installers/Polymath.dmg`, since replaced by 0.9.0/build68. Candidate app, native checks, signing and mounted
 DMG verification passed; see [the macOS receipt](validation/macos-0.8.8.json).
 Delivery did not replace the installed **0.8.6, build 64** app.
 
@@ -58,12 +58,12 @@ preserved under `../../installers/voicebox/`. No TTS weights were downloaded.
 
 ## Android portrait delivery — 0.8.9 / code 67
 
-**0.8.9-android-dev, version code 67** is delivered to `~/Desktop/Polymath.apk`
-and `dist/android/Polymath-arm64-debug.apk`. Both verified copies are
+**0.8.9-android-dev, version code 67** was delivered to `~/Desktop/Polymath.apk`
+and `dist/android/Polymath-arm64-debug.apk`. Both copies at that delivery were
 **482,228,421 bytes**, SHA-256
 `7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
-See [the package receipt](validation/android-0.8.9.json). The Mac DMG remains
-0.8.8/build66; installed Mac apps were not replaced by this Android delivery.
+See [the package receipt](validation/android-0.8.9.json). The Mac DMG was
+0.8.8/build66 at that delivery; installed Mac apps were not replaced by it.
 
 The revision simplifies the phone header and File actions, adds contextual
 read-aloud and a Raphael preview, separates scrolling from text selection,
@@ -105,5 +105,30 @@ passed. General document/editor, background/reopen, voice-supervisor and
 read-aloud HUD checks passed; the signed app, DMG checksum, mounted contents
 and delivered hash were verified. See the [Mac receipt](validation/macos-0.9.0.json)
 and [LaTeX receipt](validation/latex-0.9.0.json) for scope, hashes and limitations.
-The installed Mac app remains 0.8.6/build 64 and the delivered Android APK
-remains 0.8.9/code 67. The separate security audit remains incomplete.
+At this Mac delivery, the installed Mac app remained 0.8.6/build64 and the
+delivered Android APK was 0.8.9/code67. The separate security audit remains incomplete.
+
+## Android Reader delivery — 0.9.1 / code 69
+
+Delivered on 4 December 2026 to `~/Desktop/Polymath.apk` after package verification
+and focused final-APK emulator QA. The Desktop copy matches the built APK. This release
+does not replace the verified 0.9.0/build68 Mac DMG or installed Mac apps.
+
+Reader uses compact file controls and bottom navigation, with PDF Edit and
+narration in **File actions** instead of a second quick-action row. The automatic
+desktop PDF fullscreen prompt is suppressed on phones. Read-aloud actions require
+actual text in the current page, chapter, source document or selection; blank or
+scanned pages and non-text files do not expose them. Hidden PDF selections no
+longer leak into another file's narration menu. **Preview Raphael** stays in
+Settings, and playback Stop remains available when files change.
+
+The `0.9.1-android-dev` APK has version code **69**, size **482,439,417 bytes**,
+and SHA-256 `543a4c6efa922e2072f3099cd7c281b5306525d1ca4cc0ca3b29cf23c094d38c`.
+It retains the existing signing certificate. Signature, ZIP/ELF 16 KiB alignment
+and bundled voice checks passed; all 27 focused host tests passed.
+Final emulator checks covered an eight-file narration matrix, PDF opening without
+a prompt, compact controls/scrolling and Raphael start/completion. The PDF canvas
+grew from 285 to 406 dp high at 360 dp width (+42.5%). See the
+[package](validation/android-0.9.1.json) and
+[emulator](validation/android-emulator-0.9.1.json) receipts for exact scope.
+Physical-phone voice quality/speed and broader device acceptance remain separate.

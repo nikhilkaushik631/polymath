@@ -1,0 +1,113 @@
+{
+  "recorded_utc": "2026-12-03T19:19:49.520071+00:00",
+  "status": "passed",
+  "bytes": 482439417,
+  "sha256": "543a4c6efa922e2072f3099cd7c281b5306525d1ca4cc0ca3b29cf23c094d38c",
+  "package": "app.polymath",
+  "version_code": 69,
+  "version_name": "0.9.1-android-dev",
+  "minimum_sdk": 26,
+  "target_sdk": 35,
+  "certificate_sha256": "972edb1226a8edd72e38c97e8aba0a9b545603d9a677b7c4a9c82925c3db5245",
+  "permissions": [
+    "uses-permission: name='app.polymath.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+  ],
+  "native_libraries": [
+    {
+      "name": "lib/arm64-v8a/libc++_shared.so",
+      "bytes": 1253544,
+      "sha256": "cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c",
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "needed_packaged": [],
+      "needed_android_api26": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    {
+      "name": "lib/arm64-v8a/libpolymath_android.so",
+      "bytes": 380696848,
+      "sha256": "0170e12bd5546940e79364222e800cc51c7449dff83d37660878ec66adfa4587",
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "needed_packaged": [
+        "libc++_shared.so"
+      ],
+      "needed_android_api26": [
+        "libdl.so",
+        "liblog.so",
+        "libandroid.so",
+        "libaaudio.so",
+        "libm.so",
+        "libc.so"
+      ]
+    }
+  ],
+  "voice_assets": [
+    {
+      "name": "model.safetensors",
+      "size": 111728528,
+      "sha256": "0232b521bda3a94068855bc0d8d8b5c93f9058fbdfb2778678f08dda1009ce76"
+    },
+    {
+      "name": "tokenizer.model",
+      "size": 59339,
+      "sha256": "d461765ae179566678c93091c5fa6f2984c31bbe990bf1aa62d92c64d91bc3f6"
+    },
+    {
+      "name": "voice.safetensors",
+      "size": 5211792,
+      "sha256": "5d1351a8f3ec316ce821605757eec225afbf890c6bc6600234517de45e72a8a5"
+    }
+  ],
+  "zip_overhead_bytes": 153818,
+  "source_base_commit": "14d7e58ae37b3a503908e5680ec49caf76e74dae",
+  "upstream_manifest_sha256": "803402e04ac497705294a3a24f9db7b43fc29ed5c4dac0597629312b43559882",
+  "passed": [
+    "APK metadata",
+    "Existing developer certificate retained",
+    "APK signature",
+    "ZIP CRC",
+    "ARM64 only",
+    "16 KiB ZIP alignment",
+    "Every ELF LOAD segment 16 KiB aligned",
+    "All DT_NEEDED libraries packaged or available at Android API26",
+    "Raphael model/tokenizer/voice asset hashes",
+    "Desktop USB transfer helper absent"
+  ],
+  "limitations": [
+    "Development signing, not Play Store release signing",
+    "Physical-phone acceptance pending",
+    "Existing rotation-tagged video orientation limitation",
+    "Security audit incomplete; no security clearance implied"
+  ],
+  "host_tests": {
+    "phone_regressions": 25,
+    "mobile_reader_regressions": 2,
+    "failed": 0
+  },
+  "source_note": "Built from source_base_commit plus the source and integration-patch changes accompanying this receipt.",
+  "runtime_receipt": "android-emulator-0.9.1.json",
+  "desktop_copy_matches": true,
+  "desktop_path": "/Users/nikhilkaushik/Desktop/Polymath.apk",
+  "delivered_utc": "2026-12-03T19:26:10.778103+00:00",
+  "cleanup": {
+    "removed_generated_paths": [
+      "android/app/build",
+      "android/app/src/main/jniLibs/arm64-v8a/libpolymath_android.so",
+      "android/app/src/main/jniLibs/arm64-v8a/libc++_shared.so"
+    ],
+    "allocated_bytes_removed": 2689880064,
+    "shared_cargo_cache_preserved": true
+  }
+}

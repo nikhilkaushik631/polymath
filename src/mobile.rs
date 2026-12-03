@@ -88,11 +88,12 @@ fn navigation_button(
     width: f32,
     selected: bool,
     dark: bool,
+    compact: bool,
 ) -> egui::Response {
     let colors = ui_kit::chrome(dark);
     let accent = Workspace::Home.accent(dark);
     let response = ui.add_sized(
-        [width, 56.0],
+        [width, if compact { 48.0 } else { 56.0 }],
         Button::new(
             RichText::new(label)
                 .size(1.0)
@@ -103,7 +104,10 @@ fn navigation_button(
     );
     let rect = response.rect;
     let indicator = egui::Rect::from_center_size(
-        egui::pos2(rect.center().x, rect.top() + 19.0),
+        egui::pos2(
+            rect.center().x,
+            rect.top() + if compact { 15.0 } else { 19.0 },
+        ),
         Vec2::new(48.0, 30.0),
     );
     if selected || response.hovered() || response.is_pointer_button_down_on() {
@@ -677,88 +681,98 @@ impl Polymath {
             }
         }
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("mobile-tools-open"), false));
-        egui::Panel::top("mobile_header")
-            .frame(
-                Frame::NONE
-                    .fill(colors.surface)
-                    .inner_margin(Margin::symmetric(16, 2)),
-            )
-            .show(ui, |ui| {
-                phone_typography(ui);
-                ui.horizontal(|ui| {
-                    ui.set_min_height(48.0);
-                    if let Some(sheet) = self.mobile.sheet {
-                        ui.label(
-                            RichText::new(match sheet {
-                                Sheet::Workspaces => "Your workspaces",
-                                Sheet::Files => "Your files",
-                                Sheet::Settings => "Settings",
-                            })
-                            .size(20.0)
-                            .strong(),
-                        );
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui
-                                .add_sized([64.0, 48.0], Button::new("Done").frame(false))
-                                .clicked()
-                            {
-                                self.mobile.sheet = None;
-                            }
-                        });
-                    } else {
-                        if self.active == Workspace::Home {
-                            ui.add(
-                                egui::Image::new(egui::include_image!(
-                                    "../assets/icons/polymath.svg"
-                                ))
-                                .fit_to_exact_size(Vec2::splat(24.0)),
+        // The filename row already identifies an open Reader document. Keep the
+        // workspace header for empty states and navigation sheets only.
+        let reading_document = self.active == Workspace::Reader
+            && self.mobile.sheet.is_none()
+            && !self.reader_tabs().is_empty();
+        if !reading_document {
+            egui::Panel::top("mobile_header")
+                .frame(
+                    Frame::NONE
+                        .fill(colors.surface)
+                        .inner_margin(Margin::symmetric(16, 2)),
+                )
+                .show(ui, |ui| {
+                    phone_typography(ui);
+                    ui.horizontal(|ui| {
+                        ui.set_min_height(48.0);
+                        if let Some(sheet) = self.mobile.sheet {
+                            ui.label(
+                                RichText::new(match sheet {
+                                    Sheet::Workspaces => "Your workspaces",
+                                    Sheet::Files => "Your files",
+                                    Sheet::Settings => "Settings",
+                                })
+                                .size(20.0)
+                                .strong(),
                             );
-                            ui.label(RichText::new("Polymath").size(19.0).strong());
-                        } else {
-                            ui.add(
-                                egui::Image::new(self.active.icon())
-                                    .fit_to_exact_size(Vec2::splat(22.0))
-                                    .tint(accent),
-                            );
-                            ui.label(RichText::new(self.active.label()).size(19.0).strong());
-                            if self.dirty(self.active) {
-                                ui.label(RichText::new("•").color(accent));
-                            }
-                        }
-                        // Reader owns a single file-actions menu beside its filename.
-                        // Home navigation already lives in the persistent bottom bar.
-                        if self.active != Workspace::Reader {
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
-                                    let actions = ui.add_sized(
-                                        [48.0, 48.0],
-                                        Button::image(crate::icons::image(
-                                            "ellipsis", 22.0, colors.ink,
-                                        ))
-                                        .frame(false),
-                                    );
-                                    actions.widget_info(|| {
-                                        egui::WidgetInfo::labeled(
-                                            egui::WidgetType::Button,
-                                            true,
-                                            "Workspace actions",
-                                        )
-                                    });
-                                    if actions.clicked() {
-                                        self.mobile.more_open = true;
+                                    if ui
+                                        .add_sized([64.0, 48.0], Button::new("Done").frame(false))
+                                        .clicked()
+                                    {
+                                        self.mobile.sheet = None;
                                     }
                                 },
                             );
+                        } else {
+                            if self.active == Workspace::Home {
+                                ui.add(
+                                    egui::Image::new(egui::include_image!(
+                                        "../assets/icons/polymath.svg"
+                                    ))
+                                    .fit_to_exact_size(Vec2::splat(24.0)),
+                                );
+                                ui.label(RichText::new("Polymath").size(19.0).strong());
+                            } else {
+                                ui.add(
+                                    egui::Image::new(self.active.icon())
+                                        .fit_to_exact_size(Vec2::splat(22.0))
+                                        .tint(accent),
+                                );
+                                ui.label(RichText::new(self.active.label()).size(19.0).strong());
+                                if self.dirty(self.active) {
+                                    ui.label(RichText::new("•").color(accent));
+                                }
+                            }
+                            // Reader owns a single file-actions menu beside its filename.
+                            // Home navigation already lives in the persistent bottom bar.
+                            if self.active != Workspace::Reader {
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        let actions = ui.add_sized(
+                                            [48.0, 48.0],
+                                            Button::image(crate::icons::image(
+                                                "ellipsis", 22.0, colors.ink,
+                                            ))
+                                            .frame(false),
+                                        );
+                                        actions.widget_info(|| {
+                                            egui::WidgetInfo::labeled(
+                                                egui::WidgetType::Button,
+                                                true,
+                                                "Workspace actions",
+                                            )
+                                        });
+                                        if actions.clicked() {
+                                            self.mobile.more_open = true;
+                                        }
+                                    },
+                                );
+                            }
                         }
-                    }
+                    });
                 });
-            });
+        }
         egui::Panel::bottom("mobile_navigation")
             .frame(
                 Frame::NONE
                     .fill(colors.surface)
-                    .inner_margin(Margin::symmetric(8, 4)),
+                    .inner_margin(Margin::symmetric(8, if reading_document { 2 } else { 4 })),
             )
             .show(ui, |ui| {
                 phone_typography(ui);
@@ -773,7 +787,16 @@ impl Polymath {
                     ] {
                         let selected = self.mobile.sheet == sheet
                             && (sheet.is_some() || self.active == Workspace::Home);
-                        if navigation_button(ui, label, icon, width, selected, self.dark).clicked()
+                        if navigation_button(
+                            ui,
+                            label,
+                            icon,
+                            width,
+                            selected,
+                            self.dark,
+                            reading_document,
+                        )
+                        .clicked()
                         {
                             self.mobile.search.clear();
                             if sheet.is_none() {
@@ -1028,6 +1051,11 @@ impl Polymath {
 
     fn mobile_reading_actions(&mut self, ui: &mut egui::Ui) -> bool {
         let ctx = ui.ctx().clone();
+        let selected = self.mobile_selected_reader_text(&ctx);
+        let content_ready = self.reader_narration_available();
+        if !content_ready && selected.is_none() {
+            return false;
+        }
         let dark = self.dark;
         let ready = crate::voice::narration_available_in_ui(&ctx);
         let mut chosen = false;
@@ -1052,7 +1080,6 @@ impl Polymath {
                 chosen = true;
             }
         } else {
-            let selected = self.mobile_selected_reader_text(&ctx);
             if let Some(text) = selected {
                 if ui
                     .add_enabled_ui(ready, |ui| {
@@ -1082,7 +1109,6 @@ impl Polymath {
                     chosen = true;
                 }
             }
-            let content_ready = self.reader_narration_available();
             let label = if self.epub_preview.is_some() {
                 "Read chapter aloud"
             } else if self.source.is_some() {
@@ -1090,36 +1116,22 @@ impl Polymath {
             } else {
                 "Read page aloud"
             };
-            let detail = if content_ready {
-                "Raphael · No selection needed"
-            } else {
-                "Text is still loading, or this file has no readable text"
-            };
-            if ui
-                .add_enabled_ui(ready && content_ready, |ui| {
-                    ui_kit::mobile_action_row(ui, label, "headphones", Some(detail), false, dark)
-                })
-                .inner
-                .clicked()
+            if content_ready
+                && ui
+                    .add_enabled_ui(ready, |ui| {
+                        ui_kit::mobile_action_row(
+                            ui,
+                            label,
+                            "headphones",
+                            Some("Raphael · No selection needed"),
+                            false,
+                            dark,
+                        )
+                    })
+                    .inner
+                    .clicked()
             {
                 self.start_reader_narration(&ctx);
-                chosen = true;
-            }
-            if ui
-                .add_enabled_ui(ready, |ui| {
-                    ui_kit::mobile_action_row(
-                        ui,
-                        "Preview Raphael",
-                        "play",
-                        Some("Listen to a short voice sample"),
-                        false,
-                        dark,
-                    )
-                })
-                .inner
-                .clicked()
-            {
-                self.preview_mobile_voice(&ctx);
                 chosen = true;
             }
             if !ready {
@@ -1140,7 +1152,11 @@ impl Polymath {
     }
 
     pub(crate) fn mobile_selected_reader_text(&self, ctx: &egui::Context) -> Option<String> {
-        if self.active != Workspace::Reader {
+        if self.active != Workspace::Reader
+            || self.media.is_some()
+            || self.image_preview.is_some()
+            || self.archive_preview.is_some()
+        {
             return None;
         }
         if self.source.is_none() && self.epub_preview.is_none() {
@@ -1148,7 +1164,8 @@ impl Polymath {
                 .reader
                 .active
                 .and_then(|index| self.reader.views.get(index))
-                .and_then(|view| view.selected_text());
+                .and_then(|view| view.selected_text())
+                .filter(|text| !text.trim().is_empty());
         }
         if let Some(book) = &self.epub_preview {
             return book.selected_text();
@@ -1193,19 +1210,16 @@ impl Polymath {
                 if matches!(
                     self.active,
                     Workspace::Writer | Workspace::Sheets | Workspace::Slides | Workspace::Tools
-                ) {
+                ) && !selection.trim().is_empty()
+                {
                     let ready = crate::voice::narration_available_in_ui(ctx);
                     if ui
-                        .add_enabled_ui(ready && !selection.trim().is_empty(), |ui| {
+                        .add_enabled_ui(ready, |ui| {
                             ui_kit::mobile_action_row(
                                 ui,
                                 "Read selection",
                                 "headphones",
-                                Some(if selection.trim().is_empty() {
-                                    "Select text or cells first"
-                                } else {
-                                    crate::voice::POCKET_VOICE
-                                }),
+                                Some(crate::voice::POCKET_VOICE),
                                 false,
                                 dark,
                             )
@@ -1218,23 +1232,6 @@ impl Polymath {
                             crate::voice::POCKET_VOICE,
                             self.voice.rate_wpm,
                         );
-                        chosen = true;
-                    }
-                    if ui
-                        .add_enabled_ui(ready, |ui| {
-                            ui_kit::mobile_action_row(
-                                ui,
-                                "Preview Raphael",
-                                "play",
-                                Some("Listen to a short voice sample"),
-                                false,
-                                dark,
-                            )
-                        })
-                        .inner
-                        .clicked()
-                    {
-                        self.preview_mobile_voice(ctx);
                         chosen = true;
                     }
                     ui.separator();
@@ -2168,6 +2165,129 @@ mod tests {
     use super::*;
     use egui::accesskit::Role;
     use egui_kittest::kittest::Queryable;
+
+    #[test]
+    fn phone_pdf_opens_without_presentation_prompt_and_keeps_compact_controls() {
+        // Include a valid cross-reference table: a deliberately repaired PDF has
+        // its own warning banner and is not a baseline for document chrome.
+        let objects = [
+            "<< /Type /Catalog /Pages 2 0 R /PageMode /FullScreen >>",
+            "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /MediaBox [0 0 300 1200] >>",
+            "<< /Type /Page /Parent 2 0 R >>",
+            "<< /Type /Page /Parent 2 0 R >>",
+        ];
+        let mut pdf = String::from("%PDF-1.7\n");
+        let mut offsets = Vec::new();
+        for (index, object) in objects.iter().enumerate() {
+            offsets.push(pdf.len());
+            pdf.push_str(&format!("{} 0 obj\n{object}\nendobj\n", index + 1));
+        }
+        let xref = pdf.len();
+        pdf.push_str("xref\n0 5\n0000000000 65535 f \n");
+        for offset in offsets {
+            pdf.push_str(&format!("{offset:010} 00000 n \n"));
+        }
+        pdf.push_str(&format!(
+            "trailer\n<< /Root 1 0 R /Size 5 >>\nstartxref\n{xref}\n%%EOF\n"
+        ));
+        let bytes = pdf.into_bytes();
+        for (width, height, dark) in [(320.0, 568.0, false), (412.0, 850.0, true)] {
+            let mut harness = egui_kittest::Harness::builder()
+                .with_size(egui::vec2(width, height))
+                .build_eframe(|cc| {
+                    crate::services::install_runtime(&cc.egui_ctx).unwrap();
+                    let mut app = Polymath::new(
+                        &cc.egui_ctx,
+                        #[cfg(target_os = "macos")]
+                        Default::default(),
+                    );
+                    app.enable_mobile(&cc.egui_ctx);
+                    app.dark = dark;
+                    app.reader
+                        .open_bytes(
+                            &cc.egui_ctx,
+                            "Compact reading.pdf",
+                            Some("/synthetic/Compact reading.pdf".into()),
+                            bytes.to_vec(),
+                        )
+                        .unwrap();
+                    app.activate(Workspace::Reader, &cc.egui_ctx);
+                    app
+                });
+            harness.run_steps(6);
+            harness.set_size(egui::vec2(width, height));
+            harness.run_steps(4);
+            assert!(
+                harness.state().reader.dialogs.is_empty(),
+                "Opening a phone PDF must not ask for desktop presentation mode"
+            );
+            assert!(!harness.state().reader.full_screen());
+            let document = harness
+                .state()
+                .reader
+                .session
+                .get(harness.state().reader.views[0].id)
+                .unwrap();
+            assert!(
+                document.repair_log().is_empty(),
+                "Baseline PDF must not have a repair warning: {:?}",
+                document.repair_log()
+            );
+            let viewport = harness.state().reader.views[0].viewport_rect();
+            assert!(
+                viewport.height() >= height - 195.0,
+                "PDF chrome must leave room for the page: viewport={viewport:?}, height={height}"
+            );
+            let picker = harness
+                .get_by_role_and_label(Role::Button, "Open files: Compact reading.pdf")
+                .rect();
+            assert!(
+                picker.top() < 8.0,
+                "No duplicate workspace header above filename: {picker:?}"
+            );
+            for label in [
+                "Open file",
+                "File actions",
+                "Home",
+                "Files",
+                "Workspaces",
+                "Settings",
+            ] {
+                let rect = harness.get_by_role_and_label(Role::Button, label).rect();
+                assert!(
+                    rect.height() >= 48.0 && rect.width() >= 48.0,
+                    "{label}: {rect:?}"
+                );
+                assert!(
+                    harness.ctx.content_rect().contains_rect(rect),
+                    "{label}: {rect:?}"
+                );
+            }
+            assert_eq!(
+                harness
+                    .state()
+                    .reader
+                    .session
+                    .get(harness.state().reader.views[0].id)
+                    .unwrap()
+                    .info
+                    .pages
+                    .len(),
+                2
+            );
+            harness
+                .get_by_role_and_label(Role::Button, "File actions")
+                .click();
+            harness.run_steps(3);
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, "Edit PDF")
+                    .is_some()
+            );
+            // File actions is a layer over the current document, not a new workspace.
+            assert_eq!(harness.state().active, Workspace::Reader);
+        }
+    }
 
     #[test]
     fn phone_file_actions_fit_narrow_rows_and_remain_separate() {

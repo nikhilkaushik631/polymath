@@ -745,6 +745,13 @@ impl Polymath {
         let colors = crate::ui_kit::chrome(self.dark);
         let accent = Workspace::Reader.accent(self.dark);
         let path = self.current_reader_path();
+        let is_pdf = active.kind == "PDF"
+            || path.as_deref().is_some_and(|path| {
+                Path::new(path)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
+            });
+        let can_read_aloud = self.reader_narration_available();
         let ctx = ui.ctx().clone();
         let sheet_id = egui::Id::new("polymath-reader-phone-actions");
         let mut sheet = ctx.data(|data| data.get_temp::<u8>(sheet_id).unwrap_or(0));
@@ -756,7 +763,7 @@ impl Polymath {
             source.toolbar_in_tab = false;
         }
         egui::Panel::top("polymath-reader-tabs")
-            .exact_size(108.0)
+            .exact_size(if is_pdf { 52.0 } else { 108.0 })
             .frame(
                 egui::Frame::NONE
                     .fill(colors.surface)
@@ -815,6 +822,11 @@ impl Polymath {
                         sheet = 2;
                     }
                 });
+                // PDFs already have Select / Find / Fit in their document toolbar.
+                // Editing and narration remain together in File actions.
+                if is_pdf {
+                    return;
+                }
                 ui.horizontal(|ui| {
                     let kind = path.as_deref().and_then(|path| {
                         if crate::workspace::is_video_path(Path::new(path)) {
@@ -822,11 +834,6 @@ impl Polymath {
                         } else {
                             Workspace::for_path(Path::new(path)).ok()
                         }
-                    });
-                    let is_pdf = path.as_deref().is_some_and(|path| {
-                        Path::new(path)
-                            .extension()
-                            .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
                     });
                     let editable = is_pdf
                         || matches!(
@@ -843,10 +850,13 @@ impl Polymath {
                         .source
                         .as_ref()
                         .is_some_and(|source| source.speech_text().is_some());
-                    let slots = 1
+                    let slots = usize::from(can_read_aloud)
                         + usize::from(editable)
                         + usize::from(selectable)
                         + usize::from(kind == Some(Workspace::Slides));
+                    if slots == 0 {
+                        return;
+                    }
                     let width = (ui.available_width() - (slots - 1) as f32 * 8.0) / slots as f32;
                     ui.spacing_mut().item_spacing.x = 8.0;
                     if editable
@@ -889,11 +899,11 @@ impl Polymath {
                     {
                         self.notice = Some(error);
                     }
-                    if ui
-                        .add_sized([width, 48.0], egui::Button::new("Read aloud").truncate())
-                        .clicked()
+                    if can_read_aloud
+                        && ui
+                            .add_sized([width, 48.0], egui::Button::new("Read aloud").truncate())
+                            .clicked()
                     {
-                        // Always discoverable, including while extraction/voice startup is pending.
                         sheet = 2;
                     }
                 });

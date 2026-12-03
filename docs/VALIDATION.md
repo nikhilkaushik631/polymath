@@ -1,5 +1,35 @@
 # Local validation
 
+## Android Reader delivery — 0.9.1/code 69, 2026-12-04
+
+The incremental offline check passed. The optimized host suite passed **25 phone
+regressions** and **2 mobile Reader regressions**, including actual-text narration
+eligibility, exclusion of stale PDF selections from image menus, blank PDF text
+layers, PDF touch selection, compact controls at 320/412 points, scroll behavior,
+and file-menu switching/closing. The compact fixture is a valid two-page PDF
+requesting fullscreen; it opens with no presentation prompt or repair warning.
+
+The initial compact-layout test used a malformed PDF without a cross-reference
+table. Its repair banner consumed page space; the fixture was corrected and the
+original viewport threshold retained. Production repair warnings were preserved.
+
+The final APK passed package verification and focused API 35 ARM64 emulator
+checks, then replaced `~/Desktop/Polymath.apk`. The eight-file narration matrix
+passed; ordinary PDFs opened without a dialog through Files and Android's picker,
+and a fullscreen-requesting PDF opened without its former automatic prompt.
+The PDF canvas increased from 285 to 406 dp (+42.5%) at 360 dp width. Controls fit
+at 320/412 dp and finger swipes moved between numbered PDF pages. Raphael started
+and completed a short passage. Cancellation, audible likeness and phone speed
+were not revalidated. The user's exact “document” popup was not identified;
+password/security and genuine repair messages remain intact.
+
+See the [package receipt](validation/android-0.9.1.json) and
+[emulator receipt](validation/android-emulator-0.9.1.json). Generated Gradle/JNI
+staging cleanup removed 2,689,880,064 allocated bytes; the verified APK and shared
+Cargo cache remain. The emulator was stopped. Physical-phone acceptance remains
+pending; the separate security audit is incomplete.
+
+
 ## macOS LaTeX delivery — 0.9.0/build 68, 2026-12-04
 
 The verified installer is delivered at `../../installers/Polymath.dmg`,

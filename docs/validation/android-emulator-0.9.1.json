@@ -1,0 +1,327 @@
+{
+  "status": "focused_acceptance_passed_with_limitations",
+  "date": "2026-12-04",
+  "package": "app.polymath",
+  "installedVersion": "0.9.1-android-dev",
+  "installedVersionCode": 69,
+  "apk": "dist/android/Polymath-arm64-debug.apk",
+  "apkSha256": "543a4c6efa922e2072f3099cd7c281b5306525d1ca4cc0ca3b29cf23c094d38c",
+  "device": {
+    "serial": "emulator-5554",
+    "api": 35,
+    "abi": "arm64-v8a",
+    "densityDpi": 320,
+    "widthsDp": [
+      320,
+      360,
+      412
+    ],
+    "orientation": "portrait",
+    "theme": "light",
+    "physicalPhone": false
+  },
+  "method": "Installed final APK with adb install -r, preserving app data; used actual Files taps, Android document picker, file actions and finger swipes. Only synthetic fixtures.",
+  "readAloudEligibility": [
+    {
+      "file": "Reading.pdf",
+      "expectedReadAloud": true,
+      "observedReadAloud": true,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/reading-pdf-menu-360.png"
+    },
+    {
+      "file": "Fullscreen.pdf",
+      "expectedReadAloud": true,
+      "observedReadAloud": true,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/Fullscreen.pdf-menu-360.png"
+    },
+    {
+      "file": "Blank.pdf",
+      "expectedReadAloud": false,
+      "observedReadAloud": false,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/Blank.pdf-menu-360.png"
+    },
+    {
+      "file": "Scanned.pdf",
+      "expectedReadAloud": false,
+      "observedReadAloud": false,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/Scanned.pdf-menu-360.png"
+    },
+    {
+      "file": "Clip-red.mp4",
+      "expectedReadAloud": false,
+      "observedReadAloud": false,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/Clip-red.mp4-menu-360.png"
+    },
+    {
+      "file": "Image.png",
+      "expectedReadAloud": false,
+      "observedReadAloud": false,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/Image.png-menu-360.png"
+    },
+    {
+      "file": "Reading.epub",
+      "expectedReadAloud": true,
+      "observedReadAloud": true,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/Reading.epub-menu-360.png"
+    },
+    {
+      "file": "Reading.txt",
+      "expectedReadAloud": true,
+      "observedReadAloud": true,
+      "result": "pass",
+      "evidence": "artifacts/android-emulator/reader-091-final/Reading.txt-menu-360.png"
+    }
+  ],
+  "pdfOpen": {
+    "appFiles": {
+      "result": "pass",
+      "file": "Reading.pdf",
+      "observed": "PDF rendered without modal after Files selection.",
+      "evidence": "artifacts/android-emulator/reader-091-final/reading-pdf-360.png"
+    },
+    "androidPicker": {
+      "result": "pass",
+      "file": "PolymathQA-Reading.pdf",
+      "path": "Files > Import a file > Android Downloads > synthetic PDF > Files Done",
+      "observed": "PDF opened behind Files sheet; Done reveals rendered PDF. No Document Properties or OK/Cancel modal observed.",
+      "evidence": "artifacts/android-emulator/reader-091-final/android-picker-pdf-done.png"
+    },
+    "documentRequestedFullscreen": {
+      "result": "pass",
+      "file": "Fullscreen.pdf",
+      "observed": "Opened directly from Files without initial Full Screen prompt.",
+      "baselinePrompt": "Open in Full Screen mode? (Full Screen / Not now)",
+      "evidence": "artifacts/android-emulator/reader-091-final/Fullscreen.pdf-360.png"
+    }
+  },
+  "pdfViewport360": {
+    "baselineVersion": "0.8.9/code67",
+    "baselineVerticalBoundsPx": [
+      370,
+      940
+    ],
+    "baselineHeightDp": 285,
+    "finalVerticalBoundsPx": [
+      152,
+      964
+    ],
+    "finalHeightDp": 406,
+    "gainDp": 121,
+    "gainPercent": 42.5,
+    "appVerticalBoundsPx": [
+      48,
+      1184
+    ],
+    "measurement": "Screenshot canvas boundaries at320dpi; excludes Android status/navigation bars and app toolbars.",
+    "evidence": "artifacts/android-emulator/reader-091-final/reading-pdf-360.png"
+  },
+  "responsivePdf": [
+    {
+      "widthDp": 320,
+      "resolutionPx": [
+        640,
+        1280
+      ],
+      "canvasVerticalBoundsPx": [
+        152,
+        964
+      ],
+      "result": "pass",
+      "observed": "Long filename truncates; file controls and menu labels fit. Swipe advances from numbered page1 to page2 without opening an action.",
+      "evidence": [
+        "artifacts/android-emulator/reader-091-final/reading-pdf-320.png",
+        "artifacts/android-emulator/reader-091-final/reading-pdf-menu-320.png",
+        "artifacts/android-emulator/reader-091-final/scrolling-pdf-before-320.png",
+        "artifacts/android-emulator/reader-091-final/scrolling-pdf-after-320.png"
+      ]
+    },
+    {
+      "widthDp": 412,
+      "resolutionPx": [
+        824,
+        1700
+      ],
+      "canvasVerticalBoundsPx": [
+        152,
+        1384
+      ],
+      "result": "pass",
+      "observed": "File header/footer and file menu fit. Swipe advances from numbered page2 to page3 without opening an action.",
+      "evidence": [
+        "artifacts/android-emulator/reader-091-final/scrolling-pdf-before-412.png",
+        "artifacts/android-emulator/reader-091-final/scrolling-pdf-after-412.png",
+        "artifacts/android-emulator/reader-091-final/pdf-menu-412.png"
+      ]
+    }
+  ],
+  "narrationSmoke": {
+    "result": "started_completed_dismissed",
+    "observed": "Read page aloud entered Reading with Raphael and displayed Stop reading. Subsequent capture showed Finished reading; Dismiss returned the full canvas.",
+    "evidence": [
+      "artifacts/android-emulator/reader-091-final/narration-start.png",
+      "artifacts/android-emulator/reader-091-final/narration-stop.png"
+    ],
+    "stopCancellationVerified": false
+  },
+  "limitations": [
+    "Physical-phone audio quality, voice likeness and latency were not assessed.",
+    "Stop cancellation was not established: this short sample completed during the check.",
+    "The specific user-reported document OK/Cancel popup was not reproduced; tested normal PDF paths showed no modal, and the independently reproduced Full Screen prompt no longer appeared.",
+    "No persistent PDF page counter was visible in the compact rail in baseline or final APK; scrolling was verified using numbered synthetic page content."
+  ],
+  "handoff": "Restored360dp; emulator remains running for root visual inspection. No source edits or builds by QA agent.",
+  "screenshots": [
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Blank.pdf-360.png",
+      "sha256": "f606f3a9f5d6887aad360e0bc8a7c3a289a8cca7891886888eb7a645f1c9be13"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Blank.pdf-menu-360.png",
+      "sha256": "13ae4a8087ca456e51387c93b5f209be0d91158fc9b96bc2de70d078adc64e61"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Clip-red.mp4-360.png",
+      "sha256": "14a927d180362cf779b18f134b1f13e228c2de51e17e674663d5c76635798201"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Clip-red.mp4-menu-360.png",
+      "sha256": "26aa1f5e76e54a307512e64f9db46847d9b02ce7efc50430e908a57ba9d53113"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Fullscreen.pdf-360.png",
+      "sha256": "0bc20052778f6d039348bed3b1ae7b34fdedd36f7453dfd5d4607dcf4f387f3b"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Fullscreen.pdf-menu-360.png",
+      "sha256": "2841b33870ccec112a8c5ce952ad41d8aae39ee2f2144c4df8e7fe89e599f276"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Image.png-360.png",
+      "sha256": "d8b0bbe19fafc1298331fd8e4f177c84eff9ed6768e1983cacef3414e776f682"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Image.png-menu-360.png",
+      "sha256": "d9d1d7617c38f289357910991ea0d41e3efbb1926d78d0b707b91cdd426c9c72"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Reading.epub-360.png",
+      "sha256": "0ba4a9f3dc572df97ddc07f34739cb214e0a011963fbb15d3c8247c8e1db5517"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Reading.epub-menu-360.png",
+      "sha256": "35d9094567443659f36183422099f18caef5d6ef140d10b94040879dc76618e3"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Reading.txt-360.png",
+      "sha256": "b2f0136f8c24ae20c6d6fd96288d563dd131ce77ef72095daa4bd30e27ac6948"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Reading.txt-menu-360.png",
+      "sha256": "e310774e3a5d92c4313f7c22c4a6a6e32ac965aedecc5b61f68254a8aa084411"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Scanned.pdf-360.png",
+      "sha256": "e5ab2cedb05258409d5525fddc92602cf774c39dc12ec8ba47e6d8f2715af976"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/Scanned.pdf-menu-360.png",
+      "sha256": "cdff878efbd3a093a08fbd0891b2e055fbfb0eeb233f036b5c3f1545f6d1d136"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/android-picker-downloads-settled.png",
+      "sha256": "71c192e9db67bc1b30500d2f0cec8b8a269cf734734921226b81dadde7c01d1d"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/android-picker-downloads.png",
+      "sha256": "0b710a2fd456f66c432a948d6cb5e26a91ba2729e3c6f0336eb6727444ae23c0"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/android-picker-nav.png",
+      "sha256": "bc946a7cf46ab7aa9228d22a92f264b1df67907e0b38d3337b040023f059da1a"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/android-picker-pdf-done.png",
+      "sha256": "8f603e653bd8aa369c21f3562b3ff3d07dfd3dbdd0efc400b73fafdc8f10f45d"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/android-picker-pdf-open.png",
+      "sha256": "728e8ed35aba8e1c980db1bbf10e11119686891bb69de6c3982f27ae49dfe922"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/android-picker-pdf-settled.png",
+      "sha256": "728e8ed35aba8e1c980db1bbf10e11119686891bb69de6c3982f27ae49dfe922"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/android-picker.png",
+      "sha256": "cc89ccdd4f80be10cf21318f838d9e29a92dafb4dc80f0dc332d789ae7c520d5"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/final-restored-360.png",
+      "sha256": "298660d4ff509ad11311d0adcc6b732e33cd34aec578a968958b4e05d4a361b7"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/narration-start.png",
+      "sha256": "2c8ff3412977dcae1bfdb0bb1a90d26ce30a79f27088eea60b22f95c59eeb2ed"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/narration-stop.png",
+      "sha256": "3dcfb7f444183b6ea44b02f2de0e6ca2c1d9550f7126745371cb3b0fb90dd142"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/pdf-menu-412.png",
+      "sha256": "42401b7d893c66e39d638470b3ed2547256f816967afd2b29d1d15a5298093bb"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/pdf-tools-320.png",
+      "sha256": "5a65e2b0a9ad44c23da8f66b126caf1623517e6b49897769d25e192ee5da7a73"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/reading-pdf-320.png",
+      "sha256": "4d8f86ec7335601fdc53a2524f3bdb9b8a413b160e81c4b6cc9446ef840f1995"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/reading-pdf-360.png",
+      "sha256": "ef43a97367898a5142b68ca4ee82cd7e5dbeab3a715158af7a231bd94b7fadd9"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/reading-pdf-menu-320.png",
+      "sha256": "086cb819a0202034ff026ce9a047edfc0475996231e49e211514541e5c43f38b"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/reading-pdf-menu-360.png",
+      "sha256": "067af01ddbf4fef5d42a0d1764a7abe705d84f40645c2441db17c13d65c7d777"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/scrolling-pdf-after-320.png",
+      "sha256": "ab1450800316af70a082f09982518e3ef560250a0dd1de2c8d8ec744897d564f"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/scrolling-pdf-after-412.png",
+      "sha256": "308ea58978e2f914d1d236e0b56fe6dc44b8d730df4067b2ee97d1564267d785"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/scrolling-pdf-before-320.png",
+      "sha256": "f5a8c086a2f7a18413b7b84797d63d682b1a94ae99f5ee41e3f55ef178ac85a3"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/scrolling-pdf-before-412.png",
+      "sha256": "9a160374a64c6a102e96bb11054b0a6b9c5f5a0ece168335d0cca0a221184884"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/start-settled.png",
+      "sha256": "30f244df605a8d357a9565bf3a58fda0f574bb0ad303df01308d1bdd527e76ce"
+    },
+    {
+      "path": "artifacts/android-emulator/reader-091-final/start.png",
+      "sha256": "4a51460e214b8d9a9ab975f1d61396bc59e4548d2fbf4ccf04e334542c056580"
+    }
+  ],
+  "root_review": "Root inspected 360dp PDF and readable/scanned/video menus, 320dp PDF, and 412dp scrolling screenshot. Emulator stopped after review."
+}

@@ -32,8 +32,8 @@ from mobile_shell_native import fixture_pdf, fixture_png
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "app.polymath"
-VERSION_CODE = "67"
-VERSION = "0.8.9"
+VERSION_CODE = "69"
+VERSION = "0.9.1"
 
 
 def command(args, *, timeout=30, data=None, check=True):
@@ -236,7 +236,7 @@ def main():
             badging = command([args.aapt, "dump", "badging", apk]).stdout.decode()
             package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", badging)
             if not package or package[1] != PACKAGE or package[2] != VERSION_CODE or not (package[3] == VERSION or package[3].startswith(VERSION + "-")):
-                raise RuntimeError("Supplied APK is not the expected 0.8.9/code67 candidate")
+                raise RuntimeError(f"Supplied APK is not the expected {VERSION}/code{VERSION_CODE} candidate")
             if not args.ffmpeg:
                 raise RuntimeError("Existing ffmpeg is required for the small synthetic video fixture")
             with apk.open("rb") as stream:

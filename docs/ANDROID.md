@@ -1,10 +1,14 @@
 # Polymath for Android
 
-**Delivered development APK:** `0.8.9-android-dev`, code `67`, egui 0.37,
+**Delivered development APK:** `0.9.1-android-dev`, code `69`, egui 0.37,
 Android API 26 minimum and API 35 target. The ARM64 APK is package-verified and
 copied to `~/Desktop/Polymath.apk`, retaining the existing development signing
 certificate. Focused tests ran on an actual API 35 ARM64 emulator; physical-phone
 voice likeness, speed and full device acceptance remain pending.
+
+The APK build and package checks passed, along with 27 focused host tests and
+focused final-APK emulator QA. The Desktop copy matches the verified APK. The verified
+Mac installer remains 0.9.0/build68; the installed Mac app remains 0.8.6/build64.
 
 The Android app uses egui and the same local document engines as the desktop app.
 It has its own phone navigation and Android document picker. It is separate from
@@ -12,11 +16,37 @@ the desktop **Android files** USB workspace and from the GPUI app. The APK exclu
 the desktop USB/MTP transfer worker at compile time; a restored desktop transfer
 workspace redirects to Home. Use Android’s native picker to import and export.
 
-## Portrait revision — 0.8.9 / code 67
+## Reader follow-up — 0.9.1 / code 69 delivered
 
-The delivered APK includes the emulator-driven layout, slideshow and export
-fixes below. The Mac DMG remains 0.8.8/build 66 and the installed Mac app remains
-0.8.6. Package identity and runtime observations have separate
+- Open Reader files use compact file controls and bottom navigation; the extra
+  app header and duplicate PDF quick-action row no longer consume page space.
+  PDF **Edit** and narration stay in **File actions**. Selection, search and fit
+  remain available, with touch-sized controls.
+- **File actions** shows read-aloud controls only when the active page, chapter,
+  document or selection contains readable text. PDF text loads asynchronously;
+  scanned/blank pages, empty text, images, video and archives have no narration
+  action. A selection retained in a hidden PDF cannot be narrated from another
+  file's menu.
+- **Settings → Read aloud → Preview Raphael** is the voice-sample location.
+  Stop stays available during playback even after switching to a non-text file.
+- PDF files open directly in the phone Reader without the desktop automatic
+  fullscreen-preference prompt, including PDFs requesting fullscreen.
+
+APK assembly, signature, ZIP/ELF 16 KiB alignment and voice-asset checks passed
+with the existing development signing certificate. The APK is **482,439,417
+bytes**, SHA-256 `543a4c6efa922e2072f3099cd7c281b5306525d1ca4cc0ca3b29cf23c094d38c`.
+All 27 focused host tests passed. Final emulator QA covered eight fixture files,
+direct PDF opening from Files/the Android picker, and controls/scrolling at
+320/412 dp. At 360 dp, PDF canvas height increased from 285 to 406 dp (+42.5%).
+Raphael started and completed playback; cancellation and likeness were not
+validated in this pass. See the [package receipt](validation/android-0.9.1.json)
+and [emulator receipt](validation/android-emulator-0.9.1.json).
+
+## Previous portrait release — 0.8.9 / code 67
+
+The 0.8.9 APK included the emulator-driven layout, slideshow and export
+fixes below. The Mac DMG at that delivery was 0.8.8/build66; it has since been
+replaced by 0.9.0/build68. The installed Mac app remains 0.8.6. Package identity and runtime observations have separate
 [package](validation/android-0.8.9.json) and
 [emulator](validation/android-emulator-0.8.9.json) receipts.
 
@@ -57,7 +87,7 @@ every width. Physical-phone performance, TalkBack, provider and lifecycle covera
 remain incomplete. The separate security audit is incomplete and grants no
 security clearance.
 
-## Phone layout
+## Phone layout (current source)
 
 - **Home** puts **Open a file** first, then real recent documents and a compact
   two-column workspace grid. Empty states explain how to start without invented
@@ -69,9 +99,10 @@ security clearance.
 - **Files**, **Workspaces** and **Settings** fill the available content area,
   keeping their heading and **Done** visible while the contents scroll. Opening
   these destinations preserves the current editor and its undo history.
-- The header uses an icon-only **Workspace actions** control. Reader keeps
-  **File actions** beside the filename, with Edit, Slideshow and Read aloud
-  available for the relevant file types; the menu includes Preview Raphael.
+- Other workspaces keep an icon-only **Workspace actions** control. An open
+  Reader file omits the duplicate app header and keeps **File actions** beside
+  the filename. Edit and Slideshow depend on the file type; narration depends
+  on actual readable text. The voice sample is in Settings, not file menus.
 - Editor files use a readable current filename with fixed Open/Close actions and
   a separate open-file sheet. Common commands use a compact, labeled
   icon rail below the canvas. **Tools** opens a workspace-specific sheet with
@@ -101,7 +132,8 @@ and surfaces carry the accent. Controls retain keyboard activation and visible
 focus outlines.
 
 The phone shell uses the Android display density with a 100% egui zoom and
-48-point minimum primary touch targets inside 56-point navigation/action rails.
+48-point minimum primary touch targets. The 0.9.1 Reader uses reduced rail padding
+while other workspaces retain their existing navigation spacing.
 Desktop keeps its existing 125% zoom.
 Android fits the drawing surface around system bars and the keyboard; the host
 normalizes the reported content origin to surface coordinates to avoid a duplicate
@@ -128,7 +160,7 @@ formats are not implemented in this Android host.
 
 ## Raphael read aloud: implementation and phone check
 
-The **0.8.8/code 66 APK includes Raphael and passed package verification**.
+The delivered **0.9.1/code69 APK includes Raphael and passed package verification**.
 Phone audio, speed, likeness and lifecycle acceptance still require the owner’s test.
 
 The new source uses **Raphael (Pocket Fast)** locally: the existing English 18M
@@ -148,15 +180,18 @@ cleaned up, rather than saving a growing recording. Android AudioTrack applies
 loss cancel playback. Device speed, voice likeness and these lifecycle behaviors
 remain unverified until the phone check below.
 
-After the replacement APK passes package verification:
+For physical-phone acceptance after the verified APK is delivered:
 
 1. Install it **over the existing Polymath app**, keeping its data. With ADB, use
    `adb install -r dist/android/Polymath-arm64-debug.apk`. Do not uninstall to
    resolve a signing mismatch; first export any important working files.
 2. In Reader, open a PDF with selectable text, an EPUB chapter or a text file.
-   Open **File actions** and choose **Read page**, **Read chapter** or **Read aloud**.
+   Open **File actions** and choose **Read page aloud**, **Read chapter aloud** or
+   **Read document aloud**. These actions appear only when
+   readable text is available; wait for PDF text loading, or use a text-bearing
+   page if the current page is scanned or blank.
    Allow the first offline preparation to finish. Try a short passage first.
-   In the 0.8.9 revision, **Settings → Read aloud → Preview Raphael** also provides
+   **Settings → Read aloud → Preview Raphael** provides
    a short sample without needing to select document text first.
 3. Listen to the same passage used in the approved Raphael samples. Compare
    likeness, pitch, time until speech starts and pauses between phrases; repeat
@@ -180,12 +215,13 @@ On macOS with JDK 17:
 ./packaging/android-build.sh
 ```
 
-The output path is `dist/android/Polymath-arm64-debug.apk`, also copied to
-`~/Desktop/Polymath.apk`: **0.8.9/code 67**, **482,228,421 bytes**, SHA-256
-`7ecf83be06842ee4b3f33027dea220026f9f2d554294dbd99005e96f793dd732`.
-See the [package receipt](validation/android-0.8.9.json). Packaging recreates the
-APK archive and rejects excessive unused ZIP space. Completed Gradle/JNI staging
-copies were removed after verification; the shared Cargo cache is retained.
+The output path `dist/android/Polymath-arm64-debug.apk` now contains the verified
+**0.9.1/code69 APK**, **482,439,417 bytes**, SHA-256
+`543a4c6efa922e2072f3099cd7c281b5306525d1ca4cc0ca3b29cf23c094d38c`.
+The matching `~/Desktop/Polymath.apk` is delivered. Identity, signing and copy
+verification are recorded in the [package receipt](validation/android-0.9.1.json).
+Packaging recreates the APK archive and rejects excessive unused ZIP space.
+The shared Cargo cache is retained.
 
 Native Rust uses
 an optimized release profile, while Gradle creates a debug package signed with a
@@ -212,8 +248,8 @@ Keep emulator codec/audio checks separate from physical-phone speed and likeness
 
 The earlier user-requested cache cleanup required a full native rebuild for
 0.8.8. The build completed successfully; a transient dependency DNS failure was
-resolved by retrying packaging without recompiling native code. Both delivered
-APK copies have matching hashes. After final delivery, the completed Android-only
+resolved by retrying packaging without recompiling native code. Both copies of
+that historical delivery had matching hashes. After delivery, the completed Android-only
 compile cache and packaging duplicates were removed to recover storage; the Mac
 cache and Android toolchain were preserved. A new native Android build will
 recreate that cache.
@@ -290,6 +326,7 @@ font pack or proprietary system font was downloaded or bundled for this build.
 
 ## Phone redesign follow-up
 
-See [Android interface review](ANDROID_UI_REVIEW.md) for the 0.8.9 source
-revision and historical 0.8.8 evidence. The shared APK remains 0.8.8/code 66;
-its package verification does not validate the newer source.
+See [Android interface review](ANDROID_UI_REVIEW.md) for the historical 0.8.9
+revision and 0.8.8 evidence. Current 0.9.1/code69 delivery and focused runtime
+checks are recorded in the [package](validation/android-0.9.1.json) and
+[emulator](validation/android-emulator-0.9.1.json) receipts.
