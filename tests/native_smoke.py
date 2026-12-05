@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Native integration check: synthetic files only, one Polymath process and window."""
 from pathlib import Path
-import hashlib,importlib.util,json,os,shutil,socket,stat,subprocess,time
+import hashlib,importlib.util,json,os,shutil,socket,stat,subprocess,sys,tempfile,time
 from images_smoke import fixture as image_fixture
 ROOT=Path(__file__).resolve().parent.parent
 binary = Path(os.environ.get("POLYMATH_QA_BINARY", ROOT / "dist/Polymath-verify.app/Contents/MacOS/Polymath"))
@@ -9,7 +9,12 @@ if not binary.is_file():
     raise SystemExit(f"Missing native test candidate: {binary}. Build dist/Polymath-verify.app or set POLYMATH_QA_BINARY to the verified new binary; no older build will be used.")
 spec=importlib.util.spec_from_file_location('bridge',ROOT/'packaging/agent_bridge.py');bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 out=ROOT/'target/native-qa';out.mkdir(parents=True,exist_ok=True)
-endpoint=out/f'control-{os.getpid()}.json'
+# Windows inherits file ACLs: keep discovery credentials in the user's private
+# local application-data tree rather than the source/output directory.
+control_parent = Path(os.environ['LOCALAPPDATA']) / 'Polymath' / 'qa' if sys.platform == 'win32' else out
+control_parent.mkdir(parents=True, exist_ok=True)
+control_dir = tempfile.TemporaryDirectory(prefix='native-control-', dir=control_parent)
+endpoint=Path(control_dir.name)/'control.json'
 fixtures = {}
 fixtures['reader'] = out/'reader.pdf'
 from reportlab.pdfgen import canvas
@@ -41,10 +46,13 @@ process=subprocess.Popen([str(binary),'--control',str(endpoint)],stdout=log,stde
 def call(method,params=None):return bridge.request(endpoint,method,params)
 def execute(workspace,command,params=None):return call('engine.execute',{'workspace':workspace,'command':command,'params':params or {}})
 def inspect(workspace):return call('document.inspect',{'workspace':workspace})
+def activate():
+ if sys.platform == 'darwin':
+  subprocess.run(['osascript','-e',f'tell application "System Events" to set frontmost of first application process whose unix id is {process.pid} to true'],check=True,capture_output=True,timeout=15)
 def shot(name):
  if os.environ.get('POLYMATH_SKIP_SCREENSHOTS')=='1':return None
  for attempt in range(2):
-  subprocess.run(['osascript','-e',f'tell application "System Events" to set frontmost of first application process whose unix id is {process.pid} to true'],check=True,capture_output=True,timeout=15)
+  activate()
   time.sleep(.7)
   try:return call('ui.screenshot',{'path':str(out/(name+'.png'))})
   except RuntimeError as error:
@@ -55,12 +63,14 @@ try:
   if process.poll() is not None or time.monotonic()>deadline:raise RuntimeError('Polymath did not start; check app.log')
   time.sleep(.25)
  print('Started one Polymath process:',process.pid,flush=True)
- subprocess.run(['osascript','-e',f'tell application "System Events" to set frontmost of first application process whose unix id is {process.pid} to true'],check=True,capture_output=True,timeout=15)
- assert stat.S_IMODE(endpoint.stat().st_mode)==0o600
+ activate()
+ if os.name == 'posix':assert stat.S_IMODE(endpoint.stat().st_mode)==0o600
  data=json.loads(endpoint.read_text())
  with socket.create_connection(('127.0.0.1',data['port']),timeout=5) as bad:
   bad.sendall((json.dumps({'id':1,'token':'incorrect','method':'app.inspect'})+'\n').encode());assert json.loads(bad.makefile('r').readline())['ok'] is False
  assert call('app.inspect')['workspace']=='home'
+ if sys.platform == 'win32':
+  assert call('app.workspace',{'workspace':'android'})['workspace']=='home'
  assert call('app.folders.list')['folders']==[]
  shot('home-light')
  for page in ('appearance','voice','clipboard','shortcuts','files','info'):
@@ -169,7 +179,7 @@ try:
  print('PASS: Excel templates open in Sheets and preview in Reader.',flush=True)
 
  for name,content in [('example.py','def hello():\n    return "नमस्ते"\n'),('component.tsx','export const Card = () => <article>Hello</article>;\n'),('index.html','<!doctype html><title>Polymath</title>\n'),('configuration.toml','[reader]\nlocal = true\n'),('unknown.custom','Plain text still opens in Reader.\n')]:
-  source=out/name;source.write_text(content,encoding='utf-8')
+  source=out/name;source.write_text(content,encoding='utf-8',newline='\n')
   assert call('app.open',{'path':str(source)})['workspace']=='reader'
   detail=inspect('reader')
   assert detail['kind']=='source' and detail['text']==content and detail['path']==str(source),detail
@@ -257,4 +267,4 @@ try:
  print('PASS: routing, light/dark rendering, repeated switches, inactive-document close guard, save and reopen.',flush=True)
 finally:
  if process.poll() is None:process.terminate();process.wait(timeout=15)
- endpoint.unlink(missing_ok=True);log.close()
+ endpoint.unlink(missing_ok=True);log.close();control_dir.cleanup()

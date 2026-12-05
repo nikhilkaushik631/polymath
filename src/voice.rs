@@ -46,10 +46,18 @@ const LANGUAGES: &[(&str, &str)] = &[
 ];
 
 pub(crate) const POCKET_VOICE: &str = "Raphael (Pocket Fast)";
+#[cfg(target_os = "windows")]
+const WINDOWS_NARRATION_MAX_BYTES: usize = 4 * 1024 * 1024;
 
 pub(crate) fn supported() -> bool {
-    // The shipped speech helpers and the system narration adapter are macOS-only.
-    cfg!(target_os = "macos")
+    #[cfg(target_os = "windows")]
+    {
+        windows_speech_helper().is_some() && windows_whisper().is_some()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        cfg!(target_os = "macos")
+    }
 }
 
 pub(crate) fn available_in_ui(ctx: &egui::Context) -> bool {
@@ -57,7 +65,14 @@ pub(crate) fn available_in_ui(ctx: &egui::Context) -> bool {
 }
 
 pub(crate) fn narration_supported() -> bool {
-    cfg!(any(target_os = "macos", target_os = "android"))
+    #[cfg(target_os = "windows")]
+    {
+        windows_speech_helper().is_some()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        cfg!(any(target_os = "macos", target_os = "android"))
+    }
 }
 
 pub(crate) fn narration_available_in_ui(ctx: &egui::Context) -> bool {
@@ -81,9 +96,25 @@ fn narration_temp_dir() -> Result<PathBuf, String> {
         fs::create_dir_all(&path).map_err(|error| error.to_string())?;
         Ok(path)
     }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(target_os = "windows")]
+    {
+        let path = crate::platform_paths::data_dir()
+            .ok_or("Windows application storage is unavailable")?
+            .join("narration");
+        fs::create_dir_all(&path).map_err(|error| error.to_string())?;
+        Ok(path)
+    }
+    #[cfg(not(any(target_os = "android", target_os = "windows")))]
     {
         Ok(std::env::temp_dir())
+    }
+}
+
+fn narration_unavailable_reason() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "The Windows read-aloud helper is missing from this installation."
+    } else {
+        unavailable_reason()
     }
 }
 
@@ -91,9 +122,83 @@ pub(crate) fn unavailable_reason() -> &'static str {
     if cfg!(target_os = "android") {
         "Dictation is not available in this Android build."
     } else if cfg!(target_os = "windows") {
-        "Read aloud and dictation are not available in this Windows build."
+        "The Windows recorder, local Whisper executable or speech model is missing."
     } else {
         "Read aloud and dictation require the macOS speech helpers."
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn windows_speech_helper() -> Option<PathBuf> {
+    let executable_directory = std::env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(ToOwned::to_owned));
+    std::env::var_os("POLYMATH_WINDOWS_HELPER_DIR")
+        .map(PathBuf::from)
+        .into_iter()
+        .chain(executable_directory)
+        .map(|directory| directory.join("PolymathWindowsSpeech.exe"))
+        .find(|path| path.is_file())
+}
+
+#[cfg(target_os = "windows")]
+fn windows_speech_command() -> Option<Command> {
+    windows_speech_helper().map(windows_hidden_command)
+}
+
+#[cfg(target_os = "windows")]
+fn windows_hidden_command(executable: PathBuf) -> Command {
+    use std::os::windows::process::CommandExt as _;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let mut command = Command::new(executable);
+    command.creation_flags(CREATE_NO_WINDOW);
+    command
+}
+
+#[cfg(target_os = "windows")]
+fn recover_windows_dictation() {
+    static RECOVERY: std::sync::Once = std::sync::Once::new();
+    RECOVERY.call_once(|| {
+        if let Some(mut command) = windows_speech_command() {
+            let _ = std::thread::Builder::new()
+                .name("Polymath dictation recovery".into())
+                .spawn(move || {
+                    let _ = command
+                        .arg("--recover-dictation")
+                        .stdin(Stdio::null())
+                        .stdout(Stdio::null())
+                        .stderr(Stdio::null())
+                        .status();
+                });
+        }
+    });
+}
+
+#[cfg(target_os = "windows")]
+fn windows_whisper() -> Option<(PathBuf, PathBuf)> {
+    let executable = std::env::current_exe().ok()?;
+    let speech = executable.parent()?.join("speech");
+    let whisper = std::env::var_os("POLYMATH_WHISPER_BIN")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| speech.join("whisper-cli.exe"));
+    let model = std::env::var_os("POLYMATH_WHISPER_MODEL")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| speech.join("models/ggml-small-q5_1.bin"));
+    (whisper.is_file() && model.is_file()).then_some((whisper, model))
+}
+
+fn dictation_temp_dir() -> Result<PathBuf, String> {
+    #[cfg(target_os = "windows")]
+    {
+        let path = crate::platform_paths::data_dir()
+            .ok_or("Windows application storage is unavailable")?
+            .join("dictation");
+        fs::create_dir_all(&path).map_err(|error| error.to_string())?;
+        Ok(path)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(std::env::temp_dir())
     }
 }
 
@@ -176,7 +281,7 @@ impl Narration {
 
     pub fn start(&mut self, source: ExportSource, page: usize, voice: &str, rate_wpm: u32) {
         if !narration_supported() {
-            self.status = unavailable_reason().into();
+            self.status = narration_unavailable_reason().into();
             return;
         }
         self.stop();
@@ -207,7 +312,7 @@ impl Narration {
 
     pub fn start_text(&mut self, text: &str, voice: &str, rate_wpm: u32) {
         if !narration_supported() {
-            self.status = unavailable_reason().into();
+            self.status = narration_unavailable_reason().into();
             return;
         }
         let text = text.trim();
@@ -218,6 +323,11 @@ impl Narration {
         self.cancelled = Arc::new(AtomicBool::new(false));
         if text.is_empty() {
             self.status = "Select text to read aloud.".into();
+            return;
+        }
+        #[cfg(target_os = "windows")]
+        if text.len() > WINDOWS_NARRATION_MAX_BYTES {
+            self.status = "The passage exceeds the 4 MiB narration limit.".into();
             return;
         }
         #[cfg(target_os = "android")]
@@ -348,7 +458,9 @@ impl Narration {
             self.preparing = None;
             match result {
                 Ok(path) => {
-                    if self.voice == POCKET_VOICE {
+                    if cfg!(target_os = "windows") {
+                        self.start_system_voice(path);
+                    } else if self.voice == POCKET_VOICE {
                         let state = path.with_extension("speech-state.json");
                         self.text_path = Some(path.clone());
                         self.pocket_state = Some(state.clone());
@@ -415,25 +527,7 @@ impl Narration {
                                 format!("Could not start cloned-voice narration: {error}");
                         }
                     } else {
-                        let mut child = Command::new("/usr/bin/say");
-                        child
-                            .arg("-v")
-                            .arg(&self.voice)
-                            .arg("-r")
-                            .arg(self.rate_wpm.to_string())
-                            .arg("-f")
-                            .arg(&path);
-                        match child.spawn() {
-                            Ok(child) => {
-                                self.child = Some(child);
-                                self.text_path = Some(path);
-                                self.status = format!("Reading with {}", self.voice);
-                            }
-                            Err(error) => {
-                                let _ = fs::remove_file(path);
-                                self.status = format!("Could not start narration: {error}");
-                            }
-                        }
+                        self.start_system_voice(path);
                     }
                 }
                 Err(error) => self.status = error,
@@ -477,6 +571,25 @@ impl Narration {
             .and_then(|child| child.try_wait().ok())
             .flatten()
         {
+            #[cfg(target_os = "windows")]
+            let system_error = if !result.success() {
+                use std::io::Read as _;
+                self.child.as_mut().and_then(|child| {
+                    let mut message = String::new();
+                    child
+                        .stderr
+                        .take()?
+                        .take(4096)
+                        .read_to_string(&mut message)
+                        .ok()?;
+                    let message = message.trim();
+                    (!message.is_empty()).then(|| format!("Windows narration failed: {message}"))
+                })
+            } else {
+                None
+            };
+            #[cfg(not(target_os = "windows"))]
+            let system_error = None;
             self.child = None;
             let pocket_error = self.pocket_status().and_then(|value| {
                 (value["phase"] == "error").then(|| {
@@ -487,7 +600,7 @@ impl Narration {
                 })
             });
             self.clean_text();
-            self.status = pocket_error.unwrap_or_else(|| {
+            self.status = system_error.or(pocket_error).unwrap_or_else(|| {
                 if result.success() {
                     "Finished reading"
                 } else {
@@ -495,6 +608,53 @@ impl Narration {
                 }
                 .into()
             });
+        }
+    }
+
+    #[cfg(not(target_os = "android"))]
+    fn start_system_voice(&mut self, path: PathBuf) {
+        let result = (|| -> Result<Child, String> {
+            let rate = self.rate_wpm.to_string();
+            #[cfg(target_os = "windows")]
+            let mut command = {
+                let mut command =
+                    windows_speech_command().ok_or_else(narration_unavailable_reason)?;
+                command
+                    .args([
+                        "--speak",
+                        "--voice",
+                        &self.voice,
+                        "--rate",
+                        &rate,
+                        "--text-file",
+                    ])
+                    .arg(&path)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::piped());
+                command
+            };
+            #[cfg(not(target_os = "windows"))]
+            let mut command = {
+                let mut command = Command::new("/usr/bin/say");
+                command
+                    .args(["-v", &self.voice, "-r", &rate, "-f"])
+                    .arg(&path);
+                command
+            };
+            command.spawn().map_err(|error| error.to_string())
+        })();
+        match result {
+            Ok(child) => {
+                self.child = Some(child);
+                self.text_path = Some(path);
+                self.status = format!("Reading with {}", self.voice);
+            }
+            Err(error) => {
+                let _ = fs::remove_file(path);
+                self.clean_text();
+                self.status = format!("Could not start narration: {error}");
+            }
         }
     }
 
@@ -613,6 +773,8 @@ fn extract_text(
         let mut found = false;
         #[cfg(target_os = "android")]
         let mut character_count = 0;
+        #[cfg(target_os = "windows")]
+        let mut byte_count = 0;
         for index in pages {
             if cancelled.load(Ordering::Relaxed) {
                 return Err("Narration cancelled".into());
@@ -628,6 +790,15 @@ fn extract_text(
                     character_count += text.trim().chars().count() + 2;
                     if character_count > crate::android_voice::MAX_PASSAGE_CHARS {
                         return Err("This PDF page contains too much text to read at once. Choose a shorter page.".into());
+                    }
+                }
+                #[cfg(target_os = "windows")]
+                {
+                    byte_count += text.trim().len() + 2;
+                    if byte_count > WINDOWS_NARRATION_MAX_BYTES {
+                        return Err(
+                            "The remaining PDF text exceeds the 4 MiB narration limit.".into()
+                        );
                     }
                 }
                 writeln!(out, "{}\n", text.trim()).map_err(|e| e.to_string())?;
@@ -669,6 +840,8 @@ pub struct Voice {
 
 impl Default for Voice {
     fn default() -> Self {
+        #[cfg(target_os = "windows")]
+        recover_windows_dictation();
         let voices = installed_voices();
         let voice = preferred_voice(&voices);
         Self {
@@ -711,22 +884,35 @@ impl Voice {
         if self.dictation.is_some() {
             return Err("Dictation is already running.".into());
         }
-        let helper = std::env::current_exe()
-            .map_err(|e| e.to_string())?
-            .with_file_name("PolymathRecorder");
-        if !helper.is_file() {
-            return Err(
-                "The local microphone helper is missing from this Polymath installation.".into(),
-            );
-        }
+        #[cfg(target_os = "windows")]
+        let mut recorder = {
+            let mut command = windows_speech_command().ok_or_else(unavailable_reason)?;
+            command
+                .arg("--record-owned")
+                .arg(std::process::id().to_string());
+            command
+        };
+        #[cfg(not(target_os = "windows"))]
+        let mut recorder = {
+            let helper = std::env::current_exe()
+                .map_err(|e| e.to_string())?
+                .with_file_name("PolymathRecorder");
+            if !helper.is_file() {
+                return Err(
+                    "The local microphone helper is missing from this Polymath installation."
+                        .into(),
+                );
+            }
+            Command::new(helper)
+        };
         let mut random = [0u8; 8];
         getrandom::fill(&mut random).map_err(|e| e.to_string())?;
-        let audio = std::env::temp_dir().join(format!(
+        let audio = dictation_temp_dir()?.join(format!(
             "polymath-dictation-{}-{}.wav",
             std::process::id(),
             u64::from_le_bytes(random)
         ));
-        let child = Command::new(helper)
+        let child = recorder
             .arg(&audio)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -756,7 +942,7 @@ impl Voice {
                 .write_all(b"\n")
                 .map_err(|e| e.to_string())?;
             dictation.stopping = true;
-            self.notice = "Transcribing on this Mac…".into();
+            self.notice = "Transcribing locally…".into();
         }
         Ok(())
     }
@@ -774,12 +960,13 @@ impl Voice {
         let target = (dictation.workspace, dictation.focus);
         match (dictation.stage, dictation.child.wait_with_output()) {
             (DictationStage::Recording { audio }, Ok(output)) if output.status.success() => {
-                if !audio.starts_with(std::env::temp_dir())
+                if !dictation_temp_dir().is_ok_and(|directory| audio.starts_with(directory))
                     || !audio.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
                         n.starts_with("polymath-dictation-") && n.ends_with(".wav")
                     })
                     || !audio.is_file()
                 {
+                    remove_dictation_files(&audio, None);
                     self.notice = "The microphone recording could not be found.".into();
                     self.panel_open = true;
                     return None;
@@ -799,8 +986,7 @@ impl Voice {
                     .unwrap_or_default()
                     .trim()
                     .to_string();
-                let _ = fs::remove_file(audio);
-                let _ = fs::remove_file(transcript_file);
+                remove_dictation_files(&audio, Some(&output));
                 if !result.status.success() {
                     self.notice = format!(
                         "Local transcription failed: {}",
@@ -823,20 +1009,19 @@ impl Voice {
                 }
             }
             (DictationStage::Recording { audio }, Ok(output)) => {
-                let _ = fs::remove_file(audio);
+                remove_dictation_files(&audio, None);
                 self.notice = String::from_utf8_lossy(&output.stderr).trim().to_string();
                 self.panel_open = true;
                 None
             }
             (DictationStage::Transcribing { audio, output }, Err(error)) => {
-                let _ = fs::remove_file(audio);
-                let _ = fs::remove_file(transcript_path(&output));
+                remove_dictation_files(&audio, Some(&output));
                 self.notice = format!("Local transcription failed: {error}");
                 self.panel_open = true;
                 None
             }
             (DictationStage::Recording { audio }, Err(error)) => {
-                let _ = fs::remove_file(audio);
+                remove_dictation_files(&audio, None);
                 self.notice = format!("Microphone recording failed: {error}");
                 self.panel_open = true;
                 None
@@ -849,41 +1034,51 @@ impl Voice {
         workspace: Workspace,
         focus: Option<egui::Id>,
     ) -> Result<(), String> {
-        let executable = std::env::current_exe().map_err(|e| e.to_string())?;
-        let whisper = executable.with_file_name("PolymathWhisper");
-        let model = executable
-            .parent()
-            .and_then(|p| p.parent())
-            .ok_or("Could not locate Polymath's bundled speech model")?
-            .join("Resources/models/ggml-small-q5_1.bin");
-        if !whisper.is_file() || !model.is_file() {
-            let _ = fs::remove_file(audio);
-            return Err(
-                "The local Whisper model is missing from this Polymath installation.".into(),
-            );
-        }
         let output = audio.with_extension("transcript");
         let language = self.language.split('-').next().unwrap_or("en");
-        let child = Command::new(whisper)
-            .args([
-                "-m",
-                model.to_str().ok_or("Invalid speech model path")?,
-                "-f",
-                audio.to_str().ok_or("Invalid audio path")?,
-                "-l",
-                language,
-                "-nt",
-                "-np",
-                "-otxt",
-                "-of",
-                output.to_str().ok_or("Invalid transcript path")?,
-            ])
-            .stdin(Stdio::null())
+        #[cfg(target_os = "windows")]
+        let mut command = match (windows_speech_command(), windows_whisper()) {
+            (Some(mut command), Some((whisper, model))) => {
+                command
+                    .arg("--transcribe")
+                    .arg(std::process::id().to_string())
+                    .arg(whisper)
+                    .arg(model)
+                    .arg(&audio)
+                    .arg(&output)
+                    .arg(language)
+                    .stdin(Stdio::piped());
+                command
+            }
+            _ => {
+                remove_dictation_files(&audio, None);
+                return Err(unavailable_reason().into());
+            }
+        };
+        #[cfg(not(target_os = "windows"))]
+        let mut command = match whisper_command() {
+            Ok((mut command, model)) => {
+                command
+                    .arg("-m")
+                    .arg(model)
+                    .arg("-f")
+                    .arg(&audio)
+                    .args(["-l", language, "-nt", "-np", "-otxt", "-of"])
+                    .arg(&output)
+                    .stdin(Stdio::null());
+                command
+            }
+            Err(error) => {
+                remove_dictation_files(&audio, None);
+                return Err(error);
+            }
+        };
+        let child = command
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn()
             .map_err(|e| {
-                let _ = fs::remove_file(&audio);
+                remove_dictation_files(&audio, None);
                 format!("Could not start local Whisper: {e}")
             })?;
         self.dictation = Some(Dictation {
@@ -901,21 +1096,62 @@ impl Voice {
     }
 }
 
+#[cfg(not(target_os = "windows"))]
+fn whisper_command() -> Result<(Command, PathBuf), String> {
+    let executable = std::env::current_exe().map_err(|e| e.to_string())?;
+    let whisper = executable.with_file_name("PolymathWhisper");
+    let model = executable
+        .parent()
+        .and_then(|path| path.parent())
+        .ok_or("Could not locate Polymath's bundled speech model")?
+        .join("Resources/models/ggml-small-q5_1.bin");
+    if !whisper.is_file() || !model.is_file() {
+        return Err("The local Whisper model is missing from this Polymath installation.".into());
+    }
+    Ok((Command::new(whisper), model))
+}
+
 impl Drop for Voice {
     fn drop(&mut self) {
         if let Some(mut dictation) = self.dictation.take() {
-            let _ = dictation.child.kill();
-            let _ = dictation.child.wait();
+            stop_dictation_child(&mut dictation.child);
             match dictation.stage {
                 DictationStage::Recording { audio } => {
-                    let _ = fs::remove_file(audio);
+                    remove_dictation_files(&audio, None);
                 }
                 DictationStage::Transcribing { audio, output } => {
-                    let _ = fs::remove_file(audio);
-                    let _ = fs::remove_file(transcript_path(&output));
+                    remove_dictation_files(&audio, Some(&output));
                 }
             }
         }
+    }
+}
+
+fn stop_dictation_child(child: &mut Child) {
+    #[cfg(target_os = "windows")]
+    {
+        drop(child.stdin.take());
+        for _ in 0..40 {
+            match child.try_wait() {
+                Ok(Some(_)) => return,
+                Ok(None) => std::thread::sleep(Duration::from_millis(50)),
+                Err(_) => break,
+            }
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+fn remove_dictation_files(audio: &std::path::Path, output: Option<&std::path::Path>) {
+    let delete = |path: &std::path::Path| match fs::remove_file(path) {
+        Ok(()) => true,
+        Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+    };
+    let audio_removed = delete(audio);
+    let text_removed = output.is_none_or(|prefix| delete(&transcript_path(prefix)));
+    if cfg!(target_os = "windows") && audio_removed && text_removed {
+        let _ = delete(&audio.with_extension("job"));
     }
 }
 
@@ -923,6 +1159,25 @@ fn transcript_path(output: &std::path::Path) -> PathBuf {
     PathBuf::from(format!("{}.txt", output.display()))
 }
 
+#[cfg(target_os = "windows")]
+fn installed_voices() -> Vec<(String, String)> {
+    #[derive(serde::Deserialize)]
+    struct InstalledVoice {
+        name: String,
+        language: String,
+    }
+
+    windows_speech_command()
+        .and_then(|mut command| command.arg("--voices").output().ok())
+        .filter(|output| output.status.success())
+        .and_then(|output| serde_json::from_slice::<Vec<InstalledVoice>>(&output.stdout).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .map(|voice| (voice.name, voice.language))
+        .collect()
+}
+
+#[cfg(not(target_os = "windows"))]
 fn installed_voices() -> Vec<(String, String)> {
     if cfg!(target_os = "android") {
         return vec![(POCKET_VOICE.to_owned(), "en_US".to_owned())];
@@ -964,6 +1219,13 @@ fn preferred_voice(voices: &[(String, String)]) -> String {
         .find(|(name, _)| name == "Samantha (English (US))" || name == "Samantha")
         .or_else(|| voices.iter().find(|(name, _)| name == "Aman"))
         .or_else(|| voices.iter().find(|(_, language)| language == "en_US"))
+        .or_else(|| {
+            if cfg!(target_os = "windows") {
+                voices.first()
+            } else {
+                None
+            }
+        })
         .map(|(name, _)| name.clone())
         .unwrap_or_default()
 }
@@ -1029,17 +1291,21 @@ mod tests {
     #[cfg(not(any(target_os = "macos", target_os = "android")))]
     fn unsupported_platform_rejects_speech_before_staging_or_starting_helpers() {
         let mut voice = Voice::default();
-        assert!(voice.voices.is_empty());
-        voice
-            .narration
-            .start_text("Synthetic test text", "saved voice", 190);
-        assert_eq!(voice.narration.status, unavailable_reason());
-        assert!(!voice.narration.busy());
-        assert!(voice.narration.text_path.is_none());
-        assert_eq!(
-            voice.start_dictation(Workspace::Writer, None),
-            Err(unavailable_reason().into())
-        );
+        if !narration_supported() {
+            assert!(voice.voices.is_empty());
+            voice
+                .narration
+                .start_text("Synthetic test text", "saved voice", 190);
+            assert_eq!(voice.narration.status, narration_unavailable_reason());
+            assert!(!voice.narration.busy());
+            assert!(voice.narration.text_path.is_none());
+        }
+        if !supported() {
+            assert_eq!(
+                voice.start_dictation(Workspace::Writer, None),
+                Err(unavailable_reason().into())
+            );
+        }
         assert!(!voice.recording());
     }
     #[test]

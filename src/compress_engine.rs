@@ -2,7 +2,9 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+#[cfg(test)]
+use std::process::Command;
+use std::process::Stdio;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
@@ -162,22 +164,10 @@ fn destination(source: &Path, folder: Option<&Path>, file_kind: Kind) -> Result<
     Err("Could not find a free output name".into())
 }
 
+#[cfg(any(not(target_os = "android"), test))]
 fn tool(name: &str) -> Result<PathBuf, String> {
-    for dir in ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"] {
-        let path = Path::new(dir).join(name);
-        if path.is_file() {
-            return Ok(path);
-        }
-    }
-    if let Some(paths) = std::env::var_os("PATH") {
-        for dir in std::env::split_paths(&paths) {
-            let path = dir.join(name);
-            if path.is_file() {
-                return Ok(path);
-            }
-        }
-    }
-    Err(format!("Install {name} locally to compress this format"))
+    crate::external_tools::find(name)
+        .ok_or_else(|| format!("Install {name} locally to compress this format"))
 }
 
 struct TempFile(PathBuf);
@@ -312,7 +302,7 @@ fn compress_ffmpeg(
     cancel: &AtomicBool,
 ) -> Result<(), String> {
     let program = tool("ffmpeg")?;
-    let mut command = Command::new(program);
+    let mut command = crate::external_tools::command(program);
     command
         .args([
             "-hide_banner",

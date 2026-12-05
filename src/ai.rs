@@ -1,11 +1,12 @@
-//! Explicit text assistance through Apple's supported on-device Foundation Models API.
-//! The Swift helper receives text on stdin only after the user presses Generate.
+//! Explicit local text assistance. The platform helper receives text on stdin
+//! only after the user presses Generate.
 
 use crate::{Polymath, Workspace};
 use egui::{Color32, RichText, vec2};
 use serde_json::{Value, json};
 use std::{
     io::{Read, Write},
+    path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{
         Arc,
@@ -16,6 +17,56 @@ use std::{
 };
 
 const MAX_INPUT_CHARS: usize = 6_000;
+const MAX_INSTRUCTION_CHARS: usize = 1_024;
+const MAX_REPLY_BYTES: u64 = 128 * 1024;
+
+fn helper_path() -> Option<PathBuf> {
+    let use_override = cfg!(target_os = "windows")
+        || std::env::var_os("POLYMATH_NO_PREFS").is_some()
+        || cfg!(debug_assertions);
+    if use_override && let Some(path) = std::env::var_os("POLYMATH_AI_HELPER").map(PathBuf::from) {
+        return path.is_file().then_some(path);
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(path) = std::env::var_os("POLYMATH_WINDOWS_HELPER_DIR")
+        .map(PathBuf::from)
+        .map(|directory| directory.join("PolymathWindowsAI.exe"))
+        .filter(|path| path.is_file())
+    {
+        return Some(path);
+    }
+    let helper = if cfg!(target_os = "windows") {
+        "PolymathWindowsAI.exe"
+    } else {
+        "PolymathAI"
+    };
+    std::env::current_exe()
+        .ok()
+        .map(|path| path.with_file_name(helper))
+        .filter(|path| path.is_file())
+}
+
+#[cfg(target_os = "windows")]
+fn windows_runtime() -> Option<PathBuf> {
+    let runtime = match std::env::var_os("POLYMATH_AI_RUNTIME") {
+        Some(path) => PathBuf::from(path),
+        None => std::env::current_exe().ok()?.parent()?.join("ai"),
+    };
+    (runtime.join("bin/llama-completion.exe").is_file()
+        && runtime.join("models/Qwen3-1.7B-Q4_K_M.gguf").is_file())
+    .then_some(runtime)
+}
+
+pub(crate) fn available_in_ui() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        helper_path().is_some() && windows_runtime().is_some()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        cfg!(target_os = "macos")
+    }
+}
 
 pub(crate) struct AiAssistant {
     pub(crate) visible: bool,
@@ -108,7 +159,7 @@ impl AiAssistant {
                 ctx.request_repaint();
             }
             Err(mpsc::TryRecvError::Disconnected) => {
-                self.notice = "The Apple model stopped without a response.".into();
+                self.notice = "The local model stopped without a response.".into();
                 self.receiver = None;
                 ctx.request_repaint();
             }
@@ -131,20 +182,14 @@ impl AiAssistant {
             );
             return;
         }
-        let helper_override = (std::env::var_os("POLYMATH_NO_PREFS").is_some()
-            || cfg!(debug_assertions))
-        .then(|| std::env::var_os("POLYMATH_AI_HELPER"))
-        .flatten()
-        .map(std::path::PathBuf::from);
-        let Some(helper) = helper_override
-            .or_else(|| {
-                std::env::current_exe()
-                    .ok()
-                    .and_then(|path| path.parent().map(|parent| parent.join("PolymathAI")))
-            })
-            .filter(|path| path.is_file())
-        else {
-            self.notice = "The Apple model helper is missing from this installation.".into();
+        if cfg!(target_os = "windows")
+            && self.instruction.trim().chars().count() > MAX_INSTRUCTION_CHARS
+        {
+            self.notice = format!("Keep the instruction under {MAX_INSTRUCTION_CHARS} characters.");
+            return;
+        }
+        let Some(helper) = helper_path() else {
+            self.notice = "The local model helper is missing from this installation.".into();
             return;
         };
         let payload = json!({"model":"system","instruction":self.instruction.trim(),"text":input});
@@ -152,18 +197,23 @@ impl AiAssistant {
         self.cancel = Arc::new(AtomicBool::new(false));
         let cancel = Arc::clone(&self.cancel);
         match std::thread::Builder::new()
-            .name("polymath-apple-model".into())
+            .name("polymath-local-model".into())
             .spawn(move || {
                 let result = run_helper(&helper, payload, cancel);
                 let _ = sender.send(result);
             }) {
             Ok(_) => {
                 self.output.clear();
-                self.notice = "Generating on this Mac…".into();
+                self.notice = if cfg!(target_os = "macos") {
+                    "Generating on this Mac…"
+                } else {
+                    "Generating on this device…"
+                }
+                .into();
                 self.receiver = Some(receiver);
                 ctx.request_repaint_after(Duration::from_millis(150));
             }
-            Err(error) => self.notice = format!("Could not start the Apple model: {error}"),
+            Err(error) => self.notice = format!("Could not start the local model: {error}"),
         }
     }
 
@@ -174,24 +224,89 @@ impl AiAssistant {
     }
 }
 
-fn run_helper(
-    helper: &std::path::Path,
-    payload: Value,
-    cancel: Arc<AtomicBool>,
-) -> Result<String, String> {
-    let mut child = Command::new(helper)
+impl Drop for AiAssistant {
+    fn drop(&mut self) {
+        self.cancel.store(true, Ordering::Relaxed);
+    }
+}
+
+#[cfg(target_os = "windows")]
+struct PromptDirectory(PathBuf);
+
+#[cfg(target_os = "windows")]
+impl PromptDirectory {
+    fn create() -> Result<Self, String> {
+        let parent = crate::platform_paths::data_dir()
+            .ok_or("Windows application storage is unavailable.")?
+            .join("ai-work");
+        std::fs::create_dir_all(&parent).map_err(|error| error.to_string())?;
+        let mut random = [0u8; 8];
+        getrandom::fill(&mut random).map_err(|error| error.to_string())?;
+        let directory = parent.join(format!(
+            "request-{}-{:016x}",
+            std::process::id(),
+            u64::from_le_bytes(random)
+        ));
+        std::fs::create_dir(&directory).map_err(|error| error.to_string())?;
+        Ok(Self(directory))
+    }
+}
+
+#[cfg(target_os = "windows")]
+impl Drop for PromptDirectory {
+    fn drop(&mut self) {
+        let prompt = self.0.join("prompt.txt");
+        // A cancelled helper closes its job before the inference process exits.
+        // Its file handle can briefly outlive the helper's exit status.
+        for _ in 0..10 {
+            match std::fs::remove_file(&prompt) {
+                Err(error) if error.raw_os_error() == Some(32) => {
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                _ => break,
+            }
+        }
+        let _ = std::fs::remove_dir(&self.0);
+    }
+}
+
+fn run_helper(helper: &Path, payload: Value, cancel: Arc<AtomicBool>) -> Result<String, String> {
+    let mut command = Command::new(helper);
+    #[cfg(target_os = "windows")]
+    let directory = PromptDirectory::create()?;
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt as _;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let runtime = windows_runtime().ok_or("The pinned local model or runtime is missing.")?;
+        command
+            .creation_flags(CREATE_NO_WINDOW)
+            .env("POLYMATH_AI_RUNTIME", runtime)
+            .env("POLYMATH_AI_WORK_DIR", &directory.0)
+            .env("POLYMATH_AI_PARENT_PID", std::process::id().to_string());
+    }
+    let data = serde_json::to_vec(&payload).map_err(|error| error.to_string())?;
+    let mut child = command
         .arg("--respond")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|error| format!("Could not start the Apple model: {error}"))?;
-    if let Some(mut stdin) = child.stdin.take() {
-        let data = serde_json::to_vec(&payload).map_err(|error| error.to_string())?;
-        stdin
-            .write_all(&data)
-            .map_err(|error| format!("Could not send text to the Apple model: {error}"))?;
+        .map_err(|error| format!("Could not start the local model: {error}"))?;
+    if let Some(mut stdin) = child.stdin.take()
+        && let Err(error) = stdin.write_all(&data)
+    {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(format!("Could not send text to the local model: {error}"));
     }
+    let reader = child.stdout.take().map(|output| {
+        std::thread::spawn(move || {
+            let mut result = Vec::new();
+            output.take(MAX_REPLY_BYTES + 1).read_to_end(&mut result)?;
+            Ok::<_, std::io::Error>(result)
+        })
+    });
     let started = Instant::now();
     let status = loop {
         if cancel.load(Ordering::Relaxed) || started.elapsed() > Duration::from_secs(120) {
@@ -202,29 +317,34 @@ fn run_helper(
         match child.try_wait() {
             Ok(Some(status)) => break status,
             Ok(None) => std::thread::sleep(Duration::from_millis(100)),
-            Err(error) => return Err(format!("Could not wait for the Apple model: {error}")),
+            Err(error) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("Could not wait for the local model: {error}"));
+            }
         }
     };
-    let mut data = Vec::new();
-    if let Some(stdout) = child.stdout.take() {
-        stdout
-            .take(128 * 1024)
-            .read_to_end(&mut data)
-            .map_err(|error| format!("Could not read the model response: {error}"))?;
+    let data = reader
+        .ok_or("The local model did not open its response channel.")?
+        .join()
+        .map_err(|_| "Could not read the model response.")?
+        .map_err(|error| format!("Could not read the model response: {error}"))?;
+    if data.len() as u64 > MAX_REPLY_BYTES {
+        return Err("The local model response exceeded its size limit.".into());
     }
     let reply: Value = serde_json::from_slice(&data)
-        .map_err(|_| "The Apple model returned an unreadable response.".to_owned())?;
+        .map_err(|_| "The local model returned an unreadable response.".to_owned())?;
     if !status.success() || reply["ok"] != true {
         return Err(reply["error"]
             .as_str()
-            .unwrap_or("The Apple model could not complete the request.")
+            .unwrap_or("The local model could not complete the request.")
             .to_owned());
     }
     reply["content"]
         .as_str()
         .filter(|text| !text.trim().is_empty())
         .map(str::to_owned)
-        .ok_or_else(|| "The Apple model returned an empty response.".into())
+        .ok_or_else(|| "The local model returned an empty response.".into())
 }
 
 impl Polymath {
@@ -328,7 +448,7 @@ impl Polymath {
                         .corner_radius(9).inner_margin(egui::Margin::symmetric(12, 9)).show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
                             ui.add(crate::icons::image("sparkles", 16.0, accent));
-                            ui.label(RichText::new("On this Mac").size(12.0).strong());
+                            ui.label(RichText::new(if cfg!(target_os = "macos") { "On this Mac" } else { "Local model" }).size(12.0).strong());
                             ui.label(RichText::new("· Your text stays here").size(11.5).color(chrome.muted));
                         });
                     });

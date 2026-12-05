@@ -1,4 +1,4 @@
-use crate::{Polymath, Workspace, home_view};
+use crate::{Polymath, Workspace, home_view, ui_kit::command_shortcut};
 use egui::{Color32, RichText, Stroke, vec2};
 
 pub(crate) fn system_reduce_motion() -> bool {
@@ -73,7 +73,10 @@ impl Polymath {
                                     .corner_radius(8)
                                     .min_size(vec2(74.0, 34.0)),
                             )
-                            .on_hover_text("Return to your workspace · ⌘0")
+                            .on_hover_text(format!(
+                                "Return to your workspace · {}",
+                                command_shortcut(ui.ctx(), egui::Key::Num0)
+                            ))
                             .clicked()
                         {
                             self.next = Some(Workspace::Home);
@@ -117,24 +120,35 @@ impl Polymath {
                             self.voice.panel_open,
                             self.active.accent(self.dark),
                         )
-                        .on_hover_text("Polymath settings · appearance, voice, folders · ⌘,")
+                        .on_hover_text(format!(
+                            "Polymath settings · appearance, voice, folders · {}",
+                            command_shortcut(&ctx, egui::Key::Comma)
+                        ))
                         .clicked()
                         {
                             self.voice.panel_open = !self.voice.panel_open;
                         }
-                        if crate::theme_button::icon(
-                            ui,
-                            "copy",
-                            "Clipboard History",
-                            self.dark,
-                            false,
-                            self.active.accent(self.dark),
-                        )
-                        .on_hover_text(format!(
-                            "Open Clipboard History · {}",
-                            self.clipboard_history.display_shortcut()
-                        ))
-                        .clicked()
+                        if (cfg!(target_os = "macos")
+                            || crate::clipboard_history::ClipboardHistory::supported())
+                            && crate::theme_button::icon(
+                                ui,
+                                "copy",
+                                "Clipboard History",
+                                self.dark,
+                                false,
+                                self.active.accent(self.dark),
+                            )
+                            .on_hover_text(
+                                if cfg!(target_os = "windows") && !self.clipboard_history.enabled {
+                                    "Open Clipboard History".to_owned()
+                                } else {
+                                    format!(
+                                        "Open Clipboard History · {}",
+                                        self.clipboard_history.display_shortcut()
+                                    )
+                                },
+                            )
+                            .clicked()
                         {
                             self.clipboard_history.show(&ctx);
                             self.save_preferences();
@@ -182,18 +196,24 @@ impl Polymath {
                                 ctx.request_repaint();
                             }
                         }
-                        if matches!(
-                            self.active,
-                            Workspace::Reader | Workspace::Writer | Workspace::Tools
-                        ) && crate::theme_button::icon(
-                            ui,
-                            "sparkles",
-                            "Ask Apple Intelligence about text",
-                            self.dark,
-                            self.ai.visible,
-                            self.active.accent(self.dark),
-                        )
-                        .clicked()
+                        if crate::ai::available_in_ui()
+                            && matches!(
+                                self.active,
+                                Workspace::Reader | Workspace::Writer | Workspace::Tools
+                            )
+                            && crate::theme_button::icon(
+                                ui,
+                                "sparkles",
+                                if cfg!(target_os = "macos") {
+                                    "Ask Apple Intelligence about text"
+                                } else {
+                                    "Ask Polymath about text"
+                                },
+                                self.dark,
+                                self.ai.visible,
+                                self.active.accent(self.dark),
+                            )
+                            .clicked()
                         {
                             self.open_ai();
                         }
@@ -284,7 +304,10 @@ impl Polymath {
                             .variant(egui_shadcn::ButtonVariant::Outline)
                             .size(egui_shadcn::ButtonSize::Sm)
                             .show(ui, &crate::ui_kit::theme(self.dark, self.active))
-                            .on_hover_text("Open any supported file in a Reader tab · ⌘O")
+                            .on_hover_text(format!(
+                                "Open any supported file in a Reader tab · {}",
+                                command_shortcut(&ctx, egui::Key::O)
+                            ))
                             .clicked()
                         {
                             self.pick(false, frame, &ctx);
@@ -441,7 +464,10 @@ impl Polymath {
                                                             Workspace::Reader,
                                                         ),
                                                     )
-                                                    .on_hover_text("Open a file in Reader · ⌘O");
+                                                    .on_hover_text(format!(
+                                                        "Open a file in Reader · {}",
+                                                        command_shortcut(ui.ctx(), egui::Key::O)
+                                                    ));
                                                 reader_reveal_focus(&open, colors.reduce_motion);
                                                 if open.clicked() {
                                                     choose = true;
@@ -579,7 +605,7 @@ fn reader_open_hint(ui: &mut egui::Ui, colors: ReaderColors) -> bool {
                     .fill(colors.accent)
                     .stroke(Stroke::NONE)
                     .corner_radius(8),
-            ).on_hover_text("Open a file in Reader · ⌘O");
+            ).on_hover_text(format!("Open a file in Reader · {}", command_shortcut(ui.ctx(), egui::Key::O)));
             reader_reveal_focus(&open, colors.reduce_motion);
             choose = open.clicked();
         });

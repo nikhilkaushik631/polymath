@@ -32,6 +32,8 @@ impl Polymath {
     }
 
     pub(crate) fn start_latex(&mut self, path: &str, ctx: &egui::Context) -> Result<(), String> {
+        #[cfg(target_os = "windows")]
+        latex::ensure_local_source(Path::new(path))?;
         if !latex::is_source(Path::new(path)) {
             return Err("Choose a .tex, .latex or .ltx source file.".into());
         }

@@ -6,7 +6,7 @@ use std::{
     fs,
     io::{Read, Write},
     path::{Component, Path, PathBuf},
-    process::{Command, Stdio},
+    process::Stdio,
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -402,7 +402,7 @@ impl Drop for ArchiveView {
 
 fn listing_output(archive: &Path, mode: &str) -> Result<Vec<u8>, String> {
     const MAX_BYTES: u64 = 16 * 1024 * 1024;
-    let mut child = Command::new(if cfg!(target_os = "windows") {
+    let mut child = crate::external_tools::command(if cfg!(target_os = "windows") {
         "tar"
     } else {
         "/usr/bin/bsdtar"
@@ -412,7 +412,7 @@ fn listing_output(archive: &Path, mode: &str) -> Result<Vec<u8>, String> {
     .stdout(Stdio::piped())
     .stderr(Stdio::null())
     .spawn()
-    .map_err(|error| format!("Could not run macOS archive reader: {error}"))?;
+    .map_err(|error| format!("Could not run local archive reader: {error}"))?;
     let Some(stdout) = child.stdout.take() else {
         let _ = child.kill();
         let _ = child.wait();
@@ -595,7 +595,7 @@ fn extract_entries(
                 let _ = progress.send(Progress::Item(index + 1, entries.len()));
                 continue;
             }
-            let mut child = Command::new(if cfg!(target_os = "windows") {
+            let mut child = crate::external_tools::command(if cfg!(target_os = "windows") {
                 "tar"
             } else {
                 "/usr/bin/bsdtar"

@@ -1,4 +1,4 @@
-//! Local macOS hold-to-dictate companion. No service starts until enabled.
+//! Local desktop hold-to-dictate companion. No service starts until enabled.
 use egui::Context;
 use serde_json::{Value, json};
 use std::{
@@ -11,6 +11,7 @@ use std::{
 pub(crate) struct GlobalTranscript {
     pub text: String,
     pub pasted: bool,
+    pub copied: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,11 +36,58 @@ pub(crate) struct GlobalDictation {
     sent_language: String,
 }
 
+pub(crate) fn default_shortcut() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "ctrl+shift+space"
+    } else {
+        "cmd+option"
+    }
+}
+
+pub(crate) fn shortcut_allowed(shortcut: &str) -> bool {
+    if cfg!(target_os = "windows") {
+        matches!(
+            shortcut,
+            "ctrl+shift+space" | "ctrl+option+space" | "option+shift+space"
+        )
+    } else {
+        matches!(
+            shortcut,
+            "cmd+option" | "ctrl+option" | "ctrl+shift" | "option+shift" | "cmd+shift"
+        )
+    }
+}
+
+fn helper_path() -> Option<std::path::PathBuf> {
+    let helper = if cfg!(target_os = "windows") {
+        "PolymathWindowsDictation.exe"
+    } else {
+        "PolymathGlobalDictation"
+    };
+    if let Some(path) =
+        std::env::var_os("POLYMATH_GLOBAL_DICTATION_HELPER").map(std::path::PathBuf::from)
+    {
+        return path.is_file().then_some(path);
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(path) = std::env::var_os("POLYMATH_WINDOWS_HELPER_DIR")
+        .map(std::path::PathBuf::from)
+        .map(|path| path.join(helper))
+        .filter(|path| path.is_file())
+    {
+        return Some(path);
+    }
+    std::env::current_exe()
+        .ok()
+        .map(|path| path.with_file_name(helper))
+        .filter(|path| path.is_file())
+}
+
 impl Default for GlobalDictation {
     fn default() -> Self {
         Self {
             enabled: false,
-            shortcut: "cmd+option".into(),
+            shortcut: default_shortcut().into(),
             status: "Off".into(),
             child: None,
             lines: None,
@@ -49,12 +97,20 @@ impl Default for GlobalDictation {
 }
 
 impl GlobalDictation {
+    pub(crate) fn supported(ctx: &Context) -> bool {
+        crate::voice::available_in_ui(ctx)
+            && (!cfg!(target_os = "windows") || helper_path().is_some())
+    }
+
     pub fn running(&self) -> bool {
         self.enabled && self.child.is_some()
     }
 
     pub fn display_shortcut(&self) -> &'static str {
         match self.shortcut.as_str() {
+            "ctrl+shift+space" => "Ctrl + Shift + Space",
+            "ctrl+option+space" => "Ctrl + Alt + Space",
+            "option+shift+space" => "Alt + Shift + Space",
             "ctrl+option" => "⌃ + ⌥",
             "ctrl+shift" => "⌃ + ⇧",
             "option+shift" => "⌥ + ⇧",
@@ -87,10 +143,12 @@ impl GlobalDictation {
     }
 
     pub fn set_enabled(&mut self, enabled: bool, ctx: &Context, language: &str) {
-        if enabled && !crate::voice::available_in_ui(ctx) {
+        if enabled && !Self::supported(ctx) {
             self.enabled = false;
             self.status = if crate::mobile::enabled(ctx) {
                 "Dictation is not available in the Android preview.".into()
+            } else if cfg!(target_os = "windows") && crate::voice::supported() {
+                "The Windows global dictation helper is missing.".into()
             } else {
                 crate::voice::unavailable_reason().into()
             };
@@ -106,23 +164,33 @@ impl GlobalDictation {
             self.sync_language(language);
             return;
         }
-        let helper = std::env::var_os("POLYMATH_GLOBAL_DICTATION_HELPER")
-            .map(std::path::PathBuf::from)
-            .or_else(|| {
-                std::env::current_exe()
-                    .ok()
-                    .map(|exe| exe.with_file_name("PolymathGlobalDictation"))
-            });
-        let Some(helper) = helper.filter(|path| path.is_file()) else {
+        let Some(helper) = helper_path() else {
             self.status = "Global dictation helper is missing from this installation.".into();
             return;
         };
         let mut command = Command::new(helper);
+        #[cfg(target_os = "windows")]
+        {
+            use std::os::windows::process::CommandExt as _;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+            if let Some(directory) = std::env::current_exe()
+                .ok()
+                .and_then(|path| path.parent().map(ToOwned::to_owned))
+            {
+                command.env("POLYMATH_WINDOWS_APP_DIR", directory);
+            }
+        }
+        if !shortcut_allowed(&self.shortcut) {
+            self.shortcut = default_shortcut().into();
+        }
         command
             .arg(language)
             .arg(std::process::id().to_string())
             .arg(&self.shortcut);
-        if std::env::var_os("POLYMATH_GLOBAL_DICTATION_TEST_HOTKEY").is_some() {
+        if cfg!(target_os = "macos")
+            && std::env::var_os("POLYMATH_GLOBAL_DICTATION_TEST_HOTKEY").is_some()
+        {
             command.arg("--test-hotkey");
         }
         let child = command
@@ -220,7 +288,8 @@ impl GlobalDictation {
                 let _ = input.write_all(b"{\"quit\":true}\n");
                 let _ = input.flush();
             }
-            for _ in 0..10 {
+            let retries = if cfg!(target_os = "windows") { 75 } else { 10 };
+            for _ in 0..retries {
                 if child.try_wait().ok().flatten().is_some() {
                     self.lines = None;
                     return;
@@ -254,10 +323,18 @@ fn parse_event(line: &str) -> Option<Event> {
     let text = value.get("text")?.as_str()?.to_owned();
     match value.get("kind")?.as_str()? {
         "status" => Some(Event::Status(text)),
-        "transcript" => Some(Event::Transcript(GlobalTranscript {
-            text,
-            pasted: value.get("pasted")?.as_bool()?,
-        })),
+        "transcript" => {
+            let pasted = value.get("pasted")?.as_bool()?;
+            let copied = value
+                .get("copied")
+                .and_then(Value::as_bool)
+                .unwrap_or(!pasted);
+            Some(Event::Transcript(GlobalTranscript {
+                text,
+                pasted,
+                copied,
+            }))
+        }
         _ => None,
     }
 }
@@ -285,7 +362,23 @@ mod tests {
         ));
         assert!(matches!(
             parse_event(r#"{"kind":"transcript","text":"नमस्ते","pasted":true}"#),
-            Some(Event::Transcript(GlobalTranscript { text, pasted: true })) if text == "नमस्ते"
+            Some(Event::Transcript(GlobalTranscript { text, pasted: true, copied: false })) if text == "नमस्ते"
+        ));
+        assert!(matches!(
+            parse_event(r#"{"kind":"transcript","text":"review","pasted":false,"copied":false}"#),
+            Some(Event::Transcript(GlobalTranscript {
+                pasted: false,
+                copied: false,
+                ..
+            }))
+        ));
+        assert!(matches!(
+            parse_event(r#"{"kind":"transcript","text":"copy","pasted":false}"#),
+            Some(Event::Transcript(GlobalTranscript {
+                pasted: false,
+                copied: true,
+                ..
+            }))
         ));
         assert!(parse_event("not json").is_none());
     }

@@ -11,6 +11,8 @@ import shutil
 import subprocess
 import tempfile
 
+WINDOWS = os.name == 'nt'
+
 
 def run(*args: str, cwd: Path | None = None, env: dict | None = None, data: bytes | None = None) -> bytes:
     return subprocess.run(args, cwd=cwd, env=env, input=data, check=True,
@@ -46,7 +48,19 @@ def validate_bundle(bundle: Path, repo: dict) -> None:
         relative(entry['path'])
 
 
-def verify_source(source: Path, repo: dict) -> None:
+def index_modes(work: Path, env: dict | None = None) -> dict[str, str]:
+    modes = {}
+    records = run('git', 'ls-files', '--stage', '-z', cwd=work, env=env)
+    for record in records.split(b'\0'):
+        if record:
+            metadata, path = record.split(b'\t', 1)
+            mode, _, stage = metadata.decode().split()
+            if stage == '0':
+                modes[path.decode()] = mode
+    return modes
+
+
+def verify_source(source: Path, repo: dict, modes: dict[str, str] | None = None) -> None:
     """Check changed build inputs without inspecting ignored models or user data."""
     for entry in repo['changes']:
         path = checked(source, entry['path'])
@@ -56,12 +70,15 @@ def verify_source(source: Path, repo: dict) -> None:
         else:
             if not path.is_file() or digest(path) != entry['sha256']:
                 raise ValueError(f"Source drift: {repo['path']}/{entry['path']}")
-            mode = '100755' if path.stat().st_mode & 0o111 else '100644'
+            if modes is None:
+                mode = '100755' if path.stat().st_mode & 0o111 else '100644'
+            else:
+                mode = modes.get(entry['path'])
             if mode != entry['mode']:
                 raise ValueError(f"Source mode drift: {repo['path']}/{entry['path']}")
 
 
-def stage_overlay(bundle: Path, repo: dict, work: Path, env: dict) -> None:
+def stage_overlay(bundle: Path, repo: dict, work: Path, env: dict | None = None) -> None:
     for entry in repo['overlay']:
         content = checked(bundle, entry['source']).read_bytes()
         oid = run('git', 'hash-object', '-w', '--stdin', cwd=work, env=env, data=content).decode().strip()
@@ -69,7 +86,7 @@ def stage_overlay(bundle: Path, repo: dict, work: Path, env: dict) -> None:
             entry['path'], cwd=work, env=env)
 
 
-def verify_patch(bundle: Path, repo: dict, object_source: Path) -> str:
+def verify_patch(bundle: Path, repo: dict, object_source: Path, *, source: Path | None = None) -> str:
     """Apply against pinned local objects in an isolated index/object store (no checkout)."""
     objects = run('git', 'rev-parse', '--path-format=absolute', '--git-path', 'objects', cwd=object_source).decode().strip()
     with tempfile.TemporaryDirectory(prefix='polymath-upstream-verify-') as tmp:
@@ -88,6 +105,10 @@ def verify_patch(bundle: Path, repo: dict, object_source: Path) -> str:
         tree = run('git', 'write-tree', cwd=work, env=env).decode().strip()
         if tree != repo['result_tree']:
             raise ValueError(f"Reconstructed tree mismatch: {repo['path']}")
+        if source is not None:
+            # Windows does not store Git's executable bit in working files. The
+            # real index was reset to HEAD to leave the integration edits unstaged.
+            verify_source(source, repo, index_modes(work, env) if WINDOWS else None)
         return tree
 
 
@@ -98,7 +119,12 @@ def create_checkout(bundle: Path, repo: dict, root: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.polymath-upstream-', dir=destination.parent) as tmp:
         work = Path(tmp) / 'checkout'
-        run('git', 'clone', '--no-checkout', '--filter=blob:none', '--', repo['url'], str(work))
+        # An upstream text attribute can still use the native EOL with autocrlf disabled.
+        config = ['--config', 'core.autocrlf=false', '--config', 'core.eol=lf']
+        if WINDOWS:
+            config.extend(['--config', 'core.longpaths=true'])
+        run('git', 'clone', '--no-checkout', '--filter=blob:none', *config,
+            '--', repo['url'], str(work))
         run('git', 'checkout', '--detach', repo['revision'], cwd=work)
         if repo.get('patch'):
             patch = str(checked(bundle, repo['patch']['path']))
@@ -108,11 +134,12 @@ def create_checkout(bundle: Path, repo: dict, root: Path) -> None:
             target = checked(work, entry['path'])
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(checked(bundle, entry['source']), target)
-            target.chmod(0o755 if entry['mode'] == '100755' else 0o644)
-            run('git', 'add', '--force', '--', entry['path'], cwd=work)
+            if not WINDOWS:
+                target.chmod(0o755 if entry['mode'] == '100755' else 0o644)
+        stage_overlay(bundle, repo, work)
         if run('git', 'write-tree', cwd=work).decode().strip() != repo['result_tree']:
             raise ValueError(f"Reconstructed tree mismatch: {repo['path']}")
-        verify_source(work, repo)
+        verify_source(work, repo, index_modes(work) if WINDOWS else None)
         # Keep reconstructed edits unstaged: the runtime recipe verifies an
         # exact unstaged patch and refuses a modified real index.
         run('git', 'reset', '--quiet', '--mixed', 'HEAD', cwd=work)
@@ -150,8 +177,7 @@ def main() -> None:
                 actual = run('git', 'rev-parse', 'HEAD', cwd=objects).decode().strip()
                 if actual != repo['revision']:
                     raise ValueError(f"Base revision drift: {repo['path']}")
-            verify_patch(bundle, repo, objects)
-            verify_source(source, repo)
+            verify_patch(bundle, repo, objects, source=source)
             print(f"Verified {repo['path']}: pinned base, patch/overlay tree and changed-source hashes")
         else:
             create_checkout(bundle, repo, root)

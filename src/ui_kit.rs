@@ -6,6 +6,10 @@ use egui_shadcn::{
     tokens::{ColorPalette, DEFAULT_FOCUS, DEFAULT_MOTION, DEFAULT_RADIUS},
 };
 
+pub(crate) fn command_shortcut(ctx: &egui::Context, key: egui::Key) -> String {
+    ctx.format_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, key))
+}
+
 /// Neutral chrome shared by the host bar, Home, and read-only viewers.
 /// Document canvases keep their own colors; workspace accents identify actions.
 #[derive(Clone, Copy)]

@@ -2,6 +2,9 @@
 
 One local macOS application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
+Windows 0.9.2 (build 70) is under native validation; its Inno Setup delivery and
+feature acceptance are tracked in [Windows parity](docs/WINDOWS_PARITY.md).
+
 The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The verified Mac DMG is **0.9.0 (build 68)** with bundled offline LaTeX compilation; the installed Mac app remains 0.8.6. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and

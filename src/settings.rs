@@ -1,5 +1,8 @@
 //! One place for Polymath-wide preferences and local access.
-use crate::{Polymath, Workspace, voice::Voice};
+use crate::{
+    Polymath, Workspace, clipboard_history::ClipboardHistory, global_dictation::GlobalDictation,
+    ui_kit::command_shortcut, voice::Voice,
+};
 use egui::{Align, Color32, Layout, RichText, vec2};
 use std::sync::mpsc::{self, Receiver};
 
@@ -174,6 +177,7 @@ impl Polymath {
         let pages = [
             Page::Appearance,
             Page::Voice,
+            #[cfg(not(target_os = "windows"))]
             Page::Clipboard,
             Page::Shortcuts,
             Page::Files,
@@ -454,13 +458,30 @@ impl Polymath {
     }
 
     fn clipboard_settings(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, muted: Color32) {
+        if !cfg!(target_os = "macos") && !ClipboardHistory::supported() {
+            heading(
+                ui,
+                "Clipboard History",
+                if cfg!(target_os = "windows") {
+                    "Windows provides clipboard history. Ordinary copy and paste use the system clipboard."
+                } else {
+                    "Clipboard History is unavailable in this build. Copy and paste use the system clipboard."
+                },
+                muted,
+            );
+            return;
+        }
         let chrome = crate::ui_kit::chrome(self.dark);
         let accent = Workspace::Reader.accent(self.dark);
         let switch_theme = crate::ui_kit::theme(self.dark, Workspace::Reader);
         heading(
             ui,
             "Clipboard History",
-            "Your pinned clips and recent copies, ready in any app.",
+            if cfg!(target_os = "windows") {
+                "Choose whether to save clipboard copies on this device."
+            } else {
+                "Your pinned clips and recent copies, ready in any app."
+            },
             muted,
         );
         ui.add_space(18.0);
@@ -519,7 +540,11 @@ impl Polymath {
             }
             ui.add_space(9.0);
             ui.label(
-                RichText::new("The panel has search, type filters, preview, Pin, Copy, Paste and Clear recents. Password-manager clips marked concealed are skipped.")
+                RichText::new(if cfg!(target_os = "windows") {
+                    "Search, preview, pin and restore saved clips. Clips marked to exclude from history are skipped."
+                } else {
+                    "The panel has search, type filters, preview, Pin, Copy, Paste and Clear recents. Password-manager clips marked concealed are skipped."
+                })
                     .size(12.0)
                     .color(muted),
             );
@@ -527,30 +552,42 @@ impl Polymath {
     }
 
     fn shortcut_settings(&mut self, ui: &mut egui::Ui, muted: Color32) {
+        let macos = cfg!(target_os = "macos");
+        let global_shortcuts = ClipboardHistory::global_actions_supported();
         heading(
             ui,
             "Shortcuts",
-            "Choose keys for Polymath and actions across your Mac.",
+            if macos {
+                "Choose keys for Polymath and actions across your Mac."
+            } else if global_shortcuts {
+                "Choose keys for Polymath and actions available across Windows apps."
+            } else {
+                "Choose keys to use inside Polymath."
+            },
             muted,
         );
+        let reader_alias = command_shortcut(ui.ctx(), egui::Key::Num1);
         ui.add_space(12.0);
         settings_card(ui, self.dark, |ui| {
             ui.label(RichText::new("Open Reader").size(15.0).strong());
             ui.add_space(4.0);
             ui.label(
-                RichText::new("Open Reader from any app, even when the window is closed. ⌘1 works inside Polymath.")
+                RichText::new(if macos {
+                    format!("Open Reader from any app, even when the window is closed. {reader_alias} works inside Polymath.")
+                } else if global_shortcuts && ClipboardHistory::global_shortcut_allowed(&self.reader_shortcut) {
+                    format!("The assigned key opens Reader inside Polymath. Check its Windows registration below. {reader_alias} also opens Reader.")
+                } else if global_shortcuts {
+                    format!("Open Reader while Polymath is focused. Use two of Ctrl, Alt and Shift for a global shortcut. {reader_alias} also opens Reader.")
+                } else {
+                    format!("Open Reader while Polymath is focused. {reader_alias} also opens Reader.")
+                })
                     .size(11.5)
                     .color(muted),
             );
             ui.add_space(9.0);
             ui.horizontal(|ui| {
-                shortcut_key(
-                    ui,
-                    &crate::clipboard_history::ClipboardHistory::format_shortcut(
-                        &self.reader_shortcut,
-                    ),
-                    self.dark,
-                );
+                let shortcut = reader_shortcut_label(ui.ctx(), &self.reader_shortcut);
+                shortcut_key(ui, &shortcut, self.dark);
                 ui.add_space(8.0);
                 if ui
                     .button(if self.recording_reader_shortcut {
@@ -587,7 +624,8 @@ impl Polymath {
                             if !reader_shortcut_allowed(&shortcut) {
                                 self.reader_shortcut_warning =
                                     "That key is reserved for editing or navigation.".into();
-                            } else if shortcut == self.clipboard_history.shortcut
+                            } else if (ClipboardHistory::supported()
+                                && shortcut == self.clipboard_history.shortcut)
                                 || shortcut == self.clipboard_history.read_aloud_shortcut
                             {
                                 self.reader_shortcut_warning =
@@ -616,14 +654,54 @@ impl Polymath {
                         }),
                 );
             }
-            ui.add_space(7.0);
-            ui.label(
-                RichText::new(&self.clipboard_history.reader_status)
-                    .size(11.0)
-                    .color(muted),
-            );
+            if global_shortcuts {
+                ui.add_space(7.0);
+                ui.label(
+                    RichText::new(&self.clipboard_history.reader_status)
+                        .size(11.0)
+                        .color(muted),
+                );
+            }
         });
-        ui.add_space(12.0);
+        if ClipboardHistory::supported() {
+            ui.add_space(12.0);
+            self.clipboard_shortcut_settings(ui, muted);
+        }
+        if global_shortcuts {
+            ui.add_space(12.0);
+            if crate::voice::narration_available_in_ui(ui.ctx()) {
+                self.read_aloud_shortcut_settings(ui, muted);
+            } else {
+                ui.label("The global read-aloud shortcut requires local narration.");
+            }
+        }
+        if GlobalDictation::supported(ui.ctx()) {
+            ui.add_space(12.0);
+            settings_card(ui, self.dark, |ui| {
+                ui.label(RichText::new("Dictate anywhere").size(15.0).strong());
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new(if cfg!(target_os = "windows") {
+                        "Enable global dictation in Voice Settings. Hold the shortcut to speak, then release to transcribe."
+                    } else {
+                        "Hold both keys, speak, then release to insert the text."
+                    })
+                    .size(11.5)
+                    .color(muted),
+                );
+                ui.add_space(9.0);
+                self.global_dictation_shortcut_picker(ui);
+            });
+        }
+        ui.add_space(10.0);
+        ui.label(
+            RichText::new("Changes are saved automatically and take effect immediately.")
+                .size(11.0)
+                .color(muted),
+        );
+    }
+
+    fn clipboard_shortcut_settings(&mut self, ui: &mut egui::Ui, muted: Color32) {
         settings_card(ui, self.dark, |ui| {
             ui.label(RichText::new("Clipboard History").size(15.0).strong());
             ui.add_space(4.0);
@@ -651,7 +729,11 @@ impl Polymath {
             if self.clipboard_history.recording_shortcut {
                 ui.add_space(7.0);
                 ui.label(
-                    RichText::new("Press ⌘, ⌥ or ⌃ with a letter or number, using a different key from Reader and Read aloud. Esc cancels.")
+                    RichText::new(if cfg!(target_os = "windows") {
+                        "Press two or more of Ctrl, Alt and Shift with a letter or number. Use a different key from Reader and Read aloud. Esc cancels."
+                    } else {
+                        "Press ⌘, ⌥ or ⌃ with a letter or number, using a different key from Reader and Read aloud. Esc cancels."
+                    })
                         .size(11.0)
                         .color(muted),
                 );
@@ -667,7 +749,8 @@ impl Polymath {
                         if key == egui::Key::Escape {
                             self.clipboard_history.recording_shortcut = false;
                         } else if let Some(shortcut) = shortcut_from_key(key, modifiers) {
-                            if shortcut != self.clipboard_history.read_aloud_shortcut
+                            if ClipboardHistory::global_shortcut_allowed(&shortcut)
+                                && shortcut != self.clipboard_history.read_aloud_shortcut
                                 && shortcut != self.reader_shortcut
                             {
                                 self.clipboard_history.set_shortcut(shortcut);
@@ -679,16 +762,18 @@ impl Polymath {
                 }
             }
         });
-        ui.add_space(12.0);
-        if !crate::voice::available_in_ui(ui.ctx()) {
-            ui.label("Read-aloud and dictation shortcuts are unavailable in this build.");
-            return;
-        }
+    }
+
+    fn read_aloud_shortcut_settings(&mut self, ui: &mut egui::Ui, muted: Color32) {
         settings_card(ui, self.dark, |ui| {
             ui.label(RichText::new("Read selection aloud").size(15.0).strong());
             ui.add_space(4.0);
             ui.label(
-                RichText::new("Select text in Polymath or another app, then press the shortcut. The menu bar keeps it available when the window is closed.")
+                RichText::new(if cfg!(target_os = "windows") {
+                    "While Polymath is running, select text in an app that provides accessible text selections, then press the shortcut."
+                } else {
+                    "Select text in Polymath or another app, then press the shortcut. The menu bar keeps it available when the window is closed."
+                })
                     .size(11.5)
                     .color(muted),
             );
@@ -715,7 +800,11 @@ impl Polymath {
             if self.clipboard_history.recording_read_aloud_shortcut {
                 ui.add_space(7.0);
                 ui.label(
-                    RichText::new("Press ⌘, ⌥ or ⌃ with a letter or number, using a different key from Reader and Clipboard History. Esc cancels.")
+                    RichText::new(if cfg!(target_os = "windows") {
+                        "Press two or more of Ctrl, Alt and Shift with a letter or number. Use a different key from Reader. Esc cancels."
+                    } else {
+                        "Press ⌘, ⌥ or ⌃ with a letter or number, using a different key from Reader and Clipboard History. Esc cancels."
+                    })
                         .size(11.0)
                         .color(muted),
                 );
@@ -731,7 +820,9 @@ impl Polymath {
                         if key == egui::Key::Escape {
                             self.clipboard_history.recording_read_aloud_shortcut = false;
                         } else if let Some(shortcut) = shortcut_from_key(key, modifiers) {
-                            if shortcut != self.clipboard_history.shortcut
+                            if ClipboardHistory::global_shortcut_allowed(&shortcut)
+                                && (!ClipboardHistory::supported()
+                                    || shortcut != self.clipboard_history.shortcut)
                                 && shortcut != self.reader_shortcut
                             {
                                 self.clipboard_history.set_read_aloud_shortcut(shortcut);
@@ -749,45 +840,40 @@ impl Polymath {
                     .color(muted),
             );
         });
-        ui.add_space(12.0);
-        settings_card(ui, self.dark, |ui| {
-            ui.label(RichText::new("Dictate anywhere").size(15.0).strong());
-            ui.add_space(4.0);
-            ui.label(
-                RichText::new("Hold both keys, speak, then release to insert the text.")
-                    .size(11.5)
-                    .color(muted),
-            );
-            ui.add_space(9.0);
-            let previous = self.global_dictation.shortcut.clone();
-            egui::ComboBox::from_id_salt("global-dictation-shortcut")
-                .selected_text(self.global_dictation.display_shortcut())
-                .show_ui(ui, |ui| {
-                    for (keys, label) in [
-                        ("cmd+option", "⌘ + ⌥"),
-                        ("ctrl+option", "⌃ + ⌥"),
-                        ("ctrl+shift", "⌃ + ⇧"),
-                        ("option+shift", "⌥ + ⇧"),
-                        ("cmd+shift", "⌘ + ⇧"),
-                    ] {
-                        ui.selectable_value(
-                            &mut self.global_dictation.shortcut,
-                            keys.to_owned(),
-                            label,
-                        );
-                    }
-                });
-            if self.global_dictation.shortcut != previous {
-                self.global_dictation.sync_shortcut();
-                self.save_preferences();
-            }
-        });
-        ui.add_space(10.0);
-        ui.label(
-            RichText::new("Changes are saved automatically and take effect immediately.")
-                .size(11.0)
-                .color(muted),
-        );
+    }
+
+    fn global_dictation_shortcut_picker(&mut self, ui: &mut egui::Ui) {
+        let shortcuts: &[(&str, &str)] = if cfg!(target_os = "windows") {
+            &[
+                ("ctrl+shift+space", "Ctrl + Shift + Space"),
+                ("ctrl+option+space", "Ctrl + Alt + Space"),
+                ("option+shift+space", "Alt + Shift + Space"),
+            ]
+        } else {
+            &[
+                ("cmd+option", "⌘ + ⌥"),
+                ("ctrl+option", "⌃ + ⌥"),
+                ("ctrl+shift", "⌃ + ⇧"),
+                ("option+shift", "⌥ + ⇧"),
+                ("cmd+shift", "⌘ + ⇧"),
+            ]
+        };
+        let previous = self.global_dictation.shortcut.clone();
+        egui::ComboBox::from_id_salt("global-dictation-shortcut")
+            .selected_text(self.global_dictation.display_shortcut())
+            .show_ui(ui, |ui| {
+                for &(keys, label) in shortcuts {
+                    ui.selectable_value(
+                        &mut self.global_dictation.shortcut,
+                        keys.to_owned(),
+                        label,
+                    );
+                }
+            });
+        if self.global_dictation.shortcut != previous {
+            self.global_dictation.sync_shortcut();
+            self.save_preferences();
+        }
     }
 
     fn voice_settings(&mut self, ui: &mut egui::Ui, muted: Color32) {
@@ -803,21 +889,29 @@ impl Polymath {
             return;
         }
 
-        // The mobile preview mirrors APK capabilities. Windows currently ships
-        // neither the local voice runtime nor native narration/recorder adapters.
-        let platform = if cfg!(target_os = "android") || self.mobile.enabled {
-            Some("Android")
-        } else if cfg!(target_os = "windows") {
-            Some("Windows")
-        } else {
-            None
-        };
-        if let Some(platform) = platform {
-            unavailable_voice_settings(ui, self.dark, muted, platform);
+        if self.mobile.enabled {
+            unavailable_voice_settings(ui, self.dark, muted, "Android");
             return;
         }
-        self.voice.voicebox.poll(ui.ctx());
-        heading(ui, "Voice", "Speech tools that stay on this Mac.", muted);
+        let windows = cfg!(target_os = "windows");
+        let narration = crate::voice::narration_available_in_ui(ui.ctx());
+        if windows && !narration && !crate::voice::available_in_ui(ui.ctx()) {
+            unavailable_voice_settings(ui, self.dark, muted, "Windows");
+            return;
+        }
+        if !windows {
+            self.voice.voicebox.poll(ui.ctx());
+        }
+        heading(
+            ui,
+            "Voice",
+            if windows {
+                "Local narration and dictation."
+            } else {
+                "Speech tools that stay on this Mac."
+            },
+            muted,
+        );
         ui.add_space(14.0);
         let accent = Workspace::Reader.accent(self.dark);
         let selected_fill = if self.dark {
@@ -866,10 +960,102 @@ impl Polymath {
         });
         ui.add_space(17.0);
         if self.voice.settings_read_aloud {
-            self.read_aloud_settings(ui, muted);
+            if !windows || narration {
+                self.read_aloud_settings(ui, muted);
+            } else {
+                ui.label(
+                    RichText::new("The Windows read-aloud helper is unavailable.").color(muted),
+                );
+            }
+        } else if windows {
+            self.windows_dictation_settings(ui, muted);
+        } else {
+            self.dictation_settings(ui, muted);
+        }
+    }
+
+    fn windows_dictation_settings(&mut self, ui: &mut egui::Ui, muted: Color32) {
+        let available = crate::voice::available_in_ui(ui.ctx());
+        let theme = crate::ui_kit::theme(self.dark, Workspace::Reader);
+        settings_card(ui, self.dark, |ui| {
+            ui.label(RichText::new("In Polymath").size(15.0).strong());
+            ui.add_space(4.0);
+            let detail = if available {
+                "Record here to review the transcript below. Use the toolbar microphone to dictate into a selected editor field."
+            } else {
+                crate::voice::unavailable_reason()
+            };
+            ui.label(RichText::new(detail).size(11.5).color(muted));
+            if available {
+                ui.add_space(8.0);
+                let recording = self.voice.recording();
+                let label = if recording {
+                    "Stop recording"
+                } else {
+                    "Record transcript"
+                };
+                if ui
+                    .add_enabled(!self.voice.transcribing(), egui::Button::new(label))
+                    .clicked()
+                {
+                    let result = if recording {
+                        self.voice.stop_dictation()
+                    } else {
+                        // Home records for review. The result never pastes into an editor,
+                        // even if Settings closes before transcription finishes.
+                        self.voice.start_dictation(Workspace::Home, None)
+                    };
+                    if let Err(error) = result {
+                        self.voice.notice = error;
+                    }
+                }
+            }
+            self.dictation_review(ui, muted, &theme);
+        });
+        if !available {
             return;
         }
-        self.dictation_settings(ui, muted);
+        ui.add_space(12.0);
+        settings_card(ui, self.dark, |ui| {
+            ui.label(RichText::new("Dictate anywhere").size(15.0).strong());
+            ui.add_space(4.0);
+            if !GlobalDictation::supported(ui.ctx()) {
+                ui.label(
+                    RichText::new("The Windows global dictation helper is unavailable.")
+                        .color(muted),
+                );
+                return;
+            }
+            ui.label(
+                RichText::new("Hold the shortcut to speak, then release. If you switch apps, the transcript stays here for review.")
+                    .size(11.5)
+                    .color(muted),
+            );
+            ui.add_space(8.0);
+            ui.horizontal_wrapped(|ui| {
+                let mut enabled = self.global_dictation.enabled;
+                egui_shadcn::switch_with_props(
+                    ui,
+                    &theme,
+                    egui_shadcn::SwitchProps::new(
+                        egui::Id::new("windows-global-dictation-enabled"),
+                        &mut enabled,
+                        "Enable global dictation",
+                    ),
+                );
+                if enabled != self.global_dictation.enabled {
+                    self.global_dictation
+                        .set_enabled(enabled, ui.ctx(), &self.voice.language);
+                    self.save_preferences();
+                }
+                self.global_dictation_shortcut_picker(ui);
+            });
+            ui.label(
+                RichText::new(&self.global_dictation.status)
+                    .size(11.5)
+                    .color(muted),
+            );
+        });
     }
 
     fn dictation_settings(&mut self, ui: &mut egui::Ui, muted: Color32) {
@@ -1107,59 +1293,64 @@ impl Polymath {
                     .size(11.5)
                     .color(muted),
             );
-            ui.add_space(9.0);
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("Language").size(12.0));
-                egui::ComboBox::from_id_salt("polymath-dictation-language")
-                    .selected_text(
-                        Voice::languages()
-                            .iter()
-                            .find(|(_, code)| *code == self.voice.language)
-                            .map(|(name, _)| *name)
-                            .unwrap_or("Detect language"),
-                    )
-                    .show_ui(ui, |ui| {
-                        egui::ScrollArea::vertical()
-                            .max_height(250.0)
-                            .show(ui, |ui| {
-                                for (name, code) in Voice::languages() {
-                                    ui.selectable_value(
-                                        &mut self.voice.language,
-                                        (*code).into(),
-                                        *name,
-                                    );
-                                }
-                            });
-                    });
-            });
-            if !self.voice.notice.is_empty() {
-                ui.add_space(7.0);
-                ui.label(RichText::new(&self.voice.notice).size(11.5).color(muted));
-            }
-            if !self.voice.last_transcript.is_empty() {
-                ui.add_space(10.0);
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("Last transcript").size(12.0).strong());
-                    if egui_shadcn::Button::new("Copy transcript")
-                        .variant(egui_shadcn::ButtonVariant::Ghost)
-                        .size(egui_shadcn::ButtonSize::Sm)
-                        .show(ui, &switch_theme)
-                        .clicked()
-                    {
-                        ui.ctx().copy_text(self.voice.last_transcript.clone());
-                    }
-                });
-                ui.add(
-                    egui::TextEdit::multiline(&mut self.voice.last_transcript)
-                        .desired_rows(2)
-                        .desired_width(f32::INFINITY),
-                );
-            }
+            self.dictation_review(ui, muted, &switch_theme);
         });
     }
 
+    fn dictation_review(&mut self, ui: &mut egui::Ui, muted: Color32, theme: &egui_shadcn::Theme) {
+        ui.add_space(9.0);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Language").size(12.0));
+            egui::ComboBox::from_id_salt("polymath-dictation-language")
+                .selected_text(
+                    Voice::languages()
+                        .iter()
+                        .find(|(_, code)| *code == self.voice.language)
+                        .map(|(name, _)| *name)
+                        .unwrap_or("Detect language"),
+                )
+                .show_ui(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .max_height(250.0)
+                        .show(ui, |ui| {
+                            for (name, code) in Voice::languages() {
+                                ui.selectable_value(
+                                    &mut self.voice.language,
+                                    (*code).into(),
+                                    *name,
+                                );
+                            }
+                        });
+                });
+        });
+        if !self.voice.notice.is_empty() {
+            ui.add_space(7.0);
+            ui.label(RichText::new(&self.voice.notice).size(11.5).color(muted));
+        }
+        if !self.voice.last_transcript.is_empty() {
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Last transcript").size(12.0).strong());
+                if egui_shadcn::Button::new("Copy transcript")
+                    .variant(egui_shadcn::ButtonVariant::Ghost)
+                    .size(egui_shadcn::ButtonSize::Sm)
+                    .show(ui, theme)
+                    .clicked()
+                {
+                    ui.ctx().copy_text(self.voice.last_transcript.clone());
+                }
+            });
+            ui.add(
+                egui::TextEdit::multiline(&mut self.voice.last_transcript)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY),
+            );
+        }
+    }
+
     fn read_aloud_settings(&mut self, ui: &mut egui::Ui, muted: Color32) {
-        if !self.voice.voicebox.attempted {
+        let installed_only = cfg!(target_os = "windows");
+        if !installed_only && !self.voice.voicebox.attempted {
             self.voice.voicebox.refresh(ui.ctx());
         }
         let accent = Workspace::Reader.accent(self.dark);
@@ -1192,34 +1383,50 @@ impl Polymath {
                 .unwrap_or(1);
             ui.add_space(10.0);
             let voice_label = ui.label(RichText::new("Reading voice").size(12.0).strong());
-            let selected_voice = crate::voicebox::profile_id(&self.voice.voice)
-                .and_then(|id| {
-                    self.voice
-                        .voicebox
-                        .profiles
+            let has_voice = !self.voice.voice.is_empty()
+                && (!installed_only
+                    || self
+                        .voice
+                        .voices
                         .iter()
-                        .find(|profile| profile.id == id)
-                })
-                .map(|profile| {
-                    format!(
-                        "{} · {}",
-                        profile.name,
-                        if profile.voice_type == "designed" {
-                            "Designed"
+                        .any(|(name, _)| name == &self.voice.voice));
+            let selected_voice = if installed_only && !has_voice {
+                if self.voice.voices.is_empty() {
+                    "No installed voices"
+                } else {
+                    "Choose an installed voice"
+                }
+                .into()
+            } else {
+                crate::voicebox::profile_id(&self.voice.voice)
+                    .and_then(|id| {
+                        self.voice
+                            .voicebox
+                            .profiles
+                            .iter()
+                            .find(|profile| profile.id == id)
+                    })
+                    .map(|profile| {
+                        format!(
+                            "{} · {}",
+                            profile.name,
+                            if profile.voice_type == "designed" {
+                                "Designed"
+                            } else {
+                                "Cloned"
+                            }
+                        )
+                    })
+                    .unwrap_or_else(|| {
+                        if crate::voicebox::profile_id(&self.voice.voice).is_some() {
+                            "Saved local voice".into()
+                        } else if self.voice.voice.is_empty() {
+                            "No installed voices".into()
                         } else {
-                            "Cloned"
+                            self.voice.voice.clone()
                         }
-                    )
-                })
-                .unwrap_or_else(|| {
-                    if crate::voicebox::profile_id(&self.voice.voice).is_some() {
-                        "Saved local voice".into()
-                    } else if self.voice.voice.is_empty() {
-                        "No installed voices".into()
-                    } else {
-                        self.voice.voice.clone()
-                    }
-                });
+                    })
+            };
             egui::ComboBox::from_id_salt("polymath-narration-voice")
                 .width(ui.available_width())
                 .truncate()
@@ -1235,7 +1442,7 @@ impl Polymath {
                                     format!("{name} · {language}"),
                                 );
                             }
-                            if !self.voice.voicebox.profiles.is_empty() {
+                            if !installed_only && !self.voice.voicebox.profiles.is_empty() {
                                 ui.separator();
                                 ui.label(RichText::new("LOCAL VOICES").size(10.0).color(muted));
                                 for profile in &self.voice.voicebox.profiles {
@@ -1251,13 +1458,13 @@ impl Polymath {
                 .response
                 .labelled_by(voice_label.id)
                 .on_hover_text(selected_voice);
-            if self.voice.voice == crate::voice::POCKET_VOICE {
+            if !installed_only && self.voice.voice == crate::voice::POCKET_VOICE {
                 ui.label(
                     RichText::new("Fast local playback · 0.85× pace")
                         .size(11.5)
                         .color(muted),
                 );
-            } else if crate::voicebox::profile_id(&self.voice.voice).is_none() {
+            } else if installed_only || crate::voicebox::profile_id(&self.voice.voice).is_none() {
                 ui.add_space(6.0);
                 let pace_label = ui.label(RichText::new("Reading pace").size(12.0).strong());
                 ui.add_sized(
@@ -1278,7 +1485,7 @@ impl Polymath {
             );
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .add_enabled_ui(active_pdf && !self.voice.voice.is_empty(), |ui| {
+                    .add_enabled_ui(active_pdf && has_voice, |ui| {
                         egui_shadcn::Button::new("Read PDF")
                             .variant(egui_shadcn::ButtonVariant::Solid)
                             .size(egui_shadcn::ButtonSize::Sm)
@@ -1293,6 +1500,17 @@ impl Polymath {
                     self.voice.narration.start(
                         doc.export_source(),
                         page,
+                        &self.voice.voice,
+                        self.voice.rate_wpm,
+                    );
+                }
+                if installed_only
+                    && ui
+                        .add_enabled(has_voice, egui::Button::new("Preview voice"))
+                        .clicked()
+                {
+                    self.voice.narration.start_text(
+                        "This is a preview of your reading voice.",
                         &self.voice.voice,
                         self.voice.rate_wpm,
                     );
@@ -1321,15 +1539,12 @@ impl Polymath {
             .labelled_by(text_label.id);
             ui.add_space(6.0);
             if ui
-                .add_enabled_ui(
-                    !self.voice.tts_text.trim().is_empty() && !self.voice.voice.is_empty(),
-                    |ui| {
-                        egui_shadcn::Button::new("Speak text")
-                            .variant(egui_shadcn::ButtonVariant::Solid)
-                            .size(egui_shadcn::ButtonSize::Sm)
-                            .show(ui, &switch_theme)
-                    },
-                )
+                .add_enabled_ui(!self.voice.tts_text.trim().is_empty() && has_voice, |ui| {
+                    egui_shadcn::Button::new("Speak text")
+                        .variant(egui_shadcn::ButtonVariant::Solid)
+                        .size(egui_shadcn::ButtonSize::Sm)
+                        .show(ui, &switch_theme)
+                })
                 .inner
                 .clicked()
             {
@@ -1348,6 +1563,9 @@ impl Polymath {
                 );
             }
         });
+        if installed_only {
+            return;
+        }
         ui.add_space(12.0);
         egui::CollapsingHeader::new(RichText::new("Create a custom voice").strong())
             .id_salt("settings-create-voice")
@@ -1728,7 +1946,11 @@ impl Polymath {
         heading(
             ui,
             "Info & defaults",
-            "Supported files and Finder associations.",
+            if cfg!(target_os = "macos") {
+                "Supported files and Finder associations."
+            } else {
+                "Supported files and default apps."
+            },
             muted,
         );
         ui.add_space(11.0);
@@ -2476,14 +2698,46 @@ mod format_tests {
 
     #[test]
     fn reader_shortcut_keeps_common_edit_keys_available() {
-        assert!(reader_shortcut_allowed("cmd+r"));
-        assert!(reader_shortcut_allowed("shift+cmd+r"));
+        assert_eq!(
+            reader_shortcut_allowed("cmd+r"),
+            !cfg!(target_os = "windows")
+        );
+        assert_eq!(
+            reader_shortcut_allowed("shift+cmd+r"),
+            !cfg!(target_os = "windows")
+        );
         assert!(reader_shortcut_allowed("ctrl+option+k"));
+        if cfg!(target_os = "windows") {
+            assert!(reader_shortcut_allowed("ctrl+r"));
+            assert!(!reader_shortcut_allowed("ctrl+c"));
+            assert!(!reader_shortcut_allowed("ctrl+shift+o"));
+        }
         assert!(!reader_shortcut_allowed("cmd+s"));
         assert!(!reader_shortcut_allowed("shift+cmd+o"));
         assert!(!reader_shortcut_allowed("cmd+1"));
         assert!(!reader_shortcut_allowed("cmd+cmd+r"));
     }
+}
+
+fn reader_shortcut_label(ctx: &egui::Context, shortcut: &str) -> String {
+    let mut parts = shortcut.split('+');
+    let Some(key) = parts
+        .next_back()
+        .and_then(|key| egui::Key::from_name(&key.to_ascii_uppercase()))
+    else {
+        return shortcut.to_owned();
+    };
+    let mut modifiers = egui::Modifiers::NONE;
+    for part in parts {
+        match part {
+            "ctrl" => modifiers.ctrl = true,
+            "option" => modifiers.alt = true,
+            "shift" => modifiers.shift = true,
+            "cmd" => modifiers.mac_cmd = true,
+            _ => return shortcut.to_owned(),
+        }
+    }
+    ctx.format_shortcut(&egui::KeyboardShortcut::new(modifiers, key))
 }
 
 pub(crate) fn shortcut_from_key(key: egui::Key, modifiers: egui::Modifiers) -> Option<String> {
@@ -2549,11 +2803,19 @@ pub(crate) fn reader_shortcut_allowed(shortcut: &str) -> bool {
         }
         last_rank = rank;
     }
-    if modifiers.contains(&"cmd") && matches!(letter, "o" | "q") {
+    let editing_modifier = if cfg!(target_os = "windows") {
+        if modifiers.contains(&"cmd") {
+            return false;
+        }
+        "ctrl"
+    } else {
+        "cmd"
+    };
+    if modifiers.contains(&editing_modifier) && matches!(letter, "o" | "q") {
         return false;
     }
     !(modifiers.len() == 1
-        && modifiers[0] == "cmd"
+        && modifiers[0] == editing_modifier
         && matches!(
             letter,
             "a" | "c" | "f" | "n" | "p" | "s" | "v" | "w" | "x" | "z"

@@ -335,24 +335,11 @@ fn fail(error: impl std::fmt::Display) -> PipelineError {
     PipelineError::Message(error.to_string())
 }
 
+#[cfg(not(target_os = "android"))]
 fn tool_path(name: &str) -> Result<PathBuf, String> {
-    for prefix in ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"] {
-        let path = Path::new(prefix).join(name);
-        if path.is_file() {
-            return Ok(path);
-        }
-    }
-    if let Some(paths) = std::env::var_os("PATH") {
-        for dir in std::env::split_paths(&paths) {
-            let path = dir.join(name);
-            if path.is_file() {
-                return Ok(path);
-            }
-        }
-    }
-    Err(format!(
-        "{name} is required for video editing. Install FFmpeg locally, then try again."
-    ))
+    crate::external_tools::find(name).ok_or_else(|| {
+        format!("{name} is required for video editing. Install FFmpeg locally, then try again.")
+    })
 }
 
 /// Inspects a local media file on demand. No persistent process is started.
@@ -360,7 +347,7 @@ fn tool_path(name: &str) -> Result<PathBuf, String> {
 pub fn probe(path: &Path) -> Result<Probe, String> {
     let path = local_file(path)?;
     let ffprobe = tool_path("ffprobe")?;
-    let output = Command::new(ffprobe)
+    let output = crate::external_tools::command(ffprobe)
         .args([
             "-v",
             "error",
@@ -435,7 +422,7 @@ pub fn thumbnail(path: &Path, seconds: f64, max_width: u32) -> Result<Vec<u8>, S
     let ffmpeg = tool_path("ffmpeg")?;
     let width = max_width.clamp(80, 1024);
     let time = seconds.min((info.duration - 0.05).max(0.0));
-    let output = Command::new(ffmpeg)
+    let output = crate::external_tools::command(ffmpeg)
         .args([
             "-nostdin",
             "-v",
@@ -917,7 +904,7 @@ fn export(
         };
         let base = 0.02 + 0.80 * index as f32 / count as f32;
         let span = 0.80 / count as f32;
-        let mut cmd = Command::new(&ffmpeg);
+        let mut cmd = crate::external_tools::command(&ffmpeg);
         cmd.args([
             "-nostdin",
             "-v",
@@ -987,7 +974,8 @@ fn export(
     } else if count == 1 {
         work.0.join("segment-0000.mp4")
     } else {
-        let manifest = work.0.join("concat.ffconcat");
+        let manifest_name = "concat.ffconcat";
+        let manifest = work.0.join(manifest_name);
         let mut file = File::create(&manifest)
             .map_err(|error| fail(format!("Cannot create clip list: {error}")))?;
         writeln!(file, "ffconcat version 1.0").map_err(|error| fail(error))?;
@@ -995,7 +983,7 @@ fn export(
             writeln!(file, "file 'segment-{index:04}.mp4'").map_err(|error| fail(error))?;
         }
         let joined = work.0.join("joined.mp4");
-        let mut cmd = Command::new(&ffmpeg);
+        let mut cmd = crate::external_tools::command(&ffmpeg);
         cmd.current_dir(&work.0)
             .args([
                 "-nostdin",
@@ -1009,7 +997,8 @@ fn export(
                 "1",
                 "-i",
             ])
-            .arg(&manifest)
+            // FFmpeg resolves entries incorrectly when the manifest uses a Windows verbatim path.
+            .arg(manifest_name)
             .args([
                 "-c",
                 "copy",
@@ -1053,7 +1042,7 @@ fn render_effects(
     updates: &mpsc::Sender<ExportStatus>,
     cancel: &AtomicBool,
 ) -> Result<PathBuf, PipelineError> {
-    let mut cmd = Command::new(ffmpeg);
+    let mut cmd = crate::external_tools::command(ffmpeg);
     cmd.current_dir(&work.0)
         .args(["-nostdin", "-v", "error", "-stats_period", "0.2"]);
     for index in 0..validated.clips.len() {
@@ -1200,7 +1189,7 @@ fn render_audio(
     let output = work
         .0
         .join(if audio_only { "audio.m4a" } else { "mixed.mp4" });
-    let mut cmd = Command::new(ffmpeg);
+    let mut cmd = crate::external_tools::command(ffmpeg);
     cmd.args(["-nostdin", "-v", "error", "-stats_period", "0.2"]);
     if let Some(video) = joined {
         cmd.args(["-protocol_whitelist", "file,pipe,fd", "-i"])

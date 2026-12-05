@@ -1,43 +1,129 @@
-# Polymath for Windows — egui development candidate
+# Polymath for Windows
 
-The migrated **0.8.7 Windows cross-build is pending**. No Windows ZIP has been
-produced from this candidate, and it has not been launched on Windows. The
-instructions below describe the intended package after a successful build.
+The Windows desktop app uses egui and a native x64 MSVC build. Inno Setup 6
+creates the per-user installer. See [the progress log](CODEX_PROGRESS.md) and
+[parity checklist](WINDOWS_PARITY.md) for validation results and remaining limits.
 
-## Launch
+## Build on Windows
 
-Extract the entire `Polymath` folder from `Polymath-Windows-x64.zip`, then open
-`Polymath.exe`. Keep the supplied DLLs beside the executable. The package is
-intended to be 64-bit and unsigned, cross-compiled on macOS. It uses egui.
-The GPUI app is separate.
+Keep the `polymath` checkout in its current folder. The engine and framework
+checkouts go beside it as described in the [reconstruction guide](../upstream/README.md).
+You need Git, Python 3.11 or newer, and rustup with the repository's pinned Rust
+1.95.0 toolchain. In Visual Studio Installer, install **Desktop development with
+C++** with the x64/x86 MSVC tools, a Windows SDK, and **C++ CMake tools for
+Windows**. The build script can also use a CMake already on `PATH`.
 
-Reader opens supported documents for preview. Choose Edit to use Writer, Sheets,
-Slides or Images. Whiteboard, PDF Tools and Compress are also included. Save
-important edits explicitly.
+From a 64-bit PowerShell session in the Polymath checkout, use the command that
+matches your milestone.
 
-## Local data and optional features
+```powershell
+# First-time source reconstruction. Omit if the pinned siblings are already present.
+python .\packaging\bootstrap-upstreams.py `
+  --repo reader --repo writer --repo sheets --repo slides --repo lightcraft `
+  --repo framework/craft-libs --repo framework/craft-libs-legacy `
+  --repo framework/egui --repo framework/craft-i18n --repo framework/winit
+rustup target add x86_64-pc-windows-msvc
 
-Preferences use `LOCALAPPDATA/Polymath`. `POLYMATH_DATA_DIR` overrides that location
-for isolated testing. Normal launches start no control server.
+# Verify compilation without linking an executable.
+.\packaging\windows-build.ps1 -CheckOnly
 
-Video workflows require separately installed `ffmpeg` and `ffprobe` on PATH.
-macOS speech, global dictation, clipboard-history helpers, Apple AI and the macOS
-USB-phone helper are not Windows implementations. OCR and private voice models
-are not bundled. Images' optional Chinese/Japanese craft-fonts assets are absent.
-The packaging script includes font and upstream notices in `licenses/` and
-records imported DLLs in `DLL-IMPORTS.txt`.
+# Build the optimized development candidate.
+.\packaging\windows-build.ps1
 
-## Source and verification
+# Prepare public OCR / speech inputs explicitly (network access on first run).
+python .\packaging\bootstrap-upstreams.py --repo speech-engine
+python .\packaging\windows-ocr-assets.py
+python .\packaging\windows-dictation-assets.py
+.\packaging\windows-whisper-build.ps1
+python .\packaging\windows-latex-runtime.py prepare
 
-The candidate source contains local, uncommitted app and sibling-engine changes.
-Nothing was pushed or published. Building requires the sibling Reader,
-Writer, Sheets, Slides, Lightcraft and framework checkouts with those changes,
-Rust 1.95.0, and the repository's `packaging/windows-build.sh` cross-build script.
-The macOS builder requires Homebrew `mingw-w64`, CMake, Python 3.11 or later
-and Rust's `x86_64-pc-windows-gnu` target. When NASM is absent, the script uses aws-lc's
-included Windows x64 assembly objects via `AWS_LC_SYS_PREBUILT_NASM=1`;
-assembly remains enabled. Packaging uses a fresh temporary directory and only
-replaces the previous ZIP after archive validation succeeds.
+# Build and package the currently available Windows features.
+# Local AI provisioning is blocked; this flag records that omission explicitly.
+.\packaging\windows-build.ps1 -Package -AllowUnavailableAI
 
-A Windows graphics, file-picker, clipboard and document-editing smoke test is
-still required before treating this as a validated Windows release.
+# Compile the verified package into a per-user Inno Setup installer.
+.\packaging\windows-installer.ps1 -PackageZip .\dist\windows\Polymath-Windows-x64.zip
+```
+
+Use `-Configuration Debug` for a debug build. The script runs one Cargo job and
+uses `target\windows-native` in the checkout by default. Set `CARGO_TARGET_DIR`
+before invoking the script to use another build cache. Compiler settings apply
+only during the script. The default release invocation writes
+`target\windows-native\x86_64-pc-windows-msvc\release\polymath.exe`.
+
+The optional ZIP is `dist\windows\Polymath-Windows-x64.zip`. Packaging checks
+that the executable is x64, records its DLL imports, copies any required x64
+Visual C++ runtime DLLs from the Visual Studio redistribution directory, and
+includes project and dependency notices under `licenses\`. It verifies the ZIP
+before replacing an earlier copy. A final `WINDOWS-RUNTIME.json` records the
+size and SHA-256 of every packaged file except the receipt itself. The Inno
+wrapper rejects incomplete receipts, unexpected files, and any hash mismatch.
+It requires Inno Setup 6; its output is
+`dist\windows\Polymath-Setup-0.9.2-x64.exe`. The package and installer are unsigned.
+An installer does not establish code-signing trust or guarantee antivirus acceptance.
+
+The [MinGW cross-build script](../packaging/windows-build.sh) remains available
+for macOS builders. It targets Windows GNU and uses the same ZIP output path.
+
+## Launch and verify
+
+For the packaged build, extract the whole `Polymath` folder and open
+`Polymath.exe`. Keep any supplied DLLs beside it. Before distributing a Windows
+build, launch it on Windows and exercise graphics, the native file picker,
+ordinary clipboard copy and paste, and document open, edit, save, and reopen.
+
+The synthetic document smoke test also runs on Windows. It uses an explicit
+agent-enabled test instance with isolated application data and does not attach
+to an ordinary app window. From the checkout:
+
+```powershell
+python -m venv .toolchains\windows-qa
+.\.toolchains\windows-qa\Scripts\python.exe -m pip install reportlab python-docx openpyxl python-pptx Pillow
+$env:POLYMATH_QA_BINARY = (Resolve-Path target\windows-native\x86_64-pc-windows-msvc\release\polymath.exe).Path
+.\.toolchains\windows-qa\Scripts\python.exe tests\native_smoke.py
+Remove-Item Env:\POLYMATH_QA_BINARY
+```
+
+Generated screenshots and synthetic documents stay in `target\native-qa`.
+The test covers authenticated control, light/dark rendering, preview routing,
+editing, workspace retention, unsaved-work protection, saving and reopening.
+It does not verify a real native file-picker interaction or ordinary clipboard
+copy/paste; those require separate checks.
+
+Reader previews supported files. Choose **Edit** to enter Writer, Sheets,
+Slides, or Images. PDF Tools, Whiteboard, and Compress are also included.
+
+Preferences and recovery use `%LOCALAPPDATA%\Polymath`. Set `POLYMATH_DATA_DIR`
+to a separate folder for isolated testing. Normal launches start no control
+server.
+
+## Optional features
+
+Video editing and media compression require `ffmpeg.exe` and `ffprobe.exe`
+available on `PATH` where those tools are used. Windows narration uses installed
+system voices. In-app dictation uses the bundled CPU Whisper runtime and model.
+Compatible processors use an AVX2 build after a native CPU/OS feature check;
+other systems use the portable baseline. A missing or unsuccessful probe keeps
+the baseline selected. Both builds use the same verified multilingual model;
+global dictation requires an explicit Windows opt-in. Global Open Reader and
+selected-text read-aloud use a separate hotkey helper with no clipboard access.
+Read-aloud defaults to Ctrl+Alt+Shift+R and requires an accessible text selection;
+press the same shortcut again to stop narration. Reader keeps Ctrl+R inside the
+app; choose an available multi-modifier shortcut in Settings for global use.
+OCR uses bundled verified
+English OCRS models. LaTeX uses a bundled offline Tectonic runtime inside a
+capability-free AppContainer, with project inputs copied into a private job.
+No normal launch downloads models or starts a control server.
+
+Custom Clipboard History and Android USB file transfer remain macOS-only.
+Windows users can use the built-in clipboard history. Ordinary editor copy and
+paste remain available.
+
+Local AI is implemented at the helper boundary but its runtime/model transfers
+failed; no real inference has passed. `-AllowUnavailableAI` packages this absence
+explicitly and leaves the feature unavailable. Neural/custom voices and audiobook
+generation are also unavailable: required model provenance, redistribution
+inputs, and native inference acceptance are incomplete. System narration does
+not depend on those engines. Optional Chinese and Japanese craft-font assets
+are not provisioned by this workflow. Consult [the parity checklist](WINDOWS_PARITY.md)
+for the distinction between helper tests and application acceptance.

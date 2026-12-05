@@ -5,6 +5,7 @@ Run after building the migration:
   POLYMATH_QA_BINARY=/absolute/path/to/new/polymath python3 tests/upstream_migration_native.py
 No installed-app fallback. JSON evidence distinguishes output checks from unavailable UI coverage.
 """
+from contextlib import nullcontext
 from pathlib import Path
 import hashlib
 import importlib.util
@@ -14,6 +15,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 import xml.etree.ElementTree as ET
@@ -79,7 +81,18 @@ def main():
               "Binary predates migration setup; build the migrated candidate first")
     out = ROOT / "target/native-qa" / f"upstream-{time.time_ns()}"
     out.mkdir(parents=True)
-    endpoint = out / "control.json"
+    if sys.platform == "win32":
+        # The control token inherits its directory's Windows ACLs.
+        private = Path(os.environ["LOCALAPPDATA"]) / "Polymath" / "qa"
+        private.mkdir(parents=True, exist_ok=True)
+        control = tempfile.TemporaryDirectory(prefix="upstream-control-", dir=private)
+    else:
+        control = nullcontext(out)
+    with control as directory:
+        return verify_migration(binary, out, Path(directory) / "control.json")
+
+
+def verify_migration(binary, out, endpoint):
     with binary.open("rb") as executable:
         digest = hashlib.file_digest(executable, "sha256").hexdigest()
     report = {"binary": str(binary), "sha256": digest,
@@ -92,7 +105,7 @@ def main():
     env.update(POLYMATH_NO_PREFS="1", PDFCRAFT_SYSTEM_FONTS="0", POLYMATH_DATA_DIR=str((out / f"app-data-{time.time_ns()}").resolve()))
     process = None
     try:
-        with (out / "app.log").open("w") as log:
+        with (out / "app.log").open("wb") as log:
             process = subprocess.Popen([str(binary), "--control", str(endpoint)], stdout=log, stderr=log, env=env)
             wait_for(lambda: endpoint.exists() or process.poll() is not None, bool, "control endpoint", 60)
             check(process.poll() is None and endpoint.exists(), "Candidate failed to start; inspect app.log")
@@ -203,7 +216,7 @@ def main():
             process.terminate()
             process.wait(timeout=15)
         endpoint.unlink(missing_ok=True)
-        (out / "results.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        (out / "results.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print("Evidence:", out / "results.json", flush=True)
     return 1 if any(case["status"] != "passed" for case in report["cases"]) else 0
 

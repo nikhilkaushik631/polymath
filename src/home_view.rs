@@ -281,13 +281,14 @@ fn home_hero(ui: &mut egui::Ui, p: Palette, reduce_motion: bool, action: &mut Op
 }
 
 fn open_file_action(ui: &mut egui::Ui, rect: Rect) -> egui::Response {
+    let shortcut = crate::ui_kit::command_shortcut(ui.ctx(), egui::Key::O);
     let response = ui.interact(rect, ui.id().with("home-open-file"), Sense::click());
     response.widget_info(|| {
         egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), "Open a file")
     });
     let response = response
         .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .on_hover_text("Choose a local file · ⌘O");
+        .on_hover_text(format!("Choose a local file · {shortcut}"));
     let bg = if response.hovered() {
         Color32::from_rgb(222, 242, 250)
     } else {
@@ -346,7 +347,7 @@ fn open_file_action(ui: &mut egui::Ui, rect: Rect) -> egui::Response {
     painter.text(
         egui::pos2(rect.right() - 26.0, rect.center().y),
         Align2::CENTER_CENTER,
-        "⌘O",
+        shortcut,
         home_fonts::medium(11.0),
         Color32::from_rgb(55, 91, 109),
     );
@@ -534,7 +535,7 @@ fn library_sources(
             .stroke(Stroke::new(1.0, p.line));
         let response = ui
             .add(add)
-            .on_hover_text("Choose a folder using the macOS picker");
+            .on_hover_text("Choose a folder using the system picker");
         reveal_focus(&response, state.reduce_motion);
         if response.clicked() {
             *action = Some(Action::ChooseFolder);
@@ -757,6 +758,7 @@ fn launchpad(ui: &mut egui::Ui, p: Palette, reduce_motion: bool, action: &mut Op
             "Whiteboard",
             "Draw, arrange & write",
         ),
+        #[cfg(target_os = "macos")]
         (
             HomeDestination::Workspace(Workspace::Android),
             "Android files",
@@ -991,7 +993,12 @@ fn welcome_library(ui: &mut egui::Ui, p: Palette, action: &mut Option<Action>) {
                 .color(p.muted),
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.label(RichText::new("⌘O  Open file").size(12.0).color(p.muted));
+            let shortcut = crate::ui_kit::command_shortcut(ui.ctx(), egui::Key::O);
+            ui.label(
+                RichText::new(format!("{shortcut}  Open file"))
+                    .size(12.0)
+                    .color(p.muted),
+            );
         });
     });
 }

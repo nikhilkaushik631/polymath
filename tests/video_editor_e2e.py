@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Exercise Polymath's signed Video workspace with synthetic local media."""
+"""Exercise Polymath's Video workspace with synthetic local media."""
 from __future__ import annotations
 
+from functools import cache
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -21,9 +24,19 @@ bridge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bridge)
 
 
+@cache
+def media_tool(name: str) -> str:
+    program = shutil.which(name)
+    if program is None and sys.platform == 'darwin':
+        program = shutil.which(f'/opt/homebrew/bin/{name}')
+    if program is None:
+        raise SystemExit(f'{name} was not found. Install FFmpeg and put its tools on PATH.')
+    return program
+
+
 def ffmpeg(*args: str) -> bytes:
     result = subprocess.run(
-        ['/opt/homebrew/bin/ffmpeg', '-hide_banner', '-loglevel', 'error', *args],
+        [media_tool('ffmpeg'), '-hide_banner', '-loglevel', 'error', *args],
         capture_output=True, check=True, timeout=60,
     )
     return result.stdout
@@ -31,7 +44,7 @@ def ffmpeg(*args: str) -> bytes:
 
 def probe(path: Path) -> dict:
     result = subprocess.run(
-        ['/opt/homebrew/bin/ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(path)],
+        [media_tool('ffprobe'), '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(path)],
         capture_output=True, check=True, timeout=20,
     )
     return json.loads(result.stdout)
@@ -59,14 +72,30 @@ def rms(path: Path, second: float) -> float:
 
 
 def rss_mib(pid: int) -> float:
+    if os.name == 'nt':
+        working_set = subprocess.check_output(
+            ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+             f'(Get-Process -Id {int(pid)} -ErrorAction Stop).WorkingSet64'],
+            text=True, timeout=10, creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        return int(working_set.strip()) / (1024 * 1024)
     result = subprocess.run(['ps', '-o', 'rss=', '-p', str(pid)],
                             capture_output=True, text=True, check=True)
     return int(result.stdout.strip()) / 1024
 
 
 def main() -> None:
-    binary = Path(os.environ['POLYMATH_TEST_BINARY']) if 'POLYMATH_TEST_BINARY' in os.environ else ROOT / 'dist' / 'Polymath.app' / 'Contents' / 'MacOS' / 'Polymath'
-    assert binary.is_file(), 'Build and bundle Polymath before running this test'
+    candidate = os.environ.get('POLYMATH_QA_BINARY') or os.environ.get('POLYMATH_TEST_BINARY')
+    if candidate:
+        binary = Path(candidate).resolve()
+    elif sys.platform == 'darwin':
+        binary = ROOT / 'dist' / 'Polymath.app' / 'Contents' / 'MacOS' / 'Polymath'
+    else:
+        raise SystemExit('Set POLYMATH_QA_BINARY or POLYMATH_TEST_BINARY to the candidate executable')
+    if not binary.is_file():
+        raise SystemExit(f'Polymath executable not found: {binary}')
+    media_tool('ffmpeg')
+    media_tool('ffprobe')
     red = OUT / 'red-source.mp4'
     blue = OUT / 'blue-source.mp4'
     soundtrack = OUT / 'soundtrack.wav'
@@ -86,11 +115,17 @@ def main() -> None:
     originals = {path: hashlib.sha256(path.read_bytes()).hexdigest()
                  for path in (red, blue, soundtrack)}
 
-    endpoint = OUT / f'control-{os.getpid()}.json'
-    endpoint.unlink(missing_ok=True)
+    control_parent = None
+    if os.name == 'nt':
+        control_parent = Path(os.environ['LOCALAPPDATA']) / 'Polymath' / 'qa'
+        control_parent.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env.update(POLYMATH_NO_PREFS='1', PDFCRAFT_SYSTEM_FONTS='0')
-    with (OUT / 'app.log').open('w') as log:
+    with (tempfile.TemporaryDirectory(prefix='video-e2e-control-', dir=control_parent) as control,
+          (OUT / 'app.log').open('w') as log):
+        endpoint = Path(control) / 'control.json'
+        if os.name == 'nt':
+            env['POLYMATH_DATA_DIR'] = str(Path(control) / 'app-data')
         app = subprocess.Popen([str(binary), '--control', str(endpoint)],
                                stdout=log, stderr=log, env=env)
         try:
@@ -310,7 +345,7 @@ def main() -> None:
                 try:
                     bridge.request(endpoint, 'app.quit')
                     app.wait(timeout=8)
-                except (OSError, RuntimeError, subprocess.TimeoutExpired):
+                except (OSError, RuntimeError, json.JSONDecodeError, subprocess.TimeoutExpired):
                     app.terminate()
                     app.wait(timeout=8)
 

@@ -428,10 +428,10 @@ fn latex_toolbar(ui: &mut egui::Ui, state: &mut LatexSourceState, dark: bool) {
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 let height = if phone { 48.0 } else { 32.0 };
-                let supported = cfg!(target_os = "macos");
+                let unavailable = crate::latex::unavailable_reason();
                 if ui
                     .add_enabled(
-                        supported && !state.running && !state.blocked,
+                        unavailable.is_none() && !state.running && !state.blocked,
                         egui::Button::new("Compile PDF").min_size(vec2(112.0, height)),
                     )
                     .on_hover_text(
@@ -469,8 +469,8 @@ fn latex_toolbar(ui: &mut egui::Ui, state: &mut LatexSourceState, dark: bool) {
                     state.action = Some(LatexAction::SavePdf);
                 }
                 ui.label(
-                    RichText::new(if !supported {
-                        "LaTeX compilation is available in Polymath for Mac."
+                    RichText::new(if let Some(reason) = unavailable.as_deref() {
+                        reason
                     } else if state.blocked {
                         "Another LaTeX file is compiling."
                     } else if state.message.is_empty() {
@@ -905,7 +905,7 @@ fn read_aloud_paragraph_menu(
     para: &Para,
     read_aloud_request: &mut Option<String>,
 ) {
-    if !crate::voice::available_in_ui(&response.ctx) {
+    if cfg!(target_os = "android") || !crate::voice::narration_available_in_ui(&response.ctx) {
         return;
     }
     response.context_menu(|ui| {
@@ -1460,7 +1460,8 @@ fn source_action_controls(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, 
             .width(search_width),
     );
     if file.markdown.is_some() {
-        if crate::voice::available_in_ui(ui.ctx())
+        if !cfg!(target_os = "android")
+            && crate::voice::narration_available_in_ui(ui.ctx())
             && ui
                 .add(egui::Button::image_and_text(
                     crate::icons::image("book-open", 14.0, chrome.ink),

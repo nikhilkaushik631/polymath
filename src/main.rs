@@ -24,6 +24,7 @@ mod control;
 mod editor_tabs;
 mod epub_document;
 mod epub_view;
+mod external_tools;
 mod file_dialogs;
 mod global_dictation;
 mod home;
@@ -151,7 +152,9 @@ struct Polymath {
 impl Polymath {
     fn close_main_window(&mut self, ctx: &egui::Context) -> bool {
         self.video_editor.stop_preview();
-        if self.clipboard_history.menu_bar_available() || self.global_dictation.running() {
+        if cfg!(target_os = "macos")
+            && (self.clipboard_history.menu_bar_available() || self.global_dictation.running())
+        {
             #[cfg(target_os = "macos")]
             macos_window::hide_later();
             #[cfg(not(target_os = "macos"))]
@@ -166,6 +169,8 @@ impl Polymath {
 
     fn show_main_window(ctx: &egui::Context) {
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        #[cfg(target_os = "windows")]
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
         #[cfg(target_os = "macos")]
         macos_window::show_later();
@@ -223,7 +228,11 @@ impl Polymath {
     }
 
     fn selected_text_speech(&mut self, ctx: &egui::Context, allow_pdf_selection: bool) {
-        if !voice::available_in_ui(ctx) || self.voice.panel_open || self.voice.voice.is_empty() {
+        if cfg!(target_os = "android")
+            || !voice::narration_available_in_ui(ctx)
+            || self.voice.panel_open
+            || self.voice.voice.is_empty()
+        {
             return;
         }
         let selected = allow_pdf_selection
@@ -440,11 +449,15 @@ impl Polymath {
         app.apply_theme();
         app.home_theme(ctx);
         app.restore_open_tabs(ctx);
-        if cfg!(target_os = "macos") && app.global_dictation.enabled {
+        if cfg!(any(target_os = "macos", target_os = "windows"))
+            && app.global_dictation.enabled
+            && std::env::var_os("POLYMATH_NO_PREFS").is_none()
+            && !cfg!(test)
+        {
             app.global_dictation
                 .set_enabled(true, ctx, &app.voice.language);
         }
-        if cfg!(target_os = "macos")
+        if clipboard_history::ClipboardHistory::global_actions_supported()
             && std::env::var_os("POLYMATH_NO_PREFS").is_none()
             && !cfg!(test)
         {
@@ -505,7 +518,7 @@ impl Polymath {
             .collect()
     }
     fn activate(&mut self, w: Workspace, ctx: &egui::Context) {
-        let w = if (self.mobile.enabled || cfg!(target_os = "android")) && w == Workspace::Android {
+        let w = if (self.mobile.enabled || !cfg!(target_os = "macos")) && w == Workspace::Android {
             Workspace::Home
         } else {
             w
@@ -1582,14 +1595,16 @@ impl eframe::App for Polymath {
             self.voice.last_transcript = result.text;
             self.voice.notice = if result.pasted {
                 "Global dictation inserted in the focused app.".into()
-            } else {
+            } else if result.copied {
                 "Global dictation copied to the clipboard. Paste it where you want it.".into()
+            } else {
+                "Dictation is ready for review in Voice settings; the focused app changed.".into()
             };
         }
         self.ai.poll(ctx);
         self.audiobook.poll(ctx);
         self.global_dictation.sync_language(&self.voice.language);
-        for action in self.clipboard_history.poll() {
+        for action in self.clipboard_history.poll(ctx) {
             match action {
                 clipboard_history::ClipboardAction::OpenApp => {
                     Self::show_main_window(ctx);

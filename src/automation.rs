@@ -399,6 +399,13 @@ impl Polymath {
                 match path {
                     Some(path) => {
                         let result = if crate::latex::is_source(std::path::Path::new(&path)) {
+                            #[cfg(target_os = "windows")]
+                            if let Err(error) =
+                                crate::latex::ensure_local_source(std::path::Path::new(&path))
+                            {
+                                let _ = req.reply.send(control::error(error));
+                                return;
+                            }
                             self.open_in_reader(&path, ctx)
                                 .and_then(|_| self.start_latex(&path, ctx))
                         } else {
@@ -629,7 +636,7 @@ impl Polymath {
                 control::ok(json!({
                     "enabled": self.global_dictation.enabled,
                     "status": self.global_dictation.status,
-                    "shortcut": "Command + Option (either side)",
+                    "shortcut": self.global_dictation.display_shortcut(),
                 }))
             }
             "app.quit" => {
