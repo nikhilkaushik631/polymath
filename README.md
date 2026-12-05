@@ -1,9 +1,14 @@
 # Polymath
 
-One local macOS application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
+One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-Windows 0.9.2 (build 70) is under native validation; its Inno Setup delivery and
-feature acceptance are tracked in [Windows parity](docs/WINDOWS_PARITY.md).
+Windows **0.9.2 (build 70)** is packaged as
+`dist/windows/Polymath-Setup-0.9.2-x64.exe` using Inno Setup and installed per user.
+The installed copy passed core editor save/reopen, LaTeX, Whiteboard, video and
+archive checks. Offline Whisper transcription passed with the bundled model.
+OCR has a recorded false positive; local AI, neural/custom voices and audiobook
+generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
+the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
 The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The verified Mac DMG is **0.9.0 (build 68)** with bundled offline LaTeX compilation; the installed Mac app remains 0.8.6. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
@@ -12,14 +17,15 @@ offers narration only when the current document or selection has readable text.
 The APK build and package verification passed, along with 27 focused host tests.
 Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
-## Current delivery status — 4 December 2026
+## Current delivery status — 5 December 2026
 
 | Area | Available now | Work awaiting validation |
 | --- | --- | --- |
+| Windows x64 | 0.9.2/build70 Inno installer and portable ZIP; installed app and bundled runtime checks | OCR false positive; native picker, physical hotkeys and microphone acceptance; local AI and neural/custom voice inputs |
 | macOS egui | Verified 0.9.0/build68 DMG in `../../installers/Polymath.dmg`; installed app remains 0.8.6 | Owner installation; physical two-display presenter check |
 | Android egui | 0.9.1/code69 delivered to Desktop; package verification, 27 host tests and focused final-APK emulator checks passed | Physical-phone voice likeness/speed, provider and lifecycle coverage; existing rotation-tagged video display |
 | Slides presentation | Four final packaged-app checks passed: Escape and End Show, including single-display presenter fallback | Physical two-display presenter testing |
-| LaTeX | Mac Compile PDF, fitted source/PDF view, diagnostics, cancellation and native Save PDF verified | Additional TeX packages; Android/Windows compiler runtime |
+| LaTeX | Mac native flow verified; Windows offline compilation, PDF preview, diagnostics and cancellation verified | Additional TeX packages; Windows native Save PDF dialog; Android compiler runtime |
 | GPUI | Separate installed Mac app | Editor and feature parity remains incomplete |
 
 The **Present** behavior verified in the 0.8.8 slideshow checks defaults to a fullscreen slide without a

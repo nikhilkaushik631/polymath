@@ -1,27 +1,23 @@
 # Platform builds
 
-## Source and verified package status — 2026-11-29
+## Source and verified package status — 2026-12-05
 
-The Android source revision is **Polymath 0.8.9 / code 67** (`0.8.9-android-dev`),
-using egui 0.37 and pinned framework sources in `../framework/`. Its portrait
-UI, selection and native Video changes are in validation. **No 0.8.9 APK or
-replacement DMG is delivered yet.** Windows and Android use egui; GPUI remains a
-separate macOS app.
+Windows **0.9.2/build 70** is available as a native MSVC x64 portable ZIP and an
+Inno Setup per-user installer under `dist/windows/`. The actual installed copy
+passed core editor, offline LaTeX, Whiteboard, Video, archive and preference
+checks. Bundled Whisper passed real offline file transcription. OCR has a
+recorded false positive; local AI, neural/custom voices and audiobook generation
+remain unavailable. See [Windows acceptance](WINDOWS_PARITY.md) and the
+[delivery receipt](validation/windows-0.9.2.json).
 
-The verified **0.8.8/code 66 development APK** and matching Desktop copy remain
-current. The Mac **0.8.8/build 66 DMG** passed release checks and is delivered in
-`../../installers/Polymath.dmg`; the installed Mac app remains **0.8.6**. Windows
-packaging is still pending. Physical-device acceptance remains unverified; an
-actual emulator run for 0.8.9 is planned but has not run. Older emulator results
-and desktop phone previews do not validate this revision. See
-[Android source scope](ANDROID.md),
-[interface review](ANDROID_UI_REVIEW.md) and [upstream migration](UPSTREAM_MIGRATION.md).
+Android's last delivered APK is **0.9.1/code 69**, with focused emulator checks;
+physical-phone acceptance remains pending. The Mac DMG is **0.9.0/build 68**;
+the installed Mac app remains 0.8.6. This Windows work did not rebuild or replace
+either platform's artifact. GPUI remains a separate macOS app.
 
-The migration depends on sibling engine/framework checkouts and integration
-changes. Exact pins, patches, overlays and the bootstrap script are published on
-`main`; follow [the reconstruction guide](../upstream/README.md). The earlier
-egui/GPUI source is preserved on `egui-gpui-baseline`. Private model and runtime
-inputs remain separately provisioned.
+Sibling engine/framework pins, integration patches and bootstrap instructions
+remain published in [the reconstruction guide](../upstream/README.md). Windows
+bootstrap verifies checkout modes and line endings without changing source pins.
 
 ## Android
 
@@ -76,20 +72,27 @@ replace device testing of touch, IME, rotation, URI permissions and lifecycle.
 
 ## Windows
 
-The macOS cross-build requires Homebrew `mingw-w64` and the Rust Windows GNU
-target. Once those tools are present:
+Build natively on Windows with Visual Studio C++ tools and Rust MSVC:
 
-```sh
-./packaging/windows-build.sh
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows-build.ps1 -Package -AllowUnavailableAI
+powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows-installer.ps1 -PackageZip dist/windows/Polymath-Windows-x64.zip
 ```
 
-The intended output is `dist/windows/Polymath-Windows-x64.zip`, containing
-`Polymath.exe`, required MinGW runtime DLLs, licenses and build notes. Extract the
-folder before launching. Preferences use `LOCALAPPDATA/Polymath`;
-`POLYMATH_DATA_DIR` overrides that location for tests. The executable is not
-Authenticode signed. Confirm PE architecture, imported DLLs, ZIP integrity and
-hashes for the new artifact; prior-build DLL findings do not carry forward.
-A Windows runtime test remains necessary. See [Windows notes](WINDOWS.md).
+Provision pinned public runtime assets explicitly as described in
+[Windows build notes](WINDOWS.md); normal application launches never download
+models. The current candidate deliberately declares unavailable local AI and
+neural/custom voice features. The older macOS MinGW cross-build script remains
+separate from this verified native MSVC delivery.
+
+The Inno installer is `dist/windows/Polymath-Setup-0.9.2-x64.exe`; the portable
+archive is `dist/windows/Polymath-Windows-x64.zip`. Installation uses
+`%LOCALAPPDATA%\Programs\Polymath`, creates a Start Menu shortcut and uninstall
+entry, and offers optional desktop/Open with registration without taking defaults.
+Preferences use `%LOCALAPPDATA%\Polymath`; tests use private profiles. All 116
+installed payload entries matched the complete package inventory. Both outputs
+are unsigned. Native editor and runtime acceptance is recorded separately from
+native picker, microphone and physical global-hotkey checks.
 
 ## Runtime boundaries
 

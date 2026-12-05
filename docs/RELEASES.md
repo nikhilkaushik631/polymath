@@ -1,5 +1,21 @@
 # Version and build numbers
 
+## Windows delivery — 0.9.2/build 70, 2026-12-05
+
+The native MSVC candidate is packaged with Inno Setup at
+`dist/windows/Polymath-Setup-0.9.2-x64.exe` and as
+`dist/windows/Polymath-Windows-x64.zip`. The actual per-user installation passed
+complete payload integrity and core app/runtime checks. Installer FileVersion is
+0.9.2.70; ProductVersion is 0.9.2. The installer is unsigned.
+
+See [Windows acceptance](WINDOWS_PARITY.md) and the
+[delivery receipt](validation/windows-0.9.2.json) for hashes, source and tests.
+OCR has an open false-positive regression. Local AI, neural/custom voices and
+audiobook generation are unavailable; physical keys, microphone and native
+picker/save dialogs require manual acceptance. Custom Windows Clipboard History
+is excluded by request; Android USB transfer remains Mac-only. Mac and Android
+artifacts were not rebuilt or installed by this delivery.
+
 ## Installed apps and installer storage
 
 As of 2026-12-04, `/Applications/Polymath.app` remains egui 0.8.6/build 64,

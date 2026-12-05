@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "platform": "windows-x86_64-pc-windows-msvc",
+  "version": "0.9.2",
+  "build": 70,
+  "recorded_utc": "2026-12-05T00:22:44.869198+00:00",
+  "status": "usable core candidate; incomplete Mac parity; known OCR accuracy failure",
+  "source_commit": "ec4ed30d609d503330e444081c67a4cbbb01dd39",
+  "base_commit": "39ab2d33ae45efbfd465f813e98f2e61a2becd4c",
+  "source_repository": "https://github.com/nikhilkaushik631/polymath",
+  "validation_changes": "Subsequent commit contains acceptance test/documentation only; packaged production source is ec4ed30.",
+  "files_changed": [
+    ".gitattributes",
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.md",
+    "docs/CODEX_PROGRESS.md",
+    "docs/PLATFORM_BUILDS.md",
+    "docs/RELEASES.md",
+    "docs/VALIDATION.md",
+    "docs/WINDOWS.md",
+    "docs/WINDOWS_PARITY.md",
+    "docs/validation/windows-0.9.2.json",
+    "packaging/Polymath.iss",
+    "packaging/PolymathWindowsAI.cs",
+    "packaging/PolymathWindowsActions.cs",
+    "packaging/PolymathWindowsDictation.cs",
+    "packaging/PolymathWindowsSandbox.cs",
+    "packaging/PolymathWindowsSpeech.cs",
+    "packaging/bootstrap-upstreams.py",
+    "packaging/plist.py",
+    "packaging/windows-actions-build.ps1",
+    "packaging/windows-ai-assets.py",
+    "packaging/windows-ai-build.ps1",
+    "packaging/windows-build.ps1",
+    "packaging/windows-dictation-assets.py",
+    "packaging/windows-dictation-build.ps1",
+    "packaging/windows-installer.ps1",
+    "packaging/windows-latex-runtime.py",
+    "packaging/windows-ocr-assets.py",
+    "packaging/windows-sandbox-build.ps1",
+    "packaging/windows-speech-build.ps1",
+    "packaging/windows-stage-runtime.ps1",
+    "packaging/windows-voicebox-models.py",
+    "packaging/windows-whisper-build.ps1",
+    "packaging/windows-whisper-cpu.c",
+    "packaging/windows-whisper-cpu/CMakeLists.txt",
+    "src/ai.rs",
+    "src/archive_view.rs",
+    "src/automation.rs",
+    "src/clipboard_history.rs",
+    "src/compress_engine.rs",
+    "src/external_tools.rs",
+    "src/global_dictation.rs",
+    "src/home.rs",
+    "src/home_view.rs",
+    "src/latex.rs",
+    "src/latex_ui.rs",
+    "src/main.rs",
+    "src/settings.rs",
+    "src/source_view.rs",
+    "src/storage.rs",
+    "src/ui_kit.rs",
+    "src/video_pipeline.rs",
+    "src/voice.rs",
+    "tests/archive_native.py",
+    "tests/native_smoke.py",
+    "tests/recent_cleanup_native.py",
+    "tests/test_bootstrap_upstreams.py",
+    "tests/test_windows_ai_assets.py",
+    "tests/test_windows_dictation_assets.py",
+    "tests/test_windows_ocr_assets.py",
+    "tests/upstream_migration_native.py",
+    "tests/video_editor_e2e.py",
+    "tests/whiteboard_reopen_native.py",
+    "tests/windows_latex_smoke.py",
+    "tests/windows_launch_smoke.py",
+    "tests/windows_ocr_smoke.py",
+    "tests/windows_sandbox_probe.c",
+    "tests/windows_video_smoke.py",
+    "tests/windows_whisper_smoke.py"
+  ],
+  "artifacts": {
+    "zip": {
+      "file": "Polymath-Windows-x64.zip",
+      "bytes": 388163827,
+      "sha256": "c3e59a6c79a6b962660f74f42f5995966b995b91f4ef9e3aece933450bf3ddc8",
+      "entries": 116,
+      "manifestEntries": 115,
+      "uncompressedBytes": 744419475,
+      "installerInventorySha256": "3586643518cc0fad8c6012911b2f48b791af062e5e71c3d1b7059774eb3faf64"
+    },
+    "installer": {
+      "file": "Polymath-Setup-0.9.2-x64.exe",
+      "bytes": 328966839,
+      "sha256": "caf0d150528e199886b33d98f35ed5f04b394e9eb5b8469693421745ab30bf31",
+      "fileVersion": "0.9.2.70",
+      "productVersion": "0.9.2",
+      "receiptMatched": true,
+      "pe": {
+        "machine": "0x014c",
+        "optionalHeader": "0x010b",
+        "certificateTable": false
+      }
+    },
+    "application": {
+      "bytes": 470551040,
+      "sha256": "70fadb8b530a8dc0c29577b5fe790bdafecd39267a2073906d51b4e1dad30ef0",
+      "matchesLocalReleaseExecutable": true
+    }
+  },
+  "installation": {
+    "result": "passed",
+    "installer_exit_code": 0,
+    "path": "%LOCALAPPDATA%/Programs/Polymath",
+    "packaged_files_verified": 116,
+    "extra_files": [
+      "unins000.exe",
+      "unins000.dat"
+    ],
+    "start_menu_shortcut": "verified target/working-directory, no arguments",
+    "hkcu_uninstall": "verified version/path/uninstall commands",
+    "desktop_openwith_tasks": "unselected",
+    "evidence": "artifacts/platform-build/final-windows-artifact-audit-ec4ed30.json"
+  },
+  "build_commands": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows-whisper-build.ps1 -CpuVariant Both",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows-build.ps1 -Package -AllowUnavailableAI",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows-installer.ps1 -PackageZip dist/windows/Polymath-Windows-x64.zip",
+    "Polymath-Setup-0.9.2-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS= /LOG=<local-log>"
+  ],
+  "build_result": "native release, full optimized package, actual Inno compile and actual install all exit0",
+  "build_settings": {
+    "cargo_jobs": 1,
+    "optimization": 2,
+    "lto": false,
+    "codegen_units": 16,
+    "cache_preserved": true,
+    "cargo_clean": false
+  },
+  "test_environment": {
+    "binary": "%LOCALAPPDATA%/Programs/Polymath/Polymath.exe",
+    "POLYMATH_QA_BINARY": "explicit installed path",
+    "profiles": "isolated synthetic QA data",
+    "gui_concurrency": 1,
+    "ffmpeg": "locally installed8.1; process-only PATH",
+    "helper_model_overrides": "cleared to prove adjacent installed runtime discovery"
+  },
+  "tests": [
+    {
+      "command": "python -u tests/native_smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-native-smoke.log"
+    },
+    {
+      "command": "python -u tests/upstream_migration_native.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-upstream_migration_native.log"
+    },
+    {
+      "command": "python -u tests/windows_latex_smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-windows_latex_smoke.log"
+    },
+    {
+      "command": "python -u tests/whiteboard_reopen_native.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-whiteboard_reopen_native.log"
+    },
+    {
+      "command": "python -u tests/windows_video_smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-windows_video_smoke.log"
+    },
+    {
+      "command": "python -u tests/video_editor_e2e.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-video_editor_e2e.log"
+    },
+    {
+      "command": "python -u tests/archive_native.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-archive_native.log"
+    },
+    {
+      "command": "python -u tests/recent_cleanup_native.py",
+      "status": "passed",
+      "exit_code": 0,
+      "evidence": "artifacts/platform-build/installed-recent_cleanup_native.log"
+    },
+    {
+      "command": "python -u tests/windows_ocr_smoke.py",
+      "status": "failed",
+      "exit_code": 1,
+      "expected": "GARDEN LANTERN",
+      "actual_words": [
+        "GARDEN",
+        "LANTERN",
+        "K"
+      ],
+      "finding": "Real OCR false positive over blank pixels; saved invisible text operators verified independently. Exact assertion retained.",
+      "source_integrity": "Original matches deterministic regenerated fixture; decoded source/output rasters identical.",
+      "evidence": "artifacts/platform-build/windows-ocr-known-failure.json"
+    },
+    {
+      "command": "python tests/windows_launch_smoke.py",
+      "status": "passed",
+      "exit_code": 0,
+      "checks": [
+        "Normal spaces-path file launch responsive",
+        "Three normal-launch samples: no owned TCP listeners, discovery files, recorder or dictation children",
+        "Explicit authenticated control listener positively observed only at127.0.0.1",
+        "Exact source path and default global dictation off",
+        "app.window.close returns background:false, exit0, endpoint removed, Actions and console host reaped",
+        "Original fixture unchanged, private profiles removed"
+      ],
+      "evidence": "artifacts/platform-build/windows-launch-smoke-kfmuw78v/receipt.json"
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -p test_windows_*.py -v",
+      "status": "passed",
+      "tests": 7,
+      "evidence": "artifacts/platform-build/windows-final-unit-tests.log"
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -p test_bootstrap_upstreams.py -v",
+      "status": "passed",
+      "tests": 3,
+      "scope": "Windows bootstrap mode/line-ending/hash behavior"
+    },
+    {
+      "command": "cargo fmt --package polymath --package polymath-mobile-ui --package polymath-android-platform --package polymath-pocket-voice -- --check",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File artifacts/platform-build/windows-compress-qa-171637d52e9b474ea15394c65d8ff2c7/run-compression-tests.ps1 -FfmpegPath <installed-FFmpeg-8.1>",
+      "status": "passed",
+      "tests": 5,
+      "scope": "Actual production modules/dependencies; new smaller Office/image/audio/video outputs, unique naming, format validity, originals preserved, executable discovery"
+    },
+    {
+      "command": "python tests/windows_whisper_smoke.py --whisper <installed-baseline-or-AVX2> --model <installed-small-q5_1> --helper <installed-Speech> --receipt <isolated-result>",
+      "status": "passed",
+      "runs": 2,
+      "transcriptions": 4,
+      "seconds": {
+        "direct_baseline": 40.359,
+        "supervised_automatic_avx2": 4.328,
+        "direct_avx2": 4.141,
+        "supervised_forced_baseline": 39.515
+      },
+      "source_integrity": true,
+      "owned_cleanup": true,
+      "microphone_opened": false,
+      "evidence": "artifacts/platform-build/windows-whisper-installed-7aa0bbea167a4969b1077d1f87c15542"
+    },
+    {
+      "command": "PolymathWindowsSpeech.exe --self-test-whisper-selection; PolymathWindowsSpeech.exe --probe-whisper",
+      "status": "passed",
+      "selection_tests": 8,
+      "observed_native_children": [
+        "speech/whisper-cli-avx2.exe",
+        "speech/whisper-cli.exe"
+      ]
+    }
+  ],
+  "focused_checks": [
+    {
+      "area": "Actions",
+      "passed": "13 C# self-checks; registration/conflict1409/release, parent/EOF, timeout75;4 Rust/policy tests;6 real subprocess/recovery/idle cases",
+      "evidence": "artifacts/platform-build/windows-actions-restart-qa/results-final.json"
+    },
+    {
+      "area": "Global dictation",
+      "passed": "11 synthetic focus/identity/lifecycle tests and job-owned descendant cleanup",
+      "limits": "No real microphone, user target or key injection"
+    },
+    {
+      "area": "LaTeX AppContainer",
+      "passed": "7 offline PDF cases, relative include/style/PNG, outside-read/original-write/network denial, path/junction and process-tree cancellation"
+    },
+    {
+      "area": "External workers",
+      "passed": "Real GUI launcher/CUI probe: GetConsoleWindow0, exit0/42, stdout/stderr and spaces/quotes/empty/Unicode arguments preserved",
+      "evidence": "artifacts/platform-build/external tools QA e102c86fb57343999eb2e43fc2eba8c2/receipt.json"
+    },
+    {
+      "area": "Inno validation",
+      "passed": "Actual synthetic directory/ZIP fixtures; tampered DLL/license/config, extras/missing/incomplete/traversal inputs rejected; AST literal version/build safety and range endpoints checked"
+    }
+  ],
+  "visual_inspection": [
+    "target/native-qa/home-light.png",
+    "target/native-qa/settings-voice-light.png",
+    "target/native-qa/writer-light.png",
+    "target/video-editor-qa/timeline.png",
+    "target/windows-latex-qa/run with spaces do8hn1tx/compiled-preview.png"
+  ],
+  "runtimes": {
+    "helpers": [
+      "PolymathWindowsActions.exe",
+      "PolymathWindowsAI.exe",
+      "PolymathWindowsDictation.exe",
+      "PolymathWindowsSandbox.exe",
+      "PolymathWindowsSpeech.exe"
+    ],
+    "whisper_source_revision": "79b11911d9d38c4be2fc7dc8b4efeff3324c090f",
+    "whisper_model_sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+    "selection": "Baseline portable CLI plus guarded AVX2 with CPUID/XGETBV probe; unsupported flags/missing/invalid/rejected/timeout fall back; explicit override exact",
+    "ocr": "Pinned OCRS detection/recognition ONNX with attribution",
+    "latex": "Tectonic0.17.0 and985 cached resource files; capability-free AppContainer; no original project ACL modifications",
+    "upstream_source_pins_changed": false,
+    "unavailable_components": [
+      "local-ai",
+      "neural-voices",
+      "audiobook"
+    ]
+  },
+  "failures_and_blockers": [
+    "Exact OCR recognition regression: extra K in blank gap; real saved operator, unchanged test; see failure receipt.",
+    "Local AI runtime/model transfer failed by two meaningful approaches; no verified assets or real inference, no further automatic retries.",
+    "Neural/custom voice/audiobook blocked by codec licensing, complete source/data verification or private reference embedding.",
+    "Computer Use node_repl/Windows desktop-input driver unavailable: physical keyboard/global hotkeys, OS picker/Save PDF, live selection, microphone capture/insertion, audible narration and IME not accepted.",
+    "Installer and application unsigned; Inno packaging does not establish publisher reputation or guarantee Defender/SmartScreen acceptance.",
+    "Full cargo fmt --all exceeded Windows command-length limit206; package-specific formatting passed instead.",
+    "Original cold0.9.1 host build intentionally stopped after dependency compilation; current0.9.2 warm build succeeded. No obsolete artifact delivered."
+  ],
+  "deliberately_not_done": [
+    "Custom Windows Clipboard History",
+    "Windows Android USB transfer",
+    "macOS/Android artifact rebuild or installation",
+    "Unverified AI/neural runtime redistribution",
+    "Security setting changes or exclusions",
+    "User microphone/clipboard/document capture",
+    "GitHub release upload"
+  ],
+  "recommended_next_steps": [
+    "Manual native picker/Save PDF, real microphone and physical shortcut/focus acceptance with this installer",
+    "Investigate shared OCR detection/recognition blank-region false positive, retaining current reproducer",
+    "Resolve verified local AI assets and neural runtime licensing/private inputs before enabling those features",
+    "Obtain publisher signing certificate before public Windows distribution"
+  ]
+}

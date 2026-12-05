@@ -1,46 +1,63 @@
 # Windows parity acceptance
 
-The user requested a usable Windows build comparable to the Mac edition, including
-speech and local runtimes. The checkout stays in Downloads. Android USB file
-transfer remains macOS-only by request. The user subsequently excluded custom
-Clipboard History on Windows in favor of the built-in Windows feature. This checklist records evidence rather
-than treating a successful compile as application acceptance.
+Windows 0.9.2/build 70 has an Inno Setup installer and a portable x64 ZIP. The
+actual per-user installation was checked against the package, then exercised
+through its explicit authenticated application-control interface. This is a
+usable core desktop candidate with the limitations below, not complete Mac
+feature parity. Source and output remain in Downloads. Custom Clipboard History
+is excluded on Windows by request; Android USB transfer remains Mac-only.
 
-| Area | Windows implementation | Current verification | Remaining acceptance |
-| --- | --- | --- | --- |
-| Native x64 app | MSVC build and validated portable ZIP script | Source/toolchain restored; cold release compiling | Launch final executable, inspect renderer, verify extracted package |
-| Reader / PDF Tools | Shared engines, source/office/image/archive/media tabs | Existing Mac smoke adapted to Windows | Run native smoke, PDF editing/save, page navigation, source preservation |
-| Writer / Sheets / Slides | Shared egui editors | Migration acceptance script available | DOCX/XLSX/PPTX round trips, calculations, CJK/ruby, slideshow exit and work retention |
-| Images | Shared non-destructive editor | Native/migration suites available | Import, edit, export/composition, unchanged original |
-| Whiteboard | Shared canvas and persistence | Existing GUI/unit tests available | Draw/transform/export and save/reopen on Windows |
-| Compress | Shared PDF/Office/image/media compression | `.exe` discovery regression passed | Smaller copies, unchanged originals, duplicate naming, cancellation |
-| Video | Shared timeline; Windows executable discovery and concat manifest fixes | Isolated real FFmpeg two-clip regression passed; full Mac suite ported | Run basic and full app video suites on candidate |
-| English OCR | Native OCRS engine and pinned models | Both models and license verified; three cache tests passed | Bundle models and make scanned PDF searchable |
-| System narration | Windows installed-voice helper and app adapter | Voice enumeration and silent PCM generation/rejection checks passed | PDF, selection, preview, Stop and cleanup in final app |
-| In-app dictation | Windows recorder adapter plus pinned Whisper inputs | Recorder synthetic PCM tests passed; multilingual model verified | Build Whisper, actual local transcription, language/insertion/cleanup |
-| Global dictation | Opt-in Windows hold-to-dictate helper with local Whisper | Eleven synthetic focus/identity/lifecycle checks passed; legacy preferences cannot opt in | Live hold/release, microphone, target insertion and review flow |
-| Clipboard History | Use the built-in Windows feature; custom companion remains Mac-only | Custom Windows source and installer inclusion removed by user request | Ordinary editor copy/paste only |
-| Global Reader / read-aloud shortcuts | Separate Windows Actions helper; explicit registered keys, UIA selection, no clipboard APIs | 13 helper checks, live registration/conflict/release and parent/EOF/quit lifecycle passed; four Rust/policy tests and six subprocess/idle-recovery cases passed | Live accessible selection, physical hotkey dispatch and narration playback |
-| LaTeX | Bundled offline Tectonic, capability-free AppContainer, literal dependency staging | Seven offline PDFs; real include/style/PNG compile; outside read, source write, network, junction and process-tree probes passed | Final app source/PDF view, diagnostics, cancellation and native Save PDF |
-| Ask Polymath | Windows one-shot llama helper, no normal-launch server | Synthetic protocol/lifecycle and two offline cache tests passed | Blocked: two failed runtime/model transfer approaches; no real inference |
-| Neural/custom voices / audiobook | Provisioning provenance captured; unavailable in this candidate | Public model hashes verified; no end-to-end neural inference | Blocked: Lux codec licensing, Piper complete source/data verification, private Raphael embedding; no neural runtime bundled |
-| Windows integration | Ctrl labels and platform availability corrected | Formatting checks passed | Native picker, cross-app clipboard, unsaved Alt+F4, Explorer open/relaunch |
-| Installer | Inno Setup 6 per-user installer and complete package hash verifier | Actual ISCC directory/ZIP fixtures passed; tampered DLL/license/config, extra file and incomplete receipt rejected | Build, verify and install the real application candidate |
+See the [delivery receipt](validation/windows-0.9.2.json) for exact source,
+artifact hashes, changed files, test commands and local evidence paths.
 
-Runtime helpers are tested independently before they are enabled in the app.
-Normal application launch must not start a server or download models. Explicit
-provisioning commands prepare and verify public assets; packaging reuses verified
-local inputs. Synthetic QA profiles must not capture the owner's clipboard or
-microphone.
+| Area | Implemented and tested | Limits / remaining acceptance |
+| --- | --- | --- |
+| Native x64 app | MSVC release build; installed rendering; Home and Settings light/dark screenshots | Native picker, physical keyboard and Explorer interaction need manual acceptance |
+| Reader / PDF Tools | Source, office, image, media and archive routing; PDF rotate/save/reopen; inactive dirty-document close guard; page-layout regression | Broader PDF forms/attachments and printing not revalidated |
+| Writer / Sheets / Slides | DOCX/XLSX/PPTX edit/save/reopen; work retention; CJK ruby; TEXTSPLIT dynamic array; legacy PowerPoint; slideshow start/end | Physical keyboard/IME and multiple displays pending |
+| Images | Non-destructive opening; generated composition/export and reopen; original unchanged | RAW cameras and color-managed printing pending |
+| Whiteboard | Objects persist across two native launches; library rendered; stale object counter repaired on actual save | Physical drawing, transform handles and export interaction not revalidated |
+| Compress | Five production tests passed: smaller new Office/image/audio/video copies, valid formats, unique duplicate names, unchanged originals, executable discovery | Native queue interaction and cancellation not revalidated |
+| Video | Installed basic/full suites passed: preview/pause, trim, reorder, transition, title, split/delete, mixed audio, MP4/M4A, reset, source integrity | Broader codecs pending; repeated-close RSS stayed 173.9 MiB on this fixture |
+| English OCR | Bundled OCRS models loaded; image-only scan saved with invisible searchable text; original unchanged | Exact-text acceptance failed: GARDEN LANTERN gained a spurious K in blank pixels; accuracy issue open |
+| System narration | Installed SAPI voices detected; helper enumeration, WAV generation and invalid-input checks passed; Voice settings rendered | Audible playback, app Preview/Stop and actual selection need manual acceptance |
+| In-app dictation | Windows recorder adapter; pinned multilingual Whisper; installed direct/supervised English file transcription passed | No microphone opened; recording, app insertion and other languages unverified |
+| Global dictation | Explicit opt-in; eleven synthetic focus/identity/lifecycle cases; legacy preferences cannot enable capture; installed CPU selection verified | Live hold/release, microphone, focus changes and target insertion pending |
+| Clipboard History | Custom Windows helper/category/package inclusion removed; built-in Windows history is used separately | Ordinary cross-app copy/paste not revalidated |
+| Global Reader / read-aloud | Separate Actions helper without clipboard APIs; 13 helper checks, registration/conflict/release, EOF/parent cleanup,4 Rust/policy and 6 recovery/idle cases passed | Physical shortcut dispatch and accessible user selection pending |
+| LaTeX | Installed offline compile: relative include, math/table/PNG, PDF preview/replacement, bounded diagnostics, cancellation/cleanup, unchanged source | Native Save PDF dialog and more TeX packages pending; invalid-input diagnostic also contains a Fontconfig warning |
+| LaTeX isolation | Capability-free AppContainer; staged read-only inputs; outside-read, original-write, network, junction, cancellation and seven offline PDF probes passed | No network capability or automatic package downloads |
+| Ask Polymath | Windows one-shot helper/provisioning and synthetic protocol/lifecycle checks implemented | Blocked: two failed runtime/model transfer approaches; no verified runtime/model or real inference bundled |
+| Neural/custom voices / audiobook | Provisioning provenance and public model hashes recorded | Blocked: Lux codec licensing, Piper source/data verification, private Raphael embedding; no distributable neural runtime accepted |
+| Installer | Real Inno compile/install exit 0; 116 installed payload files match ZIP; Start Menu shortcut and HKCU uninstall verified; optional tasks unselected | Unsigned; Inno does not establish Defender/SmartScreen publisher trust |
 
-The Computer Use skill is installed, but its required `node_repl` entry point is
-not exposed in this session. Plugin discovery did not find an available Windows
-UI driver. Application control/rendering and egui interaction tests remain
-available; OS picker and other desktop-input acceptance must remain separately
-identified until exercised.
+The installed speech supervisor chose guarded AVX2 on this host and honored a
+baseline override. The same public 11-second English recording took 4.141 seconds
+directly with AVX2 and 4.328 seconds through the automatic supervisor. Baseline runs
+took 40.359 and 39.515 seconds. All four transcripts matched; owned temporary
+audio/journal/profile cleanup and source integrity passed. Unsupported-CPU
+selection was simulated, not tested on a second CPU.
 
-Windows LaTeX must retain the Mac build's read-only source and network boundary.
-The Windows worker uses a capability-free AppContainer with project
-inputs copied into a job directory. Outside-file, source-write, network and
-cancellation probes passed independently; final app acceptance remains pending. See
-[Microsoft's AppContainer implementation guidance](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer).
+Normal launches must start no server or model downloads. Control requires an
+explicit authenticated loopback endpoint. QA uses synthetic files and isolated
+profiles and must not capture the owner's clipboard or microphone.
+
+The installed launch suite passed a real spaces-path file argument. Three
+ordinary-launch snapshots found no owned TCP listener, discovery file, recorder
+or dictation process. A separate explicit-control launch positively observed
+only its loopback listener, confirmed the exact source path and default global
+dictation off, then closed with exit 0 and background:false. The endpoint,
+Actions helper and invisible Windows console host were removed/reaped. The
+ordinary fixture terminated only its own process; physical title-bar close was
+not injected. Both private profiles were removed and the source was unchanged.
+
+The Computer Use skill's required node_repl entry point is unavailable in this
+session; plugin discovery found no Windows desktop-input driver. Application
+control and renderer screenshots are distinct from OS-input acceptance. Native
+picker, microphone and physical hotkeys remain explicitly untested.
+
+The OCR failure is retained without weakening the exact-word assertion.
+Inspection confirmed K is a real saved text operator over uniformly white
+pixels, and source/saved image rasters match. This is not a PDF parser error.
+Shared OCR accuracy is a follow-up that must preserve the reproducible upstream
+source/patch workflow and other platforms.

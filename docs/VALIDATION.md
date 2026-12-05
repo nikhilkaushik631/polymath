@@ -1,5 +1,43 @@
 # Local validation
 
+## Windows native delivery — 0.9.2/build 70, 2026-12-05
+
+The actual Inno installer compiled and installed with exit 0. All 116 installed
+payload entries matched the ZIP; only Inno's two uninstall files were additional.
+Start Menu and HKCU uninstall metadata matched the installed version and path.
+
+Installed app acceptance passed the general editor suite, five migrated-engine
+cases, offline LaTeX compile/preview/recompile/diagnostics/cancel, Whiteboard
+restart, basic/full Video, ZIP/7z and Recent/preference-migration suites. The
+general suite verified light/dark rendering, dirty-work close protection,
+workspace retention, PDF/DOCX/XLSX/PPTX save/reopen and source preservation.
+Representative screenshots were visually inspected. Five production compression
+tests and focused Rust/C#/PowerShell/bootstrap checks passed separately.
+
+The installed launch suite also passed: a spaced file argument opened Reader,
+ordinary launch had no owned TCP listener/discovery file/recording process over
+three observations, and an explicit-control launch exposed only its authenticated
+loopback listener. Default global dictation stayed off. app.window.close returned
+background:false and exit 0, removed its endpoint and reaped Actions/console-host
+children. Synthetic source integrity and private-profile cleanup passed.
+
+Installed baseline and AVX2 Whisper each transcribed a public 11-second English
+WAV directly and under the actual Speech supervisor. All four transcripts
+matched, automatic AVX2 and explicit baseline selection were observed, and source
+integrity/owned cleanup passed. This does not exercise microphone input.
+
+OCR acceptance **failed** its exact-word assertion: the correct GARDEN LANTERN
+was accompanied by K over a blank region in the saved invisible text layer.
+Decoded source/saved rasters match; the parser and unchanged assertion are
+correct. Searchable-layer generation works, but this recognition defect remains.
+
+Local AI and neural/custom voices/audiobook remain blocked by verified runtime,
+licensing or private asset inputs. Native Windows picker/save dialogs, real
+global keys, cross-app selection and microphone insertion remain untested; no
+desktop-input driver is exposed in this session. The outputs are unsigned.
+See the [full receipt](validation/windows-0.9.2.json) and
+[parity matrix](WINDOWS_PARITY.md) for exact commands, hashes and limitations.
+
 ## Android Reader delivery — 0.9.1/code 69, 2026-12-04
 
 The incremental offline check passed. The optimized host suite passed **25 phone
