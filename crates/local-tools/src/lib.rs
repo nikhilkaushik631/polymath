@@ -12,6 +12,7 @@ mod security;
 mod statistics;
 mod text;
 mod text_extra;
+mod xml;
 
 pub type Parameters = BTreeMap<String, String>;
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
@@ -94,6 +95,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(business::TOOLS)
         .chain(text_extra::TOOLS)
         .chain(mock_data::TOOLS)
+        .chain(xml::TOOLS)
 }
 
 pub fn find(id: &str) -> Option<&'static Tool> {
@@ -143,6 +145,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         text_extra::run(id, input, params)
     } else if mock_data::TOOLS.iter().any(|t| t.id == id) {
         mock_data::run(id, input, params)
+    } else if xml::TOOLS.iter().any(|t| t.id == id) {
+        xml::run(id, input, params)
     } else {
         security::run(id, input, params)
     }?;

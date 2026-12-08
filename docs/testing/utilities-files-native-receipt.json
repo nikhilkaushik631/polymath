@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checked_at_utc": "2026-12-08T22:22:04.180787+00:00",
+  "scope": "macOS Utilities native Open/Save panels using one owned 188-tool candidate and synthetic UTF-8 fixtures",
+  "deviceTested": false,
+  "binary": "/Volumes/PolymathBuildCache/polymath/reader-target/release/polymath",
+  "binary_sha256": "c8ddc7414a7735fcb8207b80d77ad8527e86721697c15f133fddf39726aa3bfb",
+  "test_source": "tests/utilities_files_native.py",
+  "test_source_sha256": "0b573950782c21328dc8b09fbc0d615bd8229fbc6dfb22cd2c3b5f0322e5b331",
+  "reproduction": {
+    "command": [
+      "python3",
+      "tests/utilities_files_native.py",
+      "--binary",
+      "/Volumes/PolymathBuildCache/polymath/reader-target/release/polymath"
+    ],
+    "requirements": "Existing native helper at artifacts/mobile-shell-native/mobile-native-helper and pre-existing macOS Accessibility/event/capture permissions. No compilation or new permission requests.",
+    "budget_seconds": 240
+  },
+  "checks": [
+    {
+      "name": "native-import-cancel-preserves-draft-and-result",
+      "status": "passed"
+    },
+    {
+      "name": "native-import-and-run",
+      "status": "passed"
+    },
+    {
+      "name": "native-export-exact-utf8",
+      "status": "passed"
+    },
+    {
+      "name": "native-reopen-integrity-and-source-unchanged",
+      "status": "passed"
+    }
+  ],
+  "artifact_path": "artifacts/utilities-files-native/run-rv0tnnlb",
+  "full_report": "artifacts/utilities-files-native/run-rv0tnnlb/report.json",
+  "screenshots": [
+    "artifacts/utilities-files-native/run-rv0tnnlb/imported-result.png",
+    "artifacts/utilities-files-native/run-rv0tnnlb/reopened-result.png"
+  ],
+  "synthetic_export": {
+    "bytes": 51,
+    "sha256": "04aa76088b361719e37bd57c34f5f7c1f192cf3ca57312ea41947dca630be4b6",
+    "source_unchanged": true
+  },
+  "isolation": {
+    "unique_private_artifact_directory": true,
+    "owned_endpoint_removed": true,
+    "clipboard_accessed": false,
+    "user_documents_accessed": false,
+    "global_permissions_changed": false
+  },
+  "native_path_flow": "Open/Save sheets inspected within owned PID. Command-Shift-G opens modern GoToWindow/PathTextField. Exact synthetic path is verified before Return; selected synthetic filename or destination folder+filename is verified before accepting.",
+  "input_guard": "Existing compiled helper checks NSWorkspace foreground PID for every native event. Global AXFocusedApplication returned -25204 and is retained as a cached diagnostic only; owned-sheet/field guards remain active.",
+  "limitations": [
+    "Desktop macOS acceptance only; Android document providers, URI grants, lifecycle and touch remain untested.",
+    "English AppKit labels and observed modern GoToWindow identifiers are supported; unfamiliar native panel structures fail explicitly.",
+    "Screenshots are evidence of the exercised flow, not a whole-application design or security audit."
+  ],
+  "visual_review": "Root inspected imported-result.png and reopened-result.png: controls and accented text visible. Emoji renders as a missing-glyph box in this font; byte-exact import/export passed."
+}

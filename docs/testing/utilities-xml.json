@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "scope": "XML Validator and conservative XML Formatter; registered and core-tested in the 190-tool batch",
+  "status": "core_passed",
+  "testSource": "crates/local-tools/src/xml.rs",
+  "dependencies": "quick-xml 0.38.4 and roxmltree 0.20.0, shared with the existing application; both lockfiles updated offline.",
+  "limits": {
+    "inputAndOptionsBytes": 1048576,
+    "outputBytes": 4194304,
+    "elementDepth": 128,
+    "syntaxNodes": 20000,
+    "attributes": 20000
+  },
+  "syntaxContract": "Accept one UTF-8 XML 1.0 document, with an optional initial UTF-8 BOM preserved by formatting. Declaration version must be 1.0 and declared encoding UTF-8 (case-insensitive). Reject all DOCTYPE declarations including empty DTDs, external entities, unknown entity references and malformed XML. Validate namespaces and duplicate expanded attributes with roxmltree after bounded quick-xml preflight. No external resources, DTD/XSD/RelaxNG validation or network access.",
+  "reportContract": "Validator returns JSON with valid, xml_version, encoding, root local name, root_namespace or null, elements, maximum_depth, syntax_nodes and attributes. Syntax nodes count elements, text-event segments, entity-reference events, CDATA, comments and processing instructions; end tags/declaration/document container are excluded. Attributes are counted separately, including namespace declarations. Invalid input produces an error rather than a valid=false report.",
+  "formatContract": "Only reindent eligible element-only layout; plain XML-whitespace text between markup is replaced by LF and selected indentation (2 spaces default, 4 spaces or Tab). XML applications can treat even that whitespace as data; use the validator when no whitespace change is acceptable. Copy mixed-content subtrees, CDATA-containing subtrees and subtrees with direct character/entity-reference text byte-for-byte, including whitespace-only references. Copy text-only and whitespace-only leaves unchanged. Preserve xml:space=preserve and any unrecognized xml:space value as entire subtrees; descendant xml:space=default does not override this conservative preservation. Markup, quote choice, attribute order/spacing/entity spelling, comments, processing instructions, declaration, outer whitespace and BOM retain original source slices. No final newline is added. Reparse the result before returning it.",
+  "cases": [
+    {
+      "id": "xml-validator",
+      "input": "<root><item/></root>",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "valid": true,
+        "xml_version": "1.0",
+        "encoding": "UTF-8",
+        "root": "root",
+        "root_namespace": null,
+        "elements": 2,
+        "maximum_depth": 2,
+        "syntax_nodes": 2,
+        "attributes": 0
+      },
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select xml-validator.",
+        "Reset tool then Clear tool; enter the XML and listed options.",
+        "Run tool, compare complete output and save/reopen. Review preserved mixed content and markup."
+      ]
+    },
+    {
+      "id": "xml-validator",
+      "input": "<p:root xmlns:p='urn:example'><p:item/></p:root>",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "valid": true,
+        "xml_version": "1.0",
+        "encoding": "UTF-8",
+        "root": "root",
+        "root_namespace": "urn:example",
+        "elements": 2,
+        "maximum_depth": 2,
+        "syntax_nodes": 2,
+        "attributes": 1
+      },
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select xml-validator.",
+        "Reset tool then Clear tool; enter the XML and listed options.",
+        "Run tool, compare complete output and save/reopen. Review preserved mixed content and markup."
+      ]
+    },
+    {
+      "id": "xml-formatter",
+      "input": "<root><item id = '1'/><item id='2'/></root>",
+      "parameters": {
+        "indent": "4 spaces"
+      },
+      "expectedExtension": "xml",
+      "expectedEquals": "<root>\n    <item id = '1'/>\n    <item id='2'/>\n</root>",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select xml-formatter.",
+        "Reset tool then Clear tool; enter the XML and listed options.",
+        "Run tool, compare complete output and save/reopen. Review preserved mixed content and markup."
+      ]
+    },
+    {
+      "id": "xml-formatter",
+      "input": "<r><p>Hello <b>world</b>!</p><x/></r>",
+      "parameters": {},
+      "expectedExtension": "xml",
+      "expectedEquals": "<r>\n  <p>Hello <b>world</b>!</p>\n  <x/>\n</r>",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select xml-formatter.",
+        "Reset tool then Clear tool; enter the XML and listed options.",
+        "Run tool, compare complete output and save/reopen. Review preserved mixed content and markup."
+      ]
+    },
+    {
+      "id": "xml-formatter",
+      "input": "<r><p>&#x20;<a/></p><x><![CDATA[  ]]></x></r>",
+      "parameters": {
+        "indent": "Tab"
+      },
+      "expectedExtension": "xml",
+      "expectedEquals": "<r>\n\t<p>&#x20;<a/></p>\n\t<x><![CDATA[  ]]></x>\n</r>",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select xml-formatter.",
+        "Reset tool then Clear tool; enter the XML and listed options.",
+        "Run tool, compare complete output and save/reopen. Review preserved mixed content and markup."
+      ]
+    },
+    {
+      "id": "xml-formatter",
+      "input": "<r><p xml:space='preserve'>  <a><b/></a> </p></r>",
+      "parameters": {},
+      "expectedExtension": "xml",
+      "expectedEquals": "<r>\n  <p xml:space='preserve'>  <a><b/></a> </p>\n</r>",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select xml-formatter.",
+        "Reset tool then Clear tool; enter the XML and listed options.",
+        "Run tool, compare complete output and save/reopen. Review preserved mixed content and markup."
+      ]
+    }
+  ]
+}

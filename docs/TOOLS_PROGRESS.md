@@ -7,27 +7,27 @@ This tracker covers **548 distinct tool IDs** from the existing
 [source baseline](research/jellykit/source-baseline.json). It is updated from the
 current egui source, not a list of delivered installer/APK capabilities.
 
-**188 tools are registered in Utilities; 360 IDs remain outside that registry.**
-All 188 passed 90 core unit tests and seven integration tests, covering 200
-shared positive cases across 188 unique IDs. See the [validation receipt](testing/utilities-validation.md).
+**190 tools are registered in Utilities; 358 IDs remain outside that registry.**
+All 190 passed 95 core unit tests and seven integration tests, covering 206
+shared positive cases across 190 unique IDs. See the [validation receipt](testing/utilities-validation.md).
 The shared Utilities UI suite passed 14 tests at the 171-tool milestone.
 Representative macOS native checks on the 188-tool build, narrow-window visual
-review and whole-host save/reopen checks passed. Utilities picker completion,
-all-form coverage, Android/Windows interaction and new packages remain pending.
+review and whole-host save/reopen checks passed. Native Utilities file-panel checks also passed on that candidate. All-form
+coverage, Android/Windows interaction and new packages remain pending.
 Existing engine mappings are not counted as newly implemented tools; no row
 establishes complete cross-platform parity or a delivered installer/APK.
 
 | Status | IDs | Meaning |
 | --- | ---: | --- |
-| implemented, core passed; UI pending | 188 | Core checks passed; per-tool platform acceptance remains incomplete. Shared UI and representative macOS native checks have separate receipts. |
+| implemented, core passed; UI pending | 190 | Core checks passed; per-tool platform acceptance remains incomplete. Shared UI and representative macOS native checks have separate receipts. |
 | existing capability / unverified | 192 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 168 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 166 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
-Utilities UI groups are Text 65, Data 29, Developer 16, Calculators 39, Design 14,
+Utilities UI groups are Text 65, Data 29, Developer 18, Calculators 39, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 188 registered IDs match the reference inventory, with no extra IDs.
+All 190 registered IDs match the reference inventory, with no extra IDs.
 
-The latest registered batch adds ten [business calculators](../crates/local-tools/src/business.rs),
+The latest registered batch adds [XML validation and conservative formatting](../crates/local-tools/src/xml.rs), with six executable fixtures. The previous batch adds ten [business calculators](../crates/local-tools/src/business.rs),
 five [Unicode text tools](../crates/local-tools/src/text_extra.rs) and two
 [mock-data generators](../crates/local-tools/src/mock_data.rs). Each has documented
 options, limits and executable acceptance fixtures. The preceding 20-tool batch
@@ -35,9 +35,8 @@ added developer/text, IP/random and statistical helpers.
 
 ## Implementation order and completion gates
 
-1. **Complete acceptance for the 188 registered tools:** retain the passing core
-   receipt, shared-UI and representative macOS native receipts; finish Utilities
-   file-picker workflows, remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
+1. **Complete acceptance for the 190 registered tools:** retain the passing core
+   receipt, shared-UI and representative macOS native receipts; finish remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
    a tested Mac/Windows installer or Android APK.
 2. **Complete native text/data/developer helpers:** add bounded Rust operations
    to Utilities where a text form is appropriate, reusing parsers and algorithms.
@@ -87,6 +86,7 @@ or assertions, and export extensions:
 - [Business examples](testing/utilities-business.json).
 - [Unicode presentation examples](testing/utilities-text-extra.json).
 - [Mock JSON/CSV examples](testing/utilities-mock-data.json).
+- [XML examples](testing/utilities-xml.json).
 
 For a manual check, open **Home → Utilities**, search the fixture's tool ID/name,
 use **Reset tool → Clear tool** to start with defaults, enter its input and
@@ -108,7 +108,7 @@ CARGO_BUILD_JOBS=1 cargo test --offline --locked -p polymath-local-tools --test 
 
 The first command covers all registered native tool tests, including the fixture
 suites. The second isolates the 30 Data/Developer examples. These commands are
-instructions; the receipt records the completed 188-tool core run. Core tests do not
+instructions; the receipt records the completed 190-tool core run. Core tests do not
 replace native UI, Android provider, clipboard, lifecycle or packaged-app tests.
 The direct editor accepts 16 KiB; import/API accepts up to 1 MiB including
 options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
@@ -119,7 +119,7 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 | --- | ---: | ---: | ---: | --- |
 | Text | 61 | 51 | 10 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
-| Developer | 91 | 44 | 47 | Utilities / Reader |
+| Developer | 91 | 46 | 45 | Utilities / Reader |
 | Utilities | 79 | 41 | 38 | Utilities |
 | Design | 33 | 14 | 19 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
@@ -129,7 +129,7 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 | Files | 12 | 0 | 12 | Files / Archives / Images |
 | Business | 23 | 6 | 17 | Utilities / Sheets |
 | Social | 17 | 0 | 17 | Utilities / Images / Slides |
-| **Total** | **548** | **188** | **360** | |
+| **Total** | **548** | **190** | **358** | |
 
 ## Per-tool ledger
 
@@ -326,8 +326,8 @@ in this pass.
 | UTM Cleaner<br>`utm-cleaner` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | UTM Link Builder<br>`utm-builder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | UUID Generator<br>`uuid-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
-| XML Formatter<br>`xml-formatter` | Utilities | planned | No standalone XML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| XML Validator<br>`xml-validator` | Utilities | planned | No standalone XML Validator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| XML Formatter<br>`xml-formatter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. Native XML form acceptance pending. |
+| XML Validator<br>`xml-validator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. Native XML form acceptance pending. |
 | YAML Formatter<br>`yaml-formatter` | Utilities | planned | No standalone YAML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | YAML ⇄ JSON<br>`yaml-json` | Utilities | planned | No dedicated YAML ⇄ JSON workflow found. Reader syntax display and internal serde/native-workbook JSON are not this transform/validation capability. |
 

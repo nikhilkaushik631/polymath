@@ -128,7 +128,7 @@ reading actions. Validate 320, 360, 390 and 412 point portrait widths.
 
 ## Utilities workspace
 
-The current egui source exposes 188 registered utilities in a native searchable
+The current egui source exposes 190 registered utilities in a native searchable
 catalogue with a 268-point
 sidebar on desktop, category filtering, favorites and recent tools. The selected
 tool occupies one aligned form with its description, input, options and result;

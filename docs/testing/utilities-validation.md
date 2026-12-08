@@ -2,8 +2,8 @@
 
 ## Scope
 
-Recorded 9 December 2026 for the current egui source: **188 registered native
-utilities**, with **200 shared positive cases covering 188 unique IDs**.
+Recorded 9 December 2026 for the current egui source: **190 registered native
+utilities**, with **206 shared positive cases covering 190 unique IDs**.
 This receipt describes core, UI regression and scoped macOS native checks. It
 does not establish a new DMG, Windows
 installer, Android APK, physical-device acceptance or full inventory parity.
@@ -17,18 +17,18 @@ process at a time, reproduce the core run with:
 CARGO_BUILD_JOBS=1 cargo test --offline --locked -p polymath-local-tools
 ```
 
-The recorded run completed successfully: **90 unit tests and seven integration
+The recorded run completed successfully: **95 unit tests and seven integration
 tests passed; zero failed**. No doctests were defined. The local execution log is
-`/tmp/polymath-utilities-188-confirmed.log` reconfirms the completed run after
-final source adjustments. These temporary local logs are not archived CI
-artifacts. The final quick check passed in
-`/tmp/polymath-utilities-188-quick.log`; scoped `polymath-local-tools` Clippy with
-`-D warnings` passed in `/tmp/polymath-utilities-188-clippy.log`. Existing app and
+`/tmp/polymath-utilities-190-tests.log`. The XML pair adds five unit tests and
+six public-API fixtures, including mixed-content preservation and expansion bounds. These temporary local logs are not archived CI
+artifacts. The full-host quick check passed at 190 tools in
+`/tmp/polymath-utilities-190-quick.log`; scoped `polymath-local-tools` Clippy with
+`-D warnings` passed at 190 tools in `/tmp/polymath-utilities-190-clippy.log`. Existing app and
 upstream warnings remain; this is not a warning-free whole-workspace claim.
 
 | Suite | Tests passed | Scope |
 | --- | ---: | --- |
-| `src/lib.rs` unit suite | 90 | Module behavior, bounds, malformed input and new-batch fixtures |
+| `src/lib.rs` unit suite | 95 | Module behavior, bounds, malformed input and new-batch fixtures |
 | `catalogue_coverage` | 1 | Every registered ID has a shared fixture; no extra IDs |
 | `data_catalogue` | 2 | Coverage and public-API behavior for 30 examples |
 | `numbers_catalogue` | 2 | Coverage and public-API behavior for 48 examples |
@@ -38,8 +38,8 @@ The shared case catalogues comprise [Text/Security](utilities-text-security.json
 (73), [Data](utilities-data.json) (30), [Calculators/Design](utilities-numbers.json)
 (48), [Developer](utilities-developer.json) (12), [IP/random](utilities-network-random.json)
 (8), [Statistics](utilities-statistics.json) (5), [Business](utilities-business.json)
-(10), [Unicode presentation](utilities-text-extra.json) (9) and
-[Mock data](utilities-mock-data.json) (5): nine catalogues in total. Some tools have
+(10), [Unicode presentation](utilities-text-extra.json) (9),
+[Mock data](utilities-mock-data.json) (5), and [XML](utilities-xml.json) (6): ten catalogues in total. Some tools have
 multiple cases. Random output uses structural/range assertions instead of fixed values.
 The fixture status metadata is `core_passed`; this status does not include UI
 or platform acceptance. Updating status metadata did not change test inputs,
@@ -110,11 +110,21 @@ document editing/save/reopen and document/Utilities close guards. Its local log
 is `/tmp/polymath-utilities-188-host-native.log`. These document flows are separate
 from Utilities' system file-picker acceptance.
 
+## Completed native file-panel checks on the 188-tool build
+
+The [file-panel receipt](utilities-files-native-receipt.json) records four passing
+checks against the same candidate: real import cancellation preserves the draft
+and result; UTF-8 import executes correctly; native Save exports the exact 51
+expected bytes; and reimport preserves the source and result. The test uses only
+its owned application and synthetic fixtures. Root visual review confirmed the
+controls and imported/reopened text; the emoji has a missing-glyph box in this
+font, although exact UTF-8 bytes survive import/export. Android providers remain
+untested.
+
 ## Remaining platform checks
 
-The Utilities native file-dialog check passed a real **Cancel** interaction.
-Successful import and export remain pending: the automation's Go to Folder
-interaction is being corrected, so no picker-path success is claimed yet.
+The two XML forms have core coverage but were added after the 188-tool native
+candidate; they do not inherit native XML interaction acceptance.
 Inspect every remaining tool form and test Android lifecycle/providers, IME,
 TalkBack and physical touch scrolling before phone acceptance. Windows-specific
 interaction and packaged DMG/Windows/APK acceptance remain pending. Follow the
@@ -128,5 +138,6 @@ The 171-tool run passed 74 unit tests and seven integration tests in
 `/tmp/polymath-utilities-171-tests.log`, reconfirmed in
 `/tmp/polymath-utilities-171-confirmed.log`. After registering ten business
 calculators, the 181-tool run passed 79 unit tests and seven integration tests in
-`/tmp/polymath-utilities-181-tests.log`. The current 188-tool core receipt above
+`/tmp/polymath-utilities-181-tests.log`. The 188-tool run passed 90 unit tests and seven integration tests in
+`/tmp/polymath-utilities-188-confirmed.log`. The current 190-tool core receipt above
 supersedes those counts without extending the shared-UI or platform receipts.

@@ -2,19 +2,18 @@
 
 ## Availability and rollout
 
-The current egui source includes **188 native Rust utilities**. This catalogue is
+The current egui source includes **190 native Rust utilities**. This catalogue is
 an inventory of implemented operations in `crates/local-tools`, reviewed on
 9 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
-is separate. All 188 operations passed 90 core unit tests and seven integration
-tests, covering 200 shared positive cases. The shared UI suite passed 14 tests
+is separate. All 190 operations passed 95 core unit tests and seven integration
+tests, covering 206 shared positive cases. The shared UI suite passed 14 tests
 at the 171-tool milestone. Representative macOS native checks, visual review,
-sensitive-copy metadata and whole-host save/reopen checks also passed. Utilities
-import/export picker completion, remaining forms, Android/Windows interaction
-and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
+sensitive-copy metadata and whole-host save/reopen checks also passed. Native Utilities import/cancel/export/reopen also passed on the 188-tool candidate.
+Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 188 tool IDs match the 548-item reference inventory: **360 IDs remain outside
+All 190 tool IDs match the 548-item reference inventory: **358 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
@@ -24,12 +23,12 @@ before it counts in this catalogue.
 | --- | ---: |
 | Text | 65 |
 | Data | 29 |
-| Developer | 16 |
+| Developer | 18 |
 | Calculators | 39 |
 | Design | 14 |
 | Security | 15 |
 | Business | 10 |
-| **Total** | **188** |
+| **Total** | **190** |
 
 The remaining inventory IDs, grouped by their original primary category, are:
 
@@ -38,7 +37,7 @@ The remaining inventory IDs, grouped by their original primary category, are:
 | Business | 17 |
 | Data | 4 |
 | Design | 19 |
-| Developer | 47 |
+| Developer | 45 |
 | Files | 12 |
 | Images | 86 |
 | Media | 40 |
@@ -47,7 +46,7 @@ The remaining inventory IDs, grouped by their original primary category, are:
 | Social | 17 |
 | Text | 10 |
 | Utilities | 38 |
-| **Total** | **360** |
+| **Total** | **358** |
 
 The next rollout steps are remaining native text/data/developer operations,
 file-based operations backed by the existing engines, and platform checks for
@@ -317,7 +316,7 @@ has no configurable options; the input described by the tool still applies.
 | CSV to SQL INSERT<br>`csv-to-sql` | Generate ANSI SQL inserts with quoted identifiers. Every CSV cell is a text literal, including empty cells. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>SQL table name (`table`): text; default `records` |
 | SQL INSERT Generator<br>`sql-insert-generator` | Build ANSI SQL statements from a table with column headers. Strings and identifiers are escaped separately. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>SQL table name (`table`): text; default `records` |
 
-### Developer (16)
+### Developer (18)
 
 | Tool / ID | Operation | Options |
 | --- | --- | --- |
@@ -335,9 +334,16 @@ has no configurable options; the input described by the tool still applies.
 | Unicode Inspector<br>`unicode-inspector` | Inspect up to 10,000 Unicode scalars, grapheme count, UTF-8 length and NFC text. Code points reveal invisible characters; this is not a character-name database. | None |
 | IPv4 decimal converter<br>`ip-converter` | Convert IPv4 addresses and unsigned 32-bit decimal integers locally. No hostname lookup. | Direction (`mode`): `IPv4 to unsigned decimal` / `Unsigned decimal to IPv4`; default `IPv4 to unsigned decimal` |
 | Subnet calculator<br>`subnet-calculator` | Summarize an IPv4 or IPv6 CIDR range without listing addresses. First/last include all addresses, not only usable hosts. | None |
-
 | Mock JSON Generator<br>`mock-json` | Generate an ordered array of synthetic row objects from strict typed descriptors; integers remain exact signed 64-bit values. | Rows (`rows`): integer 1–1000; default `10` |
 | Mock CSV Generator<br>`mock-csv` | Generate a header and synthetic rows from the same descriptor schema, preserving column order and quoted embedded newlines. | Rows (`rows`): integer 1–1000; default `10`<br>Delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon`; default `Comma`<br>Null cell text (`null`): text; default empty<br>Spreadsheet formula handling (`formula`): `Prefix formulas` / `Preserve text`; default `Prefix formulas` |
+| XML Validator<br>`xml-validator` | Check UTF-8 XML 1.0 syntax and namespaces; report root, element/attribute counts and maximum depth. Reject DTDs; no schema validation or external-resource loading. | None |
+| XML Formatter<br>`xml-formatter` | Reindent element-only layout; preserve original markup, mixed-content, CDATA, character-reference and xml:space subtrees. | Indentation (`indent`): `2 spaces` / `4 spaces` / `Tab`; default `2 spaces` |
+
+XML tools accept at most 128 element levels, 20,000 syntax nodes and 20,000
+attributes, within the shared input/output limits. Formatting replaces eligible
+layout whitespace with LF indentation; use validation when all whitespace must
+stay unchanged. It preserves the optional initial BOM and adds no final newline.
+See the [XML fixtures](testing/utilities-xml.json) for precise preservation rules.
 
 ### Calculators (39)
 
