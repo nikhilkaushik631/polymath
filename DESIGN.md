@@ -124,3 +124,31 @@ source position. App controls retain the interface font. Select mode lets finger
 drags select text; Scroll mode pans. Reading a PDF page or EPUB chapter never
 requires selecting text first. Raphael preview belongs in Settings and file
 reading actions. Validate 320, 360, 390 and 412 point portrait widths.
+
+
+## Utilities workspace
+
+The current egui source exposes 188 registered utilities in a native searchable
+catalogue with a 268-point
+sidebar on desktop, category filtering, favorites and recent tools. The selected
+tool occupies one aligned form with its description, input, options and result;
+use restrained shared surfaces and one **Run tool** primary action. Long content
+uses a bounded preview with explicit full-result Copy and Save actions.
+Keep descriptions to one or two sentences; detailed formulas and bounds belong
+in the guide or result. Parameter-only calculators omit the unused text editor.
+
+On phones and narrow windows, show either the catalogue or a single scrollable
+form, with **All utilities** as the return action. Use 48-point touch targets,
+visible labels and keyboard focus, and preserve safe areas and IME insets. Keep
+**Reset tool** available even for generators without an input field; confirm
+**Clear tool** before removing input, options and result. Confirm replacement
+before opening the import picker over unsaved work. Persist only favorites and
+recent IDs, never text, results, credentials or secret options. See
+[Utilities](docs/UTILITIES.md) for limits and source rollout status; this design
+does not establish packaged or physical-device acceptance.
+
+The 188-tool macOS mobile-preview build received visual review of top/result
+views at 320×640 and 412×850 in both themes, plus the percentile form. These
+representative checks support the shared layout; they do not certify every
+form, Android rendering or physical touch behavior. See the
+[native receipt](docs/testing/utilities-native-receipt.json).

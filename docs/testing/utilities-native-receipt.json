@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-09",
+  "appVersion": "0.9.2",
+  "toolCount": 188,
+  "status": "passed",
+  "binarySha256": "c8ddc7414a7735fcb8207b80d77ad8527e86721697c15f133fddf39726aa3bfb",
+  "build": "QA-only release dependency cache; Polymath package opt-level=0",
+  "mode": "macOS --mobile-preview",
+  "androidDeviceTested": false,
+  "checks": [
+    {
+      "name": "catalogue-count",
+      "status": "passed"
+    },
+    {
+      "name": "uppercase",
+      "status": "passed"
+    },
+    {
+      "name": "json-exact-large-integer",
+      "status": "passed"
+    },
+    {
+      "name": "parameters-only-preserves-draft",
+      "status": "passed"
+    },
+    {
+      "name": "utm-raw-query-preservation",
+      "status": "passed"
+    },
+    {
+      "name": "nearest-rank-decimal-boundary",
+      "status": "passed"
+    },
+    {
+      "name": "bill-split-exact-cents",
+      "status": "passed"
+    },
+    {
+      "name": "mock-json-exact-sequence",
+      "status": "passed"
+    },
+    {
+      "name": "unicode-script-exceptions",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-percentile-412x850-light",
+      "status": "passed"
+    },
+    {
+      "name": "percentile-phone-form",
+      "status": "captured",
+      "visualReview": "reviewed"
+    },
+    {
+      "name": "utilities-320x640-light-top",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-320x640-light-result",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-320x640-light",
+      "status": "captured",
+      "visualReview": "reviewed"
+    },
+    {
+      "name": "utilities-412x850-light-top",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-412x850-light-result",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-412x850-light",
+      "status": "captured",
+      "visualReview": "reviewed"
+    },
+    {
+      "name": "utilities-320x640-dark-top",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-320x640-dark-result",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-320x640-dark",
+      "status": "captured",
+      "visualReview": "reviewed"
+    },
+    {
+      "name": "utilities-412x850-dark-top",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-412x850-dark-result",
+      "status": "passed"
+    },
+    {
+      "name": "utilities-412x850-dark",
+      "status": "captured",
+      "visualReview": "reviewed"
+    },
+    {
+      "name": "native-uuid-copy",
+      "status": "passed"
+    }
+  ],
+  "limitations": [
+    "Screenshots require human visual review; this script does not grade design quality.",
+    "Android lifecycle, IME, TalkBack and real touch scrolling are not tested.",
+    "Clipboard exclusion metadata is checked, not third-party clipboard manager behavior.",
+    "Only representative forms were inspected, not every one of the 188 tools.",
+    "Native file dialogs have a separate pending receipt.",
+    "No new packaged app/DMG/APK was delivered."
+  ],
+  "localArtifact": "artifacts/utilities-native/run-ozbi9j1l/report.json",
+  "command": "python3 tests/utilities_native.py --binary ../../reader/target/release/polymath"
+}

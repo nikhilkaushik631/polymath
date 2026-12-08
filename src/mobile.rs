@@ -676,6 +676,8 @@ impl Polymath {
                 });
             } else if self.active == Workspace::Slides && self.slides.show.is_some() {
                 // Slides handles Escape and restores the presentation's previous view.
+            } else if self.active == Workspace::Utilities && self.utilities.back() {
+                // Return from a tool to the utility catalogue.
             } else if self.active != Workspace::Home && !self.mobile_reader_fullscreen() {
                 self.next = Some(Workspace::Home);
             }
@@ -1573,6 +1575,7 @@ impl Polymath {
         );
         ui.add_space(12.0);
         let workspaces = [
+            (Workspace::Utilities, "Text, data & calculations"),
             (Workspace::Reader, "Documents & books"),
             (Workspace::Writer, "Write & edit"),
             (Workspace::Sheets, "Calculate & organize"),
@@ -1804,6 +1807,8 @@ impl Polymath {
                 if let Some(v) = &mut self.media {
                     let _ = v.set_fullscreen(ctx, false);
                 }
+            } else if self.active == Workspace::Utilities && self.utilities.back() {
+                // Return from a tool before leaving Utilities.
             } else if self.active != Workspace::Home {
                 self.next = Some(Workspace::Home);
             } else {

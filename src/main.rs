@@ -52,6 +52,7 @@ mod source_view;
 mod storage;
 mod theme_button;
 mod ui_kit;
+mod utilities;
 mod video_editor;
 mod video_pipeline;
 mod video_preview;
@@ -104,6 +105,7 @@ struct Polymath {
     images_error: Option<String>,
     video_editor: video_editor::VideoEditor,
     compressor: compress_view::CompressView,
+    utilities: utilities::Utilities,
     #[cfg(not(target_os = "android"))]
     android_files: android_files::AndroidFiles,
     whiteboard: whiteboard::Whiteboard,
@@ -380,6 +382,7 @@ impl Polymath {
             images_error,
             video_editor: video_editor::VideoEditor::new(),
             compressor: compress_view::CompressView::default(),
+            utilities: utilities::Utilities::default(),
             whiteboard: whiteboard::Whiteboard::default(),
             active: Workspace::Home,
             next: None,
@@ -497,6 +500,7 @@ impl Polymath {
                 self.video_editor.has_unsaved_work() || self.video_editor.has_export_running()
             }
             Workspace::Compress => self.compressor.has_running(),
+            Workspace::Utilities => self.utilities.has_unsaved_work(),
             Workspace::Whiteboard => self.whiteboard.has_unsaved_work(),
             Workspace::Android => self.desktop_transfer_busy(),
         }
@@ -558,6 +562,7 @@ impl Polymath {
                 | Workspace::Images
                 | Workspace::Video
                 | Workspace::Compress
+                | Workspace::Utilities
                 | Workspace::Whiteboard
                 | Workspace::Android
         ) {
@@ -606,7 +611,7 @@ impl Polymath {
                 home_fonts::install(ctx);
                 self.home_theme(ctx);
             }
-            Workspace::Compress => {
+            Workspace::Compress | Workspace::Utilities => {
                 home_fonts::install(ctx);
                 self.home_theme(ctx);
             }
@@ -642,6 +647,7 @@ impl Polymath {
             Workspace::Home
             | Workspace::Video
             | Workspace::Compress
+            | Workspace::Utilities
             | Workspace::Whiteboard
             | Workspace::Android => self.home_theme(ctx),
             Workspace::Reader
@@ -867,6 +873,7 @@ impl Polymath {
                 | Workspace::Reader
                 | Workspace::Video
                 | Workspace::Compress
+                | Workspace::Utilities
                 | Workspace::Whiteboard
                 | Workspace::Android => {}
             }
@@ -1557,7 +1564,7 @@ impl eframe::App for Polymath {
             Workspace::Slides => self.slides.logic(ctx),
             Workspace::Images => self.images.logic(ctx),
             Workspace::Video => {}
-            Workspace::Compress => {}
+            Workspace::Compress | Workspace::Utilities => {}
             Workspace::Whiteboard | Workspace::Android => {}
         }
         if self.active == Workspace::Reader {
@@ -1579,6 +1586,10 @@ impl eframe::App for Polymath {
                     _ => {}
                 }
             }
+        }
+        self.utilities.tick(ctx);
+        if self.utilities.take_preferences_changed() {
+            self.save_preferences();
         }
         self.video_editor.tick(ctx, self.active == Workspace::Video);
         self.compressor.tick(ctx);
@@ -1931,6 +1942,10 @@ impl eframe::App for Polymath {
                 }
                 Workspace::Video => self.video_editor.show(ui, frame, self.dark),
                 Workspace::Compress => self.compressor.show(ui, frame, self.dark),
+                Workspace::Utilities => {
+                    self.utilities
+                        .show(ui, frame, self.dark, self.mobile.enabled)
+                }
                 Workspace::Whiteboard => self.whiteboard.show(ui, frame, self.dark),
                 Workspace::Android => {
                     #[cfg(not(target_os = "android"))]

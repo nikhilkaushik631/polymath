@@ -1,0 +1,496 @@
+{
+  "scope": "Native Data and Developer utility positive-path acceptance fixtures",
+  "status": "core_passed",
+  "how_to_test": "Open Utilities, select the id, choose Reset tool then Clear tool to restore defaults, enter input and the string-valued parameters, Run tool, then compare output and its save extension. Automated tests use this same file. JSON expectations compare parsed values; exact expectations compare complete text including whitespace.",
+  "cases": [
+    {
+      "id": "json-formatter",
+      "purpose": "Sort keys and apply the selected four-space indentation.",
+      "input": "{\"b\":2,\"a\":1}",
+      "parameters": {
+        "indent": "4 spaces"
+      },
+      "extension": "json",
+      "expected": {
+        "kind": "exact",
+        "text": "{\n    \"a\": 1,\n    \"b\": 2\n}"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-minifier",
+      "purpose": "Remove whitespace without rounding a large identifier.",
+      "input": " { \"id\": 123456789012345678901234567890, \"ok\": true } ",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "exact",
+        "text": "{\"id\":123456789012345678901234567890,\"ok\":true}"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-validator",
+      "purpose": "Report a valid object and its UTF-8 byte size.",
+      "input": "{\"ok\":true}",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": {
+          "valid": true,
+          "root_type": "object",
+          "input_bytes": 11
+        }
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-sort-keys",
+      "purpose": "Sort nested object keys while retaining array order.",
+      "input": "{\"z\":[{\"b\":1,\"a\":2}],\"a\":0}",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "exact",
+        "text": "{\n  \"a\": 0,\n  \"z\": [\n    {\n      \"a\": 2,\n      \"b\": 1\n    }\n  ]\n}"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-escape",
+      "purpose": "Escape newline, quotes, tab and a literal backslash.",
+      "input": "line\n\"quoted\"\t\\",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "exact",
+        "text": "\"line\\n\\\"quoted\\\"\\t\\\\\""
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-unescape",
+      "purpose": "Restore control characters and escaped punctuation.",
+      "input": "\"line\\n\\\"quoted\\\"\\t\\\\\"",
+      "parameters": {},
+      "extension": "txt",
+      "expected": {
+        "kind": "exact",
+        "text": "line\n\"quoted\"\t\\"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-flatten",
+      "purpose": "Escape pointer keys and preserve arrays and empty objects.",
+      "input": "{\"a/b\":{\"~\":7},\"arr\":[1,2],\"empty\":{}}",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": {
+          "/a~1b/~0": 7,
+          "/arr": [
+            1,
+            2
+          ],
+          "/empty": {}
+        }
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-unflatten",
+      "purpose": "Reconstruct pointer escapes, arrays and empty objects.",
+      "input": "{\"/a~1b/~0\":7,\"/arr\":[1,2],\"/empty\":{}}",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": {
+          "a/b": {
+            "~": 7
+          },
+          "arr": [
+            1,
+            2
+          ],
+          "empty": {}
+        }
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-path",
+      "purpose": "Traverse a property, wildcard array items and nested properties.",
+      "input": "{\"rows\":[{\"score\":3},{\"score\":9}]}",
+      "parameters": {
+        "path": "$.rows[*].score"
+      },
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": [
+          3,
+          9
+        ]
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-schema",
+      "purpose": "Infer required object properties and deduplicate repeated array types.",
+      "input": "{\"active\":true,\"tags\":[\"a\",\"b\"]}",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "required": [
+            "active",
+            "tags"
+          ],
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-diff",
+      "purpose": "Produce remove, replace and add patch operations.",
+      "input": "{\"a\":1,\"gone\":true}",
+      "parameters": {
+        "revised": "{\"a\":2,\"new\":false}"
+      },
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": [
+          {
+            "op": "remove",
+            "path": "/gone"
+          },
+          {
+            "op": "replace",
+            "path": "/a",
+            "value": 2
+          },
+          {
+            "op": "add",
+            "path": "/new",
+            "value": false
+          }
+        ]
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-to-typescript",
+      "purpose": "Generate a named type with quoted keys and a union array.",
+      "input": "{\"active\":true,\"tags\":[1,\"x\"]}",
+      "parameters": {
+        "type_name": "Sample"
+      },
+      "extension": "ts",
+      "expected": {
+        "kind": "exact",
+        "text": "export type Sample = { \"active\": boolean; \"tags\": Array<number | string>; };\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-to-csv",
+      "purpose": "Order columns, quote commas and represent null as an empty cell.",
+      "input": "[{\"name\":\"a,b\",\"count\":2},{\"name\":\"z\",\"count\":null}]",
+      "parameters": {},
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "count,name\n2,\"a,b\"\n,z\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "json-to-sql",
+      "purpose": "Keep JSON scalar types and escape SQL string apostrophes.",
+      "input": "[{\"active\":true,\"id\":7,\"name\":\"O'Brien\"}]",
+      "parameters": {
+        "table": "items"
+      },
+      "extension": "sql",
+      "expected": {
+        "kind": "exact",
+        "text": "INSERT INTO \"items\" (\"active\", \"id\", \"name\") VALUES (TRUE, 7, 'O''Brien');\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-formatter",
+      "purpose": "Normalize CRLF while preserving quoted delimiters.",
+      "input": "name,note\r\nAda,\"hello, world\"\r\n",
+      "parameters": {},
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "name,note\nAda,\"hello, world\"\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-validator",
+      "purpose": "Validate a rectangular table and expose its header names.",
+      "input": "name,id\nAda,001\n",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": {
+          "valid": true,
+          "rows": 1,
+          "columns": [
+            "name",
+            "id"
+          ]
+        }
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-analyzer",
+      "purpose": "Count distinct values and minimum/maximum character lengths.",
+      "input": "value\na\nbb\na\n",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": {
+          "rows": 3,
+          "column_count": 1,
+          "columns": [
+            {
+              "column": "value",
+              "missing": 0,
+              "distinct": 2,
+              "min_characters": 1,
+              "max_characters": 2
+            }
+          ]
+        }
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-missing",
+      "purpose": "Locate both empty and whitespace-only missing values.",
+      "input": "a,b\nx,\n ,y\n",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": {
+          "rows": 2,
+          "column_count": 2,
+          "columns": [
+            {
+              "column": "a",
+              "missing": 1,
+              "data_rows": [
+                2
+              ]
+            },
+            {
+              "column": "b",
+              "missing": 1,
+              "data_rows": [
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-cleaner",
+      "purpose": "Trim headers/cells, drop empty rows and retain the first duplicate.",
+      "input": " name , value \n Ada , 1 \n , \nAda,1\n",
+      "parameters": {
+        "deduplicate": "Yes"
+      },
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "name,value\nAda,1\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-delimiter-converter",
+      "purpose": "Change delimiters without splitting a quoted cell.",
+      "input": "name,note\nAda,\"a,b\"\n",
+      "parameters": {
+        "output_delimiter": "Semicolon"
+      },
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "name;note\nAda;a,b\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-to-json",
+      "purpose": "Retain leading zeros and parsed quoted cell contents.",
+      "input": "id,note\n001,\"a,b\"\n",
+      "parameters": {},
+      "extension": "json",
+      "expected": {
+        "kind": "json",
+        "value": [
+          {
+            "id": "001",
+            "note": "a,b"
+          }
+        ]
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-to-tsv",
+      "purpose": "Retain an embedded newline in a quoted field.",
+      "input": "name,note\nAda,\"hello\nworld\"\n",
+      "parameters": {},
+      "extension": "tsv",
+      "expected": {
+        "kind": "exact",
+        "text": "name\tnote\nAda\t\"hello\nworld\"\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "tsv-to-csv",
+      "purpose": "Quote a comma introduced into comma-delimited output.",
+      "input": "name\tnote\nAda\ta,b\n",
+      "parameters": {},
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "name,note\nAda,\"a,b\"\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-duplicates",
+      "purpose": "Return repeated copies without the first occurrence.",
+      "input": "id\na\nb\na\na\n",
+      "parameters": {
+        "mode": "Repeated copies"
+      },
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "id\na\na\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-sort-filter",
+      "purpose": "Apply literal filtering before numeric rather than lexical sorting.",
+      "input": "n\n10\n2\n21\n12\n",
+      "parameters": {
+        "contains": "2",
+        "comparison": "Number"
+      },
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "n\n2\n12\n21\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-split-column",
+      "purpose": "Keep the split remainder and fill missing parts with an empty cell.",
+      "input": "full,id\nAda Lovelace Byron,1\nGrace,2\n",
+      "parameters": {
+        "column": "full",
+        "parts": "2"
+      },
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "full_1,full_2,id\nAda,Lovelace Byron,1\nGrace,,2\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-merge-columns",
+      "purpose": "Merge columns in explicitly chosen order and remove originals.",
+      "input": "first,last,id\nAda,Lovelace,1\n",
+      "parameters": {
+        "columns": "[\"last\",\"first\"]",
+        "separator": " / ",
+        "name": "display"
+      },
+      "extension": "csv",
+      "expected": {
+        "kind": "exact",
+        "text": "id,display\n1,Lovelace / Ada\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "csv-to-sql",
+      "purpose": "Preserve CSV text identifiers and escape apostrophes.",
+      "input": "id,name\n001,O'Brien\n",
+      "parameters": {},
+      "extension": "sql",
+      "expected": {
+        "kind": "exact",
+        "text": "INSERT INTO \"records\" (\"id\", \"name\") VALUES ('001', 'O''Brien');\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "sql-insert-generator",
+      "purpose": "Escape an identifier quote separately from text cell literals.",
+      "input": "id\n007\n",
+      "parameters": {
+        "table": "odd\"table"
+      },
+      "extension": "sql",
+      "expected": {
+        "kind": "exact",
+        "text": "INSERT INTO \"odd\"\"table\" (\"id\") VALUES ('007');\n"
+      },
+      "status": "core_passed"
+    },
+    {
+      "id": "sql-in-clause",
+      "purpose": "Build a text IN clause with escaped apostrophes.",
+      "input": "O'Brien\nAlice",
+      "parameters": {},
+      "extension": "sql",
+      "expected": {
+        "kind": "exact",
+        "text": "IN ('O''Brien', 'Alice')"
+      },
+      "status": "core_passed"
+    }
+  ],
+  "schema_version": 1,
+  "test_source": "crates/local-tools/tests/data_catalogue.rs"
+}

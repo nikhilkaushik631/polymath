@@ -16,9 +16,10 @@ pub enum Workspace {
     Compress,
     Whiteboard,
     Android,
+    Utilities,
 }
 impl Workspace {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Home,
         Self::Reader,
         Self::Tools,
@@ -30,6 +31,7 @@ impl Workspace {
         Self::Compress,
         Self::Whiteboard,
         Self::Android,
+        Self::Utilities,
     ];
     pub fn label(self) -> &'static str {
         match self {
@@ -44,6 +46,7 @@ impl Workspace {
             Self::Compress => "Compress",
             Self::Whiteboard => "Whiteboard",
             Self::Android => "Android files",
+            Self::Utilities => "Utilities",
         }
     }
     pub fn accent(self, dark: bool) -> egui::Color32 {
@@ -55,7 +58,7 @@ impl Workspace {
             Self::Slides => ((161, 85, 64), (233, 161, 139)),
             Self::Images => ((142, 104, 49), (224, 192, 128)),
             Self::Video => ((150, 71, 64), (236, 143, 129)),
-            Self::Compress => ((54, 103, 109), (139, 205, 207)),
+            Self::Compress | Self::Utilities => ((54, 103, 109), (139, 205, 207)),
             Self::Whiteboard => ((120, 82, 50), (222, 178, 126)),
         };
         let (r, g, b) = if dark { night } else { light };
@@ -72,7 +75,7 @@ impl Workspace {
             .into_iter()
             .find(|w| w.label().eq_ignore_ascii_case(s))
             .ok_or_else(|| {
-                "workspace must be home, reader, PDF Tools, writer, sheets, slides, images, video, compress, whiteboard, or android"
+                "workspace must be home, reader, PDF Tools, writer, sheets, slides, images, video, compress, whiteboard, utilities, or android"
                     .into()
             })
     }
@@ -107,7 +110,7 @@ impl Workspace {
         match self {
             Self::Home => egui::include_image!("../assets/icons/home.svg"),
             Self::Reader => egui::include_image!("../assets/icons/reader.svg"),
-            Self::Tools => egui::include_image!("../assets/icons/tools.svg"),
+            Self::Tools | Self::Utilities => egui::include_image!("../assets/icons/tools.svg"),
             Self::Writer => egui::include_image!("../assets/icons/writer.svg"),
             Self::Sheets => egui::include_image!("../assets/icons/sheets.svg"),
             Self::Slides => egui::include_image!("../assets/icons/slides.svg"),

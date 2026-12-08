@@ -20,7 +20,7 @@ A control file must not already exist. `POLYMATH_NO_PREFS=1` disables preference
 ## Authoring workflow
 
 1. `polymath_inspect` shows the current workspace and every dirty workspace. Preserve unrelated work.
-2. `polymath_open {path}` opens a read-only Reader tab for every supported file type. `edit:true` deliberately opens the appropriate Writer, Sheets, Slides, Images, or Video editor. CSV and TSV appear as tables in Reader; office formats appear as in-memory PDF previews. ZIP, RAR and 7z archives open in Reader for browsing and explicit extraction. Audio and video play locally in Reader. `polymath_switch {workspace:"images"}` activates the editor. Workspaces are `reader`, `tools` (PDF Tools), `writer`, `sheets`, `slides`, `images`, `video`, `compress`, `whiteboard`, `home`. Compress currently uses its native batch queue and is not exposed as an agent command.
+2. `polymath_open {path}` opens a read-only Reader tab for every supported file type. `edit:true` deliberately opens the appropriate Writer, Sheets, Slides, Images, or Video editor. CSV and TSV appear as tables in Reader; office formats appear as in-memory PDF previews. ZIP, RAR and 7z archives open in Reader for browsing and explicit extraction. Audio and video play locally in Reader. `polymath_switch {workspace:"images"}` activates the editor. Workspaces are `reader`, `tools` (PDF Tools), `writer`, `sheets`, `slides`, `images`, `video`, `compress`, `whiteboard`, `utilities`, `home`. Utilities uses the `app.utilities.*` methods below. Compress currently uses its native batch queue and is not exposed as an agent command.
 3. `polymath_commands {workspace}` returns the real command catalog and parameter descriptions. Inspect this before guessing command names or arguments.
 4. `polymath_execute {workspace,command,params}` runs a command in that editor. `polymath_document {workspace}` inspects the result.
 5. Save to a user-requested path. Reopen or inspect the saved file and render/check it. `polymath_screenshot {path}` captures the whole Polymath window; use a synthetic document for published evidence.
@@ -47,6 +47,10 @@ Full engine/control references remain in the sibling projects:
 | `app.workspace` | `{workspace}` | Preserve sessions and change visible editor |
 | `app.open` | `{path, edit?: bool}` | Open a local file in a Reader tab; `edit:true` enters the appropriate editor |
 | `app.preview` | `{path}` | View a local PDF, office, image, media, archive, source or text file read-only in Reader; office conversion stays in memory |
+| `app.utilities.list` | `{}` | List implemented tool IDs, names, categories, descriptions, input labels and option keys/defaults |
+| `app.utilities.inspect` | `{}` | Inspect selected ID, running status, tool count, complete output, output extension, error and unsaved-work state |
+| `app.utilities.open` | `{id, input?: string, parameters?: {key:string}}` | Select a tool and optionally replace its input or merge explicit option values; opens Utilities without starting execution |
+| `app.utilities.run` | `{id, input?: string, parameters?: {key:string}}` | Select/configure the tool and start asynchronous local execution; poll `app.utilities.inspect` for completion |
 | `app.video.inspect` | `{}` | Inspect the Video editor timeline, audio choice and export state |
 | `app.video.add` | `{path}` | Add a local video clip to the editor timeline and enter Video |
 | `app.video.trim` | `{index:0,start:0.5,end:8.0}` | Set source-relative in/out seconds for a loaded clip |
@@ -89,6 +93,35 @@ Full engine/control references remain in the sibling projects:
 | `app.window.show` | `{}` | Restore and focus the hidden main window |
 | `app.quit.cancel` | `{}` | Dismiss the shared quit prompt |
 | `ui.screenshot` | `{path}` | PNG of the whole Polymath window |
+
+### Native utility automation
+
+These four methods describe the current egui source; discover support in the
+connected binary before relying on them. Use `app.utilities.list` to obtain real
+IDs and option keys; the [catalogue](UTILITIES.md) documents option types and
+allowed choices. All parameter values are strings, including numeric values.
+For example, call `app.utilities.run` with:
+
+```json
+{"id":"json-formatter","input":"{\"count\":2}","parameters":{"indent":"2 spaces"}}
+```
+
+The immediate reply is a state snapshot, not a promise that execution completed.
+Poll `app.utilities.inspect` until `running` is false, then check `error` before
+using `output` and `extension`. Inspection returns the complete output, not the
+16 KiB UI preview. Avoid publishing inspection payloads containing private text
+or credentials. Only one utility operation can run at a time; `open` and `run`
+are rejected while another is active.
+
+Omitting `input` preserves the selected tool's existing input. Supplied option
+keys merge into that session's options; omitted keys retain their current values
+or initial defaults. Supplying input deliberately replaces existing session work,
+so inspect the active session and preserve the owner's work first. API input plus
+option values is limited to 1 MiB of UTF-8; text/number/secret options are limited
+to 4 KiB each, multiline options to 16 KiB, and results to 4 MiB. Unknown option
+keys and invalid values are rejected. Eight in-memory tool sessions share the
+same unsaved-work guard as the UI. No utility method implicitly saves a file or
+copies its result to the clipboard.
 
 Home library scans read metadata only inside folders selected by the owner, without recursion or symlink traversal. Opening a media file also reads supported sibling files in that file's folder for its temporary playback queue; it does not recurse or follow symlinks. Cancel changes nothing. Do not choose folders or bypass permissions on the owner's behalf. Local agent control is not a filesystem sandbox; stay within the user's task and save scope. Document web links require an explicit destination confirmation and then use the macOS default browser.
 

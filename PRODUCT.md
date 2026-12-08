@@ -15,3 +15,25 @@ Neutral surfaces in light and dark modes, with restrained workspace accents: blu
 ## Android development edition
 
 The egui Android host exposes the shared editor suite through phone navigation, touch tool drawers, file tabs and app-owned document storage. Android imports and exports use its system document picker. The phone interface covers every workspace; platform helper parity is tracked separately, especially FFmpeg media, speech, OCR models and clipboard formats. This is a development APK, not a store release. See [Android](docs/ANDROID.md) and [platform builds](docs/PLATFORM_BUILDS.md).
+
+
+## Utilities in the current egui source
+
+Utilities brings 188 native Rust text, data, calculator, design, business and security
+operations into the shared app, including URL/developer, IP/random and statistical
+helpers, exact-decimal business arithmetic and synthetic JSON/CSV generation.
+All 188 have passed core tests. The shared UI passed 14 tests at the 171-tool
+milestone; representative 188-tool macOS native checks and whole-host save/reopen
+checks also passed. This does not certify every tool form, native Utilities
+import/export, Android or Windows. Users search a catalogue, enter or import UTF-8
+text, adjust explicit options and run locally, then review, copy or save the
+result. Existing documents are not changed by running a tool. Desktop uses a
+268-point catalogue sidebar; phones use one scrollable form with 48-point touch
+targets. Eight in-memory sessions preserve work while switching tools, with
+confirmation before reset or replacement. Only favorites and recent tool IDs
+enter preferences; inputs, outputs and secrets do not.
+
+This is source progress, not a new delivered package or a parity claim. The
+[Utilities catalogue](docs/UTILITIES.md) lists every implemented ID, option,
+processing limit and remaining inventory count. Installer/APK delivery and
+physical-device validation remain separate release gates.

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "scope": "Ten local decimal-arithmetic business and everyday calculators. No currency conversion, tax rules or recommendations. Monetary amounts are decimal strings, counts are integers.",
+  "status": "core_passed",
+  "cases": [
+    {
+      "id": "discount-calculator",
+      "input": "",
+      "parameters": {
+        "price": "199.99",
+        "rate": "12.5"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "base": "199.99",
+        "rate_percent": "12.5000",
+        "savings": "25.00",
+        "final_price": "174.99"
+      },
+      "howToTest": [
+        "Open Utilities and select discount-calculator.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "tip-calculator",
+      "input": "",
+      "parameters": {
+        "bill": "47.35",
+        "rate": "18"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "tip": "8.52",
+        "total": "55.87"
+      },
+      "howToTest": [
+        "Open Utilities and select tip-calculator.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "split-bill",
+      "input": "",
+      "parameters": {
+        "total": "10.00",
+        "people": "3"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "people": 3,
+        "lower_share": "3.33",
+        "people_paying_lower_share": 2,
+        "higher_share": "3.34",
+        "people_paying_higher_share": 1
+      },
+      "howToTest": [
+        "Open Utilities and select split-bill.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "unit-price",
+      "input": "",
+      "parameters": {
+        "price_a": "3.99",
+        "quantity_a": "0.75",
+        "price_b": "5.49",
+        "quantity_b": "1"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "unit_price_a": "5.3200",
+        "unit_price_b": "5.4900",
+        "lower_unit_price": "A"
+      },
+      "howToTest": [
+        "Open Utilities and select unit-price.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "commission-calculator",
+      "input": "",
+      "parameters": {
+        "sales": "1234.56",
+        "rate": "7.25"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "commission": "89.51",
+        "remainder": "1145.05"
+      },
+      "howToTest": [
+        "Open Utilities and select commission-calculator.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "markup-calculator",
+      "input": "",
+      "parameters": {
+        "cost": "64.50",
+        "rate": "37.5"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "markup": "24.19",
+        "selling_price": "88.69"
+      },
+      "howToTest": [
+        "Open Utilities and select markup-calculator.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "profit-margin",
+      "input": "",
+      "parameters": {
+        "revenue": "120",
+        "cost": "150"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "profit": "-30.00",
+        "margin_percent": "-25.0000",
+        "markup_percent": "-20.0000"
+      },
+      "howToTest": [
+        "Open Utilities and select profit-margin.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "break-even-calculator",
+      "input": "",
+      "parameters": {
+        "fixed": "1000",
+        "price": "9.99",
+        "variable": "4.50"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "contribution_per_unit": "5.49",
+        "whole_units": 183,
+        "revenue_at_break_even": "1828.17",
+        "surplus_at_break_even": "4.67"
+      },
+      "howToTest": [
+        "Open Utilities and select break-even-calculator.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "cpc-calculator",
+      "input": "",
+      "parameters": {
+        "spend": "12.34",
+        "clicks": "37"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "spend": "12.34",
+        "events": 37,
+        "cost_per_click": "0.3335"
+      },
+      "howToTest": [
+        "Open Utilities and select cpc-calculator.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    },
+    {
+      "id": "cpm-calculator",
+      "input": "",
+      "parameters": {
+        "spend": "12.34",
+        "impressions": "3700"
+      },
+      "expectedExtension": "json",
+      "expectedFields": {
+        "spend": "12.34",
+        "events": 3700,
+        "cost_per_thousand_impressions": "3.3351"
+      },
+      "howToTest": [
+        "Open Utilities and select cpm-calculator.",
+        "Enter the named parameters, choose Run, and compare the JSON fields with expectedFields.",
+        "Confirm the result shows its formula or exact allocation policy and rounding assumptions."
+      ],
+      "status": "core_passed"
+    }
+  ],
+  "inputBounds": {
+    "monetaryAmounts": "Nonnegative decimal, at most 2 fractional digits, maximum 1000000000000.00.",
+    "rates": "At most 4 fractional digits. Discount, tip and commission 0–100%; markup 0–10000%.",
+    "people": "Integer 1–1000000.",
+    "quantities": "Positive decimal, at most 4 fractional digits, maximum 1000000000.",
+    "eventCounts": "Integer 1–1000000000000.",
+    "syntax": "Digits with optional decimal point; no signs, grouping separators or exponents.",
+    "outputPrecision": "Monetary totals 2 decimals; unit prices, CPC, CPM and percentages 4 decimals. Half away from zero; no floating-point money calculations."
+  }
+}

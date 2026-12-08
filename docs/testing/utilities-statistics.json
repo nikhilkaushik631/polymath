@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "scope": "Three registered statistical utilities with passing shared core fixtures; UI/platform acceptance remains separate",
+  "status": "core_passed",
+  "test_source": "crates/local-tools/src/statistics.rs",
+  "how_to_test": "Open Utilities, choose the ID, Reset tool then Clear tool, enter input/parameters and Run tool. Compare parsed JSON fields; numeric outputs allow relative rounding error 1e-12. Save and reopen the JSON output.",
+  "numerics": "Finite IEEE-754 binary64 approximations, not arbitrary precision. At most 10,000 observations. Centered/scaled compensated arithmetic limits overflow/cancellation; ordinary binary64 rounding remains. Nonfinite inputs, nonzero input underflow and overflowing output statistics are errors. Variance underflow is also rejected; use standalone deviation for very small spreads.",
+  "input_policy": "Spaces separate numeric tokens within fields. Commas, semicolons and newlines delimit fields. CRLF counts once; one terminal line ending is accepted. Reject blanks is default; Skip blank fields never skips invalid tokens such as NA, null, NaN or infinity. Decimal point is a period; commas are not thousands separators.",
+  "quantiles": "Linear (type 7): sort n observations, h=(n−1)*p/100, interpolate between floor(h) and ceil(h) using binary64. Nearest rank: select exact decimal rank ceil(n*p/100), clamped to 1..n; coefficient multiplication and decimal shifting avoid binary rounding at rank boundaries without epsilon snapping. The original percentile string is retained in percentile_decimal. Both methods return minimum at 0% and maximum at 100%. Summary median always averages the two middle values for even n; the selected method applies to quartiles.",
+  "summary_policy": "Population variance/deviation divide by n; sample by n−1. Singleton summaries return null for sample values; the standalone Sample deviation reports an error. Modes are all repeated values tied for highest frequency; all-unique data has modes=[] and mode_frequency=1. Summary errors if sum, range or variance is unrepresentable even when a standalone percentile/deviation can succeed.",
+  "cases": [
+    {
+      "id": "percentile-calculator",
+      "input": "0, 10, 20, 30",
+      "parameters": {
+        "percentile": "25",
+        "method": "Linear (type 7)"
+      },
+      "expected": {
+        "count": 4,
+        "skipped_blank_fields": 0,
+        "percentile": 25,
+        "method": "Linear (type 7)",
+        "value": 7.5,
+        "percentile_decimal": "25"
+      },
+      "extension": "json",
+      "status": "core_passed"
+    },
+    {
+      "id": "percentile-calculator",
+      "input": "0, 10, 20, 30",
+      "parameters": {
+        "percentile": "25",
+        "method": "Nearest rank"
+      },
+      "expected": {
+        "count": 4,
+        "skipped_blank_fields": 0,
+        "percentile": 25,
+        "method": "Nearest rank",
+        "value": 0,
+        "percentile_decimal": "25"
+      },
+      "extension": "json",
+      "status": "core_passed"
+    },
+    {
+      "id": "standard-deviation",
+      "input": "1\n2\n3\n",
+      "parameters": {
+        "basis": "Sample"
+      },
+      "expected": {
+        "count": 3,
+        "skipped_blank_fields": 0,
+        "basis": "Sample",
+        "mean": 2,
+        "standard_deviation": 1
+      },
+      "extension": "json",
+      "status": "core_passed"
+    },
+    {
+      "id": "statistics-calculator",
+      "input": "2,4,4,4,5,5,7,9",
+      "parameters": {},
+      "expected": {
+        "count": 8,
+        "skipped_blank_fields": 0,
+        "sum": 40,
+        "mean": 5,
+        "minimum": 2,
+        "maximum": 9,
+        "range": 7,
+        "median": 4.5,
+        "first_quartile": 4,
+        "third_quartile": 5.5,
+        "quantile_method": "Linear (type 7)",
+        "modes": [
+          4
+        ],
+        "mode_frequency": 3,
+        "population_variance": 4,
+        "population_standard_deviation": 2,
+        "sample_variance": 4.571428571428571,
+        "sample_standard_deviation": 2.138089935299395
+      },
+      "extension": "json",
+      "status": "core_passed"
+    },
+    {
+      "id": "standard-deviation",
+      "input": "1,,3",
+      "parameters": {
+        "missing": "Skip blank fields"
+      },
+      "expected": {
+        "count": 2,
+        "skipped_blank_fields": 1,
+        "basis": "Population",
+        "mean": 2,
+        "standard_deviation": 1
+      },
+      "extension": "json",
+      "status": "core_passed"
+    }
+  ]
+}

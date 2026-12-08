@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "scope": "Two bounded synthetic data generators; registered with core acceptance passed. Native UI and platform acceptance pending.",
+  "status": "core_passed",
+  "testSource": "crates/local-tools/src/mock_data.rs",
+  "limits": {
+    "inputAndOptionsBytes": 1048576,
+    "outputBytes": 4194304,
+    "rows": 1000,
+    "fields": 64,
+    "fieldNameBytes": 256,
+    "literalStringBytes": 16384,
+    "optionBytes": 4096
+  },
+  "schemaContract": "Input is an ordered JSON array of field descriptors. Every descriptor requires name and type. sequence requires signed i64 start and step; string requires a string value; boolean requires a boolean value; null permits no other fields; random_integer requires inclusive signed i64 minimum and maximum. No type defaults. Duplicate/unknown/inapplicable keys, duplicate or blank names and the reserved JSON number property name are rejected. Integers never pass through floating point. Strings are literal, not templates. JSON property order and CSV column order follow descriptors.",
+  "outputContract": "JSON is a pretty-printed array of row objects. CSV has a header and LF record terminators; embedded CR/LF and quotes are preserved with quoting. Delimiter Tab saves as tsv; comma/semicolon save as csv. Null cell text defaults empty, so null and empty strings are indistinguishable in default CSV. Set an explicit null marker when needed. Spreadsheet import can coerce numeric-looking text; generated files preserve its literal characters.",
+  "formulaContract": "Prefix formulas is the CSV default: prepend an apostrophe to string/header/null-marker cells beginning with a control character, or whose first non-whitespace character is = + - @. Numeric and boolean fields are unchanged. If this transformation makes two header names identical, generation fails with an explicit error. Preserve text disables this transformation. This conservative handling changes text and is not a universal guarantee about every spreadsheet importer.",
+  "randomContract": "OS randomness with unbiased rejection sampling and bounded retries; no user seed or guaranteed different result. Equal minimum/maximum returns that constant without requesting randomness. All output is synthetic and no personal-data lookup occurs.",
+  "cases": [
+    {
+      "id": "mock-json",
+      "input": "[{\"name\":\"id\",\"type\":\"sequence\",\"start\":9007199254740993,\"step\":1},{\"name\":\"label\",\"type\":\"string\",\"value\":\"001\"},{\"name\":\"active\",\"type\":\"boolean\",\"value\":true},{\"name\":\"empty\",\"type\":\"null\"}]",
+      "parameters": {
+        "rows": "2"
+      },
+      "expectedExtension": "json",
+      "expectedJson": [
+        {
+          "id": 9007199254740993,
+          "label": "001",
+          "active": true,
+          "empty": null
+        },
+        {
+          "id": 9007199254740994,
+          "label": "001",
+          "active": true,
+          "empty": null
+        }
+      ],
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select mock-json.",
+        "Reset tool then Clear tool; enter the schema and listed parameters.",
+        "Run tool and compare the complete output; save and reopen without changing the source."
+      ]
+    },
+    {
+      "id": "mock-csv",
+      "input": "[{\"name\":\"label\",\"type\":\"string\",\"value\":\"a,\\\"b\\\"\\r\\nline\"},{\"name\":\"empty\",\"type\":\"null\"}]",
+      "parameters": {
+        "rows": "1",
+        "null": "NULL"
+      },
+      "expectedExtension": "csv",
+      "expectedEquals": "label,empty\n\"a,\"\"b\"\"\r\nline\",NULL\n",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select mock-csv.",
+        "Reset tool then Clear tool; enter the schema and listed parameters.",
+        "Run tool and compare the complete output; save and reopen without changing the source."
+      ]
+    },
+    {
+      "id": "mock-csv",
+      "input": "[{\"name\":\"formula\",\"type\":\"string\",\"value\":\"=1+1\"},{\"name\":\"id\",\"type\":\"sequence\",\"start\":-2,\"step\":0}]",
+      "parameters": {
+        "rows": "1"
+      },
+      "expectedExtension": "csv",
+      "expectedEquals": "formula,id\n'=1+1,-2\n",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select mock-csv.",
+        "Reset tool then Clear tool; enter the schema and listed parameters.",
+        "Run tool and compare the complete output; save and reopen without changing the source."
+      ]
+    },
+    {
+      "id": "mock-csv",
+      "input": "[{\"name\":\"formula\",\"type\":\"string\",\"value\":\"=1+1\"},{\"name\":\"empty\",\"type\":\"null\"}]",
+      "parameters": {
+        "rows": "1",
+        "formula": "Preserve text",
+        "delimiter": "Tab",
+        "null": "N/A"
+      },
+      "expectedExtension": "tsv",
+      "expectedEquals": "formula\tempty\n=1+1\tN/A\n",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select mock-csv.",
+        "Reset tool then Clear tool; enter the schema and listed parameters.",
+        "Run tool and compare the complete output; save and reopen without changing the source."
+      ]
+    },
+    {
+      "id": "mock-json",
+      "input": "[{\"name\":\"constant\",\"type\":\"random_integer\",\"minimum\":7,\"maximum\":7}]",
+      "parameters": {
+        "rows": "2"
+      },
+      "expectedExtension": "json",
+      "expectedJson": [
+        {
+          "constant": 7
+        },
+        {
+          "constant": 7
+        }
+      ],
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select mock-json.",
+        "Reset tool then Clear tool; enter the schema and listed parameters.",
+        "Run tool and compare the complete output; save and reopen without changing the source."
+      ]
+    }
+  ]
+}

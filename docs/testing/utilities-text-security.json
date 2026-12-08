@@ -1,0 +1,964 @@
+{
+  "schema_version": 1,
+  "scope": [
+    "Text",
+    "Security"
+  ],
+  "instructions": "Open Utilities, select id, paste input and apply options (omitted options use defaults), then Run tool and follow check. The Rust public-API integration test consumes these same cases. These are core behavior tests, not proof of UI or Android device behavior.",
+  "fixture_safety": "All text, addresses, JWTs and keys are synthetic or public standard fixtures. Never use these published keys or fixed AES nonce for real data. No network, document files or OS clipboard are used.",
+  "validation_status": "core_passed",
+  "cases": [
+    {
+      "id": "lowercase",
+      "input": "CAFÉ World!",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "café world!"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "uppercase",
+      "input": "Straße café",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "STRASSE CAFÉ"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "title-case",
+      "input": "hELLO, wORLD!",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Hello, World!"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "sentence-case",
+      "input": "hELLO WORLD! hOW ARE YOU?",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Hello world! How are you?"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "camel-case",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "helloWorld"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "pascal-case",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "HelloWorld"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "snake-case",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "hello_world"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "kebab-case",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "hello-world"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "constant-case",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "HELLO_WORLD"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "dot-case",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "hello.world"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "path-case",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "hello/world"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "slug-generator",
+      "input": "Hello World",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "hello-world"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "case-converter",
+      "input": "Hello World",
+      "options": {
+        "case": "snake_case"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "hello_world"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "word-counter",
+      "input": "One two three.",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "3"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "character-counter",
+      "input": "é 🌍",
+      "options": {},
+      "expected": {
+        "type": "json",
+        "value": {
+          "graphemes": 3,
+          "unicode_scalars": 4,
+          "utf8_bytes": 8,
+          "graphemes_without_whitespace": 2
+        }
+      },
+      "check": "Parse the result as JSON and compare values; object key order and indentation do not matter."
+    },
+    {
+      "id": "line-counter",
+      "input": "a\nb\n",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "2"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "paragraph-counter",
+      "input": "First line\ncontinued\n\nSecond block\n",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "2"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "sentence-counter",
+      "input": "One. Two! Three?",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "3"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "reading-time",
+      "input": "one two three four",
+      "options": {
+        "wpm": "120"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "words": 4,
+          "words_per_minute": 120,
+          "estimated_seconds": 2,
+          "minutes": 0,
+          "remaining_seconds": 2
+        }
+      },
+      "check": "Parse the result as JSON and compare values; object key order and indentation do not matter."
+    },
+    {
+      "id": "text-analyzer",
+      "input": "Hi.\nBye!",
+      "options": {},
+      "expected": {
+        "type": "json",
+        "value": {
+          "words": 2,
+          "graphemes": 8,
+          "unicode_scalars": 8,
+          "utf8_bytes": 8,
+          "lines": 2,
+          "paragraphs": 1,
+          "estimated_sentences": 2
+        }
+      },
+      "check": "Parse the result as JSON and compare values; object key order and indentation do not matter."
+    },
+    {
+      "id": "remove-duplicate-lines",
+      "input": "Cat\ncat\nDog\n",
+      "options": {
+        "case": "Ignore case"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Cat\nDog\n"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "remove-empty-lines",
+      "input": "a\n \n\nb\n",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "a\nb\n"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "remove-extra-spaces",
+      "input": "  a\t b  \n c   d\n",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "a b\nc d\n"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "reverse-lines",
+      "input": "a\nb\n",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "b\na\n"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "sort-lines",
+      "input": "b\nA\nc",
+      "options": {
+        "case": "Ignore case",
+        "order": "Descending"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "c\nb\nA"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "trim-whitespace",
+      "input": " a \n\tb\t",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "a\nb"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "line-numbers",
+      "input": "a\nb\n",
+      "options": {
+        "start": "7",
+        "separator": ": "
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "7: a\n8: b\n"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "whitespace-visualizer",
+      "input": "a \tb\r\n",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "a·→b␍↵\n"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "smart-quotes",
+      "input": "“Hi” ‘there’",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "\"Hi\" 'there'"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "text-cleaner",
+      "input": "  “Hello”   world\r\n next  line  ",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "\"Hello\" world\nnext line"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "find-replace",
+      "input": "cat cat",
+      "options": {
+        "find": "cat",
+        "replacement": "dog",
+        "scope": "First"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "dog cat"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "duplicate-word-finder",
+      "input": "Cat cat dog DOG cat",
+      "options": {},
+      "expected": {
+        "type": "json",
+        "value": [
+          {
+            "text": "cat",
+            "count": 3
+          },
+          {
+            "text": "dog",
+            "count": 2
+          }
+        ]
+      },
+      "check": "Parse the result as JSON and compare values; object key order and indentation do not matter."
+    },
+    {
+      "id": "repeated-phrase-finder",
+      "input": "one two one two",
+      "options": {
+        "words": "2"
+      },
+      "expected": {
+        "type": "json",
+        "value": [
+          {
+            "text": "one two",
+            "count": 2
+          }
+        ]
+      },
+      "check": "Parse the result as JSON and compare values; object key order and indentation do not matter."
+    },
+    {
+      "id": "extract-emails",
+      "input": "Write alice@example.com or bob@example.org.",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "alice@example.com\nbob@example.org"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "extract-urls",
+      "input": "Go (https://example.com/a). Then http://example.org/x!",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "https://example.com/a\nhttp://example.org/x"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "extract-phone-numbers",
+      "input": "Call +1 (212) 555-0199 now.",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "+1 (212) 555-0199"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "extract-numbers",
+      "input": "a=-2.5 and b=+3e2",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "-2.5\n+3e2"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "extract-mentions",
+      "input": "Hi @alice and @βeta; a@example.com",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "@alice\n@βeta"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "extract-hashtags",
+      "input": "#rust #café x#ignored",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "#rust\n#café"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "regex-escape",
+      "input": "a+b?(c).",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "a\\+b\\?\\(c\\)\\."
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "regex-tester",
+      "input": "é 12 x3",
+      "options": {
+        "pattern": "\\d+"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "count": 2,
+          "offset_unit": "UTF-8 bytes",
+          "matches": [
+            {
+              "start": 3,
+              "end": 5,
+              "text": "12"
+            },
+            {
+              "start": 7,
+              "end": 8,
+              "text": "3"
+            }
+          ]
+        }
+      },
+      "check": "Parse the result as JSON and compare values; object key order and indentation do not matter."
+    },
+    {
+      "id": "regex-match-extractor",
+      "input": "ABC 12 def",
+      "options": {
+        "pattern": "[a-z]+",
+        "case": "Ignore case"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "ABC\ndef"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "regex-splitter",
+      "input": "a, b;c",
+      "options": {
+        "pattern": "[,;]\\s*"
+      },
+      "expected": {
+        "type": "json",
+        "value": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "check": "Parse the result as JSON and compare values; object key order and indentation do not matter."
+    },
+    {
+      "id": "base64",
+      "input": "café",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Y2Fmw6k="
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "base64-decode",
+      "input": "Y2Fmw6k=",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "café"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "hex-encoder",
+      "input": "Aé",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "41c3a9"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "hex-decoder",
+      "input": "41 C3 A9",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Aé"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "url-encoder",
+      "input": "a b/é?",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "a%20b%2F%C3%A9%3F"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "url-decoder",
+      "input": "a+b%2F%C3%A9",
+      "options": {
+        "plus": "+ means space"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "a b/é"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "html-entities",
+      "input": "<a x=\"'\">&",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "&lt;a x=&quot;&#39;&quot;&gt;&amp;"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "html-decode",
+      "input": "&lt;&amp;&#x1F30D;&unknown;",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "<&🌍&unknown;"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "base32-encoder",
+      "input": "foo",
+      "options": {
+        "direction": "Encode"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "MZXW6==="
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "text-diff",
+      "input": "a\nb\n",
+      "options": {
+        "other": "a\nc\n"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "  a\n- b\n+ c\n"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "lorem-ipsum",
+      "input": "",
+      "options": {
+        "paragraphs": "2"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "bold-text-generator",
+      "input": "Az09!",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "𝐀𝐳𝟎𝟗!"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "italic-text-generator",
+      "input": "Ahz 1",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "𝐴ℎ𝑧 1"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "bubble-text",
+      "input": "Az09",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Ⓐⓩ⓪⑨"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "strikethrough-text",
+      "input": "é X",
+      "options": {},
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "é̶ X̶"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "hash-generator",
+      "input": "abc",
+      "options": {
+        "algorithm": "SHA-256"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "check": "Compare the entire result, including whitespace, with expected.text."
+    },
+    {
+      "id": "jwt-decoder",
+      "input": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOlsicG9seW1hdGgiLCJvdGhlciJdLCJleHAiOjIwMCwiaWF0Ijo1MCwiaXNzIjoiZml4dHVyZSIsIm5iZiI6NTAsInN1YiI6ImNhdGFsb2d1ZSJ9.TvZJSEAt2LJPzRy9QhU9QcW_nHSw0XJlaIcRHbdRgMQ",
+      "options": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/header/alg": "HS256",
+          "/claims/sub": "catalogue",
+          "/signature_verified": false,
+          "/signature_bytes": 32
+        }
+      },
+      "check": "Parse JSON and compare each JSON Pointer in expected.fields."
+    },
+    {
+      "id": "jwt-generator",
+      "input": "{\"aud\":[\"polymath\",\"other\"],\"exp\":200,\"iat\":50,\"iss\":\"fixture\",\"nbf\":50,\"sub\":\"catalogue\"}",
+      "options": {
+        "key": "CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCw==",
+        "algorithm": "HS256",
+        "key_format": "Base64"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOlsicG9seW1hdGgiLCJvdGhlciJdLCJleHAiOjIwMCwiaWF0Ijo1MCwiaXNzIjoiZml4dHVyZSIsIm5iZiI6NTAsInN1YiI6ImNhdGFsb2d1ZSJ9.TvZJSEAt2LJPzRy9QhU9QcW_nHSw0XJlaIcRHbdRgMQ"
+      },
+      "check": "Compare with the independently computed HMAC-SHA256 compact token. The public dummy key must never secure real data."
+    },
+    {
+      "id": "jwt-inspect",
+      "input": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOlsicG9seW1hdGgiLCJvdGhlciJdLCJleHAiOjIwMCwiaWF0Ijo1MCwiaXNzIjoiZml4dHVyZSIsIm5iZiI6NTAsInN1YiI6ImNhdGFsb2d1ZSJ9.TvZJSEAt2LJPzRy9QhU9QcW_nHSw0XJlaIcRHbdRgMQ",
+      "options": {
+        "key": "CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCw==",
+        "algorithm": "HS256",
+        "key_format": "Base64",
+        "time": "100",
+        "issuer": "fixture",
+        "audience": "polymath"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/signature_verified": true,
+          "/selected_algorithm": "HS256",
+          "/expiration/status": "within_time_constraint",
+          "/not_before/status": "within_time_constraint",
+          "/issued_at/status": "within_time_constraint",
+          "/expected_issuer": "matches",
+          "/expected_audience": "matches"
+        }
+      },
+      "check": "Parse JSON and compare each JSON Pointer in expected.fields."
+    },
+    {
+      "id": "uuid-generator",
+      "input": "",
+      "options": {
+        "count": "3"
+      },
+      "expected": {
+        "type": "uuid",
+        "count": 3
+      },
+      "check": "Three newline-separated lowercase UUIDs, version nibble 4 and variant nibble 8, 9, a or b. Do not compare random values exactly."
+    },
+    {
+      "id": "totp-generator",
+      "input": "",
+      "options": {
+        "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+        "algorithm": "SHA-1",
+        "digits": "8",
+        "period": "30",
+        "time": "59"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/code": "94287082",
+          "/unix_seconds": 59,
+          "/seconds_remaining": 1,
+          "/period_seconds": 30,
+          "/algorithm": "SHA-1"
+        }
+      },
+      "check": "RFC 6238 Appendix B public test secret and timestamp: eight-digit code 94287082, one second remaining."
+    },
+    {
+      "id": "password-generator",
+      "input": "",
+      "options": {
+        "length": "24",
+        "count": "2",
+        "alphabet": "Letters & digits"
+      },
+      "expected": {
+        "type": "random_lines",
+        "count": 2,
+        "length": 24,
+        "alphabet": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+      },
+      "check": "Check line count, Unicode character count per line and allowed alphabet. Leading zeros are valid; random values must not be compared exactly."
+    },
+    {
+      "id": "pin-generator",
+      "input": "",
+      "options": {
+        "length": "8",
+        "count": "3"
+      },
+      "expected": {
+        "type": "random_lines",
+        "count": 3,
+        "length": 8,
+        "alphabet": "0123456789"
+      },
+      "check": "Check line count, Unicode character count per line and allowed alphabet. Leading zeros are valid; random values must not be compared exactly."
+    },
+    {
+      "id": "random-string",
+      "input": "",
+      "options": {
+        "length": "12",
+        "count": "2",
+        "alphabet": "αβγ"
+      },
+      "expected": {
+        "type": "random_lines",
+        "count": 2,
+        "length": 12,
+        "alphabet": "αβγ"
+      },
+      "check": "Check line count, Unicode character count per line and allowed alphabet. Leading zeros are valid; random values must not be compared exactly."
+    },
+    {
+      "id": "random-base64",
+      "input": "",
+      "options": {
+        "count": "2",
+        "bytes": "18"
+      },
+      "expected": {
+        "type": "encoded_lines",
+        "count": 2,
+        "bytes": 18,
+        "encoding": "Base64"
+      },
+      "check": "Decode each line using the selected alphabet; verify decoded byte count and canonical encoding, not random byte values."
+    },
+    {
+      "id": "random-hex",
+      "input": "",
+      "options": {
+        "count": "2",
+        "bytes": "17"
+      },
+      "expected": {
+        "type": "encoded_lines",
+        "count": 2,
+        "bytes": 17,
+        "encoding": "Hex"
+      },
+      "check": "Decode each line using the selected alphabet; verify decoded byte count and canonical encoding, not random byte values."
+    },
+    {
+      "id": "secret-generator",
+      "input": "",
+      "options": {
+        "count": "2",
+        "bytes": "32",
+        "encoding": "Base64URL"
+      },
+      "expected": {
+        "type": "encoded_lines",
+        "count": 2,
+        "bytes": 32,
+        "encoding": "Base64URL"
+      },
+      "check": "Decode each line using the selected alphabet; verify decoded byte count and canonical encoding, not random byte values."
+    },
+    {
+      "id": "text-redactor",
+      "input": "Anna and Ann",
+      "options": {
+        "mode": "Literal terms",
+        "pattern": "Ann\nAnna",
+        "replacement": "[X]"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "[X] and [X]"
+      },
+      "check": "Both full terms should be replaced; longest matching term wins without leaving the trailing a from Anna."
+    },
+    {
+      "id": "encrypt-text",
+      "input": "Synthetic café 🌍",
+      "options": {
+        "key": "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI="
+      },
+      "expected": {
+        "type": "aes_envelope",
+        "plaintext": "Synthetic café 🌍",
+        "decoded_bytes": 48
+      },
+      "check": "Require the v1 AES-256-GCM prefix and valid Base64 with 12 nonce bytes, UTF-8-length ciphertext and a 16-byte tag; decrypt the result with the same public dummy key and compare plaintext. Fresh nonces make ciphertext variable."
+    },
+    {
+      "id": "decrypt-text",
+      "input": "polymath:v1:aes256gcm:ERERERERERERERER4B5FZwWp9E5fvBvWBUNdtdWqjm3Tqn8hnKceTDH+0zL7q9r4",
+      "options": {
+        "key": "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI="
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "Synthetic café 🌍"
+      },
+      "check": "Decrypt the independently generated AES-256-GCM fixture: key 0x42 repeated 32 times, nonce 0x11 repeated 12 times, prefix used as AAD. Fixed nonce and public key are for this test only."
+    }
+  ]
+}

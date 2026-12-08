@@ -15,11 +15,12 @@ name = "polymath_app"
 path = "src/main.rs"
 
 [workspace]
-members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice"]
+members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools"]
 exclude = ["android/native", "vendor/rfd", "vendor/arboard"]
 
 [dependencies]
 polymath-mobile-ui = { path = "crates/mobile-ui" }
+polymath-local-tools = { path = "crates/local-tools" }
 craft = { path = "../framework/craft-libs/crates/craft", default-features = false, features = ["automation", "dialogs", "platform", "pages", "print", "ui", "window"] }
 eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "persistence"] }
 egui = "0.37"

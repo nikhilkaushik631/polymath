@@ -89,6 +89,39 @@ try:
  assert call('app.workspace',{'workspace':'compress'})['workspace']=='compress'
  shot('compress-empty-light')
  call('app.theme',{'dark':True});shot('compress-empty-dark');call('app.theme',{'dark':False})
+ assert call('app.workspace',{'workspace':'utilities'})['workspace']=='utilities'
+ utilities=call('app.utilities.list')['tools']
+ assert len(utilities)==len({tool['id'] for tool in utilities})==188
+ shot('utilities-catalogue-light')
+ call('app.utilities.run',{'id':'uppercase','input':'Polymath café'})
+ deadline=time.monotonic()+10
+ while call('app.utilities.inspect')['running']:
+  if time.monotonic()>deadline:raise RuntimeError('Native utility did not finish')
+  time.sleep(.05)
+ assert call('app.utilities.inspect')['output']=='POLYMATH CAFÉ'
+ shot('utilities-text-light')
+ call('app.theme',{'dark':True});shot('utilities-text-dark');call('app.theme',{'dark':False})
+ call('app.utilities.run',{'id':'json-formatter','input':'{"name":"Polymath","exact":9007199254740993}'})
+ deadline=time.monotonic()+10
+ while call('app.utilities.inspect')['running']:
+  if time.monotonic()>deadline:raise RuntimeError('JSON utility did not finish')
+  time.sleep(.05)
+ assert json.loads(call('app.utilities.inspect')['output'])['exact']==9007199254740993
+ shot('utilities-data-light')
+ for tool_id,source,parameters,expected in (
+  ('utm-cleaner','https://example.com/read?x=a%20b&utm_source=email&x=a+b&flag#part',{},'https://example.com/read?x=a%20b&x=a+b&flag#part'),
+  ('percentile-calculator',','.join(map(str,range(1,101))),{'percentile':'7','method':'Nearest rank'},7),
+ ):
+  call('app.utilities.run',{'id':tool_id,'input':source,'parameters':parameters})
+  deadline=time.monotonic()+10
+  while call('app.utilities.inspect')['running']:
+   if time.monotonic()>deadline:raise RuntimeError(f'{tool_id} did not finish')
+   time.sleep(.05)
+  state=call('app.utilities.inspect')
+  assert not state.get('error'),f'{tool_id}: {state.get("error")}'
+  actual=json.loads(state['output'])['value'] if tool_id=='percentile-calculator' else state['output']
+  assert actual==expected,f'{tool_id}: unexpected output'
+ shot('utilities-percentile-light')
  call('app.workspace',{'workspace':'home'})
  image=out/'visual-audit-image.png';image_fixture(image)
  assert call('app.open',{'path':str(image)})['workspace']=='reader'
@@ -245,7 +278,7 @@ try:
  assert execute('sheets','cell.get',{'cell':'A9'})['value']==43
  assert len(inspect('slides')['slides'])==len(before['slides']['slides'])
  call('app.workspace',{'workspace':'home'})
- result=call('app.quit');assert set(result['dirtyWorkspaces'])>={'reader','writer','sheets','slides'},result
+ result=call('app.quit');assert set(result['dirtyWorkspaces'])>={'reader','writer','sheets','slides','utilities'},result
  time.sleep(.5);assert process.poll() is None;assert call('app.inspect')['quitConfirmation'];shot('unsaved-changes');call('app.quit.cancel')
  execute('reader','file.save')
  deadline=time.monotonic()+15
@@ -261,10 +294,17 @@ try:
  assert execute('sheets','cell.get',{'cell':'A9'})['value']==43
  call('app.workspace',{'workspace':'home'});shot('home-recent')
  (out/'inspection.json').write_text(json.dumps({'initial':states,'edited':before,'final':call('app.inspect')},indent=2))
- assert call('app.inspect')['dirtyWorkspaces']==[]
- call('app.quit');process.wait(timeout=15)
- assert process.returncode==0,process.returncode
- print('PASS: routing, light/dark rendering, repeated switches, inactive-document close guard, save and reopen.',flush=True)
+ # Saved documents are clean; synthetic Utilities scratch inputs deliberately
+ # remain protected. Do not bypass that guard merely to end the test process.
+ assert call('app.inspect')['dirtyWorkspaces']==['utilities']
+ assert call('app.quit')['dirtyWorkspaces']==['utilities']
+ deadline=time.monotonic()+5
+ while not call('app.inspect')['quitConfirmation']:
+  if time.monotonic()>deadline:raise RuntimeError('Utilities scratch work did not block quitting')
+  time.sleep(.1)
+ assert process.poll() is None
+ call('app.quit.cancel')
+ print('PASS: routing, light/dark rendering, repeated switches, document and Utilities close guards, save and reopen. Owned test process is cleaned up below.',flush=True)
 finally:
  if process.poll() is None:process.terminate();process.wait(timeout=15)
  endpoint.unlink(missing_ok=True);log.close();control_dir.cleanup()

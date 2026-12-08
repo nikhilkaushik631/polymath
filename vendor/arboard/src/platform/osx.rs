@@ -290,13 +290,14 @@ impl<'clipboard> Set<'clipboard> {
 
 	pub(crate) fn text(self, data: Cow<'_, str>) -> Result<(), Error> {
 		self.clipboard.clear();
+		// History observers can inspect the pasteboard between writes. Publish the
+		// conceal marker before any text, and fail closed if that write fails.
+		add_clipboard_exclusions(self.clipboard, self.exclude_from_history)?;
 
 		let string_array = NSArray::from_retained_slice(&[ProtocolObject::from_retained(
 			NSString::from_str(&data),
 		)]);
 		let success = unsafe { self.clipboard.pasteboard.writeObjects(&string_array) };
-
-		add_clipboard_exclusions(self.clipboard, self.exclude_from_history);
 
 		if success {
 			Ok(())
@@ -330,7 +331,7 @@ impl<'clipboard> Set<'clipboard> {
 			}
 		}
 
-		add_clipboard_exclusions(self.clipboard, self.exclude_from_history);
+		add_clipboard_exclusions(self.clipboard, self.exclude_from_history)?;
 
 		if success {
 			Ok(())
@@ -349,7 +350,7 @@ impl<'clipboard> Set<'clipboard> {
 		let image_array = NSArray::from_retained_slice(&[ProtocolObject::from_retained(image)]);
 		let success = unsafe { self.clipboard.pasteboard.writeObjects(&image_array) };
 
-		add_clipboard_exclusions(self.clipboard, self.exclude_from_history);
+		add_clipboard_exclusions(self.clipboard, self.exclude_from_history)?;
 
 		if success {
 			Ok(())
@@ -382,7 +383,7 @@ impl<'clipboard> Set<'clipboard> {
 		let objects = NSArray::from_retained_slice(&uri_list);
 		let success = unsafe { self.clipboard.pasteboard.writeObjects(&objects) };
 
-		add_clipboard_exclusions(self.clipboard, self.exclude_from_history);
+		add_clipboard_exclusions(self.clipboard, self.exclude_from_history)?;
 
 		if success {
 			Ok(())
@@ -407,18 +408,25 @@ impl<'clipboard> Clear<'clipboard> {
 	}
 }
 
-fn add_clipboard_exclusions(clipboard: &mut Clipboard, exclude_from_history: bool) {
+fn add_clipboard_exclusions(
+	clipboard: &mut Clipboard,
+	exclude_from_history: bool,
+) -> Result<(), Error> {
 	// On Mac there isn't an official standard for excluding data from clipboard, however
 	// there is an unofficial standard which is to set `org.nspasteboard.ConcealedType`.
 	//
 	// See http://nspasteboard.org/ for details about the community standard.
 	if exclude_from_history {
-		unsafe {
+		let success = unsafe {
 			clipboard
 				.pasteboard
-				.setString_forType(ns_string!(""), ns_string!("org.nspasteboard.ConcealedType"));
+				.setString_forType(ns_string!(""), ns_string!("org.nspasteboard.ConcealedType"))
+		};
+		if !success {
+			return Err(Error::unknown("Could not exclude clipboard content from history"));
 		}
 	}
+	Ok(())
 }
 
 /// Apple-specific extensions to the [`Set`](crate::Set) builder.

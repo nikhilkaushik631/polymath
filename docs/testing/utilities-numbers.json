@@ -1,0 +1,913 @@
+{
+  "schemaVersion": 1,
+  "scope": "Native Utilities: Calculators and Design",
+  "testSource": "crates/local-tools/tests/numbers_catalogue.rs",
+  "status": "core_passed",
+  "note": "Shared core fixtures passed in the 171-tool validation run. Automated assertions validate actual public API outputs. Manual device/UI checks are separate.",
+  "cases": [
+    {
+      "id": "length-converter",
+      "input": "2",
+      "parameters": {
+        "from": "m",
+        "to": "cm"
+      },
+      "expectedContains": [
+        "200 cm"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "200 cm",
+      "howToTest": [
+        "Open Utilities and search for length-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "weight-converter",
+      "input": "3",
+      "parameters": {
+        "from": "kg",
+        "to": "g"
+      },
+      "expectedContains": [
+        "3000 g"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "3000 g",
+      "howToTest": [
+        "Open Utilities and search for weight-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "area-converter",
+      "input": "2",
+      "parameters": {
+        "from": "hectare",
+        "to": "m²"
+      },
+      "expectedContains": [
+        "20000 m²"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "20000 m²",
+      "howToTest": [
+        "Open Utilities and search for area-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "volume-converter",
+      "input": "2",
+      "parameters": {
+        "from": "L",
+        "to": "mL"
+      },
+      "expectedContains": [
+        "2000 mL"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "2000 mL",
+      "howToTest": [
+        "Open Utilities and search for volume-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "speed-converter",
+      "input": "10",
+      "parameters": {
+        "from": "m/s",
+        "to": "km/h"
+      },
+      "expectedContains": [
+        "36 km/h"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "36 km/h",
+      "howToTest": [
+        "Open Utilities and search for speed-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "bytes-converter",
+      "input": "2048",
+      "parameters": {
+        "from": "byte",
+        "to": "KiB"
+      },
+      "expectedContains": [
+        "2 KiB"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "2 KiB",
+      "howToTest": [
+        "Open Utilities and search for bytes-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "temperature-converter",
+      "input": "100",
+      "parameters": {
+        "from": "Celsius",
+        "to": "Fahrenheit"
+      },
+      "expectedContains": [
+        "212 Fahrenheit"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "212 Fahrenheit",
+      "howToTest": [
+        "Open Utilities and search for temperature-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "unit-converter",
+      "input": "2",
+      "parameters": {
+        "from": "hour",
+        "to": "minute"
+      },
+      "expectedContains": [
+        "120 minute"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "120 minute",
+      "howToTest": [
+        "Open Utilities and search for unit-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "number-base-converter",
+      "input": "FF",
+      "parameters": {
+        "from": "16",
+        "to": "2"
+      },
+      "expectedContains": [
+        "11111111"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "11111111",
+      "howToTest": [
+        "Open Utilities and search for number-base-converter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "percentage-calculator",
+      "input": "200",
+      "parameters": {
+        "other": "15",
+        "operation": "Percent of value"
+      },
+      "expectedContains": [
+        "30"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "30",
+      "howToTest": [
+        "Open Utilities and search for percentage-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "percentage-change",
+      "input": "80",
+      "parameters": {
+        "other": "100"
+      },
+      "expectedContains": [
+        "25%"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "25%",
+      "howToTest": [
+        "Open Utilities and search for percentage-change.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "average-calculator",
+      "input": "2, 4, 6",
+      "parameters": {},
+      "expectedContains": [
+        "Count: 3\nMean: 4\nMedian: 4\nMinimum: 2\nMaximum: 6\nRange: 4"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for average-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ],
+      "expectedNumericLines": [
+        {
+          "prefix": "Population standard deviation: ",
+          "value": 1.632993161855452,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "prefix": "Sample standard deviation: ",
+          "value": 2,
+          "absoluteTolerance": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "weighted-average",
+      "input": "10, 30",
+      "parameters": {
+        "weights": "1, 3"
+      },
+      "expectedContains": [
+        "25"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "25",
+      "howToTest": [
+        "Open Utilities and search for weighted-average.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "ratio-calculator",
+      "input": "1920",
+      "parameters": {
+        "other": "1080"
+      },
+      "expectedContains": [
+        "16:9"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "16:9",
+      "howToTest": [
+        "Open Utilities and search for ratio-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "aspect-ratio",
+      "input": "1920",
+      "parameters": {
+        "height": "1080",
+        "target": "1280"
+      },
+      "expectedContains": [
+        "Aspect ratio: 16:9",
+        "New dimensions: 1280 × 720 px",
+        "Rounded height: 720 px"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for aspect-ratio.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "resolution-calculator",
+      "input": "100",
+      "parameters": {
+        "height": "200",
+        "channels": "4"
+      },
+      "expectedContains": [
+        "Pixels: 20000",
+        "Megapixels: 0.02",
+        "Uncompressed bytes: 80000"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for resolution-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "dpi-calculator",
+      "input": "3000",
+      "parameters": {
+        "height": "1500",
+        "dpi": "300"
+      },
+      "expectedContains": [
+        "Inches: 10 × 5",
+        "Centimetres: 25.4 × 12.7"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for dpi-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "gcd-lcm",
+      "input": "12, 18, 30",
+      "parameters": {},
+      "expectedContains": [
+        "GCD: 6\nLCM: 180"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "GCD: 6\nLCM: 180",
+      "howToTest": [
+        "Open Utilities and search for gcd-lcm.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "fraction-calculator",
+      "input": "1/3",
+      "parameters": {
+        "other": "1/6",
+        "operation": "Add"
+      },
+      "expectedContains": [
+        "1/2\nDecimal: 0.5"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "1/2\nDecimal: 0.5",
+      "howToTest": [
+        "Open Utilities and search for fraction-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "modulo-calculator",
+      "input": "-7",
+      "parameters": {
+        "divisor": "3"
+      },
+      "expectedContains": [
+        "2"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "2",
+      "howToTest": [
+        "Open Utilities and search for modulo-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "factorial-calculator",
+      "input": "10",
+      "parameters": {},
+      "expectedContains": [
+        "3628800"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "3628800",
+      "howToTest": [
+        "Open Utilities and search for factorial-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "prime-checker",
+      "input": "104729",
+      "parameters": {},
+      "expectedContains": [
+        "104729 is prime."
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "104729 is prime.",
+      "howToTest": [
+        "Open Utilities and search for prime-checker.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "exponent-calculator",
+      "input": "27",
+      "parameters": {
+        "operation": "Root",
+        "power": "3"
+      },
+      "expectedContains": [
+        "3"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "3",
+      "howToTest": [
+        "Open Utilities and search for exponent-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "logarithm-calculator",
+      "input": "8",
+      "parameters": {
+        "base": "2"
+      },
+      "expectedContains": [
+        "3"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "3",
+      "howToTest": [
+        "Open Utilities and search for logarithm-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "quadratic-solver",
+      "input": "1",
+      "parameters": {
+        "b": "-3",
+        "c": "2"
+      },
+      "expectedContains": [
+        "x₁ = 2\nx₂ = 1"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "x₁ = 2\nx₂ = 1",
+      "howToTest": [
+        "Open Utilities and search for quadratic-solver.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "proportion-calculator",
+      "input": "2",
+      "parameters": {
+        "b": "3",
+        "c": "4"
+      },
+      "expectedContains": [
+        "6"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "6",
+      "howToTest": [
+        "Open Utilities and search for proportion-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "roman-numerals",
+      "input": "XIV",
+      "parameters": {},
+      "expectedContains": [
+        "14"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "14",
+      "howToTest": [
+        "Open Utilities and search for roman-numerals.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "date-difference",
+      "input": "2024-02-28",
+      "parameters": {
+        "end": "2024-03-01"
+      },
+      "expectedContains": [
+        "2 calendar days",
+        "0 full weeks and 2 days"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for date-difference.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "add-days",
+      "input": "2024-02-28",
+      "parameters": {
+        "days": "2"
+      },
+      "expectedContains": [
+        "2024-03-01"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "2024-03-01",
+      "howToTest": [
+        "Open Utilities and search for add-days.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "working-days",
+      "input": "2024-01-05",
+      "parameters": {
+        "end": "2024-01-09"
+      },
+      "expectedContains": [
+        "2 weekdays",
+        "Start inclusive; end exclusive. Saturday and Sunday excluded; holidays included."
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for working-days.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "week-number",
+      "input": "2021-01-01",
+      "parameters": {},
+      "expectedContains": [
+        "2020-W53\nISO weekday: 5 (Monday = 1)"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "2020-W53\nISO weekday: 5 (Monday = 1)",
+      "howToTest": [
+        "Open Utilities and search for week-number.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "unix-timestamp",
+      "input": "0",
+      "parameters": {
+        "mode": "Seconds to UTC"
+      },
+      "expectedContains": [
+        "1970-01-01T00:00:00Z"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "1970-01-01T00:00:00Z",
+      "howToTest": [
+        "Open Utilities and search for unix-timestamp.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "iso-8601-formatter",
+      "input": "2024-02-29 12:34:56",
+      "parameters": {},
+      "expectedContains": [
+        "2024-02-29T12:34:56Z"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "2024-02-29T12:34:56Z",
+      "howToTest": [
+        "Open Utilities and search for iso-8601-formatter.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "duration-calculator",
+      "input": "01:30:00",
+      "parameters": {
+        "other": "00:45:00",
+        "operation": "Add"
+      },
+      "expectedContains": [
+        "02:15:00\nTotal seconds: 8100"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "02:15:00\nTotal seconds: 8100",
+      "howToTest": [
+        "Open Utilities and search for duration-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "color-tools",
+      "input": "#f00",
+      "parameters": {},
+      "expectedContains": [
+        "HEX: #FF0000",
+        "RGB: rgb(255, 0, 0)",
+        "HSL: hsl(0.0000, 100.0000%, 50.0000%)",
+        "HSV: (0.0000°, 100.0000%, 100.0000%)",
+        "Relative luminance: 0.21260000"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for color-tools.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "contrast-checker",
+      "input": "#000000",
+      "parameters": {
+        "background": "#ffffff"
+      },
+      "expectedContains": [
+        "Contrast ratio: 21.0000:1",
+        "AA normal text (4.5:1): Pass",
+        "AAA normal text (7:1): Pass"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for contrast-checker.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "px-to-rem",
+      "input": "24",
+      "parameters": {
+        "root": "16",
+        "mode": "px to rem/em"
+      },
+      "expectedContains": [
+        "1.5 rem/em"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "1.5 rem/em",
+      "howToTest": [
+        "Open Utilities and search for px-to-rem.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "viewport-calculator",
+      "input": "144",
+      "parameters": {
+        "width": "1440",
+        "height": "900",
+        "unit": "vw",
+        "mode": "px to viewport"
+      },
+      "expectedContains": [
+        "10 vw"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "10 vw",
+      "howToTest": [
+        "Open Utilities and search for viewport-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "grid-calculator",
+      "input": "23",
+      "parameters": {},
+      "expectedContains": [
+        "Lower: 16 px\nNearest: 24 px\nUpper: 24 px"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "Lower: 16 px\nNearest: 24 px\nUpper: 24 px",
+      "howToTest": [
+        "Open Utilities and search for grid-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "spacing-calculator",
+      "input": "4",
+      "parameters": {
+        "steps": "3"
+      },
+      "expectedContains": [
+        "0: 0 px\n1: 4 px\n2: 8 px\n3: 12 px\n"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "0: 0 px\n1: 4 px\n2: 8 px\n3: 12 px\n",
+      "howToTest": [
+        "Open Utilities and search for spacing-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "type-scale",
+      "input": "16",
+      "parameters": {
+        "ratio": "2",
+        "steps": "2"
+      },
+      "expectedContains": [
+        "-2: 4 px\n-1: 8 px\n+0: 16 px\n+1: 32 px\n+2: 64 px\n"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "expectedEquals": "-2: 4 px\n-1: 8 px\n+0: 16 px\n+1: 32 px\n+2: 64 px\n",
+      "howToTest": [
+        "Open Utilities and search for type-scale.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "golden-ratio",
+      "input": "100",
+      "parameters": {},
+      "expectedContains": [
+        "Larger part: 61.803398",
+        "Smaller part: 38.196601",
+        "Ratio φ: 1.618033"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for golden-ratio.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "clamp-generator",
+      "input": "16",
+      "parameters": {
+        "max": "32",
+        "min_width": "320",
+        "max_width": "640",
+        "root": "16"
+      },
+      "expectedContains": [
+        "font-size: clamp(1rem, calc(0rem + 5vw), 2rem);"
+      ],
+      "expectedExtension": "css",
+      "status": "core_passed",
+      "expectedEquals": "font-size: clamp(1rem, calc(0rem + 5vw), 2rem);",
+      "howToTest": [
+        "Open Utilities and search for clamp-generator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "responsive-font-calculator",
+      "input": "16",
+      "parameters": {
+        "max": "32",
+        "min_width": "320",
+        "max_width": "640",
+        "root": "16"
+      },
+      "expectedContains": [
+        "font-size: clamp(1rem, calc(0rem + 5vw), 2rem);",
+        "320 px viewport: 16 px text",
+        "400 px viewport: 20 px text",
+        "480 px viewport: 24 px text",
+        "560 px viewport: 28 px text",
+        "640 px viewport: 32 px text"
+      ],
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for responsive-font-calculator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "border-radius",
+      "input": "4",
+      "parameters": {
+        "top_right": "8",
+        "bottom_right": "12",
+        "bottom_left": "16"
+      },
+      "expectedContains": [
+        "border-radius: 4px 8px 12px 16px;"
+      ],
+      "expectedExtension": "css",
+      "status": "core_passed",
+      "expectedEquals": "border-radius: 4px 8px 12px 16px;",
+      "howToTest": [
+        "Open Utilities and search for border-radius.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "css-shadow",
+      "input": "0",
+      "parameters": {
+        "y": "4",
+        "blur": "12",
+        "spread": "-2",
+        "color": "#123456",
+        "inset": "Inset"
+      },
+      "expectedContains": [
+        "box-shadow: inset 0px 4px 12px -2px #123456;"
+      ],
+      "expectedExtension": "css",
+      "status": "core_passed",
+      "expectedEquals": "box-shadow: inset 0px 4px 12px -2px #123456;",
+      "howToTest": [
+        "Open Utilities and search for css-shadow.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "text-shadow-generator",
+      "input": "1",
+      "parameters": {
+        "y": "2",
+        "blur": "3",
+        "color": "#abc"
+      },
+      "expectedContains": [
+        "text-shadow: 1px 2px 3px #AABBCC;"
+      ],
+      "expectedExtension": "css",
+      "status": "core_passed",
+      "expectedEquals": "text-shadow: 1px 2px 3px #AABBCC;",
+      "howToTest": [
+        "Open Utilities and search for text-shadow-generator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    },
+    {
+      "id": "gradient-generator",
+      "input": "#123",
+      "parameters": {
+        "end": "#fff",
+        "angle": "450"
+      },
+      "expectedContains": [
+        "background: linear-gradient(90deg, #112233, #FFFFFF);"
+      ],
+      "expectedExtension": "css",
+      "status": "core_passed",
+      "expectedEquals": "background: linear-gradient(90deg, #112233, #FFFFFF);",
+      "howToTest": [
+        "Open Utilities and search for gradient-generator.",
+        "Enter the input and set the listed parameters; leave other parameters at their defaults.",
+        "Run tool and compare the selectable result with expectedContains; confirm Copy result preserves the complete output."
+      ]
+    }
+  ]
+}

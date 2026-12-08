@@ -40,6 +40,65 @@ impl Polymath {
         let p = &req.params;
         let result = match req.method.as_str() {
             "app.inspect" => control::ok(self.summary()),
+            "app.utilities.list" => control::ok(json!({
+                "tools": polymath_local_tools::tools().map(|tool| json!({
+                    "id": tool.id, "name": tool.name, "category": tool.category,
+                    "description": tool.description, "input_label": tool.input_label,
+                    "fields": tool.fields.iter().map(|field| json!({
+                        "key": field.key, "label": field.label, "default": field.default,
+                        "kind": match field.kind {
+                            polymath_local_tools::FieldKind::Text => "text",
+                            polymath_local_tools::FieldKind::Secret => "secret",
+                            polymath_local_tools::FieldKind::Multiline => "multiline",
+                            polymath_local_tools::FieldKind::Number => "number",
+                            polymath_local_tools::FieldKind::Choice(_) => "choice",
+                        },
+                        "choices": match field.kind {
+                            polymath_local_tools::FieldKind::Choice(choices) => Some(choices),
+                            _ => None,
+                        }
+                    })).collect::<Vec<_>>()
+                })).collect::<Vec<_>>()
+            })),
+            "app.utilities.inspect" => control::ok(self.utilities.inspect()),
+            "app.utilities.open" | "app.utilities.run" => {
+                if self.utilities.is_busy() {
+                    control::error("Wait for the current utility operation to finish")
+                } else {
+                    let result = (|| -> Result<(), String> {
+                        let id = p
+                            .get("id")
+                            .and_then(Value::as_str)
+                            .ok_or("Provide a tool id")?;
+                        self.utilities.select(id)?;
+                        if p.get("input").is_some() || p.get("parameters").is_some() {
+                            let input = p
+                                .get("input")
+                                .map(|value| value.as_str().ok_or("Input must be text"))
+                                .transpose()?
+                                .unwrap_or_else(|| self.utilities.current_input())
+                                .to_owned();
+                            let parameters = p
+                                .get("parameters")
+                                .cloned()
+                                .map(serde_json::from_value)
+                                .transpose()
+                                .map_err(|_| "Parameters must be an object of string values")?
+                                .unwrap_or_default();
+                            self.utilities.set_input(input, parameters)?;
+                        }
+                        self.activate(Workspace::Utilities, ctx);
+                        if req.method == "app.utilities.run" {
+                            self.utilities.start(ctx);
+                        }
+                        Ok(())
+                    })();
+                    match result {
+                        Ok(()) => control::ok(self.utilities.inspect()),
+                        Err(error) => control::error(error),
+                    }
+                }
+            }
             "app.window.close" => {
                 let background = self.close_main_window(ctx);
                 control::ok(json!({"background":background}))
@@ -851,6 +910,15 @@ impl Polymath {
                     Workspace::Compress => control::error(
                         "Compress uses the native queue. Add files in its workspace.",
                     ),
+                    Workspace::Utilities => {
+                        if matches!(req.method.as_str(), "document.inspect" | "ui.inspect") {
+                            control::ok(self.utilities.inspect())
+                        } else {
+                            control::error(
+                                "Use app.utilities.list, app.utilities.open or app.utilities.run",
+                            )
+                        }
+                    }
                     Workspace::Android => control::error(
                         "Android files uses the native USB browser. Select a phone in its workspace.",
                     ),

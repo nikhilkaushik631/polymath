@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "scope": [
+    "Registered Developer and Text helpers"
+  ],
+  "status": "core_passed",
+  "instructions": "Open Utilities, select the ID, reset defaults, enter input/options and run. The module unit test reads these same cases. No network, filesystem or Git actions occur.",
+  "limits": {
+    "combined_input_bytes": 1048576,
+    "output_bytes": 4194304,
+    "query_pairs_or_segments": 10000,
+    "unicode_scalars": 10000,
+    "shuffle_lines": 10000,
+    "url_bytes": 16384,
+    "semver_bytes": 4096
+  },
+  "cases": [
+    {
+      "id": "query-string-parser",
+      "input": "?tag=rust&tag=ui&note=hello+world&empty=",
+      "options": {
+        "plus": "Form space"
+      },
+      "expected": {
+        "type": "json",
+        "value": [
+          [
+            "tag",
+            "rust"
+          ],
+          [
+            "tag",
+            "ui"
+          ],
+          [
+            "note",
+            "hello world"
+          ],
+          [
+            "empty",
+            ""
+          ]
+        ]
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "query-string-builder",
+      "input": "[[\"tag\",\"rust\"],[\"tag\",\"ui\"],[\"note\",\"hello world\"]]",
+      "options": {
+        "space": "Plus",
+        "prefix": "None"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "tag=rust&tag=ui&note=hello+world"
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "url-parser",
+      "input": "https://example.com:8443/a%20b?x=1#part",
+      "options": {},
+      "expected": {
+        "type": "json",
+        "value": {
+          "scheme": "https",
+          "host": "example.com",
+          "port": 8443,
+          "path": "/a%20b",
+          "query": "x=1",
+          "fragment": "part"
+        }
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "utm-builder",
+      "input": "https://example.com/read?lang=en#part",
+      "options": {
+        "source": "newsletter",
+        "medium": "email",
+        "campaign": "winter sale",
+        "existing": "Replace"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "https://example.com/read?lang=en&utm_source=newsletter&utm_medium=email&utm_campaign=winter+sale#part"
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "utm-cleaner",
+      "input": "https://example.com/?x=a%20b&utm_source=email&x=2#part",
+      "options": {
+        "case": "Exact lowercase"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "https://example.com/?x=a%20b&x=2#part"
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "semver-parser",
+      "input": "1.2.3-beta.2+build.7",
+      "options": {},
+      "expected": {
+        "type": "json",
+        "value": {
+          "major": 1,
+          "minor": 2,
+          "patch": 3,
+          "prerelease": "beta.2",
+          "build": "build.7"
+        }
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "semver-calculator",
+      "input": "1.2.3-beta.2+build.7",
+      "options": {
+        "operation": "Bump patch"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "1.2.4"
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "chmod-calculator",
+      "input": "754",
+      "options": {
+        "format": "Octal"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "octal": "754",
+          "symbolic": "rwxr-xr--",
+          "owner": "rwx",
+          "group": "r-x",
+          "other": "r--"
+        }
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "conventional-commit",
+      "input": "preserve draft input",
+      "options": {
+        "type": "fix",
+        "scope": "utilities",
+        "breaking": "No"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "fix(utilities): preserve draft input"
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "code-point-converter",
+      "input": "A🌍",
+      "options": {
+        "direction": "Text to code points"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "txt",
+        "text": "U+0041 U+1F30D"
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "unicode-inspector",
+      "input": "é",
+      "options": {},
+      "expected": {
+        "type": "json",
+        "value": {
+          "graphemes": 1,
+          "scalars": 2,
+          "utf8_bytes": 3,
+          "code_points": [
+            "U+0065",
+            "U+0301"
+          ],
+          "nfc": "é"
+        }
+      },
+      "check": "Compare the complete result; JSON is compared structurally."
+    },
+    {
+      "id": "shuffle-lines",
+      "input": "a\nb\na\n",
+      "options": {
+        "endings": "Preserve"
+      },
+      "expected": {
+        "type": "one_of",
+        "values": [
+          "a\nb\na\n",
+          "a\na\nb\n",
+          "b\na\na\n"
+        ]
+      },
+      "check": "Any listed output is valid, including unchanged input. Preserve duplicate-line multiplicity and final newline; do not require different results across runs. Preserve retains mixed LF/CRLF separators at their original positions; LF normalizes all separators. Bare carriage returns are rejected. For unterminated input containing blank lines, the last entry is chosen uniformly among nonempty entries so blank entries remain representable."
+    }
+  ]
+}

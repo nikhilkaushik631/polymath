@@ -17,6 +17,22 @@ offers narration only when the current document or selection has readable text.
 The APK build and package verification passed, along with 27 focused host tests.
 Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
+## Native utilities in development
+
+The current egui source adds **188 local Rust utilities** for text, structured
+data, calculations, design values, business arithmetic and security tasks. The [Utilities catalogue](docs/UTILITIES.md)
+lists every tool, option and limit. All 188 IDs match the 548-item reference
+inventory, leaving **360 outside this registry**; existing editor coverage is
+tracked separately. This is source progress, not a new installer/APK delivery or
+a feature-parity claim. [Core validation](docs/testing/utilities-validation.md)
+passed for all 188 tools. The shared UI suite passed 14 tests; representative
+macOS native checks, visual review and whole-host save/reopen checks also passed.
+Utilities import/export picker completion, Android/Windows interaction and new
+packages remain pending; see the [scoped receipt](docs/testing/utilities-validation.md).
+
+The [implementation and test tracker](docs/TOOLS_PROGRESS.md) maps all 548 tools
+to their intended workspaces, with status and reproducible test examples.
+
 ## Current delivery status — 5 December 2026
 
 | Area | Available now | Work awaiting validation |

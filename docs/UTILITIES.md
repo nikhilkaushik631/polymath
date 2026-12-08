@@ -1,0 +1,472 @@
+# Utilities
+
+## Availability and rollout
+
+The current egui source includes **188 native Rust utilities**. This catalogue is
+an inventory of implemented operations in `crates/local-tools`, reviewed on
+9 December 2026. It does not describe a newly delivered installer or APK: the
+[release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
+remain the authority for packaged versions and device checks. GPUI integration
+is separate. All 188 operations passed 90 core unit tests and seven integration
+tests, covering 200 shared positive cases. The shared UI suite passed 14 tests
+at the 171-tool milestone. Representative macOS native checks, visual review,
+sensitive-copy metadata and whole-host save/reopen checks also passed. Utilities
+import/export picker completion, remaining forms, Android/Windows interaction
+and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
+
+All 188 tool IDs match the 548-item reference inventory: **360 IDs remain outside
+this registry**, with no extra or mismatched IDs. This is not a claim of feature
+parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
+cover some of those tasks; a task needs its own implementation and validation
+before it counts in this catalogue.
+
+| Registry group | Implemented |
+| --- | ---: |
+| Text | 65 |
+| Data | 29 |
+| Developer | 16 |
+| Calculators | 39 |
+| Design | 14 |
+| Security | 15 |
+| Business | 10 |
+| **Total** | **188** |
+
+The remaining inventory IDs, grouped by their original primary category, are:
+
+| Category | Not in this registry |
+| --- | ---: |
+| Business | 17 |
+| Data | 4 |
+| Design | 19 |
+| Developer | 47 |
+| Files | 12 |
+| Images | 86 |
+| Media | 40 |
+| Pdf | 61 |
+| Security | 9 |
+| Social | 17 |
+| Text | 10 |
+| Utilities | 38 |
+| **Total** | **360** |
+
+The next rollout steps are remaining native text/data/developer operations,
+file-based operations backed by the existing engines, and platform checks for
+each batch. A listed reference task is not an enabled button or a promised
+implementation. Advanced media, image, PDF, network and device operations need
+separate execution paths and validation.
+
+For existing file tools, open images and media in **Reader**. Choose **Edit image**
+to enter **Images**; audio/video timeline editing lives in **Video**, where
+**Add audio → Export audio** produces desktop M4A output. There is no separate
+Audio workspace. Android video export has narrower capabilities and does not
+export audio-only timelines. See the [Images and Media source audit](testing/existing-images-media-audit.md)
+for current entry points and remaining integration work.
+
+## Use a utility
+
+1. Open **Utilities** from Home. Search by task or format, filter by category, or
+   mark frequent tools as favorites. Recent tools help resume the same session.
+2. Choose a tool, enter text or use **Import text file**, and adjust its options.
+   Each tool explains its expected input. Importing over unsaved work first asks
+   whether to keep the input or **Choose replacement file**; the system picker
+   opens only after that choice. Existing options are retained. On narrow
+   screens, **All utilities** returns to the catalogue.
+3. Choose **Run tool**. Processing happens on a worker thread, with one operation at a
+   time. Review the output or error before using it elsewhere.
+4. **Copy result** and **Save result** use the complete output. **Use as input**
+   feeds a result back into the current tool when it fits the input limit.
+
+Only favorites and recent tool IDs are persisted. Up to **eight tool sessions**
+keep inputs, options and results in memory while the app runs; they are not
+restored after restart. Switching workspaces preserves these sessions. Saving or
+copying a result does not save its input and options: the unsaved-work guard
+remains for them until reset. Every tool exposes **Reset tool**, followed by
+**Keep work** or **Clear tool** confirmation. Clearing restores default options
+and removes the input and result. Save anything needed before clearing a session
+or closing the application. Unsaved sessions are not automatically
+replaced to make room for a ninth tool.
+
+## Limits and local operation
+
+| Boundary | Limit and behavior |
+| --- | --- |
+| Direct text entry | 16 KiB of UTF-8; an oversized insertion is rejected, with the previous input retained |
+| Imported or API input | Input plus option values must fit within 1 MiB; larger imported/API text uses a read-only preview |
+| Options | Text, number and secret fields: 4 KiB each; multiline fields: 16 KiB each; the combined 1 MiB limit still applies |
+| Output | At most 4 MiB of UTF-8; individual tools may impose smaller limits |
+| Visible preview | First 16 KiB; processing, Copy result and Save result use the full content |
+| Import format | UTF-8 text; malformed UTF-8 and oversized files are rejected; no PDF, Office, image or binary-file decoding |
+
+KiB means 1,024 bytes and MiB means 1,048,576 bytes; Unicode characters can use
+multiple bytes. Import removes an initial UTF-8 byte-order mark; tools receive
+the resulting text. Unknown option keys and unsupported choice values are rejected.
+
+Operations run locally in Rust without an account, server, cloud request or
+runtime model download. Import reads a chosen file without editing its source;
+export requires an explicit save destination. Android uses the system document
+picker and a bounded temporary import under app-private `utility-inputs`, then
+removes that temporary copy. Utility imports do not add permanent copies to the
+app's Documents library. Save uses the platform's file destination picker.
+Android export staging is removed after use; startup also removes abandoned
+generated staging files left by a force-stop, without recursively deleting
+unrelated folders or following symlinks.
+
+Inputs and outputs are not written to preferences. Copying a result deliberately
+places it on the system clipboard. Security tools route both **Copy result**
+and keyboard selection copy/cut through the sensitive clipboard path. On macOS
+and Windows this requests exclusion from history; Windows also requests
+exclusion from cloud clipboard sync. Polymath honors supported history-exclusion
+metadata. Android marks the clip sensitive so supported system versions redact
+its clipboard preview. These flags are advisory: third-party clipboard managers
+may ignore them. Secret fields are masked visually; generated keys, tokens and
+codes remain visible wherever explicitly pasted or saved.
+
+## Format and algorithm boundaries
+
+JSON operations and JWT parsing reject the reserved property name
+`$serde_json::private::Number`, including escaped spellings, instead of allowing
+the number parser to change an object into a number. JSON Flatten and Unflatten
+share a 64-segment path limit.
+
+- **Text:** Unicode-aware operations follow each tool's description. Sentence
+  counts and sentence/title casing are mechanical estimates. Slugs do not
+  transliterate. Regex tools use Rust regex syntax, without lookaround or
+  backreferences.
+- **Unicode presentation:** Styled output changes Unicode characters, not fonts;
+  rendering and screen-reader pronunciation vary. Supported-style decoding covers
+  mathematical forms, circled letters/digits 0–20 and fullwidth forms. NFKC is
+  opt-in and can alter meaning. Small-cap decoding is optional and loses case.
+  Upside-down text preserves LF/CRLF line endings and rejects bare CR; reversal
+  can create new grapheme boundaries and is not guaranteed to be reversible.
+- **Synthetic data:** Mock schemas contain 1–64 ordered field descriptors with
+  unique nonblank names up to 256 UTF-8 bytes. `sequence` requires signed i64
+  `start` and `step`; `string`/`boolean` require a matching `value`; `null` has
+  no extra properties; `random_integer` requires inclusive i64 `minimum` and
+  `maximum`. Duplicate, unknown, inapplicable and mistyped properties are errors;
+  sequence endpoints must remain in range. String literals are at most 16 KiB;
+  rows are 1–1000 and output streams into the shared 4 MiB bound. Random values
+  use OS entropy with unbiased rejection sampling. CSV has LF record endings;
+  an empty null marker makes null indistinguishable from an empty string.
+  Formula prefixing applies to risky string/header/null cells, not numeric
+  fields; header collisions after prefixing are rejected. This changes text and
+  cannot guarantee behavior in every spreadsheet importer.
+- **JSON:** Duplicate object keys are rejected and numbers retain their original
+  precision. Flattening uses RFC 6901 pointer keys and leaves arrays intact;
+  unflattening rejects conflicting paths. Paths are limited to 64 segments.
+  JSONPath supports property, index and wildcard steps, with at most 20,000
+  matches; filters, slices and recursive descent are unsupported. JSON Diff
+  emits an RFC 6902 patch and replaces changed arrays as a whole. Schema and
+  TypeScript generation infer from examples; they do not prove a complete data
+  contract. Inferred schemas use Draft 2020-12.
+- **CSV/TSV:** Tables must be rectangular, with valid quoting and unique nonempty
+  headers; limits are 200,000 cells including headers and 2,048 columns.
+  CSV-to-JSON keeps cell values as strings, including leading zeros. JSON-to-CSV
+  represents absent/null values as empty cells and nested values as JSON text.
+  Review those distinctions before round-tripping. Numeric sorting compares
+  decimal values without converting them to floating point. Column splitting
+  allows 2–64 parts and keeps the remainder in the last part.
+- **SQL:** Generators quote identifiers and escape text; they only produce SQL
+  text and never connect to or execute against a database. CSV cells remain
+  strings; JSON scalar values retain their types. Nested JSON values are rejected
+  for SQL inserts. Review the generated ANSI-style syntax for the target engine.
+- **Numbers and dates:** Each calculator has explicit units and domains. Working
+  days exclude weekends, not public holidays. Date-time tools use UTC without
+  local time zones or leap seconds. Design color tools accept opaque sRGB colors;
+  contrast results do not assess an entire interface's accessibility.
+- **URL and developer helpers:** HTTP(S) URL input/output is limited to 16 KiB;
+  no address is contacted. Query tools preserve duplicate keys and order, reject
+  malformed escapes/UTF-8 and accept up to 10,000 segments/pairs. URL inspection
+  normalizes host/path; UTM tools preserve unrelated raw query components.
+  Semantic versions use strict SemVer, up to 4 KiB; comparison ignores build
+  metadata. Permissions cover nine ordinary Unix bits, with no filesystem change.
+  Unicode tools and line shuffle accept up to 10,000 scalars/lines respectively.
+- **IP and random helpers:** CIDR summaries calculate IPv4/IPv6 ranges without
+  enumerating addresses or resolving hosts. First/last include every address,
+  not just usable hosts. Random tools use OS randomness, accept up to 1,000
+  results and 10,000 picker entries, and preserve duplicate-entry policy.
+  Integer bounds are inclusive signed 64-bit values; dice have 2–1,000,000 sides.
+- **Statistics:** The three statistical tools accept up to 10,000 finite numeric
+  observations with explicit reject/skip-blank policy; invalid values are never
+  skipped. Values use approximate 64-bit floating point. Linear type-7 quantiles
+  interpolate at `(n−1) × p/100`; nearest rank uses exact decimal percentile
+  arithmetic for `ceil(n × p/100)`, with endpoints returning min/max. Sample
+  deviation requires two values; summary sample statistics are null for one.
+  Summary overflow and variance underflow produce errors rather than silent loss.
+- **Security:** Hashing covers exact UTF-8 text, not arbitrary binary files.
+  SHA-1 is for legacy checksums. JWT decoding does not verify signatures; JWT
+  signing/inspection supports pinned HS256/HS384/HS512, not asymmetric algorithms.
+  Inspection reports signature and claim checks separately and is not an
+  authentication decision. TOTP is a snapshot: rerun for the next time window.
+  Random generators use operating-system entropy; allowed character classes
+  are not guaranteed to appear in every generated password.
+- **Encryption and redaction:** Encrypt Text uses AES-256-GCM, a fresh nonce and
+  a separately supplied 32-byte Base64 key, with a 750 KiB plaintext limit.
+  Decrypt Text accepts only the versioned Polymath envelope and rejects modified
+  data or wrong keys. There is no password recovery. Text Redactor replaces
+  matching text; it does not securely redact PDFs/images or guarantee all
+  sensitive data has been found.
+
+## Implemented catalogue
+
+IDs identify the actual registered operation. Options below show the UI label,
+parameter key, allowed choices or field type, and default. “None” means the tool
+has no configurable options; the input described by the tool still applies.
+
+### Text (65)
+
+| Tool / ID | Operation | Options |
+| --- | --- | --- |
+| Lowercase<br>`lowercase` | Convert letters to Unicode lowercase, preserving punctuation and spacing. | None |
+| Uppercase<br>`uppercase` | Convert letters to Unicode uppercase, preserving punctuation and spacing. | None |
+| Title Case<br>`title-case` | Capitalize each Unicode word. This is mechanical casing, not an editorial title style. | None |
+| Sentence Case<br>`sentence-case` | Capitalize the start and text after . ! ?; lowercase other letters. Abbreviations need review. | None |
+| camelCase<br>`camel-case` | Join words with a lowercase first word and capitalized following words. | None |
+| PascalCase<br>`pascal-case` | Join words with capitalized initials; recognize existing case boundaries. | None |
+| snake_case<br>`snake-case` | Join Unicode words with underscores in lowercase. | None |
+| kebab-case<br>`kebab-case` | Join Unicode words with hyphens in lowercase. | None |
+| CONSTANT_CASE<br>`constant-case` | Join Unicode words with underscores in uppercase. | None |
+| dot.case<br>`dot-case` | Join Unicode words with periods in lowercase. | None |
+| path/case<br>`path-case` | Join words with slashes. Produces text only; does not create paths. | None |
+| Slug Generator<br>`slug-generator` | Create a lowercase Unicode slug with hyphens; no transliteration. | None |
+| Case Converter<br>`case-converter` | Choose a text or identifier casing convention. | Letter case (`case`): `lowercase` / `UPPERCASE` / `Title Case` / `Sentence case` / `camelCase` / `PascalCase` / `snake_case` / `kebab-case` / `CONSTANT_CASE` / `dot.case` / `path/case`; default `lowercase` |
+| Word Counter<br>`word-counter` | Count Unicode word segments containing letters or numbers. | None |
+| Character Counter<br>`character-counter` | Count visible grapheme clusters, Unicode scalar values and UTF-8 bytes. | None |
+| Line Counter<br>`line-counter` | Count logical lines; a final line break does not add an empty line. | None |
+| Paragraph Counter<br>`paragraph-counter` | Count nonempty text blocks separated by blank lines. | None |
+| Sentence Counter<br>`sentence-counter` | Estimate sentences separated by . ! ?; abbreviations may affect the count. | None |
+| Reading Time<br>`reading-time` | Estimate reading duration from Unicode word count and your reading pace. | Words per minute (`wpm`): number; default `200` |
+| Text Analyzer<br>`text-analyzer` | Inspect words, graphemes, scalar values, bytes, logical lines and paragraphs. | None |
+| Remove Duplicate Lines<br>`remove-duplicate-lines` | Keep the first occurrence of each line in its original order. | Comparison (`case`): `Case-sensitive` / `Ignore case`; default `Case-sensitive` |
+| Remove Empty Lines<br>`remove-empty-lines` | Remove lines that are empty or contain only whitespace. | None |
+| Remove Extra Spaces<br>`remove-extra-spaces` | Collapse horizontal whitespace within each line; keep line breaks. | None |
+| Reverse Lines<br>`reverse-lines` | Reverse line order without reversing the text within each line. | None |
+| Sort Lines<br>`sort-lines` | Sort lines by Unicode scalar order; optionally ignore case. | Order (`order`): `Ascending` / `Descending`; default `Ascending`<br>Comparison (`case`): `Case-sensitive` / `Ignore case`; default `Case-sensitive` |
+| Trim Whitespace<br>`trim-whitespace` | Trim leading and trailing whitespace from every line. | None |
+| Line Numbers<br>`line-numbers` | Prefix each logical line with a number and your chosen separator. | Starting number (`start`): number; default `1`<br>Separator (`separator`): text; default `. ` |
+| Whitespace Visualizer<br>`whitespace-visualizer` | Show spaces as ·, tabs as → and line breaks as ↵. | None |
+| Straighten Quotes<br>`smart-quotes` | Replace typographic single and double quotes with straight quotes. | None |
+| Text Cleaner<br>`text-cleaner` | Straighten quotes, normalize line endings and horizontal spacing, and trim the result. | None |
+| Find & Replace<br>`find-replace` | Replace literal, case-sensitive text. The replacement is never interpreted as a pattern. | Find literal text (`find`): text; default empty<br>Replace with (`replacement`): multiline text; default empty<br>Occurrences (`scope`): `All` / `First`; default `All` |
+| Duplicate Word Finder<br>`duplicate-word-finder` | List repeated words and their frequencies, ignoring case. | None |
+| Repeated Phrase Finder<br>`repeated-phrase-finder` | Find repeated consecutive word groups, ignoring case and punctuation. | Words per phrase (`words`): number; default `2` |
+| Extract Email Addresses<br>`extract-emails` | Find common email-shaped tokens. Does not validate deliverability or every RFC address form. | None |
+| Extract Web URLs<br>`extract-urls` | Extract http:// and https:// tokens; does not request or validate destinations. | None |
+| Extract Phone Numbers<br>`extract-phone-numbers` | Find phone-shaped sequences with 7–15 digits. Review matches for dates or other numbers. | None |
+| Extract Numbers<br>`extract-numbers` | Extract signed decimal/scientific numbers using a period as the decimal separator. | None |
+| Extract Mentions<br>`extract-mentions` | Find @handles containing Unicode letters, numbers and underscores. | None |
+| Extract Hashtags<br>`extract-hashtags` | Find #tags containing Unicode letters, numbers and underscores. | None |
+| Escape Regex Text<br>`regex-escape` | Escape metacharacters so text can be used literally in a regular expression. | None |
+| Regex Tester<br>`regex-tester` | Find bounded Rust-regex matches with byte offsets. Backreferences and look-around are unsupported. | Pattern (`pattern`): text; default `\w+`<br>Comparison (`case`): `Case-sensitive` / `Ignore case`; default `Case-sensitive` |
+| Extract Regex Matches<br>`regex-match-extractor` | Return one complete match per line using Rust regex syntax. | Pattern (`pattern`): text; default `\w+`<br>Comparison (`case`): `Case-sensitive` / `Ignore case`; default `Case-sensitive` |
+| Split by Regex<br>`regex-splitter` | Split text at regular-expression matches and return the parts as JSON. | Pattern (`pattern`): text; default `\w+`<br>Comparison (`case`): `Case-sensitive` / `Ignore case`; default `Case-sensitive` |
+| Base64 Encoder<br>`base64` | Encode UTF-8 text as standard or URL-safe Base64 with padding. | Alphabet (`alphabet`): `Standard` / `URL-safe`; default `Standard` |
+| Base64 Decoder<br>`base64-decode` | Decode Base64 into UTF-8 text; accepts whitespace and optional padding. | Alphabet (`alphabet`): `Standard` / `URL-safe`; default `Standard` |
+| Hex Encoder<br>`hex-encoder` | Encode UTF-8 bytes as lowercase hexadecimal. | None |
+| Hex Decoder<br>`hex-decoder` | Decode paired hexadecimal bytes into UTF-8 text; whitespace is ignored. | None |
+| URL Component Encoder<br>`url-encoder` | Percent-encode UTF-8 text as one URL component, preserving only unreserved characters. | None |
+| URL Decoder<br>`url-decoder` | Decode percent escapes into UTF-8 text; choose whether + represents a space. | Plus sign handling (`plus`): `Keep literal +` / `+ means space`; default `Keep literal +` |
+| HTML Encoder<br>`html-entities` | Escape &, <, >, single quotes and double quotes for HTML text. | None |
+| HTML Decoder<br>`html-decode` | Decode numeric character references and amp, lt, gt, quot, apos and nbsp; leave other names unchanged. | None |
+| Base32 Encode / Decode<br>`base32-encoder` | Encode UTF-8 text or strictly decode RFC 4648 Base32. Decoded output must be UTF-8. | Operation (`direction`): `Encode` / `Decode`; default `Encode` |
+| Text Diff<br>`text-diff` | Compare lines with a shortest insertion/deletion sequence. Limited to one million comparison cells. | Compare with (`other`): multiline text; default empty |
+| Lorem Ipsum<br>`lorem-ipsum` | Generate a chosen number of plain-text sample paragraphs. | Paragraphs (`paragraphs`): number; default `3` |
+| Bold Unicode Text<br>`bold-text-generator` | Map Latin letters and digits to mathematical bold characters. Other characters remain unchanged. | None |
+| Italic Unicode Text<br>`italic-text-generator` | Map Latin letters to mathematical italic characters. Other characters remain unchanged. | None |
+| Circled Text<br>`bubble-text` | Map Latin letters and digits to circled characters. Other characters remain unchanged. | None |
+| Strikethrough Text<br>`strikethrough-text` | Add a combining strike to each visible grapheme. Display depends on the destination font. | None |
+| Shuffle Lines<br>`shuffle-lines` | Shuffle up to 10,000 LF-separated lines with OS randomness. Duplicate and empty lines remain. Preserve keeps CRLF/LF separators in their original positions; LF normalizes them. The final-newline state remains unchanged. Bare carriage returns are rejected. A shuffle can equal its input. | Line endings (`endings`): `Preserve` / `LF`; default `Preserve` |
+| Random picker<br>`random-picker` | Pick lines with OS randomness; output is a JSON string array. Blank lines and spaces are entries; a final newline is not an extra entry. CRLF and LF are line endings. | Number of results (1–1,000) (`count`): number; default `1`<br>Allow the same entry again (`replacement`): `No` / `Yes`; default `No`<br>Duplicate lines (`duplicates`): `Distinct entries` / `Distinct values`; default `Distinct entries` |
+
+| Cursive Text Generator<br>`cursive-text-generator` | Map ASCII letters to Unicode script; legacy letterlike exceptions are handled. Unsupported text stays unchanged. | Weight (`weight`): `Regular` / `Bold`; default `Regular` |
+| Fancy Text Generator<br>`fancy-text-generator` | Produce copyable Unicode presentation characters. Fullwidth maps ASCII punctuation as well as letters/digits, retaining spaces. | Style (`style`): `Script` / `Bold script` / `Double-struck` / `Fraktur` / `Monospace` / `Fullwidth`; default `Double-struck` |
+| Fancy Text to Plain Text<br>`fancy-to-plain-text` | Decode supported mathematical, circled and fullwidth forms; broader NFKC normalization and small-cap decoding are explicit choices. | Normalization (`mode`): `Supported styles` / `Unicode NFKC`; default `Supported styles`<br>Decode small caps (`small_caps`): `No` / `Yes`; default `No` |
+| Small Caps Text<br>`small-caps-text` | Map 24 ASCII letters to phonetic small-cap approximations. Q/q, X/x and unsupported characters remain unchanged. | Letters to transform (`letters`): `All ASCII letters` / `Lowercase only`; default `All ASCII letters` |
+| Upside Down Text<br>`upside-down-text` | Turn supported lowercase letters and paired punctuation; optionally reverse grapheme clusters within each line. | Character order (`order`): `Reverse and turn` / `Turn only`; default `Reverse and turn` |
+
+### Data (29)
+
+| Tool / ID | Operation | Options |
+| --- | --- | --- |
+| JSON Formatter<br>`json-formatter` | Format JSON with selectable indentation. Object keys are ordered alphabetically. | Indentation (`indent`): `2 spaces` / `4 spaces` / `Tab`; default `2 spaces` |
+| JSON Minifier<br>`json-minifier` | Remove unnecessary whitespace while preserving JSON values. | None |
+| JSON Validator<br>`json-validator` | Check JSON syntax and show its root type and size. | None |
+| Sort JSON Keys<br>`json-sort-keys` | Sort object keys recursively, retaining array order. | Indentation (`indent`): `2 spaces` / `4 spaces` / `Tab`; default `2 spaces` |
+| JSON Escape<br>`json-escape` | Encode literal text as a quoted JSON string, including control characters. | None |
+| JSON Unescape<br>`json-unescape` | Decode one quoted JSON string into literal text. | None |
+| Flatten JSON<br>`json-flatten` | Flatten object properties to JSON Pointer keys. Arrays remain intact for an unambiguous round trip. | None |
+| Unflatten JSON<br>`json-unflatten` | Rebuild objects from JSON Pointer keys. Rejects overlapping or conflicting paths. | None |
+| JSON Path Query<br>`json-path` | Query properties, array indices and wildcards. Supports $.name, $[0], $['name'] and $[*]; no filters or recursive descent. | JSON path (`path`): text; default `$` |
+| JSON Schema Generator<br>`json-schema` | Infer a Draft 2020-12 schema from an example. All observed object properties are required; review it before use. | None |
+| JSON Diff<br>`json-diff` | Compare JSON values and produce an RFC 6902 patch from the input to the revised value. Changed arrays are replaced as a whole. | Revised JSON (`revised`): multiline text; default `{}` |
+| JSON to TypeScript<br>`json-to-typescript` | Infer a TypeScript type from JSON examples. Arrays become unions of observed element types. | Type name (`type_name`): text; default `RecordData` |
+| JSON to CSV<br>`json-to-csv` | Convert an array of objects to a table. Missing values and null become empty cells; nested values become JSON text. | Output delimiter (`output_delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma` |
+| JSON to SQL INSERT<br>`json-to-sql` | Generate ANSI SQL inserts from an array of objects. Missing values become NULL; nested objects and arrays are rejected. | SQL table name (`table`): text; default `records` |
+| CSV Formatter<br>`csv-formatter` | Parse and rewrite a table with consistent quoting and LF line endings. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma` |
+| CSV Validator<br>`csv-validator` | Validate quoting, equal row lengths and unique, nonempty column names. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma` |
+| CSV Analyzer<br>`csv-analyzer` | Report row counts, missing cells, distinct values and text lengths by column. No type coercion is applied. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma` |
+| Missing Value Analyzer<br>`csv-missing` | Count empty and whitespace-only cells by column and list affected data-row numbers. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma` |
+| CSV Cleaner<br>`csv-cleaner` | Trim cell edges, remove empty rows or remove repeated rows while preserving the first occurrence. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>Trim cell edges (`trim`): `Yes` / `No`; default `Yes`<br>Remove empty rows (`empty`): `Yes` / `No`; default `Yes`<br>Remove duplicate rows (`deduplicate`): `Yes` / `No`; default `No` |
+| CSV Delimiter Converter<br>`csv-delimiter-converter` | Change a table's delimiter without splitting quoted fields or embedded line breaks. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>Output delimiter (`output_delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma` |
+| CSV to JSON<br>`csv-to-json` | Convert each table row into an object. Cell values remain strings, preserving leading zeroes and identifiers. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma` |
+| CSV to TSV<br>`csv-to-tsv` | Convert comma-separated data to tab-separated data with quoted multiline cells preserved. | None |
+| TSV to CSV<br>`tsv-to-csv` | Convert tab-separated data to comma-separated data with quoted multiline cells preserved. | None |
+| Duplicate Row Finder<br>`csv-duplicates` | Compare complete rows exactly. Choose all duplicate rows, repeated copies, unique rows or a deduplicated table. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>Rows to return (`mode`): `All duplicates` / `Repeated copies` / `Unique only` / `Deduplicate`; default `All duplicates` |
+| Sort and Filter Data<br>`csv-sort-filter` | Filter one column by a literal substring, then sort as text or exact JSON decimals. Empty column name selects the first column; numeric exponents are limited to ±100,000. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>Column name (`column`): text; default empty<br>Keep rows containing (empty keeps all) (`contains`): text; default empty<br>Match case (`case`): `Yes` / `No`; default `Yes`<br>Sort order (`order`): `Original` / `Ascending` / `Descending`; default `Ascending`<br>Compare as (`comparison`): `Text` / `Number`; default `Text` |
+| Column Splitter<br>`csv-split-column` | Split a column on a literal separator. The final part retains the remainder; missing parts become empty cells. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>Column name (empty selects first) (`column`): text; default empty<br>Split separator (`separator`): text; default ` `<br>Number of parts (2–64) (`parts`): number; default `2` |
+| Column Merger<br>`csv-merge-columns` | Join selected columns in the supplied order. Use [] to select the first two columns. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>Column names as a JSON array (`columns`): text; default `[]`<br>Join separator (`separator`): text; default ` `<br>New column name (`name`): text; default `merged`<br>Remove original columns (`remove`): `Yes` / `No`; default `Yes` |
+| CSV to SQL INSERT<br>`csv-to-sql` | Generate ANSI SQL inserts with quoted identifiers. Every CSV cell is a text literal, including empty cells. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>SQL table name (`table`): text; default `records` |
+| SQL INSERT Generator<br>`sql-insert-generator` | Build ANSI SQL statements from a table with column headers. Strings and identifiers are escaped separately. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>SQL table name (`table`): text; default `records` |
+
+### Developer (16)
+
+| Tool / ID | Operation | Options |
+| --- | --- | --- |
+| SQL IN Clause Generator<br>`sql-in-clause` | Build an IN clause from one value per line. Text is SQL-escaped; numeric mode accepts JSON numbers only. | Value type (`kind`): `Text` / `Number`; default `Text` |
+| Query String Parser<br>`query-string-parser` | Decode up to 10,000 query pairs without losing duplicate keys or order. Invalid escapes and UTF-8 are rejected; empty segments are ignored. | Plus signs (`plus`): `Form space` / `Literal plus`; default `Form space` |
+| Query String Builder<br>`query-string-builder` | Encode a JSON array of string pairs, preserving order and repeated keys. Uses form encoding; up to 10,000 pairs. | Encode spaces (`space`): `Plus` / `Percent-20`; default `Plus`<br>Prefix (`prefix`): `None` / `?`; default `None` |
+| URL Parser<br>`url-parser` | Inspect an absolute HTTP(S) URL locally. Rejects credentials, whitespace, backslashes and malformed escapes. Host/path normalize; default ports report null. No address is contacted. | None |
+| UTM Link Builder<br>`utm-builder` | Add campaign parameters to an HTTP(S) URL. Keeps unrelated raw query components and fragments. Source, medium and campaign are required; existing lowercase UTM keys are replaced or rejected. | Source (`source`): text; default empty<br>Medium (`medium`): text; default empty<br>Campaign (`campaign`): text; default empty<br>Term (optional) (`term`): text; default empty<br>Content (optional) (`content`): text; default empty<br>Existing UTM values (`existing`): `Replace` / `Error`; default `Replace` |
+| UTM Cleaner<br>`utm-cleaner` | Remove only the five standard UTM campaign keys. Keeps other raw query components, duplicate keys, encoding and fragments unchanged. Does not visit the URL. | Key comparison (`case`): `Exact lowercase` / `Ignore case`; default `Exact lowercase` |
+| Semantic Version Parser<br>`semver-parser` | Parse a strict major.minor.patch version, with optional prerelease and build metadata. No leading v or surrounding whitespace. | None |
+| Semantic Version Calculator<br>`semver-calculator` | Bump a version or compare precedence. Bumps clear prerelease/build metadata; precedence comparisons ignore build metadata. | Operation (`operation`): `Bump major` / `Bump minor` / `Bump patch` / `Compare precedence`; default `Bump patch`<br>Other version (comparison only) (`other`): text; default empty |
+| Permission Calculator<br>`chmod-calculator` | Convert the ordinary nine Unix permission bits. Special setuid, setgid and sticky bits are unsupported. Produces text only; never changes a file. | Input format (`format`): `Octal` / `Symbolic`; default `Octal` |
+| Conventional Commit Builder<br>`conventional-commit` | Build a commit message without running Git. Trims field edges; rejects control characters and line breaks in the summary. Scope accepts ASCII letters, digits and /._-. | Type (`type`): `feat` / `fix` / `docs` / `style` / `refactor` / `perf` / `test` / `build` / `ci` / `chore` / `revert`; default `fix`<br>Scope (optional) (`scope`): text; default empty<br>Breaking change (`breaking`): `No` / `Yes`; default `No`<br>Body (optional) (`body`): multiline text; default empty<br>Footer (optional) (`footer`): multiline text; default empty |
+| Unicode Code Point Converter<br>`code-point-converter` | Convert up to 10,000 Unicode scalar values to U+ tokens or back. Rejects surrogate code points and invalid tokens. | Direction (`direction`): `Text to code points` / `Code points to text`; default `Text to code points` |
+| Unicode Inspector<br>`unicode-inspector` | Inspect up to 10,000 Unicode scalars, grapheme count, UTF-8 length and NFC text. Code points reveal invisible characters; this is not a character-name database. | None |
+| IPv4 decimal converter<br>`ip-converter` | Convert IPv4 addresses and unsigned 32-bit decimal integers locally. No hostname lookup. | Direction (`mode`): `IPv4 to unsigned decimal` / `Unsigned decimal to IPv4`; default `IPv4 to unsigned decimal` |
+| Subnet calculator<br>`subnet-calculator` | Summarize an IPv4 or IPv6 CIDR range without listing addresses. First/last include all addresses, not only usable hosts. | None |
+
+| Mock JSON Generator<br>`mock-json` | Generate an ordered array of synthetic row objects from strict typed descriptors; integers remain exact signed 64-bit values. | Rows (`rows`): integer 1–1000; default `10` |
+| Mock CSV Generator<br>`mock-csv` | Generate a header and synthetic rows from the same descriptor schema, preserving column order and quoted embedded newlines. | Rows (`rows`): integer 1–1000; default `10`<br>Delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon`; default `Comma`<br>Null cell text (`null`): text; default empty<br>Spreadsheet formula handling (`formula`): `Prefix formulas` / `Preserve text`; default `Prefix formulas` |
+
+### Calculators (39)
+
+| Tool / ID | Operation | Options |
+| --- | --- | --- |
+| Length converter<br>`length-converter` | Convert metric and international customary lengths. | From (`from`): `mm` / `cm` / `m` / `km` / `in` / `ft` / `yd` / `mi` / `nmi`; default `m`<br>To (`to`): `mm` / `cm` / `m` / `km` / `in` / `ft` / `yd` / `mi` / `nmi`; default `ft` |
+| Weight converter<br>`weight-converter` | Convert mass using avoirdupois ounces and pounds. | From (`from`): `mg` / `g` / `kg` / `tonne` / `oz` / `lb` / `stone`; default `kg`<br>To (`to`): `mg` / `g` / `kg` / `tonne` / `oz` / `lb` / `stone`; default `lb` |
+| Area converter<br>`area-converter` | Convert square units, acres and hectares. | From (`from`): `mm²` / `cm²` / `m²` / `km²` / `in²` / `ft²` / `yd²` / `acre` / `hectare`; default `m²`<br>To (`to`): `mm²` / `cm²` / `m²` / `km²` / `in²` / `ft²` / `yd²` / `acre` / `hectare`; default `ft²` |
+| Volume converter<br>`volume-converter` | Convert volumes; US and imperial gallons are distinct. | From (`from`): `mL` / `L` / `m³` / `US fl oz` / `US cup` / `US pint` / `US gallon` / `imperial gallon`; default `L`<br>To (`to`): `mL` / `L` / `m³` / `US fl oz` / `US cup` / `US pint` / `US gallon` / `imperial gallon`; default `US gallon` |
+| Speed converter<br>`speed-converter` | Convert speeds including nautical miles per hour. | From (`from`): `m/s` / `km/h` / `mph` / `ft/s` / `knots`; default `km/h`<br>To (`to`): `m/s` / `km/h` / `mph` / `ft/s` / `knots`; default `mph` |
+| Data size converter<br>`bytes-converter` | Decimal prefixes use 1000; binary prefixes use 1024. | From (`from`): `bit` / `byte` / `kB` / `MB` / `GB` / `TB` / `KiB` / `MiB` / `GiB` / `TiB`; default `byte`<br>To (`to`): `bit` / `byte` / `kB` / `MB` / `GB` / `TB` / `KiB` / `MiB` / `GiB` / `TiB`; default `KiB` |
+| Temperature converter<br>`temperature-converter` | Convert temperatures at or above absolute zero. | From (`from`): `Celsius` / `Fahrenheit` / `Kelvin`; default `Celsius`<br>To (`to`): `Celsius` / `Fahrenheit` / `Kelvin`; default `Fahrenheit` |
+| Unit converter<br>`unit-converter` | Convert compatible units of length, mass, area, volume, speed, data, temperature or time. | From (`from`): `mm` / `cm` / `m` / `km` / `in` / `ft` / `yd` / `mi` / `nmi` / `mg` / `g` / `kg` / `tonne` / `oz` / `lb` / `stone` / `mm²` / `cm²` / `m²` / `km²` / `in²` / `ft²` / `yd²` / `acre` / `hectare` / `mL` / `L` / `m³` / `US fl oz` / `US cup` / `US pint` / `US gallon` / `imperial gallon` / `m/s` / `km/h` / `mph` / `ft/s` / `knots` / `bit` / `byte` / `kB` / `MB` / `GB` / `TB` / `KiB` / `MiB` / `GiB` / `TiB` / `Celsius` / `Fahrenheit` / `Kelvin` / `second` / `minute` / `hour` / `day` / `week`; default `m`<br>To (`to`): `mm` / `cm` / `m` / `km` / `in` / `ft` / `yd` / `mi` / `nmi` / `mg` / `g` / `kg` / `tonne` / `oz` / `lb` / `stone` / `mm²` / `cm²` / `m²` / `km²` / `in²` / `ft²` / `yd²` / `acre` / `hectare` / `mL` / `L` / `m³` / `US fl oz` / `US cup` / `US pint` / `US gallon` / `imperial gallon` / `m/s` / `km/h` / `mph` / `ft/s` / `knots` / `bit` / `byte` / `kB` / `MB` / `GB` / `TB` / `KiB` / `MiB` / `GiB` / `TiB` / `Celsius` / `Fahrenheit` / `Kelvin` / `second` / `minute` / `hour` / `day` / `week`; default `cm` |
+| Number base converter<br>`number-base-converter` | Convert signed integers between bases 2–36, within 128-bit magnitude. | Input base (`from`): number; default `16`<br>Output base (`to`): number; default `10` |
+| Percentage calculator<br>`percentage-calculator` | Calculate a percentage, the percentage represented by a part, or an adjusted value. | Calculation (`operation`): `Percent of value` / `Part as percent` / `Increase by percent` / `Decrease by percent`; default `Percent of value`<br>Percentage or total (`other`): number; default `15` |
+| Percentage change<br>`percentage-change` | Calculate (final − initial) / &#124;initial&#124; × 100, using a nonzero initial value. | Final value (`other`): number; default `100` |
+| Average and statistics<br>`average-calculator` | Calculate mean, median, range and population/sample standard deviation for up to 10,000 values. | None |
+| Weighted average<br>`weighted-average` | Calculate an average using nonnegative weights with a positive total. | Weights in the same order (`weights`): text; default `1, 1` |
+| Ratio calculator<br>`ratio-calculator` | Reduce two nonnegative integers to their simplest ratio. | Second integer (`other`): text; default `1080` |
+| Aspect ratio calculator<br>`aspect-ratio` | Reduce pixel dimensions and scale proportionally to a new width. | Original height in pixels (`height`): number; default `1080`<br>New width in pixels (`target`): number; default `1280` |
+| Resolution calculator<br>`resolution-calculator` | Calculate pixel count, megapixels and uncompressed image storage. | Height in pixels (`height`): number; default `1080`<br>Bytes per pixel (`channels`): `1` / `3` / `4` / `6` / `8`; default `4` |
+| DPI and print size<br>`dpi-calculator` | Convert pixel dimensions to physical size at the requested pixel density. | Height in pixels (`height`): number; default `2000`<br>Pixels per inch (`dpi`): number; default `300` |
+| GCD and LCM<br>`gcd-lcm` | Find the greatest common divisor and least common multiple of nonnegative integers. | None |
+| Fraction calculator<br>`fraction-calculator` | Add, subtract, multiply or divide two signed fractions; reduce the result exactly. | Second fraction (`other`): text; default `1/6`<br>Operation (`operation`): `Add` / `Subtract` / `Multiply` / `Divide`; default `Add` |
+| Modulo calculator<br>`modulo-calculator` | Compute a nonnegative Euclidean remainder using a positive divisor. | Positive divisor (`divisor`): text; default `3` |
+| Factorial calculator<br>`factorial-calculator` | Calculate n! exactly for integers from 0 through 34. | None |
+| Prime number checker<br>`prime-checker` | Test an integer up to 1 trillion by bounded trial division. | None |
+| Exponent and root calculator<br>`exponent-calculator` | Calculate real powers or integer roots; non-real results are rejected. | Operation (`operation`): `Power` / `Root`; default `Root`<br>Exponent or root degree (`power`): number; default `3` |
+| Logarithm calculator<br>`logarithm-calculator` | Calculate a logarithm of a positive number in a positive base other than 1. | Logarithm base (`base`): number; default `10` |
+| Quadratic equation solver<br>`quadratic-solver` | Solve ax² + bx + c = 0, including linear and complex-root cases. | Coefficient b (`b`): number; default `-3`<br>Coefficient c (`c`): number; default `2` |
+| Proportion calculator<br>`proportion-calculator` | Solve a / b = c / x for x, with nonzero a and b. | b (`b`): number; default `3`<br>c (`c`): number; default `4` |
+| Roman numeral converter<br>`roman-numerals` | Convert canonical Roman numerals and integers from 1 to 3999. | None |
+| Date difference<br>`date-difference` | Count calendar days between Gregorian dates; the end is excluded. | End date YYYY-MM-DD (`end`): text; default `2026-12-31` |
+| Add or subtract days<br>`add-days` | Shift a Gregorian date by a signed number of calendar days. | Days to add (negative to subtract) (`days`): number; default `7` |
+| Working days calculator<br>`working-days` | Count Monday–Friday dates from start inclusive to end exclusive. Public holidays are not removed. | End date YYYY-MM-DD (`end`): text; default `2026-12-31` |
+| ISO week number<br>`week-number` | Find the ISO week-year and Monday-based week number. | None |
+| Unix timestamp<br>`unix-timestamp` | Convert Unix seconds and UTC dates. Leap seconds and local time zones are not used. | Direction (`mode`): `Seconds to UTC` / `UTC to seconds`; default `Seconds to UTC` |
+| UTC date formatter<br>`iso-8601-formatter` | Format a date or UTC date-time as YYYY-MM-DDTHH:MM:SSZ. Input offsets are not accepted. | None |
+| Duration calculator<br>`duration-calculator` | Add or subtract signed durations in hours:minutes:seconds. | Second duration (`other`): text; default `00:45:00`<br>Operation (`operation`): `Add` / `Subtract`; default `Add` |
+| Random integer generator<br>`random-number` | Generate unbiased signed 64-bit integers with inclusive bounds and OS randomness. Repeated values are allowed. | Minimum (inclusive) (`minimum`): number; default `1`<br>Maximum (inclusive) (`maximum`): number; default `100`<br>Number of results (1–1,000) (`count`): number; default `1` |
+| Dice and coin roller<br>`dice-roller` | Roll fair dice or flip coins using OS randomness. Dice allow 2–1,000,000 sides; the sides field is ignored for coins. | Roll (`mode`): `Dice` / `Coin`; default `Dice`<br>Sides per die (`sides`): number; default `6`<br>Number of results (1–1,000) (`count`): number; default `1` |
+| Percentile Calculator<br>`percentile-calculator` | Find a percentile using linear type-7 interpolation at (n−1)p, or nearest rank ceil(np). At 0%/100%, return the minimum/maximum. Invalid values are never skipped. | Percentile (0–100) (`percentile`): number; default `50`<br>Quantile method (`method`): `Linear (type 7)` / `Nearest rank`; default `Linear (type 7)`<br>Blank fields (`missing`): `Reject blanks` / `Skip blank fields`; default `Reject blanks` |
+| Standard Deviation Calculator<br>`standard-deviation` | Calculate population deviation (divide by n) or sample deviation (divide by n−1) with centered, scaled arithmetic. Sample deviation requires two observations. | Deviation basis (`basis`): `Population` / `Sample`; default `Population`<br>Blank fields (`missing`): `Reject blanks` / `Skip blank fields`; default `Reject blanks` |
+| Statistics Calculator<br>`statistics-calculator` | Summarize count, sum, mean, median, quartiles, range, modes, variance and deviation. Median averages the middle pair; the selected quantile method applies to quartiles. Singleton sample statistics are null. Overflow and variance underflow produce explicit errors. | Quantile method (`method`): `Linear (type 7)` / `Nearest rank`; default `Linear (type 7)`<br>Blank fields (`missing`): `Reject blanks` / `Skip blank fields`; default `Reject blanks` |
+
+### Design (14)
+
+| Tool / ID | Operation | Options |
+| --- | --- | --- |
+| Color values<br>`color-tools` | Convert an opaque HEX color to RGB, HSL, HSV and relative luminance. | None |
+| Contrast checker<br>`contrast-checker` | Check two opaque sRGB colors against WCAG 2.2 text contrast thresholds. | Background HEX (`background`): text; default `#ffffff` |
+| Pixels and rem converter<br>`px-to-rem` | Convert pixels and rem/em using an explicit reference font size. | Reference font size (px) (`root`): number; default `16`<br>Direction (`mode`): `px to rem/em` / `rem/em to px`; default `px to rem/em` |
+| Viewport unit calculator<br>`viewport-calculator` | Convert pixels and vw/vh/vmin/vmax using supplied viewport dimensions. | Viewport width (px) (`width`): number; default `1440`<br>Viewport height (px) (`height`): number; default `900`<br>Viewport unit (`unit`): `vw` / `vh` / `vmin` / `vmax`; default `vw`<br>Direction (`mode`): `px to viewport` / `viewport to px`; default `px to viewport` |
+| 8-pixel grid calculator<br>`grid-calculator` | Find the nearest lower, upper and rounded 8-pixel grid values. | None |
+| Spacing scale<br>`spacing-calculator` | Generate a linear spacing scale from a positive base unit. | Number of steps (1–24) (`steps`): number; default `12` |
+| Type scale<br>`type-scale` | Generate a modular typography scale above and below a base size. | Scale ratio (>1) (`ratio`): number; default `1.25`<br>Steps each side (1–12) (`steps`): number; default `5` |
+| Golden ratio calculator<br>`golden-ratio` | Split a positive total into lengths whose ratio is φ. | None |
+| CSS clamp generator<br>`clamp-generator` | Generate a fluid font-size between two viewport widths. Sizes are converted to rem. | Maximum size (px) (`max`): number; default `32`<br>Minimum viewport (px) (`min_width`): number; default `320`<br>Maximum viewport (px) (`max_width`): number; default `1280`<br>Root font size (px) (`root`): number; default `16` |
+| Responsive font calculator<br>`responsive-font-calculator` | Generate fluid font-size CSS and calculate sizes at five viewport widths. | Maximum size (px) (`max`): number; default `32`<br>Minimum viewport (px) (`min_width`): number; default `320`<br>Maximum viewport (px) (`max_width`): number; default `1280`<br>Root font size (px) (`root`): number; default `16` |
+| Border radius CSS<br>`border-radius` | Generate four-corner border-radius CSS in pixels. | Top-right radius (px) (`top_right`): number; default `8`<br>Bottom-right radius (px) (`bottom_right`): number; default `8`<br>Bottom-left radius (px) (`bottom_left`): number; default `8` |
+| Box shadow CSS<br>`css-shadow` | Generate a CSS box shadow with offsets, blur, spread and an opaque HEX color. | Vertical offset (px) (`y`): number; default `4`<br>Blur radius (px) (`blur`): number; default `12`<br>Spread (px) (`spread`): number; default `0`<br>Shadow HEX color (`color`): text; default `#777777`<br>Placement (`inset`): `Outside` / `Inset`; default `Outside` |
+| Text shadow CSS<br>`text-shadow-generator` | Generate CSS text-shadow from offsets, blur and an opaque HEX color. | Vertical offset (px) (`y`): number; default `1`<br>Blur radius (px) (`blur`): number; default `2`<br>Shadow HEX color (`color`): text; default `#777777` |
+| Linear gradient CSS<br>`gradient-generator` | Generate a two-color CSS linear gradient from opaque HEX colors. | End color HEX (`end`): text; default `#eeeeee`<br>Angle (degrees) (`angle`): number; default `90` |
+
+### Security (15)
+
+| Tool / ID | Operation | Options |
+| --- | --- | --- |
+| Text Hash<br>`hash-generator` | Hash the exact UTF-8 input. SHA-1 is offered only for legacy checksums, not security-sensitive uses. | Algorithm (`algorithm`): `SHA-256` / `SHA-384` / `SHA-512` / `SHA-1 (legacy)`; default `SHA-256` |
+| JWT Decoder<br>`jwt-decoder` | Decode a three-part JWT header and payload locally. Decoding does not verify its signature or establish trust. | None |
+| JWT Signer<br>`jwt-generator` | Sign JSON claims with HS256, HS384 or HS512. Use a random key at least as long as the hash output; claims are not encrypted. | HMAC algorithm (`algorithm`): `HS256` / `HS384` / `HS512`; default `HS256`<br>Key encoding (`key_format`): `Base64` / `UTF-8` / `Hex`; default `Base64`<br>Secret key (`key`): masked secret; default empty |
+| JWT Inspector<br>`jwt-inspect` | Verify a pinned HMAC algorithm and inspect expiry, not-before, issuer and audience separately. This is not an authentication decision. | HMAC algorithm (`algorithm`): `HS256` / `HS384` / `HS512`; default `HS256`<br>Key encoding (`key_format`): `Base64` / `UTF-8` / `Hex`; default `Base64`<br>Secret key (`key`): masked secret; default empty<br>Unix seconds (blank uses current time) (`time`): number; default empty<br>Expected issuer (optional) (`issuer`): text; default empty<br>Expected audience (optional) (`audience`): text; default empty |
+| UUID Generator<br>`uuid-generator` | Generate random version-4 UUIDs using operating-system entropy. | Number to generate (`count`): number; default `1` |
+| One-Time Code<br>`totp-generator` | Generate an RFC 6238 TOTP code from a Base32 secret. The result is a snapshot; run again for a new time window. | Base32 secret (at least 16 decoded bytes) (`secret`): masked secret; default empty<br>HMAC hash (`algorithm`): `SHA-1` / `SHA-256` / `SHA-512`; default `SHA-1`<br>Code digits (`digits`): `6` / `7` / `8`; default `6`<br>Time step in seconds (`period`): number; default `30`<br>Unix seconds (blank uses current time) (`time`): number; default empty |
+| Password Generator<br>`password-generator` | Generate passwords by uniformly sampling your selected alphabet. Character classes are allowed, not guaranteed in every result. | Characters per result (`length`): number; default `24`<br>Number to generate (`count`): number; default `1`<br>Characters (`alphabet`): `Letters, digits & symbols` / `Letters & digits` / `Unambiguous`; default `Letters, digits & symbols` |
+| PIN Generator<br>`pin-generator` | Generate unbiased numeric PINs. Leading zeros are preserved. | Digits per PIN (`length`): number; default `6`<br>Number to generate (`count`): number; default `1` |
+| Random Base64<br>`random-base64` | Encode fresh operating-system random bytes as padded Base64. | Random bytes per result (`bytes`): number; default `32`<br>Number to generate (`count`): number; default `1` |
+| Random Hex<br>`random-hex` | Encode fresh operating-system random bytes as lowercase hexadecimal. | Random bytes per result (`bytes`): number; default `32`<br>Number to generate (`count`): number; default `1` |
+| Random String<br>`random-string` | Generate strings with unbiased sampling from distinct characters in your alphabet. Control characters are rejected. | Characters per result (`length`): number; default `24`<br>Number to generate (`count`): number; default `1`<br>Allowed characters (`alphabet`): text; default `ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789` |
+| Secret Key Generator<br>`secret-generator` | Generate a cryptographic key from 16–4096 random bytes. Use 32 bytes and Base64 for Encrypt Text. | Random bytes per result (`bytes`): number; default `32`<br>Number to generate (`count`): number; default `1`<br>Encoding (`encoding`): `Base64` / `Base64URL` / `Hex`; default `Base64` |
+| Redact Text<br>`text-redactor` | Replace exact terms or matching patterns in text. Review the output: this is not a document/PDF redaction tool or a guarantee that all personal data was found. | Match (`mode`): `Literal terms` / `Regex pattern` / `Email addresses`; default `Literal terms`<br>Terms (one per line) or regex pattern (`pattern`): multiline text; default empty<br>Comparison (`case`): `Case-sensitive` / `Ignore case`; default `Case-sensitive`<br>Replacement (`replacement`): text; default `[REDACTED]` |
+| Encrypt Text<br>`encrypt-text` | Encrypt up to 750 KiB of UTF-8 text with AES-256-GCM and a fresh random nonce. Keep your separate 32-byte key; the versioned envelope contains no recovery key. | 32-byte key encoded as Base64 (`key`): masked secret; default empty |
+| Decrypt Text<br>`decrypt-text` | Authenticate and decrypt a Polymath AES-256-GCM v1 envelope. Any wrong key or modified envelope is rejected. | 32-byte key encoded as Base64 (`key`): masked secret; default empty |
+
+### Business (10)
+
+These calculators use labelled numeric options and do not require primary text
+input. Amounts are nonnegative decimal strings with at most two fractional
+digits and a maximum of 1 trillion currency units. Use one common currency.
+Arithmetic uses checked integers; monetary totals round half away from zero to
+two decimal places, while unit prices, CPC/CPM and percentages display four.
+No currency conversion, tax rules or fees are inferred. Rates allow four
+fractional digits; discount, tip and commission range from 0–100%, markup from
+0–10000%. Signs, grouping separators and exponents are rejected.
+
+| Tool / ID | Operation | Options |
+| --- | --- | --- |
+| Discount Calculator<br>`discount-calculator` | Savings = price × rate / 100, rounded to cents; final price = price − savings. | Original price (`price`): amount; default `100.00`<br>Discount (`rate`): percent; default `20` |
+| Tip Calculator<br>`tip-calculator` | Tip = bill × rate / 100, rounded to cents; total = bill + tip. | Bill amount (`bill`): amount; default `100.00`<br>Tip (`rate`): percent; default `15` |
+| Split Bill Calculator<br>`split-bill` | Allocate whole cents with exact conservation; the first remainder people pay one extra cent. | Total to split (`total`): amount; default `100.00`<br>Number of people (`people`): integer 1–1000000; default `3` |
+| Unit Price Comparison<br>`unit-price` | Compare price/quantity using exact fractions before rounding. Both quantities must use the same unit. | Price A (`price_a`): amount; default `10.00`<br>Quantity A (`quantity_a`): positive decimal; default `2`<br>Price B (`price_b`): amount; default `12.00`<br>Quantity B (`quantity_b`): positive decimal; default `3`; quantities allow four fractional digits and maximum 1 billion |
+| Commission Calculator<br>`commission-calculator` | Compute one flat commission and the amount remaining from sales. | Sales amount (`sales`): amount; default `1000.00`<br>Commission (`rate`): percent; default `5` |
+| Markup Calculator<br>`markup-calculator` | Add a percentage of cost to find selling price; markup uses cost as its denominator. | Cost (`cost`): amount; default `80.00`<br>Markup on cost (`rate`): percent; default `25` |
+| Profit Margin Calculator<br>`profit-margin` | Profit = revenue − cost; margin divides profit by revenue, markup divides by cost. Zero-denominator percentages are JSON null. | Revenue (`revenue`): amount; default `100.00`<br>Cost (`cost`): amount; default `80.00` |
+| Break-even Calculator<br>`break-even-calculator` | Whole units = ceiling(fixed cost / (price − variable cost)); contribution must be positive. Report revenue and surplus at that quantity. | Fixed cost (`fixed`): amount; default `1000.00`<br>Selling price per unit (`price`): amount; default `25.00`<br>Variable cost per unit (`variable`): amount; default `10.00` |
+| Cost per Click Calculator<br>`cpc-calculator` | CPC = spend / clicks. | Campaign spend (`spend`): amount; default `125.00`<br>Clicks (`clicks`): integer 1–1000000000000; default `200` |
+| Cost per Thousand Impressions<br>`cpm-calculator` | CPM = spend × 1000 / impressions. | Campaign spend (`spend`): amount; default `125.00`<br>Impressions (`impressions`): integer 1–1000000000000; default `50000` |
+
+## Executable examples and validation
+
+The [tool tracker](TOOLS_PROGRESS.md) records source and validation status. Shared
+fixtures cover [Text/Security](testing/utilities-text-security.json),
+[Data](testing/utilities-data.json), [Calculators/Design](testing/utilities-numbers.json),
+[Developer](testing/utilities-developer.json), [IP/random](testing/utilities-network-random.json)
+[Statistics](testing/utilities-statistics.json), [Business](testing/utilities-business.json),
+[Unicode presentation](testing/utilities-text-extra.json) and
+[Mock data](testing/utilities-mock-data.json). All nine fixture catalogues
+passed core acceptance; the [receipt](testing/utilities-validation.md) records the run.
+The [native receipt](testing/utilities-native-receipt.json) covers representative
+macOS mobile-preview forms and exact synthetic UUID copying with conceal metadata.
+It does not establish all-form coverage, third-party clipboard behavior,
+Utilities native import/export success or packaged Android behavior.
+
+## Maintaining this guide
+
+The registry in [`crates/local-tools`](../crates/local-tools/src/lib.rs) is the
+source of truth; [`src/utilities.rs`](../src/utilities.rs) owns session and UI
+limits. Update this catalogue, counts and platform status when adding tools.
+Count distinct registered IDs against the reference inventory, rather than
+subtracting every new internal helper from 548. Record targeted core tests,
+native interaction checks and Android import/export evidence separately before
+claiming a delivered release supports the new batch.

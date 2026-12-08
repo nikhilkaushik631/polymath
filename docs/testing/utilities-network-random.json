@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "status": "core_passed",
+  "testSource": "crates/local-tools/src/network_random.rs",
+  "note": "Five registered tools with passing shared core fixtures; UI/native/platform acceptance remains pending. Uses local IP arithmetic and OS entropy; no DNS/network. Picker returns JSON string arrays to preserve blank and duplicate entries.",
+  "cases": [
+    {
+      "id": "ip-converter",
+      "input": "192.0.2.1",
+      "parameters": {},
+      "expectedEquals": "3221225985",
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for ip-converter.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    },
+    {
+      "id": "ip-converter",
+      "input": "3221225985",
+      "parameters": {
+        "mode": "Unsigned decimal to IPv4"
+      },
+      "expectedEquals": "192.0.2.1",
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for ip-converter.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    },
+    {
+      "id": "subnet-calculator",
+      "input": "192.0.2.129/25",
+      "parameters": {},
+      "expectedJson": {
+        "family": "IPv4",
+        "network": "192.0.2.128/25",
+        "netmask": "255.255.255.128",
+        "first": "192.0.2.128",
+        "last": "192.0.2.255",
+        "address_count": "128"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for subnet-calculator.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    },
+    {
+      "id": "subnet-calculator",
+      "input": "::1/0",
+      "parameters": {},
+      "expectedJson": {
+        "family": "IPv6",
+        "network": "::/0",
+        "netmask": "::",
+        "first": "::",
+        "last": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "address_count": "340282366920938463463374607431768211456"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for subnet-calculator.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    },
+    {
+      "id": "random-picker",
+      "input": "alpha\nbeta\ngamma",
+      "parameters": {
+        "count": "3",
+        "replacement": "No",
+        "duplicates": "Distinct entries"
+      },
+      "expectedMultiset": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for random-picker.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    },
+    {
+      "id": "random-picker",
+      "input": "a\na\nb\n",
+      "parameters": {
+        "count": "3",
+        "replacement": "No",
+        "duplicates": "Distinct entries"
+      },
+      "expectedMultiset": [
+        "a",
+        "a",
+        "b"
+      ],
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for random-picker.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    },
+    {
+      "id": "random-number",
+      "input": "",
+      "parameters": {
+        "minimum": "7",
+        "maximum": "7",
+        "count": "3"
+      },
+      "expectedEquals": "7\n7\n7",
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for random-number.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    },
+    {
+      "id": "dice-roller",
+      "input": "",
+      "parameters": {
+        "mode": "Dice",
+        "sides": "6",
+        "count": "2"
+      },
+      "expectedDice": {
+        "count": 2,
+        "sides": 6,
+        "total": "sum of rolls"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and search for dice-roller.",
+        "Set the input and listed options; run the tool. Compare exact text or parsed JSON as specified.",
+        "For randomized outputs compare multiplicities/ranges and total, not a fixed order. Copy/Save must preserve the entire output."
+      ]
+    }
+  ]
+}

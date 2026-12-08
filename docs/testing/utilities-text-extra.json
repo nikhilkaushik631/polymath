@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "status": "core_passed",
+  "scope": "Five additional Unicode presentation tools",
+  "test_source": "crates/local-tools/src/text_extra.rs",
+  "how_to_test": "After registry integration, open Utilities, select the ID, Reset then Clear tool, enter input and string parameters, and Run. Compare exact output including Unicode characters and line endings; save extension is txt. Confirm unsupported characters and accents remain intact in the documented modes.",
+  "limitations": [
+    "Visual mappings are different Unicode characters, not font styling. Font coverage and screen-reader pronunciation vary.",
+    "ASCII-only style generation does not normalize precomposed accents or transliterate other scripts. All ASCII letters small caps loses case; Q/q and X/x are unchanged.",
+    "Supported-styles decoding folds mathematical characters, circled Latin letters/numbers 0–20, fullwidth ASCII and ideographic space, plus script/Fraktur/double-struck letterlike exceptions. Other text remains unchanged. Small-cap decoding is optional and lowercases matching characters.",
+    "Unicode NFKC additionally normalizes compatibility characters and combining sequences and can change meaning. It is lossy and is never applied implicitly.",
+    "Upside-down output approximates lowercase Latin and paired punctuation; unsupported capitals, digits and other characters remain unchanged. Reversal keeps source grapheme clusters together within each line, preserves line order and LF/CRLF endings, and rejects bare CR. New adjacent characters may form different grapheme clusters, notably with leading combining marks or odd regional-indicator runs; applying twice need not restore the original. It does not rotate glyphs or reverse bidirectional layout.",
+    "Combined input/options limit 1 MiB; streamed output limit 4 MiB. No network, fonts or files are accessed."
+  ],
+  "cases": [
+    {
+      "id": "cursive-text-generator",
+      "input": "BEgo 7",
+      "parameters": {},
+      "expected": "ℬℰℊℴ 7",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "cursive-text-generator",
+      "input": "Ab",
+      "parameters": {
+        "weight": "Bold"
+      },
+      "expected": "𝓐𝓫",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "fancy-text-generator",
+      "input": "AbC09 é🧩",
+      "parameters": {},
+      "expected": "𝔸𝕓ℂ𝟘𝟡 é🧩",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "fancy-text-generator",
+      "input": "A! 9",
+      "parameters": {
+        "style": "Fullwidth"
+      },
+      "expected": "Ａ！ ９",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "fancy-to-plain-text",
+      "input": "ℬ𝕓Ⓐ① Ｚ",
+      "parameters": {},
+      "expected": "BbA1 Z",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "fancy-to-plain-text",
+      "input": "ﬁ² é",
+      "parameters": {
+        "mode": "Unicode NFKC"
+      },
+      "expected": "fi2 é",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "small-caps-text",
+      "input": "Polymath QX",
+      "parameters": {},
+      "expected": "ᴘᴏʟʏᴍᴀᴛʜ QX",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "small-caps-text",
+      "input": "AbQx",
+      "parameters": {
+        "letters": "Lowercase only"
+      },
+      "expected": "AʙQx",
+      "extension": "txt",
+      "status": "core_passed"
+    },
+    {
+      "id": "upside-down-text",
+      "input": "hello!\r\nab",
+      "parameters": {},
+      "expected": "¡oꞁꞁǝɥ\r\nqɐ",
+      "extension": "txt",
+      "status": "core_passed"
+    }
+  ],
+  "contracts": {
+    "cursive-text-generator": {
+      "weight": [
+        "Regular (default)",
+        "Bold"
+      ],
+      "mapping": "ASCII letters only; digits stay unchanged. Explicit Unicode Letterlike Symbols cover intentional mathematical-script gaps."
+    },
+    "fancy-text-generator": {
+      "style": [
+        "Double-struck (default)",
+        "Script",
+        "Bold script",
+        "Fraktur",
+        "Monospace",
+        "Fullwidth"
+      ],
+      "mapping": "Script/Fraktur map ASCII letters only. Double-struck/Monospace also map digits. Fullwidth maps ASCII ! through ~ including punctuation, retaining ordinary spaces. No implicit normalization."
+    },
+    "fancy-to-plain-text": {
+      "mode": [
+        "Supported styles (default)",
+        "Unicode NFKC"
+      ],
+      "small_caps": [
+        "No (default)",
+        "Yes"
+      ],
+      "mapping": "Supported styles uses compatibility folding only for the documented presentation ranges. Unicode NFKC normalizes the entire text. Small-cap decoding maps the 24 supported characters to lowercase before normalization."
+    },
+    "small-caps-text": {
+      "letters": [
+        "All ASCII letters (default)",
+        "Lowercase only"
+      ],
+      "mapping": "Twenty-four phonetic small-cap characters; Q/q, X/x and other unsupported characters are preserved exactly. Case loss is explicit in all-letters mode."
+    },
+    "upside-down-text": {
+      "order": [
+        "Reverse and turn (default)",
+        "Turn only"
+      ],
+      "mapping": "Reciprocal approximate mappings for lowercase letters and ! ? () [] {} pairs. Other scalars preserved. Reversal is per line using extended grapheme clusters; unsupported bare CR rejected."
+    }
+  }
+}

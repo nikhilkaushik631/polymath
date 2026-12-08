@@ -12,6 +12,7 @@ import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PersistableBundle;
 import android.provider.OpenableColumns;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -23,6 +24,8 @@ import com.google.androidgamesdk.GameActivity;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -33,20 +36,29 @@ import java.util.concurrent.Executors;
 
 /** Android owns document grants, sharing and the clipboard. Rust owns the editor sessions. */
 public final class PolymathActivity extends GameActivity {
-    private static final int OPEN = 101, EXPORT = 102;
+    private static final int OPEN = 101, EXPORT = 102, UTILITY_IMPORT = 103;
     private static final long MAX_DOCUMENT = 512L * 1024 * 1024;
+    private static final long MAX_UTILITY_INPUT = 1024L * 1024;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private File requests;
     private File pending;
     private File exportSource;
-    private boolean destroyed;
+    private volatile boolean destroyed;
+    private UtilityImport utilityImport;
     private boolean viewIntentConsumed;
     private boolean resumed;
     private AudioFocusRequest speechFocus;
     private String speechSession;
     private PocketAudio speechAudio;
     private PolymathVideo video;
+    private static final class UtilityImport {
+        final File request;
+        volatile File temporary;
+        boolean awaitingPicker = true;
+        UtilityImport(File request) { this.request = request; }
+        void cleanup() { File file = temporary; if (file != null) file.delete(); }
+    }
     static { System.loadLibrary("polymath_android"); }
 
     @Override protected void onContentRectChangedNative(long handle, int x, int y, int width, int height) {
@@ -69,6 +81,8 @@ public final class PolymathActivity extends GameActivity {
         requests = new File(getFilesDir(), "platform-requests");
         requests.mkdirs();
         new File(getFilesDir(), "Documents").mkdirs();
+        cleanupUtilityInputs();
+        cleanupUtilityExports();
         try {
             java.util.List<String> voiceAssets = Arrays.asList(getAssets().list("raphael"));
             boolean available = voiceAssets.contains("manifest.json") && voiceAssets.contains("model.safetensors")
@@ -129,6 +143,7 @@ public final class PolymathActivity extends GameActivity {
         resumed = false;
         if (video != null) video.close();
         stopSpeechFocus("Playback stopped because Polymath closed");
+        if (utilityImport != null) utilityImport.cleanup();
         if (pending != null) reply(JSONObject.NULL);
         handler.removeCallbacks(poll);
         io.shutdown();
@@ -137,6 +152,17 @@ public final class PolymathActivity extends GameActivity {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (destroyed) return;
+            // Rust removes a timed-out request. Drop any partial utility input,
+            // but keep the picker slot until its callback so a late result can
+            // never be mistaken for a later request using the same request code.
+            if (utilityImport != null && !utilityImport.request.isFile()) {
+                UtilityImport expired = utilityImport;
+                expired.cleanup();
+                if (!expired.awaitingPicker) {
+                    if (pending == expired.request) pending = null;
+                    if (utilityImport == expired) utilityImport = null;
+                }
+            }
 
             File background = new File(getFilesDir(), "background-request");
             if (background.isFile()) {
@@ -309,6 +335,18 @@ public final class PolymathActivity extends GameActivity {
                     chooseFolder(args, new File(getFilesDir(), "Documents"));
                 } else { chooseLocalDestination(args, false, new File(getFilesDir(), "Documents")); }
                 break;
+            case "utility.import": {
+                if (pending == null || !pending.isFile()) throw new IOException("The import request expired");
+                cleanupUtilityInputs();
+                utilityImport = new UtilityImport(pending);
+                Intent text = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                text.addCategory(Intent.CATEGORY_OPENABLE);
+                text.setType("*/*");
+                text.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
+                text.putExtra(Intent.EXTRA_TITLE, "Import UTF-8 text (up to 1 MiB)");
+                startActivityForResult(text, UTILITY_IMPORT);
+                break;
+            }
             case "export":
                 exportSource = ownedFile(args.getString("path"));
                 if (!exportSource.isFile()) throw new IOException("Save the document before exporting it");
@@ -349,6 +387,11 @@ public final class PolymathActivity extends GameActivity {
                 break;
             case "clipboard.set":
                 ClipData content = args.has("html") ? ClipData.newHtmlText("Polymath", args.optString("text"), args.getString("html")) : ClipData.newPlainText("Polymath", args.optString("text"));
+                if (args.optBoolean("sensitive", false)) {
+                    PersistableBundle extras = new PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    content.getDescription().setExtras(extras);
+                }
                 ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(content);
                 reply(JSONObject.NULL);
                 break;
@@ -447,6 +490,105 @@ public final class PolymathActivity extends GameActivity {
             return result;
         } finally { temporary.delete(); }
     }
+    private void cleanupUtilityInputs() {
+        File directory = new File(getFilesDir(), "utility-inputs");
+        File[] files = directory.listFiles((dir, name) -> name.startsWith("input-") && name.endsWith(".utf8"));
+        if (files != null) for (File file : files) if (file.isFile()) file.delete();
+    }
+    private void cleanupUtilityExports() {
+        // Called only at startup, before requests are polled. A force-stop can
+        // leave staged exports behind; remove only our flat generated folders.
+        File root = new File(getFilesDir(), "utility-exports");
+        if (!Files.isDirectory(root.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
+        File[] directories = root.listFiles((dir, name) -> name.matches("[0-9a-f]{16}"));
+        if (directories == null) return;
+        for (File directory : directories) {
+            if (!Files.isDirectory(directory.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) continue;
+            File[] files = directory.listFiles();
+            if (files == null) continue;
+            for (File file : files) {
+                if (Files.isRegularFile(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) file.delete();
+            }
+            // This succeeds only if empty. Never recurse into unexpected
+            // directories or follow symlinks to unrelated files.
+            directory.delete();
+        }
+    }
+    private void requireUtilityImport(UtilityImport operation) throws IOException {
+        if (destroyed || Thread.currentThread().isInterrupted() || !operation.request.isFile())
+            throw new IOException("The text import was cancelled or expired");
+    }
+    private File importUtilityText(Uri uri, UtilityImport operation) throws Exception {
+        requireUtilityImport(operation);
+        if (uri == null || !"content".equals(uri.getScheme()))
+            throw new IOException("Choose a file through Android's document picker");
+        // Never use the provider's display name as a local path. Utility inputs
+        // have app-generated transient names and never enter Documents.
+        try (Cursor cursor = getContentResolver().query(uri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0) && cursor.getLong(0) > MAX_UTILITY_INPUT)
+                throw new IOException("Choose a UTF-8 text file no larger than 1 MiB");
+        }
+        requireUtilityImport(operation);
+        File directory = new File(getFilesDir(), "utility-inputs");
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Could not prepare temporary input storage");
+        File temporary = File.createTempFile("input-", ".utf8", directory);
+        operation.temporary = temporary;
+        boolean accepted = false;
+        try {
+            requireUtilityImport(operation);
+            try (InputStream input = getContentResolver().openInputStream(uri); OutputStream output = new FileOutputStream(temporary)) {
+                if (input == null) throw new IOException("Android could not open this file");
+                byte[] buffer = new byte[8192];
+                long total = 0;
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    requireUtilityImport(operation);
+                    total += count;
+                    if (total > MAX_UTILITY_INPUT) throw new IOException("Choose a UTF-8 text file no larger than 1 MiB");
+                    output.write(buffer, 0, count);
+                }
+            }
+            requireUtilityImport(operation);
+            // Strict decoding rejects malformed sequences instead of replacing
+            // bytes and changing input silently. At most 1 MiB is read here.
+            try {
+                StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(Files.readAllBytes(temporary.toPath())));
+            } catch (java.nio.charset.CharacterCodingException error) {
+                throw new IOException("This file is not UTF-8 text. Export it as UTF-8 before importing", error);
+            }
+            requireUtilityImport(operation);
+            accepted = true;
+            return temporary;
+        } finally { if (!accepted) temporary.delete(); }
+    }
+    private void finishUtilityImport(UtilityImport operation, File file, Exception error) {
+        if (destroyed || utilityImport != operation || pending != operation.request || !operation.request.isFile()) {
+            operation.cleanup();
+            if (utilityImport == operation) utilityImport = null;
+            if (pending == operation.request) pending = null;
+            return;
+        }
+        try {
+            if (error != null) {
+                operation.cleanup();
+                finish(new JSONObject().put("error", error.getMessage() == null ? "Could not import this text file" : error.getMessage()));
+            } else {
+                JSONArray paths = new JSONArray();
+                if (file != null) paths.put(file.getPath());
+                finish(new JSONObject().put("result", paths));
+                // Rust removes a successfully read input immediately. This also
+                // covers a timeout racing reply delivery or an abandoned reader.
+                if (file != null) handler.postDelayed(file::delete, 300_000);
+            }
+        } catch (Exception failure) {
+            operation.cleanup();
+            showError(failure);
+            if (pending == operation.request) pending = null;
+        } finally { if (utilityImport == operation) utilityImport = null; }
+    }
     private static void copy(InputStream input, OutputStream output) throws IOException {
         byte[] buffer = new byte[65536]; long total = 0; int count;
         while ((count = input.read(buffer)) != -1) {
@@ -458,6 +600,29 @@ public final class PolymathActivity extends GameActivity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == UTILITY_IMPORT) {
+            final UtilityImport operation = utilityImport;
+            if (operation == null) return;
+            operation.awaitingPicker = false;
+            if (resultCode != RESULT_OK || data == null) { finishUtilityImport(operation, null, null); return; }
+            if (data.getClipData() != null && data.getClipData().getItemCount() > 1) {
+                finishUtilityImport(operation, null, new IOException("Choose one text file at a time"));
+                return;
+            }
+            final Uri uri = data.getData() != null ? data.getData()
+                : data.getClipData() != null && data.getClipData().getItemCount() == 1 ? data.getClipData().getItemAt(0).getUri() : null;
+            if (destroyed || pending != operation.request || !operation.request.isFile()) {
+                finishUtilityImport(operation, null, null);
+                return;
+            }
+            io.execute(() -> {
+                try {
+                    File file = importUtilityText(uri, operation);
+                    handler.post(() -> finishUtilityImport(operation, file, null));
+                } catch (Exception error) { handler.post(() -> finishUtilityImport(operation, null, error)); }
+            });
+            return;
+        }
         if (requestCode != OPEN && requestCode != EXPORT) return;
         if (resultCode != RESULT_OK || data == null) { reply(new JSONArray()); return; }
         final File request = pending;

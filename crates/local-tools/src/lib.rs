@@ -1,0 +1,211 @@
+//! Native, bounded utility operations. No networking or implicit filesystem access.
+
+use std::collections::BTreeMap;
+
+mod business;
+mod data;
+mod developer;
+mod mock_data;
+mod network_random;
+mod numbers;
+mod security;
+mod statistics;
+mod text;
+mod text_extra;
+
+pub type Parameters = BTreeMap<String, String>;
+pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
+pub const MAX_OUTPUT_BYTES: usize = 4 * 1024 * 1024;
+
+#[derive(Clone, Copy, Debug)]
+pub enum FieldKind {
+    Text,
+    Secret,
+    Multiline,
+    Number,
+    Choice(&'static [&'static str]),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Field {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub default: &'static str,
+    pub kind: FieldKind,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Tool {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub category: &'static str,
+    pub description: &'static str,
+    pub input_label: &'static str,
+    pub input_hint: &'static str,
+    pub fields: &'static [Field],
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Output {
+    pub text: String,
+    pub extension: &'static str,
+}
+
+impl Output {
+    pub fn text(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            extension: "txt",
+        }
+    }
+    pub fn json(value: &serde_json::Value) -> Result<Self, String> {
+        struct BoundedJson(Vec<u8>);
+        impl std::io::Write for BoundedJson {
+            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+                if self.0.len().saturating_add(bytes.len()) > MAX_OUTPUT_BYTES {
+                    return Err(std::io::Error::other("Result exceeds the 4 MiB limit."));
+                }
+                self.0.extend_from_slice(bytes);
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut writer = BoundedJson(Vec::new());
+        serde_json::to_writer_pretty(&mut writer, value).map_err(|error| error.to_string())?;
+        let text = String::from_utf8(writer.0).map_err(|error| error.to_string())?;
+        Ok(Self {
+            text,
+            extension: "json",
+        })
+    }
+}
+
+pub fn tools() -> impl Iterator<Item = &'static Tool> {
+    text::TOOLS
+        .iter()
+        .chain(data::TOOLS)
+        .chain(numbers::TOOLS)
+        .chain(security::TOOLS)
+        .chain(developer::TOOLS)
+        .chain(network_random::TOOLS)
+        .chain(statistics::TOOLS)
+        .chain(business::TOOLS)
+        .chain(text_extra::TOOLS)
+        .chain(mock_data::TOOLS)
+}
+
+pub fn find(id: &str) -> Option<&'static Tool> {
+    tools().find(|tool| tool.id == id)
+}
+
+pub fn parameter<'a>(params: &'a Parameters, key: &str, default: &'a str) -> &'a str {
+    params.get(key).map(String::as_str).unwrap_or(default)
+}
+
+pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String> {
+    let tool = find(id).ok_or_else(|| "This tool is unavailable.".to_owned())?;
+    if params
+        .keys()
+        .any(|key| !tool.fields.iter().any(|field| field.key == key))
+    {
+        return Err("This utility does not recognize one of the supplied options.".into());
+    }
+    let size = params
+        .values()
+        .try_fold(input.len(), |size, value| size.checked_add(value.len()));
+    if size.is_none_or(|size| size > MAX_INPUT_BYTES) {
+        return Err("Input is too large. Use at most 1 MiB across the input and options.".into());
+    }
+    for field in tool.fields {
+        if let FieldKind::Choice(choices) = field.kind
+            && !choices.contains(&parameter(params, field.key, field.default))
+        {
+            return Err(format!("Choose a valid value for {}.", field.label));
+        }
+    }
+    let result = if text::TOOLS.iter().any(|t| t.id == id) {
+        text::run(id, input, params)
+    } else if data::TOOLS.iter().any(|t| t.id == id) {
+        data::run(id, input, params)
+    } else if numbers::TOOLS.iter().any(|t| t.id == id) {
+        numbers::run(id, input, params)
+    } else if developer::TOOLS.iter().any(|t| t.id == id) {
+        developer::run(id, input, params)
+    } else if network_random::TOOLS.iter().any(|t| t.id == id) {
+        network_random::run(id, input, params)
+    } else if statistics::TOOLS.iter().any(|t| t.id == id) {
+        statistics::run(id, input, params)
+    } else if business::TOOLS.iter().any(|t| t.id == id) {
+        business::run(id, input, params)
+    } else if text_extra::TOOLS.iter().any(|t| t.id == id) {
+        text_extra::run(id, input, params)
+    } else if mock_data::TOOLS.iter().any(|t| t.id == id) {
+        mock_data::run(id, input, params)
+    } else {
+        security::run(id, input, params)
+    }?;
+    if result.text.len() > MAX_OUTPUT_BYTES {
+        return Err("Result exceeds the 4 MiB limit. Use a smaller input.".into());
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn registry_has_unique_ids_and_valid_choice_defaults() {
+        let mut ids = std::collections::BTreeSet::new();
+        for tool in tools() {
+            assert!(ids.insert(tool.id), "Duplicate tool: {}", tool.id);
+            assert!(!tool.name.is_empty());
+            for field in tool.fields {
+                if let FieldKind::Choice(choices) = field.kind {
+                    assert!(
+                        choices.contains(&field.default),
+                        "{}: {}",
+                        tool.id,
+                        field.key
+                    );
+                }
+            }
+        }
+    }
+    #[test]
+    fn rejects_unknown_tools_and_oversized_inputs() {
+        assert!(run("unknown", "", &Parameters::new()).is_err());
+        if let Some(tool) = tools().next() {
+            assert!(
+                run(
+                    tool.id,
+                    &"x".repeat(MAX_INPUT_BYTES + 1),
+                    &Parameters::new()
+                )
+                .is_err()
+            );
+        }
+    }
+
+    #[test]
+    fn malformed_and_unicode_inputs_never_panic() {
+        for tool in tools() {
+            for input in [
+                "",
+                "\0",
+                "{broken}",
+                "NaN",
+                "1e999",
+                "é👨‍👩‍👦\r\n",
+                "a,\"unterminated",
+            ] {
+                let result = std::panic::catch_unwind(|| run(tool.id, input, &Parameters::new()));
+                assert!(result.is_ok(), "{} panicked for {input:?}", tool.id);
+                if let Ok(Ok(output)) = result {
+                    assert!(output.text.len() <= MAX_OUTPUT_BYTES);
+                }
+            }
+        }
+    }
+}

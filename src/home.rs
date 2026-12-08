@@ -300,6 +300,7 @@ impl Polymath {
                                 | Workspace::Reader
                                 | Workspace::Tools
                                 | Workspace::Compress
+                                | Workspace::Utilities
                         ) && egui_shadcn::Button::new("Open")
                             .variant(egui_shadcn::ButtonVariant::Outline)
                             .size(egui_shadcn::ButtonSize::Sm)

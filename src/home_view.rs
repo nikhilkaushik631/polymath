@@ -714,6 +714,11 @@ fn recent_work(
 fn launchpad(ui: &mut egui::Ui, p: Palette, reduce_motion: bool, action: &mut Option<Action>) {
     let choices = [
         (
+            HomeDestination::Workspace(Workspace::Utilities),
+            "Utilities",
+            "Text, data & calculations",
+        ),
+        (
             HomeDestination::Workspace(Workspace::Reader),
             "Reader",
             "Preview any file",

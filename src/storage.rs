@@ -39,6 +39,7 @@ struct Preferences {
     #[serde(default = "narration_rate_default")]
     narration_rate: u32,
     open_tabs: OpenTabs,
+    utilities: crate::utilities::Preferences,
 }
 
 #[derive(Default, Clone, Serialize, Deserialize)]
@@ -171,6 +172,7 @@ impl Polymath {
             return;
         };
         self.dark = p.dark;
+        self.utilities.restore_preferences(p.utilities);
         if let Some(reduce_motion) = p.reduce_motion {
             self.home_state.reduce_motion = reduce_motion;
         }
@@ -286,6 +288,7 @@ impl Polymath {
             narration_voice: self.voice.voice.clone(),
             narration_rate: self.voice.rate_wpm,
             open_tabs: self.open_tabs_snapshot(),
+            utilities: self.utilities.preferences.clone(),
         };
         let result = (|| -> Result<(), Box<dyn std::error::Error>> {
             if let Some(parent) = path.parent() {

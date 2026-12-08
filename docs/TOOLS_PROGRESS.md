@@ -1,0 +1,756 @@
+# Tool implementation and test progress
+
+## Scope and status
+
+This tracker covers **548 distinct tool IDs** from the existing
+[reference inventory](research/jellykit/catalogue.json), with its
+[source baseline](research/jellykit/source-baseline.json). It is updated from the
+current egui source, not a list of delivered installer/APK capabilities.
+
+**188 tools are registered in Utilities; 360 IDs remain outside that registry.**
+All 188 passed 90 core unit tests and seven integration tests, covering 200
+shared positive cases across 188 unique IDs. See the [validation receipt](testing/utilities-validation.md).
+The shared Utilities UI suite passed 14 tests at the 171-tool milestone.
+Representative macOS native checks on the 188-tool build, narrow-window visual
+review and whole-host save/reopen checks passed. Utilities picker completion,
+all-form coverage, Android/Windows interaction and new packages remain pending.
+Existing engine mappings are not counted as newly implemented tools; no row
+establishes complete cross-platform parity or a delivered installer/APK.
+
+| Status | IDs | Meaning |
+| --- | ---: | --- |
+| implemented, core passed; UI pending | 188 | Core checks passed; per-tool platform acceptance remains incomplete. Shared UI and representative macOS native checks have separate receipts. |
+| existing capability / unverified | 192 | Existing code path or partial foundation; exact options and outputs remain unverified. |
+| planned | 168 | No dedicated implementation established; implement or demonstrate a workflow first. |
+
+Utilities UI groups are Text 65, Data 29, Developer 16, Calculators 39, Design 14,
+Security 15 and Business 10. These differ from the inventory's primary categories below.
+All 188 registered IDs match the reference inventory, with no extra IDs.
+
+The latest registered batch adds ten [business calculators](../crates/local-tools/src/business.rs),
+five [Unicode text tools](../crates/local-tools/src/text_extra.rs) and two
+[mock-data generators](../crates/local-tools/src/mock_data.rs). Each has documented
+options, limits and executable acceptance fixtures. The preceding 20-tool batch
+added developer/text, IP/random and statistical helpers.
+
+## Implementation order and completion gates
+
+1. **Complete acceptance for the 188 registered tools:** retain the passing core
+   receipt, shared-UI and representative macOS native receipts; finish Utilities
+   file-picker workflows, remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
+   a tested Mac/Windows installer or Android APK.
+2. **Complete native text/data/developer helpers:** add bounded Rust operations
+   to Utilities where a text form is appropriate, reusing parsers and algorithms.
+   Add the ID, options, limits and executable fixture together.
+3. **Integrate document and image operations:** use PDF Tools, Reader, Images and
+   existing editors for files, selections, previews, undo and exports. A small
+   existing engine command is a foundation, not proof of a complete tool.
+4. **Integrate files and media:** keep archive/file work in Files and Archives,
+   compression in Compress, playback in Reader, and video/audio editing in Video.
+   Report codec/runtime availability per platform; never present a desktop-only
+   implementation as an Android capability.
+5. **Finish remaining category-specific tools:** add explicit requirements and
+   fixtures for business, design, social and security operations. Endpoint tools
+   require a deliberate network action; local tools remain server-free.
+
+For each ID, record its actual native entry point, supported options and limits,
+then run a positive example, invalid input, boundary cases and source-preserving
+export/reopen checks where relevant. Exercise narrow Android layouts and native
+file providers before claiming phone acceptance. Review secret handling and
+resource bounds before adding a security or expansion-heavy operation. Update
+its row and link a test receipt only after those checks succeed. A running job,
+a successful build or an existing toolbar button alone does not complete a row.
+
+## How to test the implemented tools
+
+Source audits guide reuse of existing workspaces:
+
+- [PDF and Files workflows](testing/existing-pdf-files-audit.md): current commands, UI routes, gaps and synthetic-file test recipes.
+- [Images, Design and Media workflows](testing/existing-images-media-audit.md): editing/export entry points, platform limits and output checks.
+- [Next Utilities batch](testing/next-utilities-batch.md): proposed option and output contracts for further native helpers.
+
+Separate from those source audits, the [native receipt](testing/utilities-native-receipt.json)
+records representative macOS execution, visual review and sensitive-copy metadata.
+
+These audits establish source evidence, not runtime acceptance.
+
+The [Utilities guide](UTILITIES.md) documents all controls and limits. The shared
+JSON fixture catalogues contain input, string-valued parameters, expected output
+or assertions, and export extensions:
+
+- [Text and Security examples](testing/utilities-text-security.json).
+- [Data and Developer examples](testing/utilities-data.json).
+- [Calculator and Design examples](testing/utilities-numbers.json).
+- [New Developer examples](testing/utilities-developer.json).
+- [New IP and random examples](testing/utilities-network-random.json).
+- [New statistical examples](testing/utilities-statistics.json).
+- [Business examples](testing/utilities-business.json).
+- [Unicode presentation examples](testing/utilities-text-extra.json).
+- [Mock JSON/CSV examples](testing/utilities-mock-data.json).
+
+For a manual check, open **Home → Utilities**, search the fixture's tool ID/name,
+use **Reset tool → Clear tool** to start with defaults, enter its input and
+options, choose **Run tool**, and compare the complete result
+with the fixture. Test **Copy result**, **Save result**, and reopening the saved
+file. JSON expectations compare parsed values; exact-text expectations include
+whitespace and line endings. Random generators use structural assertions rather
+than expecting the same output on successive runs. Use synthetic fixtures for
+screenshots and keep credentials out of shared receipts.
+
+The Rust integration tests consume the same JSON files so documented examples
+and executable expectations cannot drift independently. From the repository
+root, run one Cargo process at a time with the shared target cache:
+
+```sh
+CARGO_BUILD_JOBS=1 cargo test --offline --locked -p polymath-local-tools
+CARGO_BUILD_JOBS=1 cargo test --offline --locked -p polymath-local-tools --test data_catalogue
+```
+
+The first command covers all registered native tool tests, including the fixture
+suites. The second isolates the 30 Data/Developer examples. These commands are
+instructions; the receipt records the completed 188-tool core run. Core tests do not
+replace native UI, Android provider, clipboard, lifecycle or packaged-app tests.
+The direct editor accepts 16 KiB; import/API accepts up to 1 MiB including
+options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
+
+## Remaining work by primary category
+
+| Category | Inventory IDs | Implemented in Utilities | Remaining IDs | Recommended home for remaining work |
+| --- | ---: | ---: | ---: | --- |
+| Text | 61 | 51 | 10 | Utilities / Writer |
+| Data | 25 | 21 | 4 | Utilities / Sheets |
+| Developer | 91 | 44 | 47 | Utilities / Reader |
+| Utilities | 79 | 41 | 38 | Utilities |
+| Design | 33 | 14 | 19 | Utilities / Images / Slides |
+| Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
+| Pdf | 61 | 0 | 61 | PDF Tools / Reader / Compress |
+| Images | 86 | 0 | 86 | Images / Reader / Compress |
+| Media | 40 | 0 | 40 | Video / Reader / Compress |
+| Files | 12 | 0 | 12 | Files / Archives / Images |
+| Business | 23 | 6 | 17 | Utilities / Sheets |
+| Social | 17 | 0 | 17 | Utilities / Images / Slides |
+| **Total** | **548** | **188** | **360** | |
+
+## Per-tool ledger
+
+Source links identify mapped code, not completed acceptance. Existing capability
+rows may have only a partial foundation; their next-step notes preserve that gap.
+Planned rows deliberately carry no affirmative implementation evidence. All
+remaining workspace assignments are recommendations, not new modules delivered
+in this pass.
+
+### Text
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Bold Text Generator<br>`bold-text-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Bubble Text<br>`bubble-text` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| camelCase<br>`camel-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Case Converter<br>`case-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Character Counter<br>`character-counter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CONSTANT_CASE<br>`constant-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Cursive Text Generator<br>`cursive-text-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text_extra.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| dot.case<br>`dot-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Duplicate Word Finder<br>`duplicate-word-finder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Extract Emails<br>`extract-emails` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Extract Hashtags<br>`extract-hashtags` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Extract Mentions<br>`extract-mentions` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Extract Numbers<br>`extract-numbers` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Extract Phone Numbers<br>`extract-phone-numbers` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Extract URLs<br>`extract-urls` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Fancy Text Generator<br>`fancy-text-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text_extra.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Fancy Text to Plain Text<br>`fancy-to-plain-text` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text_extra.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Find & Replace<br>`find-replace` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| HTML to Markdown<br>`html-to-markdown` | Utilities / Writer | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/io.rs); Writer imports/exports HTML/Markdown through its document model; host HTML routes to read-only Reader by default. No dedicated loss-aware conversion flow or fidelity verification here. |
+| Italic Text Generator<br>`italic-text-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| kebab-case<br>`kebab-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| LaTeX Editor<br>`latex-editor` | Reader / LaTeX | existing capability / unverified | [Mapped source](../src/source_view.rs); Mac explicitly compiles saved source to PDF but source remains read-only and bundle is a limited TeX subset. Android has source/PDF viewing only; no compiler runtime or live LaTeX editor. |
+| Line Counter<br>`line-counter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Line Numbers<br>`line-numbers` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Lorem Ipsum<br>`lorem-ipsum` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| lowercase<br>`lowercase` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Markdown Diff<br>`markdown-diff` | Utilities / Writer | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/tools/compare.rs); Writer compares documents or supplied revised plain text and creates revisions; no arbitrary-code/JSON side-by-side diff utility. Markdown source semantics are not preserved by rich-document comparison. |
+| Markdown Editor<br>`markdown-editor` | Utilities / Writer | existing capability / unverified | [Mapped source](../src/source_view.rs); Reader has rendered Markdown/source toggle and outline; Writer edits imported document content and exports Markdown. No synchronized raw-Markdown editor/live preview equivalent confirmed. |
+| Markdown Formatter<br>`markdown-formatter` | Utilities / Writer | planned | No standalone Markdown Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Markdown Link Extractor<br>`markdown-link-extractor` | Utilities / Writer | planned | No standalone Markdown Link Extractor workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Markdown Preview<br>`markdown-preview` | Utilities / Writer | existing capability / unverified | [Mapped source](../src/source_view.rs); Reader has rendered Markdown/source toggle and outline; Writer edits imported document content and exports Markdown. No synchronized raw-Markdown editor/live preview equivalent confirmed. |
+| Markdown to HTML<br>`markdown-to-html` | Utilities / Writer | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/io.rs); Writer imports/exports HTML/Markdown through its document model; host HTML routes to read-only Reader by default. No dedicated loss-aware conversion flow or fidelity verification here. |
+| Markdown TOC Generator<br>`markdown-toc` | Utilities / Writer | existing capability / unverified | [Mapped source](../src/source_view.rs); Heading outline/document TOC exist, but no generated Markdown TOC text with configurable anchor conventions and insertion. |
+| Paragraph Counter<br>`paragraph-counter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| PascalCase<br>`pascal-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| path/case<br>`path-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Reading Time<br>`reading-time` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Remove Duplicate Lines<br>`remove-duplicate-lines` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Remove Empty Lines<br>`remove-empty-lines` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Remove Extra Spaces<br>`remove-extra-spaces` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Repeated Phrase Finder<br>`repeated-phrase-finder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Reverse Lines<br>`reverse-lines` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Sentence case<br>`sentence-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Sentence Counter<br>`sentence-counter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Shuffle Lines<br>`shuffle-lines` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Slug Generator<br>`slug-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Small Caps Text<br>`small-caps-text` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text_extra.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Smart Quotes to Straight<br>`smart-quotes` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| snake_case<br>`snake-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Sort Lines<br>`sort-lines` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Strikethrough Text<br>`strikethrough-text` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Strip HTML Tags<br>`strip-html-tags` | Utilities / Writer | planned | No standalone Strip HTML Tags workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Text Analyzer<br>`text-analyzer` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Text Cleaner<br>`text-cleaner` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Text Diff<br>`text-diff` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Title Case<br>`title-case` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Trim Whitespace<br>`trim-whitespace` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| UPPERCASE<br>`uppercase` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Upside Down Text<br>`upside-down-text` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text_extra.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Whitespace Visualizer<br>`whitespace-visualizer` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Word Counter<br>`word-counter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+
+### Data
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Column Merger<br>`csv-merge-columns` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Column Splitter<br>`csv-split-column` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSV Analyzer<br>`csv-analyzer` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSV Charts<br>`csv-chart` | Utilities / Sheets | existing capability / unverified | [Mapped source](../../sheets/crates/engine/src/cmd/insert/chart.rs); Workbook chart creation exists after importing CSV; dedicated CSV chart wizard, dimension inference and format-specific exports need integration/testing. |
+| CSV Cleaner<br>`csv-cleaner` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSV Delimiter Converter<br>`csv-delimiter-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSV Formatter<br>`csv-formatter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSV Studio<br>`csv-studio` | Utilities / Sheets | existing capability / unverified | [Mapped source](../src/source_view.rs); Sheets supplies CSV/TSV editing; Utilities now provides validation, cleaning, analysis and missing-value reports. A unified table/profile/chart/export studio still needs integration. Reader preview alone is read-only and permits ragged rows. |
+| CSV to JSON<br>`csv-to-json` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSV to TSV<br>`csv-to-tsv` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSV Validator<br>`csv-validator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Duplicate Row Finder<br>`csv-duplicates` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Diff<br>`json-diff` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Formatter<br>`json-formatter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Schema Generator<br>`json-schema` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Studio<br>`json-studio` | Utilities / Sheets | existing capability / unverified | [Mapped source](../src/source_view.rs); Reader opens JSON as read-only highlighted text; Utilities now provides formatting, JSONPath results, schema generation and conversion. A visual tree explorer and unified JSON studio still need integration. Sheets native serialization is not arbitrary JSON-table import. |
+| JSON to CSV<br>`json-to-csv` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Validator<br>`json-validator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Viewer<br>`json-viewer` | Utilities / Sheets | existing capability / unverified | [Mapped source](../src/source_view.rs); Reader opens JSON as read-only highlighted text; Utilities now provides formatting, JSONPath results, schema generation and conversion. A visual tree explorer and unified JSON studio still need integration. Sheets native serialization is not arbitrary JSON-table import. |
+| Missing Value Analyzer<br>`csv-missing` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Percentile Calculator<br>`percentile-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/statistics.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Sort & Filter Data<br>`csv-sort-filter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Standard Deviation Calculator<br>`standard-deviation` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/statistics.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Statistics Calculator<br>`statistics-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/statistics.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| TSV to CSV<br>`tsv-to-csv` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+
+### Developer
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| ASCII Table<br>`ascii-table` | Utilities | planned | No standalone ASCII Table workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Axios Code Generator<br>`axios-generator` | Utilities | planned | No standalone Axios Code Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Base32 Encode / Decode<br>`base32-encoder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Base64 Decoder<br>`base64-decode` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Base64 Encoder<br>`base64` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Browser Info<br>`browser-info` | Utilities | planned | No standalone Browser Info workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| chmod Calculator<br>`chmod-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Code to Image<br>`code-to-image` | Utilities | planned | No standalone Code to Image workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Conventional Commit Builder<br>`conventional-commit` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Cron Expression Helper<br>`cron-helper` | Utilities | planned | No standalone Cron Expression Helper workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSS Formatter<br>`css-formatter` | Utilities | planned | No standalone CSS Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSS Minifier<br>`css-minifier` | Utilities | planned | No standalone CSS Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSS Playground<br>`css-playground` | Utilities | planned | No standalone CSS Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSV to SQL INSERT<br>`csv-to-sql` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| cURL Converter<br>`curl-converter` | Utilities | planned | No standalone cURL Converter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| cURL Generator<br>`curl-generator` | Utilities | planned | No standalone cURL Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Diff Checker<br>`diff-checker` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/tools/compare.rs); Writer compares documents or supplied revised plain text and creates revisions; no arbitrary-code/JSON side-by-side diff utility. Markdown source semantics are not preserved by rich-document comparison. |
+| fetch() Code Generator<br>`fetch-generator` | Utilities | planned | No standalone fetch() Code Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Git Branch Name Generator<br>`git-branch-name` | Utilities | planned | No standalone Git Branch Name Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Git Command Reference<br>`git-commands` | Utilities | planned | No standalone Git Command Reference workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| GitHub URL Parser<br>`github-url-parser` | Utilities | planned | No standalone GitHub URL Parser workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Gitignore Generator<br>`gitignore-generator` | Utilities | planned | No standalone Gitignore Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Hash Generator<br>`hash-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Hex Decoder<br>`hex-decoder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Hex Encoder<br>`hex-encoder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| HTML / CSS / JS Playground<br>`html-playground` | Utilities | planned | No standalone HTML / CSS / JS Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTML Decoder<br>`html-decode` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| HTML Encoder<br>`html-entities` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| HTML Formatter<br>`html-formatter` | Utilities | planned | No standalone HTML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTML Minifier<br>`html-minifier` | Utilities | planned | No standalone HTML Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTTP Client<br>`http-client` | Utilities | planned | No standalone HTTP Client workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTTP Headers Reference<br>`http-headers-reference` | Utilities | planned | No standalone HTTP Headers Reference workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTTP Status Codes<br>`http-status` | Utilities | planned | No standalone HTTP Status Codes workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTTPie Command Generator<br>`httpie-generator` | Utilities | planned | No standalone HTTPie Command Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| IP Address Converter<br>`ip-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| IP Range to CIDR<br>`ip-range-to-cidr` | Utilities | planned | No standalone IP Range to CIDR workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| IPv6 Calculator<br>`ipv6-calculator` | Utilities | planned | No standalone IPv6 Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| JavaScript Playground<br>`javascript-playground` | Utilities | planned | No standalone JavaScript Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| JSON Escape<br>`json-escape` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Flatten<br>`json-flatten` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Minifier<br>`json-minifier` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Sort Keys<br>`json-sort-keys` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON to SQL INSERT<br>`json-to-sql` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON to TypeScript<br>`json-to-typescript` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Unescape<br>`json-unescape` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSON Unflatten<br>`json-unflatten` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JSONPath Tester<br>`json-path` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JWT Decoder<br>`jwt-decoder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| JWT Generator / Signer<br>`jwt-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Keyboard Inspector<br>`keyboard-tester` | Utilities | planned | No standalone Keyboard Inspector workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| MIME Type Lookup<br>`mime-lookup` | Utilities | planned | No standalone MIME Type Lookup workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Mock CSV Generator<br>`mock-csv` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/mock_data.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Mock Data Generator<br>`mock-data-generator` | Utilities | planned | No standalone Mock Data Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Mock JSON Generator<br>`mock-json` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/mock_data.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Morse Code Translator<br>`morse-code` | Utilities | planned | No standalone Morse Code Translator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Nano ID Generator<br>`nanoid-generator` | Utilities | planned | No standalone Nano ID Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Query String Builder<br>`query-string-builder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Query String Parser<br>`query-string-parser` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Regex Escape<br>`regex-escape` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Regex Match Extractor<br>`regex-match-extractor` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Regex Patterns<br>`regex-library` | Utilities | planned | No standalone Regex Patterns workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Regex Splitter<br>`regex-splitter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Regex Tester<br>`regex-tester` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| ROT13<br>`rot13` | Utilities | planned | No standalone ROT13 workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| SemVer Calculator<br>`semver-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| SemVer Parser<br>`semver-parser` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| SQL Formatter<br>`sql-formatter` | Utilities | planned | No standalone SQL Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| SQL IN Clause Generator<br>`sql-in-clause` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| SQL INSERT Generator<br>`sql-insert-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| SQL Minifier<br>`sql-minifier` | Utilities | planned | No standalone SQL Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Subnet / CIDR Calculator<br>`subnet-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Subnet Splitter<br>`cidr-splitter` | Utilities | planned | No standalone Subnet Splitter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Text ⇄ ASCII Codes<br>`ascii-converter` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/text/unicode.rs); Document Unicode toggle and scalar conversion primitives exist; no full inspector for graphemes, normalization, invisible/bidi characters or encoding bytes. |
+| Text ⇄ Binary<br>`binary-converter` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); BASE/DECIMAL and engineering binary/octal/hex number conversion exist as spreadsheet formulas. No standalone tool, byte/string encoding semantics or arbitrary-size integer contract. |
+| Text ⇄ Octal<br>`octal-converter` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); BASE/DECIMAL and engineering binary/octal/hex number conversion exist as spreadsheet formulas. No standalone tool, byte/string encoding semantics or arbitrary-size integer contract. |
+| Text ⇄ Unicode Code Points<br>`code-point-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Timestamp Converter<br>`timestamp-converter` | Utilities | planned | No standalone Timestamp Converter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Unicode Character Inspector<br>`unicode-inspector` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Unicode Escape Converter<br>`unicode-converter` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/text/unicode.rs); Document Unicode toggle and scalar conversion primitives exist; no full inspector for graphemes, normalization, invisible/bidi characters or encoding bytes. |
+| URL Cleaner<br>`url-cleaner` | Utilities | planned | No standalone URL Cleaner workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| URL Decoder<br>`url-decoder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| URL Encoder<br>`url-encoder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| URL Parser<br>`url-parser` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| User-Agent Inspector<br>`user-agent` | Utilities | planned | No standalone User-Agent Inspector workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| UTM Cleaner<br>`utm-cleaner` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| UTM Link Builder<br>`utm-builder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| UUID Generator<br>`uuid-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| XML Formatter<br>`xml-formatter` | Utilities | planned | No standalone XML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| XML Validator<br>`xml-validator` | Utilities | planned | No standalone XML Validator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| YAML Formatter<br>`yaml-formatter` | Utilities | planned | No standalone YAML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| YAML ⇄ JSON<br>`yaml-json` | Utilities | planned | No dedicated YAML ⇄ JSON workflow found. Reader syntax display and internal serde/native-workbook JSON are not this transform/validation capability. |
+
+### Utilities
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Add / Subtract Days<br>`add-days` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Age Calculator<br>`age-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/date.rs); DATE/DATEDIF/NETWORKDAYS/WORKDAY/WEEKNUM functions provide real date primitives. No standalone date/time utility, timezone/DST handling or complete age/duration semantics. |
+| Amount in Words (Cheque Writer)<br>`amount-in-words` | Utilities | planned | No standalone Amount in Words (Cheque Writer) workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Area Converter<br>`area-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Aspect Ratio Calculator<br>`aspect-ratio` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Average Calculator<br>`average-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Barcode Generator<br>`barcode-generator` | Utilities | planned | No standalone Barcode Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| BMI Calculator<br>`bmi-calculator` | Utilities | planned | No standalone BMI Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Bytes Converter<br>`bytes-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CAGR Calculator<br>`cagr-calculator` | Utilities | planned | No standalone CAGR Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Calorie Calculator (TDEE)<br>`calorie-calculator` | Utilities | planned | No standalone Calorie Calculator (TDEE) workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Compound Interest<br>`compound-interest` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
+| Contact QR Code (vCard)<br>`vcard-qr` | Utilities | planned | No standalone Contact QR Code (vCard) workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Countdown<br>`countdown-timer` | Utilities | planned | No standalone Countdown workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Countdown Timer<br>`timer` | Utilities | planned | No standalone Countdown Timer workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Date Difference<br>`date-difference` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Dice Roller & Coin Flip<br>`dice-roller` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Discount Calculator<br>`discount-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| DPI & Print Size<br>`dpi-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Duration Calculator<br>`duration-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| EAN-13 Barcode<br>`ean-barcode` | Utilities | planned | No standalone EAN-13 Barcode workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Electricity Cost Calculator<br>`electricity-cost-calculator` | Utilities | planned | No standalone Electricity Cost Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| EMI Calculator<br>`emi-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
+| Exponent & Root Calculator<br>`exponent-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Factorial Calculator<br>`factorial-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Fraction Calculator<br>`fraction-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Fuel Cost Calculator<br>`fuel-cost-calculator` | Utilities | planned | No standalone Fuel Cost Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| GCD & LCM Calculator<br>`gcd-lcm` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Inflation Calculator<br>`inflation-calculator` | Utilities | planned | No standalone Inflation Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| ISO 8601 Formatter<br>`iso-8601-formatter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Length Converter<br>`length-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Loan Calculator<br>`loan-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
+| Logarithm Calculator<br>`logarithm-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Modulo Calculator<br>`modulo-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Mortgage Calculator<br>`mortgage-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
+| Number Base Converter<br>`number-base-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Number to Words<br>`number-to-words` | Utilities | planned | No standalone Number to Words workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Percentage Calculator<br>`percentage-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Percentage Change<br>`percentage-change` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Pomodoro Timer<br>`pomodoro-timer` | Utilities | planned | No standalone Pomodoro Timer workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Prime Number Checker<br>`prime-checker` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Proportion Calculator<br>`proportion-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| QR Code Generator<br>`qr-generator` | Utilities | planned | No standalone QR Code Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| QR Code Scanner<br>`qr-scanner` | Utilities | planned | No standalone QR Code Scanner workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Quadratic Equation Solver<br>`quadratic-solver` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Random Color Generator<br>`random-color` | Utilities | planned | No standalone Random Color Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Random Name Generator<br>`random-name` | Utilities | planned | No standalone Random Name Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Random Number Generator<br>`random-number` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Random Picker<br>`random-picker` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Ratio Calculator<br>`ratio-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Relative Time<br>`relative-time` | Utilities | planned | No standalone Relative Time workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Resolution Calculator<br>`resolution-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Roman Numeral Converter<br>`roman-numerals` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Rule of 72<br>`rule-of-72` | Utilities | planned | No standalone Rule of 72 workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Running Pace Calculator<br>`pace-calculator` | Utilities | planned | No standalone Running Pace Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Savings Goal Calculator<br>`savings-goal` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
+| Scientific Calculator<br>`scientific-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); Named math functions (including GCD/LCM/FACT/POWER/LOG/MOD/ROMAN) exist in a workbook; no standalone calculator, history, keypad or error/precision contract. |
+| Scientific Calculator Pro<br>`scientific-calculator-pro` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); Named math functions (including GCD/LCM/FACT/POWER/LOG/MOD/ROMAN) exist in a workbook; no standalone calculator, history, keypad or error/precision contract. |
+| Simple Interest<br>`simple-interest` | Utilities | planned | No standalone Simple Interest workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| SIP Calculator<br>`sip-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
+| Speed Converter<br>`speed-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Split Bill Calculator<br>`split-bill` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Stopwatch<br>`stopwatch` | Utilities | planned | No standalone Stopwatch workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Temperature Converter<br>`temperature-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Time Calculator<br>`time-calculator` | Utilities | planned | No standalone Time Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Time Zone Converter<br>`timezone-converter` | Utilities | planned | No standalone Time Zone Converter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Tip Calculator<br>`tip-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Unit Converter<br>`unit-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Unit Price Comparison<br>`unit-price` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Unix Timestamp<br>`unix-timestamp` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| UPC-A Barcode<br>`upc-barcode` | Utilities | planned | No standalone UPC-A Barcode workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| VAT / GST / Sales Tax<br>`vat-calculator` | Utilities | planned | No standalone VAT / GST / Sales Tax workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Volume Converter<br>`volume-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Week Number<br>`week-number` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Weight Converter<br>`weight-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Weighted Average<br>`weighted-average` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Wi-Fi QR Code<br>`wifi-qr` | Utilities | planned | No standalone Wi-Fi QR Code workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Working Days Calculator<br>`working-days` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| World Clock<br>`world-clock` | Utilities | planned | No standalone World Clock workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+
+### Design
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| 8px Grid Calculator<br>`grid-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Background Generator<br>`background-generator` | Utilities / Images / Slides | existing capability / unverified | [Mapped source](../../slides/crates/engine/src/cmd/shape.rs); Actual gradient/pattern fill primitives exist in slides. No CSS gradient/code generator, dedicated downloadable background tool or reference inventory preset parity. |
+| Border Radius<br>`border-radius` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Color Blindness Simulator<br>`color-blindness-simulator` | Utilities / Images / Slides | planned | No standalone Color Blindness Simulator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Color Picker<br>`color-tools` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Contrast Checker<br>`contrast-checker` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSS Blob Generator<br>`css-blob-generator` | Utilities / Images / Slides | planned | No standalone CSS Blob Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSS Button Generator<br>`css-button-generator` | Utilities / Images / Slides | planned | No standalone CSS Button Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSS clamp() Generator<br>`clamp-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| CSS Noise Generator<br>`css-noise-generator` | Utilities / Images / Slides | planned | No standalone CSS Noise Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSS Pattern Generator<br>`css-pattern-generator` | Utilities / Images / Slides | planned | No standalone CSS Pattern Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Font Pairing<br>`font-pairing` | Utilities / Images / Slides | planned | No standalone Font Pairing workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Font Preview<br>`font-inspector` | Utilities / Images / Slides | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/font.rs); Document font resolution/availability commands exist; no standalone arbitrary-font-file metadata/glyph/variable-axis inspector confirmed. |
+| Glassmorphism Generator<br>`glassmorphism-generator` | Utilities / Images / Slides | planned | No standalone Glassmorphism Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Golden Ratio Calculator<br>`golden-ratio` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Gradient Generator<br>`gradient-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Mesh Gradient Generator<br>`mesh-gradient-generator` | Utilities / Images / Slides | planned | No standalone Mesh Gradient Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Neo-Brutalism Generator<br>`neo-brutalism-generator` | Utilities / Images / Slides | planned | No standalone Neo-Brutalism Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Neumorphism Generator<br>`neumorphism-generator` | Utilities / Images / Slides | planned | No standalone Neumorphism Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Noise Texture Generator<br>`noise-texture-generator` | Utilities / Images / Slides | planned | No standalone Noise Texture Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Palette Generator<br>`palette-generator` | Utilities / Images / Slides | planned | No standalone Palette Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Pattern Generator<br>`pattern-generator` | Utilities / Images / Slides | existing capability / unverified | [Mapped source](../../slides/crates/engine/src/cmd/shape.rs); Actual gradient/pattern fill primitives exist in slides. No CSS gradient/code generator, dedicated downloadable background tool or reference inventory preset parity. |
+| px ⇄ rem / em Converter<br>`px-to-rem` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Responsive Font Calculator<br>`responsive-font-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Shadow Generator<br>`css-shadow` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Spacing Calculator<br>`spacing-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| SVG Inspector<br>`svg-inspector` | Utilities / Images / Slides | existing capability / unverified | [Mapped source](../src/source_view.rs); Read-only SVG source and rendered preview exist. No dedicated SVG structural inspector, sanitization report, editor or optimizer established. |
+| SVG Optimizer<br>`svg-optimizer` | Utilities / Images / Slides | planned | No standalone SVG Optimizer workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| SVG to PNG<br>`svg-to-png` | Utilities / Images / Slides | planned | No standalone SVG to PNG workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| SVG Viewer<br>`svg-tools` | Utilities / Images / Slides | existing capability / unverified | [Mapped source](../src/source_view.rs); Read-only SVG source and rendered preview exist. No dedicated SVG structural inspector, sanitization report, editor or optimizer established. |
+| Text Shadow Generator<br>`text-shadow-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Type Scale<br>`type-scale` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Viewport Unit Calculator<br>`viewport-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+
+### Security
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| 2FA Code Generator (TOTP)<br>`totp-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Decrypt File<br>`decrypt-file` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/file.rs); Actual supported-office/PDF protection exists, but no authenticated encrypted container for arbitrary files or reference inventory-compatible encrypted-file workflow. |
+| Decrypt Text<br>`decrypt-text` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Encrypt File<br>`encrypt-file` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/file.rs); Actual supported-office/PDF protection exists, but no authenticated encrypted container for arbitrary files or reference inventory-compatible encrypted-file workflow. |
+| Encrypt Text<br>`encrypt-text` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| EXIF Remover<br>`exif-remover` | Utilities | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Image export can omit metadata (MetadataPolicy::None) and location. Need explicit standalone metadata-removal flow and output inspection; do not infer lossless stripping. |
+| EXIF Viewer<br>`exif-viewer` | Utilities | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/files/probe.rs); Images probes/inspects photo metadata. A complete standalone EXIF/GPS/tag inspector with parity across formats is not demonstrated. |
+| File Hash / Checksum<br>`file-hash` | Utilities | planned | No user-facing File Hash / Checksum workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
+| Key Pair Generator<br>`key-pair-generator` | Utilities | planned | No user-facing Key Pair Generator workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
+| Passphrase Generator<br>`passphrase-generator` | Utilities | planned | No user-facing Passphrase Generator workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
+| Password Generator<br>`password-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| PIN Generator<br>`pin-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Random Base64 / Key Generator<br>`random-base64` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Random Hex Generator<br>`random-hex` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Random String Generator<br>`random-string` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| RSA Key Generator<br>`rsa-key-generator` | Utilities | planned | No user-facing RSA Key Generator workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
+| Secret Key Generator<br>`secret-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| SSH Key Generator<br>`ssh-key-generator` | Utilities | planned | No user-facing SSH Key Generator workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
+| Text Redactor<br>`text-redactor` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+| Token Inspector<br>`jwt-inspect` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
+
+### Pdf
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Add Date to PDF<br>`pdf-add-date` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Header/footer/date/stamp foundation exists; add direct arbitrary-date-on-every-page preset. |
+| Add Margins to PDF<br>`pdf-margins` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Page boxes/crop foundation exists; automatic whitespace crop, content scaling to named sizes and added binding margins need exact workflow validation. |
+| Add Page Numbers<br>`pdf-page-numbers` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Add Watermark<br>`pdf-watermark` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Bates Numbering<br>`pdf-bates` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Change PDF Password<br>`pdf-change-password` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Compare PDFs<br>`pdf-compare` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/compare.rs); PDF compare and side-by-side exist; blink/overlay/difference/per-page scoring exact target semantics need verification. |
+| Compress PDF<br>`pdf-compress` | Compress | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Crop PDF<br>`pdf-crop` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Page boxes/crop foundation exists; automatic whitespace crop, content scaling to named sizes and added binding margins need exact workflow validation. |
+| Delete Pages<br>`pdf-delete-pages` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Duplicate Pages<br>`pdf-duplicate` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Extract Odd or Even Pages<br>`pdf-extract-odd-even` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Page select/reorder/combine and print subsets are available; direct odd/even extraction or two-input interleaving wrapper not established. |
+| Extract Pages<br>`pdf-extract` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Extract PDF Images<br>`pdf-images` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/workflows/export_ui.rs); Embedded-image extraction exists; verify handling of masks, colorspaces and duplicate images against target behavior. |
+| Flatten PDF Form<br>`pdf-flatten` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| HTML to PDF<br>`html-to-pdf` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../src/source_view.rs); HTML/source viewing and document export are adjacent, not a browser-quality sanitized HTML print pipeline. Dedicated rendering/sanitization required. |
+| Images to PDF<br>`images-to-pdf` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Markdown to PDF<br>`markdown-to-pdf` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../src/office_preview.rs); Writer/Slides local conversion and PDF export exist. Layout/fonts/script coverage vary; any-language fidelity is not guaranteed. |
+| Merge Front & Back Scans<br>`pdf-interleave` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Page select/reorder/combine and print subsets are available; direct odd/even extraction or two-input interleaving wrapper not established. |
+| Merge PDF<br>`pdf-merge` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| N-up PDF (Pages per Sheet)<br>`pdf-n-up` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/automation/src/printing.rs); Print imposition supports n-up/booklet; stand-alone transformed PDF download and Android printing/export parity need verification. |
+| Page Organizer<br>`pdf-organizer` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF Annotator<br>`pdf-annotate` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF Attachment Extractor<br>`pdf-attachments` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF Booklet Maker<br>`pdf-booklet` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/automation/src/printing.rs); Print imposition supports n-up/booklet; stand-alone transformed PDF download and Android printing/export parity need verification. |
+| PDF Color Space Inspector<br>`pdf-color-space` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Document properties/font/security/space-audit structures exist; verify every requested field and provide clearer utility entrypoint. |
+| PDF Editor<br>`pdf-editor` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF Font Inspector<br>`pdf-fonts` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Document properties/font/security/space-audit structures exist; verify every requested field and provide clearer utility entrypoint. |
+| PDF Header & Footer<br>`pdf-header-footer` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF Metadata<br>`pdf-inspector` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF Page Counter<br>`pdf-page-counter` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Engine/page metadata has count and geometry. Latest APK receipt explicitly found no persistent page counter in compact rail; add visible phone counter. |
+| PDF Page Size & Orientation<br>`pdf-page-dimensions` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Document properties/font/security/space-audit structures exist; verify every requested field and provide clearer utility entrypoint. |
+| PDF Presentation Mode<br>`pdf-presentation` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/app/window.rs); User-triggered fullscreen and keyboard navigation exist; phone fullscreen auto-prompt intentionally suppressed. |
+| PDF Screenshot<br>`pdf-screenshot` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Snapshot selection exists; direct region-to-PNG save workflow and output-resolution controls need verification. |
+| PDF Size Analyzer<br>`pdf-size-analyzer` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Document properties/font/security/space-audit structures exist; verify every requested field and provide clearer utility entrypoint. |
+| PDF Structure Inspector<br>`pdf-structure` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Document properties/font/security/space-audit structures exist; verify every requested field and provide clearer utility entrypoint. |
+| PDF Studio<br>`pdf-studio` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF to HTML<br>`pdf-to-html` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/compare.rs); HTML/simple HTML exporters exist; heuristic text semantics and reading order need fixture checks. |
+| PDF to Images<br>`pdf-to-images` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/workflows/export_ui.rs); PNG/JPEG/TIFF raster export and DPI exist; keep resource limits rather than promise unbounded DPI. |
+| PDF to JPG<br>`pdf-to-jpg` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF to PNG<br>`pdf-to-png` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF to Text<br>`pdf-to-text` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF to WebP<br>`pdf-to-webp` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/export.rs); PDF raster output is PNG/JPEG/TIFF; image WebP encoder exists separately. Wire direct page-render-to-WebP workflow. |
+| PDF Version Checker<br>`pdf-version` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Document properties/font/security/space-audit structures exist; verify every requested field and provide clearer utility entrypoint. |
+| PDF Viewer<br>`pdf-viewer` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF Word Counter<br>`pdf-word-counter` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Word count dialog exists; reading-time/per-page breakdown target coverage requires verification. |
+| PowerPoint to PDF<br>`pptx-to-pdf` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../src/office_preview.rs); Writer/Slides local conversion and PDF export exist. Layout/fonts/script coverage vary; any-language fidelity is not guaranteed. |
+| Protect PDF<br>`pdf-protect` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Redact PDF (secure)<br>`pdf-redact` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Search/area marks and apply/sanitize workflow exist. Test removal from content/resources rather than equating visual black boxes with redaction. |
+| Remove Pages by Range<br>`pdf-delete-blank` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Catalogue description actually says delete explicit ranges, which existing Delete pages covers. Automatic blank-page detection is not established; do not infer it from tool slug. |
+| Remove PDF Metadata<br>`pdf-remove-metadata` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Properties and sanitization foundation exists; expose narrow metadata-only removal preserving unrelated content and signatures expectations. |
+| Reorder Pages<br>`pdf-reorder` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Resize PDF Pages<br>`pdf-resize` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Page boxes/crop foundation exists; automatic whitespace crop, content scaling to named sizes and added binding margins need exact workflow validation. |
+| Restrict PDF Permissions<br>`pdf-restrict` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Reverse Pages<br>`pdf-reverse` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Rotate Pages<br>`pdf-rotate` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Sign PDF<br>`pdf-sign` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Split PDF<br>`pdf-split` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| Text to PDF<br>`text-to-pdf` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../src/office_preview.rs); Writer/Slides local conversion and PDF export exist. Layout/fonts/script coverage vary; any-language fidelity is not guaranteed. |
+| Unlock PDF<br>`pdf-unlock` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Authorized password/unlock workflow exists; cannot promise bypassing unknown strong passwords or ignoring restrictions. |
+| Word to PDF<br>`docx-to-pdf` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../src/office_preview.rs); Writer/Slides local conversion and PDF export exist. Layout/fonts/script coverage vary; any-language fidelity is not guaranteed. |
+
+### Images
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Add Border & Frame<br>`image-border` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/print.rs); Print layout has image border/stroke/background; standalone padded/shadowed raster export needs a wrapper/new rendering path. |
+| Add Caption to Image<br>`add-caption` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/watermark.rs); Text watermark renderer reusable; outlined arbitrary text/caption bars/meme layout workflow needs new controls and rendering. |
+| Add Text to Image<br>`add-text-to-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/watermark.rs); Text watermark renderer reusable; outlined arbitrary text/caption bars/meme layout workflow needs new controls and rendering. |
+| App Icon Generator<br>`app-icon-generator` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Batch raster resizing exists; complete platform-specific icon size manifests/folder structure need new exporter. |
+| AVIF to JPG<br>`avif-to-jpg` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| AVIF to PNG<br>`avif-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| Batch Compressor<br>`batch-compress` | Compress | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Image compression queue exists; reference inventory-specific live quality preview/one-click WebP/folder workflow requires a wrapper. Presets may resize and only publish smaller results. |
+| Batch Converter<br>`batch-convert` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Batch Crop to Ratio<br>`batch-crop` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Crop and sync/batch export exist; batch aspect presets, padding/framing and per-image composition need a dedicated guided workflow. |
+| Batch Resize<br>`batch-resize` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Batch Rotate<br>`batch-rotate` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Black & White Threshold<br>`threshold-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Blur & Redact<br>`image-redact` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Local masking/effects are reusable; irreversible redaction/pixelation and safe flattened output are not established. Do not equate reversible photo edits with privacy redaction. |
+| Blur Image<br>`blur-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| BMP to PNG<br>`bmp-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| Browser Mockup<br>`browser-mockup` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Circle Crop<br>`circle-crop` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Color Blindness Check (Image)<br>`image-color-blindness` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Color Extractor<br>`color-extractor` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Colorize Image<br>`colorize-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| Contact Sheet<br>`contact-sheet` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/contact_sheet.rs); Captioned contact-sheet PDF export exists; add image-output if reference inventory requires raster download. |
+| Duotone Effect<br>`duotone-generator` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| Edge Detection<br>`edge-detection` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Emboss Effect<br>`emboss-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Favicon Generator<br>`favicon-generator` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Film Grain<br>`film-grain` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
+| Gamma Correction<br>`gamma-correction` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| GIF Maker<br>`gif-maker` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| GIF to PNG<br>`gif-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/codecs/src/lib.rs); Still-image decoder/export may read GIF; animated frame selection/preservation and actual import path not verified. |
+| Grayscale Image<br>`grayscale-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
+| Green Screen Remover<br>`green-screen-remover` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
+| Halftone Generator<br>`halftone-generator` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Hue Shift<br>`hue-shift` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| Image Combiner<br>`image-combine` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/contact_sheet.rs); Contact sheets/panorama are adjacent primitives, not fixed edge-to-edge raster stitching. New composition utility required. |
+| Image Compare<br>`image-compare` | Images / Reader | existing capability / unverified | [Mapped source](../src/reader_tabs.rs); Reader side-by-side and editor before/after exist; arbitrary-image difference/slider utility needs validation or new UI. |
+| Image Compressor<br>`image-compress` | Compress | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Image compression queue exists; reference inventory-specific live quality preview/one-click WebP/folder workflow requires a wrapper. Presets may resize and only publish smaller results. |
+| Image Converter<br>`image-convert` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Image Cropper<br>`image-crop` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Image Dimensions<br>`image-dimensions` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Image Effects<br>`image-effects` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| Image Filters<br>`image-filters` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
+| Image Flipper<br>`image-flip` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Image Metadata<br>`image-metadata` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/query.rs); Photo inspection and metadata exist; expose direct EXIF/GPS utility and verify raw field coverage. |
+| Image Optimizer<br>`image-optimizer` | Images / Reader | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Image compression queue exists; reference inventory-specific live quality preview/one-click WebP/folder workflow requires a wrapper. Presets may resize and only publish smaller results. |
+| Image Resizer<br>`image-resize` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Image Rotator<br>`image-rotate` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Image Splitter<br>`image-split` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Image to ASCII Art<br>`image-to-ascii` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Image to Base64<br>`image-to-base64` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Image to ICO<br>`image-to-ico` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Image Viewer<br>`image-viewer` | Images / Reader | existing capability / unverified | [Mapped source](../src/image_view.rs); Fit/zoom/pan/fullscreen and reader tabs exist; verify sequential keyboard browsing matches target workflow. |
+| Image Watermark<br>`image-watermark` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
+| Invert Colors<br>`invert-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| JPG to PNG<br>`jpg-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| JPG to WebP<br>`jpg-to-webp` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| Laptop Mockup<br>`laptop-mockup` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Letter / Emoji Favicon<br>`text-favicon` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| macOS Window Frame<br>`macos-window-frame` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Meme Generator<br>`meme-generator` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/watermark.rs); Text watermark renderer reusable; outlined arbitrary text/caption bars/meme layout workflow needs new controls and rendering. |
+| Palette from Image<br>`image-palette` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Phone Mockup<br>`phone-mockup` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Photo Editor<br>`photo-editor` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Non-destructive crop/develop/local adjustments exist; generic annotation and freely layered photo composition are not established. |
+| Photo to Pencil Sketch<br>`photo-to-sketch` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Pixelate<br>`image-pixelate` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Local masking/effects are reusable; irreversible redaction/pixelation and safe flattened output are not established. Do not equate reversible photo edits with privacy redaction. |
+| Pixelate Image<br>`pixel-art-maker` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Placeholder Image Generator<br>`placeholder-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| PNG to JPG<br>`png-to-jpg` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| PNG to WebP<br>`png-to-webp` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| Posterize Image<br>`posterize-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Remove Metadata<br>`remove-metadata` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Export metadata policy exists, but byte-preserving EXIF/GPS removal without re-encoding is not established. |
+| Remove Solid Background<br>`remove-background` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
+| Remove White Background<br>`remove-white-background` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
+| Rotate, Flip & Crop (Batch)<br>`image-transform` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Crop and sync/batch export exist; batch aspect presets, padding/framing and per-image composition need a dedicated guided workflow. |
+| Rounded Corners<br>`rounded-corners` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Screenshot Studio<br>`screenshot-studio` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Sepia Filter<br>`sepia-filter` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| Sharpen Image<br>`sharpen-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
+| Signature Extractor<br>`signature-extractor` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
+| Solarize<br>`solarize-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Sprite Sheet Generator<br>`sprite-sheet-generator` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Stitch Images (Side by Side)<br>`screenshot-stitch-horizontal` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/contact_sheet.rs); Contact sheets/panorama are adjacent primitives, not fixed edge-to-edge raster stitching. New composition utility required. |
+| Stitch Screenshots (Vertical)<br>`screenshot-stitch-vertical` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/contact_sheet.rs); Contact sheets/panorama are adjacent primitives, not fixed edge-to-edge raster stitching. New composition utility required. |
+| Vignette<br>`vignette-effect` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
+| WebP to JPG<br>`webp-to-jpg` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| WebP to PNG<br>`webp-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
+| Windows Window Frame<br>`windows-window-frame` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+
+### Media
+
+Audio/video playback lives in Reader; audio editing currently lives inside the
+Video workspace (**Add audio → Export audio**). There is no separate Audio
+workspace. Desktop export uses local FFmpeg/ffprobe; Android supports a narrower
+video-only export path and does not support audio/video compression. See the
+[source and navigation audit](testing/existing-images-media-audit.md) for exact
+entry points, platform limits and acceptance recipes. These are source findings,
+not packaged-platform test results.
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Audio Fade In / Out<br>`audio-fade` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Video transition/audio mixing engine is adjacent; standalone configurable audio fades not established. |
+| Audio Inspector<br>`audio-inspector` | Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Container/tags/duration inspection exists; generic sample-rate/interactive waveform tool not established. |
+| Audio Joiner<br>`audio-joiner` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Source/added audio segments, gain and desktop FFmpeg M4A export provide foundation; WAV output, fades/crossfades and generic join workflow need work. |
+| Audio Spectrogram<br>`audio-spectrogram` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Audio to WAV Converter<br>`audio-converter` | Video / Reader | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Desktop FFmpeg decoding/AAC M4A export exists; WAV16/24/32-bit and arbitrary sample-rate conversion tool missing. |
+| Audio Trimmer<br>`audio-trimmer` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Timeline audio trimming and M4A audio-only export exist in the desktop FFmpeg path; requested standalone WAV output needs new exporter. |
+| Binaural Beats<br>`binaural-beats` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Change Audio Speed<br>`audio-speed` | Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Player speed presets with pitch following exist; speed-adjusted saved audio output is not established. |
+| Change Audio Volume<br>`audio-volume` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Source/added audio segments, gain and desktop FFmpeg M4A export provide foundation; WAV output, fades/crossfades and generic join workflow need work. |
+| Change Tempo (Keep Pitch)<br>`audio-tempo` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Change Video Speed<br>`video-speed` | Video / Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Player speed is not pitch-preserving export speed. Need timebase/audio-stretch pipeline and UI. |
+| Compress Video<br>`video-compress` | Compress | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Desktop FFmpeg video compression presets exist; direct bitrate/resolution controls and Android compressor missing. |
+| Crop Video<br>`video-crop` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| DTMF Tone Generator<br>`dtmf-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Extract Audio from Video<br>`extract-audio` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Source/added audio segments, gain and desktop FFmpeg M4A export provide foundation; WAV output, fades/crossfades and generic join workflow need work. |
+| Frequency Sweep<br>`frequency-sweep` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| GIF Frame Extractor<br>`gif-frames` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Images to GIF<br>`gif-maker-media` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Metronome<br>`metronome` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Normalize Audio<br>`normalize-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Pitch Shifter<br>`audio-pitch` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Remove Audio from Video<br>`mute-video` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Trim/cut/original-audio mute and MP4 export exist. Add direct utility flow and output checks. |
+| Remove Silence<br>`remove-silence` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Resize Video<br>`video-resize` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Preset output scaling exists; arbitrary exact dimensions and aspect handling need a dedicated tool. |
+| Reverse Audio<br>`reverse-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Rotate / Flip Video<br>`video-rotate` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Orientation metadata is handled in decode/export paths, not an explicit rotate/mirror utility. Rotation-tagged inputs remain a documented Android issue. |
+| Screen Recorder<br>`screen-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Stereo ↔ Mono<br>`stereo-to-mono` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Tone Generator<br>`tone-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Trim Video<br>`video-trim` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Trim/cut/original-audio mute and MP4 export exist. Add direct utility flow and output checks. |
+| Video Converter (WebM / MP4)<br>`video-converter` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Desktop FFmpeg/native Android MP4 output exists; generic WebM/codec/quality conversion choices not established. |
+| Video Frame Extractor<br>`video-frames` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Frame probe/thumbnail machinery exists for preview; interval image download/contact sheet workflow not exposed. |
+| Video Metadata<br>`video-inspector` | Video / Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Local duration/resolution/probe/frame preview exist; present metadata as a focused inspection utility. |
+| Video Thumbnails<br>`video-thumbnails` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Frame probe/thumbnail machinery exists for preview; interval image download/contact sheet workflow not exposed. |
+| Video to GIF<br>`video-to-gif` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Voice Recorder<br>`voice-recorder` | Video / Reader | existing capability / unverified | [Mapped source](../src/voice.rs); Microphone/dictation infrastructure is not a general exportable audio recorder; implement recording controls/format choice. |
+| Waveform Viewer<br>`audio-waveform` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Webcam Photo<br>`webcam-photo` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Webcam Recorder<br>`webcam-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| White / Pink / Brown Noise<br>`noise-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+
+### Files
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Archive Browser<br>`zip-browser` | Files / Archives | existing capability / unverified | [Mapped source](../src/archive_view.rs); Native ZIP listing/filter/selection/extraction implemented; preserve safety limits and new destination folders. |
+| Batch Image Processor<br>`batch-images` | Images | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Batch image export/compression exists; ZIP-packaged results and unified resize/convert queue need new wrapper. |
+| Batch Rename<br>`batch-rename` | Files | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/manage.rs); Photo library rename exists; general file-pattern rename with ZIP download/new-copy semantics not implemented. |
+| Duplicate File Finder<br>`duplicate-files` | Files | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/similar.rs); Photo duplicate/similarity machinery may help, but arbitrary-file exact content-hash duplicate finder not established. |
+| File Compare<br>`file-compare` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| File Inspector<br>`file-inspector` | Files | existing capability / unverified | [Mapped source](../src/workspace.rs); Per-format detection/inspection exists, not arbitrary-file magic/hex inspector or broad content-based type utility. |
+| File Size Analyzer<br>`file-size-analyzer` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| File Type Detector<br>`file-type-detector` | Files | existing capability / unverified | [Mapped source](../src/workspace.rs); Per-format detection/inspection exists, not arbitrary-file magic/hex inspector or broad content-based type utility. |
+| Folder Overview<br>`folder-inspector` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Hex Viewer<br>`hex-viewer` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| ZIP Creator<br>`zip-create` | Files / Archives | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| ZIP Extractor<br>`zip-tool` | Files / Archives | existing capability / unverified | [Mapped source](../src/archive_view.rs); Native ZIP listing/filter/selection/extraction implemented; preserve safety limits and new destination folders. |
+
+### Business
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Break-even Calculator<br>`break-even-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Commission Calculator<br>`commission-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Conversion Rate Calculator<br>`conversion-rate` | Utilities | planned | No standalone Conversion Rate Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CPC Calculator<br>`cpc-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| CPM Calculator<br>`cpm-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Credit Note<br>`credit-note` | Utilities | planned | No standalone Credit Note workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CTR Calculator<br>`ctr-calculator` | Utilities | planned | No standalone CTR Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Expense Report<br>`expense-report` | Utilities | planned | No standalone Expense Report workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Freelance Rate Calculator<br>`freelance-rate-calculator` | Utilities | planned | No standalone Freelance Rate Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Hourly ↔ Annual Salary<br>`salary-calculator` | Utilities | planned | No standalone Hourly ↔ Annual Salary workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Invoice Generator<br>`invoice-generator` | Utilities | planned | No standalone Invoice Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Markup Calculator<br>`markup-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Packing Slip<br>`packing-slip` | Utilities | planned | No standalone Packing Slip workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Profit Margin Calculator<br>`profit-margin` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; individual UI/native/platform acceptance pending. |
+| Proforma Invoice<br>`proforma-invoice` | Utilities | planned | No standalone Proforma Invoice workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Purchase Order Generator<br>`purchase-order` | Utilities | planned | No standalone Purchase Order Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Quote / Estimate Generator<br>`quote-generator` | Utilities | planned | No standalone Quote / Estimate Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Receipt Generator<br>`receipt-generator` | Utilities | planned | No standalone Receipt Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Revenue Calculator<br>`revenue-calculator` | Utilities | planned | No standalone Revenue Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| ROAS Calculator<br>`roas-calculator` | Utilities | planned | No standalone ROAS Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| ROI Calculator<br>`roi-calculator` | Utilities | planned | No standalone ROI Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Simple Bill Generator<br>`bill-generator` | Utilities | planned | No standalone Simple Bill Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Timesheet to Invoice<br>`invoice-hours` | Utilities | planned | No standalone Timesheet to Invoice workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+
+### Social
+
+| Tool / ID | Native home | Status | Source / next step |
+| --- | --- | --- | --- |
+| Caption Formatter<br>`caption-formatter` | Utilities | planned | No standalone Caption Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Hashtag Formatter<br>`hashtag-formatter` | Utilities | planned | No standalone Hashtag Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Instagram Post (1080×1080)<br>`instagram-post-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| Instagram Story (1080×1920)<br>`instagram-story-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| Line Break Formatter<br>`line-break-formatter` | Utilities | planned | No standalone Line Break Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| LinkedIn Banner (1584×396)<br>`linkedin-banner-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| LinkedIn Post (1200×627)<br>`linkedin-post-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| Open Graph Image (1200×630)<br>`og-image-maker` | Images / Slides | existing capability / unverified | [Mapped source](../src/whiteboard.rs); Text/shape/image composition and export are reusable; no social/OG template editor, platform safe areas or URL metadata renderer exists. |
+| Profile Picture Maker<br>`profile-picture-maker` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| Social Character Counter<br>`social-character-counter` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/review/proofing.rs); Writer exposes counts, but its lines are laid-out document lines, not newline counts. No reading-time/frequency analyzer or social-platform weighting/limits. |
+| Social Image Maker<br>`social-image-maker` | Images / Slides | existing capability / unverified | [Mapped source](../src/whiteboard.rs); Text/shape/image composition and export are reusable; no social/OG template editor, platform safe areas or URL metadata renderer exists. |
+| Social Image Resizer<br>`social-image-resizer` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| Thread Splitter<br>`thread-splitter` | Utilities | planned | No standalone Thread Splitter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| X / Twitter Header (1500×500)<br>`x-header-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| X / Twitter Post Image (1600×900)<br>`x-post-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| YouTube Banner (2560×1440)<br>`youtube-banner-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
+| YouTube Thumbnail (1280×720)<br>`youtube-thumbnail-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
