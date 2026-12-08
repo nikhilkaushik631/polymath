@@ -36,3 +36,4 @@ For coding tools, start with [CODEX.md](../CODEX.md) or the [shared Claude/Codex
 - [Android phone interface](ANDROID.md): navigation, touch editing, file import/export and platform boundaries.
 - [Windows package](WINDOWS.md): launching the portable egui build and platform limits.
 - [Windows and Android builds](PLATFORM_BUILDS.md): local toolchains, artifact status and verification.
+- [JellyKit inventory and gap plan](research/jellykit/README.md): all 548 tools, local/offline findings, per-tool Polymath source mapping and proposed Mac/Android rollout; research only.

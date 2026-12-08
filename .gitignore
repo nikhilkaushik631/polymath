@@ -24,3 +24,6 @@ __pycache__/
 
 /android/app/src/main/assets/licenses/
 /android/app/src/main/assets/raphael/
+
+# Local web-research cache
+.firecrawl/

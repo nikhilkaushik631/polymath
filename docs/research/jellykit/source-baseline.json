@@ -1,0 +1,460 @@
+{
+  "observed_date": "2026-12-09",
+  "path_base": "Polymath repository root",
+  "repositories": [
+    {
+      "repository": "polymath",
+      "commit": "39ab2d33ae45efbfd465f813e98f2e61a2becd4c",
+      "tracked_worktree_changes": 1,
+      "note": "Source evidence includes current working tree; sibling integration changes are not represented by commit alone."
+    },
+    {
+      "repository": "reader",
+      "commit": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
+      "tracked_worktree_changes": 98,
+      "note": "Source evidence includes current working tree; sibling integration changes are not represented by commit alone."
+    },
+    {
+      "repository": "writer",
+      "commit": "72ca96a27c795d6289775f6c12954c2cdbd62908",
+      "tracked_worktree_changes": 70,
+      "note": "Source evidence includes current working tree; sibling integration changes are not represented by commit alone."
+    },
+    {
+      "repository": "sheets",
+      "commit": "97f2754c1ddf4caddff865015563d7f342b34c52",
+      "tracked_worktree_changes": 74,
+      "note": "Source evidence includes current working tree; sibling integration changes are not represented by commit alone."
+    },
+    {
+      "repository": "slides",
+      "commit": "62b8306b698c32e449de443e35c8223c6b579365",
+      "tracked_worktree_changes": 86,
+      "note": "Source evidence includes current working tree; sibling integration changes are not represented by commit alone."
+    },
+    {
+      "repository": "lightcraft",
+      "commit": "5973d956dfbb44ed96b83e53edcc04733f3f1ceb",
+      "tracked_worktree_changes": 35,
+      "note": "Source evidence includes current working tree; sibling integration changes are not represented by commit alone."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "../lightcraft/crates/codecs/src/lib.rs",
+      "sha256": "d2901e7e6a35d63937d63102ac7b75eabce3222912b35ca796c55d042978422e"
+    },
+    {
+      "path": "../lightcraft/crates/develop/src/settings.rs",
+      "sha256": "d88fdc8c178c0d5855cdc41b4c3a01b46851eab18e2eb765b25d14ab3d1e0bfa"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd.rs",
+      "sha256": "707d6ba6f81a91e408b157d5f4fba47f9d12bb23f0a0e4e04c81c0deafa1ef35"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/before.rs",
+      "sha256": "c9e1347220141911087b29f06e151a45d12e20824ca85399d0fa824e805555ff"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/develop.rs",
+      "sha256": "1c46a6a0cdbd67494aa5b6ec8c716ec38f5b7653bb4a7223b7d6177805b34091"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/export.rs",
+      "sha256": "cb8d367f5db3d6508cc38b381393feffe4321e1454b5ab482f27a278653b52c9"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/library/specs.rs",
+      "sha256": "45a22419f081a81029ee312ac5bc9d909f2870b02711e219092295b68e1fde81"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/manage.rs",
+      "sha256": "0f7d4deeae9e375043d3ccc078b4d54642ee31e2abf14ff04af6bf59fb7690c8"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/mask_effects.rs",
+      "sha256": "1784161762b2e9ed29715960cc1314684355e9145cd76f55a44c1ad3d7c1b380"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/masks.rs",
+      "sha256": "39de813f08a09523c9f945b38009168cdc7d4feda4bbd784b2f1eed110cd6af5"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/merge.rs",
+      "sha256": "93b3efb787adab52861ae5eda33e44c3c1280cccd3a9dd72f73a5f71cb702e49"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/metadata.rs",
+      "sha256": "b29b295598d4c08302b405219e83176a2bf3a1c191294ff5cae7dfcf0c998935"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/preset_files.rs",
+      "sha256": "aa04639be0c6c5167fdc8472e957d37cc1d7a9298daf598712500548cb363263"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/print.rs",
+      "sha256": "235ec3e9c20fd677f9a022352c3d5fdfb9a05d558e91e3d78a66c899c7d1fda1"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/query.rs",
+      "sha256": "7c2c0a1135eb54097e7d054c4a9144c98511fc66837ee3247260e42d7efa1415"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/cmd/similar.rs",
+      "sha256": "1b9f10f2c577b47946336b69542c867db2b1f2073d95f0d2cf38682e7512e2e4"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/contact_sheet.rs",
+      "sha256": "742441f2b8eb1cf25a77b5552c28df7e990594004b1b7b092a082bb3ed9dc945"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/export.rs",
+      "sha256": "b2ac2b4fd2583c301edf33bd4659a627a0bcf1efb60caa2411ee79569c1247c2"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/export/batch.rs",
+      "sha256": "420be068a3675dbff3c148e4812837fcb65d9fec53da8189573dfce6e324645e"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/export/encoding.rs",
+      "sha256": "4822ed4f501bec4fd713dfa39d5d531691052693d6dfc815958d427f8dac2126"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/export/options.rs",
+      "sha256": "65049bddb5662fb0e0f0532ae6242f2f691ef06beceba553a60b65438e2da73d"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/export/watermark.rs",
+      "sha256": "8278b234d877403f07cfb6efafecf05852ad650bd6889b116ba379987a6f591d"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/files/probe.rs",
+      "sha256": "001b19b6223f19c227ac8554d497bbdf67cccc0fc431afb5b13c1afb1389f6fb"
+    },
+    {
+      "path": "../lightcraft/crates/engine/src/tests/crop_aspect.rs",
+      "sha256": "391739526e983e813e6a25ef613d3c86d2a0cc34479186d48a5e9982a5ccee83"
+    },
+    {
+      "path": "../lightcraft/crates/ui-egui/src/dialogs/export.rs",
+      "sha256": "940604e372468b3a30951349b8fa6af36c00d6ca6913bff8633decb135f95cc0"
+    },
+    {
+      "path": "../lightcraft/crates/ui-egui/src/export_task.rs",
+      "sha256": "d25b13b0c6f49023650b5032df7386a5b3e93691273a5828ae60adf0aa3e1d45"
+    },
+    {
+      "path": "../reader/crates/automation/src/printing.rs",
+      "sha256": "68209058a7b41e4bfb7de34e38eba5ed669f3ab530f9c20e0f0312065b021d7c"
+    },
+    {
+      "path": "../reader/crates/engine/src/commands.rs",
+      "sha256": "8584306e7e288d62dd5215f6b445731cd990c7b3bb6faae47f0664c8b8bd811e"
+    },
+    {
+      "path": "../reader/crates/engine/src/compare.rs",
+      "sha256": "70b29471b27acb43a0ed2b792983108bc699cc8975232cfd0979f8bdb1951ea9"
+    },
+    {
+      "path": "../reader/crates/engine/src/export.rs",
+      "sha256": "3d4aeafababce2cbb4ccb0120a9b2f225a3479fa53590262d895fdf6c80efaff"
+    },
+    {
+      "path": "../reader/crates/export/src/lib.rs",
+      "sha256": "ab338a84bd64361d2b893f49dedfeb1693e7f0152f3b16ede2f7c478704e5704"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/app/window.rs",
+      "sha256": "609f3f176116741427f7471d651f3240c7348e5744842b846552c29c17a19ae7"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/canvas/selection.rs",
+      "sha256": "9c4fde99833d3e1b6bfecfa88c97774b463900c852ff3e3812d0eaaea2176526"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/commands.rs",
+      "sha256": "4ff8b3f6ded728dca2fb792ec54f209e151af8eef99c7510b507bf78a816f660"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/dialogs/marks_ui.rs",
+      "sha256": "208873c199d891b757215fe5a30386bc9fa65d771003561802f001570e7962df"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/dialogs/pageboxes.rs",
+      "sha256": "b33a04c1e757400da9bb242fb253cf622cb955ddcb31f6948f1c6d1dc3d2d0c4"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/dialogs/properties.rs",
+      "sha256": "5c22ea78203e91dfa276ac4f99f578b2d0e00625d52c7222cf130cb494fbdf73"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/dialogs/word_count_ui.rs",
+      "sha256": "94fe07140aa13bca689a8e979dc9b4c0f30bf457f508d71b654bcf0eda771635"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/tools/redact_ui.rs",
+      "sha256": "8fd365f75e05359ab4ddaad4bf50b8d385b8d2d6583edf4d24519553f09b87ad"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/workflows/export_ui.rs",
+      "sha256": "fb23db5ce1ebb9866908ecaec11d0a54d1efd3530f5512726b61eb578eaa2fc6"
+    },
+    {
+      "path": "../reader/crates/ui-egui/src/workflows/print_ui.rs",
+      "sha256": "afd4e7b1490d8531a587091b1d0c29c387e93ae1b65d4b08f9e358c03c49de65"
+    },
+    {
+      "path": "../sheets/crates/engine/src/cmd/data.rs",
+      "sha256": "887a6e4b82837b688627d33bdb711475cca1a0f07910a77c0f5bd67c1520a3ca"
+    },
+    {
+      "path": "../sheets/crates/engine/src/cmd/data/filter.rs",
+      "sha256": "515f1926b2400f5bf79c731c2007d0c1cbbc0306de2a9294826f228e902dff20"
+    },
+    {
+      "path": "../sheets/crates/engine/src/cmd/data/tools.rs",
+      "sha256": "f86d1613f956678cac4d859d4aae430a74ffaac796d98bcdff832f15452216b6"
+    },
+    {
+      "path": "../sheets/crates/engine/src/cmd/extra/chart.rs",
+      "sha256": "624ad07e9ad3e1b7479268bda748bce0ab584c4178160f95281f4b81b3393253"
+    },
+    {
+      "path": "../sheets/crates/engine/src/cmd/file.rs",
+      "sha256": "a30185df53e0aa569d157d79c27ee8d21581947561b4645f63570337c29fa315"
+    },
+    {
+      "path": "../sheets/crates/engine/src/cmd/insert/chart.rs",
+      "sha256": "646f89f482e0a21c3cbc48450761407efecdd0b88f9f7f0c4f1f77c719b781ff"
+    },
+    {
+      "path": "../sheets/crates/engine/src/io.rs",
+      "sha256": "b88282f8d8c6a205e438af83ce414e1c3b5a30d95421d4a490b82165f78b07ac"
+    },
+    {
+      "path": "../sheets/crates/functions/src/date.rs",
+      "sha256": "11c325fb2945e231314c56c31133c49bf4b769d3f989c263c15ffe2091a1c239"
+    },
+    {
+      "path": "../sheets/crates/functions/src/engineering.rs",
+      "sha256": "a877e6de3d7fee65894328443c8e601d59ce8830f71fa1777cbcf5930c8634b7"
+    },
+    {
+      "path": "../sheets/crates/functions/src/engineering/units.rs",
+      "sha256": "47caee81e975b4acbe9b67f468a258ceb9925c0434a3e8f8db684ce45208ccda"
+    },
+    {
+      "path": "../sheets/crates/functions/src/financial.rs",
+      "sha256": "5d61993c265142cad42c9e5f5d667eaf05ff6eff5f82def86222586b57d73358"
+    },
+    {
+      "path": "../sheets/crates/functions/src/financial/tvm.rs",
+      "sha256": "5ef5e47cde831ca538bbc2ba2af0a644e44fe74a626f78b9bc836648c7de9af7"
+    },
+    {
+      "path": "../sheets/crates/functions/src/math.rs",
+      "sha256": "db6ac35655bd3a9147f642be8e2c377bd307dac3a214bcf07e2d9d5cc791fc77"
+    },
+    {
+      "path": "../sheets/crates/functions/src/stat.rs",
+      "sha256": "9e93c7fb7d75b705482ae4ce8aafc82653f8a5ec6cfa9dfc3480b433a1da6ba0"
+    },
+    {
+      "path": "../sheets/crates/functions/src/stat/descriptive.rs",
+      "sha256": "e42b271e3806ff8bdca1f03c1c4411bb71d5d1615f67426be1a9325695fb66fc"
+    },
+    {
+      "path": "../sheets/crates/functions/src/text.rs",
+      "sha256": "11889f908250959ec0ccd7ee17e915c530915fec311bc9ba2909d4b490e7c99d"
+    },
+    {
+      "path": "../slides/crates/color/src/lib.rs",
+      "sha256": "36b86e9861cb0c811b327e05b323715e896f53841dc7aea1cfe0cd5755c0fd1a"
+    },
+    {
+      "path": "../slides/crates/engine/src/cmd/design.rs",
+      "sha256": "f029432a0fab1bf86807bc09eb2814e6d93ba341d7dcc4ba8e1baf44148ac146"
+    },
+    {
+      "path": "../slides/crates/engine/src/cmd/shape.rs",
+      "sha256": "8acc23b8a8d9149fb9ed64dfd7b84d22c8aba12da85d29429df5e713fbe7585e"
+    },
+    {
+      "path": "../slides/crates/ui-egui/src/eyedropper.rs",
+      "sha256": "2a04f634d19c62327528add056d66b1a30ce11c6aadd2eadd0599192c6208577"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/edit.rs",
+      "sha256": "757d1ae44f9c0f036fbe11065bc4e33ab35165cb71ea433ac8e5f1f05e40ca42"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/file.rs",
+      "sha256": "b68cbc463a5062eaef0ebc7f0d7da162faa9a447078f0b06fb7bf3cd8eb09a32"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/find_pattern.rs",
+      "sha256": "15ee92fc6783d8552aed45d609b24ed61b0ecf88118ca698b4983bae6c6b33e3"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/font.rs",
+      "sha256": "62b0839683be3a487ad3aabfff7eb2361bfd557f0733501e597ca8f0e4da26ef"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/format.rs",
+      "sha256": "48f425eebfe7afc84baa24c5bb5c9d74c3f863fb43ceebbcc050497f183ab60b"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/references/toc.rs",
+      "sha256": "d18df046340ae073acfe9cbb616208424895b6a5559045e80fe9b1e8634e975a"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/review.rs",
+      "sha256": "811865f17135fddf2a0dabf4329e90a6ca933743cbe66650419b3a57687ec345"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/review/proofing.rs",
+      "sha256": "65a08e397492bc46f80ac1673d987179630cb4f7ca70a268d2e1a85fbc36dab6"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/text/unicode.rs",
+      "sha256": "9a83dc86d1d9b1a182a1cf4fc6dce191bc0511501219f3c2cceba4acc65980b4"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/tools/autocorrect.rs",
+      "sha256": "925a796d177125093d3a554447760b1b3f02574fa8f4f2659f4c6e9492c28294"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/tools/compare.rs",
+      "sha256": "fdaa6e339b3577ba33787444b91b77e068cbae1ff809a71162fc07b90da3b92a"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/tools/specs.rs",
+      "sha256": "71b91cca3eb783bb5dc239a2c95419e86d59fb8fee8f319ce943df52beb4e3d3"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/tools/typing.rs",
+      "sha256": "aa9e67ca9cbecad952b0f683026a235f83c59099218d211f865595f8eb499365"
+    },
+    {
+      "path": "../writer/crates/engine/src/cmd/view.rs",
+      "sha256": "7e25414d9e77732944bcec3261ae8db5e32bc6ceff0068d3138e6079b6a20d37"
+    },
+    {
+      "path": "../writer/crates/engine/src/io.rs",
+      "sha256": "98662f1e735de61f01fe5a6ec38e7f66de04e541e652b807e5f12b5f916c73c3"
+    },
+    {
+      "path": "../writer/crates/formats/src/markdown.rs",
+      "sha256": "323630b65058d2ddbe804225d545807c6ca87ad82af2f6298f0e5ed1e9dcfd92"
+    },
+    {
+      "path": "../writer/crates/ui-egui/src/dialogs/dialogs_review.rs",
+      "sha256": "7b59223c29496fa00480007f1fc68c99a6c73af43c1876c84e41b3cb822e8892"
+    },
+    {
+      "path": "../writer/crates/ui-egui/src/dialogs/dialogs_view.rs",
+      "sha256": "11d4b8522c469aa14d27b1046a9c3973da8d16360500bffa6cccf162ed0d0b34"
+    },
+    {
+      "path": "../writer/crates/ui-egui/src/dialogs/find.rs",
+      "sha256": "36e5673ee4798ca049451ebcbc100b1abe791251344a7d2d1582f48036adc161"
+    },
+    {
+      "path": "../writer/crates/ui-egui/src/ribbon/home.rs",
+      "sha256": "e34bb6775babef2f899090e7f5c250569e4a6fcf626baa0f63b73cfdbb8ade46"
+    },
+    {
+      "path": "docs/LATEX.md",
+      "sha256": "a1a0c40764c10bbc0a1d832df8277510aff0015444c2c6cd1726dbb9f5ddac2e"
+    },
+    {
+      "path": "docs/PDF_TOOLS.md",
+      "sha256": "2f5612ba377c24863f41745e0ca728e6216fc1779a94ca046092d7eec5e88723"
+    },
+    {
+      "path": "docs/READER.md",
+      "sha256": "f54dd4cbc77f6768ff6ec377175a4a503389348d395d0256ee3d12b3604cb915"
+    },
+    {
+      "path": "docs/WRITER.md",
+      "sha256": "7f9a02657a739a257b92533ccc86b477c3374a7f6c7f34efe58090eab36e386f"
+    },
+    {
+      "path": "docs/validation/android-emulator-0.9.1.json",
+      "sha256": "a6636b6ef16454c3d945afd9dbda309c71beb6e4a1734872127ab01f3744bf0a"
+    },
+    {
+      "path": "src/archive_view.rs",
+      "sha256": "614f6dd70d18f0e901188c5293fd440368748495349c927cb41baf99492c520c"
+    },
+    {
+      "path": "src/automation.rs",
+      "sha256": "79060962169a186e815b35594e9f18fe2b17b41cee57e1d500beabf1206feb62"
+    },
+    {
+      "path": "src/compress_engine.rs",
+      "sha256": "42327ef0b8a4cbdd7d3a8a2b55539b2ec72e60ae9967b0613f0ec8951db21bce"
+    },
+    {
+      "path": "src/compress_view.rs",
+      "sha256": "2895ec8f23bb21373219414aee586bcf4b4cd6b61451ebe267d2c02bb3055b35"
+    },
+    {
+      "path": "src/global_dictation.rs",
+      "sha256": "a08b1707a00a99412e6829f29c008f3ec1484ffd58e0209fbf74e8de518f72f4"
+    },
+    {
+      "path": "src/image_view.rs",
+      "sha256": "fc6dddba001655ecfaed70fd92cf0b0050279d46b33277f237f1fc73446c2adb"
+    },
+    {
+      "path": "src/latex.rs",
+      "sha256": "f472674796eabcbd3e0286d828e404032a5834959109e04b8a5f05d22305c579"
+    },
+    {
+      "path": "src/latex_ui.rs",
+      "sha256": "b52d98d7200c7628ccb0ce4a9bcee02e4cd6fe16326237876e72a4b0b0100754"
+    },
+    {
+      "path": "src/media_view.rs",
+      "sha256": "312d07090ea7637ddc68a0714f650c128f834af63921f76daeff00982e9c85e2"
+    },
+    {
+      "path": "src/mobile.rs",
+      "sha256": "fee90b1975ee7f4e6fa3b175576d9c0beaf2c8110d224866f8b41a94277f220f"
+    },
+    {
+      "path": "src/office_preview.rs",
+      "sha256": "8f3590498e82244de5832fa8d93ef7049e3b3531b8128fe000b9e243f43f52b0"
+    },
+    {
+      "path": "src/reader_tabs.rs",
+      "sha256": "42c23f5e6b8c7d62cba4f715c911c68aa109cf41a669aa6244c9bf5c076fc6fb"
+    },
+    {
+      "path": "src/source_view.rs",
+      "sha256": "7c1de73d71335126ed3ebf4ae5215eeec8ffa462364be39d69a75fd6ab8dcda0"
+    },
+    {
+      "path": "src/video_editor.rs",
+      "sha256": "386f0ccaa1e266b9294a2b96b4f3b90803723075ad01220839f55c7547f9cd84"
+    },
+    {
+      "path": "src/video_pipeline.rs",
+      "sha256": "cbfa20ada838831df0b846dd138348be42f08eafeee98f0a012b65df4369c85e"
+    },
+    {
+      "path": "src/voice.rs",
+      "sha256": "23e5950dcdae607038f88fcc1df6b79adfef26cec0e49e3ab3af16058ab49ab3"
+    },
+    {
+      "path": "src/whiteboard.rs",
+      "sha256": "3898850b09bca97f758a6d27438647b9952fc3c09a7e699d817588574b75d0b5"
+    },
+    {
+      "path": "src/workspace.rs",
+      "sha256": "db67939200b44f8fd79ba7070c463e274d92fcf1dbfed15cc79abb77d32fac96"
+    }
+  ]
+}

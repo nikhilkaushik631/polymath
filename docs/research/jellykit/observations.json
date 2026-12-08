@@ -1,0 +1,132 @@
+{
+  "observed_date": "2026-12-09",
+  "timezone": "Asia/Kolkata",
+  "scope": "Public website inventory, selected browser behaviors and read-only Polymath source audit. Not a security audit or exhaustive tool acceptance test.",
+  "methods": [
+    "Firecrawl snapshots of homepage, 13 category pages, Settings and privacy; deduplicated cards by data-tool and /tools/ URL, grouped by data-cat.",
+    "Cross-check against a sitemap-only map capped at 1000 URLs; all 548 catalogue identifiers matched retrieved tool URLs.",
+    "Fresh isolated Chrome research context for Settings, local popover, HTTP Client, LaTeX editor and Word Counter; synthetic text only.",
+    "Read-only comparison to host and sibling engine source; no builds or user-file processing."
+  ],
+  "observations": [
+    {
+      "id": "catalogue",
+      "kind": "extracted",
+      "sources": [
+        "https://jellykit.site/",
+        "https://jellykit.site/images/",
+        "https://jellykit.site/pdf/",
+        "https://jellykit.site/data/",
+        "https://jellykit.site/developer/",
+        "https://jellykit.site/text/",
+        "https://jellykit.site/design/",
+        "https://jellykit.site/files/",
+        "https://jellykit.site/utilities/",
+        "https://jellykit.site/business/",
+        "https://jellykit.site/social/",
+        "https://jellykit.site/security/",
+        "https://jellykit.site/media/",
+        "https://jellykit.site/career/"
+      ],
+      "unique_tools": 548,
+      "category_appearances": 697,
+      "excluded": "Career has one sponsored external Clave service card, not a /tools/ entry."
+    },
+    {
+      "id": "local-popover",
+      "kind": "browser-observed",
+      "source": "https://jellykit.site/settings/",
+      "result": "Visible Local button opens explanatory browser-processing status. No separate local edition/download was exposed by this control."
+    },
+    {
+      "id": "settings",
+      "kind": "browser-observed-and-page-extracted",
+      "source": "https://jellykit.site/settings/",
+      "result": "Light/Dark/System themes; recent metadata; optional recent-file copies up to 25 MB, off by default; collapsible sidebar; clear tool history; storage display; erase local data. Destructive controls were not invoked."
+    },
+    {
+      "id": "http-client",
+      "kind": "browser-observed",
+      "source": "https://jellykit.site/tools/http-client/",
+      "result": "GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS; URL and headers; none/JSON/text/form body; import cURL and code generation controls. UI says direct requests, no proxy or cookies, server CORS required.",
+      "limitation": "No endpoint request was sent. Generic SEO no-network wording conflicts with the actual interface."
+    },
+    {
+      "id": "analytics",
+      "kind": "browser-network-observed",
+      "source": "https://jellykit.site/settings/",
+      "result": "Loaded https://analytics.jellykit.site/script.js and observed a successful POST to https://analytics.jellykit.site/api/send.",
+      "limitation": "No conclusion about document-content transmission follows from those requests. Privacy page identifies self-hosted Umami visit/sponsor analytics."
+    },
+    {
+      "id": "service-worker",
+      "kind": "browser-observed",
+      "source": "https://jellykit.site/sw.js",
+      "result": "HTTP 404; navigator.serviceWorker.getRegistrations() returned []; controller absent. Loaded application code attempts register(\"/sw.js\", {scope:\"/\"}).",
+      "limitation": "Observed fresh profile at research time; not a guarantee about other deployments, browser caches or future fixes."
+    },
+    {
+      "id": "manifest",
+      "kind": "browser-observed",
+      "source": "https://jellykit.site/manifest.webmanifest",
+      "result": "HTTP 200; name Jellykit — the local toolbox; start_url /; scope /; display standalone; icon /icon.svg.",
+      "limitation": "Installation was not performed."
+    },
+    {
+      "id": "offline-computation",
+      "kind": "browser-tested",
+      "source": "https://jellykit.site/tools/word-counter/",
+      "steps": [
+        "Load page online.",
+        "Set research page network emulation to Offline.",
+        "Enter synthetic textarea value one two three and dispatch its input event."
+      ],
+      "result": {
+        "navigator_onLine": false,
+        "service_worker_controller": false,
+        "words": 3,
+        "characters": 13,
+        "characters_without_spaces": 11
+      },
+      "limitation": "One already-loaded tool, not every tool or cold-start offline support."
+    },
+    {
+      "id": "offline-reload",
+      "kind": "browser-tested",
+      "source": "https://jellykit.site/tools/word-counter/",
+      "steps": [
+        "Reload same page offline with normal cache behavior (ignoreCache false).",
+        "Restore online network emulation after the test."
+      ],
+      "result": "Browser error page chrome-error://chromewebdata/ with ERR_INTERNET_DISCONNECTED.",
+      "limitation": "Reliable reload failed in this isolated profile; no claim that all possible cached sessions fail."
+    },
+    {
+      "id": "latex",
+      "kind": "browser-interface-observed-and-site-advertised",
+      "source": "https://jellykit.site/tools/latex-editor/",
+      "result": "Projects; multi-file source with main.tex and references.bib; new/import/export ZIP; source/outline; pdfLaTeX/XeLaTeX; automatic compilation; preview; errors/warnings/raw log. Site advertises approximately 130 MB first TeX Live download and BibTeX/TikZ/Beamer.",
+      "limitation": "Compile was not clicked and runtime was not downloaded; advertised engine/format support was not executed."
+    },
+    {
+      "id": "video-conversion",
+      "kind": "site-described",
+      "source": "https://jellykit.site/tools/video-converter/",
+      "result": "Describes real-time MediaRecorder conversion; WebM/MP4 depend on browser recording capability.",
+      "limitation": "No video conversion executed."
+    },
+    {
+      "id": "source-audit",
+      "kind": "source-inspected",
+      "source": "source-baseline.json",
+      "result": "548 IDs mapped; 86 existing workflows, 171 partial foundations, 289 not found in scoped searches, 2 needing verification.",
+      "limitation": "These are not 548 executed tools or a parity percentage. Sibling working-tree changes are part of the baseline; Mac and Android package acceptance is separate."
+    }
+  ],
+  "not_performed": [
+    "No account creation, sponsor/contact action or external HTTP Client request.",
+    "No real user-document upload, media processing, LaTeX runtime/model download or app build.",
+    "No exhaustive validation of nested options, security properties, file fidelity, browser installation or translation coverage.",
+    "No JellyKit source license established; no source code copied into Polymath."
+  ]
+}
