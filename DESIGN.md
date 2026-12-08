@@ -128,12 +128,14 @@ reading actions. Validate 320, 360, 390 and 412 point portrait widths.
 
 ## Utilities workspace
 
-The current egui source exposes 190 registered utilities in a native searchable
+The current egui source exposes 198 registered utilities in a native searchable
 catalogue with a 268-point
 sidebar on desktop, category filtering, favorites and recent tools. The selected
 tool occupies one aligned form with its description, input, options and result;
 use restrained shared surfaces and one **Run tool** primary action. Long content
-uses a bounded preview with explicit full-result Copy and Save actions.
+uses a bounded preview with explicit full-result Copy and Save actions. Give
+scrolling results at least 160 points of height so long forms do not compress
+them to a few lines; short content may shrink to fit.
 Keep descriptions to one or two sentences; detailed formulas and bounds belong
 in the guide or result. Parameter-only calculators omit the unused text editor.
 
@@ -152,3 +154,7 @@ views at 320×640 and 412×850 in both themes, plus the percentile form. These
 representative checks support the shared layout; they do not certify every
 form, Android rendering or physical touch behavior. See the
 [native receipt](docs/testing/utilities-native-receipt.json).
+
+The ten newest forms on the 198-tool candidate were also checked at 320×640 in
+both themes. The resulting minimum-height fix keeps long results readable in
+long forms. See the [latest-form receipt](docs/testing/utilities-198-native-receipt.json).

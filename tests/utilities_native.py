@@ -84,10 +84,14 @@ def clipboard(mode: str, expected: str = "") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
+    parser.add_argument("--expected-tools", type=int, default=188,
+                        help="Expected registry size; default reproduces the 188-tool receipt")
     parser.add_argument("--helper", type=Path, default=HELPERS / "mobile-native-helper")
     parser.add_argument("--window-helper", type=Path, default=HELPERS / "mobile-window")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/utilities-native")
     args = parser.parse_args()
+    if args.expected_tools < 1:
+        parser.error("Expected tool count must be positive")
     if sys.platform != "darwin":
         parser.error("This native acceptance script requires macOS")
     binary, helper, window_helper = map(executable, (args.binary, args.helper, args.window_helper))
@@ -202,9 +206,9 @@ def main() -> int:
         if stat.S_IMODE(endpoint.stat().st_mode) != 0o600:
             raise AssertionError("Control discovery file is not private")
         catalogue = call("app.utilities.list")["tools"]
-        if len(catalogue) != 188 or len({tool["id"] for tool in catalogue}) != 188:
-            raise AssertionError("Expected exactly 188 distinct registered utilities")
-        report["checks"].append({"name": "catalogue-count", "status": "passed", "count": 188})
+        if len(catalogue) != args.expected_tools or len({tool["id"] for tool in catalogue}) != args.expected_tools:
+            raise AssertionError(f"Expected exactly {args.expected_tools} distinct registered utilities")
+        report["checks"].append({"name": "catalogue-count", "status": "passed", "count": args.expected_tools})
         call("app.utilities.run", {"id": "uppercase", "input": "Polymath synthetic alpha"})
         if result()["output"] != "POLYMATH SYNTHETIC ALPHA":
             raise AssertionError("Uppercase result differs from synthetic fixture")

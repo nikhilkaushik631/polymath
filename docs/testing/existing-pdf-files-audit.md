@@ -29,8 +29,10 @@ bounded implementations; image-library operations are not arbitrary-file tools.
   page labels. Visible page numbers belong to Header and footer → Insert Page
   Number. Bates numbering already seeds a header/footer token.
 - **JPEG export is already selectable.** Export a PDF has an “Image (PNG)” row,
-  but its dialog supports PNG, JPEG and TIFF, DPI and JPEG quality. Rename the
-  row/route aliases before implementing another JPEG exporter.
+  but its [dialog](../../../reader/crates/ui-egui/src/workflows/export_ui.rs)
+  supports PNG, JPEG and TIFF, page ranges, DPI and JPEG quality. The catalogue
+  label remains unchanged in source; rename it to “Images (PNG, JPEG, TIFF)”
+  when implementing the next batch. No new JPEG or PNG encoder is needed.
 - **Properties is not every inspector.** Advanced has version, file size, first
   page size and counts. Fonts and Space Audit are separate tabs. A read-only
   color-space list and full PDF object/xref tree were not established; first-page

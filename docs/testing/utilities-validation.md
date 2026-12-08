@@ -2,8 +2,8 @@
 
 ## Scope
 
-Recorded 9 December 2026 for the current egui source: **190 registered native
-utilities**, with **206 shared positive cases covering 190 unique IDs**.
+Recorded 9 December 2026 for the current egui source: **198 registered native
+utilities**, with **223 shared positive cases covering 198 unique IDs**.
 This receipt describes core, UI regression and scoped macOS native checks. It
 does not establish a new DMG, Windows
 installer, Android APK, physical-device acceptance or full inventory parity.
@@ -17,18 +17,18 @@ process at a time, reproduce the core run with:
 CARGO_BUILD_JOBS=1 cargo test --offline --locked -p polymath-local-tools
 ```
 
-The recorded run completed successfully: **95 unit tests and seven integration
+The recorded run completed successfully: **106 unit tests and seven integration
 tests passed; zero failed**. No doctests were defined. The local execution log is
-`/tmp/polymath-utilities-190-tests.log`. The XML pair adds five unit tests and
-six public-API fixtures, including mixed-content preservation and expansion bounds. These temporary local logs are not archived CI
-artifacts. The full-host quick check passed at 190 tools in
-`/tmp/polymath-utilities-190-quick.log`; scoped `polymath-local-tools` Clippy with
-`-D warnings` passed at 190 tools in `/tmp/polymath-utilities-190-clippy.log`. Existing app and
-upstream warnings remain; this is not a warning-free whole-workspace claim.
+`/tmp/polymath-utilities-198-tests.log`. The eight new tools add 11 unit tests
+and 17 public-API examples. These temporary local logs are not archived CI
+artifacts. The 198-tool quick check passed in `/tmp/polymath-utilities-198-layout-quick.log`.
+Scoped `polymath-local-tools` Clippy with `-D warnings` passed in
+`/tmp/polymath-utilities-198-clippy.log`. Existing app
+and upstream warnings remain; this is not a warning-free workspace claim.
 
 | Suite | Tests passed | Scope |
 | --- | ---: | --- |
-| `src/lib.rs` unit suite | 95 | Module behavior, bounds, malformed input and new-batch fixtures |
+| `src/lib.rs` unit suite | 106 | Module behavior, bounds, malformed input and new-batch fixtures |
 | `catalogue_coverage` | 1 | Every registered ID has a shared fixture; no extra IDs |
 | `data_catalogue` | 2 | Coverage and public-API behavior for 30 examples |
 | `numbers_catalogue` | 2 | Coverage and public-API behavior for 48 examples |
@@ -39,7 +39,9 @@ The shared case catalogues comprise [Text/Security](utilities-text-security.json
 (48), [Developer](utilities-developer.json) (12), [IP/random](utilities-network-random.json)
 (8), [Statistics](utilities-statistics.json) (5), [Business](utilities-business.json)
 (10), [Unicode presentation](utilities-text-extra.json) (9),
-[Mock data](utilities-mock-data.json) (5), and [XML](utilities-xml.json) (6): ten catalogues in total. Some tools have
+[Mock data](utilities-mock-data.json) (5), [XML](utilities-xml.json) (6),
+[Everyday arithmetic](utilities-everyday-numbers.json) (8) and
+[IP/branch helpers](utilities-network-extra.json) (9): twelve catalogues in total. Some tools have
 multiple cases. Random output uses structural/range assertions instead of fixed values.
 The fixture status metadata is `core_passed`; this status does not include UI
 or platform acceptance. Updating status metadata did not change test inputs,
@@ -121,10 +123,36 @@ controls and imported/reopened text; the emoji has a missing-glyph box in this
 font, although exact UTF-8 bytes survive import/export. Android providers remain
 untested.
 
+## Completed latest-form checks on the 198-tool build
+
+The [198-tool native receipt](utilities-198-native-receipt.json) records successful
+execution of one documented case for each of the ten newest tools: XML validation
+and formatting, four everyday calculators and four IP/branch helpers. Both
+isolated runs verified the 198-ID registry and native outer-form scrolling at
+320×640 in light and dark themes. A stricter final check keeps result actions
+clear of the fixed phone navigation. Output matches each fixture's documented
+JSON, JSON fields or exact text expectation.
+
+Visual review found that long results could shrink to two or three lines in a
+long form. The result scroll area now has a 160-point minimum height (short
+content can shrink). Post-fix captures show more readable output without
+horizontal overflow or action overlap. Input-form, post-fix result and XML
+capture paths are recorded separately in the receipt. Inner result scrolling,
+all alternate input cases and all 198 forms were not manually exercised.
+
+The candidate used the same QA-only Polymath `opt-level=0` override, with cached
+release dependencies; no production package was created. Build log:
+`/tmp/polymath-utilities-198-layout-native-build.log`. Final native logs:
+`/tmp/polymath-utilities-198-final-native.log` and
+`/tmp/polymath-utilities-198-xml-final-native.log`. Reproduction commands, binary
+and harness hashes, scope and limitations are in the tracked receipt.
+
 ## Remaining platform checks
 
-The two XML forms have core coverage but were added after the 188-tool native
-candidate; they do not inherit native XML interaction acceptance.
+The earlier whole-host, clipboard and file-panel receipts remain pinned to the
+188-tool candidate; the shared UI suite belongs to 171 tools. The newest ten-form
+checks do not automatically certify every earlier form or another platform.
+
 Inspect every remaining tool form and test Android lifecycle/providers, IME,
 TalkBack and physical touch scrolling before phone acceptance. Windows-specific
 interaction and packaged DMG/Windows/APK acceptance remain pending. Follow the
@@ -139,5 +167,6 @@ The 171-tool run passed 74 unit tests and seven integration tests in
 `/tmp/polymath-utilities-171-confirmed.log`. After registering ten business
 calculators, the 181-tool run passed 79 unit tests and seven integration tests in
 `/tmp/polymath-utilities-181-tests.log`. The 188-tool run passed 90 unit tests and seven integration tests in
-`/tmp/polymath-utilities-188-confirmed.log`. The current 190-tool core receipt above
+`/tmp/polymath-utilities-188-confirmed.log`. The 190-tool checkpoint passed 95 unit and seven integration tests in
+`/tmp/polymath-utilities-190-tests.log`. The current 198-tool core receipt above
 supersedes those counts without extending the shared-UI or platform receipts.

@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-09",
+  "status": "passed",
+  "toolCount": 198,
+  "scope": "Ten latest tool forms on macOS in a 320x640 phone preview, light and dark",
+  "binarySha256": "c18c966d0cb22c4c57341c3c700fe01dd46c952bbc6a7ff32302a26eaacc35dd",
+  "build": "QA-only cached release dependencies, Polymath package opt-level=0; not a packaged release or performance benchmark",
+  "script": "tests/utilities_batch_native.py",
+  "scriptSha256": "a07b5969d5b20757a1136b674bc758629a19186063b3e1d4796bb9c6b51e50ba",
+  "androidDeviceTested": false,
+  "checks": [
+    {
+      "id": "number-to-words",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "electricity-cost-calculator",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "fuel-cost-calculator",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "pace-calculator",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "ip-range-to-cidr",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "cidr-splitter",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "ipv6-calculator",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "git-branch-name",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "xml-validator",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    },
+    {
+      "id": "xml-formatter",
+      "documentedFirstCase": "passed",
+      "outerFormScrolling": "passed",
+      "copyActionNavigationClearance": "passed"
+    }
+  ],
+  "reports": [
+    "artifacts/utilities-batch-native/run-hdcuu299/report.json",
+    "artifacts/utilities-batch-native/run-ok_5tk1c/report.json"
+  ],
+  "visualReview": {
+    "status": "reviewed",
+    "unchangedInputForms": "artifacts/utilities-batch-native/run-j0uakfz8/*-top.png (eight arithmetic/network forms, both themes)",
+    "postFixResults": "artifacts/utilities-batch-native/run-f1nyr5ux/*-result.png (eight arithmetic/network forms, both themes)",
+    "xmlForms": "artifacts/utilities-batch-native/run-ok_5tk1c/xml-*.png (both forms and both themes)",
+    "finding": "Long result panes previously shrank to a few lines. A 160-point minimum scrolling height keeps more output visible; reviewed post-fix captures show no horizontal overflow or action overlap.",
+    "finalRerun": "Same post-fix binary; stricter OCR clearance requires Copy result text and padding clear of fixed phone navigation. Final report screenshots remain separately available."
+  },
+  "reproduction": [
+    "python3 tests/utilities_batch_native.py --binary ../../reader/target/release/polymath --expected-tools 198 --catalogue docs/testing/utilities-xml.json",
+    "python3 tests/utilities_batch_native.py --binary ../../reader/target/release/polymath --expected-tools 198 --catalogue docs/testing/utilities-everyday-numbers.json --catalogue docs/testing/utilities-network-extra.json"
+  ],
+  "limitations": [
+    "One documented positive case per tool; core tests cover all 223 shared cases.",
+    "Desktop phone preview, not Android touch, IME, TalkBack, lifecycle or document-provider acceptance.",
+    "Native scrolling checks cover the outer form; they do not independently exercise every inner output scroll position.",
+    "No clipboard or file-panel interaction in this run; separate 188-tool receipts cover those paths.",
+    "The rest of the 198 forms are not all visually inspected, and new DMG/Windows/APK packages remain pending."
+  ]
+}

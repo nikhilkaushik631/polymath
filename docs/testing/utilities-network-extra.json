@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "scope": "Four native IP and branch-name helpers; registered and core-tested in the 198-tool batch. Native and platform acceptance pending.",
+  "status": "core_passed",
+  "testSource": "crates/local-tools/src/network_extra.rs",
+  "limits": {
+    "inputAndOptionsBytes": 1048576,
+    "outputBytes": 4194304,
+    "optionBytes": 4096,
+    "addressBytes": 128,
+    "rangeBlocks": 256,
+    "childNetworks": 4096,
+    "branchBytes": 128
+  },
+  "rangeContract": "No primary input; first and last address options are inclusive and must use the same family in ascending order. IP fields trim surrounding whitespace; no hostnames, ports, scoped addresses or CIDR suffixes. IPv4-mapped IPv6 remains IPv6. Output includes family, normalized start/end, decimal-string address_count and the smallest ascending disjoint cidrs cover. Full IPv6 cardinality is 340282366920938463463374607431768211456, never wrapped through u128.",
+  "splitContract": "Input is a canonical IPv4/IPv6 network with zero host bits and a decimal parent prefix. The child prefix must be at least the parent prefix and within family width. Reject more than 4096 children before allocation; same prefix returns one network, including IPv6 /0. Output is a JSON string array, ordered by network address.",
+  "ipv6Contract": "One IPv6 address, including mapped forms; bare IPv4 and zones are rejected. Output includes lowercase hexadecimal compressed and fully expanded forms, exact decimal and 32-digit hexadecimal strings, reverse DNS and mapped_ipv4 or null. Compression uses the leftmost longest zero run of at least two groups; mapped addresses also use hexadecimal compression, with their embedded IPv4 separately reported. No lookups, ownership or routing claims.",
+  "branchContract": "ASCII input only. Lowercase alphanumeric characters are retained and runs of all other characters become one hyphen, trimmed at both ends. Prefix choices feature/fix/chore/docs/refactor/test/None, default feature. Reject empty slug and output beyond128 bytes; do not truncate or transliterate. Generated output is text only and never executes Git.",
+  "cases": [
+    {
+      "id": "ip-range-to-cidr",
+      "input": "",
+      "parameters": {
+        "start": "192.0.2.1",
+        "end": "192.0.2.6"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "family": "IPv4",
+        "start": "192.0.2.1",
+        "end": "192.0.2.6",
+        "address_count": "6",
+        "cidrs": [
+          "192.0.2.1/32",
+          "192.0.2.2/31",
+          "192.0.2.4/31",
+          "192.0.2.6/32"
+        ]
+      },
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select ip-range-to-cidr.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "ip-range-to-cidr",
+      "input": "",
+      "parameters": {
+        "start": "::",
+        "end": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "family": "IPv6",
+        "start": "::",
+        "end": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "address_count": "340282366920938463463374607431768211456",
+        "cidrs": [
+          "::/0"
+        ]
+      },
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select ip-range-to-cidr.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "ip-range-to-cidr",
+      "input": "",
+      "parameters": {
+        "start": "255.255.255.254",
+        "end": "255.255.255.255"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "family": "IPv4",
+        "start": "255.255.255.254",
+        "end": "255.255.255.255",
+        "address_count": "2",
+        "cidrs": [
+          "255.255.255.254/31"
+        ]
+      },
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select ip-range-to-cidr.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "cidr-splitter",
+      "input": "192.0.2.0/24",
+      "parameters": {
+        "prefix": "26"
+      },
+      "expectedExtension": "json",
+      "expectedJson": [
+        "192.0.2.0/26",
+        "192.0.2.64/26",
+        "192.0.2.128/26",
+        "192.0.2.192/26"
+      ],
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select cidr-splitter.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "cidr-splitter",
+      "input": "::/0",
+      "parameters": {
+        "prefix": "0"
+      },
+      "expectedExtension": "json",
+      "expectedJson": [
+        "::/0"
+      ],
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select cidr-splitter.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "ipv6-calculator",
+      "input": "::1",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "compressed": "::1",
+        "expanded": "0000:0000:0000:0000:0000:0000:0000:0001",
+        "decimal": "1",
+        "hexadecimal": "00000000000000000000000000000001",
+        "reverse_dns": "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa",
+        "mapped_ipv4": null
+      },
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select ipv6-calculator.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "ipv6-calculator",
+      "input": "::ffff:192.0.2.1",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "compressed": "::ffff:c000:201",
+        "expanded": "0000:0000:0000:0000:0000:ffff:c000:0201",
+        "decimal": "281473902969345",
+        "hexadecimal": "00000000000000000000ffffc0000201",
+        "reverse_dns": "1.0.2.0.0.0.0.c.f.f.f.f.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa",
+        "mapped_ipv4": "192.0.2.1"
+      },
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select ipv6-calculator.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "git-branch-name",
+      "input": "Fix reader zoom!",
+      "parameters": {
+        "prefix": "fix"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "fix/fix-reader-zoom",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select git-branch-name.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    },
+    {
+      "id": "git-branch-name",
+      "input": " --Release..notes\\draft\nnow-- ",
+      "parameters": {
+        "prefix": "None"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "release-notes-draft-now",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select git-branch-name.",
+        "Reset tool then Clear tool; enter the listed input and options.",
+        "Run tool, compare the complete output, then Copy/Save and reopen. No network or Git action occurs."
+      ]
+    }
+  ]
+}

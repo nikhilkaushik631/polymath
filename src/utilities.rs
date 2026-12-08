@@ -677,7 +677,7 @@ impl Utilities {
                     let retain_input = session.has_input_work(tool);
                     let can_reuse_input = fits_input(session, &output.text);
                     let mut text = preview(&output.text);
-                    egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).max_height(340.0).show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(160.0).max_height(340.0).show(ui, |ui| {
                         ui.add(egui::TextEdit::multiline(&mut text).id_salt((tool.id, "output"))
                             .font(egui::TextStyle::Monospace).desired_rows(6).desired_width(f32::INFINITY))
                             .labelled_by(result_label.id);

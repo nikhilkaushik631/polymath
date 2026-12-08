@@ -7,35 +7,35 @@ This tracker covers **548 distinct tool IDs** from the existing
 [source baseline](research/jellykit/source-baseline.json). It is updated from the
 current egui source, not a list of delivered installer/APK capabilities.
 
-**190 tools are registered in Utilities; 358 IDs remain outside that registry.**
-All 190 passed 95 core unit tests and seven integration tests, covering 206
-shared positive cases across 190 unique IDs. See the [validation receipt](testing/utilities-validation.md).
+**198 tools are registered in Utilities; 350 IDs remain outside that registry.**
+All 198 passed 106 core unit tests and seven integration tests, covering 223
+shared positive cases across 198 unique IDs. See the [validation receipt](testing/utilities-validation.md).
 The shared Utilities UI suite passed 14 tests at the 171-tool milestone.
 Representative macOS native checks on the 188-tool build, narrow-window visual
-review and whole-host save/reopen checks passed. Native Utilities file-panel checks also passed on that candidate. All-form
+review and whole-host save/reopen checks passed. Native Utilities file-panel checks also passed on that candidate. The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json). All-form
 coverage, Android/Windows interaction and new packages remain pending.
 Existing engine mappings are not counted as newly implemented tools; no row
 establishes complete cross-platform parity or a delivered installer/APK.
 
 | Status | IDs | Meaning |
 | --- | ---: | --- |
-| implemented, core passed; UI pending | 190 | Core checks passed; per-tool platform acceptance remains incomplete. Shared UI and representative macOS native checks have separate receipts. |
+| implemented, core passed; UI pending | 198 | Core checks passed; per-tool platform acceptance remains incomplete. Shared UI and representative macOS native checks have separate receipts. |
 | existing capability / unverified | 192 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 166 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 158 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
-Utilities UI groups are Text 65, Data 29, Developer 18, Calculators 39, Design 14,
+Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 190 registered IDs match the reference inventory, with no extra IDs.
+All 198 registered IDs match the reference inventory, with no extra IDs.
 
-The latest registered batch adds [XML validation and conservative formatting](../crates/local-tools/src/xml.rs), with six executable fixtures. The previous batch adds ten [business calculators](../crates/local-tools/src/business.rs),
-five [Unicode text tools](../crates/local-tools/src/text_extra.rs) and two
-[mock-data generators](../crates/local-tools/src/mock_data.rs). Each has documented
-options, limits and executable acceptance fixtures. The preceding 20-tool batch
-added developer/text, IP/random and statistical helpers.
+The latest registered batch adds four [everyday arithmetic tools](../crates/local-tools/src/everyday_numbers.rs)
+and four [IP/branch helpers](../crates/local-tools/src/network_extra.rs), with 17
+shared examples. The preceding XML pair provides validation and conservative
+formatting. Business, Unicode presentation and mock-data tools remain in the
+registry with their own contracts and fixtures.
 
 ## Implementation order and completion gates
 
-1. **Complete acceptance for the 190 registered tools:** retain the passing core
+1. **Complete acceptance for the 198 registered tools:** retain the passing core
    receipt, shared-UI and representative macOS native receipts; finish remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
    a tested Mac/Windows installer or Android APK.
 2. **Complete native text/data/developer helpers:** add bounded Rust operations
@@ -87,6 +87,8 @@ or assertions, and export extensions:
 - [Unicode presentation examples](testing/utilities-text-extra.json).
 - [Mock JSON/CSV examples](testing/utilities-mock-data.json).
 - [XML examples](testing/utilities-xml.json).
+- [Everyday arithmetic examples](testing/utilities-everyday-numbers.json).
+- [Additional IP/branch examples](testing/utilities-network-extra.json).
 
 For a manual check, open **Home → Utilities**, search the fixture's tool ID/name,
 use **Reset tool → Clear tool** to start with defaults, enter its input and
@@ -108,7 +110,7 @@ CARGO_BUILD_JOBS=1 cargo test --offline --locked -p polymath-local-tools --test 
 
 The first command covers all registered native tool tests, including the fixture
 suites. The second isolates the 30 Data/Developer examples. These commands are
-instructions; the receipt records the completed 190-tool core run. Core tests do not
+instructions; the receipt records the completed 198-tool core run. Core tests do not
 replace native UI, Android provider, clipboard, lifecycle or packaged-app tests.
 The direct editor accepts 16 KiB; import/API accepts up to 1 MiB including
 options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
@@ -119,8 +121,8 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 | --- | ---: | ---: | ---: | --- |
 | Text | 61 | 51 | 10 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
-| Developer | 91 | 46 | 45 | Utilities / Reader |
-| Utilities | 79 | 41 | 38 | Utilities |
+| Developer | 91 | 50 | 41 | Utilities / Reader |
+| Utilities | 79 | 45 | 34 | Utilities |
 | Design | 33 | 14 | 19 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
 | Pdf | 61 | 0 | 61 | PDF Tools / Reader / Compress |
@@ -129,7 +131,7 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 | Files | 12 | 0 | 12 | Files / Archives / Images |
 | Business | 23 | 6 | 17 | Utilities / Sheets |
 | Social | 17 | 0 | 17 | Utilities / Images / Slides |
-| **Total** | **548** | **190** | **358** | |
+| **Total** | **548** | **198** | **350** | |
 
 ## Per-tool ledger
 
@@ -257,7 +259,7 @@ in this pass.
 | cURL Generator<br>`curl-generator` | Utilities | planned | No standalone cURL Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Diff Checker<br>`diff-checker` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/tools/compare.rs); Writer compares documents or supplied revised plain text and creates revisions; no arbitrary-code/JSON side-by-side diff utility. Markdown source semantics are not preserved by rich-document comparison. |
 | fetch() Code Generator<br>`fetch-generator` | Utilities | planned | No standalone fetch() Code Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| Git Branch Name Generator<br>`git-branch-name` | Utilities | planned | No standalone Git Branch Name Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Git Branch Name Generator<br>`git-branch-name` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_extra.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | Git Command Reference<br>`git-commands` | Utilities | planned | No standalone Git Command Reference workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | GitHub URL Parser<br>`github-url-parser` | Utilities | planned | No standalone GitHub URL Parser workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Gitignore Generator<br>`gitignore-generator` | Utilities | planned | No standalone Gitignore Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
@@ -274,8 +276,8 @@ in this pass.
 | HTTP Status Codes<br>`http-status` | Utilities | planned | No standalone HTTP Status Codes workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | HTTPie Command Generator<br>`httpie-generator` | Utilities | planned | No standalone HTTPie Command Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | IP Address Converter<br>`ip-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
-| IP Range to CIDR<br>`ip-range-to-cidr` | Utilities | planned | No standalone IP Range to CIDR workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| IPv6 Calculator<br>`ipv6-calculator` | Utilities | planned | No standalone IPv6 Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| IP Range to CIDR<br>`ip-range-to-cidr` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_extra.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
+| IPv6 Calculator<br>`ipv6-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_extra.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | JavaScript Playground<br>`javascript-playground` | Utilities | planned | No standalone JavaScript Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | JSON Escape<br>`json-escape` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | JSON Flatten<br>`json-flatten` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
@@ -310,7 +312,7 @@ in this pass.
 | SQL INSERT Generator<br>`sql-insert-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | SQL Minifier<br>`sql-minifier` | Utilities | planned | No standalone SQL Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Subnet / CIDR Calculator<br>`subnet-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
-| Subnet Splitter<br>`cidr-splitter` | Utilities | planned | No standalone Subnet Splitter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Subnet Splitter<br>`cidr-splitter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/network_extra.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | Text ⇄ ASCII Codes<br>`ascii-converter` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/text/unicode.rs); Document Unicode toggle and scalar conversion primitives exist; no full inspector for graphemes, normalization, invisible/bidi characters or encoding bytes. |
 | Text ⇄ Binary<br>`binary-converter` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); BASE/DECIMAL and engineering binary/octal/hex number conversion exist as spreadsheet formulas. No standalone tool, byte/string encoding semantics or arbitrary-size integer contract. |
 | Text ⇄ Octal<br>`octal-converter` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); BASE/DECIMAL and engineering binary/octal/hex number conversion exist as spreadsheet formulas. No standalone tool, byte/string encoding semantics or arbitrary-size integer contract. |
@@ -326,8 +328,8 @@ in this pass.
 | UTM Cleaner<br>`utm-cleaner` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | UTM Link Builder<br>`utm-builder` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | UUID Generator<br>`uuid-generator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
-| XML Formatter<br>`xml-formatter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. Native XML form acceptance pending. |
-| XML Validator<br>`xml-validator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. Native XML form acceptance pending. |
+| XML Formatter<br>`xml-formatter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. [Latest-form macOS native checks](testing/utilities-198-native-receipt.json) passed; remaining platform acceptance pending. |
+| XML Validator<br>`xml-validator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. [Latest-form macOS native checks](testing/utilities-198-native-receipt.json) passed; remaining platform acceptance pending. |
 | YAML Formatter<br>`yaml-formatter` | Utilities | planned | No standalone YAML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | YAML ⇄ JSON<br>`yaml-json` | Utilities | planned | No dedicated YAML ⇄ JSON workflow found. Reader syntax display and internal serde/native-workbook JSON are not this transform/validation capability. |
 
@@ -356,12 +358,12 @@ in this pass.
 | DPI & Print Size<br>`dpi-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Duration Calculator<br>`duration-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | EAN-13 Barcode<br>`ean-barcode` | Utilities | planned | No standalone EAN-13 Barcode workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| Electricity Cost Calculator<br>`electricity-cost-calculator` | Utilities | planned | No standalone Electricity Cost Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Electricity Cost Calculator<br>`electricity-cost-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/everyday_numbers.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | EMI Calculator<br>`emi-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
 | Exponent & Root Calculator<br>`exponent-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Factorial Calculator<br>`factorial-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Fraction Calculator<br>`fraction-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
-| Fuel Cost Calculator<br>`fuel-cost-calculator` | Utilities | planned | No standalone Fuel Cost Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Fuel Cost Calculator<br>`fuel-cost-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/everyday_numbers.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | GCD & LCM Calculator<br>`gcd-lcm` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Inflation Calculator<br>`inflation-calculator` | Utilities | planned | No standalone Inflation Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | ISO 8601 Formatter<br>`iso-8601-formatter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
@@ -371,7 +373,7 @@ in this pass.
 | Modulo Calculator<br>`modulo-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Mortgage Calculator<br>`mortgage-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
 | Number Base Converter<br>`number-base-converter` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
-| Number to Words<br>`number-to-words` | Utilities | planned | No standalone Number to Words workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Number to Words<br>`number-to-words` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/everyday_numbers.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | Percentage Calculator<br>`percentage-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Percentage Change<br>`percentage-change` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Pomodoro Timer<br>`pomodoro-timer` | Utilities | planned | No standalone Pomodoro Timer workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
@@ -389,7 +391,7 @@ in this pass.
 | Resolution Calculator<br>`resolution-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Roman Numeral Converter<br>`roman-numerals` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; UI/native/platform acceptance pending. |
 | Rule of 72<br>`rule-of-72` | Utilities | planned | No standalone Rule of 72 workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| Running Pace Calculator<br>`pace-calculator` | Utilities | planned | No standalone Running Pace Calculator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Running Pace Calculator<br>`pace-calculator` | Utilities | implemented, core passed; UI pending | [Registry](../crates/local-tools/src/everyday_numbers.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | Savings Goal Calculator<br>`savings-goal` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/financial.rs); FV/PV/PMT/NPER financial primitives exist. Dedicated assumptions, cash-flow schedule, fees/taxes, rounding and domain-specific output are unimplemented; not financial-calculator parity. |
 | Scientific Calculator<br>`scientific-calculator` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); Named math functions (including GCD/LCM/FACT/POWER/LOG/MOD/ROMAN) exist in a workbook; no standalone calculator, history, keypad or error/precision contract. |
 | Scientific Calculator Pro<br>`scientific-calculator-pro` | Utilities | existing capability / unverified | [Mapped source](../../sheets/crates/functions/src/math.rs); Named math functions (including GCD/LCM/FACT/POWER/LOG/MOD/ROMAN) exist in a workbook; no standalone calculator, history, keypad or error/precision contract. |
@@ -521,8 +523,8 @@ in this pass.
 | PDF Studio<br>`pdf-studio` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
 | PDF to HTML<br>`pdf-to-html` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/compare.rs); HTML/simple HTML exporters exist; heuristic text semantics and reading order need fixture checks. |
 | PDF to Images<br>`pdf-to-images` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/workflows/export_ui.rs); PNG/JPEG/TIFF raster export and DPI exist; keep resource limits rather than promise unbounded DPI. |
-| PDF to JPG<br>`pdf-to-jpg` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
-| PDF to PNG<br>`pdf-to-png` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
+| PDF to JPG<br>`pdf-to-jpg` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/workflows/export_ui.rs); `export.image` already offers JPEG, page ranges and DPI and JPEG quality. The catalogue label “Image (PNG)” understates PNG/JPEG/TIFF support; verify saved format, dimensions and phone discoverability. |
+| PDF to PNG<br>`pdf-to-png` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/workflows/export_ui.rs); `export.image` already offers PNG, page ranges and DPI. The catalogue label “Image (PNG)” understates PNG/JPEG/TIFF support; verify saved format, dimensions and phone discoverability. |
 | PDF to Text<br>`pdf-to-text` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/commands.rs); Core operation has dispatched Reader/PDF Tools implementation. Verify exact settings, output fidelity/security and phone discoverability rather than treating command presence as tested parity. |
 | PDF to WebP<br>`pdf-to-webp` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/engine/src/export.rs); PDF raster output is PNG/JPEG/TIFF; image WebP encoder exists separately. Wire direct page-render-to-WebP workflow. |
 | PDF Version Checker<br>`pdf-version` | PDF Tools / Reader | existing capability / unverified | [Mapped source](../../reader/crates/ui-egui/src/dialogs/properties.rs); Document properties/font/security/space-audit structures exist; verify every requested field and provide clearer utility entrypoint. |

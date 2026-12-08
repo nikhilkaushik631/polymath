@@ -19,10 +19,11 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings 190 native Rust text, data, calculator, design, business and security
+Utilities brings 198 native Rust text, data, calculator, design, business and security
 operations into the shared app, including URL/developer, IP/random and statistical
 helpers, exact-decimal business arithmetic and synthetic JSON/CSV generation.
-All 190 have passed core tests. The shared UI passed 14 tests at the 171-tool
+All 198 have passed core tests, and the ten newest forms passed scoped macOS
+native checks on the 198-tool candidate. The shared UI passed 14 tests at the 171-tool
 milestone; representative 188-tool macOS native checks and whole-host save/reopen
 checks also passed, including native Utilities import/cancel/export/reopen.
 This does not certify every tool form, Android or Windows. Users search a catalogue, enter or import UTF-8

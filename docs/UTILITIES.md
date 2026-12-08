@@ -2,18 +2,19 @@
 
 ## Availability and rollout
 
-The current egui source includes **190 native Rust utilities**. This catalogue is
+The current egui source includes **198 native Rust utilities**. This catalogue is
 an inventory of implemented operations in `crates/local-tools`, reviewed on
 9 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
-is separate. All 190 operations passed 95 core unit tests and seven integration
-tests, covering 206 shared positive cases. The shared UI suite passed 14 tests
+is separate. All 198 operations passed 106 core unit tests and seven integration
+tests, covering 223 shared positive cases. The shared UI suite passed 14 tests
 at the 171-tool milestone. Representative macOS native checks, visual review,
 sensitive-copy metadata and whole-host save/reopen checks also passed. Native Utilities import/cancel/export/reopen also passed on the 188-tool candidate.
+The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 190 tool IDs match the 548-item reference inventory: **358 IDs remain outside
+All 198 tool IDs match the 548-item reference inventory: **350 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
@@ -23,12 +24,12 @@ before it counts in this catalogue.
 | --- | ---: |
 | Text | 65 |
 | Data | 29 |
-| Developer | 18 |
-| Calculators | 39 |
+| Developer | 22 |
+| Calculators | 43 |
 | Design | 14 |
 | Security | 15 |
 | Business | 10 |
-| **Total** | **190** |
+| **Total** | **198** |
 
 The remaining inventory IDs, grouped by their original primary category, are:
 
@@ -37,7 +38,7 @@ The remaining inventory IDs, grouped by their original primary category, are:
 | Business | 17 |
 | Data | 4 |
 | Design | 19 |
-| Developer | 45 |
+| Developer | 41 |
 | Files | 12 |
 | Images | 86 |
 | Media | 40 |
@@ -45,8 +46,8 @@ The remaining inventory IDs, grouped by their original primary category, are:
 | Security | 9 |
 | Social | 17 |
 | Text | 10 |
-| Utilities | 38 |
-| **Total** | **358** |
+| Utilities | 34 |
+| **Total** | **350** |
 
 The next rollout steps are remaining native text/data/developer operations,
 file-based operations backed by the existing engines, and platform checks for
@@ -184,6 +185,24 @@ share a 64-segment path limit.
   not just usable hosts. Random tools use OS randomness, accept up to 1,000
   results and 10,000 picker entries, and preserve duplicate-entry policy.
   Integer bounds are inclusive signed 64-bit values; dice have 2–1,000,000 sides.
+- **Additional IP tools:** Addresses are at most 128 bytes and exclude hostnames,
+  ports, zones and CIDR suffixes except the splitter's explicit CIDR input.
+  Range covers contain at most 256 blocks; counts are decimal strings so the
+  full IPv6 range remains exact. The splitter rejects noncanonical host bits
+  and more than 4096 children before allocation. IPv6 mapped addresses retain
+  their IPv6 family and use hexadecimal compression, with mapped IPv4 reported
+  separately. Reverse-DNS output is a name, not a lookup.
+- **Everyday arithmetic:** Number-to-words accepts at most 64 bytes of ASCII
+  signed-i64 integer input and outputs at most 512 bytes. Electricity accepts
+  watts up to 1 billion (3 decimals), daily hours 0–24 (4 decimals), days 1–3660
+  and price up to 1 million (4 decimals). Fuel accepts kilometres up to 1 billion
+  (3 decimals), positive efficiency up to 1000 (3 decimals) and price per litre
+  up to 1 million (4 decimals). Nonnegative values are required. Checked integer
+  decimals retain exact fractions: energy/fuel display 6 decimals, cost 2, and
+  cost uses the unrounded quantity. Rounding is half away from zero. Pace needs
+  positive H:MM:SS up to 9999:59:59 and positive distance up to 1 million with
+  3 decimals; minutes and seconds need two digits. Pace rounds to whole seconds,
+  speed to 4 decimals. No health recommendations or external prices are inferred.
 - **Statistics:** The three statistical tools accept up to 10,000 finite numeric
   observations with explicit reject/skip-blank policy; invalid values are never
   skipped. Values use approximate 64-bit floating point. Linear type-7 quantiles
@@ -316,7 +335,7 @@ has no configurable options; the input described by the tool still applies.
 | CSV to SQL INSERT<br>`csv-to-sql` | Generate ANSI SQL inserts with quoted identifiers. Every CSV cell is a text literal, including empty cells. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>SQL table name (`table`): text; default `records` |
 | SQL INSERT Generator<br>`sql-insert-generator` | Build ANSI SQL statements from a table with column headers. Strings and identifiers are escaped separately. | Input delimiter (`delimiter`): `Comma` / `Tab` / `Semicolon` / `Pipe`; default `Comma`<br>SQL table name (`table`): text; default `records` |
 
-### Developer (18)
+### Developer (22)
 
 | Tool / ID | Operation | Options |
 | --- | --- | --- |
@@ -339,13 +358,18 @@ has no configurable options; the input described by the tool still applies.
 | XML Validator<br>`xml-validator` | Check UTF-8 XML 1.0 syntax and namespaces; report root, element/attribute counts and maximum depth. Reject DTDs; no schema validation or external-resource loading. | None |
 | XML Formatter<br>`xml-formatter` | Reindent element-only layout; preserve original markup, mixed-content, CDATA, character-reference and xml:space subtrees. | Indentation (`indent`): `2 spaces` / `4 spaces` / `Tab`; default `2 spaces` |
 
+| IP Range to CIDR<br>`ip-range-to-cidr` | Produce the minimal ascending CIDR cover of an inclusive same-family IPv4/IPv6 range, without enumerating or contacting addresses. | First IP address (`start`): text; default `192.0.2.1`<br>Last IP address (`end`): text; default `192.0.2.6` |
+| Subnet Splitter<br>`cidr-splitter` | Split a canonical network into equal-sized child networks. Require zero host bits and no more than 4096 children. | Child prefix length (`prefix`): whole number at least the parent prefix and at most 32/128 for IPv4/IPv6; default `26` |
+| IPv6 Inspector<br>`ipv6-calculator` | Show compressed, expanded, exact integer, hexadecimal and reverse-DNS representations; report mapped IPv4 separately. No DNS lookup or routing inference. | None |
+| Git Branch Name Generator<br>`git-branch-name` | Convert an ASCII title into a lowercase hyphenated branch name, at most 128 bytes. Reject non-ASCII/empty slugs rather than transliterating; never execute Git. | Branch prefix (`prefix`): `feature` / `fix` / `chore` / `docs` / `refactor` / `test` / `None`; default `feature` |
+
 XML tools accept at most 128 element levels, 20,000 syntax nodes and 20,000
 attributes, within the shared input/output limits. Formatting replaces eligible
 layout whitespace with LF indentation; use validation when all whitespace must
 stay unchanged. It preserves the optional initial BOM and adds no final newline.
 See the [XML fixtures](testing/utilities-xml.json) for precise preservation rules.
 
-### Calculators (39)
+### Calculators (43)
 
 | Tool / ID | Operation | Options |
 | --- | --- | --- |
@@ -388,6 +412,11 @@ See the [XML fixtures](testing/utilities-xml.json) for precise preservation rule
 | Percentile Calculator<br>`percentile-calculator` | Find a percentile using linear type-7 interpolation at (n−1)p, or nearest rank ceil(np). At 0%/100%, return the minimum/maximum. Invalid values are never skipped. | Percentile (0–100) (`percentile`): number; default `50`<br>Quantile method (`method`): `Linear (type 7)` / `Nearest rank`; default `Linear (type 7)`<br>Blank fields (`missing`): `Reject blanks` / `Skip blank fields`; default `Reject blanks` |
 | Standard Deviation Calculator<br>`standard-deviation` | Calculate population deviation (divide by n) or sample deviation (divide by n−1) with centered, scaled arithmetic. Sample deviation requires two observations. | Deviation basis (`basis`): `Population` / `Sample`; default `Population`<br>Blank fields (`missing`): `Reject blanks` / `Skip blank fields`; default `Reject blanks` |
 | Statistics Calculator<br>`statistics-calculator` | Summarize count, sum, mean, median, quartiles, range, modes, variance and deviation. Median averages the middle pair; the selected quantile method applies to quartiles. Singleton sample statistics are null. Overflow and variance underflow produce explicit errors. | Quantile method (`method`): `Linear (type 7)` / `Nearest rank`; default `Linear (type 7)`<br>Blank fields (`missing`): `Reject blanks` / `Skip blank fields`; default `Reject blanks` |
+
+| Number to Words<br>`number-to-words` | Write a signed i64 integer in English short-scale words, preserving a minus sign as “minus”. British style adds “and” within hundreds and before a final sub-100 group. | English style (`style`): `American` / `British`; default `American` |
+| Electricity Cost Calculator<br>`electricity-cost-calculator` | Constant-load kWh = watts × daily hours × days / 1000; multiply exact energy by the supplied tariff for cost. No fixed charges or inferred tariffs. | Power in watts (`watts`): default `1500`<br>Hours per day (`hours`): default `2.5`<br>Number of days (`days`): default `30`<br>Price per kWh (`price`): default `0.20` |
+| Fuel Cost Calculator<br>`fuel-cost-calculator` | Calculate litres using L/100 km or km/L, then multiply the exact amount by the supplied price. | Distance in kilometres (`distance`): default `350`<br>Consumption or efficiency (`efficiency`): default `6.8`<br>Consumption unit (`basis`): `Litres per 100 km` / `Kilometres per litre`; default `Litres per 100 km`<br>Price per litre (`price`): default `1.75` |
+| Running Pace Calculator<br>`pace-calculator` | Pace = elapsed time / distance; speed = distance / elapsed hours. Unit selection reinterprets the distance rather than converting it. | Elapsed time (`duration`): H:MM:SS; default `0:25:00`<br>Distance (`distance`): default `5`<br>Distance unit (`unit`): `Kilometres` / `Miles`; default `Kilometres` |
 
 ### Design (14)
 
@@ -457,15 +486,19 @@ fractional digits; discount, tip and commission range from 0–100%, markup from
 The [tool tracker](TOOLS_PROGRESS.md) records source and validation status. Shared
 fixtures cover [Text/Security](testing/utilities-text-security.json),
 [Data](testing/utilities-data.json), [Calculators/Design](testing/utilities-numbers.json),
-[Developer](testing/utilities-developer.json), [IP/random](testing/utilities-network-random.json)
+[Developer](testing/utilities-developer.json), [IP/random](testing/utilities-network-random.json),
 [Statistics](testing/utilities-statistics.json), [Business](testing/utilities-business.json),
-[Unicode presentation](testing/utilities-text-extra.json) and
-[Mock data](testing/utilities-mock-data.json). All nine fixture catalogues
+[Unicode presentation](testing/utilities-text-extra.json),
+[Mock data](testing/utilities-mock-data.json), [XML](testing/utilities-xml.json),
+[Everyday arithmetic](testing/utilities-everyday-numbers.json) and
+[IP/branch tools](testing/utilities-network-extra.json). All twelve fixture catalogues
 passed core acceptance; the [receipt](testing/utilities-validation.md) records the run.
 The [native receipt](testing/utilities-native-receipt.json) covers representative
 macOS mobile-preview forms and exact synthetic UUID copying with conceal metadata.
-It does not establish all-form coverage, third-party clipboard behavior,
-Utilities native import/export success or packaged Android behavior.
+The [file-panel receipt](testing/utilities-files-native-receipt.json) records
+real import, cancellation, export and reopening on that 188-tool build. These
+receipts do not establish all-form coverage, native acceptance of the expanded
+198-tool build, third-party clipboard behavior or packaged Android behavior.
 
 ## Maintaining this guide
 

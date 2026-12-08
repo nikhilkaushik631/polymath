@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "status": "core_passed",
+  "scope": "Four native everyday calculations; registered and core-tested in the 198-tool batch. Native and platform acceptance pending.",
+  "testSource": "crates/local-tools/src/everyday_numbers.rs",
+  "contracts": {
+    "number-to-words": "Signed i64 decimal integer, at most 64 input bytes. Optional minus, ASCII digits only; no plus/grouping/fraction/exponent. English short scale through quintillion. American style omits and; British uses and within hundreds and before a final sub-100 units group after a higher scale. Words are lowercase, nonmultiple tens hyphenated. Output at most 512 bytes.",
+    "electricity-cost-calculator": "Nonnegative watts ≤1000000000 (3 decimals), daily hours ≤24 (4 decimals), whole days 1–3660, nonnegative price per kWh ≤1000000 (4 decimals). Constant load and tariff; no fixed fees. kWh = watts × hours × days / 1000.",
+    "fuel-cost-calculator": "Nonnegative distance ≤1000000000 km (3 decimals), positive efficiency ≤1000 (3 decimals), nonnegative price per litre ≤1000000 (4 decimals). Litres per 100 km multiplies distance by consumption/100; Kilometres per litre divides distance by efficiency. No gallons or inferred fuel economy.",
+    "pace-calculator": "Positive elapsed time H:MM:SS, with 1–4 hour digits and exactly 2 minute/second digits; maximum 9999:59:59. Positive distance ≤1000000 with 3 decimals. Unit chooses interpretation, not conversion. Pace is H:MM:SS rounded to nearest whole second; speed is per hour in selected unit with 4 decimals. No training recommendations.",
+    "arithmetic": "Checked i128 fixed decimals. Half-away-from-zero rounding at output only; energy/fuel 6 decimals, cost 2 decimals, speed 4 decimals. Cost uses the exact unrounded energy/fuel fraction even when its displayed value is zero. Currency is the common unit supplied; no rates, tariffs or fees are looked up.",
+    "limits": "Combined input/options ≤1 MiB; each option ≤4 KiB. Strict known keys/choices. Bounded scalar output, no I/O or network. Parameter-only calculators reject nonempty primary input."
+  },
+  "cases": [
+    {
+      "id": "number-to-words",
+      "input": "1001",
+      "parameters": {},
+      "expectedEquals": "one thousand one",
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select number-to-words.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    },
+    {
+      "id": "number-to-words",
+      "input": "-1001",
+      "parameters": {
+        "style": "British"
+      },
+      "expectedEquals": "minus one thousand and one",
+      "expectedExtension": "txt",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select number-to-words.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    },
+    {
+      "id": "electricity-cost-calculator",
+      "input": "",
+      "parameters": {
+        "watts": "1500",
+        "hours": "2.5",
+        "days": "30",
+        "price": "0.20"
+      },
+      "expectedFields": {
+        "energy_kwh": "112.500000",
+        "cost": "22.50"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select electricity-cost-calculator.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    },
+    {
+      "id": "electricity-cost-calculator",
+      "input": "",
+      "parameters": {
+        "watts": "0.001",
+        "hours": "0.0050",
+        "days": "1",
+        "price": "1000000"
+      },
+      "expectedFields": {
+        "energy_kwh": "0.000000",
+        "cost": "0.01"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select electricity-cost-calculator.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    },
+    {
+      "id": "fuel-cost-calculator",
+      "input": "",
+      "parameters": {
+        "distance": "350",
+        "efficiency": "6.8",
+        "price": "1.75"
+      },
+      "expectedFields": {
+        "fuel_litres": "23.800000",
+        "cost": "41.65",
+        "basis": "Litres per 100 km"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select fuel-cost-calculator.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    },
+    {
+      "id": "fuel-cost-calculator",
+      "input": "",
+      "parameters": {
+        "distance": "1",
+        "efficiency": "3",
+        "basis": "Kilometres per litre",
+        "price": "15000"
+      },
+      "expectedFields": {
+        "fuel_litres": "0.333333",
+        "cost": "5000.00",
+        "basis": "Kilometres per litre"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select fuel-cost-calculator.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    },
+    {
+      "id": "pace-calculator",
+      "input": "",
+      "parameters": {
+        "duration": "0:25:00",
+        "distance": "5"
+      },
+      "expectedFields": {
+        "duration": "0:25:00",
+        "pace": "0:05:00",
+        "pace_unit": "per kilometre",
+        "speed": "12.0000",
+        "speed_unit": "km/h"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select pace-calculator.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    },
+    {
+      "id": "pace-calculator",
+      "input": "",
+      "parameters": {
+        "duration": "0:10:00",
+        "distance": "1",
+        "unit": "Miles"
+      },
+      "expectedFields": {
+        "duration": "0:10:00",
+        "pace": "0:10:00",
+        "pace_unit": "per mile",
+        "speed": "6.0000",
+        "speed_unit": "mi/h"
+      },
+      "expectedExtension": "json",
+      "status": "core_passed",
+      "howToTest": [
+        "Open Utilities and select pace-calculator.",
+        "Reset tool and confirm Clear tool; enter the listed input and string parameters.",
+        "Run and compare the exact text or JSON fields, including decimal precision."
+      ]
+    }
+  ]
+}
