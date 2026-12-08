@@ -5,7 +5,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 export CARGO_BUILD_JOBS=1
-export CARGO_TARGET_DIR=$(python3 "$root/packaging/build-path.py")
+CARGO_TARGET_DIR=$(python3 "$root/packaging/build-path.py")
+export CARGO_TARGET_DIR
 
 usage() {
     cat <<'EOF'

@@ -11,7 +11,8 @@ GRADLE="$TOOLS_ROOT/gradle-8.13/bin/gradle"
 export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}
 export ANDROID_HOME="$SDK_ROOT" ANDROID_NDK_HOME="$NDK_ROOT"
 export GRADLE_USER_HOME="$TOOLS_ROOT/gradle-cache"
-export CARGO_TARGET_DIR="${POLYMATH_ANDROID_TARGET:-$(python3 "$ROOT/packaging/build-path.py")}" CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
+CARGO_TARGET_DIR="${POLYMATH_ANDROID_TARGET:-$(python3 "$ROOT/packaging/build-path.py")}"
+export CARGO_TARGET_DIR CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
 export CC_aarch64_linux_android="$LLVM/aarch64-linux-android26-clang"
 export CXX_aarch64_linux_android="$LLVM/aarch64-linux-android26-clang++"
 export AR_aarch64_linux_android="$LLVM/llvm-ar"
