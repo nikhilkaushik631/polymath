@@ -14,10 +14,10 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | LaTeX | [LaTeX](LATEX.md) | Explicit offline macOS compilation, source/PDF preview and saving |
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
-| PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations and current capability gaps |
+| PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations; four new integrations in source with validation pending |
 | Utilities | [Utilities](UTILITIES.md) | 198 native tools; options, bounds, core tests and scoped macOS native receipts for 188/198-tool candidates; package/platform gates remain |
 | Tool rollout | [Implementation and test tracker](TOOLS_PROGRESS.md) | All 548 tools, workspace placement, progress and executable test examples |
-| Build storage | [External build cache](BUILD_STORAGE.md) | SSD cache location, mounting, verification and cleanup on this Mac |
+| Build storage | [Build storage](BUILD_STORAGE.md) | Current internal Mac cache, disk limits and retained inactive SSD cache |
 | OCR | [Local OCR](OCR.md) | On-demand English OCR and model choices for this Mac |
 | Writer | [Writer](WRITER.md) | DOCX, Markdown and plain text editing and Save As |
 | Sheets | [Sheets](SHEETS.md) | Spreadsheet and CSV editing |
@@ -40,3 +40,5 @@ For coding tools, start with [CODEX.md](../CODEX.md) or the [shared Claude/Codex
 - [Windows package](WINDOWS.md): launching the portable egui build and platform limits.
 - [Windows and Android builds](PLATFORM_BUILDS.md): local toolchains, artifact status and verification.
 - [JellyKit inventory and gap plan](research/jellykit/README.md): all 548 tools, local/offline findings, per-tool Polymath source mapping and proposed Mac/Android rollout; research only.
+
+- [PDF batch native receipt](testing/pdf-tools-batch-native-receipt.json): scoped Mac dialog, scrolling, date, extraction and lossless-export checks.

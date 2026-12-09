@@ -133,7 +133,11 @@ class Accessibility:
         for window in self.children(self.app, "AXWindows")[:8]:
             for node in self.nodes(window):
                 role, subrole = self.text(node, "AXRole"), self.text(node, "AXSubrole")
-                if role != "AXSheet" and subrole != "AXDialog":
+                # Reader's macOS folder service uses a free-standing NSOpenPanel,
+                # observed as AXStandardWindow/open-panel rather than a sheet.
+                # Keep matching scoped to this process and this exact identifier.
+                open_panel = role == "AXWindow" and self.text(node, "AXIdentifier") == "open-panel"
+                if role != "AXSheet" and subrole != "AXDialog" and not open_panel:
                     continue
                 candidates += 1
                 if candidates > 8:

@@ -1,8 +1,9 @@
 # Next PDF Tools integration batch
 
-**Proposal, 9 December 2026.** Read-only source review; none of the work below
-was implemented or executed for this proposal. Keep the [tracker](../TOOLS_PROGRESS.md)
-statuses unchanged until implementation and acceptance evidence exist. The
+**Original plan, 9 December 2026.** The four integrations now have source changes;
+combined-app compilation, 123 focused tests and scoped Mac native acceptance passed. Broader platform and option acceptance remains. See the
+[implementation and validation record](pdf-tools-batch-validation.md). This document
+preserves the intended contracts and acceptance criteria. The
 [existing PDF/Files audit](existing-pdf-files-audit.md) covers the broader inventory.
 
 ## Integration boundary
@@ -24,8 +25,10 @@ existing JPEG quality control.
 
 **Reuse:** [ExtractFacts](../../../reader/crates/ui-egui/src/dialogs/page_dialogs.rs)
 and [ExtractOptions / extract_selection](../../../reader/crates/ui-egui/src/workflows/files.rs).
-The existing extraction uses the working document and defers optional deletion
-until output succeeds, with document/generation checks.
+The separate-file path defers deletion until writes succeed, with document/generation
+checks. Review found the combined-output path previously deleted source pages after
+opening an unsaved output tab. The new implementation disallows that deletion;
+combined extraction leaves the source intact.
 
 Add a clearly labeled **Subset: All / Odd / Even** control alongside the existing
 page range, output name and separate-files option. Parity means physical 1-based
@@ -99,7 +102,8 @@ verify the confirmed date remains fixed. Never use real documents for this test.
 ## 4. Direct WebP page export — `pdf-to-webp`
 
 **Reuse:** [Exporter](../../../reader/crates/engine/src/export.rs) already renders
-the displayed working state with range selection, progress and cancellation.
+the displayed working state with range selection and progress. This batch adds
+cooperative cancellation; the prior export notice offered no Cancel action.
 Reader directly depends on the current
 [craft-image-codecs crate](../../../framework/craft-libs/crates/image-codecs/Cargo.toml),
 whose [WebP encoder](../../../framework/craft-libs/crates/image-codecs/src/codecs/webp.rs)

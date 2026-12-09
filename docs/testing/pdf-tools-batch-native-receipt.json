@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-10",
+  "status": "passed",
+  "scope": "Four PDF tools, macOS 320x640 mobile preview; scoped acceptance, not cross-platform release acceptance",
+  "binarySha256": "4ebb27c55ccf9a8dc43ba9c641abad873e0b5865da165262418913c44bb4ea8f",
+  "installed": false,
+  "androidDeviceTested": false,
+  "windowsTested": false,
+  "rawReportLocalPath": "artifacts/pdf-tools-batch-native/run-f5euyp0r/report.json",
+  "rawReportSha256": "01d666f65ed5f6dd0fcff9a9b3a8482f86ee142c97c3ea8db062c1a7fc450acf",
+  "script": "tests/pdf_tools_batch_native.py",
+  "scriptSha256": "54f0f62f2f78b3ca5e3617447a66a5bf69081588cd1823628bd0dff78ccf0357",
+  "filePanelHelperSha256": "590a5e9e10de42dba51901ebe88e19ab64405594530ba30a00e6a63a3e17440b",
+  "checks": [
+    {
+      "name": "file.page_dimensions-light",
+      "status": "passed",
+      "expected": [
+        "Document Properties",
+        "Cancel"
+      ],
+      "captureSha256": "9ac5671cd8714c789fe64ae49a88906bd1cba9e6533d79ea3b36b74ecc009ff8"
+    },
+    {
+      "name": "file.page_dimensions-dark",
+      "status": "passed",
+      "expected": [
+        "Document Properties",
+        "Cancel"
+      ],
+      "captureSha256": "1ad1dfe4a18b86cb77b2621aad368d83f29220da6608248c17dd1ee624ee1a84"
+    },
+    {
+      "command": "file.page_dimensions",
+      "dialog": "file.properties",
+      "status": "passed",
+      "typedFieldsAccepted": [
+        "geometry.units"
+      ]
+    },
+    {
+      "name": "edit.date-light",
+      "status": "passed",
+      "expected": [
+        "Add date",
+        "Cancel"
+      ],
+      "captureSha256": "bc2567398474744842902c5bd144292f71a9d2d9b5526cd9e7ed61ab213c56c1"
+    },
+    {
+      "name": "edit.date-dark",
+      "status": "passed",
+      "expected": [
+        "Add date",
+        "Cancel"
+      ],
+      "captureSha256": "63f6ea6f6018e276f45aeb369b57fc3384a8b39ff8b72a512da4d48ac41ed70f"
+    },
+    {
+      "command": "edit.date",
+      "dialog": "marks.header_footer",
+      "status": "passed",
+      "typedFieldsAccepted": [
+        "date.text"
+      ]
+    },
+    {
+      "name": "export.webp-light",
+      "status": "passed",
+      "expected": [
+        "Export to Image",
+        "Cancel"
+      ],
+      "captureSha256": "a08323f3de822b29822f766db7203f4f927b8945a420b969efb980fc00371b52"
+    },
+    {
+      "name": "export.webp-dark",
+      "status": "passed",
+      "expected": [
+        "Export to Image",
+        "Cancel"
+      ],
+      "captureSha256": "c7c2aae9188d650f49c07e361e2b92f5ef0cfb6909c478945445ebd2554eecc6"
+    },
+    {
+      "command": "export.webp",
+      "dialog": "export.image",
+      "status": "passed",
+      "typedFieldsAccepted": [
+        "format",
+        "dpi"
+      ]
+    },
+    {
+      "name": "page.extract_subset-light",
+      "status": "passed",
+      "expected": [
+        "Extract pages",
+        "Cancel"
+      ],
+      "captureSha256": "e5c3dfdcf546f6f3ec5010148f9ee7f52504e493bd2b8c6d2909829466e94196"
+    },
+    {
+      "name": "page.extract_subset-dark",
+      "status": "passed",
+      "expected": [
+        "Extract pages",
+        "Cancel"
+      ],
+      "captureSha256": "0988b3980e80bc3ea7cb34a4c70b5746534f42cfc4e4bf8be9e5e85c1a7ab467"
+    },
+    {
+      "command": "page.extract_subset",
+      "dialog": "page.extract",
+      "status": "passed",
+      "typedFieldsAccepted": [
+        "subset",
+        "name"
+      ]
+    },
+    {
+      "name": "geometry-light-native-scroll",
+      "status": "passed",
+      "scrollEvents": 8,
+      "visibleDetail": "Effective CropBox",
+      "footerActions": [
+        "Cancel",
+        "OK"
+      ],
+      "captureSha256": "45a98286184bdd4f9ff6e8af4f69cdd2cd962b6e0ae9b7e73bc7534d614a3bf0"
+    },
+    {
+      "name": "geometry-dark-native-scroll",
+      "status": "passed",
+      "scrollEvents": 0,
+      "visibleDetail": "Effective CropBox",
+      "footerActions": [
+        "Cancel",
+        "OK"
+      ],
+      "captureSha256": "4595f33e1bfed835705c49cbec7e111ac82babcbb133918d15394853a81e70b6"
+    },
+    {
+      "name": "date-before-native-escape",
+      "status": "passed",
+      "expected": [
+        "Add date",
+        "Cancel"
+      ],
+      "captureSha256": "c41e393c5f69259094f5c8abc23ee68fc25e76c84d382eabcc5ab6de48e8cfeb"
+    },
+    {
+      "name": "date-after-native-escape",
+      "status": "passed",
+      "absent": "Add date",
+      "captureSha256": "b9c45543acd0c4e4870224ccb3f14afbde90e2760170a333da58c0949643883d"
+    },
+    {
+      "name": "date-native-escape",
+      "status": "passed",
+      "sourceRemainsClean": true
+    },
+    {
+      "name": "date-ready-to-apply",
+      "status": "passed",
+      "expected": [
+        "Add date",
+        "2028-02-29",
+        "OK"
+      ],
+      "captureSha256": "a3b79864e33ff8a6f747c1837fd402b09638b49d818623f8c1681bd4235232eb"
+    },
+    {
+      "name": "date-apply-undo",
+      "status": "passed",
+      "input": "native pointer on OK"
+    },
+    {
+      "name": "date-control-confirm-undo",
+      "status": "passed",
+      "input": "ui.dialog.confirm",
+      "sourceRemainsCleanAfterUndo": true
+    },
+    {
+      "name": "webp-files",
+      "status": "passed",
+      "dimensions": [
+        300,
+        400
+      ],
+      "files": [
+        "three-pages_page_1.webp",
+        "three-pages_page_2.webp",
+        "three-pages_page_3.webp"
+      ],
+      "codec": "VP8L"
+    },
+    {
+      "name": "odd-extraction",
+      "status": "passed",
+      "outputPages": 2,
+      "sourcePages": 3
+    }
+  ],
+  "visualReview": {
+    "status": "passed",
+    "reviewer": "pdf_ui_review",
+    "captures": 10,
+    "scope": "Eight light/dark dialogs plus two lower geometry views; no blocking field/footer/contrast defects",
+    "minor": "Millimetres selector label truncates at 320-point width"
+  },
+  "limitations": [
+    "Screenshots need human review for clipping, alignment and contrast.",
+    "Date apply/undo checks edit lifecycle, not rendered date text.",
+    "No Android providers, touch, IME or screen-reader acceptance.",
+    "Extraction checks page count and source preservation, not content order.",
+    "Broader options, platform file providers, touch, IME and screen-reader behavior remain unverified.",
+    "Full workspace CI and requested security audit were not run; no new installer or APK."
+  ]
+}

@@ -238,6 +238,30 @@ if CommandLine.arguments.count >= 4 && ["keymod", "text", "click", "clickmod", "
             let modifier = CommandLine.arguments.count > 7 ? CommandLine.arguments[7] : ""
             guard ["", "cmd", "ctrl", "control"].contains(modifier) else { exit(3) }
             wheel.flags = modifier == "cmd" ? .maskCommand : (modifier.isEmpty ? [] : .maskControl)
+            // Establish pointer hover before wheel delivery instead of relying
+            // solely on the wheel's synthetic location. Move inside the
+            // already-guarded owned window as a real trackpad user would.
+            guard let moved = CGEvent(mouseEventSource:source, mouseType:.mouseMoved,
+                mouseCursorPosition:CGPoint(x:x,y:y), mouseButton:.left) else { exit(3) }
+            moved.flags = []
+            moved.post(tap:.cghidEventTap)
+            RunLoop.current.run(until:Date(timeIntervalSinceNow:0.08))
+            // Hover delivery can change the frontmost window. Check again
+            // before posting the wheel; never send it to another application.
+            let afterMove = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
+                as? [[String: Any]] ?? []
+            let scrollHit = afterMove.first { record in
+                guard (record[kCGWindowLayer as String] as? Int) == 0,
+                      let bounds = record[kCGWindowBounds as String] as? [String: CGFloat],
+                      let bx = bounds["X"], let by = bounds["Y"],
+                      let bw = bounds["Width"], let bh = bounds["Height"] else { return false }
+                return CGRect(x:bx,y:by,width:bw,height:bh).contains(CGPoint(x:x,y:y))
+            }
+            guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+                  (scrollHit?[kCGWindowOwnerPID as String] as? Int) == Int(pid) else {
+                print("{\"status\":\"skipped\",\"reason\":\"Pointer target changed before scroll delivery\"}")
+                exit(0)
+            }
             wheel.post(tap:.cghidEventTap)
             RunLoop.current.run(until:Date(timeIntervalSinceNow:0.1))
             print("{\"status\":\"posted\"}")

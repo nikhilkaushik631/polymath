@@ -17,6 +17,10 @@ impl Polymath {
         self.editor_pending
             .retain(|(rx, reply, started)| match rx.try_recv() {
                 Ok(result) => {
+                    // An editor can finish a control request during logic without
+                    // native input. Draw the changed state and drain dialog results
+                    // even after the final pending request has been removed.
+                    ctx.request_repaint();
                     let _ = reply.send(result);
                     false
                 }

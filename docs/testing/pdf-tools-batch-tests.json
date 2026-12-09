@@ -1,0 +1,364 @@
+{
+  "date": "2026-12-10",
+  "status": "focused-tests-and-scoped-mac-native-passed",
+  "uniqueTestsPassed": 123,
+  "uniqueTestsIgnored": 0,
+  "checks": [
+    {
+      "package": "pdfcraft-engine",
+      "target": "lib",
+      "filter": "fixed_date",
+      "passed": 2,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-engine-tests.log",
+      "logSha256": "21ca1c29e691ab87550404c3b4e82be22b9a5aad54768a5114d80cd996d7229a"
+    },
+    {
+      "package": "pdfcraft-engine",
+      "target": "lib",
+      "filter": "document::page_geometry::tests",
+      "passed": 7,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-geometry-tests.log",
+      "logSha256": "fa6c7f4bb3f5bbbc47839dd6619cfa2702f91c4f29f3a66b022bd564f663c4e9"
+    },
+    {
+      "package": "pdfcraft-engine",
+      "target": "lib",
+      "filter": "export::",
+      "passed": 10,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-export-tests.log",
+      "logSha256": "2bf4fd9189fea111ea689ce9832d614834cd6167f075845af04a063735ea0aee"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "lib",
+      "filter": "date_",
+      "passed": 9,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-ui-tests.log",
+      "logSha256": "e442b5a48493639c3bb9b7a1264304debeceb5774fd0806328906a86039c85d4"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "lib",
+      "filter": "dialogs::marks_ui::tests",
+      "passed": 12,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-marks-unit.log",
+      "logSha256": "39e69ac669ab1a3ddbe89b82d36f050cb74e6b7279d2c7ea8b7fd355f7a50238"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "lib",
+      "filter": "dialogs::page_dialogs::",
+      "passed": 2,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-extraction-unit.log",
+      "logSha256": "0b81f812669553c53ede92ff43edf8f8d7051c1946b60037ab244db53c12ea9a"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "lib",
+      "filter": "workflows::files::",
+      "passed": 9,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-files-unit.log",
+      "logSha256": "d6ce1d1b49a96c797ae3970e815c02d01919202a0e3123ef5a388361f4ed5dfe"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "lib",
+      "filter": "dialogs::properties::geometry::tests",
+      "passed": 3,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-geometry-ui.log",
+      "logSha256": "e6d1582aeaedfafdea513447c00a3c3b572b369a83981b3e603332cf60e9280f"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "lib",
+      "filter": "webp_job_tests",
+      "passed": 3,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-webp-jobs.log",
+      "logSha256": "c13ee1ad9a56b22a699f124ce71ad9b7e011c8be28084617a77254f4bbd6621a"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "marks:: --skip bookmarks::",
+      "passed": 12,
+      "ignored": 1,
+      "log": "/tmp/polymath-pdf-marks-final.log",
+      "logSha256": "2218d1d54838a4411aa93712faeb5166ae8bdb64ae70c3fa3112e1b81b601dc1"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "pickers::",
+      "passed": 35,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-pickers-integration.log",
+      "logSha256": "4b9a1c83257bc40ced2d8a2036c1b13e761b18d5b540872dd9f9fe841c1358b4"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "export::",
+      "passed": 2,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-export-integration.log",
+      "logSha256": "1b01b7770fab6fe9467a8a208767ab15b81f2ceaa02c12356bd2404a46ab8ef5"
+    },
+    {
+      "package": "pdfcraft-automation",
+      "target": "it",
+      "filter": "automation::exporting_images_and_text_through_tools --exact",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-automation-tests.log",
+      "logSha256": "748e96bf519f0ef80f22ebda1c6ed890d1305ffe8dd927dd2f2bcf1762c93ab8"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "marks::date_preview_shows_the_selected_rotated_page_and_visible_literal_overlay",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-date-preview.log",
+      "logSha256": "0c32bc378f1a66aecf51641affb2c593fc24da36c19980ce35bbb1be3bf626db"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "marks::the_preview_shows_the_page_the_range_selects_under_the_marks --ignored",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-original-preview.log",
+      "logSha256": "6a892034dd890b2c03b982c0c8b2306586124a4fe546a5d78e4ee70c4726983a"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "lib",
+      "filter": "dialogs::properties::geometry::tests",
+      "passed": 3,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-final-geometry-ui.log",
+      "logSha256": "19e6342a7ad17428aeb3f48aa2da471ac583404fe876f19a538cc17d1187c23b",
+      "note": "Rerun after semantic geometry control replacement; selected-page PRIMARY variant added afterward."
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "marks:: --skip bookmarks::",
+      "passed": 14,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-final-marks.log",
+      "logSha256": "b6098508b7e29058f1dbd5780976927644fbe8aad1eea803cedd500534e2acf5",
+      "note": "Rerun after semantic geometry control replacement; selected-page PRIMARY variant added afterward."
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "control::page_dimensions_scrolls_to_lower_details_with_a_fixed_footer_on_a_phone --exact",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-phone-geometry.log",
+      "logSha256": "dfe864923a9c67fb2f9f2cf56a62ebafcbc0002e7b471a127dcbb63e0eb10515"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "marks::phone_date_form_keeps_the_date_and_footer_controls_inside_the_dialog --exact",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-phone-date-grid.log",
+      "logSha256": "655873a2d557d246d30f5305742a0c043c5aa4753a72e95df8598b0424a71c42",
+      "note": "Final intrinsic-grid footer and tabbed form scrolling source"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "marks:: --skip bookmarks::",
+      "passed": 15,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-final-layout-marks.log",
+      "logSha256": "ebff3cf844e4f37ea79e895910e9482d0e0917891c6560cca26ca9c68d2d725e",
+      "note": "Final intrinsic-grid footer and tabbed form scrolling source"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "control::page_dimensions_scrolls_to_lower_details_with_a_fixed_footer_on_a_phone --exact",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-final-layout-geometry.log",
+      "logSha256": "7b088015efc702666f321f7349025c0565a49416256e26cf19b11ff4e39e00cd",
+      "note": "Final intrinsic-grid footer and tabbed form scrolling source"
+    },
+    {
+      "package": "pdfcraft-automation",
+      "target": "it",
+      "filter": "pdf_ --skip automation:: --skip batch::",
+      "passed": 16,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-presets-api-verified.log",
+      "logSha256": "c629e3394fbd4396b21776ba2737909dbf3a22332e0862cda18360bd0a5a2a32"
+    },
+    {
+      "package": "pdfcraft-engine",
+      "target": "standalone rustc --test crates/engine/src/date_stamp.rs",
+      "filter": "all",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-date-validator.log",
+      "logSha256": "502717b18010981154019aa2798b06d3ee7f49190ab2ccff347caf16bd59b638"
+    },
+    {
+      "package": "pdfcraft-ui-egui",
+      "target": "it",
+      "filter": "control::fixed_date_control_confirm_after_cancel_geometry_and_escape_applies_and_undoes --exact",
+      "passed": 1,
+      "ignored": 0,
+      "log": "/tmp/polymath-pdf-control-date-lifecycle.log",
+      "logSha256": "ea64e51e0d424b6234db854eab947e82553cbca848c6db23ac94f69c0318091e"
+    }
+  ],
+  "ignoredTests": [],
+  "configuration": "packaging/reader-test-config.py; offline, jobs=1, test-threads=1",
+  "resolvedTestLockSha256": "3228a0f088400f769fa39939a2e6e3f1ff26c4a1fd4bf510c75ec274922d1e67",
+  "originalReaderLockRestored": true,
+  "testExecutables": [
+    {
+      "path": "debug/deps/it-0a853ab1b26ba338",
+      "bytes": 215596592,
+      "sha256": "87ff8250ac5c2b167f882a4be98f8128772c2d957ec742561b11981384fd8819",
+      "action": "removed completed standalone test executable"
+    },
+    {
+      "path": "debug/deps/it-822f17b2c92b4c18",
+      "bytes": 531154560,
+      "sha256": "890a76dcdce0275b67c90e7f8e74ade5e257a21b91561523a48a54bb0f6133d0",
+      "action": "removed completed standalone test executable"
+    },
+    {
+      "path": "debug/deps/pdfcraft_engine-57ec5fba825ad405",
+      "bytes": 192121728,
+      "sha256": "da99623341ff7ad9345aea198c43d3f64d42478707d99e1b0c91293faf33c0a9",
+      "action": "removed completed standalone test executable"
+    },
+    {
+      "path": "debug/deps/pdfcraft_ui_egui-94ff9cdf3b4057d1",
+      "bytes": 507049376,
+      "sha256": "20d497b71ecf686e43a365ff92a7aedc51c576f6181cbac3d7744eb418e0db1a",
+      "action": "removed completed standalone test executable"
+    },
+    {
+      "path": "debug/deps/pdfcraft_ui_egui-94ff9cdf3b4057d1",
+      "bytes": 507046176,
+      "sha256": "16732d74d325982dd7a4f60da31bfae451d5bc333214c3889f0706371bde9a78",
+      "action": "removed completed standalone test executable after semantic geometry rerun"
+    },
+    {
+      "path": "debug/deps/it-822f17b2c92b4c18",
+      "bytes": 531215552,
+      "sha256": "a70a9bcb5dc9c7ad5cae21c4661432382c4acccbfc873c6ce914c551f5a3c877",
+      "action": "removed completed standalone executable after final layout regressions"
+    }
+  ],
+  "reclaimedTestBytes": 2484183984,
+  "limitations": [
+    "Native UI acceptance pending",
+    "No new APK, DMG or installed application",
+    "Android and Windows acceptance pending"
+  ],
+  "previewNote": "The formerly ignored header/footer preview regression passed explicitly with --ignored; its obsolete ignore has been removed. The new fixed-date selected-page/clip regression also passed.",
+  "failedAttempts": [
+    {
+      "test": "marks::phone_date_form_keeps_the_date_and_footer_controls_inside_the_dialog",
+      "log": "/tmp/polymath-pdf-phone-date.log",
+      "result": "OK extends beyond 320px viewport; first FooterBar wrap adjustment insufficient",
+      "status": "resolved; intrinsic-grid footer passes strict viewport regression and full marks suite"
+    },
+    {
+      "log": "/tmp/polymath-pdf-presets-api.log",
+      "logSha256": "7288aea0185fc97f73794a359309ef8d17995658eae91acc29201a908d503f13",
+      "resolution": "Resolved: test JSON macro expression needed parentheses."
+    },
+    {
+      "log": "/tmp/polymath-pdf-presets-api-retry.log",
+      "logSha256": "080f6f0d8646bbe95b3c2e56618bbcc94ef8d8bbc2afa017d7d5719a9f5d7cb6",
+      "resolution": "Resolved geometry test expected booleans for undo labels; incidental pre-existing metadata test Save As wording mismatch remains outside this batch."
+    },
+    {
+      "log": "/tmp/polymath-pdf-presets-api-final.log",
+      "logSha256": "e861daac73cae415d4bdc8f5054814406881cd261547422c14c62e25dff04b31",
+      "resolution": "Resolved: WebP preset now validates DPI before output folder creation."
+    }
+  ],
+  "storageCleanup": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-9e717350bee7913f",
+      "bytes": 1058667328,
+      "sha256": "69696565ce24ba3df2baeed557b908fff4c6eda566cebaa78424e66772ac24de",
+      "reason": "Duplicate linked build output; identical runnable candidate preserved at target/debug/polymath; next changed build relinks."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/it-0a853ab1b26ba338",
+      "bytes": 216058192,
+      "sha256": "3bb6ff37c2dbb2c13c5398fcd641a4159fb7cfbcfb7a60f4e562e1fb67910064",
+      "reason": "Completed 16 API regressions; standalone test executable removed, dependency cache retained."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/it-822f17b2c92b4c18",
+      "bytes": 531157792,
+      "sha256": "19e1509d3e3da25ead23d116ccf19aac7c86403a8ce39a1a5274b7d1bdb21aab",
+      "reason": "Completed UI control lifecycle regression, preserving dependency cache."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+      "bytes": 1058667328,
+      "sha256": "69696565ce24ba3df2baeed557b908fff4c6eda566cebaa78424e66772ac24de",
+      "reason": "Superseded uninstalled debug candidate removed before replacement build to limit peak storage; native receipts retained."
+    },
+    {
+      "reason": "Disk pressure: removed only library/rmeta artifacts reachable from completed Reader tests and absent from every combined-app native/check dependency graph. All native dependency references resolved before pruning. Source and native cache retained. Future Reader tests will recompile these variants.",
+      "files": 1151,
+      "logicalBytes": 3988573844,
+      "planSha256": "e3d6d64285365035a5dcd7cd575e875c653a59beef95d4b59bd5b87cf1429d21",
+      "plan": "/tmp/polymath-test-cache-prune-plan.json",
+      "freeBytesBefore": 6189977600,
+      "freeBytesAfter": 10186153984
+    }
+  ],
+  "sourceSnapshot": {
+    "manifestSha256": "8d45851d889a544ca315a39b8e9eeefbd6c1a8f81ac8b7c004272505fbe85e36",
+    "log": "/tmp/polymath-pdf-accepted-snapshot.log",
+    "offlinePatchVerification": "passed",
+    "sourceHashVerification": "passed",
+    "scope": "13 repositories; export integrity, not runtime or security audit"
+  },
+  "nativeDateOnly": {
+    "status": "passed",
+    "report": "artifacts/pdf-tools-batch-native/run-o7jfdwv6/report.json",
+    "reportSha256": "bb1902074cfe35e54bbcf5bad7108710750af7d4e74a19d455a12f559ea8fd0d",
+    "candidateSha256": "69696565ce24ba3df2baeed557b908fff4c6eda566cebaa78424e66772ac24de",
+    "scope": "Visible native Escape dismissal, native date OK, dirty/undo, source file preserved; before latest host repaint fix."
+  },
+  "hostQuick": {
+    "status": "passed",
+    "log": "/tmp/polymath-pdf-final-bridge-quick.log",
+    "logSha256": "b616dd0817f34e3333cc986ef542779f0a5efe1ed4619c59365c62066f58de08"
+  },
+  "nativeCandidate": {
+    "sha256": "4ebb27c55ccf9a8dc43ba9c641abad873e0b5865da165262418913c44bb4ea8f",
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "build": "passed",
+    "log": "/tmp/polymath-pdf-final-bridge-build.log",
+    "logSha256": "6fbc68b027fe59253c12c628c438d57056c4f70b5ffd1747d35e7b331ad1bf77",
+    "installed": false
+  },
+  "nativeReceipt": "pdf-tools-batch-native-receipt.json"
+}

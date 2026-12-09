@@ -4,3 +4,12 @@ target-dir = "../../reader/target"
 
 [env]
 CRAFT_I18N_DIR = { value = "../framework/craft-i18n", relative = true }
+
+# Internal-disk development: keep one cache without debug symbols or incremental copies.
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

@@ -653,3 +653,70 @@ index d1767e89a903b2aba3650ed670a7bcce445e161e..f66fe1fe67e3495b07db2899939b2275
      let escapes = craft_behavior::focus::route_escapes(kept.len(), press_captured);
      let mut cancel_mods = None;
      // With a captured press the first kept Escape is the press's; the others are the components' cancels.
+diff --git a/crates/ui-panels/src/sections/footer.rs b/crates/ui-panels/src/sections/footer.rs
+index 40427888a38fc3144062a70057150fa2371614dc..725efea7b620c0638e771ca55cf777842fb77c72 100644
+--- a/crates/ui-panels/src/sections/footer.rs
++++ b/crates/ui-panels/src/sections/footer.rs
+@@ -16,7 +16,7 @@ use crate::runtime::keys;
+ use crate::runtime::memory::Remember as _;
+ use crate::runtime::windows::WindowHost;
+ use crate::style::{ComponentStyle, GlyphRole, RuleKind, StyleCx};
+-use craft_behavior::{Insets, Metrics, OwnerClass, Sense};
++use craft_behavior::{ColumnWidth, Insets, Metrics, OwnerClass, Sense};
+ use craft_host::target::Os;
+ use craft_keymap::{Chord, Key, Mods};
+ use craft_theme::{
+@@ -686,6 +686,12 @@ impl FooterBar {
+     }
+ 
+     fn show_footer_with<R>(mut self, ui: &mut Ui, mut leading: Option<impl FnMut(&mut Ui, &mut BodyCx<'_>) -> R>) -> (FooterOutput, Option<R>) {
++        if !self.column && leading.is_some() && matches!(&self.content, Content::Buttons(_)) {
++            // Measure the leading group and the complete button row before assigning the
++            // remaining width. The grid stacks both groups when their minimum widths do
++            // not fit, while retaining start/end alignment in a wide dialog.
++            self.props = self.props.layout(BodyLayout::grid(vec![ColumnWidth::Content, ColumnWidth::fill(1.0)]));
++        }
+         let content = std::mem::take(&mut self.content);
+         let (enter, column, start) = (self.enter, self.column, self.start);
+         let mut led = None;
+@@ -775,9 +781,13 @@ impl FooterBar {
+                     }
+                 };
+                 if let Some(leading) = leading.as_mut() {
+-                    // The leading controls stand at the start edge of the buttons' line; the buttons fill the rest and
+-                    // sit at the end edge.
+-                    led = Some(leading(ui, bar));
++                    // Each group is one grid cell, even when the host supplies several
++                    // leading controls. The buttons also fill a stacked cell at the end edge.
++                    if column {
++                        led = Some(leading(ui, bar));
++                    } else {
++                        Row::new().show(ui, |ui, _| led = Some(leading(ui, bar)));
++                    }
+                     Row::new().fill_width().align(RowAlign::End).show(ui, |ui, _| place(ui, &mut shown));
+                 } else {
+                     place(ui, &mut shown);
+diff --git a/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs b/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs
+index b95aee9bb33364e3ce6619d938d19549fb38de0f..dc55e65be38f9d2760fd898ca61d97b53cf388c5 100644
+--- a/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs
++++ b/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs
+@@ -664,7 +664,6 @@ impl<'a> ParamDialog<'a> {
+         let alt_resets = alt_resets && !read_only;
+         // The footer `FormDialog` builds for this pass, made the same way, so its `pick` reads `FormOutput::picked`.
+         let footer = ResetFooter::new(ui, cancel_label.clone(), alt_resets);
+-        let tabbed = !tabs.is_empty();
+         let every = every_param(Cow::Borrowed(&*params), &tabs);
+         let read_only_ok =
+             read_only.then(|| FooterButton::new(ok_label.clone().unwrap_or_else(|| env.words::<CommonWords>().ok.clone()), DialogRole::Accept));
+@@ -678,8 +677,9 @@ impl<'a> ParamDialog<'a> {
+             .alt_resets(alt_resets)
+             .outer_gesture(outer_gesture)
+             .history(history)
+-            // The tab strip is a collection in the body, as a browse list is.
+-            .collection_body(collection_body || tabbed)
++            // A tab strip does not own scrolling for the form rows below it.
++            // Only callers whose entire body manages its own scroll opt out.
++            .collection_body(collection_body)
+             .closable(closable)
+             .close_unchanged(close_unchanged)
+             .answers(answers);
