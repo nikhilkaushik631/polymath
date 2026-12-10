@@ -21,6 +21,19 @@ The next Mac tools candidate is **0.9.3 (build 71)**. Mac app and DMG delivery
 are the current priority; this candidate is not yet packaged. See the
 [release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
 
+## Image tools dashboard
+
+The Mac source candidate adds **22 image tasks** under **Images → Image tools**.
+Searchable cards group conversion, resizing/cropping/rotation and inspection.
+Tool pages use compact labeled controls, Original/Result previews, a scrolling
+body and a fixed Preview/Save action bar. Batch tasks save copies to a folder or
+ZIP; the photo editor keeps its separate session.
+
+See [Images](docs/IMAGES.md) for supported formats and limits, and the
+[validation record](docs/testing/image-tools-validation.json) for test evidence.
+This is a verified debug candidate, not a newly delivered DMG or APK. The
+548-tool acceptance baseline remains unchanged.
+
 ## Native utilities in development
 
 The current egui source registers **236 local Rust utilities** for text, structured

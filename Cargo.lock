@@ -9934,6 +9934,7 @@ dependencies = [
  "lightcraft-codecs",
  "lightcraft-engine",
  "lightcraft-geom",
+ "lightcraft-meta",
  "lightcraft-raster",
  "lightcraft-raw",
  "lightcraft-ui-egui",

@@ -52,6 +52,16 @@ Full engine/control references remain in the sibling projects:
 | `app.utilities.reset` | `{id}` | Explicitly discard that open tool’s scratch input, options and result; preserves other drafts and refuses while an operation is running |
 | `app.utilities.open` | `{id, input?: string, parameters?: {key:string}}` | Select a tool and optionally replace its input or merge explicit option values; opens Utilities without starting execution |
 | `app.utilities.run` | `{id, input?: string, parameters?: {key:string}}` | Select/configure the tool and start asynchronous local execution; poll `app.utilities.inspect` for completion |
+| `app.image_tools.list` | `{}` | Desktop source candidate: list the 22 image task IDs, labels, groups and batch support |
+| `app.image_tools.browse` | `{}` | Open the Image tools library, preserving the queue and photo-editor session |
+| `app.image_tools.open` | `{id}` | Select an image task; no file is decoded or written |
+| `app.image_tools.add` | `{paths:[string]}` | Stage up to 64 explicitly supplied image paths; no folder enumeration |
+| `app.image_tools.configure` | typed option object | Atomically validate options such as `format`, `quality`, `width`, `height`, `fit`, `percent_mode`, `percent`, crop coordinates, watermark text and `archive`; unknown keys are rejected |
+| `app.image_tools.preview` | `{}` | Start the same bounded worker used by Preview; poll inspect until `busy` is false |
+| `app.image_tools.export` | `{path}` | Save a new file, a batch into an existing chosen folder, or a new ZIP when `archive:true`; never overwrite an existing destination |
+| `app.image_tools.inspect` | `{}` | Inspect visibility, selected task, queue statuses, saved basenames, preview presence and busy/dirty state |
+| `app.image_tools.cancel` | `{}` | Request cancellation; already published folder outputs remain; unpublished ZIP staging is removed |
+| `app.image_tools.clear` | `{}` | Explicitly discard the queued draft and preview; leaves source/exported files and options intact; refuses while busy |
 | `app.video.inspect` | `{}` | Inspect the Video editor timeline, audio choice and export state |
 | `app.video.add` | `{path}` | Add a local video clip to the editor timeline and enter Video |
 | `app.video.trim` | `{index:0,start:0.5,end:8.0}` | Set source-relative in/out seconds for a loaded clip |

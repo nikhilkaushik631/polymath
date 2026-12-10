@@ -1,0 +1,58 @@
+{
+  "status": "changes_required",
+  "reviewer": "root",
+  "scope": "Nine actual GPU-rendered desktop-light captures at125% zoom. No native input or package acceptance.",
+  "images": [
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-convert-preview.png",
+      "sha256": "b0c7355626b54276f3ae26c95f237daf97a58375a7c47cad56c040027b9e03bd",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-convert-top.png",
+      "sha256": "b0c7355626b54276f3ae26c95f237daf97a58375a7c47cad56c040027b9e03bd",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-crop-preview.png",
+      "sha256": "14796c6d27c7ae416d26616ec8a43be8333e629cd9bf2e21de49de74bf48ab6e",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-crop-top.png",
+      "sha256": "14796c6d27c7ae416d26616ec8a43be8333e629cd9bf2e21de49de74bf48ab6e",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-metadata-preview.png",
+      "sha256": "60c531ec39e4d9856403ded080663d3cfd07ecb114aa1f0df762d647234b8622",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-metadata-top.png",
+      "sha256": "60c531ec39e4d9856403ded080663d3cfd07ecb114aa1f0df762d647234b8622",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-resize-preview.png",
+      "sha256": "e91679890755f9015cd237b059c8e7449210568db5ebd20f29f6465410994ead",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-image-resize-top.png",
+      "sha256": "e91679890755f9015cd237b059c8e7449210568db5ebd20f29f6465410994ead",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-01/desktop-light-library-top.png",
+      "sha256": "32bd2b0d7daeb5dd2259630fda4b32a6a05048c56bbf9c83b3a400991e2bcb5b",
+      "reviewed": true
+    }
+  ],
+  "findings": [
+    "Unpainted canvas renders black in isolated fixture; black headings and Original/Result labels are not readable. Tool pane must paint its own neutral canvas.",
+    "Queue has redundant single-file reorder controls and repeated policy text; reduce vertical space.",
+    "Result and metadata reports are below these captures; capture their actual anchors after refinement.",
+    "Cards are individually surfaced and evenly aligned, with visible icon badges and category controls."
+  ]
+}

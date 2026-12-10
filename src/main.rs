@@ -34,6 +34,11 @@ mod html_presentation;
 mod html_presentation_ui;
 mod icon_data;
 mod icons;
+#[cfg(not(target_os = "android"))]
+mod image_tools;
+#[cfg(not(target_os = "android"))]
+mod image_tools_core;
+mod image_tools_host;
 mod image_view;
 #[cfg(test)]
 mod interleave_host_tests;
@@ -115,6 +120,10 @@ struct Polymath {
     sheets: gridcraft_ui_egui::SheetApp,
     slides: deckcraft_ui_egui::SlideApp,
     images: lightcraft_ui_egui::LightcraftApp,
+    #[cfg(not(target_os = "android"))]
+    image_tools: image_tools::ImageTools,
+    #[cfg(not(target_os = "android"))]
+    image_tools_visible: bool,
     image_tabs: Vec<lightcraft_engine::catalog::PhotoId>,
     images_error: Option<String>,
     video_editor: video_editor::VideoEditor,
@@ -395,6 +404,10 @@ impl Polymath {
             sheets,
             slides,
             images,
+            #[cfg(not(target_os = "android"))]
+            image_tools: image_tools::ImageTools::default(),
+            #[cfg(not(target_os = "android"))]
+            image_tools_visible: false,
             image_tabs: Vec::new(),
             images_error,
             video_editor: video_editor::VideoEditor::new(),
@@ -506,7 +519,8 @@ impl Polymath {
             }
             Workspace::Slides => self.slides.session.documents().iter().any(|d| d.is_dirty()),
             Workspace::Images => {
-                self.images.session.unsaved().is_some()
+                self.image_tools_has_work()
+                    || self.images.session.unsaved().is_some()
                     || !self
                         .images
                         .session
@@ -881,6 +895,7 @@ impl Polymath {
                 }
                 Workspace::Slides => self.slides.open_path(path)?,
                 Workspace::Images => {
+                    self.show_photo_editor();
                     lightcraft_ui_egui::import::start_paths(&mut self.images, vec![path.into()])?;
                     self.images.ui.view = lightcraft_ui_egui::state::ViewMode::Detail;
                 }
@@ -1105,6 +1120,13 @@ impl Polymath {
         self.office_previews.get(&id).map(String::as_str)
     }
     fn pick(&mut self, folder: bool, frame: &eframe::Frame, ctx: &egui::Context) {
+        #[cfg(not(target_os = "android"))]
+        if !folder && self.active == Workspace::Images && self.image_tools_visible {
+            if let Err(error) = self.image_tools.pick_files(frame, ctx) {
+                self.notice = Some(error);
+            }
+            return;
+        }
         self.pick_filtered(folder, frame, ctx, workspace::EXTENSIONS);
     }
     fn pick_filtered(
@@ -1117,6 +1139,13 @@ impl Polymath {
         self.pick_filtered_with_mode(folder, frame, ctx, extensions, false);
     }
     fn pick_for_editor(&mut self, frame: &eframe::Frame, ctx: &egui::Context) {
+        #[cfg(not(target_os = "android"))]
+        if self.active == Workspace::Images && self.image_tools_visible {
+            if let Err(error) = self.image_tools.pick_files(frame, ctx) {
+                self.notice = Some(error);
+            }
+            return;
+        }
         const WRITER: &[&str] = &[
             "docx", "docm", "dotx", "dotm", "doc", "dot", "odt", "rtf", "md", "txt",
         ];
@@ -1382,7 +1411,9 @@ impl eframe::App for Polymath {
         };
         for f in host_drops {
             if let Some(path) = f.path().to_str() {
-                let result = if self.active == Workspace::Compress {
+                let result = if self.active == Workspace::Images && self.image_tools_are_visible() {
+                    self.add_image_tool_paths(vec![path.into()])
+                } else if self.active == Workspace::Compress {
                     self.compressor.add(std::path::PathBuf::from(path))
                 } else if self.active == Workspace::Whiteboard {
                     self.whiteboard.add_image_path(std::path::Path::new(path))
@@ -1513,7 +1544,9 @@ impl eframe::App for Polymath {
                     )
                 });
             }
-            Workspace::Images => self.images.raw_input_hook(ctx, raw),
+            Workspace::Images if !self.image_tools_are_visible() => {
+                self.images.raw_input_hook(ctx, raw)
+            }
             _ => {}
         }
     }
@@ -1626,6 +1659,8 @@ impl eframe::App for Polymath {
             }
         }
         self.utilities.tick(ctx);
+        #[cfg(not(target_os = "android"))]
+        self.image_tools.tick(ctx);
         if self.utilities.take_preferences_changed() {
             self.save_preferences();
         }
@@ -1941,7 +1976,9 @@ impl eframe::App for Polymath {
                 Workspace::Sheets => self.sheets.ui(ui),
                 Workspace::Slides => self.slides.ui(ui),
                 Workspace::Images => {
-                    if let Some(error) = &self.images_error {
+                    if self.image_tools_content_ui(ui, frame) {
+                        // Tools own this pane; the photo editor and its drafts stay in memory.
+                    } else if let Some(error) = &self.images_error {
                         ui.heading("Images library unavailable");
                         ui.label(error);
                     } else {
@@ -1992,6 +2029,10 @@ impl eframe::App for Polymath {
                         .show(ui, frame, self.dark, self.mobile.enabled);
                     if let Some(workspace) = self.utilities.take_workspace_request() {
                         self.activate(workspace, ui.ctx());
+                        #[cfg(not(target_os = "android"))]
+                        if workspace == Workspace::Images {
+                            self.image_tools_visible = true;
+                        }
                     }
                 }
                 Workspace::Whiteboard => self.whiteboard.show(ui, frame, self.dark),

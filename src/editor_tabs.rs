@@ -240,6 +240,9 @@ impl Polymath {
     }
 
     pub(crate) fn editor_tabs_ui(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame) {
+        if self.active == Workspace::Images && self.image_tools_are_visible() {
+            return;
+        }
         self.observe_image_tab();
         let tabs = self.editor_tabs();
         if !matches!(

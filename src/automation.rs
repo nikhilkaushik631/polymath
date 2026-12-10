@@ -82,6 +82,82 @@ impl Polymath {
         let p = &req.params;
         let result = match req.method.as_str() {
             "app.inspect" => control::ok(self.summary()),
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.list" => control::ok(json!({"tools": crate::image_tools::tools()})),
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.configure" => match self.image_tools.configure(p.clone()) {
+                Ok(()) => control::ok(self.image_tools.inspect()),
+                Err(error) => control::error(&error),
+            },
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.clear" => match self.image_tools.clear_queue() {
+                Ok(()) => control::ok(self.image_tools.inspect()),
+                Err(error) => control::error(&error),
+            },
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.browse" => match self.image_tools.browse() {
+                Ok(()) => {
+                    self.activate(Workspace::Images, ctx);
+                    self.image_tools_visible = true;
+                    control::ok(self.image_tools.inspect())
+                }
+                Err(error) => control::error(&error),
+            },
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.inspect" => control::ok(json!({
+                "visible": self.active == Workspace::Images && self.image_tools_visible,
+                "state": self.image_tools.inspect(),
+            })),
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.open" => match p.get("id").and_then(Value::as_str) {
+                Some(id) => match self.open_image_tool(id, ctx) {
+                    Ok(()) => control::ok(self.image_tools.inspect()),
+                    Err(error) => control::error(&error),
+                },
+                None => control::error("id must name an image tool"),
+            },
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.add" => {
+                let paths = p
+                    .get("paths")
+                    .and_then(Value::as_array)
+                    .filter(|paths| !paths.is_empty() && paths.len() <= 64)
+                    .and_then(|paths| {
+                        paths
+                            .iter()
+                            .map(|path| path.as_str().map(std::path::PathBuf::from))
+                            .collect::<Option<Vec<_>>>()
+                    });
+                match paths {
+                    Some(paths) => match self.add_image_tool_paths(paths) {
+                        Ok(()) => control::ok(self.image_tools.inspect()),
+                        Err(error) => control::error(&error),
+                    },
+                    None => control::error("paths must contain between 1 and 64 file paths"),
+                }
+            }
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.preview" => match self.image_tools.start_preview(ctx) {
+                Ok(()) => control::ok(self.image_tools.inspect()),
+                Err(error) => control::error(&error),
+            },
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.export" => match p.get("path").and_then(Value::as_str) {
+                Some(path) if !path.is_empty() => {
+                    match self.image_tools.start_export(path.into(), ctx) {
+                        Ok(()) => control::ok(self.image_tools.inspect()),
+                        Err(error) => control::error(&error),
+                    }
+                }
+                _ => {
+                    control::error("path must name a new output file or a batch destination folder")
+                }
+            },
+            #[cfg(not(target_os = "android"))]
+            "app.image_tools.cancel" => {
+                self.image_tools.cancel();
+                control::ok(self.image_tools.inspect())
+            }
             "app.html.inspect" => control::ok(json!({
                 "path": self.source.as_ref().map(|source| &source.path),
                 "preview": self.source.as_ref().is_some_and(|source| source.html_previewing()),

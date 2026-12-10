@@ -36,6 +36,7 @@ deckcraft-ui-egui = { path = "../slides/crates/ui-egui" }
 lightcraft-ui-egui = { path = "../lightcraft/crates/ui-egui" }
 lightcraft-engine = { path = "../lightcraft/crates/engine" }
 lightcraft-codecs = { path = "../lightcraft/crates/codecs" }
+lightcraft-meta = { path = "../lightcraft/crates/meta" }
 lightcraft-raster = { path = "../lightcraft/crates/raster" }
 lightcraft-raw = { path = "../lightcraft/crates/raw" }
 lightcraft-geom = { path = "../lightcraft/crates/geom" }

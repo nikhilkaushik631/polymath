@@ -1,0 +1,201 @@
+{
+  "status": "initial_review_requires_refinement",
+  "review_date": "2026-12-11",
+  "profile": "narrow-dark",
+  "reviewed_image_count": 9,
+  "source_manifest": "artifacts/image-tools-visual-01/manifest.json",
+  "source_manifest_sha256": "4f0e32e8ee4f31e0903e3804031bb585e90880f8e5a12c4c1a1bbed9a94d4c66",
+  "method": "All nine retained PNGs opened individually with view_image; no app input, build, or image edits.",
+  "scope": "Synthetic headless GPU layouts only. No native input, file picker, real export/reopen, signed app or DMG acceptance.",
+  "aggregate_findings": [
+    {
+      "id": "canvas-inset",
+      "priority": "high",
+      "observation": "Black unpainted canvas and zero exterior margin; left crop handles partially clipped. Root independently identified desktop black-on-black text from the same absent canvas paint.",
+      "next_check": "After production-owned canvas/margin refinement, review light/dark headers and all crop handles."
+    },
+    {
+      "id": "single-file-density",
+      "priority": "medium",
+      "observation": "One-file queue occupies about300px, leaving only the start of options above the persistent footer at360x640.",
+      "next_check": "Suppress inapplicable reorder controls for a one-file queue; verify removal/clear remain discoverable and keyboard accessible."
+    },
+    {
+      "id": "result-report-coverage",
+      "priority": "high",
+      "observation": "All four preview anchors show Original only; Result and metadata report remain below the captured viewport.",
+      "next_check": "Capture actual Result and Metadata report anchors after bounded scrolling, including actions and rendered text."
+    }
+  ],
+  "positive_observations": [
+    "Primary export/report buttons have readable foreground against gold fill.",
+    "Persistent actions remain visible without body content painting over them.",
+    "Visible text, cards and checkerboard are readable in the dark profile."
+  ],
+  "captures": [
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-library-top.png",
+      "sha256": "4b4b156e3b47efcde0cf8cd865a52ff2a816c2c8917dd75d2e949355db386c71",
+      "bytes": 58364,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "library",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": "Title, search, wrapping category filters, first two conversion cards.",
+      "findings": [
+        "Text and card descriptions readable; outer canvas is black and heading touches left/top edge.",
+        "Only initial library viewport reviewed; remaining tool cards are outside this capture."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-convert-top.png",
+      "sha256": "19c0839f29c041bcde33fba3134a48047d09f412eccd2ce0e5a2b001fd0bd862",
+      "bytes": 57807,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": "Tool heading, one-file queue, first options content, persistent primary/secondary actions.",
+      "findings": [
+        "Buttons and text remain inside the image; primary gold action has readable dark text.",
+        "Single-file queue takes approximately 300 vertical pixels because clear/reorder/remove actions wrap; disabled reordering consumes space although one file cannot move.",
+        "Lower parameters and preview/report are not visible in this capture."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-convert-preview.png",
+      "sha256": "949765207133bb5c0b60f5ad7be9bf4c6657054ff0442316f41d63aa7bc626e8",
+      "bytes": 58956,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "preview",
+      "reviewed_with": "view_image",
+      "visible_scope": "Lower options/information notice, Original preview with transparency checkerboard, persistent actions.",
+      "findings": [
+        "Visible checkerboard/opaque image regions are distinct; content is clipped at the fixed footer rather than drawn over actions.",
+        "This anchor does not reveal the Result preview or metadata report; it cannot establish their visual acceptance."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-resize-top.png",
+      "sha256": "4b58d82fa3e9a958b65d71d2f30b8cc4ad7b9c2b6b138c9f5db1f4b1eff5cd80",
+      "bytes": 53748,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": "Tool heading, one-file queue, first options content, persistent primary/secondary actions.",
+      "findings": [
+        "Buttons and text remain inside the image; primary gold action has readable dark text.",
+        "Single-file queue takes approximately 300 vertical pixels because clear/reorder/remove actions wrap; disabled reordering consumes space although one file cannot move.",
+        "Lower parameters and preview/report are not visible in this capture."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-resize-preview.png",
+      "sha256": "a29de58494b2ead1905852269ee7daab906000495c7e6410c035472f6ef5af08",
+      "bytes": 59060,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "preview",
+      "reviewed_with": "view_image",
+      "visible_scope": "Lower options/information notice, Original preview with transparency checkerboard, persistent actions.",
+      "findings": [
+        "Visible checkerboard/opaque image regions are distinct; content is clipped at the fixed footer rather than drawn over actions.",
+        "This anchor does not reveal the Result preview or metadata report; it cannot establish their visual acceptance."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-crop-top.png",
+      "sha256": "2859a06e93fa2150f01c01c9b30dbdaf044dc9e1e3160dbd191504fe6b86e00b",
+      "bytes": 54447,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": "Tool heading, one-file queue, first options content, persistent primary/secondary actions.",
+      "findings": [
+        "Buttons and text remain inside the image; primary gold action has readable dark text.",
+        "Single-file queue takes approximately 300 vertical pixels because clear/reorder/remove actions wrap; disabled reordering consumes space although one file cannot move.",
+        "Lower parameters and preview/report are not visible in this capture."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-crop-preview.png",
+      "sha256": "afba5103c81bb1ff38eacc508185dfcc0640804f84fcd4df6ca789575f02fb4b",
+      "bytes": 61134,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "preview",
+      "reviewed_with": "view_image",
+      "visible_scope": "Lower options/information notice, Original preview with transparency checkerboard, persistent actions.",
+      "findings": [
+        "Visible checkerboard/opaque image regions are distinct; content is clipped at the fixed footer rather than drawn over actions.",
+        "This anchor does not reveal the Result preview or metadata report; it cannot establish their visual acceptance.",
+        "Left crop-corner handles sit against x=0 and appear half-clipped; add safe canvas/content inset and recheck handle visibility."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-metadata-top.png",
+      "sha256": "cf076ec566e968f492f862e26a338a416134fe16599bfbf474b02c3be63c9be7",
+      "bytes": 63861,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": "Tool heading, one-file queue, first options content, persistent primary/secondary actions.",
+      "findings": [
+        "Buttons and text remain inside the image; primary gold action has readable dark text.",
+        "Single-file queue takes approximately 300 vertical pixels because clear/reorder/remove actions wrap; disabled reordering consumes space although one file cannot move.",
+        "Lower parameters and preview/report are not visible in this capture.",
+        "Heading description says metadata block sizes, while visible option guidance also promises EXIF/GPS fields; align the introductory description with actual inspection scope."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-01/narrow-dark-image-metadata-preview.png",
+      "sha256": "cdf8a3da751ff13c5dcb4ec3fa04e86a36c953cf827028d64bbd78575ddf28d8",
+      "bytes": 46516,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "preview",
+      "reviewed_with": "view_image",
+      "visible_scope": "Lower options/information notice, Original preview with transparency checkerboard, persistent actions.",
+      "findings": [
+        "Visible checkerboard/opaque image regions are distinct; content is clipped at the fixed footer rather than drawn over actions.",
+        "This anchor does not reveal the Result preview or metadata report; it cannot establish their visual acceptance."
+      ]
+    }
+  ],
+  "acceptance": {
+    "visual_complete": false,
+    "native_verified": false,
+    "release_verified": false
+  }
+}

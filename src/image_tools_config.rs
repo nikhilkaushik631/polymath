@@ -1,0 +1,144 @@
+//! Validated typed configuration shared by native controls and authenticated automation.
+use super::*;
+
+#[derive(serde::Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+struct Configuration {
+    width: Option<u32>,
+    height: Option<u32>,
+    x: Option<u32>,
+    y: Option<u32>,
+    fit: Option<bool>,
+    percent_mode: Option<bool>,
+    percent: Option<f64>,
+    convert_resize: Option<bool>,
+    straighten: Option<bool>,
+    degrees: Option<f64>,
+    rotation: Option<usize>,
+    rotate_flip: Option<usize>,
+    vertical: Option<bool>,
+    crop_ratio: Option<usize>,
+    ratio_width: Option<u32>,
+    ratio_height: Option<u32>,
+    watermark: Option<String>,
+    watermark_size: Option<u32>,
+    watermark_margin: Option<u32>,
+    watermark_position: Option<usize>,
+    watermark_color: Option<[u8; 4]>,
+    format: Option<String>,
+    quality: Option<u8>,
+    webp_lossless: Option<bool>,
+    jpeg_background: Option<[u8; 3]>,
+    archive: Option<bool>,
+}
+impl ImageTools {
+    pub fn configure(&mut self, value: serde_json::Value) -> Result<(), String> {
+        if self.is_busy() {
+            return Err("Wait for the current image task first.".into());
+        }
+        if !value.is_object() || serde_json::to_vec(&value).map_err(|e| e.to_string())?.len() > 8192
+        {
+            return Err("Image options must be a JSON object of at most 8 KiB.".into());
+        }
+        let c: Configuration =
+            serde_json::from_value(value).map_err(|e| format!("Invalid image option: {e}"))?;
+        for (name, value, min, max) in [
+            ("width", c.width, 1, 16000),
+            ("height", c.height, 1, 16000),
+            ("x", c.x, 0, 16000),
+            ("y", c.y, 0, 16000),
+            ("ratio_width", c.ratio_width, 1, 10000),
+            ("ratio_height", c.ratio_height, 1, 10000),
+            ("watermark_size", c.watermark_size, 8, 256),
+            ("watermark_margin", c.watermark_margin, 0, 1000),
+        ] {
+            if value.is_some_and(|v| v < min || v > max) {
+                return Err(format!("{name} must be between {min} and {max}."));
+            }
+        }
+        for (name, value, max) in [
+            ("rotation", c.rotation, 2),
+            ("rotate_flip", c.rotate_flip, 2),
+            ("crop_ratio", c.crop_ratio, 4),
+            ("watermark_position", c.watermark_position, 4),
+        ] {
+            if value.is_some_and(|v| v > max) {
+                return Err(format!("{name} is not a supported choice."));
+            }
+        }
+        if c.percent
+            .is_some_and(|v| !v.is_finite() || !(0.1..=1000.0).contains(&v))
+        {
+            return Err("percent must be between 0.1 and 1000.".into());
+        }
+        if c.degrees
+            .is_some_and(|v| !v.is_finite() || !(-180.0..=180.0).contains(&v))
+        {
+            return Err("degrees must be between -180 and 180.".into());
+        }
+        if c.quality.is_some_and(|v| !(1..=100).contains(&v)) {
+            return Err("quality must be between 1 and 100.".into());
+        }
+        if c.watermark.as_ref().is_some_and(|v| {
+            v.is_empty() || v.len() > 256 || !v.bytes().all(|b| (32..=126).contains(&b))
+        }) {
+            return Err("watermark must contain 1–256 printable ASCII bytes.".into());
+        }
+        let format = match c.format.as_deref() {
+            None => None,
+            Some("png" | "PNG") => Some(core::OutputFormat::Png),
+            Some("jpeg" | "jpg" | "JPEG") => Some(core::OutputFormat::Jpeg),
+            Some("webp" | "WebP") => Some(core::OutputFormat::WebP),
+            Some("avif" | "AVIF") => Some(core::OutputFormat::Avif),
+            _ => return Err("format must be png, jpeg, webp or avif.".into()),
+        };
+        if let (Some(format), Some(required)) =
+            (format, self.selected.and_then(|i| PRESETS[i].format))
+        {
+            if format != required {
+                return Err("This conversion preset has a fixed output format.".into());
+            }
+        }
+        // All validation precedes any mutation; rejected requests preserve options/results.
+        macro_rules! apply {($($name:ident),*)=>{$(if let Some(value)=c.$name{self.$name=value;})*};}
+        apply!(
+            width,
+            height,
+            x,
+            y,
+            fit,
+            percent_mode,
+            percent,
+            convert_resize,
+            straighten,
+            degrees,
+            rotation,
+            rotate_flip,
+            vertical,
+            crop_ratio,
+            ratio_width,
+            ratio_height,
+            watermark,
+            watermark_size,
+            watermark_margin,
+            watermark_position,
+            watermark_color,
+            archive
+        );
+        if let Some(format) = format {
+            self.options.format = format;
+        }
+        if let Some(value) = c.quality {
+            self.options.jpeg_quality = value;
+        }
+        if let Some(value) = c.webp_lossless {
+            self.options.webp_lossless = value;
+        }
+        if let Some(value) = c.jpeg_background {
+            self.options.jpeg_background = value;
+        }
+        self.invalidate();
+        self.notice = None;
+        Ok(())
+    }
+}

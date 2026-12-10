@@ -1,0 +1,79 @@
+{
+  "status": "scoped_visual_pass_with_followups",
+  "reviewer": "root",
+  "scope": "13 actual GPU-rendered desktop-light captures at125% zoom. No native input or package acceptance.",
+  "images": [
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-convert-original.png",
+      "sha256": "80e16377fd324462697b90100310e29bbbf429489b6209c78aa6d746d7352b7b",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-convert-result.png",
+      "sha256": "d56f14b9dc5ceff0af4359adc91b45270659a9973c30449edfcc1ef7a3dd4125",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-convert-top.png",
+      "sha256": "4623f4275f3771134627259a50e9b241ff71a2e9be694e70462026dfd1235ea0",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-crop-original.png",
+      "sha256": "a5c7f087185ef2c31e4a7c72be89d8dabb6349e81629c1f1728ed1ab452d0727",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-crop-result.png",
+      "sha256": "0188fc489b0042264c8cf4f0a3972d4c57ab332b7391ec1a9b1c1b775ca8b15e",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-crop-top.png",
+      "sha256": "e931958dfdb25767338c98eec2c5119e8e1b723e0c58fdd92bf3a6c780a4f9e9",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-metadata-information.png",
+      "sha256": "5841ff2133a34beb3254a7f3df9f71984d7537238d6854a5634742b4456da766",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-metadata-report.png",
+      "sha256": "51bfa29bb961384778e0ee2da2b0e720bd6b377983799162bb14576473120e94",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-metadata-top.png",
+      "sha256": "deb9d788ed608e79938a0587e9c6585aab3b59765e77b98c4b10a333a03ee833",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-resize-original.png",
+      "sha256": "9dea902bb04b0a846e7a20889104a0f107513068797c3193f22162dae6fe41a0",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-resize-result.png",
+      "sha256": "7969dfd4401eccff328952255cb0f09d892b441af03b583ac5b95158ea655429",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-image-resize-top.png",
+      "sha256": "7969dfd4401eccff328952255cb0f09d892b441af03b583ac5b95158ea655429",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-02/desktop-light-library-top.png",
+      "sha256": "44d6f79ff1cae3c705775fca68f4454607fd4fea905b04c217011eff62a0649e",
+      "reviewed": true
+    }
+  ],
+  "findings": [
+    "Canvas/headings now visible; cards and groups align; crop handles inset and intact.",
+    "Original/Result selectors show distinct expected processed pixels and pinned footer stays visible.",
+    "Result image can extend below viewport at short desktop height; cap preview height relative to viewport.",
+    "Metadata summary is readable but all information occupies right column leaving blank left. Use inspection-specific arrangement.",
+    "Report disclosure is expanded but JSONTextEdit remains below captured viewport; actual textbox needs capture."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-10T21:47:21.094806+00:00",
+  "generated_utc": "2026-12-10T22:58:19.592641+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -3978,8 +3978,8 @@
       "revision": "5973d956dfbb44ed96b83e53edcc04733f3f1ceb",
       "patch": {
         "path": "patches/lightcraft.patch",
-        "sha256": "cd4b024b9b22388f7b671e8e8eccbf6efab9af36cd33ca36ca592f7bf2ee520b",
-        "bytes": 154091
+        "sha256": "87caade3e91ebab5f609bd702ba0c8078f3268deafe484490ced75a1f212dbc8",
+        "bytes": 161018
       },
       "overlay": [],
       "changes": [
@@ -4010,6 +4010,27 @@
           "mode": "100644",
           "sha256": "3b7358c27b5ce4e41d8a19ab80fcaaeb5916aff1a841feed2745ec8806d15ef0",
           "bytes": 12110
+        },
+        {
+          "path": "crates/codecs/src/avif_decode.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ae4e3f72f88c5949489eea2300e4718ab6725612bfbe8cff3579460efb06f091",
+          "bytes": 15934
+        },
+        {
+          "path": "crates/codecs/src/encode.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "25da63d0b0b7fa1d38819b7ade3838e3544508d23e1267f9dd7e9704210b802c",
+          "bytes": 26893
+        },
+        {
+          "path": "crates/codecs/src/lib.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "003d81b720fe8e4a4e7de4a7e58df368171bfd801b5fcbddbf6c9792279509c1",
+          "bytes": 18936
         },
         {
           "path": "crates/fetch/Cargo.toml",
@@ -4230,7 +4251,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "ba022443775333ac7ce9ca6d374613f3fd6e08bb"
+      "result_tree": "54a4a602ff67cdfab724c7fdcab60314ac451408"
     },
     {
       "path": "motion",

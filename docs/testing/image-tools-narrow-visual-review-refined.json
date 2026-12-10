@@ -1,0 +1,347 @@
+{
+  "status": "scoped_visual_pass_with_followups",
+  "review_date": "2026-12-11",
+  "profile": "narrow-dark",
+  "reviewed_image_count": 13,
+  "source_manifest": "artifacts/image-tools-visual-02/manifest.json",
+  "source_manifest_sha256": "7da5962532ab542ab7c6ef998065eb64ab0e5035839092388c3dfbb7314c7482",
+  "previous_review": "docs/testing/image-tools-narrow-visual-review.json",
+  "method": "Opened each of all 13 retained narrow-dark PNG files individually with view_image. No source edits, app input, builds or captures were performed by this reviewer.",
+  "scope": "Synthetic headless GPU frames for library and Convert/Resize/Crop/Metadata representative views; no native file picker/export, actual device scrolling or package acceptance.",
+  "prior_issue_resolution": [
+    {
+      "id": "canvas-inset",
+      "state": "resolved_in_visible_frames",
+      "evidence": "Neutral canvas and horizontal insets present; all four crop handles visible."
+    },
+    {
+      "id": "single-file-density",
+      "state": "resolved_in_visible_frames",
+      "evidence": "Single-file queue has one filename and Remove; disabled reordering and separate Clear queue removed."
+    },
+    {
+      "id": "result-report-coverage",
+      "state": "partially_resolved",
+      "evidence": "Actual Original/Result tabs now captured for Convert/Resize/Crop; metadata summary captured, but full JSON report editor remains below viewport."
+    }
+  ],
+  "followups": [
+    {
+      "id": "header-wrapping",
+      "priority": "medium",
+      "files": [
+        "narrow-dark-image-convert-top.png",
+        "narrow-dark-image-metadata-top.png"
+      ],
+      "recommendation": "Keep each multiline title aligned in one title block, or place Back on a separate row."
+    },
+    {
+      "id": "full-report-content",
+      "priority": "verification_gap",
+      "files": [
+        "narrow-dark-image-metadata-report.png"
+      ],
+      "recommendation": "Capture the actual labelled report editor after scrolling its viewport into the outer body; verify text/copy-selection visibility separately."
+    }
+  ],
+  "captures": [
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-library-top.png",
+      "sha256": "e20683029d7d55ce31bf89473319d7ff310806f0f8947fbda5d4dac9c2f0cef9",
+      "bytes": 55179,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "library",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Padded title/search/filter region",
+        "First conversion cards"
+      ],
+      "findings": [
+        "Neutral dark canvas and outer insets now visible; heading and cards readable.",
+        "Lower library entries are outside the capture."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-convert-top.png",
+      "sha256": "172d6e9deb529b038c1d6399cee945560f28aeb842c22ae4509b97dec75e1be9",
+      "bytes": 50767,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Back control and heading",
+        "Compact single-file queue",
+        "First visible options",
+        "Persistent actions"
+      ],
+      "findings": [
+        "No disabled reorder buttons for a single file; queue reduced from approximately 300 px to 180 px.",
+        "Primary gold button retains readable dark text; footer remains separate from clipped scroll body.",
+        "Heading wraps around the Back control with its second word starting at the far-left inset; readable but visually awkward. Prefer a separate Back row or a title block whose lines share one left edge."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-convert-original.png",
+      "sha256": "b9433752f412a0ab7792ee8ceddb4ea00323f8a12676ea3c5d4873cc35773a45",
+      "bytes": 51698,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "original",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Original/Result/Compare controls",
+        "Original preview label and visible image region",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Selected tab state is clear and actual requested preview is visible.",
+        "Checkerboard and image edges are distinguishable; preview remains clipped to the body above the footer.",
+        "The lower portion of the preview canvas extends below this captured viewport; full-image fitting and mouse scrolling are not established by a static screenshot."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-convert-result.png",
+      "sha256": "d8b3e3a2d49ab34e47724e20cb3d399066ba832cda7bede9e785aa70079e4413",
+      "bytes": 51530,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "result",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Original/Result/Compare controls",
+        "Result preview label and visible image region",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Selected tab state is clear and actual requested preview is visible.",
+        "Checkerboard and image edges are distinguishable; preview remains clipped to the body above the footer.",
+        "The lower portion of the preview canvas extends below this captured viewport; full-image fitting and mouse scrolling are not established by a static screenshot."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-resize-top.png",
+      "sha256": "a37c3ab297abbd8a02615cc1e5dfcef766f4b07a30ca971645d6362bb7c43f28",
+      "bytes": 48796,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Back control and heading",
+        "Compact single-file queue",
+        "First visible options",
+        "Persistent actions"
+      ],
+      "findings": [
+        "No disabled reorder buttons for a single file; queue reduced from approximately 300 px to 180 px.",
+        "Primary gold button retains readable dark text; footer remains separate from clipped scroll body."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-resize-original.png",
+      "sha256": "6a00f2a1361f80c7e983bbd606c5f062e4b507197a1da1cf61d40a7f124a6124",
+      "bytes": 51693,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "original",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Original/Result/Compare controls",
+        "Original preview label and visible image region",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Selected tab state is clear and actual requested preview is visible.",
+        "Checkerboard and image edges are distinguishable; preview remains clipped to the body above the footer.",
+        "The lower portion of the preview canvas extends below this captured viewport; full-image fitting and mouse scrolling are not established by a static screenshot."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-resize-result.png",
+      "sha256": "9908707cbf4fa3ba2f4363f854336a08e62f73547c51e3c0315304445c33ef9f",
+      "bytes": 59224,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "result",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Original/Result/Compare controls",
+        "Result preview label and visible image region",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Selected tab state is clear and actual requested preview is visible.",
+        "Checkerboard and image edges are distinguishable; preview remains clipped to the body above the footer.",
+        "The lower portion of the preview canvas extends below this captured viewport; full-image fitting and mouse scrolling are not established by a static screenshot.",
+        "Result visibly differs from Original, including resampled gradient/alpha transition; this is a visual observation, not a pixel correctness assertion."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-crop-top.png",
+      "sha256": "e3d8e183c2067343bc6640fd9a3f0d19dbe3517ea3942925e3526581c2d77ffe",
+      "bytes": 48567,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Back control and heading",
+        "Compact single-file queue",
+        "First visible options",
+        "Persistent actions"
+      ],
+      "findings": [
+        "No disabled reorder buttons for a single file; queue reduced from approximately 300 px to 180 px.",
+        "Primary gold button retains readable dark text; footer remains separate from clipped scroll body."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-crop-original.png",
+      "sha256": "9c14ada5731eaa7da9998707bbee971dbcf8e0d8d9da4570a6ffc6b3771a1c8e",
+      "bytes": 53372,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "original",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Original/Result/Compare controls",
+        "Original preview label and visible image region",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Selected tab state is clear and actual requested preview is visible.",
+        "Checkerboard and image edges are distinguishable; preview remains clipped to the body above the footer.",
+        "The lower portion of the preview canvas extends below this captured viewport; full-image fitting and mouse scrolling are not established by a static screenshot.",
+        "All four crop-corner handles are visible inside the inset; previous left-edge clipping is resolved."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-crop-result.png",
+      "sha256": "ef0a45a6997ed40b4798f2957a41c20793e0421629d921d09a9e2aede6286b24",
+      "bytes": 51198,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "result",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Original/Result/Compare controls",
+        "Result preview label and visible image region",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Selected tab state is clear and actual requested preview is visible.",
+        "Checkerboard and image edges are distinguishable; preview remains clipped to the body above the footer.",
+        "The lower portion of the preview canvas extends below this captured viewport; full-image fitting and mouse scrolling are not established by a static screenshot.",
+        "Result visibly shows the cropped subregion instead of the entire original."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-metadata-top.png",
+      "sha256": "ee2e3d5cc830b9a9ccf45d95f6228c6d01964149f564710c7e0a88d012a86ca9",
+      "bytes": 58487,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "top",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Back control and heading",
+        "Compact single-file queue",
+        "First visible options",
+        "Persistent actions"
+      ],
+      "findings": [
+        "No disabled reorder buttons for a single file; queue reduced from approximately 300 px to 180 px.",
+        "Primary gold button retains readable dark text; footer remains separate from clipped scroll body.",
+        "Heading wraps around the Back control with its second word starting at the far-left inset; readable but visually awkward. Prefer a separate Back row or a title block whose lines share one left edge."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-metadata-information.png",
+      "sha256": "3fa85b4537293b7ea3c6c674a207e6216086045b70da2f5af4c0a667e2f8eb4d",
+      "bytes": 44978,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "information",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Bottom of Original image",
+        "Image information heading",
+        "Dimensions summary beginning",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Source/oriented dimensions and format labels/values are readable.",
+        "Remaining summary rows are outside this capture; covered partly in report anchor."
+      ]
+    },
+    {
+      "file": "artifacts/image-tools-visual-02/narrow-dark-image-metadata-report.png",
+      "sha256": "c7ee4a28b64da6d4b963f00338f75e48dad259527c0612778663a107f41a2999",
+      "bytes": 48845,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "report",
+      "reviewed_with": "view_image",
+      "visible_scope": [
+        "Bit depth/transparency/orientation/metadata-presence summary",
+        "Expanded Full metadata report heading",
+        "Persistent actions"
+      ],
+      "findings": [
+        "Summary fields and absent-camera/location notice are readable.",
+        "The full JSON text editor is still below the fixed footer. This image establishes the expanded report heading, not rendered full-report content or selection."
+      ]
+    }
+  ],
+  "acceptance": {
+    "visible_control_contrast_and_clipping": true,
+    "prior_crop_handle_inset": true,
+    "representative_original_result_views": true,
+    "metadata_summary_visible": true,
+    "full_metadata_text_report_visible": false,
+    "all_tools_all_states_reviewed": false,
+    "native_verified": false,
+    "release_verified": false
+  }
+}

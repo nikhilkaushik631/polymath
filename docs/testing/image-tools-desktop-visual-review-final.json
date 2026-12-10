@@ -1,0 +1,82 @@
+{
+  "status": "scoped_visual_pass",
+  "reviewer": "root",
+  "scope": "13 actual GPU-rendered desktop-light captures at125% zoom. No native input or package acceptance.",
+  "images": [
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-convert-original.png",
+      "sha256": "2517e6b577f940841683b4063fae0778e2cf7dc0371b53f9b62fbe167216162c",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-convert-result.png",
+      "sha256": "bc79c8794b1f86c69d048f03e61318bc23c6f4dd3abd76098e1369805f475b0d",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-convert-top.png",
+      "sha256": "9c4a7b69c1cd4bc10efcc6109afe53d2b8ed706494fbfdd717d36e855fd177bb",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-crop-original.png",
+      "sha256": "37ba61990cd57e11f2a064c7acd710935b226b2f361cb14df3817110b6fccf6f",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-crop-result.png",
+      "sha256": "72653e52673b2cc399c34888de50eae340628b3318d41afce9db0a729b8af8d7",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-crop-top.png",
+      "sha256": "c459cbe63806ff606ca8c75ec77677afbcc83df4f38bb62e62abdd9bd43f13d3",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-metadata-information.png",
+      "sha256": "f4a2186a34f18cbf7b60297504c9120e979470636ad5d084fb76ef1ecb12bed0",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-metadata-report.png",
+      "sha256": "e842b842cd497ac1543be6caccb18bcddf14de0d33a78d4fbbd03c43b24a0db8",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-metadata-top.png",
+      "sha256": "f4a2186a34f18cbf7b60297504c9120e979470636ad5d084fb76ef1ecb12bed0",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-resize-original.png",
+      "sha256": "cb766859906d784b3203c66ef4bed3fc7539053abfdff653485d77b9becf5ec1",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-resize-result.png",
+      "sha256": "411051460a3749a954cfa1d8ac4a228dd113fcc0f963bade17864fd3908e3ef1",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-image-resize-top.png",
+      "sha256": "411051460a3749a954cfa1d8ac4a228dd113fcc0f963bade17864fd3908e3ef1",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-tools-visual-03/desktop-light-library-top.png",
+      "sha256": "44d6f79ff1cae3c705775fca68f4454607fd4fea905b04c217011eff62a0649e",
+      "reviewed": true
+    }
+  ],
+  "findings": [
+    "Neutral canvas and headings legible; equal-height whole-clickable cards and filter controls align.",
+    "Original/Result previews fit the short desktop canvas; crop handles remain inside bounds.",
+    "Preview/export footer stays visible and body content scrolls above it.",
+    "Inspection now uses left-side readable metadata and right-side preview; actual selectable JSON editor is visible in the report capture."
+  ],
+  "limits": [
+    "Only library, conversion, resize, crop and metadata layouts received this image review. Other forms have shared layout/headless action checks.",
+    "Lower options and secondary details require scrolling on short windows. This is expected; native keyboard/file-picker interactions remain separate."
+  ]
+}

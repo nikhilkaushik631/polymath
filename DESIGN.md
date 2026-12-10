@@ -128,6 +128,32 @@ reading actions. Validate 320, 360, 390 and 412 point portrait widths.
 
 ## Utilities workspace
 
+### Image task workspace
+
+Images keeps a compact **Photo editor / Image tools** switch. Entering Images
+from Utilities opens the tools library; **Edit in Images** continues to open the
+photo editor. Preserve both sessions when switching. Hide editor document tabs
+while the tools pane is active, and route its Open command and drops into the
+image queue rather than importing into the hidden editor.
+
+Group the image library into Convert, Transform and Inspect, with individual
+bordered tool cards and visible keyboard focus. A selected task has a compact
+title/return row, bounded file queue, clearly labeled options and a prominent
+fit preview. Use a checkerboard to show transparency. Keep Preview and Save a
+copy in a fixed footer; the body scrolls independently. Wide windows place
+controls beside the preview; narrow windows stack them without horizontal
+overflow. Metadata should have readable field/value summaries with selectable
+details, rather than an unexplained wall of JSON. Clearly distinguish original
+and resulting dimensions and invalidate the result after options change.
+
+Process queued files serially. Keep original files intact, expose per-file
+errors, and make cancellation available without hiding successfully saved copies.
+Explain the 8-bit sRGB/export metadata policy once near the controls; avoid
+repeating a paragraph in every queue row. These desktop source candidates do not
+advertise Android provider support or a newly delivered installer.
+
+### General tool library
+
 The current egui source exposes **236 registered utilities** through a native tool
 library. On desktop, use a **212-point navigation rail** for Overview, Favorites,
 Recently used and the seven categories. The main area shows either the overview,

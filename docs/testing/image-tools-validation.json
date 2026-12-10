@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_debug_candidate_pass",
+  "platform": "macOS; desktop egui",
+  "binary": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "sha256": "862c51322368d3a0a4aa8d138b16ca68924958dc2fd5fdd27511764960fbe2f4"
+  },
+  "sourceHashes": {
+    "src/image_tools_config.rs": "f82147ea91ee328b3affe9d022a9f316b56d5bcdd8864a796e1ebbc4385a7d70",
+    "src/image_tools_export.rs": "8f31e6988ae00ec56f075d44c19eae2de96bd849ad53e982102148e4a0152af4",
+    "src/image_tools_presentation.rs": "4c05019e6444ff08c261f7d2f645f2b21bdcbbd11950d38f1d864c5f7cf5b87c",
+    "src/image_tools_tests.rs": "fb2fc2502a2cbb9cb31d3c4cb03e1bd182ce1204891d8cddb86cbbfeb358b99b",
+    "src/image_tools.rs": "68e28b02c2836e9ed6cc5b479261d7ee56c5fae0630fc7c5e6e8e12fb563dadc",
+    "src/image_tools_core.rs": "bed697c2f3e46744e4d42f32c333f4db1ebff400b516032a293461c975c98a42",
+    "src/image_tools_host.rs": "f02f4fb09b81a5a83c6a2436566876254083c5762a87ad60a5eea1c2d8688756",
+    "src/image_tools_core/watermark.rs": "4da16f8ca10c19a19907d391213f012946a4a1361a87be08ed4531f57b4950b5",
+    "src/image_tools_core/tests.rs": "57b40dab428876f014f2aad0605cefd31da7389efb48e8563e8cb6be3eb472cc",
+    "Cargo.toml": "b65b5f8710e8361aaf310591276802f91556c19c8eac125c3baddd439bfe466f",
+    "Cargo.lock": "1f7a2433c2ae438b2f425dc8b8f8c647592f8abb8b94f54900d28eef76f85452",
+    "src/main.rs": "b2855e04df392a35e8d39a8eda6cf0f25b4eb32cb89335c95faa4b9b9b9a019b",
+    "src/editor_tabs.rs": "3a54a007c2db2994fde58352e3520222090a96235e07dceaadac62bda9f8475d",
+    "src/automation.rs": "c230d67ea10d029acfff65136f97f4d20572ed553382cc7759d95233b837e2e4",
+    "tests/image_tools_smoke.py": "22ac8f716a879a82714dc6c2b1226473af832f479f9b48a89ea23614919eb0ba",
+    "tests/image_tools_fixtures.py": "56ffacb756c28ff07e09a87209f12b594bd558f2067a2880c24be608ec8d2766",
+    "../lightcraft/crates/codecs/src/lib.rs": "003d81b720fe8e4a4e7de4a7e58df368171bfd801b5fcbddbf6c9792279509c1",
+    "../lightcraft/crates/codecs/src/avif_decode.rs": "ae4e3f72f88c5949489eea2300e4718ab6725612bfbe8cff3579460efb06f091",
+    "../lightcraft/crates/codecs/src/encode.rs": "25da63d0b0b7fa1d38819b7ade3838e3544508d23e1267f9dd7e9704210b802c"
+  },
+  "verification": {
+    "quick": [
+      {
+        "command": [
+          "./packaging/verify.sh",
+          "quick"
+        ],
+        "exit": 0,
+        "seconds": 58.13,
+        "log": "/tmp/polymath-image-tools-build-0.log",
+        "guardStopped": null
+      }
+    ],
+    "build": [
+      {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "--offline",
+          "--bin",
+          "polymath"
+        ],
+        "exit": 0,
+        "seconds": 58.2,
+        "log": "/tmp/polymath-image-tools-final-build-0.log",
+        "guardStopped": null
+      }
+    ],
+    "focusedTests": {
+      "passed": 27,
+      "ignored": 1,
+      "formCases": 44,
+      "profiles": [
+        "desktop-light",
+        "narrow-dark"
+      ],
+      "receipt": "artifacts/image-tools-verification/final-layout/test-binary.json",
+      "note": "Cargo was stopped by storage guard after a valid signed test executable linked. That exact executable then passed direct focused and separate ignored GPU runs. Tests precede final host canvas repaint; quick/build and native checks include it."
+    },
+    "gpu": {
+      "testPassed": true,
+      "captures": 26,
+      "allReviewed": true,
+      "reviews": [
+        "image-tools-desktop-visual-review-final.json",
+        "image-tools-narrow-visual-review-final.json"
+      ]
+    },
+    "native": {
+      "passed": 41,
+      "registryCount": 22,
+      "receipt": "image-tools-native-receipt.json",
+      "visualReview": "image-tools-native-visual-review.json",
+      "sourcesUnchanged": true
+    },
+    "upstreamSnapshot": {
+      "repositories": 13,
+      "offlinePatchAndSourceVerification": "passed",
+      "manifestSha256": "5a25f13ac073a886698c8ec862bc5cd0b6c92490e0e6f02a806a3d0acd681fe1"
+    }
+  },
+  "reproduce": [
+    "./packaging/verify.sh quick",
+    "CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo test --locked --offline --lib image_tools -- --test-threads=1",
+    "CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo build --locked --offline --bin polymath",
+    "python3 tests/image_tools_smoke.py --binary ../../reader/target/debug/polymath --capture"
+  ],
+  "limits": [
+    "No new DMG/APK/Windows package or installed-app replacement.",
+    "No complete 548-tool parity or acceptance-count promotion.",
+    "Native OS pointer/keyboard/file-picker workflows remain separate.",
+    "GIF/SVG inputs and non-ASCII watermark text unsupported.",
+    "AVIF budget bounds decoder picture/buffers, not process RSS.",
+    "Final packaged-release security audit pending."
+  ],
+  "storage": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-2b1de0c20f8562d5",
+    "sha256": "862c51322368d3a0a4aa8d138b16ca68924958dc2fd5fdd27511764960fbe2f4",
+    "bytes": 1065646096,
+    "retainedCandidate": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "reason": "Remove identical unused Cargo output copy; retain verified runnable candidate and dependency cache.",
+    "freeBytesAfter": 5061267456
+  }
+}

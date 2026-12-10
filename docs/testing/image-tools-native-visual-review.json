@@ -1,0 +1,14 @@
+{
+  "status": "scoped_visual_pass",
+  "reviewer": "root",
+  "capture": "artifacts/image-tools-native/run-pyu3fm3p/image-tools-library-light.png",
+  "sha256": "65412078d3d71915d7a58ca9cedae9649427be62584e6dd8c0652363a3812704",
+  "findings": [
+    "Host mode strip now fills the full canvas; previous black strip resolved.",
+    "Whole-clickable two-column tool cards, group filters and search align with consistent margins."
+  ],
+  "limits": [
+    "Library top viewport only; full image-form captures reviewed separately.",
+    "No native pointer, keyboard or system file-picker acceptance in this run."
+  ]
+}

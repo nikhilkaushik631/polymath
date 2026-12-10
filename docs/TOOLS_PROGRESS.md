@@ -7,6 +7,17 @@ This tracker covers **548 distinct tool IDs** from the existing
 [source baseline](research/jellykit/source-baseline.json). It is updated from the
 current egui source, not a list of delivered installer/APK capabilities.
 
+The current Images workspace work adds **22 image-task presets** in a separate
+native library, covering conversion, transformations and inspection. They are
+Mac debug candidates with focused tests and scoped running-app validation, not
+additions to the accepted count. See the [image validation record](testing/image-tools-validation.json).
+Their exact IDs, individual reference contracts and remaining gaps are tracked
+in [Image tools contracts](testing/image-tools-contract.md). They use the existing
+image codecs and preserve photo-editor sessions rather than duplicating the
+editor as text utilities. GIF/SVG input and non-ASCII watermark text remain
+outside the implemented scope; broader parity and final package acceptance are
+not established.
+
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
 The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **38 additional tools are registered in source (236 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools and four calendar, amount-in-words, clock and supplied-rate tax helpers.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 

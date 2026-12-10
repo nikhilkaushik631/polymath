@@ -1,0 +1,512 @@
+//! File-only synthetic fixtures and egui checks; no native dialogs or user files.
+use super::*;
+use egui::accesskit::Role;
+use egui_kittest::{
+    Harness,
+    kittest::{NodeT, Queryable},
+};
+use std::time::{Duration, Instant};
+
+struct Fixture {
+    tools: ImageTools,
+    dark: bool,
+    mobile: bool,
+}
+impl eframe::App for Fixture {
+    fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        self.tools.tick(ctx);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        self.tools.show(ui, frame, self.dark, self.mobile);
+    }
+}
+fn fixture(width: f32, height: f32, dark: bool) -> Harness<'static, Fixture> {
+    let mut h = Harness::builder()
+        .with_size(vec2(width, height))
+        .build_eframe(move |_| Fixture {
+            tools: ImageTools::default(),
+            dark,
+            mobile: width < 600.0,
+        });
+    h.ctx.set_visuals(ui_kit::host_visuals(dark));
+    egui_extras::install_image_loaders(&h.ctx);
+    crate::home_fonts::add_indic_system_fallbacks(&h.ctx);
+    h.run_steps(3);
+    h
+}
+fn finish(h: &mut Harness<'_, Fixture>) {
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while h.state().tools.is_busy() {
+        assert!(Instant::now() < deadline, "Image worker timed out");
+        h.run_steps(1);
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    h.run_steps(3);
+}
+struct Files(PathBuf);
+impl Files {
+    fn new() -> Self {
+        let mut nonce = [0u8; 8];
+        getrandom::fill(&mut nonce).unwrap();
+        let path = std::env::temp_dir().join(format!(
+            "polymath-image-tools-ui-{:x}",
+            u64::from_ne_bytes(nonce)
+        ));
+        std::fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+    fn source(&self, name: &str) -> PathBuf {
+        let path = self.0.join(name);
+        let mut image = image::RgbaImage::new(12, 8);
+        for (x, y, p) in image.enumerate_pixels_mut() {
+            *p = image::Rgba([x as u8 * 20, y as u8 * 30, 60, if x < 3 { 0 } else { 255 }]);
+        }
+        image.save(&path).unwrap();
+        path
+    }
+}
+impl Drop for Files {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn all_twenty_two_image_forms_keep_actions_reachable_and_preserve_sources() {
+    let ids: std::collections::BTreeSet<_> = PRESETS.iter().map(|p| p.id).collect();
+    assert_eq!(ids.len(), 22);
+    for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
+        let mut h = fixture(width, height, dark);
+        for preset in PRESETS {
+            h.state_mut().tools = ImageTools::default();
+            h.state_mut().tools.select(preset.id).unwrap();
+            h.state_mut()
+                .tools
+                .add_paths(vec![PathBuf::from("synthetic.png")])
+                .unwrap();
+            h.run_steps(3);
+            for label in [
+                "All image tools",
+                "Add images…",
+                if matches!(preset.kind, Kind::Metadata | Kind::Dimensions) {
+                    "Inspect image"
+                } else {
+                    "Preview changes"
+                },
+            ] {
+                h.get_by_role_and_label(Role::Button, label).scroll_to_me();
+                h.run_steps(4);
+                let rect = h.get_by_role_and_label(Role::Button, label).rect();
+                assert!(
+                    h.ctx.content_rect().expand(0.5).contains_rect(rect),
+                    "{} {label}: {rect:?}",
+                    preset.id
+                );
+            }
+            assert_eq!(
+                h.state().tools.queue[0].path,
+                PathBuf::from("synthetic.png")
+            );
+            assert!(!h.state().tools.is_busy());
+        }
+    }
+}
+#[test]
+fn library_cards_filter_and_open_without_losing_queue_or_dimension_drafts() {
+    for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
+        let mut h = fixture(width, height, dark);
+        h.state_mut().tools.width = 640;
+        h.state_mut().tools.height = 480;
+        h.state_mut()
+            .tools
+            .add_paths(vec![PathBuf::from("keep.png")])
+            .unwrap();
+        h.get_by_role_and_label(Role::Button, "Transform").click();
+        h.run_steps(3);
+        assert_eq!(h.state().tools.library_group, "Transform");
+        assert!(
+            h.query_by_role_and_label(Role::Button, "JPEG to PNG")
+                .is_none()
+        );
+        h.state_mut().tools.query = "not-a-real-task".into();
+        h.run_steps(3);
+        assert!(h.query_by_label("No image tools found").is_some());
+        h.get_by_role_and_label(Role::Button, "Clear filters")
+            .click();
+        h.run_steps(3);
+        h.state_mut().tools.query = "jpeg png".into();
+        h.run_steps(3);
+        let card = h.get_by_role_and_label(Role::Button, "JPEG to PNG");
+        card.scroll_to_me();
+        h.run_steps(4);
+        let card = h.get_by_role_and_label(Role::Button, "JPEG to PNG");
+        assert!(
+            card.rect().height() >= 70.0,
+            "The whole card must be the button"
+        );
+        card.click();
+        h.run_steps(3);
+        assert_eq!(PRESETS[h.state().tools.selected.unwrap()].id, "jpg-to-png");
+        assert_eq!(h.state().tools.queue[0].path, PathBuf::from("keep.png"));
+        assert_eq!((h.state().tools.width, h.state().tools.height), (640, 480));
+        assert!(!h.state().tools.is_busy());
+    }
+}
+
+#[test]
+fn metadata_summary_uses_recorded_fields_and_exact_report_remains_read_only() {
+    let files = Files::new();
+    let mut h = fixture(1100.0, 780.0, false);
+    h.state_mut().tools.select("image-metadata").unwrap();
+    h.state_mut()
+        .tools
+        .add_paths(vec![files.source("metadata.png")])
+        .unwrap();
+    let ctx = h.ctx.clone();
+    h.state_mut().tools.start_preview(&ctx).unwrap();
+    finish(&mut h);
+    h.state_mut()
+        .tools
+        .preview
+        .as_mut()
+        .unwrap()
+        .metadata
+        .details = serde_json::json!({
+        "model":"Synthetic camera", "iso":200, "title":"Synthetic title", "gps":null
+    });
+    let expected = metadata_json(&h.state().tools.preview.as_ref().unwrap().metadata, false);
+    let sections = presentation::metadata_sections(&expected);
+    let capture = &sections
+        .iter()
+        .find(|(name, _)| *name == "Capture")
+        .unwrap()
+        .1;
+    assert!(capture.contains(&("Camera model", "Synthetic camera".into())));
+    assert!(capture.contains(&("ISO", "200".into())));
+    assert!(!sections.iter().any(|(name, _)| *name == "Location"));
+    h.run_steps(3);
+    h.get_by_label("Full metadata report").scroll_to_me();
+    h.run_steps(4);
+    h.get_by_label("Full metadata report").click();
+    h.run_steps(4);
+    let report = h.get_by_role_and_label(Role::MultilineTextInput, "Metadata report");
+    assert_eq!(
+        report.value().as_deref(),
+        Some(serde_json::to_string_pretty(&expected).unwrap().as_str())
+    );
+    assert!(report.accesskit_node().data().is_read_only());
+}
+
+#[test]
+fn single_image_queue_is_compact_and_preview_selectors_switch_without_reprocessing() {
+    let files = Files::new();
+    let mut h = fixture(360.0, 640.0, true);
+    h.state_mut().tools.select("image-resize").unwrap();
+    h.state_mut()
+        .tools
+        .add_paths(vec![files.source("preview.png")])
+        .unwrap();
+    let ctx = h.ctx.clone();
+    h.state_mut().tools.start_preview(&ctx).unwrap();
+    finish(&mut h);
+    assert!(h.query_by_role_and_label(Role::Button, "Move up").is_none());
+    assert!(
+        h.query_by_role_and_label(Role::Button, "Move down")
+            .is_none()
+    );
+    assert!(
+        h.query_by_role_and_label(Role::Button, "Clear queue")
+            .is_none()
+    );
+    assert!(h.state().tools.preview_view == PreviewView::Result);
+    assert!(h.query_by_label("Result preview").is_some());
+    assert!(h.query_by_label("Original preview").is_none());
+    for (label, view) in [
+        ("Original", PreviewView::Original),
+        ("Compare", PreviewView::Compare),
+        ("Result", PreviewView::Result),
+    ] {
+        h.get_by_role_and_label(Role::Button, label).scroll_to_me();
+        h.run_steps(4);
+        h.get_by_role_and_label(Role::Button, label).click();
+        h.run_steps(3);
+        assert!(h.state().tools.preview_view == view);
+        assert!(!h.state().tools.is_busy());
+        assert!(h.state().tools.preview.as_ref().unwrap().after.is_some());
+    }
+    h.state_mut().tools.select("image-crop").unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"width":6,"height":4}))
+        .unwrap();
+    h.state_mut().tools.start_preview(&ctx).unwrap();
+    finish(&mut h);
+    assert!(h.state().tools.preview_view == PreviewView::Original);
+    h.get_by_role_and_label(Role::Button, "Result")
+        .scroll_to_me();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Button, "Result").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("Original preview").is_none());
+    assert!(h.query_by_label("Result preview").is_some());
+}
+
+#[test]
+fn configuration_rejection_is_atomic_and_ratio_units_do_not_replace_resize_pixels() {
+    let mut tools = ImageTools::default();
+    tools.select("image-resize").unwrap();
+    tools
+        .configure(serde_json::json!({"width":640,"height":480}))
+        .unwrap();
+    let before = tools.option_key();
+    assert!(
+        tools
+            .configure(serde_json::json!({"width":999,"unknown":1}))
+            .is_err()
+    );
+    assert_eq!(tools.option_key(), before);
+    assert!(
+        tools
+            .configure(serde_json::json!({"width":999,"quality":0}))
+            .is_err()
+    );
+    assert_eq!(tools.option_key(), before);
+    tools.select("batch-crop").unwrap();
+    assert!(matches!(
+        tools.prepared().operation,
+        core::Operation::CropRatio {
+            numerator: 4,
+            denominator: 3
+        }
+    ));
+    tools.select("image-resize").unwrap();
+    assert!(matches!(
+        tools.prepared().operation,
+        core::Operation::Resize {
+            width: 640,
+            height: 480,
+            ..
+        }
+    ));
+    tools.select("jpg-to-png").unwrap();
+    assert!(
+        tools
+            .configure(serde_json::json!({"format":"JPEG"}))
+            .is_err()
+    );
+}
+#[test]
+fn preview_then_export_preserves_source_and_rejects_destination_collision() {
+    let files = Files::new();
+    let source = files.source("alpha.png");
+    let original = std::fs::read(&source).unwrap();
+    let output = files.0.join("result.png");
+    let mut h = fixture(1100.0, 780.0, false);
+    h.state_mut().tools.select("image-resize").unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"width":6,"height":4,"fit":false,"format":"PNG"}))
+        .unwrap();
+    h.state_mut().tools.add_paths(vec![source.clone()]).unwrap();
+    h.run_steps(3);
+    h.get_by_role_and_label(Role::Button, "Preview changes")
+        .click();
+    h.run_steps(1);
+    finish(&mut h);
+    let p = h.state().tools.preview.as_ref().unwrap();
+    assert_eq!((p.width, p.height), (6, 4));
+    assert!(p.after.is_some());
+    assert_eq!(p.before.size(), [12, 8]);
+    let ctx = h.ctx.clone();
+    h.state_mut()
+        .tools
+        .start_export(output.clone(), &ctx)
+        .unwrap();
+    finish(&mut h);
+    let saved = std::fs::read(&output).unwrap();
+    assert_eq!(image::image_dimensions(&output).unwrap(), (6, 4));
+    h.state_mut()
+        .tools
+        .start_export(output.clone(), &ctx)
+        .unwrap();
+    finish(&mut h);
+    assert_eq!(std::fs::read(&output).unwrap(), saved);
+    assert_eq!(std::fs::read(source).unwrap(), original);
+    assert_ne!(h.state().tools.queue[0].status, "Saved");
+}
+#[test]
+fn queue_limit_and_busy_mutations_are_rejected_without_losing_existing_paths() {
+    let mut tools = ImageTools::default();
+    tools.add_paths(vec![PathBuf::from("keep.png")]).unwrap();
+    assert!(
+        tools
+            .add_paths((0..64).map(|i| PathBuf::from(format!("{i}.png"))).collect())
+            .is_err()
+    );
+    assert_eq!(tools.queue.len(), 1);
+    let (_tx, rx) = mpsc::channel();
+    tools.job = Some(Job {
+        receiver: rx,
+        cancel: Arc::new(AtomicBool::new(false)),
+    });
+    assert!(tools.clear_queue().is_err());
+    assert!(tools.select("image-flip").is_err());
+    assert!(tools.configure(serde_json::json!({"width":4})).is_err());
+    assert_eq!(tools.queue[0].path, PathBuf::from("keep.png"));
+    tools.cancel();
+    assert!(tools.job.as_ref().unwrap().cancel.load(Ordering::Relaxed));
+}
+#[test]
+fn output_stem_respects_byte_budget_and_zip_staging_preserves_existing_files() {
+    let stem = safe_stem(Path::new(&format!("{}.png", "🙂".repeat(60))));
+    assert!(stem.len() <= 160);
+    assert!(!stem.is_empty());
+    let files = Files::new();
+    let a = files.source("a.png");
+    let b = files.source("b.png");
+    let original = std::fs::read(&a).unwrap();
+    let archive = files.0.join("copies.zip");
+    let mut h = fixture(1000.0, 760.0, false);
+    h.state_mut().tools.select("batch-convert").unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"archive":true,"format":"PNG"}))
+        .unwrap();
+    h.state_mut().tools.add_paths(vec![a.clone(), b]).unwrap();
+    let ctx = h.ctx.clone();
+    h.state_mut()
+        .tools
+        .start_export(archive.clone(), &ctx)
+        .unwrap();
+    finish(&mut h);
+    let zip = zip::ZipArchive::new(std::fs::File::open(&archive).unwrap()).unwrap();
+    assert_eq!(zip.len(), 2);
+    assert_eq!(std::fs::read(a).unwrap(), original);
+    assert!(std::fs::read_dir(&files.0).unwrap().all(|e| {
+        !e.unwrap()
+            .file_name()
+            .to_string_lossy()
+            .starts_with(".polymath-images")
+    }));
+}
+
+#[test]
+#[ignore = "GPU evidence: root runs serially with bounded synthetic files"]
+fn rendered_image_library_and_representative_forms() {
+    let output = std::env::var_os("POLYMATH_IMAGE_TOOLS_CAPTURE_DIR")
+        .map(PathBuf::from)
+        .expect("explicit evidence directory");
+    assert!(!output.exists(), "Use a new evidence directory");
+    std::fs::create_dir_all(&output).unwrap();
+    let files = Files::new();
+    let source = files.source("synthetic-alpha.png");
+    let mut rows = Vec::new();
+    let mut total = 0u64;
+    for (profile, width, height, dark) in [
+        ("desktop-light", 1100.0, 780.0, false),
+        ("narrow-dark", 360.0, 640.0, true),
+    ] {
+        let mut h = fixture(width, height, dark);
+        h.ctx.set_zoom_factor(1.25);
+        h.run_steps(3);
+        for id in [
+            "library",
+            "image-convert",
+            "image-resize",
+            "image-crop",
+            "image-metadata",
+        ] {
+            h.state_mut().tools = ImageTools::default();
+            h.ctx.memory_mut(|m| m.data.clear());
+            if id != "library" {
+                h.state_mut().tools.select(id).unwrap();
+                h.state_mut()
+                    .tools
+                    .configure(serde_json::json!({"width":6,"height":4}))
+                    .unwrap();
+                h.state_mut().tools.add_paths(vec![source.clone()]).unwrap();
+                let ctx = h.ctx.clone();
+                h.state_mut().tools.start_preview(&ctx).unwrap();
+                finish(&mut h);
+                assert!(
+                    h.state().tools.notice.is_none(),
+                    "{} {:?}",
+                    id,
+                    h.state().tools.notice
+                );
+            }
+            h.run_steps(3);
+            let anchors: &[&str] = match id {
+                "library" => &["top"],
+                "image-metadata" => &["top", "information", "report"],
+                _ => &["top", "original", "result"],
+            };
+            for anchor in anchors {
+                match *anchor {
+                    "original" | "result" => {
+                        let selector = if *anchor == "original" {
+                            "Original"
+                        } else {
+                            "Result"
+                        };
+                        h.get_by_role_and_label(Role::Button, selector)
+                            .scroll_to_me();
+                        h.run_steps(4);
+                        h.get_by_role_and_label(Role::Button, selector).click();
+                        h.run_steps(3);
+                        let label = if *anchor == "original" {
+                            "Original preview"
+                        } else {
+                            "Result preview"
+                        };
+                        h.get_by_label(label).scroll_to_me();
+                        h.run_steps(4);
+                        assert!(
+                            h.ctx
+                                .content_rect()
+                                .contains_rect(h.get_by_label(label).rect())
+                        );
+                    }
+                    "information" => {
+                        h.get_by_label("Image information").scroll_to_me();
+                        h.run_steps(4);
+                    }
+                    "report" => {
+                        h.get_by_label("Full metadata report").scroll_to_me();
+                        h.run_steps(4);
+                        h.get_by_label("Full metadata report").click();
+                        h.run_steps(4);
+                        h.get_by_role_and_label(Role::MultilineTextInput, "Metadata report")
+                            .scroll_to_me();
+                        h.run_steps(4);
+                        let clip = h
+                            .ctx
+                            .data(|data| {
+                                data.get_temp::<egui::Rect>(egui::Id::unique(
+                                    "image-metadata-report-clip",
+                                ))
+                            })
+                            .expect("Report viewport recorded");
+                        let text = h
+                            .get_by_role_and_label(Role::MultilineTextInput, "Metadata report")
+                            .rect();
+                        let visible = clip.intersect(text).intersect(h.ctx.content_rect());
+                        assert!(
+                            visible.height() >= 120.0 && visible.width() >= 140.0,
+                            "Report text must be visibly captured, got {visible:?}"
+                        );
+                    }
+                    _ => {}
+                }
+                let name = format!("{profile}-{id}-{anchor}.png");
+                let image = h.render().unwrap();
+                image.save(output.join(&name)).unwrap();
+                let bytes = std::fs::metadata(output.join(&name)).unwrap().len();
+                total += bytes;
+                assert!(total < 16 * 1024 * 1024);
+                rows.push(serde_json::json!({"profile":profile,"tool":id,"anchor":anchor,"file":name,"bytes":bytes,"human_review":"pending"}));
+            }
+        }
+    }
+    std::fs::write(output.join("manifest.json"),serde_json::to_vec_pretty(&serde_json::json!({"scope":"Synthetic GPU layouts, no native input/pickers or package acceptance","captures":rows,"bytes":total})).unwrap()).unwrap();
+}

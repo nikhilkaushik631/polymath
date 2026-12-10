@@ -5,3 +5,43 @@ Images is Polymath's local Lightcraft photo workspace. Opening a supported image
 Use Home's **Images** card to enter the editor directly, or open an image and choose **Edit in Images** from the viewer. The viewer offers Fit, zoom and drag-to-pan without changing the file. Make adjustments in the image editor and export a new file. Check the exported dimensions, appearance and format before replacing or sharing an original. Supported formats depend on Lightcraft's import/export engines; common inputs include PNG, JPEG, TIFF, WebP and supported camera RAW files.
 
 For agents, `polymath_commands {workspace:"images"}` exposes available engine commands. Inspect the selected image with `polymath_document {workspace:"images"}`, discover adjustment/export parameters, then verify the output file on disk. The [Images control protocol](../../lightcraft/docs/control-protocol.md) has detailed command schemas and limitations.
+
+## Image tools candidate
+
+The Mac source now adds an **Image tools** mode alongside **Photo editor**, with
+22 task presets grouped into Convert, Transform and Inspect. This is a Mac debug
+candidate; signed package delivery remains pending. See the
+[contract and verification gates](testing/image-tools-contract.md).
+
+Choose a task, add images, adjust its labeled options, then **Preview changes**
+before saving a new copy. Batch tasks process one image at a time and can export
+to a chosen folder or ZIP. Originals and existing destination files are never
+replaced. Cancellation keeps completed folder exports; an unfinished ZIP is
+discarded. The queue accepts up to 64 paths, with a 32 MiB input-file limit and
+16 MP general image limit; AVIF has a lower 4 MP limit and a separate decoder
+buffer budget.
+
+PNG and WebP preserve transparency; JPEG composites onto your chosen background.
+Generated copies use 8-bit sRGB, bake orientation into the pixels and omit source
+EXIF/XMP/ICC metadata. They are not lossless high-bit-depth or metadata edits.
+The inspector reads local dimensions and metadata without exporting an image.
+The text watermark currently supports the bundled font's ASCII text repertoire.
+
+Switching modes keeps the photo editor and tool queue in memory. Opening an
+image from Reader with **Edit in Images** selects the photo editor. Entering
+Images from Utilities selects the tools library. Android document-provider
+integration and signed installer acceptance remain separate work.
+
+## Validation and remaining coverage
+
+The image batch passed 27 focused tests, including all 22 forms in desktop-light
+and narrow-dark profiles (44 form cases). A separate GPU test produced 26
+captures; all received scoped visual review. Running-app checks exercise all
+22 tasks and reopen exported files with an independent decoder, alongside
+orientation, alpha, corrupt-input and collision cases. Exact build hashes and
+results are in the [validation record](testing/image-tools-validation.json).
+
+These checks do not establish every option combination, native file-picker or
+keyboard workflow, Android provider behavior, or complete reference parity.
+GIF/SVG input and non-ASCII watermark text are not supported by these presets.
+The AVIF 512 MiB decoder-buffer budget is not a total process-memory limit.

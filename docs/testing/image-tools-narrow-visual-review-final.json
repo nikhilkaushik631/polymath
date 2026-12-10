@@ -1,0 +1,219 @@
+{
+  "review_date": "2026-12-11",
+  "status": "scoped_visual_pass",
+  "profile": "narrow-dark",
+  "source_manifest": {
+    "path": "artifacts/image-tools-visual-03/manifest.json",
+    "sha256": "a1031d04413d478c901017042d39963a432a7673373e4cf47ce5291027c501d6"
+  },
+  "previous_reviews": [
+    "docs/testing/image-tools-narrow-visual-review.json",
+    "docs/testing/image-tools-narrow-visual-review-refined.json"
+  ],
+  "reviewed_image_count": 13,
+  "scope": "Human visual inspection of all 13 retained 360x640 narrow-dark synthetic GPU captures for the image tool library, Convert, Resize, Crop and Metadata. No native app input or build was run by this reviewer.",
+  "resolved_followups": [
+    "Tool titles use a separate full-width row beneath Back navigation.",
+    "Original and Result preview anchors show the whole preview canvas above the fixed action bar.",
+    "Metadata report anchor shows the actual JSON TextEdit rather than only the expansion heading.",
+    "Earlier safe margins, compact single-file queue, visible crop handles and readable primary-button contrast remain intact."
+  ],
+  "acceptance": {
+    "captured_narrow_layouts": true,
+    "all_22_tool_options_or_states": false,
+    "native_keyboard_mouse_picker_interactions": false,
+    "pixel_exact_image_processing": false,
+    "complete_metadata_report_contents": false,
+    "packaged_or_release_acceptance": false
+  },
+  "limitations": [
+    "Screenshots establish visible layout only; scrolling and keyboard behavior require separate interaction tests.",
+    "The metadata report shows a readable excerpt with natural text/viewport clipping. Its full content and export fidelity are outside visual review.",
+    "Top anchors intentionally show only the current portion of scrolling content; the dedicated preview anchors establish complete image visibility.",
+    "Desktop/light captures are reviewed separately by the parent agent. This receipt does not promote tool inventory counts."
+  ],
+  "images": [
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-library-top.png",
+      "sha256": "e20683029d7d55ce31bf89473319d7ff310806f0f8947fbda5d4dac9c2f0cef9",
+      "bytes": 55179,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "library",
+      "anchor": "top",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Library heading, search/filter controls and visible cards are readable with consistent outer padding. Only the captured portion of the tool list is reviewed.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-convert-top.png",
+      "sha256": "08af38e7d3ea65e04d27f613bafc818df9b3a8234aa23a5cf3fe9c0fa41a8ff6",
+      "bytes": 49844,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "top",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Back navigation occupies its own row; full-width tool heading and compact single-file queue are readable. Persistent action buttons fit. Lower scrolling content is intentionally outside this anchor.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-convert-original.png",
+      "sha256": "9332621fdd454dd4e4662ae904fb9ed56fb2da82f458fd6c1f8c103d18f1be8c",
+      "bytes": 48412,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "original",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Original tab/label and the entire preview canvas fit above the fixed action bar. Checkerboard transparency is visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-convert-result.png",
+      "sha256": "1a03d8921d12b28c16656b62510f5619d3adc6d80d88dca9ca0f2efd02a2a2ac",
+      "bytes": 48353,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-convert",
+      "anchor": "result",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Result selection is visibly active; the entire output preview is visible above the fixed action bar without the previous bottom-edge clipping.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-resize-top.png",
+      "sha256": "d5dfbcaf5fc88c1bd19458a8d4ec0a0d592d75e427480941215d6404faaa90d8",
+      "bytes": 46399,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "top",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Back navigation occupies its own row; full-width tool heading and compact single-file queue are readable. Persistent action buttons fit. Lower scrolling content is intentionally outside this anchor.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-resize-original.png",
+      "sha256": "a0dc5f5749cbb5298f8355a2de6174e73ce4f7aeeca760018fcbf4b46b32db81",
+      "bytes": 48273,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "original",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Original tab/label and the entire preview canvas fit above the fixed action bar. Checkerboard transparency is visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-resize-result.png",
+      "sha256": "324da9ac2d54248ede00f69ca7ab1f4979449a701e4c28745e20f0dab1af70fe",
+      "bytes": 54925,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-resize",
+      "anchor": "result",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Result selection is visibly active; the entire output preview is visible above the fixed action bar without the previous bottom-edge clipping.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-crop-top.png",
+      "sha256": "99d0d75eb2d56c29bfb1baf4e714f8336ffcaabbeea400eb4efa9065ac739ddc",
+      "bytes": 46829,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "top",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Back navigation occupies its own row; full-width tool heading and compact single-file queue are readable. Persistent action buttons fit. Lower scrolling content is intentionally outside this anchor.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-crop-original.png",
+      "sha256": "204a322fafc7ce6c548531c04836a31c1a3c00b00b80adfe471fbaabbd40296b",
+      "bytes": 49995,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "original",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Original tab/label and the entire preview canvas fit above the fixed action bar. Checkerboard transparency is visible. All four crop handles are visibly inset and the selection outline is clear.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-crop-result.png",
+      "sha256": "0317869a5114f3888a9a402d6a72b495a22c759b503d2e555bbc74628fb8dbe4",
+      "bytes": 48966,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-crop",
+      "anchor": "result",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Result selection is visibly active; the entire output preview is visible above the fixed action bar without the previous bottom-edge clipping.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-metadata-top.png",
+      "sha256": "654e71d6cc95f5efd757026035ce8b0218e2c4ffade601a3c5b598d05ddfdaa4",
+      "bytes": 52742,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "top",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Back navigation occupies its own row; full-width tool heading and compact single-file queue are readable. Persistent action buttons fit. Lower scrolling content is intentionally outside this anchor.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-metadata-information.png",
+      "sha256": "24805d4f6daeeb2e385f5259309d991c4f2dcb271b9da2d233dec6fb88df9768",
+      "bytes": 45459,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "information",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Image information heading and source/oriented dimensions are legible in the summary card. The captured card continues below the viewport; this is a scroll-position view, not evidence that all fields are simultaneously visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-tools-visual-03/narrow-dark-image-metadata-report.png",
+      "sha256": "862d061922c1f07641c8f810ae45841f5a035b5cf7959ae1004d5f76db12bcac",
+      "bytes": 63996,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "image-metadata",
+      "anchor": "report",
+      "review_method": "Viewed individually with view_image",
+      "finding": "Expanded Full metadata report includes the actual multiline JSON editor above the fixed action bar. Multiple property/value lines are legible; this capture shows a scrolled excerpt, not the complete report.",
+      "blocking_visual_issue_observed": false
+    }
+  ]
+}
