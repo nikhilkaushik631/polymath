@@ -1,0 +1,877 @@
+{
+  "schemaVersion": 1,
+  "status": "registered_source_candidate",
+  "scope": "Seven supplied-rate arithmetic scenarios; registered source candidate; Rust/host/native/package acceptance pending.",
+  "reference": "Expected values calculated independently with Python Decimal at 70-digit precision; periodic cash flows summed individually.",
+  "generator": "python3 tests/generate_financial_math_fixtures.py --write",
+  "cases": [
+    {
+      "id": "simple-interest",
+      "input": "",
+      "parameters": {
+        "principal": "1000",
+        "rate": "5",
+        "years": "3"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "1000.00",
+        "annual_rate_percent": "5.000000",
+        "years": "3.000000",
+        "interest": "150.00",
+        "final_balance": "1150.00",
+        "formula": "interest = principal × annual rate / 100 × years; final balance = principal + interest",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "simple-interest",
+      "input": "",
+      "parameters": {
+        "principal": "0",
+        "rate": "1000",
+        "years": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "0.00",
+        "annual_rate_percent": "1000.000000",
+        "years": "100.000000",
+        "interest": "0.00",
+        "final_balance": "0.00",
+        "formula": "interest = principal × annual rate / 100 × years; final balance = principal + interest",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "simple-interest",
+      "input": "",
+      "parameters": {
+        "principal": "1000000000000",
+        "rate": "0",
+        "years": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "1000000000000.00",
+        "annual_rate_percent": "0.000000",
+        "years": "100.000000",
+        "interest": "0.00",
+        "final_balance": "1000000000000.00",
+        "formula": "interest = principal × annual rate / 100 × years; final balance = principal + interest",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "simple-interest",
+      "input": "",
+      "parameters": {
+        "principal": "2500.25",
+        "rate": "2.5",
+        "years": "1.5"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "2500.25",
+        "annual_rate_percent": "2.500000",
+        "years": "1.500000",
+        "interest": "93.76",
+        "final_balance": "2594.01",
+        "formula": "interest = principal × annual rate / 100 × years; final balance = principal + interest",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "compound-interest",
+      "input": "",
+      "parameters": {
+        "principal": "1000",
+        "rate": "10",
+        "years": "2",
+        "frequency": "Annual"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "1000.00",
+        "nominal_annual_rate_percent": "10.000000",
+        "years": 2,
+        "compounds_per_year": 1,
+        "interest": "210.00",
+        "final_balance": "1210.00",
+        "formula": "final balance = principal × (1 + annual rate / (100 × compounds per year)) ^ (years × compounds per year)",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "compound-interest",
+      "input": "",
+      "parameters": {
+        "principal": "1000",
+        "rate": "12",
+        "years": "1",
+        "frequency": "Monthly"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "1000.00",
+        "nominal_annual_rate_percent": "12.000000",
+        "years": 1,
+        "compounds_per_year": 12,
+        "interest": "126.83",
+        "final_balance": "1126.83",
+        "formula": "final balance = principal × (1 + annual rate / (100 × compounds per year)) ^ (years × compounds per year)",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "compound-interest",
+      "input": "",
+      "parameters": {
+        "principal": "1000",
+        "rate": "-10",
+        "years": "2",
+        "frequency": "Annual"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "1000.00",
+        "nominal_annual_rate_percent": "-10.000000",
+        "years": 2,
+        "compounds_per_year": 1,
+        "interest": "-190.00",
+        "final_balance": "810.00",
+        "formula": "final balance = principal × (1 + annual rate / (100 × compounds per year)) ^ (years × compounds per year)",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "compound-interest",
+      "input": "",
+      "parameters": {
+        "principal": "1000000000000",
+        "rate": "0",
+        "years": "100",
+        "frequency": "Daily (365)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "1000000000000.00",
+        "nominal_annual_rate_percent": "0.000000",
+        "years": 100,
+        "compounds_per_year": 365,
+        "interest": "0.00",
+        "final_balance": "1000000000000.00",
+        "formula": "final balance = principal × (1 + annual rate / (100 × compounds per year)) ^ (years × compounds per year)",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "compound-interest",
+      "input": "",
+      "parameters": {
+        "principal": "0",
+        "rate": "1000",
+        "years": "100",
+        "frequency": "Monthly"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "0.00",
+        "nominal_annual_rate_percent": "1000.000000",
+        "years": 100,
+        "compounds_per_year": 12,
+        "interest": "0.00",
+        "final_balance": "0.00",
+        "formula": "final balance = principal × (1 + annual rate / (100 × compounds per year)) ^ (years × compounds per year)",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "compound-interest",
+      "input": "",
+      "parameters": {
+        "principal": "0",
+        "rate": "1000",
+        "years": "100",
+        "frequency": "Daily (365)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "principal": "0.00",
+        "nominal_annual_rate_percent": "1000.000000",
+        "years": 100,
+        "compounds_per_year": 365,
+        "interest": "0.00",
+        "final_balance": "0.00",
+        "formula": "final balance = principal × (1 + annual rate / (100 × compounds per year)) ^ (years × compounds per year)",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "cagr-calculator",
+      "input": "",
+      "parameters": {
+        "start": "1000",
+        "end": "1331",
+        "years": "3"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "starting_value": "1000.00",
+        "ending_value": "1331.00",
+        "years": "3.000000",
+        "cagr_percent": "10.000000",
+        "total_change_percent": "33.100000",
+        "formula": "CAGR percent = ((ending value / starting value) ^ (1 / years) − 1) × 100",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "cagr-calculator",
+      "input": "",
+      "parameters": {
+        "start": "100",
+        "end": "64",
+        "years": "2"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "starting_value": "100.00",
+        "ending_value": "64.00",
+        "years": "2.000000",
+        "cagr_percent": "-20.000000",
+        "total_change_percent": "-36.000000",
+        "formula": "CAGR percent = ((ending value / starting value) ^ (1 / years) − 1) × 100",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "cagr-calculator",
+      "input": "",
+      "parameters": {
+        "start": "0.01",
+        "end": "0.01",
+        "years": "0.01"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "starting_value": "0.01",
+        "ending_value": "0.01",
+        "years": "0.010000",
+        "cagr_percent": "0.000000",
+        "total_change_percent": "0.000000",
+        "formula": "CAGR percent = ((ending value / starting value) ^ (1 / years) − 1) × 100",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "cagr-calculator",
+      "input": "",
+      "parameters": {
+        "start": "100",
+        "end": "121",
+        "years": "0.5"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "starting_value": "100.00",
+        "ending_value": "121.00",
+        "years": "0.500000",
+        "cagr_percent": "46.410000",
+        "total_change_percent": "21.000000",
+        "formula": "CAGR percent = ((ending value / starting value) ^ (1 / years) − 1) × 100",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "inflation-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "1000",
+        "rate": "5",
+        "years": "2"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount_today": "1000.00",
+        "annual_inflation_percent": "5.000000",
+        "years": 2,
+        "future_equivalent_cost": "1102.50",
+        "future_purchasing_power_in_today_units": "907.03",
+        "formula": "factor = (1 + annual inflation / 100) ^ years; future cost = amount × factor; purchasing power = amount / factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "inflation-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "1000",
+        "rate": "-10",
+        "years": "2"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount_today": "1000.00",
+        "annual_inflation_percent": "-10.000000",
+        "years": 2,
+        "future_equivalent_cost": "810.00",
+        "future_purchasing_power_in_today_units": "1234.57",
+        "formula": "factor = (1 + annual inflation / 100) ^ years; future cost = amount × factor; purchasing power = amount / factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "inflation-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "0",
+        "rate": "1",
+        "years": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount_today": "0.00",
+        "annual_inflation_percent": "1.000000",
+        "years": 100,
+        "future_equivalent_cost": "0.00",
+        "future_purchasing_power_in_today_units": "0.00",
+        "formula": "factor = (1 + annual inflation / 100) ^ years; future cost = amount × factor; purchasing power = amount / factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "inflation-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "1000000000000",
+        "rate": "1000",
+        "years": "0"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount_today": "1000000000000.00",
+        "annual_inflation_percent": "1000.000000",
+        "years": 0,
+        "future_equivalent_cost": "1000000000000.00",
+        "future_purchasing_power_in_today_units": "1000000000000.00",
+        "formula": "factor = (1 + annual inflation / 100) ^ years; future cost = amount × factor; purchasing power = amount / factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "inflation-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "0",
+        "rate": "1000",
+        "years": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount_today": "0.00",
+        "annual_inflation_percent": "1000.000000",
+        "years": 100,
+        "future_equivalent_cost": "0.00",
+        "future_purchasing_power_in_today_units": "0.00",
+        "formula": "factor = (1 + annual inflation / 100) ^ years; future cost = amount × factor; purchasing power = amount / factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "rule-of-72",
+      "input": "",
+      "parameters": {
+        "rate": "6"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_rate_percent": "6.000000",
+        "approximate_doubling_years": "12.000000",
+        "annual_compound_doubling_years": "11.895661",
+        "approximation_error_years": "0.104339",
+        "formula": "Rule of 72 years = 72 / annual rate percent; annual compound years = ln(2) / ln(1 + annual rate / 100)",
+        "limitation": "The 72/rate estimate is approximate; the logarithmic comparison assumes annual compounding and no cash flows.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "rule-of-72",
+      "input": "",
+      "parameters": {
+        "rate": "8"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_rate_percent": "8.000000",
+        "approximate_doubling_years": "9.000000",
+        "annual_compound_doubling_years": "9.006468",
+        "approximation_error_years": "-0.006468",
+        "formula": "Rule of 72 years = 72 / annual rate percent; annual compound years = ln(2) / ln(1 + annual rate / 100)",
+        "limitation": "The 72/rate estimate is approximate; the logarithmic comparison assumes annual compounding and no cash flows.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "rule-of-72",
+      "input": "",
+      "parameters": {
+        "rate": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_rate_percent": "100.000000",
+        "approximate_doubling_years": "0.720000",
+        "annual_compound_doubling_years": "1.000000",
+        "approximation_error_years": "-0.280000",
+        "formula": "Rule of 72 years = 72 / annual rate percent; annual compound years = ln(2) / ln(1 + annual rate / 100)",
+        "limitation": "The 72/rate estimate is approximate; the logarithmic comparison assumes annual compounding and no cash flows.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "rule-of-72",
+      "input": "",
+      "parameters": {
+        "rate": "0.000001"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_rate_percent": "0.000001",
+        "approximate_doubling_years": "72000000.000000",
+        "annual_compound_doubling_years": "69314718.402568",
+        "approximation_error_years": "2685281.597432",
+        "formula": "Rule of 72 years = 72 / annual rate percent; annual compound years = ln(2) / ln(1 + annual rate / 100)",
+        "limitation": "The 72/rate estimate is approximate; the logarithmic comparison assumes annual compounding and no cash flows.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "0",
+        "target": "1200",
+        "rate": "0",
+        "months": "12",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "0.00",
+        "target_balance": "1200.00",
+        "nominal_annual_rate_percent": "0.000000",
+        "months": 12,
+        "timing": "End of month",
+        "future_current_savings": "0.00",
+        "target_reached_without_contributions": false,
+        "monthly_contribution_estimate": "100.00",
+        "projected_balance_with_rounded_contribution": "1200.00",
+        "shortfall_with_rounded_contribution": "0.00",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "0",
+        "target": "100",
+        "rate": "0",
+        "months": "3",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "0.00",
+        "target_balance": "100.00",
+        "nominal_annual_rate_percent": "0.000000",
+        "months": 3,
+        "timing": "End of month",
+        "future_current_savings": "0.00",
+        "target_reached_without_contributions": false,
+        "monthly_contribution_estimate": "33.33",
+        "projected_balance_with_rounded_contribution": "99.99",
+        "shortfall_with_rounded_contribution": "0.01",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "200",
+        "target": "100",
+        "rate": "0",
+        "months": "12",
+        "timing": "Start of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "200.00",
+        "target_balance": "100.00",
+        "nominal_annual_rate_percent": "0.000000",
+        "months": 12,
+        "timing": "Start of month",
+        "future_current_savings": "200.00",
+        "target_reached_without_contributions": true,
+        "monthly_contribution_estimate": "0.00",
+        "projected_balance_with_rounded_contribution": "200.00",
+        "shortfall_with_rounded_contribution": "0.00",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "100",
+        "target": "1000",
+        "rate": "12",
+        "months": "12",
+        "timing": "Start of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "100.00",
+        "target_balance": "1000.00",
+        "nominal_annual_rate_percent": "12.000000",
+        "months": 12,
+        "timing": "Start of month",
+        "future_current_savings": "112.68",
+        "target_reached_without_contributions": false,
+        "monthly_contribution_estimate": "69.27",
+        "projected_balance_with_rounded_contribution": "999.98",
+        "shortfall_with_rounded_contribution": "0.02",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "0",
+        "target": "0",
+        "rate": "1000",
+        "months": "1200",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "0.00",
+        "target_balance": "0.00",
+        "nominal_annual_rate_percent": "1000.000000",
+        "months": 1200,
+        "timing": "End of month",
+        "future_current_savings": "0.00",
+        "target_reached_without_contributions": true,
+        "monthly_contribution_estimate": "0.00",
+        "projected_balance_with_rounded_contribution": "0.00",
+        "shortfall_with_rounded_contribution": "0.00",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "100",
+        "target": "100",
+        "rate": "-12",
+        "months": "12",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "100.00",
+        "target_balance": "100.00",
+        "nominal_annual_rate_percent": "-12.000000",
+        "months": 12,
+        "timing": "End of month",
+        "future_current_savings": "88.64",
+        "target_reached_without_contributions": false,
+        "monthly_contribution_estimate": "1.00",
+        "projected_balance_with_rounded_contribution": "100.00",
+        "shortfall_with_rounded_contribution": "0.00",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "0",
+        "target": "0.01",
+        "rate": "0",
+        "months": "1200",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "0.00",
+        "target_balance": "0.01",
+        "nominal_annual_rate_percent": "0.000000",
+        "months": 1200,
+        "timing": "End of month",
+        "future_current_savings": "0.00",
+        "target_reached_without_contributions": false,
+        "monthly_contribution_estimate": "0.00",
+        "projected_balance_with_rounded_contribution": "0.00",
+        "shortfall_with_rounded_contribution": "0.01",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "0.75",
+        "target": "0.90",
+        "rate": "240",
+        "months": "1",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "0.75",
+        "target_balance": "0.90",
+        "nominal_annual_rate_percent": "240.000000",
+        "months": 1,
+        "timing": "End of month",
+        "future_current_savings": "0.90",
+        "target_reached_without_contributions": true,
+        "monthly_contribution_estimate": "0.00",
+        "projected_balance_with_rounded_contribution": "0.90",
+        "shortfall_with_rounded_contribution": "0.00",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "savings-goal",
+      "input": "",
+      "parameters": {
+        "current": "0.75",
+        "target": "0.90",
+        "rate": "239.999999",
+        "months": "1",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "current_savings": "0.75",
+        "target_balance": "0.90",
+        "nominal_annual_rate_percent": "239.999999",
+        "months": 1,
+        "timing": "End of month",
+        "future_current_savings": "0.90",
+        "target_reached_without_contributions": false,
+        "monthly_contribution_estimate": "0.00",
+        "projected_balance_with_rounded_contribution": "0.90",
+        "shortfall_with_rounded_contribution": "0.00",
+        "formula": "r = annual rate / 1200; growth = (1 + r) ^ months; payment factor = (growth − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; required payment = max(0, (target − current × growth) / payment factor)",
+        "limitation": "The monthly estimate is rounded to the nearest cent and can leave the reported shortfall, even when it rounds to zero. The target-reached flag compares the supplied decimal amounts and rate exactly over the whole monthly term, independently of floating-point display rounding. Contribution and balance estimates still use IEEE-754 arithmetic.",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "sip-calculator",
+      "input": "",
+      "parameters": {
+        "monthly": "100",
+        "rate": "0",
+        "months": "12",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "monthly_contribution": "100.00",
+        "nominal_annual_rate_percent": "0.000000",
+        "months": 12,
+        "timing": "End of month",
+        "total_contributions": "1200.00",
+        "investment_growth": "0.00",
+        "final_balance": "1200.00",
+        "formula": "r = annual rate / 1200; factor = ((1 + r) ^ months − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; final balance = monthly contribution × factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "sip-calculator",
+      "input": "",
+      "parameters": {
+        "monthly": "100",
+        "rate": "12",
+        "months": "2",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "monthly_contribution": "100.00",
+        "nominal_annual_rate_percent": "12.000000",
+        "months": 2,
+        "timing": "End of month",
+        "total_contributions": "200.00",
+        "investment_growth": "1.00",
+        "final_balance": "201.00",
+        "formula": "r = annual rate / 1200; factor = ((1 + r) ^ months − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; final balance = monthly contribution × factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "sip-calculator",
+      "input": "",
+      "parameters": {
+        "monthly": "100",
+        "rate": "12",
+        "months": "2",
+        "timing": "Start of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "monthly_contribution": "100.00",
+        "nominal_annual_rate_percent": "12.000000",
+        "months": 2,
+        "timing": "Start of month",
+        "total_contributions": "200.00",
+        "investment_growth": "3.01",
+        "final_balance": "203.01",
+        "formula": "r = annual rate / 1200; factor = ((1 + r) ^ months − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; final balance = monthly contribution × factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "sip-calculator",
+      "input": "",
+      "parameters": {
+        "monthly": "100",
+        "rate": "-12",
+        "months": "12",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "monthly_contribution": "100.00",
+        "nominal_annual_rate_percent": "-12.000000",
+        "months": 12,
+        "timing": "End of month",
+        "total_contributions": "1200.00",
+        "investment_growth": "-63.85",
+        "final_balance": "1136.15",
+        "formula": "r = annual rate / 1200; factor = ((1 + r) ^ months − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; final balance = monthly contribution × factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "sip-calculator",
+      "input": "",
+      "parameters": {
+        "monthly": "0",
+        "rate": "1000",
+        "months": "1200",
+        "timing": "End of month"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "monthly_contribution": "0.00",
+        "nominal_annual_rate_percent": "1000.000000",
+        "months": 1200,
+        "timing": "End of month",
+        "total_contributions": "0.00",
+        "investment_growth": "0.00",
+        "final_balance": "0.00",
+        "formula": "r = annual rate / 1200; factor = ((1 + r) ^ months − 1) / r (months when r = 0), × (1 + r) for start-of-month payments; final balance = monthly contribution × factor",
+        "assumptions": "One currency throughout. Supplied rates remain constant; no tax, fees, inflation, market data or provider-specific rounding is inferred. These are mathematical scenarios, not forecasts.",
+        "rounding": "IEEE-754 arithmetic; format displayed amounts to 2 decimals and rates/years to 6 decimals. Formatting rounds the represented binary value to nearest, ties to even; a mathematical decimal half-cent may lie above or below the binary value and round differently. Target status uses exact supplied decimal inputs. Very small displayed values may round to zero. Results above 1 trillion or nonfinite results are rejected. Nonzero monthly scenarios require finite intermediate compounding factors; all-zero scenarios remain zero."
+      },
+      "status": "registered_source_candidate"
+    }
+  ]
+}

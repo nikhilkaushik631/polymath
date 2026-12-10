@@ -1,0 +1,342 @@
+//! Dashboard navigation and scratch-work safety through the real egui controls.
+//! No WindowServer input, native webviews, filesystem dialogs or tool-wide rerun.
+use super::*;
+use std::collections::BTreeSet;
+
+fn click_dashboard_button(harness: &mut Harness<'_, Fixture>, label: &str) {
+    visible_control(harness, Role::Button, label);
+    harness.get_by_role_and_label(Role::Button, label).click();
+    harness.run_steps(3);
+}
+
+#[test]
+fn dashboard_browse_validates_category_and_preserves_pending_work() {
+    let mut state = Utilities::default();
+    state.select("sort-lines").unwrap();
+    state
+        .set_input(
+            "alpha\nbeta".into(),
+            [("order".into(), "Descending".into())].into(),
+        )
+        .unwrap();
+    state.sessions.get_mut("sort-lines").unwrap().error = Some("Keep this diagnostic".into());
+    let revision = state.sessions["sort-lines"].revision;
+    let (_sender, receiver) = mpsc::channel();
+    state.job = Some(Job {
+        tool: "sort-lines",
+        revision,
+        receiver,
+    });
+    state.query = "draft query".into();
+    state.favorites_only = true;
+    state.recent_only = true;
+    let recent = state.preferences.recent.clone();
+
+    assert!(state.browse("Unknown category").is_err());
+    assert_eq!(state.selected, Some("sort-lines"));
+    assert_eq!(state.query, "draft query");
+    state.browse("Text").unwrap();
+    assert!(state.selected.is_none());
+    assert_eq!(state.category, "Text");
+    assert!(state.query.is_empty());
+    assert!(!state.favorites_only && !state.recent_only);
+    let session = &state.sessions["sort-lines"];
+    assert_eq!(session.input, "alpha\nbeta");
+    assert_eq!(session.parameters["order"], "Descending");
+    assert_eq!(session.error.as_deref(), Some("Keep this diagnostic"));
+    assert_eq!(session.revision, revision);
+    assert!(session.unsaved);
+    assert_eq!(state.job.as_ref().unwrap().tool, "sort-lines");
+    assert_eq!(state.preferences.recent, recent);
+    state.browse("").unwrap();
+    assert!(state.category.is_empty() && state.job.is_some());
+}
+
+#[test]
+fn dashboard_categories_are_real_and_launch_the_selected_tool() {
+    let mut harness = fixture(1100.0, 780.0, false, false);
+    assert!(harness.query_by_label("Tool library").is_some());
+    assert!(
+        harness
+            .query_by_label(&format!("{} tools · works offline", core::tools().count()))
+            .is_some()
+    );
+    let categories: BTreeSet<_> = core::tools().map(|tool| tool.category).collect();
+    assert_eq!(
+        categories,
+        [
+            "Text",
+            "Data",
+            "Developer",
+            "Calculators",
+            "Design",
+            "Security",
+            "Business"
+        ]
+        .into_iter()
+        .collect()
+    );
+    for category in &categories {
+        visible_control(&mut harness, Role::Button, category);
+    }
+    click_dashboard_button(&mut harness, "Text");
+    assert_eq!(harness.state().utilities.category, "Text");
+    assert!(harness.state().utilities.selected.is_none());
+    assert!(harness.state().utilities.sessions.is_empty());
+    let tool = core::find("uppercase").unwrap();
+    click_dashboard_button(&mut harness, tool.name);
+    assert_eq!(harness.state().utilities.selected, Some(tool.id));
+    assert!(harness.state().utilities.job.is_none());
+    assert!(harness.state().utilities.sessions[tool.id].output.is_none());
+}
+
+#[test]
+fn dashboard_search_combines_tokens_and_category_and_recovers_from_no_match() {
+    let mut harness = fixture(1000.0, 760.0, false, true);
+    harness.state_mut().utilities.browse("Text").unwrap();
+    harness.state_mut().utilities.query = "  UPPERCASE   text  ".into();
+    harness.run_steps(3);
+    let name = core::find("uppercase").unwrap().name;
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, name)
+            .is_some()
+    );
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, core::find("length-converter").unwrap().name)
+            .is_none()
+    );
+    harness.state_mut().utilities.category = "Business".into();
+    harness.run_steps(3);
+    assert!(harness.query_by_label("No tools found").is_some());
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, name)
+            .is_none()
+    );
+    click_dashboard_button(&mut harness, "Clear filters");
+    let state = &harness.state().utilities;
+    assert!(state.query.is_empty() && state.category.is_empty());
+    assert!(!state.favorites_only && !state.recent_only);
+    assert!(state.selected.is_none() && state.sessions.is_empty());
+    assert!(harness.query_by_label("No tools found").is_none());
+}
+
+#[test]
+fn dashboard_favorites_and_recent_filters_never_execute_or_replace_drafts() {
+    let mut harness = fixture(1000.0, 760.0, false, false);
+    let state = &mut harness.state_mut().utilities;
+    state.select("uppercase").unwrap();
+    state
+        .set_input("private scratch".into(), Parameters::new())
+        .unwrap();
+    state.select("lowercase").unwrap();
+    state.select("uppercase").unwrap();
+    state.preferences.favorites = vec!["lowercase".into()];
+    state.browse("").unwrap();
+    harness.run_steps(3);
+    harness.get_by_label("Favorites only").click();
+    harness.run_steps(3);
+    let upper = core::find("uppercase").unwrap().name;
+    let lower = core::find("lowercase").unwrap().name;
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, lower)
+            .is_some()
+    );
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, upper)
+            .is_none()
+    );
+    harness.get_by_label("Favorites only").click();
+    harness.run_steps(2);
+    harness.get_by_label("Recent tools").click();
+    harness.run_steps(3);
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, upper)
+            .is_some()
+    );
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, lower)
+            .is_some()
+    );
+    assert!(
+        harness
+            .query_by_role_and_label(Role::Button, core::find("length-converter").unwrap().name)
+            .is_none()
+    );
+    let state = &harness.state().utilities;
+    assert_eq!(state.preferences.recent, ["uppercase", "lowercase"]);
+    assert_eq!(state.sessions["uppercase"].input, "private scratch");
+    assert!(state.sessions["uppercase"].output.is_none());
+    assert!(state.job.is_none() && state.selected.is_none());
+}
+
+#[test]
+fn desktop_dashboard_return_retains_nondefault_options_and_completed_result() {
+    let mut harness = fixture(1100.0, 780.0, false, false);
+    harness.state_mut().utilities.browse("Text").unwrap();
+    harness.state_mut().utilities.query = "sort lines".into();
+    harness.state_mut().utilities.select("sort-lines").unwrap();
+    harness
+        .state_mut()
+        .utilities
+        .set_input(
+            "alpha\nbeta".into(),
+            [("order".into(), "Descending".into())].into(),
+        )
+        .unwrap();
+    harness.run_steps(3);
+    click_dashboard_button(&mut harness, "Run tool");
+    finish_job(&mut harness);
+    let expected = harness.state().utilities.sessions["sort-lines"]
+        .output
+        .clone()
+        .unwrap();
+    assert_eq!(expected.text, "beta\nalpha");
+    click_dashboard_button(&mut harness, "All utilities");
+    assert!(harness.state().utilities.selected.is_none());
+    assert_eq!(harness.state().utilities.category, "Text");
+    assert_eq!(harness.state().utilities.query, "sort lines");
+    click_dashboard_button(&mut harness, core::find("sort-lines").unwrap().name);
+    let session = &harness.state().utilities.sessions["sort-lines"];
+    assert_eq!(session.input, "alpha\nbeta");
+    assert_eq!(session.parameters["order"], "Descending");
+    assert_eq!(session.output.as_ref(), Some(&expected));
+    assert!(session.unsaved && harness.state().utilities.job.is_none());
+}
+
+#[test]
+fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
+    for (mobile, dark) in [(false, false), (true, true)] {
+        let mut harness = fixture(360.0, 640.0, mobile, dark);
+        for category in [
+            "Text",
+            "Data",
+            "Developer",
+            "Calculators",
+            "Design",
+            "Security",
+            "Business",
+        ] {
+            let rect = visible_control(&mut harness, Role::Button, category);
+            assert!(rect.width() >= 40.0, "{category}: unusable width {rect:?}");
+            if mobile {
+                assert!(rect.height() >= 48.0, "{category}: touch height {rect:?}");
+            }
+        }
+        visible_control(&mut harness, Role::TextInput, "Search tools");
+        harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::K);
+        harness.run_steps(3);
+        harness.event(egui::Event::Text("uppercase".into()));
+        harness.run_steps(3);
+        assert_eq!(
+            harness.state().utilities.query,
+            "uppercase",
+            "Cmd+K must focus search"
+        );
+        let name = core::find("uppercase").unwrap().name;
+        visible_control(&mut harness, Role::Button, name);
+        harness.get_by_role_and_label(Role::Button, name).focus();
+        harness.run_steps(2);
+        harness.key_press(egui::Key::Space);
+        harness.run_steps(3);
+        assert_eq!(harness.state().utilities.selected, Some("uppercase"));
+        visible_control(&mut harness, Role::Button, "All utilities");
+        assert!(harness.state().utilities.job.is_none());
+    }
+}
+
+#[test]
+#[ignore = "Bounded GPU review of overview and seven categories; inspect retained images"]
+fn rendered_utilities_workspace_categories() {
+    use std::{path::PathBuf, time::Instant};
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let out = PathBuf::from(
+        std::env::var_os("POLYMATH_UTILITIES_CAPTURE_DIR").expect("fresh capture directory"),
+    );
+    assert!(out.is_absolute());
+    std::fs::create_dir_all(out.parent().expect("parent")).unwrap();
+    std::fs::create_dir(&out).expect("never overwrite evidence");
+    let hash = |path: &std::path::Path| {
+        let output = std::process::Command::new("/usr/bin/shasum")
+            .args(["-a", "256"])
+            .arg(path)
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .to_owned()
+    };
+    let started = Instant::now();
+    let mut captures = Vec::new();
+    let mut total = 0;
+    for (profile, width, height, mobile, dark) in [
+        ("desktop-light", 1100.0, 780.0, false, false),
+        ("narrow-dark", 360.0, 640.0, true, true),
+    ] {
+        let mut harness = fixture(width, height, mobile, dark);
+        egui_extras::install_image_loaders(&harness.ctx);
+        harness.ctx.set_zoom_factor(1.25);
+        harness.ctx.set_theme(if dark {
+            egui::Theme::Dark
+        } else {
+            egui::Theme::Light
+        });
+        harness.run_steps(1);
+        harness.set_size(vec2(width, height));
+        harness.set_render_cursor(false);
+        for category in [
+            "",
+            "Text",
+            "Data",
+            "Developer",
+            "Calculators",
+            "Design",
+            "Security",
+            "Business",
+        ] {
+            assert!(
+                started.elapsed().as_secs() < 180,
+                "bounded capture deadline"
+            );
+            harness.state_mut().utilities.browse(category).unwrap();
+            harness.run_steps(4);
+            if !category.is_empty() {
+                let tool = core::tools()
+                    .filter(|tool| tool.category == category)
+                    .min_by_key(|tool| tool.name)
+                    .unwrap();
+                visible_control(&mut harness, Role::Button, tool.name);
+            }
+            let image = harness.render().expect("GPU image");
+            let name = format!(
+                "{profile}-{}.png",
+                if category.is_empty() {
+                    "overview"
+                } else {
+                    category
+                }
+            );
+            let path = out.join(&name);
+            image.save(&path).unwrap();
+            let bytes = std::fs::metadata(&path).unwrap().len();
+            total += bytes;
+            assert!(total < 16 * 1024 * 1024, "16 MiB capture budget");
+            captures.push(serde_json::json!({"file":name,"sha256":hash(&path),"bytes":bytes,"profile":profile,"category":category,"human_review":"pending"}));
+        }
+    }
+    std::fs::write(out.join("manifest.json"), serde_json::to_vec_pretty(&serde_json::json!({
+        "status":"rendered_pending_human_review", "captures":captures,"bytes":total,
+        "source_sha256":hash(&root.join("src/utilities_dashboard.rs")),
+        "scope":"Overview and first visible category tools at 125%; headless GPU, no native OS input or every card/scroll position."
+    })).unwrap()).unwrap();
+}

@@ -32,6 +32,8 @@ fn fixture(width: f32, height: f32, mobile: bool, dark: bool) -> Harness<'static
             mobile,
             dark,
         });
+    egui_extras::install_image_loaders(&harness.ctx);
+    crate::home_fonts::add_indic_system_fallbacks(&harness.ctx);
     harness.run_steps(3);
     harness
 }
@@ -204,10 +206,16 @@ fn phone_catalogue_and_parameter_forms_fit_and_scroll() {
                     .expect("calculated result")
                     .contains("320 px viewport: 16 px text")
             );
-            for label in ["Copy result", "Save result", "Use as input"] {
+            for label in ["Copy result", "Save result"] {
                 let rect = visible_control(&mut harness, Role::Button, label);
                 assert!(rect.height() >= 48.0, "phone action {label}: {rect:?}");
             }
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, "Use as input")
+                    .is_none(),
+                "a font-size report is not a valid numeric input"
+            );
             visible_control(&mut harness, Role::Button, "All utilities");
             harness
                 .get_by_role_and_label(Role::Button, "All utilities")
@@ -589,6 +597,45 @@ fn oversized_paste_restores_selected_input_and_keeps_its_result() {
 }
 
 #[test]
+fn nested_result_accessibility_scroll_reveals_the_outer_form_viewport() {
+    let mut harness = fixture(960.0, 480.0, false, false);
+    harness
+        .state_mut()
+        .utilities
+        .select("totp-generator")
+        .expect("tool");
+    // Isolate scrolling from the engine/job: the option-rich form puts a short,
+    // selectable result below the window even though its own scroll area fits it.
+    harness
+        .state_mut()
+        .utilities
+        .sessions
+        .get_mut("totp-generator")
+        .expect("session")
+        .output = Some(Output::text("Synthetic scroll result"));
+    harness.run_steps(3);
+    let before = harness
+        .get_by_role_and_label(Role::MultilineTextInput, "Result")
+        .rect();
+    assert!(
+        before.bottom() > harness.ctx.content_rect().bottom(),
+        "fixture must start outside the viewport"
+    );
+    let after = visible_control(&mut harness, Role::MultilineTextInput, "Result");
+    assert!(
+        after.height() <= 160.0,
+        "short output keeps a bounded viewport"
+    );
+    assert_eq!(
+        harness
+            .get_by_role_and_label(Role::MultilineTextInput, "Result")
+            .value()
+            .as_deref(),
+        Some("Synthetic scroll result")
+    );
+}
+
+#[test]
 fn copying_or_saving_does_not_make_nondefault_secret_options_evictable() {
     let mut harness = fixture(960.0, 760.0, false, false);
     harness
@@ -837,3 +884,267 @@ fn short_phone_catalogue_scrolls_filters_and_results_into_reach() {
         assert_eq!(harness.state().utilities.selected, Some("uppercase"));
     }
 }
+
+#[test]
+fn request_generator_selection_and_copy_button_use_sensitive_clipboard_without_losing_draft() {
+    let mut harness = fixture(960.0, 760.0, false, false);
+    let id = "curl-generator";
+    let input = "https://example.com/api?draft=1";
+    harness
+        .state_mut()
+        .utilities
+        .select(id)
+        .expect("request tool");
+    harness
+        .state_mut()
+        .utilities
+        .set_input(
+            input.into(),
+            Parameters::from([
+                ("method".into(), "POST".into()),
+                (
+                    "headers".into(),
+                    r#"{"Authorization":"Bearer synthetic-test-only"}"#.into(),
+                ),
+                ("body".into(), "unsaved request body".into()),
+            ]),
+        )
+        .expect("synthetic request");
+    harness.run_steps(3);
+    visible_control(&mut harness, Role::Button, "Run tool");
+    harness
+        .get_by_role_and_label(Role::Button, "Run tool")
+        .click();
+    harness.run_steps(1);
+    finish_job(&mut harness);
+    let before = harness.state().utilities.inspect();
+    let output = before["output"].as_str().expect("generated cURL command");
+    assert!(output.starts_with("curl --globoff"));
+    assert!(output.contains("Authorization: Bearer synthetic-test-only"));
+    assert!(output.contains("unsaved request body"));
+    let parameters = harness.state().utilities.sessions[id].parameters.clone();
+    let revision = harness.state().utilities.sessions[id].revision;
+
+    for keyboard in [true, false] {
+        // A fresh completion note proves this action used the asynchronous
+        // sensitive route; test builds stub its OS clipboard write.
+        harness
+            .state_mut()
+            .utilities
+            .sessions
+            .get_mut(id)
+            .unwrap()
+            .note = None;
+        if keyboard {
+            visible_control(&mut harness, Role::MultilineTextInput, "Result");
+            harness
+                .get_by_role_and_label(Role::MultilineTextInput, "Result")
+                .focus();
+            harness.run_steps(2);
+            harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+            harness.run_steps(2);
+            harness.event(egui::Event::Copy);
+        } else {
+            visible_control(&mut harness, Role::Button, "Copy result");
+            harness
+                .get_by_role_and_label(Role::Button, "Copy result")
+                .click();
+        }
+        harness.run_steps(1);
+        assert!(
+            !harness
+                .output()
+                .platform_output
+                .commands
+                .iter()
+                .any(|command| { matches!(command, egui::OutputCommand::CopyText(_)) }),
+            "request copy must never use the ordinary clipboard; keyboard={keyboard}"
+        );
+        finish_job(&mut harness);
+        let session = &harness.state().utilities.sessions[id];
+        assert_eq!(
+            session.note.as_deref(),
+            Some("Copied. Clipboard-history exclusion requested.")
+        );
+        assert_eq!(session.input, input);
+        assert_eq!(session.parameters, parameters);
+        assert_eq!(session.revision, revision);
+        assert!(session.unsaved);
+        assert!(harness.state().utilities.has_unsaved_work());
+        assert_eq!(
+            harness.state().utilities.inspect()["output"],
+            before["output"]
+        );
+    }
+}
+
+#[test]
+fn financial_and_request_oversize_rejection_keeps_completed_result_and_draft_atomically() {
+    for (id, input, options, input_limit, option, option_limit) in [
+        (
+            "savings-goal",
+            "",
+            Parameters::from([("current".into(), "2500".into())]),
+            64,
+            "target",
+            64,
+        ),
+        (
+            "curl-generator",
+            "https://example.com/keep",
+            Parameters::from([
+                ("method".into(), "POST".into()),
+                ("body".into(), "keep this body".into()),
+            ]),
+            16 * 1024,
+            "body",
+            64 * 1024,
+        ),
+    ] {
+        let mut harness = fixture(960.0, 760.0, false, false);
+        harness
+            .state_mut()
+            .utilities
+            .select(id)
+            .expect("registered tool");
+        harness
+            .state_mut()
+            .utilities
+            .set_input(input.into(), options)
+            .expect("valid draft");
+        harness.run_steps(3);
+        visible_control(&mut harness, Role::Button, "Run tool");
+        harness
+            .get_by_role_and_label(Role::Button, "Run tool")
+            .click();
+        harness.run_steps(1);
+        finish_job(&mut harness);
+        let before = harness.state().utilities.inspect();
+        assert!(before["error"].is_null());
+        assert!(
+            before["output"]
+                .as_str()
+                .is_some_and(|text| !text.is_empty())
+        );
+        let parameters = harness.state().utilities.sessions[id].parameters.clone();
+        let revision = harness.state().utilities.sessions[id].revision;
+        for (attempt, options) in [
+            ("é".repeat(input_limit / 2 + 1), Parameters::new()),
+            (
+                "replacement".into(),
+                Parameters::from([(option.into(), "é".repeat(option_limit / 2 + 1))]),
+            ),
+        ] {
+            assert!(
+                harness
+                    .state_mut()
+                    .utilities
+                    .set_input(attempt, options)
+                    .is_err(),
+                "{id}"
+            );
+            let session = &harness.state().utilities.sessions[id];
+            assert_eq!(session.input, input, "{id}: original input");
+            assert_eq!(session.parameters, parameters, "{id}: merged options");
+            assert_eq!(session.revision, revision, "{id}: revision");
+            assert!(session.unsaved, "{id}: unsaved work");
+            assert_eq!(
+                harness.state().utilities.inspect(),
+                before,
+                "{id}: completed result and status"
+            );
+        }
+    }
+}
+
+#[test]
+fn request_form_paste_accepts_exact_url_and_body_limits_and_rejects_overflow() {
+    for (label, parameter, limit, width, mobile) in [
+        (
+            "Raw text body (POST, PUT, PATCH, DELETE or OPTIONS)",
+            Some("body"),
+            64 * 1024,
+            960.0,
+            false,
+        ),
+        ("HTTP(S) URL", None, 16 * 1024, 360.0, true),
+    ] {
+        let mut harness = fixture(width, 760.0, mobile, mobile);
+        harness
+            .state_mut()
+            .utilities
+            .select("curl-generator")
+            .expect("request tool");
+        harness
+            .state_mut()
+            .utilities
+            .set_input(
+                "https://example.com/".into(),
+                Parameters::from([("method".into(), "POST".into())]),
+            )
+            .expect("initial draft");
+        harness.run_steps(3);
+        let role = if parameter.is_some() {
+            Role::MultilineTextInput
+        } else {
+            Role::TextInput
+        };
+        visible_control(&mut harness, role, label);
+        harness.get_by_role_and_label(role, label).focus();
+        harness.run_steps(2);
+        harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+        harness.run_steps(2);
+        let exact = if parameter.is_some() {
+            "é".repeat(limit / 2)
+        } else {
+            let prefix = "https://example.com/";
+            format!("{prefix}{}", "a".repeat(limit - prefix.len()))
+        };
+        assert_eq!(exact.len(), limit);
+        harness.event(egui::Event::Paste(exact.clone()));
+        harness.run_steps(3);
+        let session = &harness.state().utilities.sessions["curl-generator"];
+        let value = parameter.map_or(&session.input, |key| &session.parameters[key]);
+        assert_eq!(
+            value, &exact,
+            "exact byte limit must remain editable: {label}"
+        );
+        assert!(session.error.is_none());
+        let revision = session.revision;
+        let parameters = session.parameters.clone();
+        let input = session.input.clone();
+        // Keep keyboard focus in the same real editor; replacing its selection
+        // must restore the whole previous value if the new paste is too large.
+        harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+        harness.run_steps(2);
+        harness.event(egui::Event::Paste("é".repeat((limit + 1024) / 2)));
+        harness.run_steps(3);
+        let session = &harness.state().utilities.sessions["curl-generator"];
+        assert_eq!(
+            session.parameters, parameters,
+            "overflow must preserve options: {label}"
+        );
+        assert_eq!(
+            session.input, input,
+            "overflow must preserve input: {label}"
+        );
+        assert_eq!(session.revision, revision);
+        assert!(
+            session.error.is_some(),
+            "overflow needs visible feedback: {label}"
+        );
+        assert!(session.unsaved);
+    }
+}
+
+#[path = "utilities_forms_tests.rs"]
+mod all_forms;
+
+#[path = "utilities_dashboard_tests.rs"]
+mod dashboard;
+
+#[path = "utilities_form_layout_tests.rs"]
+mod form_layout;
+
+#[path = "utilities_everyday_helpers_tests.rs"]
+mod everyday_helpers;

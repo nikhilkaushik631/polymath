@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "passed",
+  "scope": "Current redesigned Utilities source: quick verification, repeated local-tools core tests and Mac debug compilation. Separate from earlier 232-tool candidate receipts.",
+  "commands": [
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 58.09,
+      "log": "artifacts/utilities-form-final-build/polymath-form-final-build-0.log",
+      "guardStopped": null,
+      "logSha256": "cc80b9f5b96b513f54fdd5ee91c7da4b152a825aeee15be0d571042b55304b05"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "polymath-local-tools"
+      ],
+      "exit": 0,
+      "seconds": 12.03,
+      "log": "artifacts/utilities-form-final-build/polymath-form-final-build-1.log",
+      "guardStopped": null,
+      "logSha256": "a2b30f2ecfda9b5be7a2718cbcf2209bff4acc6a9716556a27101d71ef068985"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": 0,
+      "seconds": 86.3,
+      "log": "artifacts/utilities-form-final-build/polymath-form-final-build-2.log",
+      "guardStopped": null,
+      "logSha256": "6a87b47bc9928ab12b444ca7700757a3b90b05e87019adccdbee5b834dca282f"
+    }
+  ],
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+  "binarySha256": "a8f25a080ed96ab6dd53f640fa28e3c7e7d053d41fcf855db9d26c4ffe55a947",
+  "binaryBytes": 1064610736,
+  "registeredTools": 232,
+  "coreTests": {
+    "unit": 156,
+    "integration": 7,
+    "failures": 0
+  },
+  "source_sha256": {
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+    "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+    "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+    "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+    "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "5ab6e2a72f23590e7ecb711e527aa9c10076f395b94b755ad2b2e887977b6189",
+    "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+    "src/utilities_form_style.rs": "f08289dec37797d24ddd2cebe1f29d1866d018846eb89486002e22d1ab6891d9",
+    "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+    "src/utilities_forms_visual_tests.rs": "149594b65f691c3dbc2ad2bdde455b6a589f434e2129e61fbd2a142e8ef55701",
+    "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+    "src/utilities_tests.rs": "a5e7652b189ab1f7ca753f12a41de146d1b3b954826794ea375993137c8ad073"
+  },
+  "formGpuReceipt": "docs/testing/utilities-232-form-design-receipt.json",
+  "installerUpdated": false,
+  "nativeAcceptance": "The subsequent dashboard attempt failed safely on owned-window foreground verification; zero native Run calls. Design sequence did not run. No native acceptance claimed.",
+  "warnings": "Polymath library reports 132 warnings; dependencies also report warnings. Successful build is not warning-free or security clearance.",
+  "storagePolicy": {
+    "cargoJobs": 1,
+    "incremental": false,
+    "preCargoReserveGiB": 6,
+    "preQuickReserveGiB": 5,
+    "activeStopReserveGiB": 4.5,
+    "perCommandTimeoutSeconds": 1800,
+    "sharedCachePreserved": true
+  },
+  "limitations": [
+    "This is a debug executable, not a signed app bundle or verified DMG.",
+    "The GPU form receipt binds the test executable separately; it is not the debug application binary.",
+    "Existing 364-case host catalogue checks predate this form redesign; no claim they were rerun on this new binary.",
+    "Accepted inventory count remains 202/548; OS interactions, release packaging and final security audit remain separate."
+  ],
+  "latest_native_attempt": {
+    "report": "artifacts/utilities-dashboard-native/run-aatnym75/report.json",
+    "sha256": "13c208cfe8b72eac8640131b55e219fb164c8e860be677a5217dd0a00fb1b4ef",
+    "status": "failed",
+    "binarySha256": "a8f25a080ed96ab6dd53f640fa28e3c7e7d053d41fcf855db9d26c4ffe55a947",
+    "nativeInteractionAccepted": false,
+    "nativeRunCalls": 0,
+    "error": "Owned candidate activation failed",
+    "activationFailureReason": "Owned window did not become foreground and unobscured",
+    "capturedBeforeStop": [
+      "desktop-light.png",
+      "desktop-dark.png",
+      "narrow-request-light.png",
+      "narrow-request-dark.png"
+    ],
+    "scope": "Owned-candidate guard refused further input after foreground ownership was lost. Initial captures do not establish native interaction acceptance. Design sequence did not run in this attempt.",
+    "capture_limit": "Requested desktop-dark capture is byte-identical to desktop-light; a repaint race means desktop dark is not verified. Captured viewport subsets are not all-dashboard coverage.",
+    "identical_desktop_capture_sha256": "d7a595da3b0d71f87b8b8c62a2a89d58e0485c19f66ca0db7dcd15d11f8b3005",
+    "theme_capture_followup": "docs/testing/utilities-dashboard-theme-capture-review.json"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "core_ui_gpu_and_debug_build_passed_native_package_pending",
+  "registeredTools": 236,
+  "acceptedInventoryBaseline": 202,
+  "newToolIds": [
+    "age-calculator",
+    "amount-in-words",
+    "time-calculator",
+    "vat-calculator"
+  ],
+  "fixtureCoverage": {
+    "catalogues": 18,
+    "cases": 403,
+    "uniqueIds": 236,
+    "scope": "Schema and exact registry coverage; not a new403-case native/host execution receipt."
+  },
+  "coreUnitTests": 167,
+  "coreIntegrationTests": 9,
+  "independentNewFullJsonGoldens": 39,
+  "focusedUiTestsPassed": 67,
+  "ignoredVisualTestInNormalSuite": 1,
+  "gpuDeltaCases": 8,
+  "gpuScope": "Four new tools, first fixture each, desktop light960x760 and narrow dark360x640 at125%. Real Run, fixture outputs, fields and actions checked. Earlier232-tool464cases retain their previous-source receipt, not claimed as472cases on this executable.",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "polymath-local-tools"
+      ],
+      "exit": 0,
+      "seconds": 16.04,
+      "log": "artifacts/utilities-236-verification/00-polymath-236-core-0.log",
+      "guardStopped": null,
+      "logSha256": "0750ab3ef47e6905b8f200882e9771b602c80a83f4f0ab1f0569767880628efa"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities",
+        "--",
+        "--test-threads=1",
+        "--skip",
+        "every_registered"
+      ],
+      "exit": 0,
+      "seconds": 66.23,
+      "log": "artifacts/utilities-236-verification/01-polymath-236-final-0.log",
+      "guardStopped": null,
+      "logSha256": "4c735eff32cc2443e710d5155200c51169e05d35635561a469d2468ad41823d1"
+    },
+    {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+        "utilities::ui_tests::all_forms::visual::rendered_registered_forms_desktop_light_and_narrow_dark",
+        "--ignored",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 22.12,
+      "log": "artifacts/utilities-236-verification/02-polymath-236-final-1.log",
+      "guardStopped": null,
+      "logSha256": "c2ccb9dc9256bdd06e2a3d9fda65578fc1238ff4bb644be3b8371446ebb8b05b"
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 56.18,
+      "log": "artifacts/utilities-236-verification/03-polymath-236-final-2.log",
+      "guardStopped": null,
+      "logSha256": "812af75a675d75a82dd364da2b66e0359e800d222b2bbfce201f891232066116"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": 0,
+      "seconds": 38.13,
+      "log": "artifacts/utilities-236-verification/04-polymath-236-final-3.log",
+      "guardStopped": null,
+      "logSha256": "dde87f9734cf1d2a6c1dc6e8b5c2185bd981312da817ff348f2e6b3b7de4a81d"
+    }
+  ],
+  "sourceSha256": {
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+    "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+    "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+    "crates/local-tools/src/lib.rs": "bbb495cc72da1f56780c003b656be80211cc6ef6e9878b95bd9931f62573ad72",
+    "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "de0a6dbd424203842b2486bd1aae470d19f23e26d992684b237b6758c511f418",
+    "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+    "src/utilities_form_style.rs": "2ed1cc3b7d3c7ebf2e0117ff9dfd6a9741af62f2b8fbe210952378dbceb7425b",
+    "src/utilities_forms_tests.rs": "0af647f97b2075ef800d44bca499d48d04ca2cf31dd4c39747d85e35eeee016b",
+    "src/utilities_forms_visual_tests.rs": "4df47dc1b281308e6a9a35acb007e42b1b7895cde306da8d5c5ab8774b59865b",
+    "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+    "src/utilities_tests.rs": "e6c09f0f5dadf69e1ba6f1d0493ea4e550ff4f73d79a5f630db51edd6a75294f",
+    "crates/local-tools/src/everyday_helpers.rs": "0a733d064c1151a2d9c9e716dc83c4375fcd4303d979d6c8b56c546a44cb1a98",
+    "crates/local-tools/tests/everyday_helpers_catalogue.rs": "f6ce39bea10a73b103f067c764d0af1ce2a829d57c16dd77a5a2549328f046a4",
+    "crates/local-tools/tests/catalogue_coverage.rs": "4332e0585d9c37598016921f7db9835b14eb25b1d8baf00ce9f485a1592be94a",
+    "src/utilities_everyday_helpers_tests.rs": "4eeb9eb3466bf5b6a6fa9ffb3f5eb430ec203859bbb5a6f3d3116ff9f0797fc3",
+    "docs/testing/utilities-everyday-helpers.json": "6f59a0908036250e9b55664ea180645f2bd7ace02ff0cf33b7c32e5b4def7742",
+    "tests/generate_everyday_helpers_fixtures.py": "eeea700a8cdedbf17052a5d92f328c48265728fbbabeb3e4ee5a903603878171",
+    "tests/utilities_catalogue_smoke.py": "c0a05eb89ec583848a367940da25bf96d5e2a268e70ebd05d491953748365baf"
+  },
+  "binary": {
+    "path": "../../reader/target/debug/polymath",
+    "sha256": "6b8173f39c3512b5a5457c79152e441feb952328cee379dc76f48e1840d29640",
+    "bytes": 1064723376
+  },
+  "testExecutable": {
+    "path": "../../reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+    "sha256": "7c804a81f1a347aa4fd4545b89833305a4bfc2f9bf9781a94c4e8290a666b16a",
+    "bytes": 1060689504
+  },
+  "gpuManifest": {
+    "path": "artifacts/utilities-form-design/everyday-236-final/manifest.json",
+    "sha256": "a370e9f50a8164b00c913a4bddeca35e75c355091b41a69f0a3cf081b3c90492"
+  },
+  "visualReview": {
+    "path": "docs/testing/utilities-236-form-visual-review.json",
+    "sha256": "c9927cc096c655ff088c3ae47bddea2243446307cb20365c06388e5c5e351b98"
+  },
+  "behavior": [
+    "Four field-only tools registered in Calculators with shared dashboard discovery.",
+    "Time labels and clock-only rule follow operation changes without discarding hidden drafts.",
+    "Rejected host bounds/unknown-option updates preserve previous result/draft; accepted edits invalidate output and invalid arithmetic reports errors.",
+    "Amount in Words shows full phrase and Copy words copies only phrase; raw JSON and unsaved status preserved."
+  ],
+  "warnings": "Build passes with132existing/mixed warnings; not warning-free.",
+  "storage": "OneCargo build at a time, offline, jobs1, incremental disabled;6GiB start and4.5GiB stop guard; no guard trigger.",
+  "limitations": [
+    "No236-tool native interaction or export/reopen acceptance; idle-Mac reply still pending.",
+    "No newDMG, installed app, APK or Windows package delivered.",
+    "No full-reference feature parity or final release security clearance.",
+    "Unregistered PDF task catalogue is preparatory code outside this app build."
+  ]
+}

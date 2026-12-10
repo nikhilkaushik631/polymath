@@ -1,0 +1,30 @@
+{
+  "name": "Reveal.js",
+  "version": "6.0.2",
+  "license": "MIT",
+  "copyright": "2011\u20132026 Hakim El Hattab and Reveal.js contributors",
+  "upstream": "https://github.com/hakimel/reveal.js",
+  "source_archive": "Folio-source-0.4.3-7ce2b9b.zip",
+  "source_archive_sha256": "a9ae92b707a4bd714e572ce7fad95893c74ebeb574b889be649ed29382eaa520",
+  "use": "Local presentation layout and navigation; copied unchanged with full license. No Folio sample decks or client media included.",
+  "files": [
+    {
+      "path": "reveal.js",
+      "archive_entry": "Folio/resources/deck-runtime/reveal.js",
+      "bytes": 118912,
+      "sha256": "aa1bbbf2617b23a623b23612cb3c5bdb63de512e652bf20fcfa832b045d37844"
+    },
+    {
+      "path": "reveal.css",
+      "archive_entry": "Folio/resources/deck-runtime/reveal.css",
+      "bytes": 53963,
+      "sha256": "615ee850cbbb98a0f688b60ed37b21819a3f54c9f3e6f20e33e63693ab74a0c0"
+    },
+    {
+      "path": "LICENSE",
+      "archive_entry": "Folio/resources/deck-runtime/REVEAL-LICENSE",
+      "bytes": 1108,
+      "sha256": "b2883e4b610bfa1b4d8fff84c4d4b825cc7d553cbd9fec4777c04068a2859dc0"
+    }
+  ]
+}

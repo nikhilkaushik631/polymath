@@ -1,0 +1,641 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "scoped_visual_re_review_completed_with_nonblocking_observations",
+  "reviewer": "Codex image inspection, not human sign-off",
+  "scope": {
+    "tool_ids": [
+      "compound-interest",
+      "roi-calculator",
+      "area-converter",
+      "average-calculator"
+    ],
+    "profiles": [
+      "desktop-light",
+      "narrow-dark"
+    ],
+    "cases": 8,
+    "manifest_views": 41,
+    "unique_images_visually_inspected": 22,
+    "interface_zoom": 1.25
+  },
+  "manifest": {
+    "file": "artifacts/utilities-form-design/review-05/manifest.json",
+    "sha256": "d4db30e7ac0beb075322c4785f215271e8a274a4038359fbcd4135e03124557f"
+  },
+  "renderer": "egui_kittest Harness::render, existing WgpuTestRenderer/PREDICTABLE; no WindowServer presentation",
+  "test_executable_sha256": "b9dee25be4fc9b4e0765b45cf6c7ede449534f009edf84995ea1e92142ebe94d",
+  "captured_source_sha256": {
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+    "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+    "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+    "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+    "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "5ab6e2a72f23590e7ecb711e527aa9c10076f395b94b755ad2b2e887977b6189",
+    "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+    "src/utilities_form_style.rs": "f08289dec37797d24ddd2cebe1f29d1866d018846eb89486002e22d1ab6891d9",
+    "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+    "src/utilities_forms_visual_tests.rs": "149594b65f691c3dbc2ad2bdde455b6a589f434e2129e61fbd2a142e8ef55701",
+    "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+    "src/utilities_tests.rs": "a5e7652b189ab1f7ca753f12a41de146d1b3b954826794ea375993137c8ad073"
+  },
+  "blocking_visual_issues": [],
+  "resolution_states": [
+    {
+      "finding": "calculator-answer-hierarchy",
+      "prior_receipt": "docs/testing/tool-form-review-calculators.json",
+      "status": "resolved_in_reviewed_profiles",
+      "evidence": [
+        "desktop-light-compound-interest-02.png",
+        "narrow-dark-compound-interest-03.png",
+        "desktop-light-roi-calculator-02.png",
+        "narrow-dark-roi-calculator-02.png"
+      ],
+      "observation": "Final balance and ROI (%) appear first with larger values; secondary scenario values retain normal emphasis."
+    },
+    {
+      "finding": "calculator-summary-alignment",
+      "prior_receipt": "docs/testing/tool-form-review-calculators.json",
+      "status": "resolved_in_reviewed_profiles",
+      "evidence": [
+        "desktop-light-compound-interest-02.png",
+        "narrow-dark-compound-interest-03.png",
+        "desktop-light-roi-calculator-02.png",
+        "narrow-dark-roi-calculator-02.png"
+      ],
+      "observation": "Values share a consistent column, nominal rate uses (%) and ROI is capitalized."
+    },
+    {
+      "finding": "reuse-is-size-only-not-input-contract",
+      "prior_receipt": "docs/testing/tool-form-review-calculators-extra.json",
+      "status": "resolved_visually_for_area_and_average",
+      "evidence": [
+        "desktop-light-area-converter-03.png",
+        "narrow-dark-area-converter-03.png",
+        "desktop-light-average-calculator-03.png",
+        "narrow-dark-average-calculator-03.png"
+      ],
+      "observation": "Unsupported Use as input buttons are absent while Copy/Save remain. Aspect-ratio and other affected tools were not part of this re-review; their resolution is not claimed here."
+    },
+    {
+      "finding": "primary-input-meaning-disappears",
+      "prior_receipt": "docs/testing/tool-form-review-calculators-extra.json",
+      "status": "resolved_for_reviewed_area_label_improved_for_average",
+      "evidence": [
+        "desktop-light-area-converter-00.png",
+        "narrow-dark-area-converter-00.png",
+        "desktop-light-average-calculator-00.png",
+        "narrow-dark-average-calculator-00.png"
+      ],
+      "observation": "Area identifies its From-unit relationship; Numeric observations is more specific than Input. Accepted list separators still are not persistently stated, so the complete earlier helper-text recommendation is not claimed finished. Date and aspect-ratio labels were not re-reviewed."
+    },
+    {
+      "finding": "statistics-result-window-too-short",
+      "prior_receipt": "docs/testing/tool-form-review-calculators-extra.json",
+      "status": "partially_improved_nonblocking_observation_remains",
+      "evidence": [
+        "narrow-dark-average-calculator-03.png"
+      ],
+      "observation": "Viewport increased, and the population deviation value now appears. The result anchor still clips the top Median line and sample-deviation value below; Count/Mean are above the current inner scroll. No hidden-data or failed-scrolling conclusion follows from a static screenshot.",
+      "follow_up": "If addressing this remaining polish, give the known statistics report enough bounded height for its wrapped metric rows or use structured rows; verify Count/Mean and both deviations are reachable and clearly associated with values."
+    },
+    {
+      "finding": "calculator-source-density",
+      "prior_receipt": "docs/testing/tool-form-review-calculators.json",
+      "status": "unchanged_nonblocking_recommendation",
+      "evidence": [
+        "desktop-light-compound-interest-03.png",
+        "narrow-dark-compound-interest-04.png",
+        "desktop-light-roi-calculator-03.png",
+        "narrow-dark-roi-calculator-03.png"
+      ],
+      "observation": "Full raw JSON and lengthy notes remain expanded below the improved summary. Optional Details/Source disclosure is not implemented in these images; actions remain reachable."
+    }
+  ],
+  "cases": [
+    {
+      "id": "compound-interest",
+      "profile": "desktop-light",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "Final balance 1210.00 now appears first and is visibly emphasized; interest and original scenario values remain visible in aligned columns.",
+        "Desktop paired controls align; narrow inputs stack with frequency fully visible at its field anchor. Copy/Save and pinned Run have clear separation.",
+        "Raw JSON and long calculation notes remain expanded below the overview; no overlap or horizontal overflow seen."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-compound-interest-00.png",
+          "sha256": "b188d72940c046152e5f4140fe0f2da4440fff01ef9f1c2376f66d599011d725",
+          "bytes": 64726,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-compound-interest-00.png",
+          "sha256": "b188d72940c046152e5f4140fe0f2da4440fff01ef9f1c2376f66d599011d725",
+          "bytes": 64726,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-compound-interest-02.png",
+          "sha256": "d6ec9091e82ead773694359e1f06344d9523a7295511d53d4b3a56fd7f354f26",
+          "bytes": 93736,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-compound-interest-03.png",
+          "sha256": "e751da72c45c6a0023873e7b0c084e1bac35a89e1116bd04111b463d8436ccc3",
+          "bytes": 116160,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-compound-interest-03.png",
+          "sha256": "e751da72c45c6a0023873e7b0c084e1bac35a89e1116bd04111b463d8436ccc3",
+          "bytes": 116160,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    },
+    {
+      "id": "compound-interest",
+      "profile": "narrow-dark",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "Final balance 1210.00 now appears first and is visibly emphasized; interest and original scenario values remain visible in aligned columns.",
+        "Desktop paired controls align; narrow inputs stack with frequency fully visible at its field anchor. Copy/Save and pinned Run have clear separation.",
+        "Raw JSON and long calculation notes remain expanded below the overview; no overlap or horizontal overflow seen."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-compound-interest-00.png",
+          "sha256": "9ec8178948a2e46092a20a8be6a1abfa219e45c90ed809d0aa59cf8abd7e999b",
+          "bytes": 31743,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "field:frequency",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-compound-interest-01.png",
+          "sha256": "215177d9a110324bfcdffd53723addcb066267320d7ed6bf0bc4521267296760",
+          "bytes": 22571,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-compound-interest-01.png",
+          "sha256": "215177d9a110324bfcdffd53723addcb066267320d7ed6bf0bc4521267296760",
+          "bytes": 22571,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-compound-interest-03.png",
+          "sha256": "8c1e65d1f272b4976961c06a12d62dd1e7e5261775577e6a5c8620ebe6ab36c7",
+          "bytes": 37246,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-compound-interest-04.png",
+          "sha256": "1f34032ff26cdcbccb822b355e276ccc75251911ea10365acedd6e7b01fda883",
+          "bytes": 52386,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-compound-interest-04.png",
+          "sha256": "1f34032ff26cdcbccb822b355e276ccc75251911ea10365acedd6e7b01fda883",
+          "bytes": 52386,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    },
+    {
+      "id": "roi-calculator",
+      "profile": "desktop-light",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "ROI (%) 25.0000 now leads the summary; ROI acronym and percent meaning are explicit. Remaining amount and ratio values align in columns.",
+        "Desktop amount fields align; narrow fields and description wrap cleanly. Copy/Save and Run remain fully visible at their anchors.",
+        "Raw JSON remains expanded and internally scrollable; static captures alone do not establish native scrolling behavior."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-roi-calculator-00.png",
+          "sha256": "376c10da3fab1bc4891fedd730ef75d29425589a5d320703ce9be2d1fbb90832",
+          "bytes": 64276,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-roi-calculator-00.png",
+          "sha256": "376c10da3fab1bc4891fedd730ef75d29425589a5d320703ce9be2d1fbb90832",
+          "bytes": 64276,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-roi-calculator-02.png",
+          "sha256": "69b08386c52d0e62aded347390928ff2c1a83b57ac47776c396f97f10d706c27",
+          "bytes": 105608,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-roi-calculator-03.png",
+          "sha256": "4d3eb58d2a1f8f247197eeb80306e1877f761880142ff1cf2bfd85fb3defdcbd",
+          "bytes": 103458,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-roi-calculator-03.png",
+          "sha256": "4d3eb58d2a1f8f247197eeb80306e1877f761880142ff1cf2bfd85fb3defdcbd",
+          "bytes": 103458,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    },
+    {
+      "id": "roi-calculator",
+      "profile": "narrow-dark",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "ROI (%) 25.0000 now leads the summary; ROI acronym and percent meaning are explicit. Remaining amount and ratio values align in columns.",
+        "Desktop amount fields align; narrow fields and description wrap cleanly. Copy/Save and Run remain fully visible at their anchors.",
+        "Raw JSON remains expanded and internally scrollable; static captures alone do not establish native scrolling behavior."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-roi-calculator-00.png",
+          "sha256": "ab911e6af43cdcabaf481b533f09065dbe21769c147da71cd8a1880f9ff6b644",
+          "bytes": 36884,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-roi-calculator-00.png",
+          "sha256": "ab911e6af43cdcabaf481b533f09065dbe21769c147da71cd8a1880f9ff6b644",
+          "bytes": 36884,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-roi-calculator-02.png",
+          "sha256": "c224052b03fd7b551b2c22551269361de54432ac4b3f5cf85d48ab725acf71dc",
+          "bytes": 39268,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-roi-calculator-03.png",
+          "sha256": "6ee9e9555c29770dbbb1b080b4799414181e1f6d3b1433338c8e5efa8febd46c",
+          "bytes": 51271,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-roi-calculator-03.png",
+          "sha256": "6ee9e9555c29770dbbb1b080b4799414181e1f6d3b1433338c8e5efa8febd46c",
+          "bytes": 51271,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    },
+    {
+      "id": "area-converter",
+      "profile": "desktop-light",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "Primary label now reads Area (selected From unit), while hectare and m\u00b2 choices remain visible and legible.",
+        "The result is 20000 m\u00b2 with Copy result and Save result only; invalid Use as input is absent in both profiles.",
+        "No label/action overlap or horizontal overflow observed. Unit-menu interaction is outside these captures."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-area-converter-00.png",
+          "sha256": "1ba489211563d6666889c54f3e04c03ca88155f94a760249bd522e32b812adac",
+          "bytes": 57770,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-area-converter-00.png",
+          "sha256": "1ba489211563d6666889c54f3e04c03ca88155f94a760249bd522e32b812adac",
+          "bytes": 57770,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-area-converter-00.png",
+          "sha256": "1ba489211563d6666889c54f3e04c03ca88155f94a760249bd522e32b812adac",
+          "bytes": 57770,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-area-converter-03.png",
+          "sha256": "728b51caee716c4516bc8e059acf07974ea8d7a9c8763bd6cf48b4bbb4e0a518",
+          "bytes": 58927,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-area-converter-03.png",
+          "sha256": "728b51caee716c4516bc8e059acf07974ea8d7a9c8763bd6cf48b4bbb4e0a518",
+          "bytes": 58927,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    },
+    {
+      "id": "area-converter",
+      "profile": "narrow-dark",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "Primary label now reads Area (selected From unit), while hectare and m\u00b2 choices remain visible and legible.",
+        "The result is 20000 m\u00b2 with Copy result and Save result only; invalid Use as input is absent in both profiles.",
+        "No label/action overlap or horizontal overflow observed. Unit-menu interaction is outside these captures."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-area-converter-00.png",
+          "sha256": "44de7ba18867b3b36e4569003ec0b0e47ef2c499e48b7124f44b6a041ce68802",
+          "bytes": 23896,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-area-converter-01.png",
+          "sha256": "a2c65f1b260e80312929484653221121ed33778cbf39c35a5eee7104e5fc695d",
+          "bytes": 23884,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-area-converter-01.png",
+          "sha256": "a2c65f1b260e80312929484653221121ed33778cbf39c35a5eee7104e5fc695d",
+          "bytes": 23884,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-area-converter-03.png",
+          "sha256": "4b085dc127f65223bc15b0d1a1ff8d35e7637b3221af0c5a0887ee2b1b255f33",
+          "bytes": 17751,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-area-converter-03.png",
+          "sha256": "4b085dc127f65223bc15b0d1a1ff8d35e7637b3221af0c5a0887ee2b1b255f33",
+          "bytes": 17751,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    },
+    {
+      "id": "average-calculator",
+      "profile": "desktop-light",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "Primary label now reads Numeric observations and input remains multiline.",
+        "Invalid Use as input is absent; Copy/Save remain aligned. Desktop result shows all eight metric lines with population/sample distinction.",
+        "Narrow result viewport is taller than the previous capture but does not show all metrics: top Median is clipped, Count/Mean are above the viewport, and the Sample standard deviation value is below its bottom edge. The population deviation value is visible. This is partial improvement, not loss of data."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-average-calculator-00.png",
+          "sha256": "74b25ba5587bb760b2becce76b11c99f3454202ca83de6c3fa673785fb06b6e4",
+          "bytes": 58696,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-average-calculator-00.png",
+          "sha256": "74b25ba5587bb760b2becce76b11c99f3454202ca83de6c3fa673785fb06b6e4",
+          "bytes": 58696,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-average-calculator-00.png",
+          "sha256": "74b25ba5587bb760b2becce76b11c99f3454202ca83de6c3fa673785fb06b6e4",
+          "bytes": 58696,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-average-calculator-03.png",
+          "sha256": "458d728a1025204bde67e76839fd437e4dbea11711dfd3b0a39ffa0fbdf24224",
+          "bytes": 75212,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/desktop-light-average-calculator-03.png",
+          "sha256": "458d728a1025204bde67e76839fd437e4dbea11711dfd3b0a39ffa0fbdf24224",
+          "bytes": 75212,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    },
+    {
+      "id": "average-calculator",
+      "profile": "narrow-dark",
+      "visual_status": "reviewed_no_new_blocking_visual_issue",
+      "observations": [
+        "Primary label now reads Numeric observations and input remains multiline.",
+        "Invalid Use as input is absent; Copy/Save remain aligned. Desktop result shows all eight metric lines with population/sample distinction.",
+        "Narrow result viewport is taller than the previous capture but does not show all metrics: top Median is clipped, Count/Mean are above the viewport, and the Sample standard deviation value is below its bottom edge. The population deviation value is visible. This is partial improvement, not loss of data."
+      ],
+      "automated_engine_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-average-calculator-00.png",
+          "sha256": "30dacfb5154501f4d6394fe0638ee4a0f5b0fc25185434bdaea66303790295c0",
+          "bytes": 28997,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-average-calculator-00.png",
+          "sha256": "30dacfb5154501f4d6394fe0638ee4a0f5b0fc25185434bdaea66303790295c0",
+          "bytes": 28997,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-average-calculator-00.png",
+          "sha256": "30dacfb5154501f4d6394fe0638ee4a0f5b0fc25185434bdaea66303790295c0",
+          "bytes": 28997,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-average-calculator-03.png",
+          "sha256": "fb9e2b4ef3c89b753aa59feb28d9400dd56a5859bccba693b35e1e91846491ed",
+          "bytes": 38737,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-05/narrow-dark-average-calculator-03.png",
+          "sha256": "fb9e2b4ef3c89b753aa59feb28d9400dd56a5859bccba693b35e1e91846491ed",
+          "bytes": 38737,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection; repeated anchors sharing this file were not redisplayed"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only these four tools, positive fixtures and two profiles were re-reviewed; no overall 232-tool acceptance.",
+    "All referenced file hashes and sizes were verified; repeated manifest anchors share the same inspected files.",
+    "GPU-rendered egui_kittest captures do not verify WindowServer input, mouse/trackpad behavior, keyboard navigation, opened popups, file export or an installer.",
+    "This receipt distinguishes visual resolution from source/unit-test evidence. Root reports focused checks separately; this reviewer ran no builds or app tests.",
+    "No negative ROI, invalid date, all unit combinations, long numeric lists or error-state screenshots were reviewed.",
+    "The filename identifies the final assigned calculator review, not a claim that every design recommendation is complete.",
+    "No source edits, native launches or new captures occurred in this task."
+  ]
+}

@@ -1,0 +1,517 @@
+{
+  "schema_version": 1,
+  "reviewer": "interleave_ui",
+  "method": "Opened every listed unique retained image with view_image only after its case status reached rendered_pending_human_review. Manifest SHA-256 values independently checked against each file. No app, input, build or source edit.",
+  "reviewed_tools": 6,
+  "reviewed_profiles": 12,
+  "unique_images_viewed": 35,
+  "scale": {
+    "pixels_per_point": 1.25,
+    "desktop_content_points": [
+      960,
+      760
+    ],
+    "narrow_content_points": [
+      360,
+      640
+    ]
+  },
+  "scope_limits": [
+    "Headless GPU screenshots do not constitute native macOS interaction, WKWebView preview or accessibility execution acceptance.",
+    "Findings are restricted to the listed captures. Clipping at body scroll boundaries is intentional and does not imply missing controls."
+  ],
+  "pending_shared_design_toolbar_patch": {
+    "affected_ids": [
+      "palette-generator",
+      "css-blob-generator",
+      "css-pattern-generator",
+      "mesh-gradient-generator",
+      "css-button-generator",
+      "glassmorphism-generator",
+      "neumorphism-generator",
+      "neo-brutalism-generator"
+    ],
+    "location": "src/utilities.rs::design_result_ui",
+    "minimal_change": "Remove the nested add_enabled_ui action group from inside horizontal_wrapped. Place each Copy/Save/Open contrast checker button directly in the outer wrapping row using ui.add_enabled(!busy && output.is_some(), Button::new(label)). Preserve existing action bodies, labels, ordering and Preview/Code interactivity. Remove duplicate palette mode group heading separately.",
+    "status": "recommended_not_applied_in_this_review"
+  },
+  "reviews": [
+    {
+      "id": "border-radius",
+      "profile": "desktop-light",
+      "status": "label_change_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-01/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "The primary field is labelled only Input despite representing the top-left corner. Change its visible and accessible label to Top-left radius (px), matching the three explicitly named corner options.",
+        "Desktop option pairs align; narrow options stack and the complete generated CSS is readable."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-border-radius-00.png",
+          "sha256": "0f5ab02d3302aa0046785ab519f57400ddb2169dfea7472acf7ec5f1fd16970a",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-border-radius-03.png",
+          "sha256": "314b18c5aa6b3b593fdde69e85365414e8f110dcb1fcf51168db3868124e5cd6",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "border-radius",
+      "profile": "narrow-dark",
+      "status": "label_change_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-01/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "The primary field is labelled only Input despite representing the top-left corner. Change its visible and accessible label to Top-left radius (px), matching the three explicitly named corner options.",
+        "Desktop option pairs align; narrow options stack and the complete generated CSS is readable."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-border-radius-00.png",
+          "sha256": "d8bc6f0bc80c5631beaebdb8f534b63d5f4ded658e3969a8280e40ae6c771d3d",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-border-radius-01.png",
+          "sha256": "617d8d0caa5b9857148ee81aa6b5cc1dc53438bef2aa1acbc423af6d2301633b",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-border-radius-02.png",
+          "sha256": "df063c99b5f670edcf1f2ea3404fb8279dd3d3568c7c0a8e30629c44ba7599bb",
+          "anchor": "field:bottom_left",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-border-radius-04.png",
+          "sha256": "e7bc2a64e0ad6454cbdafbb13a5f96efe2d9dd01f5226a2be96fc509f3341814",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "chmod-calculator",
+      "profile": "desktop-light",
+      "status": "no_visual_blocker_in_reviewed_views",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "Permissions and Input format are specific labels; output is separated as selectable structured text."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "Octal mode only; narrow JSON is scrolled and does not display every key at once."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-chmod-calculator-00.png",
+          "sha256": "08b88ac93336e708719e54908b97ea52dbbd74c181e6e8a3412a7bb746cf6431",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-chmod-calculator-03.png",
+          "sha256": "636e070a7c7af5c227386c79e95b50ec132275e57e7b0eb4eed791739ff11db4",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "chmod-calculator",
+      "profile": "narrow-dark",
+      "status": "no_visual_blocker_in_reviewed_views",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "Permissions and Input format are specific labels; output is separated as selectable structured text."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "Octal mode only; narrow JSON is scrolled and does not display every key at once."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-chmod-calculator-00.png",
+          "sha256": "bc40a827136fe2fb4a3006c16dab344bd605ae490a80f9379423bf71ddd96483",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-chmod-calculator-01.png",
+          "sha256": "5bf63491a20d6915dd647a08df715f023aa4732b6adce36001cdd7e54d832c22",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-chmod-calculator-03.png",
+          "sha256": "0e32ef5c91cc6c23e48f68ad9b7de46486186961dc7057bb657627830190914b",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "clamp-generator",
+      "profile": "desktop-light",
+      "status": "label_change_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "The primary Input label does not identify the minimum font size or px units once its hint is hidden by a value. Use Minimum font size (px).",
+        "Desktop fields align in two columns; narrow fields stack and generated CSS wraps within the result."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-clamp-generator-00.png",
+          "sha256": "cdb8885c7acd8de2f3b176796b16474b9bf8e93094c2575db7ca4469427eb1f4",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-clamp-generator-03.png",
+          "sha256": "b3f999aebaac4069f55129e93f21a8895f8825809285e7fe0c160982fc98d1fb",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "clamp-generator",
+      "profile": "narrow-dark",
+      "status": "label_change_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "The primary Input label does not identify the minimum font size or px units once its hint is hidden by a value. Use Minimum font size (px).",
+        "Desktop fields align in two columns; narrow fields stack and generated CSS wraps within the result."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-clamp-generator-00.png",
+          "sha256": "1ef4171fe8f19cb78d0154f373969fc06a75ca7de7017ec4928689babfa515b9",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-clamp-generator-01.png",
+          "sha256": "13687f39caf8fcde2e46d34a9d503bd58487e7f7f6a1ee791db32f91f93b631c",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-clamp-generator-02.png",
+          "sha256": "0c9dc676c4089ca9515e7ce6c82e1b823754792456132b8e2bf0c5e913399075",
+          "anchor": "field:max_width",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-clamp-generator-04.png",
+          "sha256": "0b13870f722d2a9acb04a8c030435fd06930cca85b283b67455486f2b1f874dc",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "color-tools",
+      "profile": "desktop-light",
+      "status": "polish_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "The opaque red swatch is accompanied by #FF0000, so color is not the only indication.",
+        "Use HEX color instead of generic Input for clearer accessible naming."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "The narrow result capture is internally scrolled, so not all converted formats appear simultaneously."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-color-tools-00.png",
+          "sha256": "7f194e90b3714c4c64a3b153d71b75b274d8ab7e0f5f88de0e13f58628401f81",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-color-tools-03.png",
+          "sha256": "1ee4ad1020de93bb12e5d7d2878aa5069b2fcba856b218d4439587918f82d1d6",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "color-tools",
+      "profile": "narrow-dark",
+      "status": "polish_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "The opaque red swatch is accompanied by #FF0000, so color is not the only indication.",
+        "Use HEX color instead of generic Input for clearer accessible naming."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "The narrow result capture is internally scrolled, so not all converted formats appear simultaneously."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-color-tools-00.png",
+          "sha256": "bda5ce493da0b6e2441083311003aad87cbe517412adc075a79c89f222f014f3",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-color-tools-03.png",
+          "sha256": "155423537c6bd34f01dce12018e6132a6f022321d6153e0d0ab844ec7084a2dd",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "contrast-checker",
+      "profile": "desktop-light",
+      "status": "label_change_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "Foreground black has a visible outlined swatch and HEX text; Background HEX is explicitly labelled.",
+        "Rename the primary Input field to Foreground HEX to distinguish the pair."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "Result captures show scrolled pass/threshold text rather than the leading numerical ratio; they do not visually verify the ratio line or every threshold at once."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-contrast-checker-00.png",
+          "sha256": "8500f6beab46455cbccf00495e32fbb46f6733d5c2364dad5488302f133a13d3",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-contrast-checker-03.png",
+          "sha256": "19120448433ca2bf9366f09248e5281a70cbca93dc855eadbc87789dda913265",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "contrast-checker",
+      "profile": "narrow-dark",
+      "status": "label_change_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "Foreground black has a visible outlined swatch and HEX text; Background HEX is explicitly labelled.",
+        "Rename the primary Input field to Foreground HEX to distinguish the pair."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "Result captures show scrolled pass/threshold text rather than the leading numerical ratio; they do not visually verify the ratio line or every threshold at once."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-contrast-checker-00.png",
+          "sha256": "34333c2ccc8ad96697ec9925971730e09b0b3461f2d541964670953368664bfc",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-contrast-checker-01.png",
+          "sha256": "9f4dc2d1c31c972293b6b76195cf4f16db8b22d19a5ea92e6ef5fe5adb1e723d",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-contrast-checker-03.png",
+          "sha256": "4b7e3cea64bf0356cf9ff0f905e83e1fe2bae7e48e1b418129c7dab60b6dd655",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "css-blob-generator",
+      "profile": "desktop-light",
+      "status": "no_visual_blocker_in_reviewed_views",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "Geometry and Color groups clearly distinguish dimensions from fill; the generated CSS is readable in Code."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "The native HTML shape preview was not rendered or accepted here; retained results show Code only."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-css-blob-generator-00.png",
+          "sha256": "ba03f021ed1e89449d69ab6a3f93f6d26da93e6facda1623694ebbb0bae229fd",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-css-blob-generator-01.png",
+          "sha256": "ddd0d48128e85dd2d7ad2f8731c7c699563f87679fa3fa59aceebddff39222cb",
+          "anchor": "primary-input",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-css-blob-generator-02.png",
+          "sha256": "c0e552662cf23bed6be4e5bb525dd4b578e83e30119346f0067b02f8b2d7e45d",
+          "anchor": "field:width",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/desktop-light-css-blob-generator-04.png",
+          "sha256": "4157e9b1e6512d493cc0318b27b7c817b711f0b92116495a52c94ee9157fc725",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "css-blob-generator",
+      "profile": "narrow-dark",
+      "status": "layout_change_requested",
+      "source_manifest": "artifacts/utilities-form-design/all-tools/batch-02/manifest.json",
+      "findings": [
+        "Inputs, grouped options, result actions and persistent Run footer remain legible without overlapping controls in the inspected views.",
+        "Geometry and Color groups clearly distinguish dimensions from fill; the generated CSS is readable in Code.",
+        "Copy result and Save result stack vertically in a narrow right-side child, wasting toolbar space. Apply the same flattened-button toolbar fix as palette-generator; use full available width for wrapping."
+      ],
+      "limitations": [
+        "Only the supplied fixture and captured scroll positions were inspected; popup interaction, alternate settings, errors and native clipboard/export were not exercised.",
+        "The native HTML shape preview was not rendered or accepted here; retained results show Code only."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-css-blob-generator-00.png",
+          "sha256": "9233bf78d23a48fd92d021e6f30093b3bc55138f39ff3445d07f9e177f10ba5d",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-css-blob-generator-01.png",
+          "sha256": "52e4fbfe7a71b1989722b0286ebb9c4fa888f06277f06d0791c240b684ac43e9",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-css-blob-generator-02.png",
+          "sha256": "308ddd698b8602424851c61c936e2b85c12c73faf21133d31946d7834638cc47",
+          "anchor": "field:width",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-css-blob-generator-03.png",
+          "sha256": "b9bb8adefddf7a6a4116165b01698455b7ef0a0529fe57d97331848f542fce84",
+          "anchor": "field:fill",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools/batch-02/narrow-dark-css-blob-generator-05.png",
+          "sha256": "a49723ee173145c03fbea5be2a6569e7189810173f9c3dd66579b6432034efe0",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    }
+  ]
+}

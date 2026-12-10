@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "all_registered_form_gpu_checks_passed_scoped_visual_review_only",
+  "scope": "Synthetic positive fixture per tool in an isolated egui GPU harness; real Run, result expectations, field and action reachability. No WindowServer interaction or installer validation.",
+  "acceptance_baseline": {
+    "utilities": 198,
+    "pdf_tools": 4,
+    "total": 202,
+    "inventory": 548,
+    "additional_source_candidates": 34
+  },
+  "coverage": {
+    "registered_ids": 232,
+    "cases": 464,
+    "profiles": {
+      "desktop-light": {
+        "cases": 232,
+        "logical_size": [
+          960,
+          760
+        ],
+        "raster_size": [
+          1200,
+          950
+        ]
+      },
+      "narrow-dark": {
+        "cases": 232,
+        "logical_size": [
+          360,
+          640
+        ],
+        "raster_size": [
+          450,
+          800
+        ]
+      }
+    },
+    "zoom_factor": 1.25,
+    "duplicate_id_profile_pairs": 0,
+    "missing_registry_ids": [],
+    "unexpected_ids": [],
+    "registry_modules": [
+      "text",
+      "data",
+      "numbers",
+      "security",
+      "developer",
+      "network_random",
+      "statistics",
+      "business",
+      "text_extra",
+      "mock_data",
+      "xml",
+      "everyday_numbers",
+      "network_extra",
+      "design_generators",
+      "text_codecs",
+      "business_metrics",
+      "financial_math",
+      "request_tools"
+    ],
+    "fixture_catalogues": 17,
+    "fixture_positive_cases": 364,
+    "fixture_ids_match_registry": true,
+    "sorted_ids_sha256": "af8b90fc0f161976540b06403c9a318b2d61acbbff3bd5961f31b8da6ad78548"
+  },
+  "test_executable_sha256": "b9dee25be4fc9b4e0765b45cf6c7ede449534f009edf84995ea1e92142ebe94d",
+  "source_sha256": {
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+    "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+    "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+    "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+    "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "5ab6e2a72f23590e7ecb711e527aa9c10076f395b94b755ad2b2e887977b6189",
+    "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+    "src/utilities_form_style.rs": "f08289dec37797d24ddd2cebe1f29d1866d018846eb89486002e22d1ab6891d9",
+    "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+    "src/utilities_forms_visual_tests.rs": "149594b65f691c3dbc2ad2bdde455b6a589f434e2129e61fbd2a142e8ef55701",
+    "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+    "src/utilities_tests.rs": "a5e7652b189ab1f7ca753f12a41de146d1b3b954826794ea375993137c8ad073"
+  },
+  "verification": {
+    "all_manifests_same_executable_and_source": true,
+    "recorded_source_hashes_match_worktree": true,
+    "every_case_engine_check_passed": true,
+    "every_anchor_rendered": true,
+    "every_retained_image_hash_and_size_verified": true
+  },
+  "manifests": [
+    {
+      "path": "artifacts/utilities-form-design/review-05/manifest.json",
+      "sha256": "d4db30e7ac0beb075322c4785f215271e8a274a4038359fbcd4135e03124557f",
+      "ids": 16,
+      "cases": 32,
+      "status": "rendered_pending_human_review"
+    },
+    {
+      "path": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "sha256": "817900286760bd8f3803cc73edf77a541f2605c97d2c57e9b9a0c0bd8763692a",
+      "ids": 108,
+      "cases": 216,
+      "status": "rendered_pending_human_review"
+    },
+    {
+      "path": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "sha256": "8b43420bcc42ae288c2dd5d63c94b3e922a35a5fcb2f06768efb69bf52b32af2",
+      "ids": 108,
+      "cases": 216,
+      "status": "rendered_pending_human_review"
+    }
+  ],
+  "run_report": {
+    "path": "artifacts/utilities-form-design/all-tools-final/report.json",
+    "sha256": "6447d9f6bbaf9be0490aa14ad06c30f5c0c7fac2457bcae6f13c3a68c4cf978c",
+    "status": "gpu_checks_complete_human_review_pending",
+    "batch_exit_codes": [
+      0,
+      0
+    ]
+  },
+  "artifacts": {
+    "rendered_anchors": 2378,
+    "retained_anchor_references": 2318,
+    "secret_result_anchors_not_retained": 60,
+    "retained_image_files": 1165,
+    "distinct_image_hashes": 1162,
+    "retained_image_bytes": 52985165,
+    "policy": "Consecutive identical frames share PNGs; generated-secret result pixels are not retained. Existing artifacts only; no recapture or build."
+  },
+  "scoped_visual_review": {
+    "reviewed_ids": 22,
+    "reviewed_id_profile_cases": 44,
+    "reviewer_type": "Codex image inspection, not owner sign-off",
+    "receipts": [
+      {
+        "path": "docs/testing/tool-form-final-text-review.json",
+        "sha256": "aa2cfd5f7b8172e372c60898f5955bf78cb0f42d2a71850f0f034783f1acb702",
+        "ids": [
+          "uppercase"
+        ]
+      },
+      {
+        "path": "docs/testing/tool-form-final-data-security-review.json",
+        "sha256": "1118acf2157f09e8b50a1bf9d8b3a81ec5e80348085fd95fbabebb13d9ddd6d5",
+        "ids": [
+          "curl-generator",
+          "decrypt-text",
+          "encrypt-text",
+          "json-diff",
+          "json-path",
+          "semver-calculator"
+        ]
+      },
+      {
+        "path": "docs/testing/tool-form-final-calculators-review.json",
+        "sha256": "b1f775256d3fe22e61246381d18cd741e6743e311badd573cad6bd08e163a2b7",
+        "ids": [
+          "area-converter",
+          "average-calculator",
+          "compound-interest",
+          "roi-calculator"
+        ]
+      },
+      {
+        "path": "docs/testing/tool-form-final-design-review.json",
+        "sha256": "21fdf96854d12b995cabb8817a19495bc427336a3cf1b9c41cc16303511b38e1",
+        "ids": [
+          "clamp-generator",
+          "contrast-checker",
+          "css-blob-generator",
+          "css-button-generator",
+          "palette-generator"
+        ]
+      },
+      {
+        "path": "docs/testing/tool-form-final-batch-review.json",
+        "sha256": "071ccd56ffac4d7ed271d7a361e76a9f59ce16f5f84d4c218266d833f08e189f",
+        "ids": [
+          "csv-sort-filter",
+          "gradient-generator",
+          "jwt-generator",
+          "mesh-gradient-generator",
+          "salary-calculator",
+          "sql-insert-generator"
+        ]
+      }
+    ],
+    "remaining_ids_without_current_scoped_visual_receipt": 210,
+    "observations": "Current scoped reviews record no blocking issue in inspected views. Narrow mesh density, long result clipping, raw-output density and native Design previews remain explicitly limited in their individual receipts."
+  },
+  "fixture_sources": [
+    {
+      "path": "docs/testing/utilities-text-security.json",
+      "sha256": "4d09fb0a922bfc260a097f134934c2c05fa36b8ef792d11a270112f7a4ead047"
+    },
+    {
+      "path": "docs/testing/utilities-data.json",
+      "sha256": "6285e1a2aa6648d5afd1a18226072c1c79e4e4d8e1ceb067ae5f4f1ae6cc049c"
+    },
+    {
+      "path": "docs/testing/utilities-numbers.json",
+      "sha256": "50e921c41264083919b4da809490c1a0848eb55e74bfd3875b1caffdef0de9db"
+    },
+    {
+      "path": "docs/testing/utilities-developer.json",
+      "sha256": "673697965e25de33484abc5132885b8d4572197be3e3e6269bbb13405bb754bb"
+    },
+    {
+      "path": "docs/testing/utilities-network-random.json",
+      "sha256": "64d98bc35ccc7b8f749b0aa2b5d9564aad25bea3390389fefbe3cc68213c427f"
+    },
+    {
+      "path": "docs/testing/utilities-statistics.json",
+      "sha256": "2af9006d5a1ac595e704d740609add4c990678e6d4fbd3bce4f7f6d0e60be3ee"
+    },
+    {
+      "path": "docs/testing/utilities-business.json",
+      "sha256": "01d9e346dccca7683d50a44bf00d5077902a3c4db2db4fa794823b21ffa929cf"
+    },
+    {
+      "path": "docs/testing/utilities-mock-data.json",
+      "sha256": "765d90487c452ad9c006253e2bf39e5c3093c59ea10a3225e002d74068fabf47"
+    },
+    {
+      "path": "docs/testing/utilities-text-extra.json",
+      "sha256": "954fc8604a34ce526175f798273349acd12b23a6a0450e61f875a318df874dc7"
+    },
+    {
+      "path": "docs/testing/utilities-xml.json",
+      "sha256": "f602126385fb8c38a44a95bfc26c5a1f50f9d8b4cb79f5d554202a0bac52db02"
+    },
+    {
+      "path": "docs/testing/utilities-network-extra.json",
+      "sha256": "7e5f93b9a29f57fc8d1e8c769d8befe80ae4ea9e8189312db2a37d75c1b2bb01"
+    },
+    {
+      "path": "docs/testing/utilities-everyday-numbers.json",
+      "sha256": "5b69a99f65d8a3bcdd6e1f51cdf41b453a4543ab16434772abd9395ab0840085"
+    },
+    {
+      "path": "docs/testing/utilities-design-generators.json",
+      "sha256": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954"
+    },
+    {
+      "path": "docs/testing/utilities-text-codecs.json",
+      "sha256": "14426fadb07e1b5c03c8f164fe73294ba4c3557c7e1cb376e94f71af2f86ddf1"
+    },
+    {
+      "path": "docs/testing/utilities-business-metrics.json",
+      "sha256": "a2d75dabf148e80f38bef2b82ea6383f281023681d306d373c5a98e71a0d5469"
+    },
+    {
+      "path": "docs/testing/utilities-financial-math.json",
+      "sha256": "1ab94ddde6673f8e786b5228cd5e983427272b65acb99844f9b3b7792aacb785"
+    },
+    {
+      "path": "docs/testing/utilities-request-tools.json",
+      "sha256": "acb85528875977b3dd3de23603938eb527000a05a3eb17ceffa30071265a984a"
+    }
+  ],
+  "limitations": [
+    "GPU checks are not native mouse, trackpad, keyboard, touch, popup or operating-system file-picker acceptance.",
+    "One synthetic positive form state per tool/profile; not all fixture cases, options, invalid inputs, boundary cases or long results.",
+    "364 fixture cases are a schema coverage cross-check here; candidate execution is recorded separately in utilities-232-host-catalogue-receipt.json.",
+    "Only 22 tools have current scoped image-review receipts; all 232 forms are not visually approved. Raw manifest human_review fields remain pending.",
+    "Native HTML/CSS/palette previews, clipboard/export behavior, Android and Windows interaction are not established by these captures.",
+    "No new Mac DMG, installed app, Windows installer or Android APK was built or delivered by this validation.",
+    "Completed inventory baseline remains 202/548; final native acceptance, packaging and security audit remain separate gates."
+  ],
+  "current_debug_build_receipt": "docs/testing/utilities-232-form-build-receipt.json",
+  "latest_native_attempt": {
+    "report": "artifacts/utilities-dashboard-native/run-aatnym75/report.json",
+    "sha256": "13c208cfe8b72eac8640131b55e219fb164c8e860be677a5217dd0a00fb1b4ef",
+    "status": "failed",
+    "binarySha256": "a8f25a080ed96ab6dd53f640fa28e3c7e7d053d41fcf855db9d26c4ffe55a947",
+    "nativeInteractionAccepted": false,
+    "nativeRunCalls": 0,
+    "error": "Owned candidate activation failed",
+    "activationFailureReason": "Owned window did not become foreground and unobscured",
+    "capturedBeforeStop": [
+      "desktop-light.png",
+      "desktop-dark.png",
+      "narrow-request-light.png",
+      "narrow-request-dark.png"
+    ],
+    "scope": "Owned-candidate guard refused further input after foreground ownership was lost. Initial captures do not establish native interaction acceptance. Design sequence did not run in this attempt.",
+    "capture_limit": "Requested desktop-dark capture is byte-identical to desktop-light; a repaint race means desktop dark is not verified. Captured viewport subsets are not all-dashboard coverage.",
+    "identical_desktop_capture_sha256": "d7a595da3b0d71f87b8b8c62a2a89d58e0485c19f66ca0db7dcd15d11f8b3005",
+    "theme_capture_followup": "docs/testing/utilities-dashboard-theme-capture-review.json"
+  }
+}

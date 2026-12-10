@@ -30,9 +30,13 @@ mod global_dictation;
 mod home;
 mod home_fonts;
 mod home_view;
+mod html_presentation;
+mod html_presentation_ui;
 mod icon_data;
 mod icons;
 mod image_view;
+#[cfg(test)]
+mod interleave_host_tests;
 mod latex;
 mod latex_ui;
 mod local_folders;
@@ -43,6 +47,14 @@ mod media_view;
 mod mobile;
 mod mobile_forms;
 mod office_preview;
+#[cfg(test)]
+mod pdf_dialog_layout_tests;
+#[cfg(test)]
+mod pdf_properties_layout_tests;
+mod pdf_tool_catalogue;
+mod pdf_tools_dashboard;
+#[cfg(test)]
+mod pdf_watermark_layout_tests;
 mod platform_paths;
 mod reader_memory;
 mod reader_tabs;
@@ -53,6 +65,7 @@ mod storage;
 mod theme_button;
 mod ui_kit;
 mod utilities;
+mod utilities_design_preview;
 mod video_editor;
 mod video_pipeline;
 mod video_preview;
@@ -82,6 +95,7 @@ struct Polymath {
     mobile: mobile::MobileState,
     reader: pdfcraft_ui_egui::PdfCraftApp,
     source: Option<source_view::SourceFile>,
+    html_viewer: html_presentation_ui::HtmlViewer,
     latex: latex::Compiler,
     latex_ready: Option<latex::CompiledPdf>,
     latex_previews: HashMap<pdfcraft_engine::DocId, String>,
@@ -106,6 +120,7 @@ struct Polymath {
     video_editor: video_editor::VideoEditor,
     compressor: compress_view::CompressView,
     utilities: utilities::Utilities,
+    pdf_tools: pdf_tools_dashboard::PdfToolsDashboard,
     #[cfg(not(target_os = "android"))]
     android_files: android_files::AndroidFiles,
     whiteboard: whiteboard::Whiteboard,
@@ -154,6 +169,7 @@ struct Polymath {
 impl Polymath {
     fn close_main_window(&mut self, ctx: &egui::Context) -> bool {
         self.video_editor.stop_preview();
+        self.html_viewer.hide();
         if cfg!(target_os = "macos")
             && (self.clipboard_history.menu_bar_available() || self.global_dictation.running())
         {
@@ -359,6 +375,7 @@ impl Polymath {
             mobile: mobile::MobileState::default(),
             reader,
             source: None,
+            html_viewer: html_presentation_ui::HtmlViewer::default(),
             latex: latex::Compiler::default(),
             latex_ready: None,
             latex_previews: HashMap::new(),
@@ -383,6 +400,7 @@ impl Polymath {
             video_editor: video_editor::VideoEditor::new(),
             compressor: compress_view::CompressView::default(),
             utilities: utilities::Utilities::default(),
+            pdf_tools: pdf_tools_dashboard::PdfToolsDashboard::default(),
             whiteboard: whiteboard::Whiteboard::default(),
             active: Workspace::Home,
             next: None,
@@ -535,6 +553,10 @@ impl Polymath {
         }
         self.pending_editor_close = None;
         if self.active == Workspace::Reader && w != Workspace::Reader {
+            if let Some(state) = self.source.as_mut().and_then(|source| source.html.as_mut()) {
+                state.end_show();
+            }
+            self.html_viewer.hide();
             if let Some(media) = &mut self.media {
                 media.pause();
                 if media.fullscreen {
@@ -593,6 +615,7 @@ impl Polymath {
                 }
             }
             Workspace::Tools => {
+                self.pdf_tools.browse();
                 self.reader.host_read_only = false;
                 self.reader.host_tabs = false;
                 self.reader.host_tools_workspace = true;
@@ -739,6 +762,7 @@ impl Polymath {
                 return Err(format!("File not found: {path}"));
             }
             self.activate(Workspace::Tools, ctx);
+            self.pdf_tools.hide();
             self.reader.open_recent(path);
             self.reader.mode = pdfcraft_ui_egui::Mode::Edit;
             self.reader.default_mode = pdfcraft_ui_egui::Mode::Edit;
@@ -1349,7 +1373,14 @@ impl eframe::App for Polymath {
         if open {
             ctx.data_mut(|d| d.insert_temp(egui::Id::new("polymath-open"), true));
         }
-        for f in std::mem::take(&mut raw.dropped_files) {
+        // Combine owns its drop target: let Reader's veil add the scans to its
+        // staged list instead of opening separate document tabs in the host.
+        let host_drops = if self.active == Workspace::Tools && self.reader.combine_showing() {
+            Vec::new()
+        } else {
+            std::mem::take(&mut raw.dropped_files)
+        };
+        for f in host_drops {
             if let Some(path) = f.path().to_str() {
                 let result = if self.active == Workspace::Compress {
                     self.compressor.add(std::path::PathBuf::from(path))
@@ -1522,6 +1553,13 @@ impl eframe::App for Polymath {
             } else {
                 self.pick(false, frame, ctx);
             }
+        }
+        // Native child input can arrive without an egui paint pass.
+        if self.active == Workspace::Utilities {
+            self.html_viewer
+                .poll_state(ctx, self.utilities.preview_state_mut());
+        } else {
+            self.html_viewer.poll(ctx, self.source.as_mut());
         }
         self.poll_control(ctx, frame);
         // Opening is asynchronous and must finish even after selecting another preview/editor.
@@ -1773,6 +1811,7 @@ impl eframe::App for Polymath {
             craft_quit::quit();
         }
         self.dialogs.show(frame, self.writer.dialog_host_mut());
+
         self.collect_shots(ctx);
         // Complete the shared runtime lifecycle even while the native window is hidden.
         // Every root close uses Polymath's combined unsaved-work guard, never one editor's.
@@ -1788,6 +1827,7 @@ impl eframe::App for Polymath {
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         craft::ui::shell::embed::before_ui(ui.ctx(), frame);
+        html_presentation_ui::begin_frame(ui.ctx());
         ui.ctx().data_mut(|data| {
             data.remove::<(String, egui::Rect)>(egui::Id::new("phone-selection-target"));
         });
@@ -1841,6 +1881,10 @@ impl eframe::App for Polymath {
                     && self.media.is_none()
                     && self.image_preview.is_none()
                     && (self.archive_preview.is_none() && self.epub_preview.is_none())
+                    || self
+                        .source
+                        .as_ref()
+                        .is_some_and(|source| source.html_presenting())
                     || self.media.as_ref().is_some_and(|media| media.fullscreen)
                     || self
                         .epub_preview
@@ -1886,10 +1930,11 @@ impl eframe::App for Polymath {
                 Workspace::Home if self.mobile.enabled => self.mobile_home(ui, frame),
                 Workspace::Home => self.home(ui, frame),
                 Workspace::Reader => self.reader_content_ui(ui, frame),
-                Workspace::Tools => {
+                Workspace::Tools if self.mobile.enabled => {
                     self.reader.ui(ui, frame);
                     self.selected_text_speech(ui.ctx(), true);
                 }
+                Workspace::Tools => self.pdf_tools_ui(ui, frame),
                 Workspace::Writer => {
                     self.writer.ui(ui);
                 }
@@ -1944,7 +1989,10 @@ impl eframe::App for Polymath {
                 Workspace::Compress => self.compressor.show(ui, frame, self.dark),
                 Workspace::Utilities => {
                     self.utilities
-                        .show(ui, frame, self.dark, self.mobile.enabled)
+                        .show(ui, frame, self.dark, self.mobile.enabled);
+                    if let Some(workspace) = self.utilities.take_workspace_request() {
+                        self.activate(workspace, ui.ctx());
+                    }
                 }
                 Workspace::Whiteboard => self.whiteboard.show(ui, frame, self.dark),
                 Workspace::Android => {
@@ -2252,6 +2300,36 @@ impl eframe::App for Polymath {
         }
         self.issue_shots(ui.ctx());
         self.dialogs.show(frame, self.writer.dialog_host_mut());
+        let html_allowed = !self.voice.panel_open
+            && !self.ai.visible
+            && self.notice.is_none()
+            && self.external_link.is_none()
+            && self.pending_editor_close.is_none()
+            && !self.quit_requested
+            && self.picker.is_none();
+        if self.active == Workspace::Utilities {
+            let key = self
+                .utilities
+                .preview_key()
+                .map(str::to_owned)
+                .unwrap_or_default();
+            self.html_viewer.sync_state(
+                ui.ctx(),
+                frame,
+                &key,
+                self.utilities.preview_state_mut(),
+                html_allowed,
+            );
+        } else {
+            self.html_viewer.sync(
+                ui.ctx(),
+                frame,
+                self.source.as_mut(),
+                html_allowed
+                    && self.active == Workspace::Reader
+                    && self.reader_secondary_tab.is_none(),
+            );
+        }
         ui.ctx()
             .send_viewport_cmd(egui::ViewportCommand::Title(format!(
                 "Polymath — {}",
@@ -2354,6 +2432,12 @@ pub fn run_desktop() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport,
         renderer: eframe::Renderer::Glow,
+        // Keep window/egui persistence beside the selected application data.
+        // Native acceptance runs use a fresh private directory; loading the
+        // normal app's saved fullscreen state would contaminate those runs.
+        persistence_path: std::env::var_os("POLYMATH_DATA_DIR")
+            .map(|path| std::path::PathBuf::from(path).join("eframe.ron")),
+        persist_window: std::env::var_os("POLYMATH_NO_PREFS").is_none(),
         ..Default::default()
     };
     eframe::run_native(

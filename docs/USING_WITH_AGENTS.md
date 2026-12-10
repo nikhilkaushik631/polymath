@@ -49,6 +49,7 @@ Full engine/control references remain in the sibling projects:
 | `app.preview` | `{path}` | View a local PDF, office, image, media, archive, source or text file read-only in Reader; office conversion stays in memory |
 | `app.utilities.list` | `{}` | List implemented tool IDs, names, categories, descriptions, input labels and option keys/defaults |
 | `app.utilities.inspect` | `{}` | Inspect selected ID, running status, tool count, complete output, output extension, error and unsaved-work state |
+| `app.utilities.reset` | `{id}` | Explicitly discard that open tool’s scratch input, options and result; preserves other drafts and refuses while an operation is running |
 | `app.utilities.open` | `{id, input?: string, parameters?: {key:string}}` | Select a tool and optionally replace its input or merge explicit option values; opens Utilities without starting execution |
 | `app.utilities.run` | `{id, input?: string, parameters?: {key:string}}` | Select/configure the tool and start asynchronous local execution; poll `app.utilities.inspect` for completion |
 | `app.video.inspect` | `{}` | Inspect the Video editor timeline, audio choice and export state |
@@ -71,6 +72,7 @@ Full engine/control references remain in the sibling projects:
 | `app.latex.compile` / `app.latex.inspect` | `{path?:"/absolute/main.tex"}` / `{}` | Explicit local Mac LaTeX build; inspect asynchronous status and preview IDs |
 | `app.latex.cancel` | `{}` | Stop the active LaTeX compilation |
 | `app.latex.preview` / `app.latex.save` | `{path?:"/absolute/main.tex"}` | Show the latest compiled PDF or open its native Save PDF dialog |
+| `app.html.inspect` | `{}` | Inspect active HTML preview/presentation state, zero-based slide, total, errors and native ready/visible status; preview starts only through its explicit Reader action |
 | `app.source.goto` | `{line: 75}` | Jump to a one-based line in the active read-only source preview |
 | `app.media.inspect` | `{}` | Inspect the active audio/video file, codec, duration, playback state and folder queue summary |
 | `app.media.queue` | `{offset?: number, limit?: number}` | List up to 100 local queue entries per call, including real music tags when present |

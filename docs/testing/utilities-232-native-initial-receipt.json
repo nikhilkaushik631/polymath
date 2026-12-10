@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-11",
+  "status": "failed",
+  "report": "artifacts/utilities-all-forms-native/run-ditwywh0/report.json",
+  "binarySha256": "45a8b023f8383e34284600832fd94477919ce00d6dd0af025cac59bc1102f586",
+  "harnessSha256": "9d4dc225d6dc9f598763d870fbf089f6d50d19a7a922723d1c320c1043066ac1",
+  "scope": "One API-prepared fixture per new tool; Run activated by guarded native pointer input;45second per-case allowance.",
+  "passedTools": [
+    "simple-interest",
+    "compound-interest",
+    "inflation-calculator",
+    "savings-goal",
+    "sip-calculator",
+    "github-url-parser"
+  ],
+  "failedCases": [
+    {
+      "id": "cagr-calculator",
+      "error": "Native capture/input/OCR helper failed",
+      "durationSeconds": 1.1,
+      "scrollSteps": null,
+      "runPoint": null
+    },
+    {
+      "id": "rule-of-72",
+      "error": "Candidate deadline exceeded",
+      "durationSeconds": 45.083,
+      "scrollSteps": 0,
+      "runPoint": [
+        424.0,
+        560.8
+      ]
+    },
+    {
+      "id": "curl-generator",
+      "error": "TimeoutExpired",
+      "durationSeconds": 45.004,
+      "scrollSteps": null,
+      "runPoint": null
+    },
+    {
+      "id": "fetch-generator",
+      "error": "TimeoutExpired",
+      "durationSeconds": 45.003,
+      "scrollSteps": null,
+      "runPoint": null
+    },
+    {
+      "id": "axios-generator",
+      "error": "TimeoutExpired",
+      "durationSeconds": 45.004,
+      "scrollSteps": null,
+      "runPoint": null
+    },
+    {
+      "id": "httpie-generator",
+      "error": "TimeoutExpired",
+      "durationSeconds": 45.004,
+      "scrollSteps": null,
+      "runPoint": null
+    },
+    {
+      "id": "url-cleaner",
+      "error": "Native input refused; no event posted",
+      "durationSeconds": 12.323,
+      "scrollSteps": null,
+      "runPoint": null
+    }
+  ],
+  "nativeRunCalls": 7,
+  "apiRunCalls": 0,
+  "limitations": [
+    "No native batch acceptance: seven failures require diagnosis.",
+    "Fixture setup is API-driven; does not establish native option editing.",
+    "No image review for new13: safe-representative allowlist did not retain these forms.",
+    "No package or security-audit clearance."
+  ]
+}

@@ -1,0 +1,796 @@
+{
+  "schemaVersion": 1,
+  "status": "registered_source_candidate",
+  "scope": "Four isolated supplied-input helpers; not registered or verified against Rust, host UI, native app or package. Existing accepted counts unchanged.",
+  "reference": "Independent Python datetime/calendar date arithmetic, integer seconds/divmod, Decimal(precision=60, ROUND_HALF_UP) tax calculations, and hand-reviewed cheque phrases. Full JSON contracts; no Rust output was used to generate expectations.",
+  "cases": [
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "2000-01-01",
+        "as_of": "2026-01-01",
+        "leap_day": "February 28"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "2000-01-01",
+        "as_of_date": "2026-01-01",
+        "leap_day_rule": "February 28",
+        "years": 26,
+        "months": 0,
+        "days": 0,
+        "total_days": 9497,
+        "completed_weeks": 1356,
+        "remaining_days_after_weeks": 5,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "2000-02-29",
+        "as_of": "2023-02-28",
+        "leap_day": "February 28"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "2000-02-29",
+        "as_of_date": "2023-02-28",
+        "leap_day_rule": "February 28",
+        "years": 23,
+        "months": 0,
+        "days": 0,
+        "total_days": 8400,
+        "completed_weeks": 1200,
+        "remaining_days_after_weeks": 0,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "2000-02-29",
+        "as_of": "2023-02-28",
+        "leap_day": "March 1"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "2000-02-29",
+        "as_of_date": "2023-02-28",
+        "leap_day_rule": "March 1",
+        "years": 22,
+        "months": 11,
+        "days": 27,
+        "total_days": 8400,
+        "completed_weeks": 1200,
+        "remaining_days_after_weeks": 0,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "2000-02-29",
+        "as_of": "2023-03-01",
+        "leap_day": "March 1"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "2000-02-29",
+        "as_of_date": "2023-03-01",
+        "leap_day_rule": "March 1",
+        "years": 23,
+        "months": 0,
+        "days": 0,
+        "total_days": 8401,
+        "completed_weeks": 1200,
+        "remaining_days_after_weeks": 1,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "2023-01-31",
+        "as_of": "2023-03-30",
+        "leap_day": "February 28"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "2023-01-31",
+        "as_of_date": "2023-03-30",
+        "leap_day_rule": "February 28",
+        "years": 0,
+        "months": 1,
+        "days": 30,
+        "total_days": 58,
+        "completed_weeks": 8,
+        "remaining_days_after_weeks": 2,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "2024-02-29",
+        "as_of": "2024-02-29",
+        "leap_day": "March 1"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "2024-02-29",
+        "as_of_date": "2024-02-29",
+        "leap_day_rule": "March 1",
+        "years": 0,
+        "months": 0,
+        "days": 0,
+        "total_days": 0,
+        "completed_weeks": 0,
+        "remaining_days_after_weeks": 0,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "0001-01-01",
+        "as_of": "9999-12-31",
+        "leap_day": "February 28"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "0001-01-01",
+        "as_of_date": "9999-12-31",
+        "leap_day_rule": "February 28",
+        "years": 9998,
+        "months": 11,
+        "days": 30,
+        "total_days": 3652058,
+        "completed_weeks": 521722,
+        "remaining_days_after_weeks": 4,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "1900-02-28",
+        "as_of": "1900-03-01",
+        "leap_day": "February 28"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "1900-02-28",
+        "as_of_date": "1900-03-01",
+        "leap_day_rule": "February 28",
+        "years": 0,
+        "months": 0,
+        "days": 1,
+        "total_days": 1,
+        "completed_weeks": 0,
+        "remaining_days_after_weeks": 1,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "age-calculator",
+      "input": "",
+      "parameters": {
+        "birth": "2000-02-28",
+        "as_of": "2000-03-01",
+        "leap_day": "February 28"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "birth_date": "2000-02-28",
+        "as_of_date": "2000-03-01",
+        "leap_day_rule": "February 28",
+        "years": 0,
+        "months": 0,
+        "days": 2,
+        "total_days": 2,
+        "completed_weeks": 0,
+        "remaining_days_after_weeks": 2,
+        "calendar_rule": "Completed birthdays use the selected Feb 29 rule. From the last birthday, take up to 11 whole months (clamp to the destination month's last day), then remaining calendar days. Date intervals exclude the as-of date; no time of day or timezone is used."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "1234.56",
+        "numbering": "International",
+        "currency": "INR"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "1234.56",
+        "currency": "INR",
+        "numbering": "International",
+        "words": "one thousand two hundred thirty-four rupees and fifty-six paise only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "12345678.01",
+        "numbering": "International",
+        "currency": "USD"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "12345678.01",
+        "currency": "USD",
+        "numbering": "International",
+        "words": "twelve million three hundred forty-five thousand six hundred seventy-eight US dollars and one cent only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "12345678.01",
+        "numbering": "Indian",
+        "currency": "INR"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "12345678.01",
+        "currency": "INR",
+        "numbering": "Indian",
+        "words": "one crore twenty-three lakh forty-five thousand six hundred seventy-eight rupees and one paisa only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "1.01",
+        "numbering": "International",
+        "currency": "GBP"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "1.01",
+        "currency": "GBP",
+        "numbering": "International",
+        "words": "one pound sterling and one penny only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "2.02",
+        "numbering": "International",
+        "currency": "GBP"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "2.02",
+        "currency": "GBP",
+        "numbering": "International",
+        "words": "two pounds sterling and two pence only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "0",
+        "numbering": "Indian",
+        "currency": "EUR"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "0.00",
+        "currency": "EUR",
+        "numbering": "Indian",
+        "words": "zero euros and zero cents only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "1",
+        "numbering": "International",
+        "currency": "EUR"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "1.00",
+        "currency": "EUR",
+        "numbering": "International",
+        "words": "one euro and zero cents only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "0.01",
+        "numbering": "International",
+        "currency": "USD"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "0.01",
+        "currency": "USD",
+        "numbering": "International",
+        "words": "zero US dollars and one cent only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "999999999999.99",
+        "numbering": "Indian",
+        "currency": "INR"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "999999999999.99",
+        "currency": "INR",
+        "numbering": "Indian",
+        "words": "ninety-nine thousand nine hundred ninety-nine crore ninety-nine lakh ninety-nine thousand nine hundred ninety-nine rupees and ninety-nine paise only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "amount-in-words",
+      "input": "",
+      "parameters": {
+        "amount": "1000000",
+        "numbering": "Indian",
+        "currency": "INR"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "amount": "1000000.00",
+        "currency": "INR",
+        "numbering": "Indian",
+        "words": "ten lakh rupees and zero paise only",
+        "convention": "English words with hyphenated tens; no 'and' within whole-number groups. Major and minor units are always written, including zero. Hundredths are exact; no rounding or currency conversion. Indian grouping uses crore, lakh and thousand."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Clock difference",
+        "first": "08:00:00",
+        "second": "09:30:00",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Clock difference",
+        "start": "08:00:00",
+        "end": "09:30:00",
+        "clock_day_rule": "Same day",
+        "end_day_offset": 0,
+        "duration": "01:30:00",
+        "total_seconds": 5400,
+        "convention": "Same day returns end minus start, which may be negative. Next occurrence adds one day only when end precedes start; equal clocks mean zero. Clock times have no date or timezone."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Clock difference",
+        "first": "23:59:59",
+        "second": "00:00:00",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Clock difference",
+        "start": "23:59:59",
+        "end": "00:00:00",
+        "clock_day_rule": "Same day",
+        "end_day_offset": 0,
+        "duration": "-23:59:59",
+        "total_seconds": -86399,
+        "convention": "Same day returns end minus start, which may be negative. Next occurrence adds one day only when end precedes start; equal clocks mean zero. Clock times have no date or timezone."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Clock difference",
+        "first": "23:59:59",
+        "second": "00:00:00",
+        "clock_day": "Next occurrence"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Clock difference",
+        "start": "23:59:59",
+        "end": "00:00:00",
+        "clock_day_rule": "Next occurrence",
+        "end_day_offset": 1,
+        "duration": "00:00:01",
+        "total_seconds": 1,
+        "convention": "Same day returns end minus start, which may be negative. Next occurrence adds one day only when end precedes start; equal clocks mean zero. Clock times have no date or timezone."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Clock difference",
+        "first": "00:00:00",
+        "second": "00:00:00",
+        "clock_day": "Next occurrence"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Clock difference",
+        "start": "00:00:00",
+        "end": "00:00:00",
+        "clock_day_rule": "Next occurrence",
+        "end_day_offset": 0,
+        "duration": "00:00:00",
+        "total_seconds": 0,
+        "convention": "Same day returns end minus start, which may be negative. Next occurrence adds one day only when end precedes start; equal clocks mean zero. Clock times have no date or timezone."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Shift clock",
+        "first": "00:00:00",
+        "second": "-00:00:01",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Shift clock",
+        "start": "00:00:00",
+        "offset": "-00:00:01",
+        "clock": "23:59:59",
+        "day_offset": -1,
+        "offset_seconds": -1,
+        "convention": "First is a 24-hour clock; second is a signed duration. Day offset is relative to the starting day. No date, timezone or daylight-saving adjustment."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Shift clock",
+        "first": "23:30:00",
+        "second": "49:00:00",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Shift clock",
+        "start": "23:30:00",
+        "offset": "49:00:00",
+        "clock": "00:30:00",
+        "day_offset": 3,
+        "offset_seconds": 176400,
+        "convention": "First is a 24-hour clock; second is a signed duration. Day offset is relative to the starting day. No date, timezone or daylight-saving adjustment."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Shift clock",
+        "first": "12:00:00",
+        "second": "-999999:59:59",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Shift clock",
+        "start": "12:00:00",
+        "offset": "-999999:59:59",
+        "clock": "20:00:01",
+        "day_offset": -41667,
+        "offset_seconds": -3599999999,
+        "convention": "First is a 24-hour clock; second is a signed duration. Day offset is relative to the starting day. No date, timezone or daylight-saving adjustment."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Add durations",
+        "first": "-00:30:00",
+        "second": "00:45:00",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Add durations",
+        "first": "-00:30:00",
+        "second": "00:45:00",
+        "duration": "00:15:00",
+        "total_seconds": 900,
+        "convention": "Signed durations with unlimited day rollover within the input bound of 999999:59:59 each. Subtract means first minus second. Whole seconds only."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Subtract durations",
+        "first": "999999:59:59",
+        "second": "-999999:59:59",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Subtract durations",
+        "first": "999999:59:59",
+        "second": "-999999:59:59",
+        "duration": "1999999:59:58",
+        "total_seconds": 7199999998,
+        "convention": "Signed durations with unlimited day rollover within the input bound of 999999:59:59 each. Subtract means first minus second. Whole seconds only."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "time-calculator",
+      "input": "",
+      "parameters": {
+        "operation": "Subtract durations",
+        "first": "-00:00:00",
+        "second": "00:00:00",
+        "clock_day": "Same day"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "operation": "Subtract durations",
+        "first": "00:00:00",
+        "second": "00:00:00",
+        "duration": "00:00:00",
+        "total_seconds": 0,
+        "convention": "Signed durations with unlimited day rollover within the input bound of 999999:59:59 each. Subtract means first minus second. Whole seconds only."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "100",
+        "rate": "20",
+        "basis": "Exclusive (net)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Exclusive (net)",
+        "rate_percent": "20.0000",
+        "net": "100.00",
+        "tax": "20.00",
+        "gross": "120.00",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "120",
+        "rate": "20",
+        "basis": "Inclusive (gross)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Inclusive (gross)",
+        "rate_percent": "20.0000",
+        "net": "100.00",
+        "tax": "20.00",
+        "gross": "120.00",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "0.05",
+        "rate": "10",
+        "basis": "Exclusive (net)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Exclusive (net)",
+        "rate_percent": "10.0000",
+        "net": "0.05",
+        "tax": "0.01",
+        "gross": "0.06",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "0.03",
+        "rate": "100",
+        "basis": "Inclusive (gross)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Inclusive (gross)",
+        "rate_percent": "100.0000",
+        "net": "0.01",
+        "tax": "0.02",
+        "gross": "0.03",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "100",
+        "rate": "17.5555",
+        "basis": "Exclusive (net)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Exclusive (net)",
+        "rate_percent": "17.5555",
+        "net": "100.00",
+        "tax": "17.56",
+        "gross": "117.56",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "100",
+        "rate": "17.5555",
+        "basis": "Inclusive (gross)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Inclusive (gross)",
+        "rate_percent": "17.5555",
+        "net": "85.07",
+        "tax": "14.93",
+        "gross": "100.00",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "0",
+        "rate": "1000",
+        "basis": "Inclusive (gross)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Inclusive (gross)",
+        "rate_percent": "1000.0000",
+        "net": "0.00",
+        "tax": "0.00",
+        "gross": "0.00",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "999999999999.99",
+        "rate": "0",
+        "basis": "Exclusive (net)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Exclusive (net)",
+        "rate_percent": "0.0000",
+        "net": "999999999999.99",
+        "tax": "0.00",
+        "gross": "999999999999.99",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "999999999999.99",
+        "rate": "1000",
+        "basis": "Exclusive (net)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Exclusive (net)",
+        "rate_percent": "1000.0000",
+        "net": "999999999999.99",
+        "tax": "9999999999999.90",
+        "gross": "10999999999999.89",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    },
+    {
+      "id": "vat-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "999999999999.99",
+        "rate": "1000",
+        "basis": "Inclusive (gross)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Inclusive (gross)",
+        "rate_percent": "1000.0000",
+        "net": "90909090909.09",
+        "tax": "909090909090.90",
+        "gross": "999999999999.99",
+        "rounding": "Exact integer arithmetic. Round tax half up to cents once. Exclusive: tax = net × rate / 100; gross = net + tax. Inclusive: tax = gross × rate / (100 + rate); net = gross - tax. No legal rates, exemptions, multi-rate invoices or jurisdiction-specific rounding are inferred."
+      },
+      "status": "registered_source_candidate"
+    }
+  ]
+}

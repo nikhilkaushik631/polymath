@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-11",
+  "status": "passed",
+  "registeredTools": 232,
+  "unitTests": 156,
+  "integrationTests": 7,
+  "command": "CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo test --locked --offline -p polymath-local-tools -- --test-threads=1",
+  "log": "artifacts/utilities-232-checks/core.log",
+  "logSha256": "47361fc96c2d45eacf58c0496a6bd30d1f32f60312fbd207ca900ca91cd64a3c",
+  "sourceSha256": {
+    "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+    "crates/local-tools/src/financial_math.rs": "8bbbfb22e8b2311b2a3c58c7af259c94fae69c1cf7bc97c97621c53b6d92dff4",
+    "crates/local-tools/src/request_tools.rs": "571c82c634b7cf277ee537140cfcf887ba0b10457e6f59e7d680d89ef4c38be2",
+    "crates/local-tools/tests/catalogue_coverage.rs": "e7497d6be78ca8af5798733bec91abc484c26f023143bbd0c0f43a8cde066f39",
+    "docs/testing/utilities-financial-math.json": "1ab94ddde6673f8e786b5228cd5e983427272b65acb99844f9b3b7792aacb785",
+    "docs/testing/utilities-request-tools.json": "acb85528875977b3dd3de23603938eb527000a05a3eb17ceffa30071265a984a",
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c"
+  },
+  "newToolIds": [
+    "simple-interest",
+    "compound-interest",
+    "cagr-calculator",
+    "inflation-calculator",
+    "rule-of-72",
+    "savings-goal",
+    "sip-calculator",
+    "curl-generator",
+    "fetch-generator",
+    "axios-generator",
+    "httpie-generator",
+    "github-url-parser",
+    "url-cleaner"
+  ],
+  "limitations": [
+    "Core tests only; host form/native/package acceptance recorded separately.",
+    "Generated requests were not executed against external services.",
+    "Supplied-rate scenarios use binary floating-point display arithmetic; exact rational comparison determines Savings Goal target status."
+  ],
+  "completedInventoryBaseline": 202,
+  "inventoryTotal": 548
+}

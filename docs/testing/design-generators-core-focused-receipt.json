@@ -1,0 +1,10 @@
+{
+  "status": "focused tests passed; native/package acceptance pending",
+  "passed": 12,
+  "log": "artifacts/design-generators-core/polymath-design-core-tests.log",
+  "log_sha256": "a3c4a10fefb77f641ac3eb976efd8bb38a2963cc65733193284674fd1ba9afbb",
+  "source_sha256": {
+    "crates/local-tools/src/design_generators.rs": "ff34739bd5d8307d8e050fa47c2a2f6ebf4f49a3c005bf5873877989924e7bfb",
+    "docs/testing/utilities-design-generators.json": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954"
+  }
+}

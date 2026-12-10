@@ -1,0 +1,12 @@
+{
+  "status": "eight core tests passed; six tools unregistered; host/native/package acceptance pending",
+  "passed": 8,
+  "positiveFixtures": 25,
+  "completedToolsPromoted": 0,
+  "log": "artifacts/text-codecs-core/polymath-text-codecs-core-tests.log",
+  "logSha256": "e500ee21fa50572a14afd26734de2ae1a38f4bcb783469b97e61f662c3294ab8",
+  "sourceSha256": {
+    "crates/local-tools/src/text_codecs.rs": "f5e9c83ee3c0e2ac409bcced0c2a5dbdf66d92f61415f56d3eb4027d7345ae07",
+    "docs/testing/utilities-text-codecs.json": "23ef0156947c17157dc1e675895cadec304dc4230f0aa2c982932c32711a2d8f"
+  }
+}

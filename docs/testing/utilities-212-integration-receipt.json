@@ -1,0 +1,13 @@
+{
+  "status": "seven integration tests passed",
+  "registeredTools": 212,
+  "log": "artifacts/text-codecs-host-final/polymath-utilities-212-integration.log",
+  "logSha256": "a213656ccfa3a04be2135763e6858cf2349d5478c5f82242a9fcc619265f29b8",
+  "results": [
+    "ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+  ],
+  "coverageSourceSha256": "9995265e67baf899cd16bb7f49b843d2e690526368dac55541ccafa8a18b2d95"
+}

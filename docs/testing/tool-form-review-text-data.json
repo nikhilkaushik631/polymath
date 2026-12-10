@@ -1,0 +1,522 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "scoped_visual_review_complete_with_evidence_limitation",
+  "review_method": "Assistant visual inspection through view_image of 14 unique full-resolution PNGs; 16 other retained paths verified byte-identical by SHA-256. This is not a claim of human-user acceptance.",
+  "scope": {
+    "tool_ids": [
+      "uppercase",
+      "json-path",
+      "json-diff"
+    ],
+    "tool_count": 3,
+    "profile_count": 2,
+    "case_count": 6,
+    "retained_paths_checked": 30,
+    "unique_images_visually_inspected": 14,
+    "profiles": {
+      "desktop-light": {
+        "logical_size": [
+          960,
+          760
+        ],
+        "raster_size": [
+          1200,
+          950
+        ]
+      },
+      "narrow-dark": {
+        "logical_size": [
+          360,
+          640
+        ],
+        "raster_size": [
+          450,
+          800
+        ]
+      }
+    },
+    "zoom_factor": 1.25,
+    "states": "form top, primary input, Run affordance, result and result actions; same-pixel duplicates verified by hash"
+  },
+  "capture_manifest": {
+    "path": "artifacts/utilities-form-design/review-03/manifest.json",
+    "sha256": "ab26aa66b54c78209a7fdf40b7706e079de89d9c8c670da88034ccca47c488e0",
+    "recorded_status": "rendered_pending_human_review",
+    "test_executable_sha256": "a853e6339eb3b148179e51c5bb77e9a14ff56d5346f2144a756d3666d146ceea",
+    "source_sha256": {
+      "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+      "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+      "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+      "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/utilities.rs": "9e80e173e783eb1dbd4398e1d536b5e3c8795471f3c251e6773bf6e5743c74ef",
+      "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+      "src/utilities_form_style.rs": "61ff7bab664b7cdbf7d349cd6cae252df0429109bc40b622d90cb147894025af",
+      "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+      "src/utilities_forms_visual_tests.rs": "2b23db6b15b91e313e306a7029741fd9cdde8382ff1069c188ae01940d538945",
+      "src/utilities_tests.rs": "33d82d8ae4c95a74796e07b72edb18ba4b8b503d082525faaaa51fea9a2a8556"
+    }
+  },
+  "findings": [
+    {
+      "id": "TEXT-DATA-01",
+      "severity": "P2",
+      "area": "capture evidence accuracy",
+      "app_blocker_observed": false,
+      "summary": "Result visibility metadata ignores the nested output scroll clip.",
+      "evidence_paths": [
+        "artifacts/utilities-form-design/review-03/desktop-light-json-diff-03.png",
+        "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-03.png"
+      ],
+      "observation": "JSON Diff screenshots begin partway through the JSON patch, with the first remove operation outside the visible inner result region. Their manifest still records result_visibility.fully_visible=true because it checks the TextEdit bounding box against the body clip only. The first text line and top edge are clipped by the nested scroll viewport.",
+      "recommendation": "Expose or inspect the actual output_scroll.inner_rect, intersect result visibility with that clip as well as the body, and report partial viewport coverage explicitly. Capture the result at its scroll origin separately if claiming that the output beginning was visually reviewed.",
+      "interpretation": "The screenshot is a valid view of a scrollable result. It does not establish an application rendering defect or missing output data; the overly broad metadata claim needs correction."
+    }
+  ],
+  "limits": [
+    "Only these three tools and six ID/profile combinations received this visual review; not all 232 tools.",
+    "Synthetic fixtures and GPU-rendered isolated Utilities UI only; no native macOS window, shared app header, OS picker or device interaction was reviewed.",
+    "No all-option, error-state, hover/focus, keyboard-navigation or physical-touch acceptance claim.",
+    "Contrast appeared readable but numeric WCAG contrast ratios were not measured.",
+    "Scroll-to-control captures can clip offscreen page headers; this is expected viewport scrolling, not evidence that the original header is missing.",
+    "Long JSON Diff output beginning and full inner-scroll traversal remain outside these retained screenshots; do not infer completeness from fully_visible metadata.",
+    "Registered and accepted tool counts, DMG/APK delivery and package status are unchanged."
+  ],
+  "cases": [
+    {
+      "id": "uppercase",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Visible primary and option labels align with their controls; descriptions wrap within the form.",
+        "Run remains visibly separate from scroll content; reviewed Copy/Save/Use-as-input controls are not covered by the footer.",
+        "No missing-icon warning placeholder or horizontal text overflow was observed in these synthetic fixtures."
+      ],
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-00.png",
+          "sha256": "f5b3b3d7afdffea316969380ab874d1b4c2f78df22919bd67d923018529f073a",
+          "bytes": 54738,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-01.png",
+          "sha256": "f5b3b3d7afdffea316969380ab874d1b4c2f78df22919bd67d923018529f073a",
+          "bytes": 54738,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-02.png",
+          "sha256": "f5b3b3d7afdffea316969380ab874d1b4c2f78df22919bd67d923018529f073a",
+          "bytes": 54738,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-03.png",
+          "sha256": "c6337f3899e2f38b70afad4ad25a08c338bdf10a4b617201bef7ef124cbf957f",
+          "bytes": 57021,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-04.png",
+          "sha256": "c6337f3899e2f38b70afad4ad25a08c338bdf10a4b617201bef7ef124cbf957f",
+          "bytes": 57021,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-uppercase-03.png"
+        }
+      ]
+    },
+    {
+      "id": "uppercase",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Visible primary and option labels align with their controls; descriptions wrap within the form.",
+        "Run remains visibly separate from scroll content; reviewed Copy/Save/Use-as-input controls are not covered by the footer.",
+        "No missing-icon warning placeholder or horizontal text overflow was observed in these synthetic fixtures."
+      ],
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-00.png",
+          "sha256": "72b1062a3a4d6050d4177dd777f983ac1f6ad0232537258179d6805f7e04be2c",
+          "bytes": 24975,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-01.png",
+          "sha256": "72b1062a3a4d6050d4177dd777f983ac1f6ad0232537258179d6805f7e04be2c",
+          "bytes": 24975,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-02.png",
+          "sha256": "72b1062a3a4d6050d4177dd777f983ac1f6ad0232537258179d6805f7e04be2c",
+          "bytes": 24975,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-03.png",
+          "sha256": "3ef5e2a22e59e85ed23b1efdb82bc212b12cc85e430e73e2232b1d70be960a0c",
+          "bytes": 27485,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-04.png",
+          "sha256": "3ef5e2a22e59e85ed23b1efdb82bc212b12cc85e430e73e2232b1d70be960a0c",
+          "bytes": 27485,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-uppercase-03.png"
+        }
+      ]
+    },
+    {
+      "id": "json-path",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Visible primary and option labels align with their controls; descriptions wrap within the form.",
+        "Run remains visibly separate from scroll content; reviewed Copy/Save/Use-as-input controls are not covered by the footer.",
+        "No missing-icon warning placeholder or horizontal text overflow was observed in these synthetic fixtures."
+      ],
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-path-00.png",
+          "sha256": "865c2c22d8d70834d7c3988b60776d652c4dc55bd200dd108622cfa2f8b64934",
+          "bytes": 66505,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-path-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-path-01.png",
+          "sha256": "865c2c22d8d70834d7c3988b60776d652c4dc55bd200dd108622cfa2f8b64934",
+          "bytes": 66505,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-path-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-path-02.png",
+          "sha256": "865c2c22d8d70834d7c3988b60776d652c4dc55bd200dd108622cfa2f8b64934",
+          "bytes": 66505,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-path-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-path-03.png",
+          "sha256": "8d0dc5526ba28ea70db637d40e1ef51687cc868814db3946e34d4eaa6e6f0745",
+          "bytes": 64856,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-path-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-path-04.png",
+          "sha256": "8d0dc5526ba28ea70db637d40e1ef51687cc868814db3946e34d4eaa6e6f0745",
+          "bytes": 64856,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-path-03.png"
+        }
+      ]
+    },
+    {
+      "id": "json-path",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Visible primary and option labels align with their controls; descriptions wrap within the form.",
+        "Run remains visibly separate from scroll content; reviewed Copy/Save/Use-as-input controls are not covered by the footer.",
+        "No missing-icon warning placeholder or horizontal text overflow was observed in these synthetic fixtures."
+      ],
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-00.png",
+          "sha256": "ec4a0aad1f5211b4bf672f59a78d268374b159dbf0dbdb3aa5b881c556baf5b2",
+          "bytes": 32736,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-01.png",
+          "sha256": "dfedb101cd6e373288e9b36285fa93cee27df0f28781998a39f14b2f9bb72e51",
+          "bytes": 32318,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-01.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-02.png",
+          "sha256": "dfedb101cd6e373288e9b36285fa93cee27df0f28781998a39f14b2f9bb72e51",
+          "bytes": 32318,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-01.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-03.png",
+          "sha256": "4f6765e788bc54669802ef33276580708e9e791a251909b43181d74c122f87e5",
+          "bytes": 22512,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-04.png",
+          "sha256": "4f6765e788bc54669802ef33276580708e9e791a251909b43181d74c122f87e5",
+          "bytes": 22512,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-path-03.png"
+        }
+      ]
+    },
+    {
+      "id": "json-diff",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Visible primary and option labels align with their controls; descriptions wrap within the form.",
+        "Run remains visibly separate from scroll content; reviewed Copy/Save/Use-as-input controls are not covered by the footer.",
+        "No missing-icon warning placeholder or horizontal text overflow was observed in these synthetic fixtures.",
+        "Long raw output is scrolled inside its result viewport; this review does not establish visibility of its first operation."
+      ],
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-00.png",
+          "sha256": "5dc6d9b7e1795a766ea4e462a4e0626fbee05cd0bee0c6ab989a6b89bd3e3cd4",
+          "bytes": 65763,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-01.png",
+          "sha256": "5dc6d9b7e1795a766ea4e462a4e0626fbee05cd0bee0c6ab989a6b89bd3e3cd4",
+          "bytes": 65763,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-02.png",
+          "sha256": "5dc6d9b7e1795a766ea4e462a4e0626fbee05cd0bee0c6ab989a6b89bd3e3cd4",
+          "bytes": 65763,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-03.png",
+          "sha256": "4a0b6af80b6d38d1c3390faae987b573f263337141b8989884328a99f29d6487",
+          "bytes": 59501,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-04.png",
+          "sha256": "4a0b6af80b6d38d1c3390faae987b573f263337141b8989884328a99f29d6487",
+          "bytes": 59501,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/desktop-light-json-diff-03.png"
+        }
+      ]
+    },
+    {
+      "id": "json-diff",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Visible primary and option labels align with their controls; descriptions wrap within the form.",
+        "Run remains visibly separate from scroll content; reviewed Copy/Save/Use-as-input controls are not covered by the footer.",
+        "No missing-icon warning placeholder or horizontal text overflow was observed in these synthetic fixtures.",
+        "Long raw output is scrolled inside its result viewport; this review does not establish visibility of its first operation."
+      ],
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-00.png",
+          "sha256": "2e5164065f98ed4d7a06554c5908ffb9696f4a957f40fe3ea1579f9accbc033f",
+          "bytes": 31830,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-01.png",
+          "sha256": "3907c37faa51d953dec5e246d6b5f9480d79732f4c544ff16f3e514e97d91541",
+          "bytes": 30792,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-01.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-02.png",
+          "sha256": "3907c37faa51d953dec5e246d6b5f9480d79732f4c544ff16f3e514e97d91541",
+          "bytes": 30792,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-01.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-03.png",
+          "sha256": "12ba6bd02307b1e4c4bfb08bf8006d60242fb2c2c043f791ed2225c20cdecb8f",
+          "bytes": 25793,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-04.png",
+          "sha256": "12ba6bd02307b1e4c4bfb08bf8006d60242fb2c2c043f791ed2225c20cdecb8f",
+          "bytes": 25793,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/review-03/narrow-dark-json-diff-03.png"
+        }
+      ]
+    }
+  ]
+}

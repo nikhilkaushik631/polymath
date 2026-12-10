@@ -13,9 +13,13 @@ fi
 /usr/bin/codesign --verify --strict --deep "$app_bundle"
 mkdir -p "$output_dir"
 staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/polymath-dmg.XXXXXX")
-trap 'rm -rf "$staging_dir"' EXIT HUP INT TERM
+cleanup() {
+    python3 "$repo_root/packaging/stage_dmg.py" --cleanup "$staging_dir"
+}
+trap cleanup EXIT HUP INT TERM
 mkdir "$staging_dir/contents"
-/usr/bin/ditto "$app_bundle" "$staging_dir/contents/$app_name.app"
+python3 "$repo_root/packaging/stage_dmg.py" "$app_bundle" "$staging_dir/contents/$app_name.app"
+/usr/bin/codesign --verify --strict --deep "$staging_dir/contents/$app_name.app"
 ln -s /Applications "$staging_dir/contents/Applications"
 # Create an HFS+ image directly. makehybrid adds FinderInfo to signed helpers,
 # which makes the mounted app fail code-signature verification.

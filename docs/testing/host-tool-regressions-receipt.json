@@ -1,0 +1,49 @@
+{
+  "status": "passed focused host tests; native/package acceptance pending",
+  "passed": 5,
+  "test_binary_sha256": "26a601a71641b2b933f496b854360b4d72ea92aab49e7b7de221c857909667fc",
+  "runs": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "interleave_host_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "artifacts/host-tool-regressions/polymath-host-regression-0.log",
+      "exit": 0,
+      "seconds": 113.8,
+      "log_sha256": "0aa30bf0907d33825a841c7d1b0fd833a6b63bfc17a8796c603358bcad2379d1",
+      "passed": 2
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "artifacts/host-tool-regressions/polymath-host-regression-1.log",
+      "exit": 0,
+      "seconds": 1.8,
+      "log_sha256": "c50ce62c08485e2380ed5db86f13c29226e6426dcc9752c83503c985af5b52cd",
+      "passed": 3
+    }
+  ],
+  "source_sha256": {
+    "src/main.rs": "1f5d08ae9e2284d95b510dac24ad97bc011cbc517db138d7e1f89ca9974b2fd2",
+    "src/interleave_host_tests.rs": "8335a5d34c2c6396ec7dd27c413900da9646fd82f281862fa2fc7f51ec006462",
+    "src/utilities.rs": "f3c1cfbfc489f4b5f4358340a726620b1d6cbd6a2fd1927cfe6c6d4b4d82a6a2",
+    "src/automation.rs": "6576268e9ec82fb22c01d8456787c037d83d131406de48314ecb204c9d9c3220",
+    "../reader/crates/ui-egui/src/workflows/combine_grid.rs": "f47d4a5eeacca0250cd864f5279279663eb57b769e6b41d03ed0bd5f5f7414d9",
+    "../reader/crates/ui-egui/src/workflows/combine_ui/table.rs": "9b6c92662fb119e1924c427a06c59b4dc5c9e3770633957496616d748e3f44cc"
+  }
+}

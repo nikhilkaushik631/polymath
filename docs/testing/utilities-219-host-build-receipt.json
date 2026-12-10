@@ -1,0 +1,473 @@
+{
+  "status": "219-tool Mac debug app built; quick verification and focused tests passed; native acceptance and package delivery pending",
+  "recordedAtUtc": "2026-12-10T18:34:18.952276+00:00",
+  "registeredTools": 219,
+  "completedToolsPromoted": 0,
+  "completedInventoryBaseline": 202,
+  "inventoryTools": 548,
+  "debugCandidate": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "sha256": "f4554d36ba4cc9d98fb884b83d2f6c09b0555a57f6bc06941f86ab72162d9ecc",
+    "bytes": 1064079984,
+    "mtimeNs": 1796927600274371674,
+    "inode": 8874628,
+    "device": 16777234
+  },
+  "runs": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 244.54,
+      "log": "artifacts/host-219-final-focused-success/polymath-219-system-font-check-1.log",
+      "guardStopped": null,
+      "logSha256": "fa0b5b2d7b9f3a9747fd5448fd6e716ed320e3dfd429d44307cba2ba83db2518"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "html_",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 4.02,
+      "log": "artifacts/host-219-final-focused-success/polymath-219-system-font-check-2.log",
+      "guardStopped": null,
+      "logSha256": "a6ff72360c7d6b3e786bf5fcb7337a86463303db964b4adea8119c9cbf05ff1d"
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 132.34,
+      "log": "artifacts/host-219-final-focused-success/polymath-219-system-font-check-3.log",
+      "guardStopped": null,
+      "logSha256": "99423698ae45696779d35793e0fd7aebeba3b6318dae82a2bf72c5ff95bc1bfd"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": 0,
+      "seconds": 44.14,
+      "log": "artifacts/host-219-final-focused-success/polymath-219-system-font-check-4.log",
+      "guardStopped": null,
+      "logSha256": "39b93c73dfe94b07621ac971641822cf61b47207da0a3b4f40255de7c7dd943e"
+    }
+  ],
+  "pipelineResults": {
+    "path": "artifacts/host-219-final-focused-success/pipeline-results.json",
+    "sha256": "f6266be3427effd78df6ac796c346728a61252dd96b9a547c065ff625aa06568"
+  },
+  "testReceipts": [
+    {
+      "path": "docs/testing/utilities-219-core-receipt.json",
+      "sha256": "64a85cc2d0bfca6dbc725aa885189b21ff530d6918870425ddbf3b9c4dc8c2d4"
+    },
+    {
+      "path": "docs/testing/utilities-219-ui-receipt.json",
+      "sha256": "2a440f57093df07a90f8e618b4e3752ac1da2e7f2e0ffd2305971ce4c0b8fd6d"
+    },
+    {
+      "path": "docs/testing/html-219-focused-receipt.json",
+      "sha256": "c5aa491398e647232f6233f994d1a95002f2abe5316c28fd6cc98822859fde10"
+    }
+  ],
+  "sourceIdentity": {
+    "gitHead": "8c74847381a363b639dc9ea860d0e1ef18ac5634",
+    "workingTreeUncommitted": true,
+    "scope": "Current host Rust/JS sources, local-tools Rust sources, Cargo manifest/lock/config and upstream snapshot manifest at receipt time; this does not assert a clean commit.",
+    "manifestSha256": "b596c5c94c5fabf0941a3fda48cc2f44e176430b605669cd18286a69678f3eed",
+    "files": [
+      {
+        "path": "Cargo.toml",
+        "sha256": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c"
+      },
+      {
+        "path": ".cargo/config.toml",
+        "sha256": "d1073696dff4232f2abe5ee0b4a00b9a7b448f5cc11748daabf4e871c553a5e2"
+      },
+      {
+        "path": "upstream/manifest.json",
+        "sha256": "a3dcbb1a5eda10b0ba716586117b9f4f5c47c049bc76dcd36bfaf7309eac1b2c"
+      },
+      {
+        "path": "src/ai.rs",
+        "sha256": "63806019f7baf9f1d78ec5c199f730e222578f77b298e622ab17d207bdb9e2d5"
+      },
+      {
+        "path": "src/android_files.rs",
+        "sha256": "440381b400c5dab3c0ced4b83cd1e1ee68215caf8b92e23863c0a37345166f4f"
+      },
+      {
+        "path": "src/android_voice.rs",
+        "sha256": "55b5ee77316c05a248304a3b470a844a5831eebfaf57b33e3167681cbfa90353"
+      },
+      {
+        "path": "src/archive_view.rs",
+        "sha256": "ddeb5ff87a22f3ccfe4cfb344571745d24ab6f0bb86a494a66c0c805b572652f"
+      },
+      {
+        "path": "src/audio.rs",
+        "sha256": "33723ac06bc4ed8fdaa5d4ee1039a77bad1eb5c4d84bbbb97b28298478fc0b26"
+      },
+      {
+        "path": "src/audiobook.rs",
+        "sha256": "e951cf8cd7cc4f457de56d97379095f455987c4ebdfc208379bd7a978a3af92c"
+      },
+      {
+        "path": "src/automation.rs",
+        "sha256": "05f5f4e22da96ac44570349f11d031ec1fb73d64a31d166487342fb406d5a9e0"
+      },
+      {
+        "path": "src/bin/polymath.rs",
+        "sha256": "95ae1526d001fed85ce175bca7888a9f6fb06a0a445498aad14ef97a0807b413"
+      },
+      {
+        "path": "src/clipboard_history.rs",
+        "sha256": "8e15aa2012bd488fd995eaa8dc14965fe5a86238483cc788765e6a65861bf0e0"
+      },
+      {
+        "path": "src/compress_engine.rs",
+        "sha256": "5584b39a58c9b22c012d2a9b530de6e613bc1ad36db929d6629f303d6873218e"
+      },
+      {
+        "path": "src/compress_view.rs",
+        "sha256": "2895ec8f23bb21373219414aee586bcf4b4cd6b61451ebe267d2c02bb3055b35"
+      },
+      {
+        "path": "src/control.rs",
+        "sha256": "dc7a5bdc37b8fef42e48c2390028573c8be708d0d903f7a0cd76df0fa8740a05"
+      },
+      {
+        "path": "src/editor_tabs.rs",
+        "sha256": "67adf81e544ee885695ef77bb53adc668b6f8fe45354ba65dcb145cfa4f310cd"
+      },
+      {
+        "path": "src/epub_document.rs",
+        "sha256": "34f8ed25f519df0e8024853ea6977c33cbb6601de13151b3e20a345900b185ac"
+      },
+      {
+        "path": "src/epub_view.rs",
+        "sha256": "662739fd268841d0f48f27a2f018367ed0b9a7dc81ae672c9a3847ca981ee632"
+      },
+      {
+        "path": "src/external_tools.rs",
+        "sha256": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891"
+      },
+      {
+        "path": "src/file_dialogs.rs",
+        "sha256": "128ac550fd90c646de2a89bc03120dddc6a6acd0df2214545780f95477b70faa"
+      },
+      {
+        "path": "src/global_dictation.rs",
+        "sha256": "25148392fe589b609cf172c028a2a9a662ed4b12dff63cb09b7ce9a982a3e8ca"
+      },
+      {
+        "path": "src/home.rs",
+        "sha256": "836812fb01a9412e05c86a59da3da2b9ba36c0b7a6739aa19e6637c80e9902ea"
+      },
+      {
+        "path": "src/home_art.rs",
+        "sha256": "4e3dfc63b56755f1ba76832cb5642f1878ea299bbab97f498a48f04df8570c18"
+      },
+      {
+        "path": "src/home_fonts.rs",
+        "sha256": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569"
+      },
+      {
+        "path": "src/home_view.rs",
+        "sha256": "0d3b63402a80e33340c398bbb6c180d347781966b413eb024d882c0f44608930"
+      },
+      {
+        "path": "src/html_presentation/import.rs",
+        "sha256": "26af74c98258ffa717ea21905544c7dcad5b5a5e01751f9b9e09deaea29ba2b5"
+      },
+      {
+        "path": "src/html_presentation/package.rs",
+        "sha256": "6a4079ab4073c371d69b697882450cde1fe72ba2f744c3cd5da984b065692957"
+      },
+      {
+        "path": "src/html_presentation/resources.rs",
+        "sha256": "4749e77dc02eb3bda6fa08d83a683a07b6c4e61d985ddf34bf758360e64cd2e6"
+      },
+      {
+        "path": "src/html_presentation/tests.rs",
+        "sha256": "c9f00aa88e89ad96d9aebce95765c9399c056fa942beb58f7b06286cab9abd39"
+      },
+      {
+        "path": "src/html_presentation/viewer.js",
+        "sha256": "b959dce3674d14c54cb44ed3876942c59441f52c31304637c3e275f979d115ee"
+      },
+      {
+        "path": "src/html_presentation.rs",
+        "sha256": "49ce9edd102364767d0fd2c5057cf513038aa505c409c2b71f34d84c0e4e6a89"
+      },
+      {
+        "path": "src/html_presentation_ui.rs",
+        "sha256": "c27f75fc29e223811e7be62dbcb32cf475b7fe5e33971ec0806521bf71df710b"
+      },
+      {
+        "path": "src/html_presentation_ui_end_show_tests.rs",
+        "sha256": "8b91020c4dcf0bf391a3bde70ca7f5f5bc80589407a3fbc7dba05b5dc1704757"
+      },
+      {
+        "path": "src/icon_data.rs",
+        "sha256": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b"
+      },
+      {
+        "path": "src/icons.rs",
+        "sha256": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84"
+      },
+      {
+        "path": "src/image_view.rs",
+        "sha256": "fc6dddba001655ecfaed70fd92cf0b0050279d46b33277f237f1fc73446c2adb"
+      },
+      {
+        "path": "src/interleave_host_tests.rs",
+        "sha256": "8335a5d34c2c6396ec7dd27c413900da9646fd82f281862fa2fc7f51ec006462"
+      },
+      {
+        "path": "src/latex.rs",
+        "sha256": "a527fb2030becf4eebe18e13e2c3163ce2a69cbbf894bb2d5eeb732bb455170b"
+      },
+      {
+        "path": "src/latex_ui.rs",
+        "sha256": "14227258be2fab966bf9d33580480c76879a1c37e7672a566bed2e895711a02e"
+      },
+      {
+        "path": "src/local_folders.rs",
+        "sha256": "73ddf6d94f48f2b6065d72bfac78c088b1330675a82c881473558a2088b5c3f4"
+      },
+      {
+        "path": "src/macos_window.rs",
+        "sha256": "f488dbc6c3f32dd9413f774e5256139dfb2b670aecb24177bc4b2807334725c3"
+      },
+      {
+        "path": "src/main.rs",
+        "sha256": "a747df48dd9cf8fd8ff2d46448a3af048d5296b2d64e7f092ec428c85065be5e"
+      },
+      {
+        "path": "src/media_queue.rs",
+        "sha256": "9c85fd81907715adce7b5f7a443154c2204bf336ce22b10b17456ea72f48874e"
+      },
+      {
+        "path": "src/media_view.rs",
+        "sha256": "312d07090ea7637ddc68a0714f650c128f834af63921f76daeff00982e9c85e2"
+      },
+      {
+        "path": "src/mobile.rs",
+        "sha256": "54e7dd3fa15887b8707cf7e9efb985cd7acc1e3647113c7edd79cd009d9beaa5"
+      },
+      {
+        "path": "src/mobile_forms.rs",
+        "sha256": "b964d896bf82cce9adaa146f5357275a74a5d87b8ff7fd45f138c4b9415aace4"
+      },
+      {
+        "path": "src/office_preview.rs",
+        "sha256": "8f3590498e82244de5832fa8d93ef7049e3b3531b8128fe000b9e243f43f52b0"
+      },
+      {
+        "path": "src/platform_paths.rs",
+        "sha256": "605889200fde945658c936904f1a8ce1744a0b1ea9f56e3879d9acada338f533"
+      },
+      {
+        "path": "src/print.rs",
+        "sha256": "6571eac89114663ede147c133f47fa5e4d5f2eaa7c877c42b3cdfddc7c5454db"
+      },
+      {
+        "path": "src/reader_memory.rs",
+        "sha256": "60bade9256d38348746e800a77516f02baee24ea9e8b92079f812d10a9d7df12"
+      },
+      {
+        "path": "src/reader_tabs.rs",
+        "sha256": "0c8542dfc905cd767be387b463eb399c43ace6d96505a1c57e1e033862243e7f"
+      },
+      {
+        "path": "src/services.rs",
+        "sha256": "9d8c899ca36d5ead2dfc5d0ea074188d1384128be58bed348d70d44eddc79114"
+      },
+      {
+        "path": "src/settings.rs",
+        "sha256": "33c56e4067d80e666dd44e1dbef10aed2ab7a54ff83b9b775d342ba2964b6847"
+      },
+      {
+        "path": "src/source_view.rs",
+        "sha256": "7e6069facc278bf6d5a742d5cf11787619895a5c717f4e96e2863b1afce3d73c"
+      },
+      {
+        "path": "src/storage.rs",
+        "sha256": "d3be825d7d122979d5bd1295d2863f4bd4624ab5c8e6a0fe1c7f2acbd82ae334"
+      },
+      {
+        "path": "src/theme_button.rs",
+        "sha256": "1c3c2f89b58f03c21d2e32c85988a73c4b8d747c0156a34d457b4787a32a34ad"
+      },
+      {
+        "path": "src/ui_kit.rs",
+        "sha256": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f"
+      },
+      {
+        "path": "src/utilities.rs",
+        "sha256": "630ee9aeac56fe5748bfe6ae7db2f595d7e613310b7e5505360a804489eefc99"
+      },
+      {
+        "path": "src/utilities_clipboard.rs",
+        "sha256": "03ca161d2b973f1ec15fe2f93f47972b2f13a9cdb1ebce10efc590500293e838"
+      },
+      {
+        "path": "src/utilities_design_preview.rs",
+        "sha256": "eda995e5ead274d0e80ee6d10cf23f5ad80b7db1e45ff5a0d79cc3a2f49eca9a"
+      },
+      {
+        "path": "src/utilities_forms_tests.rs",
+        "sha256": "745adfc5b40e252d8d95191627705a96a0f6a22fb22222a3a1e0ecdfa0f2f9e9"
+      },
+      {
+        "path": "src/utilities_tests.rs",
+        "sha256": "cd716f3265beba500d4f7837d8e0d4b6797627504bbc1ae76964b2013aa1678c"
+      },
+      {
+        "path": "src/video_editor.rs",
+        "sha256": "386f0ccaa1e266b9294a2b96b4f3b90803723075ad01220839f55c7547f9cd84"
+      },
+      {
+        "path": "src/video_pipeline.rs",
+        "sha256": "cf5c298f3256c9d36d10f6b8dba91a6a76031fecaff4e7b2298fe5e771001f03"
+      },
+      {
+        "path": "src/video_preview.rs",
+        "sha256": "a872ff5c0e71490b46ebcd9db40b3d06d68e6ddb9baa7fea7a9c1e7c7aec670f"
+      },
+      {
+        "path": "src/voice.rs",
+        "sha256": "8fd8e970f36d5de5e2ecbdda5620b8a2ef7c46633e3b29b4dbee807ae764485f"
+      },
+      {
+        "path": "src/voicebox.rs",
+        "sha256": "fa8d97439bd04ce8243b8532913a0a9811c19b6a1bd9dcc51e4617de44538d4e"
+      },
+      {
+        "path": "src/whiteboard.rs",
+        "sha256": "3898850b09bca97f758a6d27438647b9952fc3c09a7e699d817588574b75d0b5"
+      },
+      {
+        "path": "src/workspace.rs",
+        "sha256": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715"
+      },
+      {
+        "path": "crates/local-tools/src/business.rs",
+        "sha256": "d97d26cc2659be69e8cdc6908b03155fe20ad80557d93361f9828dcf73452870"
+      },
+      {
+        "path": "crates/local-tools/src/business_metrics.rs",
+        "sha256": "4593e7b0491c0b6894c931b7633dbb641914f14dcfbc6e5f2e2359bc02867d16"
+      },
+      {
+        "path": "crates/local-tools/src/data.rs",
+        "sha256": "49b785c002a28e85fb854cfdbd9cec51ed52cdf90591d987257853316f672f20"
+      },
+      {
+        "path": "crates/local-tools/src/design_generators.rs",
+        "sha256": "ff34739bd5d8307d8e050fa47c2a2f6ebf4f49a3c005bf5873877989924e7bfb"
+      },
+      {
+        "path": "crates/local-tools/src/developer.rs",
+        "sha256": "3b307aef0131c25b4acb11beb065c60f16132320fb9954a86ac16b696be2d3f8"
+      },
+      {
+        "path": "crates/local-tools/src/everyday_numbers.rs",
+        "sha256": "98fcf7a9daed0d99e8b4c6fc676d24fda367bea9d0aadb78e47f2401b2b7da51"
+      },
+      {
+        "path": "crates/local-tools/src/financial_math.rs",
+        "sha256": "62fc4f285fba7575a902b123cbf8c607ba5f7b3a4b0104b157e1d7a2e23306d7"
+      },
+      {
+        "path": "crates/local-tools/src/lib.rs",
+        "sha256": "787952265e49188f076f7fe07238dfe73c57ee03af86d3c7f75a2f0b2a450c3c"
+      },
+      {
+        "path": "crates/local-tools/src/mock_data.rs",
+        "sha256": "d0d19c02f7fec21500d56d73194db56429adf9a85af4c06e4f659b36e7730362"
+      },
+      {
+        "path": "crates/local-tools/src/network_extra.rs",
+        "sha256": "8722bb544ebb514bd675e39dddc09069287c550f78edd030f1c21ce8dae99e48"
+      },
+      {
+        "path": "crates/local-tools/src/network_random.rs",
+        "sha256": "4953361ee95eda2443beb313c76b038f91a0c36ab345d6b81e1549b818a55810"
+      },
+      {
+        "path": "crates/local-tools/src/numbers.rs",
+        "sha256": "16ec29a0d7aa75a07b9b753d7c902f813cdd859cdf5e9f1203a428511c69b6c4"
+      },
+      {
+        "path": "crates/local-tools/src/request_tools.rs",
+        "sha256": "1adc8afac546e3bd743af2904731f005ce92237f5f97887f392e8799e50318c9"
+      },
+      {
+        "path": "crates/local-tools/src/security.rs",
+        "sha256": "687c563490ccc32624f6b445460628b601cc089895145d89fb6f6d6b64469ab1"
+      },
+      {
+        "path": "crates/local-tools/src/statistics.rs",
+        "sha256": "3c944ef0259e180f8c72810140d7c5cd72ab94933515ce97496ea03f43559597"
+      },
+      {
+        "path": "crates/local-tools/src/text.rs",
+        "sha256": "e92e4f0064a09ae8f8b0813198690fbc76a8af4e98b718aeccd4315695e0802c"
+      },
+      {
+        "path": "crates/local-tools/src/text_codecs.rs",
+        "sha256": "458d83a6417b50dc02630ca1abe2172cb22b0c18b4971dc041eaf2831b0a0bc8"
+      },
+      {
+        "path": "crates/local-tools/src/text_extra.rs",
+        "sha256": "4081cd4126a7f19a214599fbaa4036ee54ba4e3a5f7f49050f3f4bf4f4332332"
+      },
+      {
+        "path": "crates/local-tools/src/xml.rs",
+        "sha256": "c27f54e52adeb486e496b5e9abb8bee953e036670ab3fcdcee597e3725a500b6"
+      }
+    ]
+  },
+  "cargoLockSha256": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+  "nativeAcceptance": "pending",
+  "installed": false,
+  "packaged": false,
+  "limitations": [
+    "Debug executable only; no signed app/DMG, Android APK or Windows delivery from this pipeline.",
+    "Utilities all-form coverage is an isolated egui harness with injected fixtures, not native OS input, manual field editing or exhaustive options.",
+    "HTML focused tests do not establish WKWebView rendering, native fullscreen focus or media playback.",
+    "Previous 212-tool catalogue success is historical; a 219-tool native/API acceptance run is not claimed by this build receipt.",
+    "Compiler warnings remain in the logs; no security-audit clearance is claimed."
+  ]
+}

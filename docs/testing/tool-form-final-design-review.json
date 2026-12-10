@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "reviewer": "interleave_ui",
+  "source_manifest": "artifacts/utilities-form-design/review-05/manifest.json",
+  "source_manifest_sha256": "d4db30e7ac0beb075322c4785f215271e8a274a4038359fbcd4135e03124557f",
+  "method": "All unique retained PNGs for these five IDs and both profiles opened with view_image. Manifest hashes independently matched against image files. No build, native input or source changes.",
+  "reviewed_tools": 5,
+  "reviewed_profiles": 10,
+  "unique_images_viewed": 39,
+  "unresolved_visual_blockers": [],
+  "scope_limits": [
+    "No claim of native WebView or palette Preview acceptance.",
+    "No acceptance of the other tools, modes or earlier candidate screenshots is inferred.",
+    "Scroll-boundary partial lines are recorded as viewport limits, not missing output."
+  ],
+  "scale": {
+    "pixels_per_point": 1.25,
+    "desktop_content_points": [
+      960,
+      760
+    ],
+    "narrow_content_points": [
+      360,
+      640
+    ]
+  },
+  "supersedes_only_matching_findings_in": [
+    "docs/testing/tool-form-review-design-request.json",
+    "docs/testing/tool-form-review-design-extra.json"
+  ],
+  "reviews": [
+    {
+      "id": "palette-generator",
+      "profile": "desktop-light",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Duplicate Palette heading removed; mode now has one label.",
+        "Narrow toolbar uses the full width for wrapping; Save and Open contrast checker share the second row instead of forming a three-row right-hand stack."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "HEX color is accompanied by both a swatch and text. Desktop toolbar remains a single row."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "Generated palette Preview was not captured after Run; retained results show scrolled JSON only. The follow-up contrast action was not activated."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-palette-generator-00.png",
+          "sha256": "ca5c6bfdf2f62ae6483dcc8817fbd4e53d8d77d53a0405507e80889b8c094053",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-palette-generator-01.png",
+          "sha256": "a998007c11820d784999a614bde8872cfb924bdbd292a45a4ffc9a5f60ced5a7",
+          "anchor": "primary-input",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-palette-generator-03.png",
+          "sha256": "15d09352433c88898362d9fa7b58e32614de5023ecbfb35a0934651867f0622d",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "palette-generator",
+      "profile": "narrow-dark",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Duplicate Palette heading removed; mode now has one label.",
+        "Narrow toolbar uses the full width for wrapping; Save and Open contrast checker share the second row instead of forming a three-row right-hand stack."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "HEX color is accompanied by both a swatch and text. Desktop toolbar remains a single row.",
+        "Two toolbar rows remain at this 360-point width; labels fit and the code area remains usable. This is expected wrapping, not a claim that the entire result fits at once."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "Generated palette Preview was not captured after Run; retained results show scrolled JSON only. The follow-up contrast action was not activated."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-palette-generator-00.png",
+          "sha256": "bfa5f42ff1a3e7cac68c986bd42fc551d5bbd4755697ddbac712e60157773c3a",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-palette-generator-01.png",
+          "sha256": "4ef9daecb29def0194b7b2d158af6d36b4a6f9067a700312e629ac9263d74e71",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-palette-generator-02.png",
+          "sha256": "d4667aeab36678ce2226ea2f974a04e40a117e69296f967bc4cb3c408149b8f0",
+          "anchor": "field:mode",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-palette-generator-04.png",
+          "sha256": "f47a615142aca70d28519f8b55dc2153baa3f6a6ff81c3a9d648fbaec1ddc58d",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "css-blob-generator",
+      "profile": "desktop-light",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Result actions now wrap from the left edge of the full toolbar; there is no constrained right-side child stack."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Dimensions/color groups are readable; desktop fields align in pairs and narrow fields stack. The lower options are accessible in the retained scrolled captures."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "Result captures show Code only. Native HTML rendering and hover/focus/disabled demonstration states were not verified."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-blob-generator-00.png",
+          "sha256": "ba03f021ed1e89449d69ab6a3f93f6d26da93e6facda1623694ebbb0bae229fd",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-blob-generator-01.png",
+          "sha256": "ddd0d48128e85dd2d7ad2f8731c7c699563f87679fa3fa59aceebddff39222cb",
+          "anchor": "primary-input",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-blob-generator-02.png",
+          "sha256": "c0e552662cf23bed6be4e5bb525dd4b578e83e30119346f0067b02f8b2d7e45d",
+          "anchor": "field:width",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-blob-generator-04.png",
+          "sha256": "4157e9b1e6512d493cc0318b27b7c817b711f0b92116495a52c94ee9157fc725",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "css-blob-generator",
+      "profile": "narrow-dark",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Result actions now wrap from the left edge of the full toolbar; there is no constrained right-side child stack."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Dimensions/color groups are readable; desktop fields align in pairs and narrow fields stack. The lower options are accessible in the retained scrolled captures.",
+        "Two toolbar rows remain at this 360-point width; labels fit and the code area remains usable. This is expected wrapping, not a claim that the entire result fits at once."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "Result captures show Code only. Native HTML rendering and hover/focus/disabled demonstration states were not verified."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-blob-generator-00.png",
+          "sha256": "9eb1716ba6a7639aebc281ff28febecb4c1fbfc4e9688a77f0d191b183b56292",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-blob-generator-01.png",
+          "sha256": "6bcf188f5e45aa812cb9e30f922689982d9fe191785c209fc6fda551d918d136",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-blob-generator-02.png",
+          "sha256": "a564b971f525920a07985a64d9ba4beb559b3067f6b094197273a2f23a39fc15",
+          "anchor": "field:width",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-blob-generator-03.png",
+          "sha256": "ef96beb31951f58c4e8cfc29d23fe3bd49f45a4407d2e415b0d92b3431076041",
+          "anchor": "field:fill",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-blob-generator-05.png",
+          "sha256": "1f019cc033bcdd6a18c881ecbdec80ee2f271fc7eda80080f70c885bbac69ca4",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "css-button-generator",
+      "profile": "desktop-light",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Result actions now wrap from the left edge of the full toolbar; there is no constrained right-side child stack."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Dimensions/color groups are readable; desktop fields align in pairs and narrow fields stack. The lower options are accessible in the retained scrolled captures."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "Result captures show Code only. Native HTML rendering and hover/focus/disabled demonstration states were not verified.",
+        "Default/hover contrast feedback belongs to Preview and is not visible in these retained Code captures."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-button-generator-00.png",
+          "sha256": "60be22891f13b64495590bb1fcdb8feb1fe482cd580ac806f4ee711d9dc945d9",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-button-generator-01.png",
+          "sha256": "9958c0db4176d54ac4fa0b67e577ea340fe1d7f3e404b080830e33ee66182cdc",
+          "anchor": "primary-input",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-button-generator-02.png",
+          "sha256": "062863fd4f223457e081949c648c1ec2c0c4a2da256aee0f7f65203d35797d82",
+          "anchor": "field:foreground",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-button-generator-03.png",
+          "sha256": "55104c850f8938c8e64e26bf15b6e7fa0e5592917451a9926c71080fe5848dbe",
+          "anchor": "field:padding_x",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-css-button-generator-05.png",
+          "sha256": "177c2cc8a6e499d9aa9e4fcb56406fd72dbeaf166df34bcad5d72bd7f0403d9f",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "css-button-generator",
+      "profile": "narrow-dark",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Result actions now wrap from the left edge of the full toolbar; there is no constrained right-side child stack."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Dimensions/color groups are readable; desktop fields align in pairs and narrow fields stack. The lower options are accessible in the retained scrolled captures.",
+        "Two toolbar rows remain at this 360-point width; labels fit and the code area remains usable. This is expected wrapping, not a claim that the entire result fits at once."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "Result captures show Code only. Native HTML rendering and hover/focus/disabled demonstration states were not verified.",
+        "Default/hover contrast feedback belongs to Preview and is not visible in these retained Code captures."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-button-generator-00.png",
+          "sha256": "8124311edcd808029b51d12889b79492cbc62b4768c6493776bd755b28fdfc6a",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-button-generator-01.png",
+          "sha256": "348953c4ed8215a25ce66b347467949006f3943b0e4b2738cdd57716e3b606e5",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-button-generator-02.png",
+          "sha256": "f8ef15556eb39febf5ef6a7f5a1708a646a2315fe58010ad59e9ac818776b3f8",
+          "anchor": "field:foreground",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-button-generator-03.png",
+          "sha256": "4aefe26b1119266a4d1693f4145a0b29c0908b3e964c9e25d18c434a38219b43",
+          "anchor": "field:focus",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-button-generator-04.png",
+          "sha256": "6315d604f8780f4980b8333f92e2a6b5423e259d738f23db20fb74d250799cca",
+          "anchor": "field:padding_x",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-button-generator-05.png",
+          "sha256": "a1b74643e7589121081c2c901e9d04aff3d4fbac45a960202a478c2611c6c348",
+          "anchor": "field:radius",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-css-button-generator-07.png",
+          "sha256": "abc4a327a40766e0048e519f2d07a04422176e16be550c8812f162e66a7a24f2",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "clamp-generator",
+      "profile": "desktop-light",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Primary field now says Minimum font size (px), replacing ambiguous Input."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Selected-field outline is visible in light and dark captures. CSS wraps within the narrow result; Copy and Save fit."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-clamp-generator-00.png",
+          "sha256": "70d8d77389eb9c86c2c272774cfca39132c14b881fa2a25b7bf9f2cea95c134c",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-clamp-generator-03.png",
+          "sha256": "0b1dc872a2ca5a44ad5368363b21810605db11ef8e1681c56216ffe360e1dbcf",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "clamp-generator",
+      "profile": "narrow-dark",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Primary field now says Minimum font size (px), replacing ambiguous Input."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Selected-field outline is visible in light and dark captures. CSS wraps within the narrow result; Copy and Save fit."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-clamp-generator-00.png",
+          "sha256": "1fb5ed36c57cf578f7d10175150198b85f6a0f7fa0fe1958767b5c6295fee17a",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-clamp-generator-01.png",
+          "sha256": "5c8e93b00f22b4d4d034be1b989fa0f17c5d50fa893abd25f7f6aeb4d01f46d9",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-clamp-generator-02.png",
+          "sha256": "1212b2841f306e010d9c25d167c157fe81105abed564e1641ff7172d2773fe44",
+          "anchor": "field:max_width",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-clamp-generator-04.png",
+          "sha256": "f481330d064c51633f56fb0849816083e7a07141a5ab77c442358e30b982b8ba",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "contrast-checker",
+      "profile": "desktop-light",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Primary field now says Foreground HEX; Background HEX remains explicit."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Black swatch retains a border against the dark canvas. Pass/fail text and threshold notes use readable text, rather than color alone."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "The narrow result is scrolled below the leading ratio; that screenshot does not show every result line simultaneously."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-contrast-checker-00.png",
+          "sha256": "8639739800d9d025b70229180d2a51b44c36961001b488787f854bb87dfff06b",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-contrast-checker-03.png",
+          "sha256": "f4960e42dd41341cef75d350ab49a72d0dcb640679df5e08c957e26b5264e39e",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "contrast-checker",
+      "profile": "narrow-dark",
+      "status": "no_unresolved_visual_blocker_in_reviewed_views",
+      "resolved_findings": [
+        "Primary field now says Foreground HEX; Background HEX remains explicit."
+      ],
+      "findings": [
+        "Control text and generated result text are legible in inspected scroll positions; the persistent Run footer does not overlap the body.",
+        "Black swatch retains a border against the dark canvas. Pass/fail text and threshold notes use readable text, rather than color alone."
+      ],
+      "limitations": [
+        "Only listed fixture screenshots were reviewed. Native interaction, popup choices, clipboard/export execution and unpictured modes are not accepted by this visual review.",
+        "The narrow result is scrolled below the leading ratio; that screenshot does not show every result line simultaneously."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-contrast-checker-00.png",
+          "sha256": "9767cde75f37e93ed56b00f99017c10f2e2abc370dd56e84fb27ddc8fa5857fa",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-contrast-checker-01.png",
+          "sha256": "137d417e6c33ac599574de9eb67fc2380a4d95a01791070d4f33ae57c9e0600f",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-contrast-checker-03.png",
+          "sha256": "ad019af8830c77ccb52bad99dcc10fa5be3f259fd4aa4bee08396f19438b2f9f",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    }
+  ]
+}

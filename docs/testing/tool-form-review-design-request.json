@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "reviewer": "interleave_ui",
+  "source_manifest": "artifacts/utilities-form-design/review-03/manifest.json",
+  "method": "Actual retained PNGs opened with view_image; image SHA-256 values copied from the manifest and independently verified. No app, native input or build launched.",
+  "reviewed_tools": 3,
+  "reviewed_profiles": 6,
+  "unique_images_viewed": 19,
+  "scale": {
+    "pixels_per_point": 1.25,
+    "zoom_factor": 1.25,
+    "desktop_content_points": [
+      960,
+      760
+    ],
+    "narrow_content_points": [
+      360,
+      640
+    ]
+  },
+  "scope_limits": [
+    "Headless GPU form captures are not a macOS native-window acceptance test.",
+    "WKWebView/native HTML previews, popup interaction, keyboard focus behavior, file panels and clipboard execution were not tested by this image review.",
+    "Only the listed images were visually inspected; no claim is made for other tools or unpictured modes."
+  ],
+  "reviews": [
+    {
+      "id": "curl-generator",
+      "profile": "desktop-light",
+      "status": "no_visual_blocker_in_reviewed_views",
+      "findings": [
+        "Compact URL input, separate Method/Headers/Body controls and clear result actions are readable.",
+        "Scrolled fields and result stay inside the body; the Run footer remains unobstructed."
+      ],
+      "limitations": [
+        "Fixture is GET with empty headers/body; this image review does not cover a filled POST body, option menus, errors or secret-copy behavior."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-curl-generator-00.png",
+          "sha256": "10d6d94f5e6ed759c43c0536500a5fba103373bcbe08860f78251607dfb67ac0",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-curl-generator-03.png",
+          "sha256": "82a8616f2a071fbec26cc19472d0b14339292dbdba3f7917d9f002fd7c870241",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "curl-generator",
+      "profile": "narrow-dark",
+      "status": "no_visual_blocker_in_reviewed_views",
+      "findings": [
+        "Compact URL input, separate Method/Headers/Body controls and clear result actions are readable.",
+        "Scrolled fields and result stay inside the body; the Run footer remains unobstructed."
+      ],
+      "limitations": [
+        "Fixture is GET with empty headers/body; this image review does not cover a filled POST body, option menus, errors or secret-copy behavior."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-curl-generator-00.png",
+          "sha256": "54608eff9c98aede4ee0cf3e649ee10b6fb5b53b82c73da583ae5678284fe9fe",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-curl-generator-01.png",
+          "sha256": "a8f9619de704baf4c7d961dc0b8a1e17727c6de5254e2a75445f5259a6792909",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-curl-generator-02.png",
+          "sha256": "dd984026f524a29f43a62856d46c19d6b0ce36426dd9f207ab11fd3af6d6fcc5",
+          "anchor": "field:body",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-curl-generator-04.png",
+          "sha256": "38484b2a632ebbf43eaa8c05c2d9d76d9de6c1fdc77ac9379c0a340c720d4914",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "semver-calculator",
+      "profile": "desktop-light",
+      "status": "no_visual_blocker_in_reviewed_views",
+      "findings": [
+        "Version input, Bump patch option and 1.2.4 result are readable with consistent left alignment.",
+        "Copy/Save/Use as input controls fit; the fixed Run button remains visible while the narrow form scrolls."
+      ],
+      "limitations": [
+        "Only Bump patch is pictured; Compare precedence and its conditional Other version field were not visually reviewed here."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-semver-calculator-00.png",
+          "sha256": "59f0e0144edbbff8c19bd26726974ce80fbeb7af36a2f0caad2101552527e993",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-semver-calculator-03.png",
+          "sha256": "34344743091588dd036c54c3798c085c9c0fa1a1c4119e4d6224658f4a853ad7",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "semver-calculator",
+      "profile": "narrow-dark",
+      "status": "no_visual_blocker_in_reviewed_views",
+      "findings": [
+        "Version input, Bump patch option and 1.2.4 result are readable with consistent left alignment.",
+        "Copy/Save/Use as input controls fit; the fixed Run button remains visible while the narrow form scrolls."
+      ],
+      "limitations": [
+        "Only Bump patch is pictured; Compare precedence and its conditional Other version field were not visually reviewed here."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-semver-calculator-00.png",
+          "sha256": "c9dfef5a29fb6d360c1dc30be34c0561465d86458f4aa68a22a1ce3a6795de9a",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-semver-calculator-01.png",
+          "sha256": "3a575fffa599bf66ad29026e5206461090fe1e6785fcdd19708fdd03dca795c1",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-semver-calculator-03.png",
+          "sha256": "8e06971bffd27ed60e98ab10179522e6cc58a5f7fe4c4822ad08cf3586ca6628",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "palette-generator",
+      "profile": "desktop-light",
+      "status": "polish_requested",
+      "findings": [
+        "Base color has both an opaque swatch and textual HEX value; controls and Run footer remain readable.",
+        "The Options card repeats Palette as both a group heading and the field label. Remove the redundant group heading."
+      ],
+      "limitations": [
+        "Retained result captures show JSON, not the generated palette preview; palette swatch-result rendering and follow-up contrast navigation are not visually accepted by this review.",
+        "The fixed result panel hides lower options at form top; retained scrolled views show the mode is reachable."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-palette-generator-00.png",
+          "sha256": "ca5c6bfdf2f62ae6483dcc8817fbd4e53d8d77d53a0405507e80889b8c094053",
+          "anchor": "form-top",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-palette-generator-01.png",
+          "sha256": "660f9ac4579aa4c178f8f0d0879af88bfec9f93f1c0393c669ed57caa0b12e4e",
+          "anchor": "primary-input",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-palette-generator-02.png",
+          "sha256": "22102ac9f38edd03c31b01bdea65a2a8504f25cb287aabff0c8adb9a64d1f93b",
+          "anchor": "field:mode",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/desktop-light-palette-generator-04.png",
+          "sha256": "2c318d425a3d79b2b77507654f836a47cfd72d1847e414fa1e14060ffcadcf8c",
+          "anchor": "result",
+          "width": 1200,
+          "height": 950,
+          "visually_inspected": true
+        }
+      ]
+    },
+    {
+      "id": "palette-generator",
+      "profile": "narrow-dark",
+      "status": "layout_change_requested",
+      "findings": [
+        "Base color has both an opaque swatch and textual HEX value; controls and Run footer remain readable.",
+        "The Options card repeats Palette as both a group heading and the field label. Remove the redundant group heading.",
+        "Result toolbar places Copy result, Save result and Open contrast checker in a right-hand vertical stack. Its roughly 184-point header leaves little JSON space. Put Preview/JSON on their own full-width row and use a separate wrapping full-width action row."
+      ],
+      "limitations": [
+        "Retained result captures show JSON, not the generated palette preview; palette swatch-result rendering and follow-up contrast navigation are not visually accepted by this review.",
+        "The fixed result panel hides lower options at form top; retained scrolled views show the mode is reachable."
+      ],
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-palette-generator-00.png",
+          "sha256": "9751885923a17d185742a1971207dd713044ddf171f07334a174c5b47d8c5235",
+          "anchor": "form-top",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-palette-generator-01.png",
+          "sha256": "6e722c088bf1cc541f1cac28168614f631a2ecc1771ab20a9e2b0d334212ccbb",
+          "anchor": "primary-input",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-palette-generator-02.png",
+          "sha256": "53fd2315660489bce3e67a0ecee0baf6d59561d9fe4c2ab2bc5f310286bd842d",
+          "anchor": "field:mode",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        },
+        {
+          "path": "artifacts/utilities-form-design/review-03/narrow-dark-palette-generator-04.png",
+          "sha256": "b1135f0c42af4867a2523488d6e8cf64351f7e4653d6cf14cc899d456f69e319",
+          "anchor": "result",
+          "width": 450,
+          "height": 800,
+          "visually_inspected": true
+        }
+      ]
+    }
+  ]
+}

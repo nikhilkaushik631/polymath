@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-11T03:20:55.343928+05:30",
+  "status": "two_behavioral_tests_and_four_rendered_dialog_reviews_passed_quick_passed",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "pdf_watermark_layout_tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 112.46,
+      "log": "artifacts/tool-window-verification/watermark-passed/polymath-watermark-0.log",
+      "guardStopped": null,
+      "sha256": "08d82aff35a59911b37fb34b1e5262ed51ccced67e0772337984abf774e5d109"
+    },
+    {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+        "pdf_watermark_layout_tests::render_watermark_and_background_range_diagnostics",
+        "--ignored",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 8.05,
+      "log": "artifacts/tool-window-verification/watermark-passed/polymath-watermark-1.log",
+      "guardStopped": null,
+      "sha256": "005306828573a3b672e42ffdc3358b1f73a27f9f66f5e755950eb69b1790d31f"
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 62.3,
+      "log": "artifacts/tool-window-verification/watermark-passed/polymath-watermark-2.log",
+      "guardStopped": null,
+      "sha256": "c7e8756ed57d2204c15e2df08564c2eabad31b49748da18f417b9805f77f73d3"
+    }
+  ],
+  "testExecutable": {
+    "sha256": "8364f2791eae26af4565273a44ab8aaaf1277091bbbc7b75df0f75b3a50d6cef",
+    "bytes": 1061308320
+  },
+  "sourceSha256": {
+    "src/pdf_watermark_layout_tests.rs": "859383a32f5e8e237668a851745ba1d12fb0efeeb28c1df83f8f649dc0d899a9",
+    "src/main.rs": "a400617496084ed49d40e749a6777815cb6c549f65d17e764a15c693d72bfbfc",
+    "../reader/crates/ui-egui/src/dialogs/marks_ui.rs": "4377d5a87296c260c1a9e1c56115f1f51809c45379e0afda94486ca31b1d8c4b"
+  },
+  "manifest": "artifacts/pdf-watermark/refined/manifest.json",
+  "manifestSha256": "a43d65e18517b7ded0cbe4bbccd6e128280ecd93a5c6734df1604225a398a3f4",
+  "visualReview": [
+    {
+      "path": "artifacts/pdf-watermark/refined/desktop-light-watermark.png",
+      "sha256": "1b668cf5452bff0e8a477456017bb358b42ecf9eda2bad78961daa7bfe926077",
+      "review": "Inspected actual rendered dialog: range fields and Subset fit with fixed confirmation footer."
+    },
+    {
+      "path": "artifacts/pdf-watermark/refined/desktop-light-background.png",
+      "sha256": "4ff5c43151ee3aedb2752e4d60e96fdb50f4de2f910dee8412f29686604e6fa2",
+      "review": "Inspected actual rendered dialog: range fields and Subset fit with fixed confirmation footer."
+    },
+    {
+      "path": "artifacts/pdf-watermark/refined/narrow-dark-watermark.png",
+      "sha256": "8cd212f26cbae8b242a55c1a8357ba19e71a228fdc1ffd284f30e9be984aed77",
+      "review": "Inspected actual rendered dialog: range fields and Subset fit with fixed confirmation footer."
+    },
+    {
+      "path": "artifacts/pdf-watermark/refined/narrow-dark-background.png",
+      "sha256": "c1262bb42d6dece55e9b07e286a3169017c1ca1b95a0e6360718c25d29c4df65",
+      "review": "Inspected actual rendered dialog: range fields and Subset fit with fixed confirmation footer."
+    }
+  ],
+  "limitations": [
+    "Synthetic headless egui/WGPU; no OS input, real file import/export or packaged release acceptance.",
+    "Source finding established forced nonwrapping layout; no executed pre-fix Watermark failure is claimed."
+  ]
+}

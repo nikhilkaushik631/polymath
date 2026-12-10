@@ -3,13 +3,27 @@ use crate::{Workspace, ui_kit};
 use egui::{RichText, vec2};
 use polymath_local_tools::{self as core, FieldKind, Output, Parameters, Tool};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, io::Read, path::Path, sync::mpsc};
+use std::{
+    collections::BTreeMap,
+    io::Read,
+    path::Path,
+    sync::{Arc, mpsc},
+};
 
 const MAX_SESSIONS: usize = 8;
 const PREVIEW_BYTES: usize = 16 * 1024;
 
 #[path = "utilities_clipboard.rs"]
 mod clipboard;
+
+#[path = "utilities_dashboard.rs"]
+mod dashboard;
+
+#[path = "utilities_form_style.rs"]
+mod form_style;
+
+#[path = "utilities_reuse.rs"]
+mod reuse;
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -33,7 +47,7 @@ struct Session {
 
 impl Session {
     fn has_input_work(&self, tool: &Tool) -> bool {
-        !self.input.is_empty()
+        self.input != initial_input(tool)
             || tool.fields.iter().any(|field| {
                 self.parameters
                     .get(field.key)
@@ -63,6 +77,42 @@ struct Job {
     receiver: mpsc::Receiver<Result<Option<Event>, String>>,
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum DesignView {
+    #[default]
+    Preview,
+    Code,
+}
+
+struct DesignCache {
+    tool: &'static str,
+    revision: u64,
+    input: String,
+    parameters: Parameters,
+    output: Output,
+    dark: bool,
+    width: f32,
+    key: String,
+    content: DesignContent,
+    contrast_feedback: Option<[String; 2]>,
+}
+
+enum DesignContent {
+    Palette(crate::utilities_design_preview::Palette),
+    Html(crate::html_presentation_ui::HtmlPreviewState),
+    Error(String),
+}
+
+impl DesignCache {
+    fn matches_session(&self, tool: &str, session: &Session) -> bool {
+        self.tool == tool
+            && self.revision == session.revision
+            && self.input == session.input
+            && self.parameters == session.parameters
+            && session.output.as_ref() == Some(&self.output)
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct Utilities {
     pub preferences: Preferences,
@@ -70,11 +120,17 @@ pub(crate) struct Utilities {
     query: String,
     category: String,
     favorites_only: bool,
+    recent_only: bool,
+    requested_workspace: Option<Workspace>,
     selected: Option<&'static str>,
     sessions: BTreeMap<&'static str, Session>,
     job: Option<Job>,
     notice: Option<String>,
     focus_search: bool,
+    design_view: DesignView,
+    design_cache: Option<DesignCache>,
+    design_preview_visible: bool,
+    design_canvas: Option<egui::Rect>,
 }
 
 impl Utilities {
@@ -100,6 +156,8 @@ impl Utilities {
     }
 
     pub fn back(&mut self) -> bool {
+        self.design_preview_visible = false;
+        self.design_canvas = None;
         self.selected.take().is_some()
     }
 
@@ -119,6 +177,11 @@ impl Utilities {
             }
             self.sessions.insert(tool.id, Self::new_session(tool));
         }
+        if self.selected != Some(tool.id) {
+            self.design_cache = None;
+            self.design_preview_visible = false;
+            self.design_canvas = None;
+        }
         self.selected = Some(tool.id);
         self.preferences.recent.retain(|id| id != tool.id);
         self.preferences.recent.insert(0, tool.id.into());
@@ -128,8 +191,32 @@ impl Utilities {
         Ok(())
     }
 
+    /// Explicitly discard one existing tool's scratch input, options and result.
+    pub fn reset(&mut self, id: &str) -> Result<(), String> {
+        if self.is_busy() {
+            return Err("Wait for the current utility operation to finish".into());
+        }
+        let tool = core::find(id).ok_or("Unknown utility.")?;
+        let session = self
+            .sessions
+            .get_mut(tool.id)
+            .ok_or("This tool has no open session.")?;
+        *session = Self::new_session(tool);
+        if self
+            .design_cache
+            .as_ref()
+            .is_some_and(|cache| cache.tool == id)
+        {
+            self.design_cache = None;
+            self.design_preview_visible = false;
+            self.design_canvas = None;
+        }
+        Ok(())
+    }
+
     fn new_session(tool: &Tool) -> Session {
         Session {
+            input: initial_input(tool).into(),
             parameters: tool
                 .fields
                 .iter()
@@ -144,6 +231,17 @@ impl Utilities {
             .selected
             .and_then(core::find)
             .ok_or("Choose a utility first.")?;
+        if business_metric(tool.id) && (input.len() > 64 || !input.trim().is_empty()) {
+            return Err(
+                "Use the labelled options for this business calculator; no text input is needed."
+                    .into(),
+            );
+        }
+        if everyday_helper(tool.id) && (input.len() > 1024 || !input.trim().is_empty()) {
+            return Err(
+                "Use the labelled fields for this calculator; no text input is needed.".into(),
+            );
+        }
         if parameters
             .keys()
             .any(|key| !tool.fields.iter().any(|field| field.key == key))
@@ -151,11 +249,7 @@ impl Utilities {
             return Err("This utility does not recognize one of the supplied options.".into());
         }
         for field in tool.fields {
-            let limit = if matches!(field.kind, FieldKind::Multiline) {
-                PREVIEW_BYTES
-            } else {
-                4096
-            };
+            let limit = option_editor_limit(tool.id, field.kind);
             if parameters
                 .get(field.key)
                 .is_some_and(|value| value.len() > limit)
@@ -171,16 +265,15 @@ impl Utilities {
         for (key, value) in parameters {
             merged.insert(key, value);
         }
-        if merged
-            .values()
-            .fold(input.len(), |size, value| size.saturating_add(value.len()))
-            > core::MAX_INPUT_BYTES
-        {
-            return Err("Input and options must fit within 1 MiB.".into());
+        if !input_within_limits(tool.id, input.len(), &merged) {
+            return Err(input_limit_message(tool.id).into());
         }
         session.input = input;
         session.parameters = merged;
         session.changed();
+        self.design_cache = None;
+        self.design_preview_visible = false;
+        self.design_canvas = None;
         Ok(())
     }
 
@@ -192,15 +285,244 @@ impl Utilities {
 
     pub fn inspect(&self) -> serde_json::Value {
         let session = self.selected.and_then(|id| self.sessions.get(id));
+        let design = self.selected.filter(|id| design_generator(id)).map(|id| {
+            let cache = self.design_cache.as_ref().filter(|cache| session.is_some_and(|session| cache.matches_session(id, session)));
+            let content = match cache.map(|cache| &cache.content) {
+                Some(DesignContent::Palette(_)) => "palette",
+                Some(DesignContent::Html(_)) => "html",
+                Some(DesignContent::Error(_)) => "error",
+                None => "empty",
+            };
+            serde_json::json!({
+                "view": if self.design_view == DesignView::Preview { "preview" } else { "code" },
+                "content": content,
+                "stale": session.is_some_and(|session| session.revision > 0 && session.output.is_none()),
+                "visible": self.design_preview_visible && cache.is_some(),
+                "key": cache.map(|cache| &cache.key),
+                "canvas": self.design_canvas.map(|rect| serde_json::json!({"x":rect.min.x,"y":rect.min.y,"width":rect.width(),"height":rect.height()})),
+            })
+        });
         serde_json::json!({
             "selected": self.selected,
+            "browse": {"category": self.category, "query": self.query, "favorites_only": self.favorites_only, "recent_only": self.recent_only},
             "running": self.job.is_some(),
             "tool_count": core::tools().count(),
             "output": session.and_then(|s| s.output.as_ref()).map(|o| &o.text),
             "extension": session.and_then(|s| s.output.as_ref()).map(|o| o.extension),
             "error": session.and_then(|s| s.error.as_ref()),
-            "unsaved": self.has_unsaved_work()
+            "unsaved": self.has_unsaved_work(),
+            "design_preview": design
         })
+    }
+
+    fn current_design_cache(&self) -> bool {
+        self.design_preview_visible
+            && self.design_view == DesignView::Preview
+            && self.design_cache.as_ref().is_some_and(|cache| {
+                self.selected == Some(cache.tool)
+                    && self
+                        .sessions
+                        .get(cache.tool)
+                        .is_some_and(|session| cache.matches_session(cache.tool, session))
+            })
+    }
+
+    pub(crate) fn preview_key(&self) -> Option<&str> {
+        self.current_design_cache()
+            .then(|| self.design_cache.as_ref())
+            .flatten()
+            .filter(|cache| matches!(&cache.content, DesignContent::Html(_)))
+            .map(|cache| cache.key.as_str())
+    }
+
+    pub(crate) fn preview_state_mut(
+        &mut self,
+    ) -> Option<&mut crate::html_presentation_ui::HtmlPreviewState> {
+        if !self.current_design_cache() {
+            return None;
+        }
+        match &mut self.design_cache.as_mut()?.content {
+            DesignContent::Html(state) => Some(state),
+            _ => None,
+        }
+    }
+
+    fn prepare_design_cache(&mut self, tool: &'static Tool, width: f32, dark: bool) {
+        let Some(session) = self.sessions.get(tool.id) else {
+            return;
+        };
+        let Some(output) = session.output.as_ref() else {
+            self.design_cache = None;
+            return;
+        };
+        let width = width.clamp(160.0, 2048.0).round();
+        if self.design_cache.as_ref().is_some_and(|cache| {
+            cache.matches_session(tool.id, session) && cache.dark == dark && cache.width == width
+        }) {
+            return;
+        }
+        let content = match crate::utilities_design_preview::prepare(
+            tool.id,
+            &session.input,
+            &session.parameters,
+            output,
+            width,
+            dark,
+        ) {
+            Ok(crate::utilities_design_preview::Preview::Palette(palette)) => {
+                DesignContent::Palette(palette)
+            }
+            Ok(crate::utilities_design_preview::Preview::Html(html)) => {
+                match crate::html_presentation::HtmlPresentation::from_generated(html) {
+                    Ok(document) => {
+                        DesignContent::Html(crate::html_presentation_ui::HtmlPreviewState {
+                            preview: true,
+                            document: Some(Arc::new(document)),
+                            ..Default::default()
+                        })
+                    }
+                    Err(error) => DesignContent::Error(error),
+                }
+            }
+            Err(error) => DesignContent::Error(error),
+        };
+        self.design_cache = Some(DesignCache {
+            tool: tool.id,
+            revision: session.revision,
+            input: session.input.clone(),
+            parameters: session.parameters.clone(),
+            output: output.clone(),
+            dark,
+            width,
+            key: format!("utilities:{}:{}", tool.id, session.revision),
+            content,
+            contrast_feedback: if tool.id == "css-button-generator" {
+                button_contrast_feedback(&session.input, &session.parameters).ok()
+            } else {
+                None
+            },
+        });
+    }
+
+    /// The native preview owns a fixed rectangle; only options and code use egui scrolling.
+    fn design_result_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        tool: &'static Tool,
+        dark: bool,
+        busy: bool,
+    ) -> (bool, bool) {
+        self.design_preview_visible = false;
+        self.design_canvas = None;
+        let output = self
+            .sessions
+            .get(tool.id)
+            .and_then(|session| session.output.clone());
+        let Some(output) = output else {
+            self.design_cache = None;
+            let changed = self
+                .sessions
+                .get(tool.id)
+                .is_some_and(|session| session.revision > 0);
+            ui.label(if changed {
+                "Inputs changed. Run tool again to update the preview and code."
+            } else {
+                "Run tool to preview the design and copy its code."
+            });
+            return (false, false);
+        };
+        let mut export = false;
+        let mut open_contrast = false;
+        let result_label = ui.horizontal_wrapped(|ui| {
+            let result_label = ui.label(RichText::new("Result").strong()).id;
+            ui.selectable_value(&mut self.design_view, DesignView::Preview, "Preview");
+            ui.selectable_value(
+                &mut self.design_view,
+                DesignView::Code,
+                if tool.id == "palette-generator" {
+                    "JSON"
+                } else {
+                    "Code"
+                },
+            );
+            let enabled = !busy;
+            if ui.add_enabled(enabled, egui::Button::new("Copy result")).clicked()
+            {
+                ui.ctx().copy_text(output.text.clone());
+                if let Some(session) = self.sessions.get_mut(tool.id) {
+                    session.unsaved = session.has_input_work(tool);
+                    session.note = Some("Result copied.".into());
+                }
+            }
+            export = ui.add_enabled(enabled, egui::Button::new("Save result")).clicked();
+            if tool.id == "palette-generator" {
+                open_contrast = ui.add_enabled(enabled, egui::Button::new("Open contrast checker"))
+                    .on_hover_text("Keep this palette and any existing contrast-checker inputs and results.")
+                    .clicked();
+            }
+            result_label
+        }).inner;
+        ui.separator();
+        if self.design_view == DesignView::Code {
+            let code_scroll = egui::ScrollArea::vertical()
+                .id_salt((tool.id, "design-code"))
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    let mut code = output.text.as_str();
+                    ui.add(
+                        egui::TextEdit::multiline(&mut code)
+                            .id_salt((tool.id, "output"))
+                            .font(egui::TextStyle::Monospace)
+                            .desired_rows(8)
+                            .desired_width(f32::INFINITY),
+                    )
+                    .labelled_by(result_label);
+                });
+            #[cfg(test)]
+            ui.ctx().data_mut(|data| {
+                data.insert_temp(
+                    egui::Id::unique(("utility-result-clip", tool.id)),
+                    code_scroll.inner_rect.intersect(ui.clip_rect()),
+                )
+            });
+            #[cfg(not(test))]
+            let _ = code_scroll;
+            return (export, open_contrast);
+        }
+        self.prepare_design_cache(tool, ui.available_width() * ui.ctx().zoom_factor(), dark);
+        if let Some(cache) = self.design_cache.as_ref() {
+            if let Some(feedback) = &cache.contrast_feedback {
+                for line in feedback {
+                    ui.label(line);
+                }
+                ui.label(RichText::new("Opaque text/background pairs only; focus-ring and disabled contrast are not evaluated.").small());
+                ui.separator();
+            }
+            match &cache.content {
+                DesignContent::Palette(palette) => {
+                    self.design_preview_visible = true;
+                    self.design_canvas =
+                        Some(ui.available_rect_before_wrap().intersect(ui.clip_rect()));
+                    egui::ScrollArea::vertical()
+                        .id_salt((tool.id, "design-palette"))
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            crate::utilities_design_preview::show_palette(ui, palette, dark);
+                        });
+                }
+                DesignContent::Html(state) => {
+                    self.design_preview_visible = state.error.is_none();
+                    self.design_canvas =
+                        Some(ui.available_rect_before_wrap().intersect(ui.clip_rect()));
+                    crate::html_presentation_ui::generated_canvas(ui, state, &cache.key, dark);
+                }
+                DesignContent::Error(error) => {
+                    ui.colored_label(ui.visuals().error_fg_color, error);
+                    ui.label("The complete generated result remains available in Code.");
+                }
+            }
+        }
+        (export, open_contrast)
     }
 
     fn spawn(
@@ -272,16 +594,16 @@ impl Utilities {
                     session.unsaved = true;
                 }
                 Ok(Some(Event::Imported(text))) => {
-                    if fits_input(session, &text) {
+                    if fits_input(id, session, &text) {
                         session.input = text;
                         session.changed();
                         session.note =
                             Some("Imported locally. The source file is unchanged.".into());
                     } else {
-                        session.error = Some(
-                            "Input and options must fit within 1 MiB. Existing input was kept."
-                                .into(),
-                        );
+                        session.error = Some(format!(
+                            "{} Existing input was kept.",
+                            input_limit_message(id)
+                        ));
                     }
                 }
                 Ok(Some(Event::Saved)) => {
@@ -354,6 +676,8 @@ impl Utilities {
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool, mobile: bool) {
+        self.design_preview_visible = false;
+        self.design_canvas = None;
         let colors = ui_kit::chrome(dark);
         if !egui::Popup::is_any_open(ui.ctx())
             && !ui.ctx().memory(|memory| memory.top_modal_layer().is_some())
@@ -388,144 +712,24 @@ impl Utilities {
                     }
                 } else {
                     egui::Panel::left("utilities-catalogue")
-                        .exact_size(268.0)
+                        .exact_size(212.0)
                         .frame(egui::Frame::new().fill(colors.surface).inner_margin(16))
-                        .show_inside(ui, |ui| self.catalogue_ui(ui, dark, false));
+                        .show_inside(ui, |ui| self.navigation_ui(ui, dark));
                     egui::CentralPanel::default()
                         .frame(egui::Frame::new().inner_margin(20).fill(colors.canvas))
-                        .show_inside(ui, |ui| self.tool_ui(ui, frame, dark, false, false));
+                        .show_inside(ui, |ui| {
+                            if self.selected.is_some() {
+                                self.tool_ui(ui, frame, dark, false, false);
+                            } else {
+                                self.catalogue_ui(ui, dark, false);
+                            }
+                        });
                 }
             });
     }
 
     fn catalogue_ui(&mut self, ui: &mut egui::Ui, dark: bool, mobile: bool) {
-        // Phone keyboards and short windows must not trap the results beneath a fixed header.
-        let scroll_all =
-            mobile || ui.ctx().content_rect().width() < 720.0 || ui.available_height() < 360.0;
-        if scroll_all {
-            egui::ScrollArea::vertical()
-                .id_salt("utility-catalogue-scroll")
-                .auto_shrink([false, false])
-                .show(ui, |ui| self.catalogue_contents(ui, dark, mobile, true));
-        } else {
-            self.catalogue_contents(ui, dark, mobile, false);
-        }
-    }
-
-    fn catalogue_contents(
-        &mut self,
-        ui: &mut egui::Ui,
-        dark: bool,
-        mobile: bool,
-        scroll_all: bool,
-    ) {
-        let colors = ui_kit::chrome(dark);
-        let margin = if mobile { 16 } else { 0 };
-        egui::Frame::new().inner_margin(margin).show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.heading("Find a tool");
-            ui.label(
-                RichText::new(format!("{} tools · works offline", core::tools().count()))
-                    .color(colors.muted),
-            );
-            let label = ui.label("Search tools");
-            let search = ui
-                .add_sized(
-                    [ui.available_width(), if mobile { 48.0 } else { 36.0 }],
-                    egui::TextEdit::singleline(&mut self.query)
-                        .id_salt("utility-search")
-                        .hint_text("Name, task or format")
-                        .char_limit(200),
-                )
-                .labelled_by(label.id);
-            if std::mem::take(&mut self.focus_search) {
-                search.request_focus();
-            }
-            let mut categories: Vec<_> = core::tools().map(|tool| tool.category).collect();
-            categories.sort_unstable();
-            categories.dedup();
-            let category_label = ui.label("Category");
-            egui::ComboBox::from_id_salt("utility-category")
-                .width(ui.available_width())
-                .selected_text(if self.category.is_empty() {
-                    "All categories"
-                } else {
-                    &self.category
-                })
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.category, String::new(), "All categories");
-                    for category in categories {
-                        ui.selectable_value(&mut self.category, category.into(), category);
-                    }
-                })
-                .response
-                .labelled_by(category_label.id);
-            ui.checkbox(&mut self.favorites_only, "Favorites only");
-            if let Some(notice) = &self.notice {
-                ui.colored_label(ui.visuals().error_fg_color, notice);
-            }
-            ui.add_space(4.0);
-            let query = self.query.to_lowercase();
-            let mut tools: Vec<_> = core::tools()
-                .filter(|tool| {
-                    (self.category.is_empty() || self.category == tool.category)
-                        && (!self.favorites_only
-                            || self.preferences.favorites.iter().any(|id| id == tool.id))
-                        && (query.is_empty()
-                            || format!("{} {} {}", tool.name, tool.id, tool.description)
-                                .to_lowercase()
-                                .contains(&query))
-                })
-                .collect();
-            tools.sort_by_key(|tool| (tool.category, tool.name));
-            let mut chosen = None;
-            let show_list = |ui: &mut egui::Ui| {
-                if tools.is_empty() {
-                    ui.label(if self.favorites_only {
-                        "No matching favorites. Open a tool and choose Add favorite."
-                    } else {
-                        "No matching tools. Try a shorter search or another category."
-                    });
-                }
-                let mut category = "";
-                for tool in tools {
-                    if tool.category != category {
-                        category = tool.category;
-                        ui.add_space(12.0);
-                        ui.label(RichText::new(category).strong().color(colors.muted));
-                    }
-                    ui.push_id(tool.id, |ui| {
-                        let button = egui::Button::new(tool.name)
-                            .wrap()
-                            .selected(self.selected == Some(tool.id))
-                            .frame(self.selected == Some(tool.id));
-                        if ui
-                            .add_sized(
-                                [ui.available_width(), if mobile { 48.0 } else { 36.0 }],
-                                button,
-                            )
-                            .on_hover_text(tool.description)
-                            .clicked()
-                        {
-                            chosen = Some(tool.id);
-                        }
-                    });
-                }
-            };
-            if scroll_all {
-                show_list(ui);
-            } else {
-                egui::ScrollArea::vertical()
-                    .id_salt("utility-list")
-                    .auto_shrink([false, false])
-                    .show(ui, show_list);
-            }
-            if let Some(id) = chosen
-                && let Err(error) = self.select(id)
-            {
-                self.notice = Some(error);
-            }
-        });
+        self.library_ui(ui, dark, mobile);
     }
 
     fn tool_ui(
@@ -561,135 +765,247 @@ impl Utilities {
         let mut run = false;
         let mut import = false;
         let mut export = false;
+        let mut open_contrast = false;
         let mut secure_copy = None;
+        let mut open_scalar_inspector = false;
         let margin = if compact { 16 } else { 0 };
+        let available = ui.available_rect_before_wrap();
+        let footer_height = if mobile { 82.0 } else { 62.0 };
+        let split = (available.bottom() - footer_height).max(available.top());
+        let body_rect =
+            egui::Rect::from_min_max(available.min, egui::pos2(available.right(), split));
+        let footer_rect =
+            egui::Rect::from_min_max(egui::pos2(available.left(), split), available.max);
+        #[cfg(test)]
+        ui.ctx().data_mut(|data| {
+            data.insert_temp(egui::Id::unique(("utility-body-clip", tool.id)), body_rect);
+            data.insert_temp(
+                egui::Id::unique(("utility-footer-clip", tool.id)),
+                footer_rect,
+            );
+        });
+        // Render in reading order: fields first, then the persistent action.
+        // Separate clipped regions keep long forms from covering the footer.
+        ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
+        ui.set_clip_rect(ui.clip_rect().intersect(body_rect));
+        if design_generator(tool.id) {
+            let available = ui.available_height().max(0.0);
+            let has_output = self.sessions.get(tool.id).is_some_and(|session| session.output.is_some());
+            // Empty/stale results need only a notice, not a reserved native canvas.
+            // Keep separate size memory so editing never overwrites a user's
+            // chosen result-pane height. Compact and desktop sizes are independent.
+            let panel = if has_output {
+                let max_height = (available - 160.0).max(60.0);
+                let min_height: f32 = if compact && tool.id == "css-button-generator" && self.design_view == DesignView::Preview {
+                    320.0 // wrapped action rows, contrast feedback and a usable preview
+                } else if compact { 220.0 } else { 160.0 };
+                let min_height = min_height.min(max_height);
+                egui::Panel::bottom(("utilities-design-result", tool.id, compact))
+                    .resizable(true)
+                    .default_size((available * 0.55).clamp(min_height, max_height))
+                    .min_size(min_height)
+                    .max_size(max_height)
+            } else {
+                egui::Panel::bottom(("utilities-design-notice", tool.id, compact))
+                    .resizable(false)
+                    .exact_size((if compact { 78.0_f32 } else { 52.0_f32 }).min(available))
+            };
+            let panel = panel
+                .frame(
+                    egui::Frame::new()
+                        .fill(colors.canvas)
+                        .inner_margin(egui::Margin::same(12)),
+                )
+                .show(ui, |ui| {
+                    ui.take_available_space();
+                    (export, open_contrast) = self.design_result_ui(ui, tool, dark, busy);
+                });
+            if has_output {
+                let center = egui::pos2(panel.response.rect.center().x, panel.response.rect.top() + 2.0);
+                ui.painter().line_segment([center - vec2(18.0, 0.0), center + vec2(18.0, 0.0)], egui::Stroke::new(2.0, colors.muted));
+            }
+            #[cfg(test)]
+            ui.ctx().data_mut(|data| {
+                data.insert_temp(egui::Id::unique(("utility-design-panel", tool.id)), panel.response.rect);
+            });
+        }
+        #[cfg(test)]
+        ui.ctx().data_mut(|data| {
+            data.insert_temp(egui::Id::unique(("utility-form-clip", tool.id)), ui.available_rect_before_wrap().intersect(ui.clip_rect()));
+        });
         egui::ScrollArea::vertical().id_salt(("utility-form", tool.id)).auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::new().inner_margin(margin).show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                if compact && ui.add_sized([110.0, 48.0], egui::Button::new("All utilities")).clicked() {
-                    self.back();
-                }
-                ui.heading(tool.name);
-                ui.label(RichText::new(tool.description).color(colors.muted));
-                ui.add_space(4.0);
                 let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
-                if ui.button(if favorite { "Remove favorite" } else { "Add favorite" }).clicked() {
-                    if favorite { self.preferences.favorites.retain(|id| id != tool.id); }
-                    else { self.preferences.favorites.push(tool.id.into()); }
-                    self.preferences_changed = true;
-                }
+                let mut reset = false;
+                ui.horizontal_wrapped(|ui| {
+                    if form_style::secondary_button(ui, "All utilities", dark, mobile).clicked() { self.back(); }
+                    if form_style::secondary_button(ui, if favorite { "Remove favorite" } else { "Add favorite" }, dark, mobile).clicked() {
+                        if favorite { self.preferences.favorites.retain(|id| id != tool.id); }
+                        else { self.preferences.favorites.push(tool.id.into()); }
+                        self.preferences_changed = true;
+                    }
+                    reset = ui.add_enabled_ui(!busy, |ui| form_style::secondary_button(ui, "Reset tool", dark, mobile)).inner.clicked();
+                });
                 ui.add_space(12.0);
+                form_style::tool_heading(ui, tool, dark);
+                ui.add_space(16.0);
                 let Some(session) = self.sessions.get_mut(tool.id) else { return };
+                if reset { session.confirm_clear = true; }
                 ui.add_enabled_ui(!busy, |ui| {
                     if !tool.input_label.is_empty() {
                         let label = ui.label(RichText::new(tool.input_label).strong());
-                        egui::ScrollArea::vertical().id_salt((tool.id, "input-scroll")).max_height(220.0).show(ui, |ui| {
+                        let input_id = ui.make_persistent_id((tool.id, "input"));
+                        let input_preview_id = ui.make_persistent_id((tool.id, "input-preview"));
+                        let reveal_input = ui.input(|input| [input_id, input_preview_id].iter().any(|id|
+                            input.has_accesskit_action_request(*id, egui::accesskit::Action::ScrollIntoView)));
+                        let input_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "input-scroll")).max_height(220.0).show(ui, |ui| {
                             if session.input.len() > PREVIEW_BYTES {
                                 let mut excerpt = preview(&session.input);
-                                ui.add(egui::TextEdit::multiline(&mut excerpt).id_salt((tool.id, "input-preview"))
-                                    .font(egui::TextStyle::Monospace).desired_rows(5).desired_width(f32::INFINITY))
+                                ui.add(egui::TextEdit::multiline(&mut excerpt).id(input_preview_id)
+                                    .font(egui::TextStyle::Monospace).desired_rows(5).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
                                     .labelled_by(label.id);
                                 ui.label("Showing the first 16 KiB. The full input will be processed. Use Reset tool to replace it.");
                             } else {
                                 let previous = session.input.clone();
-                                let mut buffer = BoundedText { text: &mut session.input, limit: PREVIEW_BYTES, rejected: false };
-                                let response = ui.add(egui::TextEdit::multiline(&mut buffer)
-                                    .id_salt((tool.id, "input")).hint_text(tool.input_hint)
-                                    .font(egui::TextStyle::Monospace).desired_rows(if mobile { 5 } else { 7 })
-                                    .desired_width(f32::INFINITY));
+                                let limit = input_editor_limit(tool.id);
+                                let mut buffer = BoundedText { text: &mut session.input, limit, rejected: false };
+                                let response = if form_style::single_line_input(tool) {
+                                    ui.add_sized([ui.available_width(), if mobile { 48.0 } else { 36.0 }],
+                                        egui::TextEdit::singleline(&mut buffer)
+                                            .id(input_id).hint_text(tool.input_hint)
+                                            .font(egui::TextStyle::Monospace).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                                } else {
+                                    ui.add(egui::TextEdit::multiline(&mut buffer)
+                                        .id(input_id).hint_text(tool.input_hint)
+                                        .font(egui::TextStyle::Monospace)
+                                        .desired_rows(form_style::input_rows(tool, mobile))
+                                        .desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                                };
+                                input_outline(ui, &response, dark);
                                 response.clone().labelled_by(label.id);
                                 if buffer.rejected {
                                     session.input = previous;
-                                    session.error = Some("The editor accepts 16 KiB. Use Import text file for larger input, up to 1 MiB. Your previous input was kept.".into());
+                                    session.error = Some(if design_generator(tool.id) {
+                                        format!("This input accepts {limit} bytes. Your previous input was kept.")
+                                    } else if form_style::single_line_input(tool) {
+                                        format!("This field accepts {limit} bytes. Your previous input was kept.")
+                                    } else if text_codec(tool.id) {
+                                        "The editor accepts 16 KiB. Import text file accepts up to 64 KiB for this codec. Your previous input was kept.".into()
+                                    } else {
+                                        "The editor accepts 16 KiB. Use Import text file for larger input, up to 1 MiB. Your previous input was kept.".into()
+                                    });
                                 } else if response.changed() { session.changed(); }
                             }
                         });
+                        if reveal_input {
+                            ui.scroll_to_rect_animation(input_scroll.inner_rect, Some(egui::Align::Center), egui::style::ScrollAnimation::none());
+                        }
+                        form_style::input_swatch(ui, tool, &session.input, dark);
+                        if !design_generator(tool.id) || matches!(tool.id, "mesh-gradient-generator" | "css-blob-generator") {
                         ui.horizontal_wrapped(|ui| {
-                            if ui.button("Import text file").clicked() {
+                            if form_style::secondary_button(ui, "Import text file", dark, mobile).clicked() {
                                 if session.unsaved { session.confirm_import = true; }
                                 else { import = true; }
                             }
                             ui.label(RichText::new(format!("{} bytes", session.input.len())).small().color(colors.muted));
                         });
+                        }
                     }
                     if session.confirm_import {
                         ui.label("Replace this tool's current input and result with a file? Options will be kept.");
                         ui.horizontal_wrapped(|ui| {
-                            if ui.button("Keep current input").clicked() { session.confirm_import = false; }
-                            if ui.button("Choose replacement file").clicked() {
+                            if form_style::secondary_button(ui, "Keep current input", dark, mobile).clicked() { session.confirm_import = false; }
+                            if form_style::secondary_button(ui, "Choose replacement file", dark, mobile).clicked() {
                                 session.confirm_import = false;
                                 import = true;
                             }
                         });
                     }
-                    if ui.button("Reset tool").clicked() { session.confirm_clear = true; }
-                    for field in tool.fields {
+                    let fields: Vec<_> = tool.fields.iter().filter(|field| {
+                        design_field_visible(tool.id, field.key, &session.parameters)
+                            && form_style::field_visible(tool, field.key, &session.parameters)
+                    }).collect();
+                    if !fields.is_empty() {
+                        ui.add_space(16.0);
+                        form_style::section_heading(ui, "Options", dark);
                         ui.add_space(4.0);
-                        let label = ui.label(field.label);
-                        let value = session.parameters.entry(field.key.into()).or_insert_with(|| field.default.into());
-                        let previous = value.clone();
-                        let mut buffer = BoundedText { text: value, limit: if matches!(field.kind, FieldKind::Multiline) { PREVIEW_BYTES } else { 4096 }, rejected: false };
-                        let changed = match field.kind {
-                            FieldKind::Choice(choices) => {
-                                egui::ComboBox::from_id_salt((tool.id, field.key)).width(ui.available_width().min(420.0))
-                                    .selected_text(buffer.text.as_str()).show_ui(ui, |ui| {
-                                        for choice in choices { ui.selectable_value(buffer.text, (*choice).into(), *choice); }
-                                    }).response.labelled_by(label.id);
-                                previous != *buffer.text
+                        egui::Frame::new().fill(colors.surface)
+                            .stroke(egui::Stroke::new(1.0, colors.line))
+                            .corner_radius(8).inner_margin(14).show(ui, |ui| {
+                            let mut index = 0;
+                            while index < fields.len() {
+                                let field = fields[index];
+                                if let Some(group) = design_field_group(tool.id, field.key) {
+                                    ui.add_space(6.0);
+                                    ui.label(RichText::new(group).strong());
+                                }
+                                let pair = ui.available_width() >= 520.0 && index + 1 < fields.len()
+                                    && !matches!(field.kind, FieldKind::Multiline)
+                                    && !matches!(fields[index + 1].kind, FieldKind::Multiline)
+                                    && design_field_group(tool.id, fields[index + 1].key).is_none();
+                                if pair {
+                                    let width = (ui.available_width() - ui.spacing().item_spacing.x) * 0.5;
+                                    let label_height = [form_style::field_label(tool, field, &session.parameters), form_style::field_label(tool, fields[index + 1], &session.parameters)].iter().map(|label| {
+                                        ui.painter().layout((*label).into(), egui::TextStyle::Body.resolve(ui.style()), colors.ink, width).size().y
+                                    }).fold(0.0_f32, f32::max);
+                                    ui.columns(2, |columns| {
+                                        tool_option_ui(&mut columns[0], tool, field, session, mobile, label_height);
+                                        tool_option_ui(&mut columns[1], tool, fields[index + 1], session, mobile, label_height);
+                                    });
+                                    index += 2;
+                                } else {
+                                    tool_option_ui(ui, tool, field, session, mobile, 0.0);
+                                    index += 1;
+                                }
+                                ui.add_space(8.0);
                             }
-                            FieldKind::Multiline => {
-                                let response = ui.add(egui::TextEdit::multiline(&mut buffer).id_salt((tool.id, field.key))
-                                    .desired_rows(3).desired_width(f32::INFINITY));
-                                let changed = response.changed(); response.labelled_by(label.id); changed
-                            }
-                            FieldKind::Text | FieldKind::Number | FieldKind::Secret => {
-                                let response = ui.add_sized([ui.available_width().min(420.0), if mobile { 48.0 } else { 34.0 }], egui::TextEdit::singleline(&mut buffer).id_salt((tool.id, field.key))
-                                    .password(matches!(field.kind, FieldKind::Secret))
-                                    .desired_width(ui.available_width().min(420.0)));
-                                let changed = response.changed(); response.labelled_by(label.id); changed
-                            }
-                        };
-                        if buffer.rejected {
-                            *buffer.text = previous;
-                            session.error = Some(format!("{} is too large for this field. The previous value was kept.", field.label));
-                        } else if changed { session.changed(); }
+                        });
                     }
                     if session.confirm_clear {
-                        ui.label("Clear this tool's input, options and result?");
+                        ui.label(if design_generator(tool.id) { "Restore the sample input and default options, and clear this result?" } else { "Clear this tool's input, options and result?" });
                         ui.horizontal_wrapped(|ui| {
-                            if ui.button("Keep work").clicked() { session.confirm_clear = false; }
-                            if ui.button("Clear tool").clicked() { *session = Self::new_session(tool); }
+                            if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() { session.confirm_clear = false; }
+                            if form_style::secondary_button(ui, if design_generator(tool.id) { "Restore defaults" } else { "Clear tool" }, dark, mobile).clicked() { *session = Self::new_session(tool); }
                         });
                     }
                     ui.add_space(12.0);
-                    run = action_button(ui, "Run tool", dark, mobile).clicked();
+                    if tool.id == "unicode-converter" {
+                        open_scalar_inspector = form_style::secondary_button(ui, "Open Unicode scalar inspector", dark, mobile)
+                            .on_hover_text("Inspect U+ code points. This tool's input and result, and any existing inspector work, are kept.")
+                            .clicked();
+                    }
+
                 });
-                if busy { ui.label("Working locally…"); }
+
                 if let Some(error) = &session.error {
                     ui.colored_label(ui.visuals().error_fg_color, preview(error));
                     if error.len() > PREVIEW_BYTES { ui.label("Error message shortened to keep the interface responsive."); }
                 }
                 if let Some(note) = &session.note { ui.label(RichText::new(note).color(colors.muted)); }
+                if !design_generator(tool.id) {
                 ui.add_space(16.0);
-                ui.separator();
-                let result_label = ui.label(RichText::new("Result").strong());
+                egui::Frame::new().fill(colors.surface)
+                    .stroke(egui::Stroke::new(1.0, colors.line)).corner_radius(8)
+                    .inner_margin(14).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                let result_label = form_style::section_heading(ui, "Result", dark);
+                ui.add_space(8.0);
                 if let Some(output) = &session.output {
+                    form_style::result_overview(ui, tool, output, dark);
+                    let copy_words = form_style::copyable_words(tool, output);
                     let retain_input = session.has_input_work(tool);
-                    let can_reuse_input = fits_input(session, &output.text);
-                    let mut text = preview(&output.text);
-                    egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(160.0).max_height(340.0).show(ui, |ui| {
-                        ui.add(egui::TextEdit::multiline(&mut text).id_salt((tool.id, "output"))
-                            .font(egui::TextStyle::Monospace).desired_rows(6).desired_width(f32::INFINITY))
-                            .labelled_by(result_label.id);
-                    });
-                    if output.text.len() > PREVIEW_BYTES {
-                        ui.label("Showing the first 16 KiB. Copy result and Save result include the complete output.");
-                    }
+                    let can_reuse_input = reuse::supports_reuse(tool, &session.parameters) && fits_input(tool.id, session, &output.text);
                     let mut use_input = false;
                     ui.add_enabled_ui(!busy, |ui| {
                         ui.horizontal_wrapped(|ui| {
-                            if ui.button("Copy result").clicked() {
-                                if tool.category == "Security" {
+                            if let Some(words) = &copy_words
+                                && form_style::secondary_button(ui, "Copy words", dark, mobile).clicked() {
+                                ui.ctx().copy_text(words.clone());
+                                session.note = Some("Words copied.".into());
+                            }
+                            if form_style::secondary_button(ui, "Copy result", dark, mobile).clicked() {
+                                if sensitive_tool(tool) {
                                     secure_copy = Some((output.text.clone(), true));
                                 } else {
                                     ui.ctx().copy_text(output.text.clone());
@@ -697,22 +1013,76 @@ impl Utilities {
                                     session.note = Some("Result copied.".into());
                                 }
                             }
-                            export = ui.button("Save result").clicked();
+                            export = form_style::secondary_button(ui, "Save result", dark, mobile).clicked();
                             if !tool.input_label.is_empty() && can_reuse_input {
-                                use_input = ui.button("Use as input").clicked();
+                                use_input = form_style::secondary_button(ui, "Use as input", dark, mobile).clicked();
                             }
                         });
                     });
+                    ui.add_space(8.0);
+                    let mut text = preview(&output.text);
+                    let output_id = ui.make_persistent_id((tool.id, "output"));
+                    let reveal_output = ui.input(|input| input.has_accesskit_action_request(
+                        output_id, egui::accesskit::Action::ScrollIntoView));
+                    let output_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(if output.text.lines().count() > 8 { 160.0 } else { 100.0 }).max_height(340.0).show(ui, |ui| {
+                        let response = ui.add(egui::TextEdit::multiline(&mut text).id(output_id)
+                            .font(egui::TextStyle::Monospace).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                            .labelled_by(result_label.id);
+                        input_outline(ui, &response, dark);
+                    });
+                    #[cfg(test)]
+                    ui.ctx().data_mut(|data| data.insert_temp(egui::Id::unique(("utility-result-clip", tool.id)), output_scroll.inner_rect.intersect(ui.clip_rect())));
+                    // The inner scroll consumes the accessibility target even when its
+                    // text already fits. Also reveal its bounded viewport in the outer
+                    // form, so the result can be reached from below the window edge.
+                    if reveal_output {
+                        ui.scroll_to_rect_animation(output_scroll.inner_rect, Some(egui::Align::Center),
+                            egui::style::ScrollAnimation::none());
+                    }
+                    if output.text.len() > PREVIEW_BYTES {
+                        ui.label("Showing the first 16 KiB. Copy result and Save result include the complete output.");
+                    }
                     if use_input { session.input = output.text.clone(); session.changed(); }
                 } else {
-                    ui.label(RichText::new("Run the tool to see a selectable result here.").color(colors.muted));
+                    ui.add_space(8.0);
+                    ui.add(egui::Label::new(RichText::new("Run the tool to see a selectable result here.").color(colors.muted)).wrap());
+                    ui.add_space(8.0);
+                }
+                });
                 }
                 ui.add_space(12.0);
-                ui.label(RichText::new("Inputs are kept in memory for this session. Copy or save results before closing.").small().color(colors.muted));
             });
         });
+        });
+        ui.scope_builder(egui::UiBuilder::new().max_rect(footer_rect), |ui| {
+            ui.set_clip_rect(ui.clip_rect().intersect(footer_rect));
+            ui.separator();
+            egui::Frame::new()
+                .fill(colors.canvas)
+                .inner_margin(egui::Margin::symmetric(if compact { 16 } else { 0 }, 8))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.add_enabled_ui(!busy, |ui| {
+                            ui.scope(|ui| {
+                                ui.set_max_width(128.0);
+                                run = action_button(ui, "Run tool", dark, mobile).clicked();
+                            });
+                        });
+                        ui.label(
+                            RichText::new(if busy {
+                                "Working locally…"
+                            } else {
+                                "Runs on your device"
+                            })
+                            .small()
+                            .color(colors.muted),
+                        );
+                    });
+                });
+        });
+        ui.advance_cursor_after_rect(available);
         // Keyboard selection copy/cut must use the same sensitive route as the button.
-        if tool.category == "Security" {
+        if sensitive_tool(tool) {
             ui.ctx().output_mut(|output| {
                 output.commands.retain(|command| {
                     if let egui::OutputCommand::CopyText(text) = command {
@@ -748,7 +1118,162 @@ impl Utilities {
         if export {
             self.export(ui.ctx(), frame, tool.id);
         }
+        if open_contrast && let Err(error) = self.select("contrast-checker") {
+            if let Some(session) = self.sessions.get_mut(tool.id) {
+                session.error = Some(error);
+            }
+        }
+        if open_scalar_inspector && let Err(error) = self.select("unicode-inspector") {
+            if let Some(session) = self.sessions.get_mut(tool.id) {
+                session.error = Some(error);
+            }
+        }
     }
+}
+
+fn input_outline(ui: &egui::Ui, response: &egui::Response, dark: bool) {
+    let color = if response.has_focus() {
+        Workspace::Utilities.accent(dark)
+    } else if response.hovered() {
+        ui_kit::chrome(dark).muted
+    } else {
+        ui_kit::chrome(dark).line
+    };
+    ui.painter().rect_stroke(
+        response.rect,
+        6,
+        egui::Stroke::new(if response.has_focus() { 1.5 } else { 1.0 }, color),
+        egui::StrokeKind::Inside,
+    );
+}
+
+fn tool_option_ui(
+    ui: &mut egui::Ui,
+    tool: &Tool,
+    field: &core::Field,
+    session: &mut Session,
+    mobile: bool,
+    label_height: f32,
+) {
+    ui.add_space(4.0);
+    let field_label = form_style::field_label(tool, field, &session.parameters);
+    let label = ui
+        .allocate_ui_with_layout(
+            vec2(ui.available_width(), label_height),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_min_height(label_height);
+                ui.label(RichText::new(field_label).strong())
+            },
+        )
+        .inner;
+    let value = session
+        .parameters
+        .entry(field.key.into())
+        .or_insert_with(|| field.default.into());
+    let previous = value.clone();
+    let mut buffer = BoundedText {
+        text: value,
+        limit: option_editor_limit(tool.id, field.kind),
+        rejected: false,
+    };
+    let changed = match field.kind {
+        FieldKind::Choice(choices) => {
+            // Style in place so the ComboBox keeps its existing parent UI and ID.
+            let previous_height = ui.spacing().interact_size.y;
+            let previous_padding = ui.spacing().button_padding;
+            ui.spacing_mut().interact_size.y = if mobile { 48.0 } else { 36.0 };
+            ui.spacing_mut().button_padding = vec2(10.0, 8.0);
+            let response = egui::ComboBox::from_id_salt((tool.id, field.key))
+                .width(ui.available_width())
+                .selected_text(buffer.text.as_str())
+                .show_ui(ui, |ui| {
+                    for choice in choices {
+                        ui.selectable_value(buffer.text, (*choice).into(), *choice);
+                    }
+                })
+                .response
+                .labelled_by(label.id);
+            ui.spacing_mut().interact_size.y = previous_height;
+            ui.spacing_mut().button_padding = previous_padding;
+            input_outline(ui, &response, ui.visuals().dark_mode);
+            previous != *buffer.text
+        }
+        FieldKind::Multiline => {
+            let id = ui.make_persistent_id((tool.id, field.key));
+            let reveal = ui.input(|input| {
+                input.has_accesskit_action_request(id, egui::accesskit::Action::ScrollIntoView)
+            });
+            let scroll = egui::ScrollArea::vertical()
+                .id_salt((tool.id, field.key, "scroll"))
+                .max_height(180.0)
+                .show(ui, |ui| {
+                    let response = ui
+                        .add(
+                            egui::TextEdit::multiline(&mut buffer)
+                                .id(id)
+                                .font(egui::TextStyle::Monospace)
+                                .margin(vec2(10.0, 8.0))
+                                .background_color(ui_kit::chrome(ui.visuals().dark_mode).canvas)
+                                .desired_rows(4)
+                                .desired_width(f32::INFINITY),
+                        )
+                        .labelled_by(label.id);
+                    input_outline(ui, &response, ui.visuals().dark_mode);
+                    response
+                });
+            if reveal {
+                ui.scroll_to_rect_animation(
+                    scroll.inner_rect,
+                    Some(egui::Align::Center),
+                    egui::style::ScrollAnimation::none(),
+                );
+            }
+            scroll.inner.changed()
+        }
+        FieldKind::Text | FieldKind::Number | FieldKind::Secret => {
+            let response = ui.add_sized(
+                [ui.available_width(), if mobile { 48.0 } else { 36.0 }],
+                egui::TextEdit::singleline(&mut buffer)
+                    .id_salt((tool.id, field.key))
+                    .password(matches!(field.kind, FieldKind::Secret))
+                    .margin(vec2(10.0, 8.0))
+                    .background_color(ui_kit::chrome(ui.visuals().dark_mode).canvas)
+                    .desired_width(ui.available_width()),
+            );
+            input_outline(ui, &response, ui.visuals().dark_mode);
+            let changed = response.changed();
+            response.labelled_by(label.id);
+            changed
+        }
+    };
+    if buffer.rejected {
+        *buffer.text = previous;
+        session.error = Some(format!(
+            "{} is too large for this field. The previous value was kept.",
+            field.label
+        ));
+    } else if changed {
+        session.changed();
+    }
+}
+
+/// Reuse the existing contrast engine; retain the exported CSS and chosen colors exactly.
+fn button_contrast_feedback(input: &str, parameters: &Parameters) -> Result<[String; 2], String> {
+    let foreground = parameters
+        .get("foreground")
+        .map_or("#ffffff", String::as_str);
+    let hover = parameters.get("hover").map_or("#24486b", String::as_str);
+    let summarize = |label: &str, background: &str| {
+        let result = core::run(
+            "contrast-checker",
+            foreground,
+            &Parameters::from([("background".into(), background.into())]),
+        )?;
+        let text = result.text.lines().take(2).collect::<Vec<_>>().join(" · ");
+        Ok::<_, String>(format!("{label} — {text}"))
+    };
+    Ok([summarize("Default", input)?, summarize("Hover", hover)?])
 }
 
 fn action_button(ui: &mut egui::Ui, label: &str, dark: bool, mobile: bool) -> egui::Response {
@@ -807,12 +1332,212 @@ fn preview(text: &str) -> &str {
     &text[..end]
 }
 
-fn fits_input(session: &Session, text: &str) -> bool {
-    session
-        .parameters
+fn design_generator(id: &str) -> bool {
+    matches!(
+        id,
+        "palette-generator"
+            | "css-blob-generator"
+            | "css-pattern-generator"
+            | "mesh-gradient-generator"
+            | "css-button-generator"
+            | "glassmorphism-generator"
+            | "neumorphism-generator"
+            | "neo-brutalism-generator"
+    )
+}
+
+fn initial_input(tool: &Tool) -> &'static str {
+    if design_generator(tool.id) {
+        tool.input_hint
+    } else {
+        ""
+    }
+}
+
+fn text_codec(id: &str) -> bool {
+    matches!(
+        id,
+        "ascii-converter"
+            | "binary-converter"
+            | "octal-converter"
+            | "unicode-converter"
+            | "morse-code"
+            | "rot13"
+    )
+}
+
+fn business_metric(id: &str) -> bool {
+    matches!(
+        id,
+        "conversion-rate"
+            | "ctr-calculator"
+            | "freelance-rate-calculator"
+            | "salary-calculator"
+            | "revenue-calculator"
+            | "roas-calculator"
+            | "roi-calculator"
+    )
+}
+
+fn everyday_helper(id: &str) -> bool {
+    matches!(
+        id,
+        "age-calculator" | "amount-in-words" | "time-calculator" | "vat-calculator"
+    )
+}
+
+fn financial_math(id: &str) -> bool {
+    matches!(
+        id,
+        "simple-interest"
+            | "compound-interest"
+            | "cagr-calculator"
+            | "inflation-calculator"
+            | "rule-of-72"
+            | "savings-goal"
+            | "sip-calculator"
+    )
+}
+
+fn request_tool(id: &str) -> bool {
+    matches!(
+        id,
+        "curl-generator"
+            | "fetch-generator"
+            | "axios-generator"
+            | "httpie-generator"
+            | "github-url-parser"
+            | "url-cleaner"
+    )
+}
+
+fn sensitive_tool(tool: &Tool) -> bool {
+    tool.category == "Security"
+        || matches!(
+            tool.id,
+            "curl-generator" | "fetch-generator" | "axios-generator" | "httpie-generator"
+        )
+}
+
+fn input_within_limits(id: &str, input_bytes: usize, parameters: &Parameters) -> bool {
+    if everyday_helper(id)
+        && (input_bytes > 1024 || parameters.values().any(|value| value.len() > 128))
+    {
+        return false;
+    }
+    if (business_metric(id) || financial_math(id))
+        && (input_bytes > 64 || parameters.values().any(|value| value.len() > 64))
+    {
+        return false;
+    }
+    if request_tool(id)
+        && (input_bytes > 16 * 1024
+            || parameters.values().any(|value| value.len() > 64 * 1024)
+            || parameters
+                .get("extra_keys")
+                .is_some_and(|value| value.len() > 4096))
+    {
+        return false;
+    }
+    if text_codec(id)
+        && (input_bytes > 64 * 1024 || parameters.values().any(|value| value.len() > 64))
+    {
+        return false;
+    }
+    parameters
         .values()
-        .fold(text.len(), |size, value| size.saturating_add(value.len()))
-        <= core::MAX_INPUT_BYTES
+        .fold(input_bytes, |size, value| size.saturating_add(value.len()))
+        <= input_limit(id)
+}
+
+fn input_limit(id: &str) -> usize {
+    if design_generator(id) {
+        4096
+    } else {
+        core::MAX_INPUT_BYTES
+    }
+}
+
+fn input_limit_message(id: &str) -> &'static str {
+    if design_generator(id) {
+        "Design input and options must fit within 4 KiB."
+    } else if text_codec(id) {
+        "Text codecs accept up to 64 KiB of input and 64 bytes per option."
+    } else if business_metric(id) {
+        "Business calculator options must each fit within 64 bytes. No text input is needed."
+    } else if everyday_helper(id) {
+        "Calculator options must each fit within 128 bytes. No text input is needed."
+    } else if financial_math(id) {
+        "Interest and savings options must each fit within 64 bytes. No text input is needed."
+    } else if request_tool(id) {
+        "Use a URL up to 16 KiB, options up to 64 KiB each and additional query keys up to 4 KiB."
+    } else {
+        "Input and options must fit within 1 MiB."
+    }
+}
+
+fn input_editor_limit(id: &str) -> usize {
+    if matches!(id, "mesh-gradient-generator" | "css-blob-generator") {
+        4096
+    } else if design_generator(id) {
+        64
+    } else {
+        PREVIEW_BYTES
+    }
+}
+
+fn option_editor_limit(id: &str, kind: FieldKind) -> usize {
+    if everyday_helper(id) {
+        128
+    } else if design_generator(id) || text_codec(id) || business_metric(id) || financial_math(id) {
+        64
+    } else if request_tool(id) && matches!(kind, FieldKind::Multiline) {
+        64 * 1024
+    } else if matches!(kind, FieldKind::Multiline) {
+        PREVIEW_BYTES
+    } else {
+        4096
+    }
+}
+
+fn design_field_visible(id: &str, key: &str, params: &Parameters) -> bool {
+    match (id, key) {
+        ("palette-generator", "seed" | "count") => {
+            core::parameter(params, "mode", "Complementary") == "Seeded"
+        }
+        ("css-pattern-generator", "angle") => {
+            core::parameter(params, "pattern", "Stripes") == "Stripes"
+        }
+        ("css-pattern-generator", "thickness") => {
+            core::parameter(params, "pattern", "Stripes") != "Checkerboard"
+        }
+        _ => true,
+    }
+}
+
+fn design_field_group(id: &str, key: &str) -> Option<&'static str> {
+    match (id, key) {
+        ("palette-generator", "seed") => Some("Seeded colors"),
+        ("css-blob-generator", "width") => Some("Geometry"),
+        ("css-blob-generator", "fill") => Some("Color"),
+        ("css-pattern-generator", "background")
+        | ("css-button-generator", "foreground")
+        | ("neo-brutalism-generator", "border") => Some("Colors"),
+        ("css-pattern-generator", "pattern") => Some("Pattern"),
+        ("mesh-gradient-generator", "base") => Some("Background"),
+        ("css-button-generator", "padding_x") | ("neo-brutalism-generator", "border_width") => {
+            Some("Geometry")
+        }
+        ("glassmorphism-generator", "opacity") => Some("Effect"),
+        ("glassmorphism-generator", "fallback") => Some("Fallback color"),
+        ("neumorphism-generator", "mode") => Some("Lighting"),
+        ("neumorphism-generator", "radius") => Some("Shape"),
+        _ => None,
+    }
+}
+
+fn fits_input(id: &str, session: &Session, text: &str) -> bool {
+    input_within_limits(id, text.len(), &session.parameters)
 }
 
 // Reject an oversized insertion whole; never silently truncate data or secrets.
@@ -909,6 +1634,492 @@ mod tests {
     use super::*;
 
     #[test]
+    fn business_metric_host_rejects_oversized_options_without_replacing_a_draft() {
+        let mut state = Utilities::default();
+        state.select("salary-calculator").unwrap();
+        state
+            .set_input(
+                "".into(),
+                Parameters::from([("amount".into(), "50.00".into())]),
+            )
+            .unwrap();
+        state.sessions.get_mut("salary-calculator").unwrap().output =
+            Some(Output::text("retained result"));
+        let before = state.sessions["salary-calculator"].parameters.clone();
+        let revision = state.sessions["salary-calculator"].revision;
+        for (input, options) in [
+            ("unexpected".into(), Parameters::new()),
+            (" ".repeat(65), Parameters::new()),
+            (
+                "".into(),
+                Parameters::from([("amount".into(), "1".repeat(65))]),
+            ),
+            (
+                "".into(),
+                Parameters::from([("amount".into(), "é".repeat(33))]),
+            ),
+        ] {
+            assert!(state.set_input(input, options).is_err());
+            let session = &state.sessions["salary-calculator"];
+            assert!(session.input.is_empty());
+            assert_eq!(session.parameters, before);
+            assert_eq!(session.revision, revision);
+            assert_eq!(session.output.as_ref().unwrap().text, "retained result");
+        }
+        let exact_limit = format!("{}1", "0".repeat(63));
+        state
+            .set_input(
+                "".into(),
+                Parameters::from([("amount".into(), exact_limit.clone())]),
+            )
+            .unwrap();
+        assert_eq!(
+            state.sessions["salary-calculator"].parameters["amount"],
+            exact_limit
+        );
+        assert!(state.sessions["salary-calculator"].output.is_none());
+        assert!(!input_within_limits(
+            "salary-calculator",
+            0,
+            &Parameters::from([("amount".into(), "1".repeat(65))])
+        ));
+    }
+
+    #[test]
+    fn business_metric_forms_keep_declared_defaults_and_independent_drafts() {
+        let tools = core::tools()
+            .filter(|tool| business_metric(tool.id))
+            .collect::<Vec<_>>();
+        assert_eq!(tools.len(), 7);
+        let mut state = Utilities::default();
+        for tool in tools {
+            state.select(tool.id).unwrap();
+            assert!(tool.input_label.is_empty());
+            assert!(state.current_input().is_empty());
+            let session = &state.sessions[tool.id];
+            assert_eq!(session.parameters.len(), tool.fields.len());
+            for field in tool.fields {
+                assert_eq!(session.parameters[field.key], field.default);
+                assert_eq!(option_editor_limit(tool.id, field.kind), 64);
+            }
+            assert!(!session.unsaved);
+        }
+        state.select("salary-calculator").unwrap();
+        state
+            .set_input(
+                "".into(),
+                Parameters::from([
+                    ("basis".into(), "Annual".into()),
+                    ("amount".into(), "60000.00".into()),
+                ]),
+            )
+            .unwrap();
+        state.sessions.get_mut("salary-calculator").unwrap().output =
+            Some(Output::text("salary result"));
+        state.select("roi-calculator").unwrap();
+        state
+            .set_input(
+                "".into(),
+                Parameters::from([("cost".into(), "200.00".into())]),
+            )
+            .unwrap();
+        state.reset("roi-calculator").unwrap();
+        state.select("salary-calculator").unwrap();
+        assert_eq!(
+            state.sessions["salary-calculator"].parameters["basis"],
+            "Annual"
+        );
+        assert_eq!(
+            state.sessions["salary-calculator"].parameters["amount"],
+            "60000.00"
+        );
+        assert_eq!(
+            state.sessions["salary-calculator"]
+                .output
+                .as_ref()
+                .unwrap()
+                .text,
+            "salary result"
+        );
+        assert!(state.sessions["salary-calculator"].unsaved);
+    }
+
+    #[test]
+    fn text_codec_forms_register_six_valid_clean_defaults_and_bounded_fields() {
+        let codecs = core::tools()
+            .filter(|tool| text_codec(tool.id))
+            .collect::<Vec<_>>();
+        assert_eq!(codecs.len(), 6);
+        let mut state = Utilities::default();
+        for tool in codecs {
+            assert_eq!(tool.category, "Developer");
+            state.select(tool.id).unwrap();
+            let session = &state.sessions[tool.id];
+            assert!(session.input.is_empty());
+            assert!(!session.has_input_work(tool));
+            assert!(!session.unsaved);
+            assert_eq!(
+                core::run(tool.id, &session.input, &session.parameters).unwrap(),
+                Output::text("")
+            );
+            assert_eq!(input_editor_limit(tool.id), PREVIEW_BYTES);
+            if tool.id == "rot13" {
+                assert!(tool.fields.is_empty());
+            } else {
+                assert_eq!(tool.fields.len(), 1);
+                assert_eq!(session.parameters["direction"], "Encode");
+                assert_eq!(option_editor_limit(tool.id, tool.fields[0].kind), 64);
+            }
+        }
+    }
+
+    #[test]
+    fn text_codec_host_limits_preserve_previous_input_options_and_output() {
+        let mut state = Utilities::default();
+        state.select("binary-converter").unwrap();
+        state.set_input("é".into(), Parameters::new()).unwrap();
+        state.sessions.get_mut("binary-converter").unwrap().output =
+            Some(Output::text("11000011 10101001"));
+        let before = state.sessions["binary-converter"].revision;
+        for (input, options) in [
+            ("a".repeat(64 * 1024 + 1), Parameters::new()),
+            ("é".repeat(32 * 1024 + 1), Parameters::new()),
+            (
+                "replacement".into(),
+                Parameters::from([("direction".into(), "x".repeat(65))]),
+            ),
+        ] {
+            assert!(state.set_input(input, options).is_err());
+            let session = &state.sessions["binary-converter"];
+            assert_eq!(session.input, "é");
+            assert_eq!(session.parameters["direction"], "Encode");
+            assert_eq!(session.revision, before);
+            assert_eq!(session.output.as_ref().unwrap().text, "11000011 10101001");
+        }
+        let session = &state.sessions["binary-converter"];
+        assert!(fits_input(
+            "binary-converter",
+            session,
+            &"x".repeat(64 * 1024)
+        ));
+        assert!(!fits_input(
+            "binary-converter",
+            session,
+            &"x".repeat(64 * 1024 + 1)
+        ));
+        assert!(fits_input("uppercase", session, &"x".repeat(64 * 1024 + 1)));
+        // Primary limit excludes the small Direction option, matching the core API.
+        state
+            .set_input("x".repeat(64 * 1024), Parameters::new())
+            .unwrap();
+        assert!(state.sessions["binary-converter"].output.is_none());
+        state.reset("binary-converter").unwrap();
+        assert!(state.current_input().is_empty());
+        assert!(!state.sessions["binary-converter"].unsaved);
+    }
+
+    #[test]
+    fn unicode_related_inspector_preserves_existing_drafts_and_results() {
+        let mut state = Utilities::default();
+        state.select("unicode-inspector").unwrap();
+        state
+            .set_input("e\u{301}".into(), Parameters::new())
+            .unwrap();
+        state.select("unicode-converter").unwrap();
+        state.set_input("A🌍".into(), Parameters::new()).unwrap();
+        state.sessions.get_mut("unicode-converter").unwrap().output =
+            Some(Output::text(r"\u0041\ud83c\udf0d"));
+        state.select("unicode-inspector").unwrap();
+        assert_eq!(state.current_input(), "e\u{301}");
+        state.select("unicode-converter").unwrap();
+        assert_eq!(state.current_input(), "A🌍");
+        assert_eq!(
+            state.sessions["unicode-converter"]
+                .output
+                .as_ref()
+                .unwrap()
+                .text,
+            r"\u0041\ud83c\udf0d"
+        );
+    }
+
+    #[test]
+    fn design_defaults_are_runnable_clean_and_reset_without_losing_other_work() {
+        let mut state = Utilities::default();
+        let tools = core::tools()
+            .filter(|tool| design_generator(tool.id))
+            .collect::<Vec<_>>();
+        assert_eq!(tools.len(), 8);
+        for tool in tools {
+            state.select(tool.id).unwrap();
+            let session = &state.sessions[tool.id];
+            assert_eq!(session.input, tool.input_hint);
+            assert!(!session.has_input_work(tool));
+            assert!(!session.unsaved);
+            assert!(core::run(tool.id, &session.input, &session.parameters).is_ok());
+        }
+        state.select("palette-generator").unwrap();
+        state
+            .set_input("#123456".into(), Parameters::new())
+            .unwrap();
+        assert!(
+            state.sessions["palette-generator"]
+                .has_input_work(core::find("palette-generator").unwrap())
+        );
+        state.select("css-button-generator").unwrap();
+        state
+            .set_input("#654321".into(), Parameters::new())
+            .unwrap();
+        state.reset("palette-generator").unwrap();
+        assert_eq!(state.sessions["palette-generator"].input, "#336699");
+        assert!(!state.sessions["palette-generator"].unsaved);
+        assert_eq!(state.sessions["css-button-generator"].input, "#654321");
+        assert!(state.sessions["css-button-generator"].unsaved);
+    }
+
+    #[test]
+    fn design_active_options_change_visibility_without_erasing_values() {
+        let mut options = Parameters::from([
+            ("mode".into(), "Complementary".into()),
+            ("seed".into(), "18446744073709551615".into()),
+        ]);
+        assert!(!design_field_visible("palette-generator", "seed", &options));
+        assert!(!design_field_visible(
+            "palette-generator",
+            "count",
+            &options
+        ));
+        options.insert("mode".into(), "Seeded".into());
+        assert!(design_field_visible("palette-generator", "seed", &options));
+        assert_eq!(options["seed"], "18446744073709551615");
+        for (pattern, angle, thickness) in [
+            ("Stripes", true, true),
+            ("Dots", false, true),
+            ("Checkerboard", false, false),
+        ] {
+            options.insert("pattern".into(), pattern.into());
+            assert_eq!(
+                design_field_visible("css-pattern-generator", "angle", &options),
+                angle
+            );
+            assert_eq!(
+                design_field_visible("css-pattern-generator", "thickness", &options),
+                thickness
+            );
+        }
+        assert!(design_field_visible(
+            "gradient-generator",
+            "angle",
+            &options
+        ));
+    }
+
+    #[test]
+    fn design_host_limits_reject_whole_changes_and_keep_the_last_result() {
+        let mut state = Utilities::default();
+        state.select("palette-generator").unwrap();
+        let session = state.sessions.get_mut("palette-generator").unwrap();
+        session.output =
+            Some(core::run("palette-generator", &session.input, &session.parameters).unwrap());
+        let input = session.input.clone();
+        let parameters = session.parameters.clone();
+        let output = session.output.clone();
+        let revision = session.revision;
+        for (text, options) in [
+            ("x".repeat(4097), Parameters::new()),
+            (
+                "#fff".into(),
+                Parameters::from([("seed".into(), "1".repeat(65))]),
+            ),
+            ("é".repeat(2048), Parameters::new()),
+        ] {
+            assert!(state.set_input(text, options).is_err());
+            let session = &state.sessions["palette-generator"];
+            assert_eq!(session.input, input);
+            assert_eq!(session.parameters, parameters);
+            assert_eq!(session.output, output);
+            assert_eq!(session.revision, revision);
+        }
+        let session = &state.sessions["palette-generator"];
+        assert!(!fits_input("palette-generator", session, &"a".repeat(4096)));
+        assert!(fits_input("uppercase", session, &"a".repeat(4096)));
+        state.set_input("#123".into(), Parameters::new()).unwrap();
+        assert!(state.sessions["palette-generator"].output.is_none());
+        assert_ne!(state.sessions["palette-generator"].revision, revision);
+    }
+
+    #[test]
+    fn design_form_uses_compact_color_input_and_reveals_seed_controls_only_when_active() {
+        use egui::accesskit::Role;
+        use egui_kittest::{
+            Harness,
+            kittest::{NodeT, Queryable},
+        };
+        struct Fixture(Utilities);
+        impl eframe::App for Fixture {
+            fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+                self.0.show(ui, frame, false, false);
+            }
+        }
+        let mut state = Utilities::default();
+        state.select("palette-generator").unwrap();
+        let mut harness = Harness::builder()
+            .with_size(vec2(960.0, 760.0))
+            .build_eframe(move |_| Fixture(state));
+        harness.run_steps(3);
+        let input = harness.get_by_role_and_label(Role::TextInput, "Base HEX color");
+        assert!(input.rect().height() <= 48.0);
+        assert!(
+            harness
+                .query_by_role_and_label(Role::MultilineTextInput, "Base HEX color")
+                .is_none()
+        );
+        let label = core::find("palette-generator")
+            .unwrap()
+            .fields
+            .iter()
+            .find(|field| field.key == "seed")
+            .unwrap()
+            .label;
+        assert!(
+            harness
+                .query_by_role_and_label(Role::TextInput, label)
+                .is_none()
+        );
+        harness
+            .state_mut()
+            .0
+            .set_input(
+                "#336699".into(),
+                Parameters::from([("mode".into(), "Seeded".into())]),
+            )
+            .unwrap();
+        harness.run_steps(3);
+        assert!(
+            harness
+                .query_by_role_and_label(Role::TextInput, label)
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_role_and_label(Role::Button, "Import text file")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn design_preview_cache_reuses_document_and_hides_stale_or_closed_results() {
+        let tool = core::find("css-button-generator").unwrap();
+        let mut state = Utilities::default();
+        state.select(tool.id).unwrap();
+        let session = state.sessions.get_mut(tool.id).unwrap();
+        session.output = Some(core::run(tool.id, &session.input, &session.parameters).unwrap());
+        state.prepare_design_cache(tool, 640.0, false);
+        state.design_preview_visible = true;
+        let document = state.preview_state_mut().unwrap().document.clone().unwrap();
+        let key = state.preview_key().unwrap().to_owned();
+        state.prepare_design_cache(tool, 640.0, false);
+        assert!(Arc::ptr_eq(
+            &document,
+            state
+                .preview_state_mut()
+                .unwrap()
+                .document
+                .as_ref()
+                .unwrap()
+        ));
+        assert_eq!(state.preview_key(), Some(key.as_str()));
+        state.prepare_design_cache(tool, 480.0, false);
+        assert!(!Arc::ptr_eq(
+            &document,
+            state
+                .preview_state_mut()
+                .unwrap()
+                .document
+                .as_ref()
+                .unwrap()
+        ));
+        let resized = state.preview_state_mut().unwrap().document.clone().unwrap();
+        state.prepare_design_cache(tool, 480.0, true);
+        assert!(!Arc::ptr_eq(
+            &resized,
+            state
+                .preview_state_mut()
+                .unwrap()
+                .document
+                .as_ref()
+                .unwrap()
+        ));
+        state.design_view = DesignView::Code;
+        assert!(state.preview_key().is_none());
+        assert!(state.preview_state_mut().is_none());
+        state.design_view = DesignView::Preview;
+        // Direct form edits must invalidate ownership even before the next render.
+        state.sessions.get_mut(tool.id).unwrap().changed();
+        assert!(state.preview_key().is_none());
+        assert!(state.preview_state_mut().is_none());
+        state.reset(tool.id).unwrap();
+        assert!(state.design_cache.is_none());
+        assert!(state.preview_key().is_none());
+    }
+
+    #[test]
+    fn button_contrast_feedback_reuses_checker_without_changing_css() {
+        let parameters = Parameters::from([
+            ("foreground".into(), "#ffffff".into()),
+            ("hover".into(), "#000000".into()),
+        ]);
+        let before = core::run("css-button-generator", "#ffffff", &parameters).unwrap();
+        let feedback = button_contrast_feedback("#ffffff", &parameters).unwrap();
+        assert!(feedback[0].contains("1.0000:1"));
+        assert!(feedback[0].contains("AA normal text (4.5:1): Fail"));
+        assert!(feedback[1].contains("21.0000:1"));
+        assert!(feedback[1].contains("AA normal text (4.5:1): Pass"));
+        assert_eq!(
+            before,
+            core::run("css-button-generator", "#ffffff", &parameters).unwrap()
+        );
+        assert!(button_contrast_feedback("red;url(x)", &parameters).is_err());
+    }
+
+    #[test]
+    fn palette_contrast_follow_up_preserves_both_tools_work() {
+        let mut state = Utilities::default();
+        state.select("contrast-checker").unwrap();
+        state
+            .set_input(
+                "#123456".into(),
+                Parameters::from([("background".into(), "#abcdef".into())]),
+            )
+            .unwrap();
+        state.sessions.get_mut("contrast-checker").unwrap().output =
+            Some(Output::text("existing result"));
+        state.select("palette-generator").unwrap();
+        state
+            .set_input("#336699".into(), Parameters::new())
+            .unwrap();
+        let palette = state.sessions.get_mut("palette-generator").unwrap();
+        palette.output =
+            Some(core::run("palette-generator", &palette.input, &palette.parameters).unwrap());
+        let output = palette.output.clone();
+        let revision = palette.revision;
+        state.select("contrast-checker").unwrap();
+        assert_eq!(state.current_input(), "#123456");
+        assert_eq!(
+            state.sessions["contrast-checker"]
+                .output
+                .as_ref()
+                .unwrap()
+                .text,
+            "existing result"
+        );
+        state.select("palette-generator").unwrap();
+        assert_eq!(state.current_input(), "#336699");
+        assert_eq!(state.sessions["palette-generator"].output, output);
+        assert_eq!(state.sessions["palette-generator"].revision, revision);
+    }
+
+    #[test]
     fn switching_tools_preserves_unsaved_input_without_persisting_it() {
         let ids: Vec<_> = core::tools().take(2).map(|t| t.id).collect();
         let mut state = Utilities::default();
@@ -941,5 +2152,38 @@ mod tests {
         for id in &ids[..MAX_SESSIONS] {
             assert_eq!(&state.sessions[id].input, id);
         }
+    }
+    #[test]
+    fn explicit_reset_preserves_other_drafts_and_refuses_running_work() {
+        let ids: Vec<_> = core::tools()
+            .take(MAX_SESSIONS + 1)
+            .map(|tool| tool.id)
+            .collect();
+        let mut state = Utilities::default();
+        for id in &ids[..MAX_SESSIONS] {
+            state.select(id).unwrap();
+            state.set_input(id.to_string(), Parameters::new()).unwrap();
+        }
+        let (_sender, receiver) = mpsc::channel();
+        state.job = Some(Job {
+            tool: ids[0],
+            revision: 0,
+            receiver,
+        });
+        assert!(state.reset(ids[0]).is_err());
+        assert_eq!(state.sessions[ids[0]].input, ids[0]);
+        state.job = None;
+        let selected = state.selected;
+        state.reset(ids[0]).unwrap();
+        assert_eq!(state.selected, selected);
+        assert!(state.sessions[ids[0]].input.is_empty());
+        assert!(!state.sessions[ids[0]].unsaved);
+        for id in &ids[1..MAX_SESSIONS] {
+            assert_eq!(state.sessions[id].input, *id);
+        }
+        assert!(state.reset("missing-utility").is_err());
+        assert!(state.reset(ids[MAX_SESSIONS]).is_err());
+        state.select(ids[MAX_SESSIONS]).unwrap();
+        assert_eq!(state.sessions.len(), MAX_SESSIONS);
     }
 }

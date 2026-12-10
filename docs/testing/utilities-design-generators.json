@@ -1,0 +1,615 @@
+{
+  "schemaVersion": 1,
+  "description": "Proposed eight Design generators: synthetic deterministic core/host fixtures. Source-only until registration, preview and validation pass.",
+  "cases": [
+    {
+      "id": "palette-generator",
+      "input": "#ff0000",
+      "parameters": {
+        "mode": "Complementary"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "mode": "Complementary",
+          "base": "#ff0000",
+          "colors": [
+            {
+              "hex": "#ff0000",
+              "rgb": [
+                255,
+                0,
+                0
+              ],
+              "hsl": [
+                0.0,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#00ffff",
+              "rgb": [
+                0,
+                255,
+                255
+              ],
+              "hsl": [
+                180.0,
+                100.0,
+                50.0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "palette-generator",
+      "input": "#ff0000",
+      "parameters": {
+        "mode": "Triadic"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "mode": "Triadic",
+          "base": "#ff0000",
+          "colors": [
+            {
+              "hex": "#ff0000",
+              "rgb": [
+                255,
+                0,
+                0
+              ],
+              "hsl": [
+                0.0,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#00ff00",
+              "rgb": [
+                0,
+                255,
+                0
+              ],
+              "hsl": [
+                120.0,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#0000ff",
+              "rgb": [
+                0,
+                0,
+                255
+              ],
+              "hsl": [
+                240.0,
+                100.0,
+                50.0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "palette-generator",
+      "input": "#ff0000",
+      "parameters": {
+        "mode": "Analogous"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "mode": "Analogous",
+          "base": "#ff0000",
+          "colors": [
+            {
+              "hex": "#ff00ff",
+              "rgb": [
+                255,
+                0,
+                255
+              ],
+              "hsl": [
+                300.0,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#ff0080",
+              "rgb": [
+                255,
+                0,
+                128
+              ],
+              "hsl": [
+                329.882353,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#ff0000",
+              "rgb": [
+                255,
+                0,
+                0
+              ],
+              "hsl": [
+                0.0,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#ff8000",
+              "rgb": [
+                255,
+                128,
+                0
+              ],
+              "hsl": [
+                30.117647,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#ffff00",
+              "rgb": [
+                255,
+                255,
+                0
+              ],
+              "hsl": [
+                60.0,
+                100.0,
+                50.0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "palette-generator",
+      "input": "#ffffff",
+      "parameters": {
+        "mode": "Monochrome"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "mode": "Monochrome",
+          "base": "#ffffff",
+          "colors": [
+            {
+              "hex": "#1a1a1a",
+              "rgb": [
+                26,
+                26,
+                26
+              ],
+              "hsl": [
+                0.0,
+                0.0,
+                10.196078
+              ]
+            },
+            {
+              "hex": "#4d4d4d",
+              "rgb": [
+                77,
+                77,
+                77
+              ],
+              "hsl": [
+                0.0,
+                0.0,
+                30.196078
+              ]
+            },
+            {
+              "hex": "#808080",
+              "rgb": [
+                128,
+                128,
+                128
+              ],
+              "hsl": [
+                0.0,
+                0.0,
+                50.196078
+              ]
+            },
+            {
+              "hex": "#b3b3b3",
+              "rgb": [
+                179,
+                179,
+                179
+              ],
+              "hsl": [
+                0.0,
+                0.0,
+                70.196078
+              ]
+            },
+            {
+              "hex": "#e6e6e6",
+              "rgb": [
+                230,
+                230,
+                230
+              ],
+              "hsl": [
+                0.0,
+                0.0,
+                90.196078
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "palette-generator",
+      "input": "#ff0000",
+      "parameters": {
+        "mode": "Seeded",
+        "seed": "0",
+        "count": "2"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "mode": "Seeded",
+          "base": "#ff0000",
+          "colors": [
+            {
+              "hex": "#ff0000",
+              "rgb": [
+                255,
+                0,
+                0
+              ],
+              "hsl": [
+                0.0,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#d742aa",
+              "rgb": [
+                215,
+                66,
+                170
+              ],
+              "hsl": [
+                318.120805,
+                65.065502,
+                55.098039
+              ]
+            }
+          ],
+          "seed": "0"
+        }
+      }
+    },
+    {
+      "id": "palette-generator",
+      "input": "#ff0000",
+      "parameters": {
+        "mode": "Seeded",
+        "seed": "18446744073709551615",
+        "count": "2"
+      },
+      "expected": {
+        "type": "json",
+        "value": {
+          "mode": "Seeded",
+          "base": "#ff0000",
+          "colors": [
+            {
+              "hex": "#ff0000",
+              "rgb": [
+                255,
+                0,
+                0
+              ],
+              "hsl": [
+                0.0,
+                100.0,
+                50.0
+              ]
+            },
+            {
+              "hex": "#d742a1",
+              "rgb": [
+                215,
+                66,
+                161
+              ],
+              "hsl": [
+                321.744966,
+                65.065502,
+                55.098039
+              ]
+            }
+          ],
+          "seed": "18446744073709551615"
+        }
+      }
+    },
+    {
+      "id": "css-blob-generator",
+      "input": "40,60,70,30,30,40,60,70",
+      "parameters": {},
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-blob {\n  width: 320px;\n  height: 240px;\n  background: #336699;\n  border-radius: 40% 60% 70% 30% / 30% 40% 60% 70%;\n}\n"
+      }
+    },
+    {
+      "id": "css-blob-generator",
+      "input": "0,0,0,0,0,0,0,0",
+      "parameters": {
+        "width": "32",
+        "height": "32",
+        "fill": "#fff"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-blob {\n  width: 32px;\n  height: 32px;\n  background: #ffffff;\n  border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;\n}\n"
+      }
+    },
+    {
+      "id": "css-blob-generator",
+      "input": "100,100,100,100,100,100,100,100",
+      "parameters": {
+        "width": "1024",
+        "height": "32"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-blob {\n  width: 1024px;\n  height: 32px;\n  background: #336699;\n  border-radius: 100% 100% 100% 100% / 100% 100% 100% 100%;\n}\n"
+      }
+    },
+    {
+      "id": "css-pattern-generator",
+      "input": "#336699",
+      "parameters": {},
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-pattern {\n  background-color: #ffffff;\n  background-image: repeating-linear-gradient(45deg, #336699 0px, #336699 4px, transparent 4px, transparent 16px);\n  background-size: auto;\n  background-repeat: repeat;\n}\n"
+      }
+    },
+    {
+      "id": "css-pattern-generator",
+      "input": "#336699",
+      "parameters": {
+        "pattern": "Dots"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-pattern {\n  background-color: #ffffff;\n  background-image: radial-gradient(circle at center, #336699 0px, #336699 2px, transparent 2px);\n  background-size: 16px 16px;\n  background-repeat: repeat;\n}\n"
+      }
+    },
+    {
+      "id": "css-pattern-generator",
+      "input": "#336699",
+      "parameters": {
+        "pattern": "Checkerboard"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-pattern {\n  background-color: #ffffff;\n  background-image: conic-gradient(from 90deg, #336699 0% 25%, #ffffff 25% 50%, #336699 50% 75%, #ffffff 75% 100%);\n  background-size: 16px 16px;\n  background-repeat: repeat;\n}\n"
+      }
+    },
+    {
+      "id": "css-pattern-generator",
+      "input": "#336699",
+      "parameters": {
+        "angle": "-360",
+        "cell": "4",
+        "thickness": "2"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-pattern {\n  background-color: #ffffff;\n  background-image: repeating-linear-gradient(-360deg, #336699 0px, #336699 2px, transparent 2px, transparent 4px);\n  background-size: auto;\n  background-repeat: repeat;\n}\n"
+      }
+    },
+    {
+      "id": "mesh-gradient-generator",
+      "input": "#f00 0 0\n#00f 100 100",
+      "parameters": {},
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-mesh {\n  background-color: #ffffff;\n  background-image: radial-gradient(ellipse 65% 65% at 0% 0%, #ff0000 0%, rgba(255, 0, 0, 0) 100%),\n    radial-gradient(ellipse 65% 65% at 100% 100%, #0000ff 0%, rgba(0, 0, 255, 0) 100%);\n  background-repeat: no-repeat;\n}\n"
+      }
+    },
+    {
+      "id": "mesh-gradient-generator",
+      "input": "#fff 50 50\n#fff 50 50\n#fff 50 50\n#fff 50 50\n#fff 50 50\n#fff 50 50",
+      "parameters": {
+        "spread": "10",
+        "base": "#000"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-mesh {\n  background-color: #000000;\n  background-image: radial-gradient(ellipse 10% 10% at 50% 50%, #ffffff 0%, rgba(255, 255, 255, 0) 100%),\n    radial-gradient(ellipse 10% 10% at 50% 50%, #ffffff 0%, rgba(255, 255, 255, 0) 100%),\n    radial-gradient(ellipse 10% 10% at 50% 50%, #ffffff 0%, rgba(255, 255, 255, 0) 100%),\n    radial-gradient(ellipse 10% 10% at 50% 50%, #ffffff 0%, rgba(255, 255, 255, 0) 100%),\n    radial-gradient(ellipse 10% 10% at 50% 50%, #ffffff 0%, rgba(255, 255, 255, 0) 100%),\n    radial-gradient(ellipse 10% 10% at 50% 50%, #ffffff 0%, rgba(255, 255, 255, 0) 100%);\n  background-repeat: no-repeat;\n}\n"
+      }
+    },
+    {
+      "id": "css-button-generator",
+      "input": "#336699",
+      "parameters": {},
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-button {\n  background: #336699;\n  color: #ffffff;\n  border: 1px solid transparent;\n  border-radius: 8px;\n  padding: 10px 20px;\n  font-family: inherit;\n  font-size: 16px;\n  line-height: 1.25;\n  cursor: pointer;\n}\n.polymath-button:hover:not(:disabled) {\n  background: #24486b;\n}\n.polymath-button:focus-visible {\n  outline: 3px solid #005fcc;\n  outline-offset: 3px;\n}\n.polymath-button:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n"
+      }
+    },
+    {
+      "id": "css-button-generator",
+      "input": "#ABC",
+      "parameters": {
+        "padding_x": "0",
+        "padding_y": "32",
+        "radius": "64",
+        "font_size": "48"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-button {\n  background: #aabbcc;\n  color: #ffffff;\n  border: 1px solid transparent;\n  border-radius: 64px;\n  padding: 32px 0px;\n  font-family: inherit;\n  font-size: 48px;\n  line-height: 1.25;\n  cursor: pointer;\n}\n.polymath-button:hover:not(:disabled) {\n  background: #24486b;\n}\n.polymath-button:focus-visible {\n  outline: 3px solid #005fcc;\n  outline-offset: 3px;\n}\n.polymath-button:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n"
+      }
+    },
+    {
+      "id": "glassmorphism-generator",
+      "input": "#fff",
+      "parameters": {},
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-glass {\n  background: #e8edf2;\n  border: 1px solid rgba(255, 255, 255, 0.3);\n  border-radius: 16px;\n}\n@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n  .polymath-glass {\n    background: rgba(255, 255, 255, 0.25);\n    -webkit-backdrop-filter: blur(12px);\n    backdrop-filter: blur(12px);\n  }\n}\n"
+      }
+    },
+    {
+      "id": "glassmorphism-generator",
+      "input": "#369",
+      "parameters": {
+        "opacity": "0",
+        "blur": "40",
+        "border_opacity": "1"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-glass {\n  background: #e8edf2;\n  border: 1px solid rgba(255, 255, 255, 1);\n  border-radius: 16px;\n}\n@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n  .polymath-glass {\n    background: rgba(51, 102, 153, 0);\n    -webkit-backdrop-filter: blur(40px);\n    backdrop-filter: blur(40px);\n  }\n}\n"
+      }
+    },
+    {
+      "id": "glassmorphism-generator",
+      "input": "#000",
+      "parameters": {
+        "opacity": "1",
+        "blur": "0",
+        "border_opacity": "0",
+        "radius": "64"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-glass {\n  background: #e8edf2;\n  border: 1px solid rgba(255, 255, 255, 0);\n  border-radius: 64px;\n}\n@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n  .polymath-glass {\n    background: rgba(0, 0, 0, 1);\n    -webkit-backdrop-filter: blur(0px);\n    backdrop-filter: blur(0px);\n  }\n}\n"
+      }
+    },
+    {
+      "id": "neumorphism-generator",
+      "input": "#808080",
+      "parameters": {},
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-neumorphism {\n  background: #808080;\n  border-radius: 16px;\n  box-shadow: -8px -8px 16px #a0a0a0,\n    8px 8px 16px #606060;\n}\n"
+      }
+    },
+    {
+      "id": "neumorphism-generator",
+      "input": "#808080",
+      "parameters": {
+        "mode": "Inset",
+        "light": "NE"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-neumorphism {\n  background: #808080;\n  border-radius: 16px;\n  box-shadow: inset 8px -8px 16px #a0a0a0,\n    inset -8px 8px 16px #606060;\n}\n"
+      }
+    },
+    {
+      "id": "neumorphism-generator",
+      "input": "#808080",
+      "parameters": {
+        "mode": "Inset",
+        "light": "SW"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-neumorphism {\n  background: #808080;\n  border-radius: 16px;\n  box-shadow: inset -8px 8px 16px #a0a0a0,\n    inset 8px -8px 16px #606060;\n}\n"
+      }
+    },
+    {
+      "id": "neumorphism-generator",
+      "input": "#808080",
+      "parameters": {
+        "mode": "Inset",
+        "light": "SE"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-neumorphism {\n  background: #808080;\n  border-radius: 16px;\n  box-shadow: inset 8px 8px 16px #a0a0a0,\n    inset -8px -8px 16px #606060;\n}\n"
+      }
+    },
+    {
+      "id": "neumorphism-generator",
+      "input": "#fff",
+      "parameters": {
+        "distance": "0",
+        "intensity": "0",
+        "blur": "0"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-neumorphism {\n  background: #ffffff;\n  border-radius: 16px;\n  box-shadow: 0px 0px 0px #ffffff,\n    0px 0px 0px #ffffff;\n}\n"
+      }
+    },
+    {
+      "id": "neo-brutalism-generator",
+      "input": "#ffdc57",
+      "parameters": {},
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-panel,\n.polymath-panel-action {\n  background: #ffdc57;\n  color: #202020;\n  border: 3px solid #202020;\n  border-radius: 0px;\n  padding: 20px;\n  box-shadow: 6px 6px 0px #202020;\n}\n.polymath-panel-action {\n  font: inherit;\n  font-weight: 700;\n  cursor: pointer;\n  transition: transform 120ms ease, box-shadow 120ms ease;\n}\n.polymath-panel-action:focus-visible {\n  outline: 3px solid #202020;\n  outline-offset: 3px;\n}\n.polymath-panel-action:active {\n  transform: translate(6px, 6px);\n  box-shadow: 0px 0px 0px #202020;\n}\n@media (prefers-reduced-motion: reduce) {\n  .polymath-panel-action {\n    transition: none;\n  }\n}\n"
+      }
+    },
+    {
+      "id": "neo-brutalism-generator",
+      "input": "#fff",
+      "parameters": {
+        "shadow_x": "-32",
+        "shadow_y": "0",
+        "border_width": "12",
+        "padding": "48"
+      },
+      "expected": {
+        "type": "exact",
+        "extension": "css",
+        "text": ".polymath-panel,\n.polymath-panel-action {\n  background: #ffffff;\n  color: #202020;\n  border: 12px solid #202020;\n  border-radius: 0px;\n  padding: 48px;\n  box-shadow: -32px 0px 0px #202020;\n}\n.polymath-panel-action {\n  font: inherit;\n  font-weight: 700;\n  cursor: pointer;\n  transition: transform 120ms ease, box-shadow 120ms ease;\n}\n.polymath-panel-action:focus-visible {\n  outline: 3px solid #202020;\n  outline-offset: 3px;\n}\n.polymath-panel-action:active {\n  transform: translate(-32px, 0px);\n  box-shadow: 0px 0px 0px #202020;\n}\n@media (prefers-reduced-motion: reduce) {\n  .polymath-panel-action {\n    transition: none;\n  }\n}\n"
+      }
+    }
+  ]
+}

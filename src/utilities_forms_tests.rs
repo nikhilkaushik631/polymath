@@ -1,0 +1,209 @@
+//! All-form UI coverage without WindowServer input or native file panels.
+//! Fixtures select/populate state; egui accessibility actions exercise real Run,
+//! outer scrolling, selectable results and result-action reachability. This is
+//! not native OS input, native HTML rendering, option editing or file export QA.
+//! Exact-text/JSON fixtures and declared extensions are checked here; randomized
+//! output properties and the other fixture schemas remain in the API suite.
+use super::*;
+use std::collections::{BTreeMap, BTreeSet};
+
+fn first_cases() -> BTreeMap<String, serde_json::Value> {
+    let mut cases = BTreeMap::new();
+    for source in [
+        include_str!("../docs/testing/utilities-everyday-helpers.json"),
+        include_str!("../docs/testing/utilities-text-security.json"),
+        include_str!("../docs/testing/utilities-data.json"),
+        include_str!("../docs/testing/utilities-numbers.json"),
+        include_str!("../docs/testing/utilities-developer.json"),
+        include_str!("../docs/testing/utilities-network-random.json"),
+        include_str!("../docs/testing/utilities-statistics.json"),
+        include_str!("../docs/testing/utilities-business.json"),
+        include_str!("../docs/testing/utilities-mock-data.json"),
+        include_str!("../docs/testing/utilities-text-extra.json"),
+        include_str!("../docs/testing/utilities-xml.json"),
+        include_str!("../docs/testing/utilities-network-extra.json"),
+        include_str!("../docs/testing/utilities-everyday-numbers.json"),
+        include_str!("../docs/testing/utilities-design-generators.json"),
+        include_str!("../docs/testing/utilities-text-codecs.json"),
+        include_str!("../docs/testing/utilities-business-metrics.json"),
+        include_str!("../docs/testing/utilities-financial-math.json"),
+        include_str!("../docs/testing/utilities-request-tools.json"),
+    ] {
+        let document: serde_json::Value = serde_json::from_str(source).expect("fixture JSON");
+        for case in document["cases"].as_array().expect("fixture cases") {
+            cases
+                .entry(case["id"].as_str().expect("fixture ID").to_owned())
+                .or_insert_with(|| case.clone());
+        }
+    }
+    let ids: BTreeSet<_> = cases.keys().map(String::as_str).collect();
+    assert_eq!(
+        ids,
+        core::tools().map(|tool| tool.id).collect(),
+        "every registered form needs a fixture"
+    );
+    assert_eq!(
+        ids.len(),
+        236,
+        "update explicit form coverage with each registration batch"
+    );
+    cases
+}
+
+/// Check the deterministic fixture contracts without re-running the implementation.
+fn check_fixture_result(
+    id: &str,
+    case: &serde_json::Value,
+    state: &serde_json::Value,
+    output: &str,
+) {
+    let expected = &case["expected"];
+    if let Some(extension) = case
+        .get("expectedExtension")
+        .or_else(|| expected.get("extension"))
+    {
+        assert_eq!(&state["extension"], extension, "{id}: result extension");
+    }
+    let kind = expected
+        .get("type")
+        .or_else(|| expected.get("kind"))
+        .and_then(serde_json::Value::as_str);
+    if let Some(text) = case
+        .get("expectedEquals")
+        .and_then(serde_json::Value::as_str)
+        .or_else(|| {
+            (kind == Some("exact")).then(|| expected["text"].as_str().expect("exact fixture text"))
+        })
+    {
+        assert_eq!(
+            output, text,
+            "{id}: complete output differs from the fixture"
+        );
+    }
+    if let Some(json) = case
+        .get("expectedJson")
+        .or_else(|| (kind == Some("json")).then(|| &expected["value"]))
+    {
+        let actual: serde_json::Value = serde_json::from_str(output)
+            .unwrap_or_else(|error| panic!("{id}: invalid result JSON: {error}"));
+        assert_eq!(&actual, json, "{id}: result JSON differs from the fixture");
+    }
+}
+
+fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
+    for (id, case) in first_cases() {
+        eprintln!("form case: {id}; mobile={mobile}; dark={dark}");
+        let mut harness = fixture(width, height, mobile, dark);
+        // Match eframe's on-demand native font provider. Reuse its system-font
+        // enumeration across isolated harnesses without suppressing missing glyphs.
+        static SYSTEM_FONTS: std::sync::OnceLock<
+            std::sync::Arc<egui_system_font_provider::SystemFontProvider>,
+        > = std::sync::OnceLock::new();
+        harness.ctx.add_font_provider(
+            SYSTEM_FONTS
+                .get_or_init(|| {
+                    std::sync::Arc::new(egui_system_font_provider::SystemFontProvider::new())
+                })
+                .clone(),
+        );
+        crate::home_fonts::add_indic_system_fallbacks(&harness.ctx);
+        harness.run_steps(1);
+        harness
+            .state_mut()
+            .utilities
+            .select(&id)
+            .expect("registered form");
+        let parameters = case
+            .get("parameters")
+            .or_else(|| case.get("options"))
+            .expect("fixture options");
+        harness
+            .state_mut()
+            .utilities
+            .set_input(
+                case["input"].as_str().expect("fixture input").to_owned(),
+                serde_json::from_value(parameters.clone()).expect("string options"),
+            )
+            .expect("bounded fixture");
+        harness.run_steps(4);
+        visible_control(&mut harness, Role::Button, "Run tool");
+        harness
+            .get_by_role_and_label(Role::Button, "Run tool")
+            .click();
+        harness.run_steps(1);
+        finish_job(&mut harness);
+        let state = harness.state().utilities.inspect();
+        assert!(
+            state["error"].is_null(),
+            "{id}: UI worker reported an error"
+        );
+        let output = state["output"]
+            .as_str()
+            .unwrap_or_else(|| panic!("{id}: Run produced no output"));
+        assert!(
+            !output.is_empty(),
+            "{id}: positive fixture must produce a result"
+        );
+        assert_eq!(
+            state["selected"].as_str(),
+            Some(id.as_str()),
+            "Run must keep the chosen tool"
+        );
+        check_fixture_result(&id, &case, &state, output);
+        if design_generator(&id) {
+            let label = if id == "palette-generator" {
+                "JSON"
+            } else {
+                "Code"
+            };
+            harness.get_by_label(label).click();
+            harness.run_steps(3);
+        }
+        harness
+            .get_by_role_and_label(Role::MultilineTextInput, "Result")
+            .scroll_to_me();
+        harness.run_steps(4);
+        let result = harness.get_by_role_and_label(Role::MultilineTextInput, "Result");
+        assert!(
+            result.accesskit_node().data().is_read_only(),
+            "{id}: result must be selectable read-only text"
+        );
+        let visible = result.rect().intersect(harness.ctx.content_rect());
+        assert!(
+            visible.width() >= 100.0 && visible.height() >= 20.0,
+            "{id}: result has no usable visible text area"
+        );
+        let expected = if design_generator(&id) {
+            output
+        } else {
+            preview(output)
+        };
+        assert!(
+            result.value().as_deref() == Some(expected),
+            "{id}: visible result differs from actual worker output"
+        );
+        for label in ["Copy result", "Save result"] {
+            visible_control(&mut harness, Role::Button, label);
+            assert!(
+                !harness
+                    .get_by_role_and_label(Role::Button, label)
+                    .accesskit_node()
+                    .is_disabled(),
+                "{id}: {label} must be enabled after a successful result"
+            );
+        }
+    }
+}
+
+#[test]
+fn every_registered_desktop_form_runs_and_exposes_its_result_actions() {
+    exercise_forms(960.0, 760.0, false, false);
+}
+
+#[test]
+fn every_registered_narrow_dark_form_runs_and_exposes_its_result_actions() {
+    exercise_forms(360.0, 640.0, true, true);
+}
+
+#[path = "utilities_forms_visual_tests.rs"]
+mod visual;

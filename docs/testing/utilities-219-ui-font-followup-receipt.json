@@ -1,0 +1,7 @@
+{
+  "status": "34 passed; both all-form checks failed at missing puzzle emoji U+1F9E9 after the mathematical glyph cases passed",
+  "log": "artifacts/utilities-219-ui-font-followup/polymath-219-host-check-1.log",
+  "logSha256": "c8c833b0aea5624fabc96333d8716ad67f3987f795bf3a39c9763a81c95dd047",
+  "fixPending": "Enable existing system_fonts support with the same provider in the test harness; do not suppress missing-glyph policy.",
+  "nativeAcceptance": false
+}

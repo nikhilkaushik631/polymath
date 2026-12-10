@@ -51,7 +51,7 @@ pub fn install(ctx: &egui::Context) {
     ctx.set_fonts(fonts);
 }
 
-/// Add installed macOS script faces after each workspace installs its own UI fonts.
+/// Add installed macOS script and mathematical faces after each workspace installs its own UI fonts.
 /// They are read locally and never copied into the app bundle.
 pub fn add_indic_system_fallbacks(ctx: &egui::Context) {
     #[cfg(not(target_os = "macos"))]
@@ -65,6 +65,20 @@ pub fn add_indic_system_fallbacks(ctx: &egui::Context) {
         static FONTS: OnceLock<Vec<(&'static str, Arc<FontData>)>> = OnceLock::new();
         let system_fonts = FONTS.get_or_init(|| {
             [
+                // CoreText's generic Latin fallback omits Geneva, although it
+                // covers extended Latin such as U+A781 used by text converters.
+                (
+                    "polymath-extended-latin",
+                    "/System/Library/Fonts/Geneva.ttf",
+                ),
+                (
+                    "polymath-mathematics",
+                    "/System/Library/Fonts/Supplemental/STIXTwoMath.otf",
+                ),
+                (
+                    "polymath-control-symbols",
+                    "/System/Library/Fonts/Apple Symbols.ttf",
+                ),
                 (
                     SENTINEL,
                     "/System/Library/Fonts/Supplemental/DevanagariMT.ttc",

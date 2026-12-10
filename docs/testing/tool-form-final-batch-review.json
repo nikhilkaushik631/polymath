@@ -1,0 +1,685 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-11",
+  "scope": "Human visual spot review of six additional tools in both captured profiles, not a human review of all 232 tools.",
+  "method": "Opened all 37 unique retained PNGs listed here with view_image. Reused identical manifest frames are listed once with their anchors. Verified every image SHA-256 against the capture manifest. No app launch, input, build or production-source mutation.",
+  "profiles": {
+    "desktop-light": {
+      "logical_size": [
+        960,
+        760
+      ],
+      "image_size": [
+        1200,
+        950
+      ]
+    },
+    "narrow-dark": {
+      "logical_size": [
+        360,
+        640
+      ],
+      "image_size": [
+        450,
+        800
+      ]
+    }
+  },
+  "pixels_per_point": 1.25,
+  "reviewed_tool_count": 6,
+  "reviewed_tool_profile_count": 12,
+  "unique_images_viewed": 37,
+  "overall_status": "no_blocking_visual_issue_in_reviewed_states; one minor narrow mesh density issue",
+  "global_limitations": [
+    "These are GPU-rendered egui test captures, not native macOS window/input or Android acceptance.",
+    "This report does not establish native HTML/WebView preview behavior, keyboard navigation, screen-reader access, clipboard/export behavior or all dropdown/error states.",
+    "JWT generated output was deliberately not retained, inspected or reproduced.",
+    "Captures show synthetic fixtures. Result correctness and full output are governed by separate automated receipts, not inferred from visual review."
+  ],
+  "manifests": [
+    {
+      "path": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "sha256": "817900286760bd8f3803cc73edf77a541f2605c97d2c57e9b9a0c0bd8763692a",
+      "capture_status": "rendered_pending_human_review",
+      "test_executable_sha256": "b9dee25be4fc9b4e0765b45cf6c7ede449534f009edf84995ea1e92142ebe94d"
+    },
+    {
+      "path": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "sha256": "8b43420bcc42ae288c2dd5d63c94b3e922a35a5fcb2f06768efb69bf52b32af2",
+      "capture_status": "rendered_pending_human_review",
+      "test_executable_sha256": "b9dee25be4fc9b4e0765b45cf6c7ede449534f009edf84995ea1e92142ebe94d"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "csv-sort-filter",
+      "profile": "desktop-light",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/desktop-light-csv-sort-filter-00.png",
+          "sha256": "c32be9b505b201d87f55a2be7495517fc9c91cf7826034a4b54a2f24de59140a",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top",
+            "primary-input",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/desktop-light-csv-sort-filter-03.png",
+          "sha256": "82e30940f8c66258812f54bdabbf054361ec9a779b8af35da691158db9bf87e1",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Desktop delimiter/filter/sort controls form aligned pairs inside a distinct Options card. Narrow controls stack with readable labels.",
+        "The scrolled narrow captures expose the lower comparison field; Run remains separate in the fixed footer.",
+        "The short filtered/sorted output and Copy result/Save result actions fit both widths."
+      ],
+      "limits": [
+        "Other delimiters, expanded dropdowns, error states and large datasets were not visually reviewed."
+      ]
+    },
+    {
+      "id": "csv-sort-filter",
+      "profile": "narrow-dark",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-csv-sort-filter-00.png",
+          "sha256": "3e7c456bcc9b8dd4f40f4ba5ee0893f76dbc7a512cb26ffc6ceadc5c804d6e1a",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-csv-sort-filter-01.png",
+          "sha256": "4b3b841a9671c72ad530f85fced83e4949a594795d4e48c5093956bba37405b9",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-csv-sort-filter-02.png",
+          "sha256": "3385fb1858a69e581477688c40f97f6994caedb2c5aaf5c7b2010adfccf1c967",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "field:contains"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-csv-sort-filter-03.png",
+          "sha256": "44c167a738b4e23822850d35f01fb3b15887b1d5008738c8f7fa46a3f4c4ce1d",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "field:comparison",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-csv-sort-filter-05.png",
+          "sha256": "067e6b72253b640700e29a0f97bf4cc7b963afc885c3e907c891960a1188714a",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Desktop delimiter/filter/sort controls form aligned pairs inside a distinct Options card. Narrow controls stack with readable labels.",
+        "The scrolled narrow captures expose the lower comparison field; Run remains separate in the fixed footer.",
+        "The short filtered/sorted output and Copy result/Save result actions fit both widths."
+      ],
+      "limits": [
+        "Other delimiters, expanded dropdowns, error states and large datasets were not visually reviewed."
+      ]
+    },
+    {
+      "id": "gradient-generator",
+      "profile": "desktop-light",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/desktop-light-gradient-generator-00.png",
+          "sha256": "dbb17fc0cddd33fee2a1a4e9d9ca5eda8b1ef53830ff77c7458917463dfa8b9a",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top",
+            "primary-input",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/desktop-light-gradient-generator-03.png",
+          "sha256": "96cadf68e2364f6dcd9a4b4e2a7d702163fa26e1f274cf8b619fb8ba6974110c",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Start color HEX, End color HEX and Angle (degrees) labels make semantics explicit. The native start-color swatch includes normalized HEX text.",
+        "The short generated CSS wraps inside its result editor at narrow width; Copy result and Save result remain side by side."
+      ],
+      "limits": [
+        "No rendered gradient preview is shown in these captures; this review covers form and CSS-result presentation only.",
+        "Import is present even for this single-color input; it adds modest vertical cost but does not obscure the controls."
+      ]
+    },
+    {
+      "id": "gradient-generator",
+      "profile": "narrow-dark",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-gradient-generator-00.png",
+          "sha256": "a934bbabc9c6aa5339da3a13dc56cc97b2e64ec551d1d9cf99a2be04f55cc73d",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-gradient-generator-01.png",
+          "sha256": "7cd8f4d3f82dbc4ee3dbf83ce51a7c0d3b4a46e5c0b0fc3691830f88f2a2ad71",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-gradient-generator-02.png",
+          "sha256": "d72ebfa64ad35597a8f86a90918351520e56a5713e5f346a5a2f0d2ee0a7e1df",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "field:angle",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-gradient-generator-04.png",
+          "sha256": "791c4d63bf6f45c88b859fc5f09fe51ec369925152ec4200850303998603e85f",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Start color HEX, End color HEX and Angle (degrees) labels make semantics explicit. The native start-color swatch includes normalized HEX text.",
+        "The short generated CSS wraps inside its result editor at narrow width; Copy result and Save result remain side by side."
+      ],
+      "limits": [
+        "No rendered gradient preview is shown in these captures; this review covers form and CSS-result presentation only.",
+        "Import is present even for this single-color input; it adds modest vertical cost but does not obscure the controls."
+      ]
+    },
+    {
+      "id": "jwt-generator",
+      "profile": "desktop-light",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "not retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/desktop-light-jwt-generator-00.png",
+          "sha256": "3af02d53937e9487c21855828e174b2dec673bd8c6758308207ef1c138e36c76",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top",
+            "primary-input",
+            "run-action"
+          ]
+        }
+      ],
+      "status": "pre_run_layout_review_only",
+      "findings": [
+        "Claims editor has an explicit JSON-object label and readable monospace wrapping. Algorithm and encoding controls align in desktop pairs and stack in narrow mode.",
+        "Secret key is masked in every inspected image. The lower narrow capture shows the complete key control and empty Result card without footer overlap."
+      ],
+      "limits": [
+        "Generated JWT output and result actions were deliberately not retained or viewed. This is not a cryptographic, clipboard or security audit.",
+        "Only pre-run synthetic claims and masked key controls were visually reviewed."
+      ]
+    },
+    {
+      "id": "jwt-generator",
+      "profile": "narrow-dark",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-01/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "not retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-jwt-generator-00.png",
+          "sha256": "f487276fa3b3181900e9e0179a42c2a6ecd59b57d1a5607875cca33d05a1591b",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-jwt-generator-01.png",
+          "sha256": "530c4b5514bb10cb471916e60ade476d31eb5069831c716642c64b4895faf923",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-01/narrow-dark-jwt-generator-02.png",
+          "sha256": "5f949fafe85f8b4c0c41a7fde07090c059fc7332e676645a7b3c9ebb39dd5ce7",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "field:key",
+            "run-action"
+          ]
+        }
+      ],
+      "status": "pre_run_layout_review_only",
+      "findings": [
+        "Claims editor has an explicit JSON-object label and readable monospace wrapping. Algorithm and encoding controls align in desktop pairs and stack in narrow mode.",
+        "Secret key is masked in every inspected image. The lower narrow capture shows the complete key control and empty Result card without footer overlap."
+      ],
+      "limits": [
+        "Generated JWT output and result actions were deliberately not retained or viewed. This is not a cryptographic, clipboard or security audit.",
+        "Only pre-run synthetic claims and masked key controls were visually reviewed."
+      ]
+    },
+    {
+      "id": "mesh-gradient-generator",
+      "profile": "desktop-light",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-mesh-gradient-generator-00.png",
+          "sha256": "a95a43da8916c8027e6af7acf7d6b748f6a2acdb57409c8a801ca62a4eb07e56",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-mesh-gradient-generator-01.png",
+          "sha256": "b644f252ac5366eea3d27913342cd6a9130d46e23b4dd0351e85347e04d8610c",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-mesh-gradient-generator-02.png",
+          "sha256": "a9abb39ab6681ff25948e226056dac0e5387ccee8018f9c3cbd7a13ced7fc6f3",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "field:base",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-mesh-gradient-generator-04.png",
+          "sha256": "d95f1957541365e55aee4683b7564e1e9f49408137a107ee77c80580ec90b658",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "minor_narrow_density_issue",
+      "findings": [
+        "Desktop Base HEX and Ellipse spread labels align with their controls, and the result toolbar fits one line.",
+        "Narrow result controls wrap to two rows across the available width. All result actions remain visible, and Code has a visible selection/focus outline.",
+        "The initial narrow upper pane shows only part of the primary editor; subsequent captures require scrolling to see input content and options. Base and Spread are fully readable once reached."
+      ],
+      "remaining_issues": [
+        {
+          "severity": "minor",
+          "profile": "narrow-dark",
+          "description": "The fixed result pane plus long introduction leaves little initial input space. Consider an optional collapsible result pane or smaller pre-run result allocation in a later narrow-layout pass. This is not a desktop blocker."
+        }
+      ],
+      "limits": [
+        "Generated mesh appearance in the native WebView was not rendered or reviewed. Only its controls and generated CSS Code view were inspected.",
+        "The narrow Code capture is internally scrolled and does not display the first selector line; it cannot establish complete-output visual coverage."
+      ]
+    },
+    {
+      "id": "mesh-gradient-generator",
+      "profile": "narrow-dark",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-mesh-gradient-generator-00.png",
+          "sha256": "deae8325555012e42da36ecbbccb4757ba7108d2d185c8896edf488bc580f469",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-mesh-gradient-generator-01.png",
+          "sha256": "1b95be6b976ae67c7efba889f1cda7c5a3b80ef807b090857fcf56d9ebc90d34",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-mesh-gradient-generator-02.png",
+          "sha256": "b2b9f48c3f4b497c3e163723daa68831a528dee13107c98f4dc5c80fb72d8668",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "field:base",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-mesh-gradient-generator-04.png",
+          "sha256": "b128d2c867126e20ba945329fb5ca1aead300d845aebfb99d2c749627e5cce3f",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "minor_narrow_density_issue",
+      "findings": [
+        "Desktop Base HEX and Ellipse spread labels align with their controls, and the result toolbar fits one line.",
+        "Narrow result controls wrap to two rows across the available width. All result actions remain visible, and Code has a visible selection/focus outline.",
+        "The initial narrow upper pane shows only part of the primary editor; subsequent captures require scrolling to see input content and options. Base and Spread are fully readable once reached."
+      ],
+      "remaining_issues": [
+        {
+          "severity": "minor",
+          "profile": "narrow-dark",
+          "description": "The fixed result pane plus long introduction leaves little initial input space. Consider an optional collapsible result pane or smaller pre-run result allocation in a later narrow-layout pass. This is not a desktop blocker."
+        }
+      ],
+      "limits": [
+        "Generated mesh appearance in the native WebView was not rendered or reviewed. Only its controls and generated CSS Code view were inspected.",
+        "The narrow Code capture is internally scrolled and does not display the first selector line; it cannot establish complete-output visual coverage."
+      ]
+    },
+    {
+      "id": "salary-calculator",
+      "profile": "desktop-light",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-salary-calculator-00.png",
+          "sha256": "b89ed19880f5b644628629bfc520b3fddfe6235b2636f6a9ac05a25834a126d1",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-salary-calculator-02.png",
+          "sha256": "0ce2c5489e3c22786637267fab99eebd55075192eb0d54a0f39a71547aba2038",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result-overview"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-salary-calculator-03.png",
+          "sha256": "f814d80b819cc6b23dc2666e989fc4b3242296b641071cbe0b35586dc7fe6c66",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Gross pay, hourly/annual basis, paid hours per week and paid weeks per year have clear labels and units/ranges. Desktop pairs align; narrow controls stack.",
+        "The result overview provides an emphasized annual gross amount and aligned label/value rows at both widths. Copy result and Save result are reachable below the overview.",
+        "Full raw JSON remains below the overview; long notes are confined to the output viewport rather than colliding with the footer."
+      ],
+      "limits": [
+        "The JSON viewport shows only portions of long calculation notes. This visual review does not validate arithmetic or all rounding/assumption text.",
+        "No native export or copy operation was performed during this review."
+      ]
+    },
+    {
+      "id": "salary-calculator",
+      "profile": "narrow-dark",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-salary-calculator-00.png",
+          "sha256": "0b7c4fb89d59ab8cd0883c6323dd4a42d237e620b6b336031fb430674aecadf0",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-salary-calculator-01.png",
+          "sha256": "074e39d97c2828d1d637c2d03afbf691f68deed2a4314a42b6298d6a2c710c01",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "field:weeks",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-salary-calculator-03.png",
+          "sha256": "972da1a4f3530204930e963a516da3fa134e18c28ba4c9390a8bed14e0aca774",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result-overview"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-salary-calculator-04.png",
+          "sha256": "b78f5f0625ca210c21dee91004fd53ecaf261e505b0157f1061b9e7a8aaae03f",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Gross pay, hourly/annual basis, paid hours per week and paid weeks per year have clear labels and units/ranges. Desktop pairs align; narrow controls stack.",
+        "The result overview provides an emphasized annual gross amount and aligned label/value rows at both widths. Copy result and Save result are reachable below the overview.",
+        "Full raw JSON remains below the overview; long notes are confined to the output viewport rather than colliding with the footer."
+      ],
+      "limits": [
+        "The JSON viewport shows only portions of long calculation notes. This visual review does not validate arithmetic or all rounding/assumption text.",
+        "No native export or copy operation was performed during this review."
+      ]
+    },
+    {
+      "id": "sql-insert-generator",
+      "profile": "desktop-light",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-sql-insert-generator-00.png",
+          "sha256": "a3ffaec227824a67302af4b7a42f58a2111fdb682e2c4e1cfe531f81149c97d1",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top",
+            "primary-input",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/desktop-light-sql-insert-generator-03.png",
+          "sha256": "a0da008ee8f1285367180fa9d305fa6e7658d9d3dcb27f4aa1ffad458a617130",
+          "width": 1200,
+          "height": 950,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Delimited input and SQL table name are clearly separated; the desktop delimiter/table-name pair aligns and the narrow form stacks cleanly.",
+        "The short generated INSERT statement remains readable and wraps at narrow width. Both result actions fit without overlap."
+      ],
+      "limits": [
+        "The displayed fixture is a small single-row table. Large SQL output, alternative delimiters and error states were not visually reviewed.",
+        "No SQL execution was attempted; this is a presentation review only."
+      ]
+    },
+    {
+      "id": "sql-insert-generator",
+      "profile": "narrow-dark",
+      "manifest": "artifacts/utilities-form-design/all-tools-final/batch-02/manifest.json",
+      "capture_status": "rendered_pending_human_review",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-sql-insert-generator-00.png",
+          "sha256": "3569e17da2889a11ce2bdfaa136c5021da15db3364fbdf634af17c5afe1d1974",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-sql-insert-generator-01.png",
+          "sha256": "38b264db8ac98a640b4497a532edf85ef60cb384a162ad02979f1c65fdb83d30",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "primary-input",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/all-tools-final/batch-02/narrow-dark-sql-insert-generator-03.png",
+          "sha256": "e0d1d48d91e942ddb30c0bc1fca65f74bc7ef32f5a2e0a58742ec17973677dc6",
+          "width": 450,
+          "height": 800,
+          "viewed_with": "view_image",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "status": "no_visual_blocker_in_reviewed_states",
+      "findings": [
+        "Delimited input and SQL table name are clearly separated; the desktop delimiter/table-name pair aligns and the narrow form stacks cleanly.",
+        "The short generated INSERT statement remains readable and wraps at narrow width. Both result actions fit without overlap."
+      ],
+      "limits": [
+        "The displayed fixture is a small single-row table. Large SQL output, alternative delimiters and error states were not visually reviewed.",
+        "No SQL execution was attempted; this is a presentation review only."
+      ]
+    }
+  ]
+}

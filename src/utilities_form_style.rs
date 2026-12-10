@@ -1,0 +1,537 @@
+//! Stateless presentation hints. Drafts and complete results stay with Utilities.
+use super::*;
+
+/// Shared form chrome; no tool state or generated values are changed here.
+pub(super) fn secondary_button(
+    ui: &mut egui::Ui,
+    label: &str,
+    dark: bool,
+    mobile: bool,
+) -> egui::Response {
+    let colors = ui_kit::chrome(dark);
+    let response = ui.add(
+        egui::Button::new(RichText::new(label).color(colors.ink))
+            .fill(colors.surface)
+            .stroke(egui::Stroke::new(1.0, colors.line))
+            .corner_radius(6)
+            .min_size(vec2(0.0, if mobile { 48.0 } else { 36.0 })),
+    );
+    input_outline(ui, &response, dark);
+    response
+}
+
+pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
+    let colors = ui_kit::chrome(dark);
+    let (category, icon) = match tool.category {
+        "Text" => ("Text & writing", "type"),
+        "Data" => ("Structured data", "rows-3"),
+        "Developer" => ("Code & web", "code-xml"),
+        "Calculators" => ("Math & conversions", "ruler"),
+        "Design" => ("Design", "palette"),
+        "Security" => ("Security & privacy", "shield-check"),
+        "Business" => ("Business & money", "tag"),
+        other => (other, "wrench"),
+    };
+    ui.horizontal_top(|ui| {
+        let (rect, _) = ui.allocate_exact_size(vec2(40.0, 40.0), egui::Sense::hover());
+        ui.painter().rect_filled(rect, 8, colors.hover);
+        crate::icons::paint(ui, rect, icon, 22.0, Workspace::Utilities.accent(dark));
+        ui.add_space(4.0);
+        ui.vertical(|ui| {
+            ui.label(RichText::new(category).small().color(colors.muted));
+            ui.add(
+                egui::Label::new(
+                    RichText::new(tool.name)
+                        .size(24.0)
+                        .strong()
+                        .color(colors.ink),
+                )
+                .wrap(),
+            );
+        });
+    });
+    ui.add_space(8.0);
+    ui.add(egui::Label::new(RichText::new(tool.description).color(colors.muted)).wrap());
+}
+
+pub(super) fn section_heading(ui: &mut egui::Ui, label: &str, dark: bool) -> egui::Response {
+    ui.label(
+        RichText::new(label)
+            .size(16.0)
+            .strong()
+            .color(ui_kit::chrome(dark).ink),
+    )
+}
+
+pub(super) fn single_line_input(tool: &Tool) -> bool {
+    if tool.input_label.is_empty() {
+        return false;
+    }
+    match tool.category {
+        "Calculators" => !matches!(
+            tool.id,
+            "average-calculator"
+                | "weighted-average"
+                | "gcd-lcm"
+                | "percentile-calculator"
+                | "standard-deviation"
+                | "statistics-calculator"
+        ),
+        "Design" => tool.id != "mesh-gradient-generator",
+        _ => matches!(
+            tool.id,
+            "query-string-parser"
+                | "url-parser"
+                | "utm-builder"
+                | "utm-cleaner"
+                | "semver-parser"
+                | "semver-calculator"
+                | "chmod-calculator"
+                | "conventional-commit"
+                | "git-branch-name"
+                | "curl-generator"
+                | "fetch-generator"
+                | "axios-generator"
+                | "httpie-generator"
+                | "github-url-parser"
+                | "url-cleaner"
+                | "ip-converter"
+                | "subnet-calculator"
+                | "cidr-splitter"
+                | "ipv6-calculator"
+        ),
+    }
+}
+
+pub(super) fn input_rows(tool: &Tool, mobile: bool) -> usize {
+    if single_line_input(tool) {
+        1
+    } else if mobile {
+        5
+    } else {
+        8
+    }
+}
+
+pub(super) fn field_visible(tool: &Tool, key: &str, params: &Parameters) -> bool {
+    match (tool.id, key) {
+        ("semver-calculator", "other") => {
+            core::parameter(params, "operation", "Bump patch") == "Compare precedence"
+        }
+        ("time-calculator", "clock_day") => {
+            core::parameter(params, "operation", "Clock difference") == "Clock difference"
+        }
+        _ => true,
+    }
+}
+
+/// Keep field keys stable while explaining how each operation interprets them.
+pub(super) fn field_label<'a>(tool: &Tool, field: &'a core::Field, params: &Parameters) -> &'a str {
+    if tool.id == "time-calculator" {
+        match (
+            core::parameter(params, "operation", "Clock difference"),
+            field.key,
+        ) {
+            ("Clock difference" | "Shift clock", "first") => {
+                return "Start clock (H:MM:SS, 0–23 hours)";
+            }
+            ("Clock difference", "second") => return "End clock (H:MM:SS, 0–23 hours)",
+            ("Shift clock", "second") => return "Signed offset (H:MM:SS)",
+            ("Add durations" | "Subtract durations", "first") => {
+                return "First signed duration (H:MM:SS)";
+            }
+            ("Add durations" | "Subtract durations", "second") => {
+                return "Second signed duration (H:MM:SS)";
+            }
+            _ => {}
+        }
+    }
+    field.label
+}
+
+fn primary_metric(id: &str) -> Option<&'static str> {
+    Some(match id {
+        "simple-interest" | "compound-interest" | "sip-calculator" => "final_balance",
+        "cagr-calculator" => "cagr_percent",
+        "inflation-calculator" => "future_equivalent_cost",
+        "rule-of-72" => "approximate_doubling_years",
+        "savings-goal" => "monthly_contribution_estimate",
+        "conversion-rate" => "conversion_percent",
+        "ctr-calculator" => "ctr_percent",
+        "revenue-calculator" => "gross_revenue",
+        "roas-calculator" => "roas_percent",
+        "roi-calculator" => "roi_percent",
+        "salary-calculator" => "annual_gross",
+        "freelance-rate-calculator" => "required_hourly_rate",
+        "age-calculator" => "years",
+        "amount-in-words" => "words",
+        "time-calculator" => "duration",
+        "vat-calculator" => "tax",
+        _ => return None,
+    })
+}
+
+fn readable_key(key: &str) -> String {
+    let spaced = key
+        .split('_')
+        .map(|word| match word {
+            "roi" => "ROI",
+            "roas" => "ROAS",
+            "cagr" => "CAGR",
+            "ctr" => "CTR",
+            "cpc" => "CPC",
+            "cpm" => "CPM",
+            "percent" => "(%)",
+            other => other,
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let mut chars = spaced.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
+fn valid_words(text: &str) -> bool {
+    !text.trim().is_empty() && text.len() <= 512 && !text.chars().any(char::is_control)
+}
+
+/// Copy only the generated phrase; the complete JSON result remains separate.
+pub(super) fn copyable_words(tool: &Tool, output: &Output) -> Option<String> {
+    if tool.id != "amount-in-words" || output.extension != "json" || output.text.len() > 64 * 1024 {
+        return None;
+    }
+    let serde_json::Value::Object(values) = serde_json::from_str(&output.text).ok()? else {
+        return None;
+    };
+    let text = values.get("words")?.as_str()?;
+    valid_words(text).then(|| text.to_owned())
+}
+
+fn summary_rows(tool: &Tool, output: &Output) -> Vec<(String, String)> {
+    if !matches!(tool.category, "Calculators" | "Business")
+        || output.extension != "json"
+        || output.text.len() > 64 * 1024
+    {
+        return Vec::new();
+    }
+    let Ok(serde_json::Value::Object(values)) = serde_json::from_str(&output.text) else {
+        return Vec::new();
+    };
+    let mut values: Vec<_> = values.into_iter().collect();
+    values.sort_by_key(|(key, _)| usize::from(Some(key.as_str()) != primary_metric(tool.id)));
+    values
+        .into_iter()
+        .filter_map(|(key, value)| {
+            if key.is_empty()
+                || key.len() > 96
+                || matches!(
+                    key.as_str(),
+                    "formula"
+                        | "formulas"
+                        | "assumptions"
+                        | "rounding"
+                        | "limitation"
+                        | "limitations"
+                        | "convention"
+                        | "calendar_rule"
+                )
+            {
+                return None;
+            }
+            let text = match value {
+                serde_json::Value::Number(number) => number.to_string(),
+                serde_json::Value::Bool(flag) => if flag { "Yes" } else { "No" }.to_owned(),
+                serde_json::Value::String(text)
+                    if tool.id == "amount-in-words" && key == "words" =>
+                {
+                    if !valid_words(&text) {
+                        return None;
+                    }
+                    text
+                }
+                serde_json::Value::String(text)
+                    if !text.is_empty() && text.len() <= 160 && !text.contains(['\n', '\r']) =>
+                {
+                    text
+                }
+                _ => return None,
+            };
+            Some((readable_key(&key), text))
+        })
+        .take(12)
+        .collect()
+}
+
+/// A short read-only overview; the caller must retain the complete raw result.
+pub(super) fn result_overview(ui: &mut egui::Ui, tool: &Tool, output: &Output, dark: bool) -> bool {
+    let rows = summary_rows(tool, output);
+    if rows.is_empty() {
+        return false;
+    }
+    let colors = ui_kit::chrome(dark);
+    ui.label(RichText::new("Overview").small().color(colors.muted));
+    ui.scope(|ui| {
+        ui.spacing_mut().interact_size.y = 18.0;
+        ui.spacing_mut().item_spacing.y = 4.0;
+        let primary = primary_metric(tool.id).map(readable_key);
+        for (label, value) in rows {
+            if tool.id == "amount-in-words" && label == "Words" {
+                ui.label(RichText::new(label).color(colors.muted));
+                ui.add(
+                    egui::Label::new(RichText::new(value).strong().size(22.0).color(colors.ink))
+                        .wrap()
+                        .halign(egui::Align::Min),
+                );
+                ui.add_space(8.0);
+                continue;
+            }
+            ui.columns(2, |columns| {
+                columns[0].label(RichText::new(&label).color(colors.muted));
+                let value = RichText::new(value).strong().color(colors.ink);
+                columns[1].label(if primary.as_ref() == Some(&label) {
+                    value.size(22.0)
+                } else {
+                    value
+                });
+            });
+        }
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new("Complete values and calculation notes are included below.")
+                .small()
+                .color(colors.muted),
+        );
+    });
+    ui.add_space(8.0);
+    true
+}
+
+fn input_color(tool: &Tool, input: &str) -> Option<egui::Color32> {
+    if !matches!(
+        tool.id,
+        "color-tools"
+            | "contrast-checker"
+            | "gradient-generator"
+            | "palette-generator"
+            | "css-pattern-generator"
+            | "css-button-generator"
+            | "glassmorphism-generator"
+            | "neumorphism-generator"
+            | "neo-brutalism-generator"
+    ) {
+        return None;
+    }
+    let raw = input.trim();
+    let hex = raw.strip_prefix('#').unwrap_or(raw);
+    if !matches!(hex.len(), 3 | 6) || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let full = if hex.len() == 3 {
+        hex.chars().flat_map(|c| [c, c]).collect::<String>()
+    } else {
+        hex.to_owned()
+    };
+    Some(egui::Color32::from_rgb(
+        u8::from_str_radix(&full[0..2], 16).ok()?,
+        u8::from_str_radix(&full[2..4], 16).ok()?,
+        u8::from_str_radix(&full[4..6], 16).ok()?,
+    ))
+}
+
+pub(super) fn input_swatch(ui: &mut egui::Ui, tool: &Tool, input: &str, dark: bool) {
+    let Some(color) = input_color(tool, input) else {
+        return;
+    };
+    let colors = ui_kit::chrome(dark);
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(vec2(32.0, 24.0), egui::Sense::hover());
+        ui.painter().rect_filled(rect, 4.0, colors.line);
+        ui.painter().rect_filled(rect.shrink(1.0), 3.0, color);
+        ui.label(
+            RichText::new(format!(
+                "#{:02X}{:02X}{:02X}",
+                color.r(),
+                color.g(),
+                color.b()
+            ))
+            .monospace()
+            .color(colors.muted),
+        );
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tool(id: &str) -> &'static Tool {
+        core::find(id).expect("registered tool")
+    }
+
+    #[test]
+    fn compact_inputs_preserve_multiline_data_and_mesh_layers() {
+        for id in [
+            "curl-generator",
+            "semver-calculator",
+            "color-tools",
+            "length-converter",
+        ] {
+            assert!(single_line_input(tool(id)), "{id}");
+            assert_eq!(input_rows(tool(id), false), 1);
+        }
+        for id in [
+            "statistics-calculator",
+            "weighted-average",
+            "query-string-builder",
+            "mesh-gradient-generator",
+            "unicode-converter",
+        ] {
+            assert!(!single_line_input(tool(id)), "{id}");
+            assert!(input_rows(tool(id), true) > 1);
+        }
+    }
+
+    #[test]
+    fn comparison_visibility_does_not_modify_the_other_version() {
+        let mut params = Parameters::from([("other".into(), "2.4.6".into())]);
+        assert!(!field_visible(tool("semver-calculator"), "other", &params));
+        params.insert("operation".into(), "Compare precedence".into());
+        assert!(field_visible(tool("semver-calculator"), "other", &params));
+        assert!(field_visible(
+            tool("semver-calculator"),
+            "operation",
+            &params
+        ));
+        assert_eq!(params["other"], "2.4.6");
+    }
+
+    #[test]
+    fn everyday_overviews_prioritize_the_answer_and_keep_notes_in_raw_output() {
+        for (id, key) in [
+            ("age-calculator", "Years"),
+            ("amount-in-words", "Words"),
+            ("time-calculator", "Duration"),
+            ("vat-calculator", "Tax"),
+        ] {
+            let output = core::run(id, "", &Parameters::new()).unwrap();
+            let original = output.clone();
+            let rows = summary_rows(tool(id), &output);
+            assert_eq!(rows.first().map(|row| row.0.as_str()), Some(key));
+            assert!(!rows.iter().any(|(label, _)| matches!(
+                label.as_str(),
+                "Convention" | "Calendar rule" | "Rounding"
+            )));
+            assert_eq!(output, original);
+        }
+    }
+
+    #[test]
+    fn copyable_words_and_overview_retain_long_phrases_with_bounded_json_guards() {
+        let tool = tool("amount-in-words");
+        let output = core::run(
+            tool.id,
+            "",
+            &Parameters::from([
+                ("amount".into(), "999999999999.99".into()),
+                ("currency".into(), "GBP".into()),
+            ]),
+        )
+        .unwrap();
+        let words = copyable_words(tool, &output).expect("maximum supported phrase");
+        assert!(words.len() > 160 && words.len() <= 512);
+        assert_eq!(
+            summary_rows(tool, &output).first(),
+            Some(&("Words".into(), words))
+        );
+        for value in [
+            serde_json::json!(null),
+            serde_json::json!(1),
+            serde_json::json!(""),
+            serde_json::json!("   "),
+            serde_json::json!("one\nrupee"),
+            serde_json::json!("one\u{0}rupee"),
+            serde_json::json!("x".repeat(513)),
+        ] {
+            assert!(
+                copyable_words(
+                    tool,
+                    &Output::json(&serde_json::json!({"words":value})).unwrap()
+                )
+                .is_none()
+            );
+        }
+        for output in [
+            Output::text(r#"{"words":"one rupee"}"#),
+            Output {
+                text: "not JSON".into(),
+                extension: "json",
+            },
+            Output {
+                text: " ".repeat(64 * 1024 + 1),
+                extension: "json",
+            },
+            Output::json(&serde_json::json!(["words", "one rupee"])).unwrap(),
+        ] {
+            assert!(copyable_words(tool, &output).is_none());
+        }
+        assert!(copyable_words(core::find("vat-calculator").unwrap(), &output).is_none());
+    }
+
+    #[test]
+    fn overview_is_bounded_scalar_only_and_preserves_the_raw_contract() {
+        let output = Output { text: r#"{"balance":"12.3400","target_reached":false,"months":12,"formula":"x","assumptions":"y","rounding":"z","limitation":"w","schedule":[1,2],"missing":null}"#.into(), extension: "json" };
+        let before = output.clone();
+        let rows = summary_rows(tool("savings-goal"), &output);
+        assert_eq!(
+            rows,
+            vec![
+                ("Balance".into(), "12.3400".into()),
+                ("Months".into(), "12".into()),
+                ("Target reached".into(), "No".into())
+            ]
+        );
+        assert_eq!(output, before);
+        assert!(summary_rows(tool("curl-generator"), &output).is_empty());
+        let oversized = Output {
+            text: " ".repeat(64 * 1024 + 1),
+            extension: "json",
+        };
+        assert!(summary_rows(tool("savings-goal"), &oversized).is_empty());
+        let many =
+            serde_json::Value::Object((0..20).map(|i| (format!("value_{i}"), i.into())).collect());
+        assert_eq!(
+            summary_rows(tool("savings-goal"), &Output::json(&many).unwrap()).len(),
+            12
+        );
+        for text in ["not JSON", "[1,2,3]", r#"{"details":{"value":2}}"#] {
+            assert!(
+                summary_rows(
+                    tool("savings-goal"),
+                    &Output {
+                        text: text.into(),
+                        extension: "json"
+                    }
+                )
+                .is_empty()
+            );
+        }
+    }
+
+    #[test]
+    fn swatches_require_recognized_color_inputs_and_opaque_hex() {
+        assert_eq!(
+            input_color(tool("color-tools"), "#369"),
+            Some(egui::Color32::from_rgb(51, 102, 153))
+        );
+        assert_eq!(
+            input_color(tool("palette-generator"), "336699"),
+            Some(egui::Color32::from_rgb(51, 102, 153))
+        );
+        for input in ["#12345678", "rgb(0,0,0)", "#ééé", "invalid"] {
+            assert!(input_color(tool("color-tools"), input).is_none());
+        }
+        assert!(input_color(tool("css-shadow"), "#369").is_none());
+    }
+}

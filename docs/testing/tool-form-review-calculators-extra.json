@@ -1,0 +1,932 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "scoped_review_completed_action_contract_fix_required",
+  "reviewer": "Codex visual inspection; not human sign-off",
+  "scope": {
+    "tool_ids": [
+      "add-days",
+      "area-converter",
+      "aspect-ratio",
+      "average-calculator",
+      "break-even-calculator"
+    ],
+    "profiles": [
+      "desktop-light",
+      "narrow-dark"
+    ],
+    "cases": 10,
+    "manifest_views": 50,
+    "unique_images_visually_inspected": 25,
+    "zoom_factor": 1.25
+  },
+  "manifest": {
+    "file": "artifacts/utilities-form-design/all-tools/batch-01/manifest.json",
+    "sha256": "551cbcc4e235d1b954b0e22e91a927153e0647f12710530e0762490343f44c82"
+  },
+  "renderer": "egui_kittest Harness::render, existing WgpuTestRenderer/PREDICTABLE; no WindowServer presentation",
+  "test_executable_sha256": "a853e6339eb3b148179e51c5bb77e9a14ff56d5346f2144a756d3666d146ceea",
+  "captured_source_sha256": {
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+    "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+    "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+    "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "9e80e173e783eb1dbd4398e1d536b5e3c8795471f3c251e6773bf6e5743c74ef",
+    "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+    "src/utilities_form_style.rs": "61ff7bab664b7cdbf7d349cd6cae252df0429109bc40b622d90cb147894025af",
+    "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+    "src/utilities_forms_visual_tests.rs": "2b23db6b15b91e313e306a7029741fd9cdde8382ff1069c188ae01940d538945",
+    "src/utilities_tests.rs": "33d82d8ae4c95a74796e07b72edb18ba4b8b503d082525faaaa51fea9a2a8556"
+  },
+  "findings": [
+    {
+      "id": "reuse-is-size-only-not-input-contract",
+      "severity": "medium",
+      "status": "reported_to_root_fix_pending",
+      "tools": [
+        "area-converter",
+        "aspect-ratio",
+        "average-calculator"
+      ],
+      "evidence": [
+        "desktop-light-area-converter-03.png",
+        "narrow-dark-area-converter-03.png",
+        "desktop-light-aspect-ratio-03.png",
+        "narrow-dark-aspect-ratio-03.png",
+        "desktop-light-average-calculator-03.png",
+        "narrow-dark-average-calculator-03.png"
+      ],
+      "observation": "Use as input is visibly offered for unit-bearing output or descriptive reports. Read-only source review confirms fits_input checks size only and reuse copies the whole result into the primary input while preserving options. Area numeric input cannot parse 20000 m\u00b2; aspect-ratio cannot parse its labelled report; average-calculator cannot parse Count:/Mean: tokens.",
+      "impact": "The suggested action replaces the useful input with an invalid value and the next Run produces an error. Extracting the area number alone is also unsafe because From remains hectare.",
+      "basis": "Screenshot evidence plus source-contract review; this review did not click the action or execute a new test.",
+      "recommendation": "Default-hide reuse; enable explicit per-ID/mode capabilities only when output remains meaningful in the same input contract with unchanged options, plus the existing size check. Add fixture-based positive/negative UI eligibility tests."
+    },
+    {
+      "id": "primary-input-meaning-disappears",
+      "severity": "nonblocking",
+      "tools": [
+        "add-days",
+        "area-converter",
+        "aspect-ratio",
+        "average-calculator"
+      ],
+      "evidence": [
+        "desktop-light-add-days-00.png",
+        "narrow-dark-add-days-00.png",
+        "desktop-light-area-converter-00.png",
+        "desktop-light-aspect-ratio-00.png",
+        "narrow-dark-aspect-ratio-00.png",
+        "desktop-light-average-calculator-00.png"
+      ],
+      "observation": "The primary field is persistently labelled Input. Once the placeholder disappears, add-days no longer states YYYY-MM-DD; aspect-ratio does not identify original width; average does not state accepted list separators.",
+      "recommendation": "Use explicit visible labels: Date (YYYY-MM-DD), Area value, Original width (pixels), Numbers (commas or whitespace). Keep the same accessible labels and parser contract."
+    },
+    {
+      "id": "statistics-result-window-too-short",
+      "severity": "nonblocking",
+      "tools": [
+        "average-calculator"
+      ],
+      "evidence": [
+        "narrow-dark-average-calculator-03.png"
+      ],
+      "observation": "The narrow result anchor leaves roughly 75 image pixels for eight named metrics plus wrapped deviation lines. Only a few lines appear and the population-deviation label reaches the clipping edge. Actions are not clipped and no data loss is established.",
+      "recommendation": "Use a larger bounded minimum height for statistics/report families based on displayed content/wrapping, or native metric rows. Retain the full exact source, scrolling and population/sample distinction. Verify mean and both deviation values can be reached together where practical."
+    }
+  ],
+  "reuse_policy_review": {
+    "principle": "An explicit capability allowlist evaluated from tool ID and current options, followed by existing size bounds. Do not execute core::run to decide visibility. Unreviewed tools default to no reuse.",
+    "candidate_safe_initial_ids": [
+      "lowercase",
+      "uppercase",
+      "title-case",
+      "sentence-case",
+      "camel-case",
+      "pascal-case",
+      "snake-case",
+      "kebab-case",
+      "constant-case",
+      "dot-case",
+      "path-case",
+      "slug-generator",
+      "case-converter",
+      "remove-duplicate-lines",
+      "remove-empty-lines",
+      "remove-extra-spaces",
+      "reverse-lines",
+      "sort-lines",
+      "trim-whitespace",
+      "line-numbers",
+      "smart-quotes",
+      "text-cleaner",
+      "find-replace",
+      "shuffle-lines",
+      "json-formatter",
+      "json-minifier",
+      "json-sort-keys",
+      "xml-formatter",
+      "rot13",
+      "add-days",
+      "iso-8601-formatter",
+      "roman-numerals"
+    ],
+    "candidate_safe_limits": "These are recommendations from source contracts, not newly executed roundtrip acceptance. Existing byte and option limits still apply. Repeating an operation can still hit its ordinary numeric/date bounds; reuse must not bypass validation.",
+    "explicit_date_review": {
+      "add-days": "Output YYYY-MM-DD is an accepted input; retaining signed days repeats the requested shift.",
+      "iso-8601-formatter": "utc_seconds accepts the generated YYYY-MM-DDTHH:MM:SSZ output.",
+      "unix-timestamp": "Output changes representation while direction stays unchanged, so hide generic reuse.",
+      "date-difference, working-days, week-number, duration-calculator": "Outputs contain labelled reports, not accepted date/duration input."
+    },
+    "unit_review": "Disable all eight unit converters plus px-to-rem and viewport-calculator without a dedicated operation that updates both numeric value and source unit atomically. Never strip unit text and preserve stale From settings.",
+    "affected_families": [
+      {
+        "family": "Numeric/report calculators",
+        "examples": [
+          "percentage-change",
+          "average-calculator",
+          "ratio-calculator",
+          "aspect-ratio",
+          "resolution-calculator",
+          "dpi-calculator",
+          "gcd-lcm",
+          "fraction-calculator",
+          "prime-checker",
+          "quadratic-solver",
+          "number-to-words"
+        ],
+        "reason": "Percent suffix, labels, ratios, reports or words do not fit primary numeric input."
+      },
+      {
+        "family": "Numeric outputs with retained option mismatch",
+        "examples": [
+          "number-base-converter",
+          "weighted-average",
+          "factorial-calculator"
+        ],
+        "reason": "Input base/weights remain unchanged or generated result exceeds the accepted n domain; numeric-looking text is insufficient proof."
+      },
+      {
+        "family": "CSS/color reports",
+        "examples": [
+          "color-tools",
+          "contrast-checker",
+          "css-shadow",
+          "gradient-generator",
+          "clamp-generator",
+          "border-radius"
+        ],
+        "reason": "Generated CSS/reports are not the source color/dimension input. Eight newer Design generators already omit this generic action."
+      },
+      {
+        "family": "Requests and URL inspection",
+        "examples": [
+          "curl-generator",
+          "fetch-generator",
+          "axios-generator",
+          "httpie-generator",
+          "url-parser",
+          "github-url-parser"
+        ],
+        "reason": "Code/inspection JSON is not an absolute URL. Request body/options remain unchanged."
+      },
+      {
+        "family": "Query/network inspection",
+        "examples": [
+          "query-string-parser",
+          "query-string-builder",
+          "subnet-calculator",
+          "cidr-splitter",
+          "ipv6-calculator"
+        ],
+        "reason": "Output representation differs. ip-converter is a separate potential capability because its parser accepts both address and integer; do not infer eligibility from the family."
+      },
+      {
+        "family": "Versions/commit messages",
+        "examples": [
+          "semver-calculator",
+          "semver-parser",
+          "conventional-commit"
+        ],
+        "reason": "Semantic-version comparison produces text rather than a version; bump modes could be explicitly allowed. Commit body/footer output can contain line breaks forbidden in summary input."
+      },
+      {
+        "family": "Security representations",
+        "examples": [
+          "jwt-decoder",
+          "jwt-generator",
+          "jwt-inspect",
+          "totp-generator",
+          "decrypt-text"
+        ],
+        "reason": "Claims/token/report/plaintext representations differ from the current input contract. Sensitive routes and masking must remain intact."
+      },
+      {
+        "family": "Data conversion/column operations",
+        "examples": [
+          "json-to-typescript",
+          "json-to-csv",
+          "json-to-sql",
+          "json-unescape",
+          "json-unflatten",
+          "csv-to-json",
+          "csv-to-tsv",
+          "tsv-to-csv",
+          "csv-delimiter-converter",
+          "csv-split-column",
+          "csv-merge-columns",
+          "csv-to-sql",
+          "sql-insert-generator"
+        ],
+        "reason": "Output syntax or referenced columns can differ from input and retained parameters. Generic JSON/text extension is insufficient."
+      },
+      {
+        "family": "Codec directions",
+        "examples": [
+          "base64-decode",
+          "hex-decoder",
+          "ascii-converter",
+          "binary-converter",
+          "octal-converter",
+          "unicode-converter",
+          "morse-code"
+        ],
+        "reason": "Decoded output is not necessarily valid encoded input under unchanged direction. Prefer explicit switch-direction follow-up with dedicated tests; rot13 is an involution."
+      }
+    ],
+    "regression_gates": [
+      "Valid reuse: uppercase and JSON formatter remain valid; add-days and ISO formatter accept their exact output; same options are preserved.",
+      "Ineligible reuse: area-converter/aspect-ratio/average-calculator/request generators do not show Use as input. Source input/result remain unchanged.",
+      "Mode eligibility: semver compare disabled, bump allowed only if explicitly covered; decoder modes stay disabled absent a defined follow-up.",
+      "No synchronous second core execution to determine action visibility; no random generation or crypto work during rendering."
+    ]
+  },
+  "cases": [
+    {
+      "id": "add-days",
+      "profile": "desktop-light",
+      "status": "reviewed_with_nonblocking_observations",
+      "observations": [
+        "Compact date input and signed day option fit both layouts; result 2024-03-01 is clear and selectable.",
+        "Copy/Save/Use as input fit one row in the narrow result view; pinned Run remains unobstructed.",
+        "The persistent primary label is only Input; expected YYYY-MM-DD syntax is not visible after entry."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-add-days-00.png",
+          "sha256": "4b7618fc9b0e05f13f7702774ce1401294a8cb5a2efc48f03d7193456db43382",
+          "bytes": 61646,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-add-days-01.png",
+          "sha256": "4b7618fc9b0e05f13f7702774ce1401294a8cb5a2efc48f03d7193456db43382",
+          "bytes": 61646,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-add-days-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-add-days-02.png",
+          "sha256": "4b7618fc9b0e05f13f7702774ce1401294a8cb5a2efc48f03d7193456db43382",
+          "bytes": 61646,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-add-days-00.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-add-days-03.png",
+          "sha256": "0b27acb0d74aee9b52ed38e45c2a15ec9e7333a724f5ff1c9623edf10a4f26cc",
+          "bytes": 63909,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-add-days-04.png",
+          "sha256": "0b27acb0d74aee9b52ed38e45c2a15ec9e7333a724f5ff1c9623edf10a4f26cc",
+          "bytes": 63909,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-add-days-03.png"
+        }
+      ]
+    },
+    {
+      "id": "add-days",
+      "profile": "narrow-dark",
+      "status": "reviewed_with_nonblocking_observations",
+      "observations": [
+        "Compact date input and signed day option fit both layouts; result 2024-03-01 is clear and selectable.",
+        "Copy/Save/Use as input fit one row in the narrow result view; pinned Run remains unobstructed.",
+        "The persistent primary label is only Input; expected YYYY-MM-DD syntax is not visible after entry."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-add-days-00.png",
+          "sha256": "8cd1be5c1f2b5c02719361afab41d4af2fb7accc901e27fca32c695ea2d036bb",
+          "bytes": 27926,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-add-days-01.png",
+          "sha256": "fbddd81492df23073de2143d725b35da2c29abee77757c9bcd7242ca6e954a6b",
+          "bytes": 31192,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-add-days-02.png",
+          "sha256": "fbddd81492df23073de2143d725b35da2c29abee77757c9bcd7242ca6e954a6b",
+          "bytes": 31192,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-add-days-01.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-add-days-03.png",
+          "sha256": "dbd3d2d578078d6a9848b5dc98816518f2194f6dd27cc7ce99972de580b22e49",
+          "bytes": 22684,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-add-days-04.png",
+          "sha256": "dbd3d2d578078d6a9848b5dc98816518f2194f6dd27cc7ce99972de580b22e49",
+          "bytes": 22684,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-add-days-03.png"
+        }
+      ]
+    },
+    {
+      "id": "area-converter",
+      "profile": "desktop-light",
+      "status": "reviewed_action_contract_issue",
+      "observations": [
+        "From hectare / To m\u00b2 choices align horizontally on desktop and stack without overlap on narrow. Superscript squared-unit glyph renders clearly.",
+        "Result 20000 m\u00b2 and all three action buttons fit; pinned Run remains visible.",
+        "Use as input is misleading for a unit-bearing result with unchanged source-unit settings."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-area-converter-00.png",
+          "sha256": "5f9d31616c9d6305c25f4e34f5dfc5a08a20ccdbc9cf982b71c2e534be06b581",
+          "bytes": 56189,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-area-converter-01.png",
+          "sha256": "5f9d31616c9d6305c25f4e34f5dfc5a08a20ccdbc9cf982b71c2e534be06b581",
+          "bytes": 56189,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-area-converter-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-area-converter-02.png",
+          "sha256": "5f9d31616c9d6305c25f4e34f5dfc5a08a20ccdbc9cf982b71c2e534be06b581",
+          "bytes": 56189,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-area-converter-00.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-area-converter-03.png",
+          "sha256": "0f8d95fddc249c894419c38e22516ba467256fad9425e67d84366dc523d301d6",
+          "bytes": 58045,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-area-converter-04.png",
+          "sha256": "0f8d95fddc249c894419c38e22516ba467256fad9425e67d84366dc523d301d6",
+          "bytes": 58045,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-area-converter-03.png"
+        }
+      ]
+    },
+    {
+      "id": "area-converter",
+      "profile": "narrow-dark",
+      "status": "reviewed_action_contract_issue",
+      "observations": [
+        "From hectare / To m\u00b2 choices align horizontally on desktop and stack without overlap on narrow. Superscript squared-unit glyph renders clearly.",
+        "Result 20000 m\u00b2 and all three action buttons fit; pinned Run remains visible.",
+        "Use as input is misleading for a unit-bearing result with unchanged source-unit settings."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-area-converter-00.png",
+          "sha256": "5a3c8273b39f974019aa9d2d09d8331e96127b5cfb74c468a445aa469ecda8ff",
+          "bytes": 22236,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-area-converter-01.png",
+          "sha256": "a6362da75b5ec25102cc8658858bf7ced2c39960a38f70f5748de7ae3b57477b",
+          "bytes": 22224,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-area-converter-02.png",
+          "sha256": "a6362da75b5ec25102cc8658858bf7ced2c39960a38f70f5748de7ae3b57477b",
+          "bytes": 22224,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-area-converter-01.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-area-converter-03.png",
+          "sha256": "8018301bd1f9df70695e76d4d08a8150966810b2160e010428340890cf906f19",
+          "bytes": 18328,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-area-converter-04.png",
+          "sha256": "8018301bd1f9df70695e76d4d08a8150966810b2160e010428340890cf906f19",
+          "bytes": 18328,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-area-converter-03.png"
+        }
+      ]
+    },
+    {
+      "id": "aspect-ratio",
+      "profile": "desktop-light",
+      "status": "reviewed_action_contract_issue",
+      "observations": [
+        "Desktop pairs Original height and New width; narrow stacks them without overlap.",
+        "Three-line result fits, including 16:9, 1280 \u00d7 720 px and rounded height.",
+        "Primary field is labelled Input rather than Original width (pixels); reuse offers a report to a numeric-width field."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-aspect-ratio-00.png",
+          "sha256": "f6cf08d2323160b889c72f7357d78442ef1676b590013ba2d928fd73fe95dcff",
+          "bytes": 62443,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-aspect-ratio-01.png",
+          "sha256": "f6cf08d2323160b889c72f7357d78442ef1676b590013ba2d928fd73fe95dcff",
+          "bytes": 62443,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-aspect-ratio-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-aspect-ratio-02.png",
+          "sha256": "f6cf08d2323160b889c72f7357d78442ef1676b590013ba2d928fd73fe95dcff",
+          "bytes": 62443,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-aspect-ratio-00.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-aspect-ratio-03.png",
+          "sha256": "9af3edc54bd5009a6f5921c06d8b751746aa4cb4b4da00858502891a0bdb84e0",
+          "bytes": 71303,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-aspect-ratio-04.png",
+          "sha256": "9af3edc54bd5009a6f5921c06d8b751746aa4cb4b4da00858502891a0bdb84e0",
+          "bytes": 71303,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-aspect-ratio-03.png"
+        }
+      ]
+    },
+    {
+      "id": "aspect-ratio",
+      "profile": "narrow-dark",
+      "status": "reviewed_action_contract_issue",
+      "observations": [
+        "Desktop pairs Original height and New width; narrow stacks them without overlap.",
+        "Three-line result fits, including 16:9, 1280 \u00d7 720 px and rounded height.",
+        "Primary field is labelled Input rather than Original width (pixels); reuse offers a report to a numeric-width field."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-aspect-ratio-00.png",
+          "sha256": "ad87e396c259070b76c5e8ef52a308d0745b0931bb7e4a7930d3d3305406a6f3",
+          "bytes": 29096,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-aspect-ratio-01.png",
+          "sha256": "fa07c7b82c7095c8aad9dfcf906268eeaacaab71fe85321eea840af59beb4978",
+          "bytes": 29457,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-aspect-ratio-02.png",
+          "sha256": "fa07c7b82c7095c8aad9dfcf906268eeaacaab71fe85321eea840af59beb4978",
+          "bytes": 29457,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-aspect-ratio-01.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-aspect-ratio-03.png",
+          "sha256": "9136759e6baa583d824543e05dc06dc010f5349fd33c418ff2105758ffde51b0",
+          "bytes": 28635,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-aspect-ratio-04.png",
+          "sha256": "9136759e6baa583d824543e05dc06dc010f5349fd33c418ff2105758ffde51b0",
+          "bytes": 28635,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-aspect-ratio-03.png"
+        }
+      ]
+    },
+    {
+      "id": "average-calculator",
+      "profile": "desktop-light",
+      "status": "reviewed_action_contract_issue",
+      "observations": [
+        "Primary input remains multiline and Import is preserved; list fixture 2, 4, 6 is readable.",
+        "Desktop result shows eight metric lines, explicitly distinguishing population and sample standard deviation.",
+        "Narrow result view shows a short internally scrolled region with only a few metrics visible; mean/median are above its current viewport and a long deviation label wraps at the lower edge.",
+        "Use as input offers descriptive statistics text to a number-series parser."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-average-calculator-00.png",
+          "sha256": "d86e88121dc0f156cd7959a5809bac667344d6483c90f46fb36c28ea5a2bf71e",
+          "bytes": 57414,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-average-calculator-01.png",
+          "sha256": "d86e88121dc0f156cd7959a5809bac667344d6483c90f46fb36c28ea5a2bf71e",
+          "bytes": 57414,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-average-calculator-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-average-calculator-02.png",
+          "sha256": "d86e88121dc0f156cd7959a5809bac667344d6483c90f46fb36c28ea5a2bf71e",
+          "bytes": 57414,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-average-calculator-00.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-average-calculator-03.png",
+          "sha256": "e79c344b6cb43dbe698871907bc9946f6f5d8ed633b209561e095d49849ddab3",
+          "bytes": 74623,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-average-calculator-04.png",
+          "sha256": "e79c344b6cb43dbe698871907bc9946f6f5d8ed633b209561e095d49849ddab3",
+          "bytes": 74623,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-average-calculator-03.png"
+        }
+      ]
+    },
+    {
+      "id": "average-calculator",
+      "profile": "narrow-dark",
+      "status": "reviewed_action_contract_issue",
+      "observations": [
+        "Primary input remains multiline and Import is preserved; list fixture 2, 4, 6 is readable.",
+        "Desktop result shows eight metric lines, explicitly distinguishing population and sample standard deviation.",
+        "Narrow result view shows a short internally scrolled region with only a few metrics visible; mean/median are above its current viewport and a long deviation label wraps at the lower edge.",
+        "Use as input offers descriptive statistics text to a number-series parser."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-average-calculator-00.png",
+          "sha256": "23d6aeb5b3708ccd8b05a9d5cf2be0fb4b4292d948df15a331b8f16e707b2ed6",
+          "bytes": 27782,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "primary-input",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-average-calculator-01.png",
+          "sha256": "23d6aeb5b3708ccd8b05a9d5cf2be0fb4b4292d948df15a331b8f16e707b2ed6",
+          "bytes": 27782,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-average-calculator-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-average-calculator-02.png",
+          "sha256": "23d6aeb5b3708ccd8b05a9d5cf2be0fb4b4292d948df15a331b8f16e707b2ed6",
+          "bytes": 27782,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-average-calculator-00.png"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-average-calculator-03.png",
+          "sha256": "9252dc542cf07a2a7fd9d4a1303c498f8188da1dc18a07f494dc65a9533c4916",
+          "bytes": 35129,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-average-calculator-04.png",
+          "sha256": "9252dc542cf07a2a7fd9d4a1303c498f8188da1dc18a07f494dc65a9533c4916",
+          "bytes": 35129,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-average-calculator-03.png"
+        }
+      ]
+    },
+    {
+      "id": "break-even-calculator",
+      "profile": "desktop-light",
+      "status": "reviewed_with_nonblocking_observations",
+      "observations": [
+        "All three amount labels and values are legible; desktop third field expands to full width while narrow uses a consistent stack.",
+        "Overview shows contribution 5.49, revenue 1828.17, surplus 4.67 and whole units 183; no fractional-units ambiguity.",
+        "Copy/Save align, Run remains visible, and explanatory rounding/formula text stays inside the bounded raw result. No new family-specific defect observed."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-break-even-calculator-00.png",
+          "sha256": "5fe895dfcfe91d5ec9d09be2e6d9f8f149ffdf0dd50c0e53a60f2645c63341ec",
+          "bytes": 62335,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-break-even-calculator-01.png",
+          "sha256": "5fe895dfcfe91d5ec9d09be2e6d9f8f149ffdf0dd50c0e53a60f2645c63341ec",
+          "bytes": 62335,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-break-even-calculator-00.png"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-break-even-calculator-02.png",
+          "sha256": "1919121d39edee740318ad60feb0e4f6be0662a0a1f7c4955a19eec347bba46f",
+          "bytes": 83883,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-break-even-calculator-03.png",
+          "sha256": "9148524075c57a913c515187d90720a65a491189ac2c8c64b9562b4c67e83367",
+          "bytes": 90622,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-break-even-calculator-04.png",
+          "sha256": "9148524075c57a913c515187d90720a65a491189ac2c8c64b9562b4c67e83367",
+          "bytes": 90622,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "desktop-light-break-even-calculator-03.png"
+        }
+      ]
+    },
+    {
+      "id": "break-even-calculator",
+      "profile": "narrow-dark",
+      "status": "reviewed_with_nonblocking_observations",
+      "observations": [
+        "All three amount labels and values are legible; desktop third field expands to full width while narrow uses a consistent stack.",
+        "Overview shows contribution 5.49, revenue 1828.17, surplus 4.67 and whole units 183; no fractional-units ambiguity.",
+        "Copy/Save align, Run remains visible, and explanatory rounding/formula text stays inside the bounded raw result. No new family-specific defect observed."
+      ],
+      "manifest_engine_check": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-break-even-calculator-00.png",
+          "sha256": "cdacdbcd4d78bc47d0c0021d1a93196e142c2347595a6b8a798e7342f86209a8",
+          "bytes": 29429,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-break-even-calculator-01.png",
+          "sha256": "cdacdbcd4d78bc47d0c0021d1a93196e142c2347595a6b8a798e7342f86209a8",
+          "bytes": 29429,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-break-even-calculator-00.png"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-break-even-calculator-02.png",
+          "sha256": "4f00a04e896016606526226ab83e90aef46f15278c8f8cd7ed217387426ce6a6",
+          "bytes": 36078,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-break-even-calculator-03.png",
+          "sha256": "ec02b98dbc119f765cc127822081a8ff927e0d1eddaaa63aeb0196e18b3e1d16",
+          "bytes": 35715,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Direct view_image inspection"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-break-even-calculator-04.png",
+          "sha256": "ec02b98dbc119f765cc127822081a8ff927e0d1eddaaa63aeb0196e18b3e1d16",
+          "bytes": 35715,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "review_method": "Hash-verified exact duplicate of directly inspected image",
+          "duplicate_of": "narrow-dark-break-even-calculator-03.png"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only these five tool fixtures and two profiles were visually reviewed. No new code/build/native execution or screenshot capture.",
+    "Images were produced by GPU egui_kittest, not WindowServer interaction; mouse/trackpad/keyboard/menu and file-panel acceptance is separate.",
+    "All 50 retained image files were hash/size verified; exact duplicates were not needlessly redisplayed.",
+    "Primary-answer ordering and generic JSON-summary issues from the earlier calculator receipt are not repeated here.",
+    "The reuse issue is established by screenshots and source contracts; actual-action regression execution remains for the parent pipeline.",
+    "Invalid dates, all alternate units, huge number lists, zero contribution margin and all boundary/error states are outside these screenshots.",
+    "No installer, APK, feature-count promotion or complete 232-tool visual approval is implied."
+  ]
+}

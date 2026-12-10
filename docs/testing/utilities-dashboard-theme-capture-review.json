@@ -1,0 +1,45 @@
+{
+  "scope": "Read-only pixel classification of four retained native captures and root visual inspection. Not a rerun of native interactions.",
+  "harness": "tests/utilities_dashboard_native.py",
+  "harnessSha256": "d08b976d495c8f5d01f6068a411643d6f6902e32357d4a3d217d4972a15ab51c",
+  "fix": "Dashboard theme captures verify actual canvas luminance and retry at most three observational captures, overwriting the same bounded PNG. Wrong or indeterminate theme fails explicitly. No input guard changed.",
+  "checks": [
+    {
+      "file": "artifacts/utilities-dashboard-native/run-aatnym75/desktop-light.png",
+      "sha256": "d7a595da3b0d71f87b8b8c62a2a89d58e0485c19f66ca0db7dcd15d11f8b3005",
+      "observedTheme": "light",
+      "medianCanvasLuminance": 250,
+      "sampleCount": 35
+    },
+    {
+      "file": "artifacts/utilities-dashboard-native/run-aatnym75/desktop-dark.png",
+      "sha256": "d7a595da3b0d71f87b8b8c62a2a89d58e0485c19f66ca0db7dcd15d11f8b3005",
+      "observedTheme": "light",
+      "medianCanvasLuminance": 250,
+      "sampleCount": 35
+    },
+    {
+      "file": "artifacts/utilities-dashboard-native/run-aatnym75/narrow-request-light.png",
+      "sha256": "9a7293dc9fd8c5df81d9b0f88877bb35075f12037b727bf354bde59d47d0fda5",
+      "observedTheme": "light",
+      "medianCanvasLuminance": 250,
+      "sampleCount": 35
+    },
+    {
+      "file": "artifacts/utilities-dashboard-native/run-aatnym75/narrow-request-dark.png",
+      "sha256": "9115e3bec46822a4d46b73481721d8bfd2a4f5a0452ee0d0e4e46cab82b275dc",
+      "observedTheme": "dark",
+      "medianCanvasLuminance": 22,
+      "sampleCount": 35
+    }
+  ],
+  "findings": [
+    "Desktop dark filename contained the same light pixels as desktop light; classification detected the stale image.",
+    "Narrow light and dark captures show legible sidebar/category cards at the recorded 980\u00d7682 native minimum. Only visible content was inspected.",
+    "Native attempt stopped on Chrome foreground before any Run action. Design previews and native acceptance remain pending."
+  ],
+  "validation": [
+    "Four retained captures classified as expected, including detection of the falsely named dark image.",
+    "Python syntax and repository whitespace checks passed."
+  ]
+}

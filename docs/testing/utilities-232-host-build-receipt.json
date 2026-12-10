@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-11",
+  "status": "passed",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all"
+      ],
+      "exit": 0,
+      "seconds": 50.09,
+      "log": "artifacts/utilities-232-checks/polymath-232-check-0.log",
+      "guardStopped": null
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "polymath-local-tools",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 20.03,
+      "log": "artifacts/utilities-232-checks/polymath-232-check-1.log",
+      "guardStopped": null
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 220.43,
+      "log": "artifacts/utilities-232-checks/polymath-232-check-2.log",
+      "guardStopped": null
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 58.12,
+      "log": "artifacts/utilities-232-checks/polymath-232-check-3.log",
+      "guardStopped": null
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": 0,
+      "seconds": 52.12,
+      "log": "artifacts/utilities-232-checks/polymath-232-check-4.log",
+      "guardStopped": null
+    }
+  ],
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+  "binarySha256": "45a8b023f8383e34284600832fd94477919ce00d6dd0af025cac59bc1102f586",
+  "binaryBytes": 1064507664,
+  "registeredTools": 232,
+  "installerUpdated": false,
+  "warnings": "132 compiler warnings remain; successful build is not warning-free or security clearance.",
+  "limits": "Single Cargo job, incremental disabled; pipeline monitored free storage with4.5GiB stop threshold and6GiB pre-command reserve."
+}

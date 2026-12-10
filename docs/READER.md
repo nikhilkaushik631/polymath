@@ -37,3 +37,23 @@ ZIP, RAR and 7z archives open in Reader tabs with a searchable file list. Use **
 PDF editing, conversion, signing and the full command catalog live in the separate [PDF Tools](PDF_TOOLS.md) workspace. PDF narration lives under **Settings → Voice**; see [Voice](VOICE.md). For coding agents, `app.preview {path}` is always read-only; `app.open {path,edit:true}` opens Markdown or plain text in Writer. See [the agent guide](USING_WITH_AGENTS.md).
 
 Reader’s compact header groups presentation and editing actions. Favorites and Compress sit beside the file tabs; hover an icon for its label. Present is the primary action for slide decks. The app wordmark hides in narrow desktop windows to keep actions available.
+
+## HTML documents and presentations (Mac source candidate)
+
+HTML opens as read-only source. Choose **Preview HTML** to render local content
+inside Reader. HTML slide templates, Reveal sections and portable embedded
+presentation packages have Previous/Next controls and a slide counter.
+**Present** uses this window without a timer; **Escape** or **End Show** returns
+to Reader. Ordinary HTML uses a scrollable page. Preview expands a split reading
+area while retaining both tabs; **Source** returns to the original text.
+
+Local styles, SVG, images, fonts and media are snapshotted without changing the
+source. Embedded package slides and assets stay in memory. Imported executable
+scripts, remote resources, forms and embedded frames are inactive. **Details**
+lists skipped content or unsupported saved edits. Preview currently accepts
+UTF-8 HTML up to 16 MiB and 500 slides; adjacent assets are limited to 512 files,
+64 MiB each and 128 MiB total. Files outside the HTML folder are unavailable.
+
+This is an unshipped 0.9.3 Mac candidate. See the
+[validation record](testing/html-presentation-validation.md) for actual checks;
+this section does not establish Android/Windows support or a tested new DMG.

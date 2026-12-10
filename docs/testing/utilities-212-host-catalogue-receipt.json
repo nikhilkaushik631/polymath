@@ -1,0 +1,91 @@
+{
+  "status": "275 positive host cases passed across 212 Utilities; native/package acceptance pending",
+  "report": "artifacts/utilities-catalogue-smoke/run-ttc3xxk7/report.json",
+  "reportSha256": "f63fd9cde3cfbaf1a1e89ca5ed555ce37a43d7e8b23422d9e324c85a8dc020cf",
+  "binarySha256": "260650b75af3b6df9ad5ec146a374d49166b0353f2707e93d84ebb2d89d224b1",
+  "binarySha256After": "260650b75af3b6df9ad5ec146a374d49166b0353f2707e93d84ebb2d89d224b1",
+  "harnessSha256": "e5d07b8f2193d2558a0e1ca93d4fcc49c6641b0f889528c9ac3d28ab4368b28d",
+  "passedCases": 275,
+  "passedUniqueTools": 212,
+  "operationCalls": 276,
+  "resetCalls": 276,
+  "catalogues": [
+    {
+      "path": "docs/testing/utilities-text-security.json",
+      "sha256": "4d09fb0a922bfc260a097f134934c2c05fa36b8ef792d11a270112f7a4ead047",
+      "cases": 73
+    },
+    {
+      "path": "docs/testing/utilities-data.json",
+      "sha256": "6285e1a2aa6648d5afd1a18226072c1c79e4e4d8e1ceb067ae5f4f1ae6cc049c",
+      "cases": 30
+    },
+    {
+      "path": "docs/testing/utilities-numbers.json",
+      "sha256": "50e921c41264083919b4da809490c1a0848eb55e74bfd3875b1caffdef0de9db",
+      "cases": 48
+    },
+    {
+      "path": "docs/testing/utilities-developer.json",
+      "sha256": "673697965e25de33484abc5132885b8d4572197be3e3e6269bbb13405bb754bb",
+      "cases": 12
+    },
+    {
+      "path": "docs/testing/utilities-network-random.json",
+      "sha256": "64d98bc35ccc7b8f749b0aa2b5d9564aad25bea3390389fefbe3cc68213c427f",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-statistics.json",
+      "sha256": "2af9006d5a1ac595e704d740609add4c990678e6d4fbd3bce4f7f6d0e60be3ee",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-business.json",
+      "sha256": "01d9e346dccca7683d50a44bf00d5077902a3c4db2db4fa794823b21ffa929cf",
+      "cases": 10
+    },
+    {
+      "path": "docs/testing/utilities-mock-data.json",
+      "sha256": "765d90487c452ad9c006253e2bf39e5c3093c59ea10a3225e002d74068fabf47",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-text-extra.json",
+      "sha256": "954fc8604a34ce526175f798273349acd12b23a6a0450e61f875a318df874dc7",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-xml.json",
+      "sha256": "f602126385fb8c38a44a95bfc26c5a1f50f9d8b4cb79f5d554202a0bac52db02",
+      "cases": 6
+    },
+    {
+      "path": "docs/testing/utilities-network-extra.json",
+      "sha256": "7e5f93b9a29f57fc8d1e8c769d8befe80ae4ea9e8189312db2a37d75c1b2bb01",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-everyday-numbers.json",
+      "sha256": "5b69a99f65d8a3bcdd6e1f51cdf41b453a4543ab16434772abd9395ab0840085",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-design-generators.json",
+      "sha256": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954",
+      "cases": 27
+    },
+    {
+      "path": "docs/testing/utilities-text-codecs.json",
+      "sha256": "14426fadb07e1b5c03c8f164fe73294ba4c3557c7e1cb376e94f71af2f86ddf1",
+      "cases": 25
+    }
+  ],
+  "limitations": [
+    "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+    "No Android/Windows acceptance or security-audit clearance.",
+    "Synthetic local fixture inputs; no clipboard or external-network tool actions.",
+    "Host API inputs/execution only; no native Run, keyboard, previews, Copy/Save or file-provider acceptance."
+  ],
+  "completedToolsPromoted": 0
+}

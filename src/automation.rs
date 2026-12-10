@@ -5,6 +5,44 @@ use crate::{
 };
 use serde_json::{Value, json};
 use std::time::{Duration, Instant};
+
+/// Workspace selection belongs to the host, not an editor's strict command schema.
+fn editor_params(params: &Value) -> Value {
+    let mut forwarded = params.clone();
+    if let Some(object) = forwarded.as_object_mut() {
+        object.remove("workspace");
+    }
+    forwarded
+}
+
+#[cfg(test)]
+mod routing_tests {
+    use super::editor_params;
+    use serde_json::json;
+
+    #[test]
+    fn editor_routing_preserves_command_payload_and_original_request() {
+        let request = json!({
+            "workspace": "Reader", "paths": ["/tmp/front.pdf", "/tmp/back.pdf"],
+            "modifiers": {"shift": true}, "params": {"workspace": "document-value"}
+        });
+        let forwarded = editor_params(&request);
+        assert!(forwarded.get("workspace").is_none());
+        assert_eq!(forwarded["paths"], request["paths"]);
+        assert_eq!(forwarded["modifiers"], request["modifiers"]);
+        assert_eq!(forwarded["params"], request["params"]);
+        assert_eq!(request["workspace"], "Reader");
+        assert_eq!(
+            editor_params(&json!({"id":"page.interleave"})),
+            json!({"id":"page.interleave"})
+        );
+        assert_eq!(
+            editor_params(&serde_json::Value::Null),
+            serde_json::Value::Null
+        );
+    }
+}
+
 impl Polymath {
     pub(crate) fn poll_control(&mut self, ctx: &egui::Context, frame: &eframe::Frame) {
         while let Some(req) = self
@@ -44,6 +82,17 @@ impl Polymath {
         let p = &req.params;
         let result = match req.method.as_str() {
             "app.inspect" => control::ok(self.summary()),
+            "app.html.inspect" => control::ok(json!({
+                "path": self.source.as_ref().map(|source| &source.path),
+                "preview": self.source.as_ref().is_some_and(|source| source.html_previewing()),
+                "presenting": self.source.as_ref().is_some_and(|source| source.html_presenting()),
+                "slide": self.source.as_ref().and_then(|source| source.html.as_ref()).map(|state| state.slide),
+                "slide_count": self.source.as_ref().and_then(|source| source.html.as_ref()).map(|state| state.slide_count()),
+                "error": self.source.as_ref().and_then(|source| source.html.as_ref()).and_then(|state| state.error.as_ref()),
+                "fullscreen": ctx.input(|input| input.viewport().fullscreen.unwrap_or(false)),
+                "native": self.html_viewer.inspect(),
+                "geometry": crate::html_presentation_ui::inspect_geometry(ctx),
+            })),
             "app.utilities.list" => control::ok(json!({
                 "tools": polymath_local_tools::tools().map(|tool| json!({
                     "id": tool.id, "name": tool.name, "category": tool.category,
@@ -65,6 +114,38 @@ impl Polymath {
                 })).collect::<Vec<_>>()
             })),
             "app.utilities.inspect" => control::ok(self.utilities.inspect()),
+            "app.utilities.browse" => {
+                match p
+                    .get("category")
+                    .map(|value| value.as_str())
+                    .unwrap_or(Some(""))
+                {
+                    Some(category) => match self.utilities.browse(category) {
+                        Ok(()) => {
+                            self.activate(Workspace::Utilities, ctx);
+                            control::ok(self.utilities.inspect())
+                        }
+                        Err(error) => control::error(error),
+                    },
+                    None => control::error("Category must be text"),
+                }
+            }
+            "app.utilities.preview.inspect" => {
+                let active = self.active == Workspace::Utilities;
+                let key = self.utilities.preview_key().filter(|_| active);
+                control::ok(json!({
+                    "key": key,
+                    "native": if key.is_some() { self.html_viewer.inspect() }
+                        else { json!({"ready": false, "visible": false}) },
+                }))
+            }
+            "app.utilities.reset" => match p.get("id").and_then(Value::as_str) {
+                Some(id) => match self.utilities.reset(id) {
+                    Ok(()) => control::ok(self.utilities.inspect()),
+                    Err(error) => control::error(error),
+                },
+                None => control::error("Provide the tool id whose work should be cleared"),
+            },
             "app.utilities.open" | "app.utilities.run" => {
                 if self.utilities.is_busy() {
                     control::error("Wait for the current utility operation to finish")
@@ -757,6 +838,8 @@ impl Polymath {
                         }
                     }
                 }
+                let forwarded = editor_params(p);
+                let p = &forwarded;
                 match self.active {
                     Workspace::Home => control::error(
                         "Choose an editor with app.workspace before sending editor commands",

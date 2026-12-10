@@ -17,13 +17,49 @@ offers narration only when the current document or selection has readable text.
 The APK build and package verification passed, along with 27 focused host tests.
 Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
+The next Mac tools candidate is **0.9.3 (build 71)**. Mac app and DMG delivery
+are the current priority; this candidate is not yet packaged. See the
+[release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
+
 ## Native utilities in development
 
-The current egui source adds **198 local Rust utilities** for text, structured
+The current egui source registers **236 local Rust utilities** for text, structured
 data, calculations, design, business and security tasks. The
-[Utilities catalogue](docs/UTILITIES.md) lists every operation, option and limit.
-All 198 IDs match the 548-item reference inventory; **350 remain outside this
-registry**, with existing editor capabilities tracked separately.
+[Utilities catalogue](docs/UTILITIES.md) lists operations, options and limits.
+All 236 IDs match the 548-item reference inventory; **312 remain outside this
+Utilities registry**, including separately tracked PDF/editor workflows. The
+acceptance baseline remains **198 Utilities plus four PDF tools (202/548)**.
+The 38 additional source candidates comprise eight Design generators, six text
+codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools and four calendar, amount-in-words, clock and supplied-rate tax helpers; they are not added to that completed count. The previous [232-tool core suite](docs/testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; the [232-tool headless UI suite](docs/testing/utilities-232-ui-receipt.json) passed 45 tests, including 464 form cases across desktop light and narrow dark layouts. The [Mac debug build and quick verification](docs/testing/utilities-232-host-build-receipt.json) passed, and the [candidate catalogue](docs/testing/utilities-232-host-catalogue-receipt.json) passed all 364 cases across 232 tools. Native acceptance of those 13 additions and package delivery remain pending.
+
+The newest four helpers are registered in **Utilities → Calculators**: calendar
+age with explicit leap-day policy, currency amounts in English/Indian grouping,
+clock/duration arithmetic, and inclusive/exclusive supplied-rate tax. Schema
+validation covers **18 catalogues, 403 cases and 236 IDs**. The [236-tool integration checks](docs/testing/utilities-236-integration-receipt.json) passed 167 core unit tests, nine integration tests, 67 focused UI tests, all 39 new independent goldens and eight new GPU form cases, plus quick verification and the Mac debug build. The four forms received [scoped visual review](docs/testing/utilities-236-form-visual-review.json). Native export/reopen and packaging remain pending. The 232-tool receipts below describe the preceding snapshot.
+
+The shared tool forms now use compact scalar fields, grouped options, a pinned
+**Run tool** button and readable calculation summaries with complete output kept
+for copying/export. **Use as input** appears only for compatible tool modes.
+The [previous snapshot’s form checks](docs/testing/utilities-232-form-design-receipt.json) passed
+all **464 GPU-rendered cases** (232 tools × desktop light/narrow dark) on that snapshot’s matching
+source hashes. Scoped image review covers 22 representative tools, not all 232.
+[That snapshot’s quick verification, core tests and Mac debug build](docs/testing/utilities-232-form-build-receipt.json)
+also passed. Native interaction, Design previews and a new DMG remain separate
+acceptance gates; the completed count stays **202/548**. The 232-tool native
+dashboard attempt stopped on foreground-ownership verification before running
+a tool; Design acceptance did not run in that attempt.
+
+The existing **212-tool debug candidate** passed 275 host catalogue cases,
+126 core tests, seven integration tests and 32 Utilities UI/preview tests.
+The **219-tool source** passed 134 core tests and seven integration tests.
+The successful [Utilities UI rerun](docs/testing/utilities-219-ui-receipt.json)
+passed 36 tests, including 438 form cases across all 219 tools in desktop light
+and portrait dark layouts. The [HTML suite](docs/testing/html-219-focused-receipt.json)
+passed 25 focused checks, including an isolated click on the actual End Show
+button. The [219-tool Mac debug build](docs/testing/utilities-219-host-build-receipt.json)
+and quick verification passed. Native acceptance and package delivery remain
+pending; the form and HTML checks use test harnesses. Earlier font-failure
+receipts are preserved.
 
 [Core validation](docs/testing/utilities-validation.md) passed 106 unit tests and
 seven integration tests across 223 shared cases. The ten newest forms also

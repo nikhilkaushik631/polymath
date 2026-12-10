@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "scoped_retained_images_reviewed",
+  "manifest": "artifacts/utilities-workspace-polish/forms/manifest.json",
+  "manifest_sha256": "ad99ff4f5e5e199b1c8eeb3525fe2ec4bf4a3d78cf1124ef6f0b83d36768d37a",
+  "scope": {
+    "tool_ids": [
+      "hash-generator",
+      "json-formatter",
+      "sort-lines",
+      "url-parser"
+    ],
+    "profiles": [
+      "desktop-light",
+      "narrow-dark"
+    ],
+    "unique_images_reviewed": 17,
+    "retained_anchors_covered": 36,
+    "unretained_output_anchors": 4
+  },
+  "method": "Inspected every distinct retained PNG using view_image; identical-frame references share the same reviewed image. Verified file hashes against the manifest.",
+  "findings": [
+    "No blocking visual defect found in the retained images.",
+    "Category icons, title hierarchy, labelled outlined controls, paired desktop and stacked narrow options, and fixed Run actions fit the reviewed profiles.",
+    "Retained result actions are readable and separated from the fixed Run footer.",
+    "Narrow URL Parser result capture shows lower JSON rows; its opening brace and fragment are above the nested scroll clip. This agrees with the manifest partial-preview scope."
+  ],
+  "cases": [
+    {
+      "tool_id": "sort-lines",
+      "profile": "desktop-light",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated."
+    },
+    {
+      "tool_id": "sort-lines",
+      "profile": "narrow-dark",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated."
+    },
+    {
+      "tool_id": "json-formatter",
+      "profile": "desktop-light",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated."
+    },
+    {
+      "tool_id": "json-formatter",
+      "profile": "narrow-dark",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated."
+    },
+    {
+      "tool_id": "url-parser",
+      "profile": "desktop-light",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated."
+    },
+    {
+      "tool_id": "url-parser",
+      "profile": "narrow-dark",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Partial preview editor inside the actual nested output viewport; output beginning and end are not both verified visually."
+    },
+    {
+      "tool_id": "hash-generator",
+      "profile": "desktop-light",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Not visually reviewed: output/result-action pixels were not retained."
+    },
+    {
+      "tool_id": "hash-generator",
+      "profile": "narrow-dark",
+      "review": "No blocking visual defect in retained captures.",
+      "result_visual_scope": "Not visually reviewed: output/result-action pixels were not retained."
+    }
+  ],
+  "reviewed_images": [
+    {
+      "tool_id": "sort-lines",
+      "profile": "desktop-light",
+      "path": "artifacts/utilities-workspace-polish/forms/desktop-light-sort-lines-00.png",
+      "sha256": "cafac7330c37d73351c99585e8a65b14f1ab40cd8bfa71365e256f7abd983ed2",
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ]
+    },
+    {
+      "tool_id": "sort-lines",
+      "profile": "desktop-light",
+      "path": "artifacts/utilities-workspace-polish/forms/desktop-light-sort-lines-03.png",
+      "sha256": "63ded1f42147d63797c9b08a9ad30f814a3dd0960db2ab034d7392868a93f667",
+      "anchors": [
+        "result",
+        "result-actions"
+      ]
+    },
+    {
+      "tool_id": "sort-lines",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-sort-lines-00.png",
+      "sha256": "d46cfbbc17026992c2f3b97d0dfb80dbe4d505f5892b424948e5371a9f2d17ff",
+      "anchors": [
+        "form-top"
+      ]
+    },
+    {
+      "tool_id": "sort-lines",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-sort-lines-01.png",
+      "sha256": "4d0db044298d74386a4853106b239661b77788f318ea2c30a4fcd1eb14cfd25d",
+      "anchors": [
+        "primary-input",
+        "run-action"
+      ]
+    },
+    {
+      "tool_id": "sort-lines",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-sort-lines-03.png",
+      "sha256": "c1133bed11592a26d5d3415f4f66de7f678b7a12d83d89c1f94110a0be128921",
+      "anchors": [
+        "result",
+        "result-actions"
+      ]
+    },
+    {
+      "tool_id": "json-formatter",
+      "profile": "desktop-light",
+      "path": "artifacts/utilities-workspace-polish/forms/desktop-light-json-formatter-00.png",
+      "sha256": "a7bb3e5657938d0d2eb3b28857ba5d2661c7f1df201da0735c13f9adb1ae011a",
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ]
+    },
+    {
+      "tool_id": "json-formatter",
+      "profile": "desktop-light",
+      "path": "artifacts/utilities-workspace-polish/forms/desktop-light-json-formatter-03.png",
+      "sha256": "2cf33fbe9597f818c6bc21160df7b1dffbf4a3391cd213a297746140620e3742",
+      "anchors": [
+        "result",
+        "result-actions"
+      ]
+    },
+    {
+      "tool_id": "json-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-json-formatter-00.png",
+      "sha256": "77b5c6802c8272c6100e6955967f32f2d69a7969e6dffd54117338a65c6d9512",
+      "anchors": [
+        "form-top"
+      ]
+    },
+    {
+      "tool_id": "json-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-json-formatter-01.png",
+      "sha256": "24b6ed0520886417b6f92f8bb39bfd566688370d962c5c6b5d51596bdbe7eb3f",
+      "anchors": [
+        "primary-input",
+        "run-action"
+      ]
+    },
+    {
+      "tool_id": "json-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-json-formatter-03.png",
+      "sha256": "9623900f72f42e4aa2722ec9a55f074d860defd527ba2f8bdaf6e4afc0c35ab3",
+      "anchors": [
+        "result",
+        "result-actions"
+      ]
+    },
+    {
+      "tool_id": "url-parser",
+      "profile": "desktop-light",
+      "path": "artifacts/utilities-workspace-polish/forms/desktop-light-url-parser-00.png",
+      "sha256": "4a5b5d1d9134b74c3ac58ea6978b6cd984961c73702fae152db20f006b310b71",
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ]
+    },
+    {
+      "tool_id": "url-parser",
+      "profile": "desktop-light",
+      "path": "artifacts/utilities-workspace-polish/forms/desktop-light-url-parser-03.png",
+      "sha256": "4705c212b55e565692432c9ad22aa998a57aadce697b926a3212ad543f4ceef2",
+      "anchors": [
+        "result",
+        "result-actions"
+      ]
+    },
+    {
+      "tool_id": "url-parser",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-url-parser-00.png",
+      "sha256": "81a13b9f0c54229363e01b6b18d60f55db49674a47595026e1eab400c25bf51c",
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ]
+    },
+    {
+      "tool_id": "url-parser",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-url-parser-03.png",
+      "sha256": "0b6041797cccf9c54ffb492358cf11c7f9ed24c3614ba8a9e92d344f2894bcc5",
+      "anchors": [
+        "result",
+        "result-actions"
+      ]
+    },
+    {
+      "tool_id": "hash-generator",
+      "profile": "desktop-light",
+      "path": "artifacts/utilities-workspace-polish/forms/desktop-light-hash-generator-00.png",
+      "sha256": "e79d2d4c78188e66ac400c870cc304a9727e88615a9550dd9883346eb10424dc",
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ]
+    },
+    {
+      "tool_id": "hash-generator",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-hash-generator-00.png",
+      "sha256": "3390b281dbbdc0c6d962bb9443357187b65c3620abb578bc5916641033dfb175",
+      "anchors": [
+        "form-top"
+      ]
+    },
+    {
+      "tool_id": "hash-generator",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-workspace-polish/forms/narrow-dark-hash-generator-01.png",
+      "sha256": "cb5c2db686ff4203fb778b6474b9bcf246decdec6fce17580975f9c5f6ad56ce",
+      "anchors": [
+        "primary-input",
+        "run-action"
+      ]
+    }
+  ],
+  "limitations": [
+    "Hash-generator result and result-action images were intentionally not retained in either profile. Only its input/options/Run captures were visually reviewed; engine and geometry checks are separate evidence.",
+    "The narrow URL Parser capture does not visually verify both the beginning and end of the output.",
+    "These are headless egui/WGPU fixture captures, not native OS-input, file-picker, clipboard/export, installed-app or DMG acceptance.",
+    "This assigned review covers four tools, not every registered tool, option, localization or error state.",
+    "No Design-generator native HTML/CSS preview, embedded web view or other native preview was reviewed in this four-tool scope.",
+    "This review made no production or test source changes and ran no build or native app."
+  ]
+}

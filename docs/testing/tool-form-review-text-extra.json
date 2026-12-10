@@ -1,0 +1,851 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "scoped_visual_review_complete_with_minor_followups",
+  "review_method": "Assistant visual inspection through view_image of 23 unique full-resolution PNGs; 27 other retained paths verified byte-identical by SHA-256. Not human-user acceptance.",
+  "scope": {
+    "tool_ids": [
+      "ascii-converter",
+      "base32-encoder",
+      "base64-decode",
+      "bold-text-generator",
+      "bubble-text"
+    ],
+    "tool_count": 5,
+    "profile_count": 2,
+    "case_count": 10,
+    "retained_paths_checked": 50,
+    "unique_images_visually_inspected": 23,
+    "profiles": {
+      "desktop-light": {
+        "logical_size": [
+          960,
+          760
+        ],
+        "raster_size": [
+          1200,
+          950
+        ]
+      },
+      "narrow-dark": {
+        "logical_size": [
+          360,
+          640
+        ],
+        "raster_size": [
+          450,
+          800
+        ]
+      }
+    },
+    "zoom_factor": 1.25,
+    "states": "form top, primary input, Run affordance, result and result actions; exact duplicates verified by hash"
+  },
+  "capture_manifest": {
+    "path": "artifacts/utilities-form-design/all-tools/batch-01/manifest.json",
+    "sha256": "551cbcc4e235d1b954b0e22e91a927153e0647f12710530e0762490343f44c82",
+    "recorded_status": "rendered_pending_human_review",
+    "test_executable_sha256": "a853e6339eb3b148179e51c5bb77e9a14ff56d5346f2144a756d3666d146ceea",
+    "source_sha256": {
+      "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+      "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+      "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+      "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/utilities.rs": "9e80e173e783eb1dbd4398e1d536b5e3c8795471f3c251e6773bf6e5743c74ef",
+      "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+      "src/utilities_form_style.rs": "61ff7bab664b7cdbf7d349cd6cae252df0429109bc40b622d90cb147894025af",
+      "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+      "src/utilities_forms_visual_tests.rs": "2b23db6b15b91e313e306a7029741fd9cdde8382ff1069c188ae01940d538945",
+      "src/utilities_tests.rs": "33d82d8ae4c95a74796e07b72edb18ba4b8b503d082525faaaa51fea9a2a8556"
+    }
+  },
+  "findings": [
+    {
+      "id": "TEXT-EXTRA-01",
+      "severity": "P3",
+      "area": "font consistency",
+      "app_blocker_observed": false,
+      "summary": "ASCII input in narrow decorative-text forms appears serif and heavier than desktop input.",
+      "evidence_paths": [
+        "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-00.png",
+        "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-00.png",
+        "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-00.png",
+        "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-00.png"
+      ],
+      "recommendation": "Keep the primary input font stable when adding Unicode fallback fonts; independently verify font ordering or atlas reuse before changing it. The screenshots alone do not establish the cause."
+    },
+    {
+      "id": "TEXT-EXTRA-02",
+      "severity": "P3",
+      "area": "result usefulness",
+      "app_blocker_observed": false,
+      "summary": "Circled characters render correctly but the letters inside circles are small at the default result font size.",
+      "evidence_paths": [
+        "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-03.png",
+        "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-03.png"
+      ],
+      "recommendation": "Consider a larger optional visual preview for decorative Unicode while preserving selectable plain output."
+    },
+    {
+      "id": "TEXT-EXTRA-03",
+      "severity": "P2",
+      "area": "capture evidence accuracy",
+      "app_blocker_observed": false,
+      "summary": "Known nested-result clip metadata limitation remains applicable to this capture version.",
+      "related_receipt": "docs/testing/tool-form-review-text-data.json",
+      "observation": "result_visibility checks the raw editor against the body clip, not its nested output viewport. All five short fixture results are visually complete here, but this does not establish complete visibility for long results or validate the fully_visible metadata generally.",
+      "recommendation": "Use the actual nested result clip intersected with the body and explicitly distinguish partial viewport coverage."
+    }
+  ],
+  "limitations": [
+    "Only these five IDs and two profiles were visually reviewed here; no all-232 human-review claim.",
+    "Synthetic isolated Utilities GPU captures do not establish full host window, native input, operating-system dialogs, Android or packaged DMG acceptance.",
+    "Short valid fixtures only; alternate options, invalid inputs, dropdown-open states, keyboard navigation, selection, clipboard and actual file export were not newly exercised by this image review.",
+    "Glyph coverage is limited to the characters shown; contrast appears readable but no numerical accessibility contrast audit was performed.",
+    "Top navigation clipping in scrolled captures is expected viewport behavior, not proof of an unreachable control.",
+    "Existing completion counts and package status are unchanged."
+  ],
+  "cases": [
+    {
+      "id": "ascii-converter",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "ASCII Hi! and complete result 72 105 33 are readable; Direction selector is clearly labelled.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-00.png",
+          "sha256": "417e05b6ed2c9f966c447b0d95493e8fc8d4028a423753ee4fe17af4b240fbfe",
+          "bytes": 63133,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-01.png",
+          "sha256": "417e05b6ed2c9f966c447b0d95493e8fc8d4028a423753ee4fe17af4b240fbfe",
+          "bytes": 63133,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-02.png",
+          "sha256": "417e05b6ed2c9f966c447b0d95493e8fc8d4028a423753ee4fe17af4b240fbfe",
+          "bytes": 63133,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-03.png",
+          "sha256": "7cfa21fc24d902b6d56fbc1ec94fd2fe6deaeae1163a8321e7792b2613340898",
+          "bytes": 62449,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-04.png",
+          "sha256": "7cfa21fc24d902b6d56fbc1ec94fd2fe6deaeae1163a8321e7792b2613340898",
+          "bytes": 62449,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-ascii-converter-03.png"
+        }
+      ]
+    },
+    {
+      "id": "ascii-converter",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "ASCII Hi! and complete result 72 105 33 are readable; Direction selector is clearly labelled.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-00.png",
+          "sha256": "989a26673c3c8aa169fb5f51412b846cddd1b1d2283dd9da598c98065ded2553",
+          "bytes": 29527,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-01.png",
+          "sha256": "f9486674b9fdcba494e2deb155e65a7a2531bb87de802f3f34528861780942a3",
+          "bytes": 30677,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-01.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-02.png",
+          "sha256": "f9486674b9fdcba494e2deb155e65a7a2531bb87de802f3f34528861780942a3",
+          "bytes": 30677,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-01.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-03.png",
+          "sha256": "6b3dc3b07b66d2486b1a06efd4b82867d5cd2b3cfbfe05cbcbce475257fa3f3d",
+          "bytes": 18875,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-04.png",
+          "sha256": "6b3dc3b07b66d2486b1a06efd4b82867d5cd2b3cfbfe05cbcbce475257fa3f3d",
+          "bytes": 18875,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-ascii-converter-03.png"
+        }
+      ]
+    },
+    {
+      "id": "base32-encoder",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "foo and complete padded result MZXW6=== are readable; Operation selector is clearly labelled.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-00.png",
+          "sha256": "61e390208483859ba8c70d390e4f24cfa86172fa2fd85d2035389a64bff3a2ff",
+          "bytes": 61910,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-01.png",
+          "sha256": "61e390208483859ba8c70d390e4f24cfa86172fa2fd85d2035389a64bff3a2ff",
+          "bytes": 61910,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-02.png",
+          "sha256": "61e390208483859ba8c70d390e4f24cfa86172fa2fd85d2035389a64bff3a2ff",
+          "bytes": 61910,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-03.png",
+          "sha256": "bac937ccde84bd092832e3c841e1f932532b1f61573b6c67def35793836a2e8a",
+          "bytes": 60609,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-04.png",
+          "sha256": "bac937ccde84bd092832e3c841e1f932532b1f61573b6c67def35793836a2e8a",
+          "bytes": 60609,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base32-encoder-03.png"
+        }
+      ]
+    },
+    {
+      "id": "base32-encoder",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "foo and complete padded result MZXW6=== are readable; Operation selector is clearly labelled.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-00.png",
+          "sha256": "686bbf28250a14fbaf70edc2407cea245188f0a399d43d3b1d6bbfa17f02ae4b",
+          "bytes": 27587,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-01.png",
+          "sha256": "9e0de3037961c33a40ff734c50d85181b0385953eac5a3e55bb28bc3772bb030",
+          "bytes": 28769,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-01.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-02.png",
+          "sha256": "9e0de3037961c33a40ff734c50d85181b0385953eac5a3e55bb28bc3772bb030",
+          "bytes": 28769,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-01.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-03.png",
+          "sha256": "54637a9ba41f72f974a7793fa9e2b473a53857e023281fedebdc19bf1aae841a",
+          "bytes": 19204,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-04.png",
+          "sha256": "54637a9ba41f72f974a7793fa9e2b473a53857e023281fedebdc19bf1aae841a",
+          "bytes": 19204,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base32-encoder-03.png"
+        }
+      ]
+    },
+    {
+      "id": "base64-decode",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Encoded input and complete café result are readable, including the accented é; Alphabet selector is clearly labelled.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-00.png",
+          "sha256": "7465729b98648edf31c5ef16a5b3d0c2f35abd0654180b5027f928d319b57673",
+          "bytes": 61285,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-01.png",
+          "sha256": "7465729b98648edf31c5ef16a5b3d0c2f35abd0654180b5027f928d319b57673",
+          "bytes": 61285,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-02.png",
+          "sha256": "7465729b98648edf31c5ef16a5b3d0c2f35abd0654180b5027f928d319b57673",
+          "bytes": 61285,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-03.png",
+          "sha256": "638308e343cfb6c9dad012e3df655a2dde293acd7a4e9d49748173d763f695a8",
+          "bytes": 59560,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-04.png",
+          "sha256": "638308e343cfb6c9dad012e3df655a2dde293acd7a4e9d49748173d763f695a8",
+          "bytes": 59560,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-base64-decode-03.png"
+        }
+      ]
+    },
+    {
+      "id": "base64-decode",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Encoded input and complete café result are readable, including the accented é; Alphabet selector is clearly labelled.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-00.png",
+          "sha256": "337df049f9dc98d0962cf627669e788280928332fe1fc3d40451c9d8951bacb1",
+          "bytes": 26733,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-01.png",
+          "sha256": "74de5e8f2d74039be7aecaba1b252637e497046e15c2f24a48a437b53bba707e",
+          "bytes": 27933,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-01.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-02.png",
+          "sha256": "74de5e8f2d74039be7aecaba1b252637e497046e15c2f24a48a437b53bba707e",
+          "bytes": 27933,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-01.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-03.png",
+          "sha256": "e39a8c946babfeb5ac250afab291129d856294c104cb8de164956628f209b843",
+          "bytes": 19563,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-04.png",
+          "sha256": "e39a8c946babfeb5ac250afab291129d856294c104cb8de164956628f209b843",
+          "bytes": 19563,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-base64-decode-03.png"
+        }
+      ]
+    },
+    {
+      "id": "bold-text-generator",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Mathematical bold letters/digits render without replacement boxes; punctuation remains visible. Narrow input appears serif/heavier than desktop input.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-00.png",
+          "sha256": "474a431fb5849943b0afd29433eca0e908ed79d4406eecda74fde8bd69fbd236",
+          "bytes": 56707,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-01.png",
+          "sha256": "474a431fb5849943b0afd29433eca0e908ed79d4406eecda74fde8bd69fbd236",
+          "bytes": 56707,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-02.png",
+          "sha256": "474a431fb5849943b0afd29433eca0e908ed79d4406eecda74fde8bd69fbd236",
+          "bytes": 56707,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-03.png",
+          "sha256": "7ec480d47f78f65c24fae33e5998e70730e8f028013b68e94bb6a4e0a82a1832",
+          "bytes": 58208,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-04.png",
+          "sha256": "7ec480d47f78f65c24fae33e5998e70730e8f028013b68e94bb6a4e0a82a1832",
+          "bytes": 58208,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bold-text-generator-03.png"
+        }
+      ]
+    },
+    {
+      "id": "bold-text-generator",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Mathematical bold letters/digits render without replacement boxes; punctuation remains visible. Narrow input appears serif/heavier than desktop input.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-00.png",
+          "sha256": "66bea0be700c0dcfb464444d0958f414bb62ff14fde60eaafe8d98064653dba0",
+          "bytes": 27016,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-01.png",
+          "sha256": "66bea0be700c0dcfb464444d0958f414bb62ff14fde60eaafe8d98064653dba0",
+          "bytes": 27016,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-02.png",
+          "sha256": "66bea0be700c0dcfb464444d0958f414bb62ff14fde60eaafe8d98064653dba0",
+          "bytes": 27016,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-03.png",
+          "sha256": "665d52bb69bc7bcd2904577505caeee4c3b7cfabad674ce70996c0857927f51c",
+          "bytes": 28528,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-04.png",
+          "sha256": "665d52bb69bc7bcd2904577505caeee4c3b7cfabad674ce70996c0857927f51c",
+          "bytes": 28528,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bold-text-generator-03.png"
+        }
+      ]
+    },
+    {
+      "id": "bubble-text",
+      "profile": "desktop-light",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Four circled letters/digits render without replacement boxes. The small circles are distinguishable but deserve a larger optional preview. Narrow input appears serif/heavier than desktop input.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-00.png",
+          "sha256": "2dd26e75c7a2214cafbf60b200762371f8ec4c73871aacf1f69ea86443ed9365",
+          "bytes": 54574,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-01.png",
+          "sha256": "2dd26e75c7a2214cafbf60b200762371f8ec4c73871aacf1f69ea86443ed9365",
+          "bytes": 54574,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-02.png",
+          "sha256": "2dd26e75c7a2214cafbf60b200762371f8ec4c73871aacf1f69ea86443ed9365",
+          "bytes": 54574,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-03.png",
+          "sha256": "656a932d28e282bdfed726128835b713fb7267d7e8c3205e6d5ef3017b647fc9",
+          "bytes": 56655,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-04.png",
+          "sha256": "656a932d28e282bdfed726128835b713fb7267d7e8c3205e6d5ef3017b647fc9",
+          "bytes": 56655,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/desktop-light-bubble-text-03.png"
+        }
+      ]
+    },
+    {
+      "id": "bubble-text",
+      "profile": "narrow-dark",
+      "review_status": "reviewed_scoped",
+      "observations": [
+        "Four circled letters/digits render without replacement boxes. The small circles are distinguishable but deserve a larger optional preview. Narrow input appears serif/heavier than desktop input.",
+        "Input and options fit horizontally; visible labels and borders distinguish controls.",
+        "Run footer and all three result actions remain visible without overlap in reviewed result captures.",
+        "Scroll-position captures clip content above the viewport; no missing-glyph or missing-icon warning placeholders observed."
+      ],
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-00.png",
+          "sha256": "609ca6024cf9fcb0e2af9a2c9136c1aec9419a8ba47437e6847e7a8ed401777a",
+          "bytes": 24819,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-00.png"
+        },
+        {
+          "anchor": "primary-input",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-01.png",
+          "sha256": "609ca6024cf9fcb0e2af9a2c9136c1aec9419a8ba47437e6847e7a8ed401777a",
+          "bytes": 24819,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-00.png"
+        },
+        {
+          "anchor": "run-action",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-02.png",
+          "sha256": "609ca6024cf9fcb0e2af9a2c9136c1aec9419a8ba47437e6847e7a8ed401777a",
+          "bytes": 24819,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-00.png"
+        },
+        {
+          "anchor": "result",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-03.png",
+          "sha256": "49b6c8e385d4e8a3bfc1f188e95ff7572bd5e1e43812a41353922b2f9016624d",
+          "bytes": 26790,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "view_image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-03.png"
+        },
+        {
+          "anchor": "result-actions",
+          "path": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-04.png",
+          "sha256": "49b6c8e385d4e8a3bfc1f188e95ff7572bd5e1e43812a41353922b2f9016624d",
+          "bytes": 26790,
+          "dimensions": [
+            450,
+            800
+          ],
+          "review_method": "sha256-identical to visually inspected image",
+          "visually_inspected_equivalent": "artifacts/utilities-form-design/all-tools/batch-01/narrow-dark-bubble-text-03.png"
+        }
+      ]
+    }
+  ]
+}

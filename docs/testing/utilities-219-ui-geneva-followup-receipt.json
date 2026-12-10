@@ -1,0 +1,11 @@
+{
+  "status": "failed",
+  "testsPassed": 34,
+  "testsFailed": 2,
+  "failure": "whitespace-visualizer result lacks U+240D CARRIAGE RETURN SYMBOL; both desktop and narrow dark forms",
+  "previousFix": "Geneva fallback passed upside-down-text",
+  "log": "artifacts/utilities-219-ui-geneva-followup/polymath-219-system-font-check-1.log",
+  "logSha256": "b4cb2cfe197b729e7304e9230a04de8561a6e21057aca6554902cb2acab52bab",
+  "nextFix": "Add installed Apple Symbols local fallback; rerun pending",
+  "packaged": false
+}

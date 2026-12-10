@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-11T03:16:21.779487+05:30",
+  "status": "32pdf_tests_passed_3ignored_scoped_render_review_passed_quick_passed",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "pdf_",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 114.5,
+      "log": "artifacts/tool-window-verification/properties-passed/polymath-properties-split-0.log",
+      "guardStopped": null,
+      "sha256": "40df51a7497e86ce70ad3814b340c6ef457ae52d1f660b7017833f2ac18ffa79"
+    },
+    {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+        "pdf_tools_dashboard::tests::rendered_pdf_directory_desktop_light_and_narrow_dark",
+        "--ignored",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 4.04,
+      "log": "artifacts/tool-window-verification/properties-passed/polymath-properties-split-1.log",
+      "guardStopped": null,
+      "sha256": "10c720580a2c03ed332e1f458b811e7d6c434ab28122ce66f21022979f784d60"
+    },
+    {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+        "pdf_properties_layout_tests::render_properties_revision_and_security_actions",
+        "--ignored",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 8.06,
+      "log": "artifacts/tool-window-verification/properties-passed/polymath-properties-split-2.log",
+      "guardStopped": null,
+      "sha256": "8d41478bde8b45ef68539d6d9b2dd2ca5c8558f52db34090e93218e091b85130"
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 62.3,
+      "log": "artifacts/tool-window-verification/properties-passed/polymath-properties-split-3.log",
+      "guardStopped": null,
+      "sha256": "6c995dd82f391a25393a84f9b69879636cbb810e0b5cb8b3e5942f5cba2bc0eb"
+    }
+  ],
+  "testExecutable": {
+    "sha256": "4b64624cf4f79ed4a8c024b8009aa0c5901a63f0ff5b70a564a2e59b348a2774",
+    "bytes": 1061167632
+  },
+  "captures": [
+    {
+      "manifest": "artifacts/pdf-properties/refined-03/manifest.json",
+      "manifestSha256": "84fd0f333f9bac1f1e56af7bf816facdf2b26bcba795133b341970dea083a35c",
+      "review": "Root inspected every one of four PNGs; narrow actions and last revision fit; source/tab-state tests passed.",
+      "captures": [
+        {
+          "anchor": "revisions",
+          "profile": "desktop-light",
+          "sha256": "c8e4875b34984ff78af438fcc6269467eeb135c5f9acff1106bce00ecb9d1622"
+        },
+        {
+          "anchor": "security",
+          "profile": "desktop-light",
+          "sha256": "2127bb0df077eca556066c6f750361fe03f680157decb8525e6a6af4d69cd5e4"
+        },
+        {
+          "anchor": "revisions",
+          "profile": "narrow-dark",
+          "sha256": "c3bc66946ac16757c680407b633b3d3d6e0c172be8aa3d697a686a94a669fcd3"
+        },
+        {
+          "anchor": "security",
+          "profile": "narrow-dark",
+          "sha256": "f26de9e6d891148924d8e2ccabd0a03cc391b562b466a6a19c6ab913bd227042"
+        }
+      ]
+    },
+    {
+      "manifest": "artifacts/pdf-tools-dashboard/gpu-review-07/manifest.json",
+      "manifestSha256": "802c83bc2181fa794ef7bb125acf9f86411ce0e87ae025164e67319197f3e9bb",
+      "review": "Root inspected every one of four PNGs; narrow actions and last revision fit; source/tab-state tests passed.",
+      "captures": [
+        {
+          "profile": "desktop-light",
+          "sha256": "876545ce7f654c978e8452df53cbf2d6c83265066215ba042191d89cd9142177",
+          "view": "no-document"
+        },
+        {
+          "profile": "desktop-light",
+          "sha256": "a91789d5124a0940303ab6f225c1f32eab07ae0a4bdfa65df4c32c36be35390a",
+          "view": "inspect"
+        },
+        {
+          "profile": "narrow-dark",
+          "sha256": "fa2344abd40bbe7567d6fbb280e4405b186afe49b34bf0e0e6a41ad479bc537d",
+          "view": "no-document"
+        },
+        {
+          "profile": "narrow-dark",
+          "sha256": "6483d2ed006339fe596e88a878a8edb3fec7da6c56f1602d98f68d79239d2b2e",
+          "view": "inspect"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Headless synthetic PDFs; no OS input, file picker, export or release acceptance.",
+    "Properties grouped-row scroll failure and earlier harness failures remain archived in properties-attempt directories."
+  ]
+}

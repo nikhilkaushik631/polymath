@@ -2,9 +2,9 @@
 
 ## Availability and rollout
 
-The current egui source includes **198 native Rust utilities**. This catalogue is
-an inventory of implemented operations in `crates/local-tools`, reviewed on
-9 December 2026. It does not describe a newly delivered installer or APK: the
+The current egui source registers **236 native Rust utilities**. The detailed
+catalogue below records the 198-tool acceptance baseline; 38 additional
+source candidates are listed separately below, as of 11 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
 is separate. All 198 operations passed 106 core unit tests and seven integration
@@ -14,13 +14,15 @@ sensitive-copy metadata and whole-host save/reopen checks also passed. Native Ut
 The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 198 tool IDs match the 548-item reference inventory: **350 IDs remain outside
+All 236 source tool IDs match the 548-item reference inventory: **312 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
 before it counts in this catalogue.
 
-| Registry group | Implemented |
+The following tables describe the **198-tool baseline**, before the 38 candidates.
+
+| Registry group | Baseline implementations |
 | --- | ---: |
 | Text | 65 |
 | Data | 29 |
@@ -31,14 +33,15 @@ before it counts in this catalogue.
 | Business | 10 |
 | **Total** | **198** |
 
-The remaining inventory IDs, grouped by their original primary category, are:
+The inventory IDs outside the **current 236-tool source registry**, grouped by
+their original primary category, are:
 
 | Category | Not in this registry |
 | --- | ---: |
-| Business | 17 |
+| Business | 10 |
 | Data | 4 |
-| Design | 19 |
-| Developer | 41 |
+| Design | 11 |
+| Developer | 29 |
 | Files | 12 |
 | Images | 86 |
 | Media | 40 |
@@ -46,8 +49,95 @@ The remaining inventory IDs, grouped by their original primary category, are:
 | Security | 9 |
 | Social | 17 |
 | Text | 10 |
-| Utilities | 34 |
-| **Total** | **350** |
+| Utilities | 23 |
+| **Total** | **312** |
+
+### Additional source candidates (38)
+
+These use the existing Utilities workspace; no new installer or completed count
+is claimed. Design previews use local generated content and CSS. Text codecs
+and Business calculators use bounded Rust operations without a runtime download.
+
+| Group | Tools | Current evidence |
+| --- | --- | --- |
+| Design (8) | Palette, CSS blob, CSS pattern, mesh gradient, CSS button, glassmorphism, neumorphism, neo-brutalism | Registered in the 212-tool debug candidate. Preview construction tests passed; native visual/interaction acceptance remains incomplete. [Options and limits](testing/next-design-tools-batch.md). |
+| Developer (6) | ASCII codes, UTF-8 binary, UTF-8 octal, UTF-16 Unicode escapes, Morse code, ROT13 | Registered in the 212-tool debug candidate; all 25 codec host cases passed. Native/package acceptance remains pending. [Encoding contracts and limits](testing/next-local-tools-batch.md). |
+| Business (7) | Conversion rate, CTR, freelance rate, hourly/annual pay, revenue, ROAS, ROI | Registered in source; eight focused core tests cover 25 shared fixtures. The 219-tool host/form suites passed; native/package acceptance remains pending. [Fixtures](testing/utilities-business-metrics.json); contracts below. |
+| Calculators (7) | Simple/compound interest, CAGR, inflation scenario, Rule of 72, savings goal, monthly investment | Registered; [232-tool core suite](testing/utilities-232-core-receipt.json) passed. [Headless form checks](testing/utilities-232-ui-receipt.json) passed; native/package acceptance pending. [Fields, formulas and limits](testing/next-financial-math-batch.md). |
+| Developer (6) | cURL, fetch, Axios, HTTPie generators; GitHub URL parser; URL cleaner | Registered; [232-tool core suite](testing/utilities-232-core-receipt.json) passed. Generated snippets are text only; [headless form checks](testing/utilities-232-ui-receipt.json) passed; native/package acceptance pending. [Fields, quoting and limits](testing/next-request-tools-batch.md). |
+| Calculators (4) | Calendar age, amount in words, clock/duration arithmetic, supplied-rate tax | Registered source candidates; [integrated core/UI/GPU and Mac debug checks](testing/utilities-236-integration-receipt.json) passed. Native export/reopen and package validation remain pending. [Contracts and bounds](testing/next-everyday-helpers-batch.md); [39 fixtures](testing/utilities-everyday-helpers.json). |
+
+Current fixture schema validation covers **18 catalogues, 403 cases and 236 IDs**.
+The [236-tool integration receipt](testing/utilities-236-integration-receipt.json) records 167 core unit tests, nine integration tests, 67 focused UI checks and eight GPU form cases for the new four tools. All 39 independent full-JSON goldens passed through public dispatch. Quick verification and Mac debug build passed. [Visual review](testing/utilities-236-form-visual-review.json) inspected 16 actual images; native/export/package acceptance remains pending. Amount in Words offers **Copy words** for the phrase while retaining complete JSON under Copy/Save result.
+
+The shared form redesign now applies to all **236 registered tools**: compact
+scalar/URL fields, bounded text/code editors, wrapping option groups, a fixed
+Run footer, and labelled calculator/business summaries above exact output.
+The subsequent scoped Utilities run passed **69 tests** (including empty-result
+space and resize/draft regressions), and the eight Design generators passed
+**16 newer GPU cases** in desktop light/narrow dark at 125%. See
+`artifacts/tool-window-verification/attempt-02/polymath-tool-window-0.log` and
+`artifacts/utilities-form-design/design-resize-final/manifest.json`.
+The [primary](testing/design-resize-visual-review-primary.json) and
+[secondary](testing/design-resize-visual-review-secondary.json) reviews inspected
+16 and 28 actual PNGs respectively. Empty/stale Design results now occupy a
+compact instruction strip; generated results have a resizable pane with a
+visible divider, retained Preview/Code actions and a separate Run footer.
+Those historical captures are scoped form/layout checks. A subsequent
+[Mac host run](testing/utilities-236-host-catalogue-receipt.json) passed all
+403 fixture cases across 236 tools before the latest presentation-only changes. Native HTML/CSS preview, pointer-driven resizing, clipboard/export
+panels and DMG/APK acceptance remain pending. The acceptance baseline stays
+**202/548**; the earlier 67-test receipt remains historical evidence for its own
+snapshot. The same attempt also contained a separate failing PDF GPU fixture;
+its status is not included in the Utilities pass count.
+
+The latest workspace refinement gives the directory two-column tool cards on
+wide windows, equal-height row pairs, separate category cards and consistent
+outlined filters. Every shared tool form now has a category/icon heading, padded
+editors, aligned options and readable result actions. **71 Utilities checks**
+passed, including execution and result-action reachability for all 236 tools in
+both desktop and narrow layouts. The [workspace verification receipt](testing/utilities-workspace-polish-receipt.json)
+records the subsequent focused dashboard alignment check, visual review and
+build status separately. Representative form captures cover eight tools in two
+profiles; this does not claim manual review of every tool/option or native HTML
+preview, export, APK or signed-installer acceptance.
+
+The following 232-tool receipts describe the preceding snapshot, not validation
+of the four newly registered tools.
+
+The previous [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests. The [232-tool headless UI suite](testing/utilities-232-ui-receipt.json) passed 45 tests, including 464 form cases across desktop light and narrow dark layouts, plus sensitive-copy and request-editor boundary regressions. Shared fixture validation confirms 17 catalogues, 364 cases and 232 unique IDs. The [Mac debug build and quick verification](testing/utilities-232-host-build-receipt.json) passed, followed by all 364 [host catalogue cases](testing/utilities-232-host-catalogue-receipt.json) across 232 IDs. These are dispatch/result checks; native acceptance of those 13 additions and a new DMG remain pending.
+
+The previous 232-tool form snapshot passed [464 GPU-rendered checks](testing/utilities-232-form-design-receipt.json):
+every tool registered in that snapshot in desktop light and narrow dark at 125% scale, with actual
+Run, fixture-result and action-reachability checks. All three capture manifests
+share the same source hashes and test executable. The five scoped visual-review
+receipts cover 22 representative tools; the remaining captures are not a claim
+of all-tool visual approval. [Quick verification, repeated core tests and the
+232-tool Mac debug build](testing/utilities-232-form-build-receipt.json) also passed.
+Native input, generated Design previews, file panels and package acceptance remain
+separate. The subsequent native dashboard attempt stopped safely on foreground
+ownership verification before any Run call; the Design sequence did not run.
+These checks do not increase the 202/548 acceptance baseline.
+
+The existing **212-tool debug candidate** passed 275 host catalogue cases,
+126 core tests, seven integration tests and 32 Utilities UI/preview tests.
+The **219-tool source** passed 134 core tests and seven integration tests.
+The successful [UI rerun](testing/utilities-219-ui-receipt.json) passed 36 tests,
+including 438 form cases: all 219 tools in desktop light and portrait dark layouts.
+Fixtures populate state; egui accessibility actions exercise the actual Run tool
+control, scrolling, selectable results and result-action reachability. These
+checks do not establish native input, HTML rendering, file export, manual field
+editing or every option. The [HTML suite](testing/html-219-focused-receipt.json)
+also passed 25 focused checks, including an isolated End Show button click.
+Earlier font-failure receipts remain available. The [219-tool Mac debug build](testing/utilities-219-host-build-receipt.json)
+and quick verification passed; native acceptance and package delivery remain
+pending.
+
+Current source group totals are Text 65, Data 29, Developer 34, Calculators 54,
+Design 22, Security 15 and Business 17: **236**. The acceptance baseline remains
+198 Utilities plus four separately validated PDF Tools operations (**202/548**).
+The 312 IDs outside Utilities include those PDF workflows; this is not a count
+of tasks with no implementation anywhere in Polymath.
 
 The next rollout steps are remaining native text/data/developer operations,
 file-based operations backed by the existing engines, and platform checks for
@@ -62,19 +152,49 @@ Audio workspace. Android video export has narrower capabilities and does not
 export audio-only timelines. See the [Images and Media source audit](testing/existing-images-media-audit.md)
 for current entry points and remaining integration work.
 
+The [219-tool host catalogue check](testing/utilities-219-host-catalogue-receipt.json) passed all 300 positive cases on the same dashboard candidate. This checks dispatch and results, not every option or UI action.
+
+The [dashboard validation](testing/utilities-dashboard-receipt.json) passed 40 focused UI tests and a native Mac category/search/open/run/return workflow on 11 December. The dashboard and tile changes are in the rebuilt debug candidate; they have not yet been packaged into a new DMG.
+
+### Four newly registered calculator workflows
+
+- **Age Calculator** takes birth/as-of dates (`YYYY-MM-DD`) and a February 28 or
+  March 1 policy for leap-day birthdays; it reports calendar age and elapsed days.
+- **Amount in Words** takes a nonnegative two-decimal amount, International or
+  Indian grouping and INR/USD/GBP/EUR labels. It does not convert currencies.
+- **Time Calculator** compares clock times, shifts a clock by a signed duration,
+  or adds/subtracts durations (`H:MM:SS`). Same-day/next-occurrence interpretation
+  is explicit; no timezones or daylight-saving adjustments are inferred.
+- **VAT / GST / Sales Tax** takes a supplied rate and net/gross basis. It rounds
+  tax half up once to cents and preserves `net + tax = gross`; it supplies no
+  jurisdictional rates or advice.
+
+All use labelled fields instead of a primary text area. Dates are Gregorian
+0001–9999; amounts are 0–999,999,999,999.99; tax rates are 0–1000% with up to four
+decimals. Outputs and validation remain local. See the linked batch contracts
+for clock bounds, rounding and unsupported cases. Registration is not acceptance.
+
 ## Use a utility
 
-1. Open **Utilities** from Home. Search by task or format, filter by category, or
-   mark frequent tools as favorites. Recent tools help resume the same session.
-2. Choose a tool, enter text or use **Import text file**, and adjust its options.
+1. Open **Utilities** from Home. The dashboard groups tools into seven categories,
+   with separate clickable tiles for each tool. Search by task or format, use
+   **Favorites only** or **Recent tools**, or select a category. **Cmd+K** returns
+   to the library and focuses search while keeping the current category.
+2. Choose a tool, enter its values or use **Import text file** where available, and adjust its options.
    Each tool explains its expected input. Importing over unsaved work first asks
    whether to keep the input or **Choose replacement file**; the system picker
-   opens only after that choice. Existing options are retained. On narrow
-   screens, **All utilities** returns to the catalogue.
-3. Choose **Run tool**. Processing happens on a worker thread, with one operation at a
-   time. Review the output or error before using it elsewhere.
+   opens only after that choice. Existing options are retained. **All utilities**
+   returns to the library on desktop and narrow screens, retaining search,
+   category and the tool's work. Tab and Shift+Tab move focus; Enter or Space
+   opens a focused tile. Focused tiles scroll into view.
+3. Choose the pinned **Run tool** button. Options scroll above it; short values use
+   compact fields, while prose, code and lists keep larger editors. Processing
+   happens on a worker thread, one operation at a time. Calculation summaries
+   show the main answer first and retain the complete result below.
 4. **Copy result** and **Save result** use the complete output. **Use as input**
-   feeds a result back into the current tool when it fits the input limit.
+   appears only when the tool and selected mode accept their own output with
+   unchanged options, and the result fits the input limit. It is omitted for
+   unit-bearing reports, generated request code and other incompatible results.
 
 Only favorites and recent tool IDs are persisted. Up to **eight tool sessions**
 keep inputs, options and results in memory while the app runs; they are not
@@ -481,6 +601,34 @@ fractional digits; discount, tip and commission range from 0–100%, markup from
 | Cost per Click Calculator<br>`cpc-calculator` | CPC = spend / clicks. | Campaign spend (`spend`): amount; default `125.00`<br>Clicks (`clicks`): integer 1–1000000000000; default `200` |
 | Cost per Thousand Impressions<br>`cpm-calculator` | CPM = spend × 1000 / impressions. | Campaign spend (`spend`): amount; default `125.00`<br>Impressions (`impressions`): integer 1–1000000000000; default `50000` |
 
+### Business source candidates (7; acceptance pending)
+
+These seven tools produce JSON with the formula, assumptions and rounding used.
+They require labelled options and reject nonblank primary text input. Each field
+is limited to 64 UTF-8 bytes; output is at most 16 KiB. Amount inputs are
+nonnegative decimals up to 1 trillion currency units with at most two decimal
+places. Counts are integers from 0 to 1 trillion, with strictly positive
+denominators. Hours/week accept 0.01–168 with two decimal places; weeks/year are
+integers 1–52; billable share accepts 0.01–100% with two decimal places. Signs,
+grouping separators and exponents are rejected.
+
+Calculations use checked integer arithmetic and retain unrounded intermediates.
+Displayed amounts have two decimal places, percentages four, and ratios and
+annual billable hours six; rounding is half away from zero, except that the
+required freelance hourly rate rounds upward to the next cent. Use one currency
+and a matching measurement period. Taxes, fees, exchange rates, inflation,
+overtime premiums and market demand are not inferred.
+
+| Tool / ID | Formula and interpretation | Options / defaults |
+| --- | --- | --- |
+| Conversion Rate Calculator<br>`conversion-rate` | Unique converted visitors ÷ unique visitors × 100. Converted visitors cannot exceed visitors; count each person once. | `converted=25`, `visitors=1000`; visitors must be positive |
+| Click-through Rate Calculator<br>`ctr-calculator` | Counted clicks ÷ impressions × 100. Repeated clicks may produce more than 100%; this is not a unique-user probability. | `clicks=50`, `impressions=10000`; impressions must be positive |
+| Freelance Rate Calculator<br>`freelance-rate-calculator` | Billable hours/year = hours × weeks × billable% ÷ 100. Required hourly rate = (income target + business costs) ÷ billable hours, rounded upward to cents. | `income=60000.00`, `costs=12000.00`, `hours=40`, `weeks=48`, `billable=75` |
+| Hourly and Annual Pay Calculator<br>`salary-calculator` | Annual = hourly × hours × weeks; hourly = annual ÷ (hours × weeks); monthly = annual ÷ 12; weekly = annual ÷ supplied paid weeks. Gross pay only. | `amount=25.00`, `basis=Hourly` or `Annual`, `hours=40`, `weeks=52` |
+| Revenue Calculator<br>`revenue-calculator` | Unit price × whole units sold; gross revenue, not profit. | `price=19.99`, `units=250` |
+| Return on Ad Spend<br>`roas-calculator` | Attributable revenue ÷ ad spend; also reports the multiple × 100 as a percentage. Costs are not subtracted. | `revenue=10000.00`, `spend=2500.00`; spend must be positive |
+| Return on Investment<br>`roi-calculator` | (Final total value including returned principal − initial cost) ÷ initial cost × 100. Losses are negative; return is not annualized. | `value=12500.00`, `cost=10000.00`; cost must be positive |
+
 ## Executable examples and validation
 
 The [tool tracker](TOOLS_PROGRESS.md) records source and validation status. Shared
@@ -492,7 +640,11 @@ fixtures cover [Text/Security](testing/utilities-text-security.json),
 [Mock data](testing/utilities-mock-data.json), [XML](testing/utilities-xml.json),
 [Everyday arithmetic](testing/utilities-everyday-numbers.json) and
 [IP/branch tools](testing/utilities-network-extra.json). All twelve fixture catalogues
-passed core acceptance; the [receipt](testing/utilities-validation.md) records the run.
+passed baseline core acceptance; the [receipt](testing/utilities-validation.md) records that run.
+The expanded source adds [Design](testing/utilities-design-generators.json),
+[text codecs](testing/utilities-text-codecs.json) and
+[Business metrics](testing/utilities-business-metrics.json), bringing the shared
+fixture set to 15 catalogues. Their source/candidate checks are recorded separately above.
 The [native receipt](testing/utilities-native-receipt.json) covers representative
 macOS mobile-preview forms and exact synthetic UUID copying with conceal metadata.
 The [file-panel receipt](testing/utilities-files-native-receipt.json) records

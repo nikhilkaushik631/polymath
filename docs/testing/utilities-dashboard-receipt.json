@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-11",
+  "status": "passed",
+  "scope": "Native Mac Utilities dashboard and distinct clickable tool tiles",
+  "binarySha256": "2fa09dc6664cee45cdc81e6c62c8c90fbeb65ad0690e09371a1f78865c38f9c0",
+  "sourceSha256": {
+    "src/utilities_dashboard.rs": "07f8e2c2938feae44da5b4c4cb6a42723b624de2696e82ebed3f8deefc100bd9",
+    "src/utilities_dashboard_tests.rs": "4e65600e456724345c3bcf336354194b19339d47075c12a73c4d0835451cc6f9",
+    "src/utilities.rs": "8ae7008c98dd11085f5de11c4693132ace73a7c90bb3f4140492540dd1e25e7e",
+    "src/utilities_tests.rs": "5a328d76ab77716a1dce78efba4374bef48106739c128545c3e295ec7543b1f6",
+    "tests/utilities_dashboard_native.py": "77d5f7a55c0e9eceb53b02d2e789537491ffce7052bd29103edabe88449765c6",
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c"
+  },
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities",
+        "--",
+        "--skip",
+        "all_forms",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 58.19,
+      "log": "artifacts/utilities-dashboard-final-checks/polymath-dashboard-check-0.log",
+      "guardStopped": null
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 52.13,
+      "log": "artifacts/utilities-dashboard-final-checks/polymath-dashboard-check-1.log",
+      "guardStopped": null
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": 0,
+      "seconds": 2.01,
+      "log": "artifacts/utilities-dashboard-final-checks/polymath-dashboard-check-2.log",
+      "guardStopped": null
+    }
+  ],
+  "focusedTests": 40,
+  "nativeReport": "artifacts/utilities-dashboard-native/run-d26o4cnj/report.json",
+  "nativeInteractionAccepted": true,
+  "nativeRunCalls": 1,
+  "apiRunCalls": 0,
+  "visualReview": {
+    "status": "passed",
+    "capturesReviewed": 6,
+    "findings": "Distinct tool tiles and compact category cards; clear light/dark search and filters, visible keyboard focus, no blocking overlap, clipping or alignment defects. Search/category retained after return.",
+    "limitations": "Native minimum constrained requested small window to980x682; one-column layout requires scrolling. Compact/mobile native behavior not established."
+  },
+  "limitations": [
+    "Visual quality requires review of the retained screenshots.",
+    "One uppercase fixture; output/extension/unsaved preservation only. Headless regressions verify private input/options retention.",
+    "No complete catalogue, import/export, clipboard or native field-editing acceptance.",
+    "Requested narrow Mac geometry may be constrained by the native minimum; actual bounds are recorded.",
+    "No Android, Windows, packaged release or security-audit acceptance.",
+    "Requested800\u00d7650capture used native minimum instead; it does not prove compact dashboard layout."
+  ],
+  "completedInventoryBaseline": 202,
+  "inventoryTotal": 548,
+  "registeredUtilities": 219,
+  "installerUpdated": false
+}

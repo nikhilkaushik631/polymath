@@ -1,0 +1,91 @@
+{
+  "scope": "Actual retained headless GPU images of four forms, both profiles, all captured anchors. Reviewed label wrapping, input spacing, result actions, scroll clipping and persistent Run footer. CSS result captures use Code, not native HTML Preview. No all-option, native pointer/file panel or installer acceptance.",
+  "manifest": "artifacts/utilities-workspace-polish/forms/manifest.json",
+  "manifest_sha256": "ad99ff4f5e5e199b1c8eeb3525fe2ec4bf4a3d78cf1124ef6f0b83d36768d37a",
+  "cases": [
+    {
+      "id": "compound-interest",
+      "profile": "desktop-light",
+      "reviewed_files": {
+        "desktop-light-compound-interest-00.png": "fe81613b74660b7508110044f9eba383ed0716bb0eee37993ea0d3154adce7ff",
+        "desktop-light-compound-interest-02.png": "05221bda6667feac3b78375d78cc935beffc2899ebe8c23480296aafb5a103a5",
+        "desktop-light-compound-interest-03.png": "716960ee089beaaae805d560ff3b9153ca3d0774f9d2cc9bd4e89ebaad3023f1"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    },
+    {
+      "id": "compound-interest",
+      "profile": "narrow-dark",
+      "reviewed_files": {
+        "narrow-dark-compound-interest-00.png": "17956c3e74aecba34982430a2777688c199076638028fc401c6011880870d96e",
+        "narrow-dark-compound-interest-01.png": "895b4a45c00875afca8a5f9008c6beea7734b8921b650f547f5a9e81121a5365",
+        "narrow-dark-compound-interest-03.png": "c467776cb120d9a454ce687512f0cae7e84ab5441f8c3c228a58bde83aa13caf",
+        "narrow-dark-compound-interest-04.png": "56e86188919f9dba4be3a6ce97bac6fad1a1b9312ef51d9e991dca9506f2a593"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    },
+    {
+      "id": "css-button-generator",
+      "profile": "desktop-light",
+      "reviewed_files": {
+        "desktop-light-css-button-generator-00.png": "e9c31edae027c7aae31deca57113c7e89f183660fd9c40d9d5df55593d480a6c",
+        "desktop-light-css-button-generator-01.png": "31e3743f2e52eca5d96c815483074bf7cc0191de41d492f3ec823d99bcba1fc0",
+        "desktop-light-css-button-generator-02.png": "b4a52f8f56a36d431cf9eb1f3f586aac95b4809f303e12f68644a4abc60cb5ca",
+        "desktop-light-css-button-generator-04.png": "fe6e3b4a11c0b0a63b73cdf77f2512ce98784ebba5d08be3f1a297d419661217"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    },
+    {
+      "id": "css-button-generator",
+      "profile": "narrow-dark",
+      "reviewed_files": {
+        "narrow-dark-css-button-generator-00.png": "8442222a442a5ee5e1f26cb21f96635d9d5b5dad4aadf24d7f22d4d3e2f6a361",
+        "narrow-dark-css-button-generator-01.png": "e6d8e63c9fa96d17ce5cfe13a7a9bd6cd5c4c75d1cf7adfec4a353a95164e894",
+        "narrow-dark-css-button-generator-02.png": "edda37ecd92eb574fad17133eec8152d4f07d778615eb1e9de2dda59cb78dc78",
+        "narrow-dark-css-button-generator-03.png": "c6903a382ffff5b4bbc52cb860c3b6d44124ad883c1891208eaf1f0927bc5009",
+        "narrow-dark-css-button-generator-05.png": "391f4e57335cb1f8a068bed2749fdd54fad584eb6c6fb93b44bf7b795d5a6281"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    },
+    {
+      "id": "vat-calculator",
+      "profile": "desktop-light",
+      "reviewed_files": {
+        "desktop-light-vat-calculator-00.png": "7c89a60c03040e81fe0935fb84edb310bedebfe0c046e7916b0e25523508f6b1",
+        "desktop-light-vat-calculator-02.png": "c14c1c0d48940bc966cb4c82c5b1fa5faa647b2bb6bc601db1ef6494e9658a7d",
+        "desktop-light-vat-calculator-03.png": "8ac36330b52fd51d58263874066925632d1947e263325828f0919e8c1d5716e7"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    },
+    {
+      "id": "vat-calculator",
+      "profile": "narrow-dark",
+      "reviewed_files": {
+        "narrow-dark-vat-calculator-00.png": "644055f6574e03ab22aa4a50793280f63d12a2fdbf88837c4bf7a763f41c4f02",
+        "narrow-dark-vat-calculator-02.png": "110e9e6988c49e1964e64713ccd9affbcde2c6b995847e202f69065d065a4209",
+        "narrow-dark-vat-calculator-03.png": "f040f71e5abcf3257bc7c05f9554ff80c32fb7f5e9c219965e1025753e307bd8"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    },
+    {
+      "id": "amount-in-words",
+      "profile": "desktop-light",
+      "reviewed_files": {
+        "desktop-light-amount-in-words-00.png": "38907ea39ec87c2a59dddc339aec2eb987ca66abf8bf4aaf521799e0b01364d2",
+        "desktop-light-amount-in-words-02.png": "2a1907d95101a7a0d550b34ca5d2201e5a0a4d6d670687594f4b573538806a1a",
+        "desktop-light-amount-in-words-03.png": "d6e4bc2e8a840bb3ed9875f5a64f98d1de5b285ec523b1535994372358de6aa3"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    },
+    {
+      "id": "amount-in-words",
+      "profile": "narrow-dark",
+      "reviewed_files": {
+        "narrow-dark-amount-in-words-00.png": "5a478e2c509209d88d2ceec46442f53e28239942c81d1309bc5e0374ecd8cc0b",
+        "narrow-dark-amount-in-words-02.png": "e95bc86dcd2eacd630af8e5b7fbc8ab1ce97955a1218f3f5e3c61c3c64b7e994",
+        "narrow-dark-amount-in-words-03.png": "f09bbcf2d5a9dec8f547f309edc2f2f6e57f15b6ae6dacadf9d96139c1654c33"
+      },
+      "status": "reviewed_no_blocking_layout_issue"
+    }
+  ]
+}

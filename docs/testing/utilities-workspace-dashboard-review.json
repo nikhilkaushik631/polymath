@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_visual_review_passed",
+  "scope": "Actual view_image review of16 PNGs: overview and all seven category first-visible viewports, desktop-light and narrow-dark at125%.",
+  "manifest": "artifacts/utilities-workspace-polish/dashboard-aligned/manifest.json",
+  "manifestSha256": "37a998b8294820c99044d708096f804534b76266b39d5bcf448db797da180a3f",
+  "sourceSha256": "ba48534bed5e51ffc67859ce693b345d27967d49d7c46d2e1dfb836718ad7841",
+  "images": [
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-overview.png",
+      "sha256": "ea413fb38ef4fcafab303f70c1f389147bc2f7d17109827c8348aefdfb05473b",
+      "profile": "desktop-light",
+      "category": "",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-Text.png",
+      "sha256": "755ad5902ce5f57b1cbdaeb7b561bdd6842faa6fa9fb8321a0e122bbbf36a850",
+      "profile": "desktop-light",
+      "category": "Text",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-Data.png",
+      "sha256": "81bfddbddc71572357b12f4b4a34ea402d80c998b64e964ff742eb25688452e5",
+      "profile": "desktop-light",
+      "category": "Data",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-Developer.png",
+      "sha256": "18f6eaf5fb1d57ea717f1f0eb8fabd3a8697fa6baa2334bc35629ec80a8de922",
+      "profile": "desktop-light",
+      "category": "Developer",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-Calculators.png",
+      "sha256": "ecf5e4308ef0146693ad5f13f0e979fe051a7c35ed671edbf7f5cd184a4c7a44",
+      "profile": "desktop-light",
+      "category": "Calculators",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-Design.png",
+      "sha256": "462853ac31101bfffd170c650a57a23d655e7bd3b8fd9a2b36ad4d2eacd76731",
+      "profile": "desktop-light",
+      "category": "Design",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-Security.png",
+      "sha256": "1712989866fe64455e023d45daa16072a5a6f4aa184b2214773cf10a0bb9396f",
+      "profile": "desktop-light",
+      "category": "Security",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/desktop-light-Business.png",
+      "sha256": "8ece7bbeae629c736274e6286d8a05330998381661676b0cc818293108711f83",
+      "profile": "desktop-light",
+      "category": "Business",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-overview.png",
+      "sha256": "b5dd429b410820c7d4025c887374152379961bf349c0d5add3de40394505a003",
+      "profile": "narrow-dark",
+      "category": "",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-Text.png",
+      "sha256": "926a54e193f82f739c9b8976229f42bc24bface69c5456083dae73b96051a3d2",
+      "profile": "narrow-dark",
+      "category": "Text",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-Data.png",
+      "sha256": "486f3062837714a346d5378fb15a64c3370043b30e05e46fd8f70ce508af350e",
+      "profile": "narrow-dark",
+      "category": "Data",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-Developer.png",
+      "sha256": "5cfa921e4c28dc2aeff2611a48599c4a891dc5c0a97a7b86d537b99d1fae786f",
+      "profile": "narrow-dark",
+      "category": "Developer",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-Calculators.png",
+      "sha256": "b1fcfdf75adf6dbabe842c07a3511bd979d3a9a914d34eb6354e4bfc1213da00",
+      "profile": "narrow-dark",
+      "category": "Calculators",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-Design.png",
+      "sha256": "61c8dd8f37cdefdd0c506577a0a31c21967dcac5464a3337a07c8fde3052afb9",
+      "profile": "narrow-dark",
+      "category": "Design",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-Security.png",
+      "sha256": "117a67ed6e7a83bce4832417fc365a1168a9471a13ff7341609f58bff47800a2",
+      "profile": "narrow-dark",
+      "category": "Security",
+      "reviewed": true
+    },
+    {
+      "file": "artifacts/utilities-workspace-polish/dashboard-aligned/narrow-dark-Business.png",
+      "sha256": "4b1a5089fe3082b1eac46ce2c757b11d6726fcd4cf96fe1e1b2dd2a5585c7b94",
+      "profile": "narrow-dark",
+      "category": "Business",
+      "reviewed": true
+    }
+  ],
+  "resolved": [
+    {
+      "finding": "Uneven desktop tool-card pair bottoms",
+      "result": "All fully visible desktop pairs now have aligned top and bottom edges, including the previously uneven Text, Data, Developer and Calculators rows. Longer descriptions remain wrapped and readable; shorter cards gain only the space required by their partner."
+    }
+  ],
+  "observations": [
+    "Single-column narrow cards retain content-dependent natural heights.",
+    "Visible titles, descriptions, category chips, counts and chevrons show no blocking overlap, in-card clipping or horizontal overflow.",
+    "Overview category cards remain visually consistent with the directory."
+  ],
+  "limitations": [
+    "Narrow category images are scrolled, so the page heading/search sits above or partly above the viewport; initial scroll positioning is not certified.",
+    "Bottom-edge clipped cards are viewport excerpts. This is not a review of every236card or every scroll position.",
+    "Static GPU captures do not validate native mouse/trackpad input, keyboard traversal, hover/pressed/focus interactions, file export, native HTML preview or package acceptance."
+  ],
+  "previousReview": "docs/testing/utilities-workspace-dashboard-review-initial.json"
+}

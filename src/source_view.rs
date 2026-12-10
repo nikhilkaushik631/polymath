@@ -59,6 +59,8 @@ pub(crate) struct LatexSourceState {
 
 pub struct SourceFile {
     pub path: String,
+    pub(crate) html: Option<crate::html_presentation_ui::HtmlPreviewState>,
+    pub(crate) html_secondary: bool,
     pub(crate) latex: Option<LatexSourceState>,
     pub(crate) touch_select: bool,
     pub language: String,
@@ -129,6 +131,9 @@ impl SourceFile {
         }
         Ok(Self {
             path: path.to_string_lossy().into_owned(),
+            html: (cfg!(target_os = "macos") && matches!(language.as_str(), "HTML" | "HTM"))
+                .then(crate::html_presentation_ui::HtmlPreviewState::default),
+            html_secondary: false,
             latex: crate::latex::is_source(path).then(LatexSourceState::default),
             touch_select: false,
             language,
@@ -152,6 +157,16 @@ impl SourceFile {
 
     pub fn line_count(&self) -> usize {
         self.lines.len()
+    }
+
+    pub(crate) fn html_presenting(&self) -> bool {
+        self.html
+            .as_ref()
+            .is_some_and(|state| state.preview && state.presenting)
+    }
+
+    pub(crate) fn html_previewing(&self) -> bool {
+        self.html.as_ref().is_some_and(|state| state.preview)
     }
 
     pub(crate) fn has_markdown(&self) -> bool {
@@ -502,7 +517,28 @@ fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
     let chrome = crate::ui_kit::chrome(dark);
     let (canvas, panel, rule) = (chrome.canvas, chrome.surface, chrome.line);
     let phone = crate::mobile::enabled(ui.ctx());
-    if !file.toolbar_in_tab {
+    if file.html_secondary && file.html_previewing() {
+        if let Some(state) = &mut file.html {
+            crate::html_presentation_ui::secondary_preview(ui, state);
+        }
+        return;
+    }
+    if file.html_presenting() {
+        egui::Panel::top("html-presentation-controls")
+            .exact_size(37.0)
+            .frame(
+                egui::Frame::new()
+                    .fill(panel)
+                    .inner_margin(egui::Margin::symmetric(10, 3)),
+            )
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    if let Some(state) = &mut file.html {
+                        crate::html_presentation_ui::controls(ui, state, &file.path, false);
+                    }
+                });
+            });
+    } else if !file.toolbar_in_tab {
         let compact = ui.available_width() < 610.0;
         egui::Panel::top("source-toolbar")
             .exact_size(if phone {
@@ -540,6 +576,13 @@ fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
                     });
                 }
             });
+    }
+
+    if let Some(state) = &mut file.html
+        && state.preview
+    {
+        crate::html_presentation_ui::canvas(ui, state, &file.path, dark);
+        return;
     }
 
     if let Some(latex) = &mut file.latex {
@@ -632,6 +675,12 @@ fn show_document(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
 }
 
 pub(crate) fn tab_toolbar(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) {
+    if file.html_previewing() {
+        if let Some(state) = &mut file.html {
+            crate::html_presentation_ui::controls(ui, state, &file.path, file.html_secondary);
+        }
+        return;
+    }
     if crate::mobile::enabled(ui.ctx()) {
         ui.horizontal(|ui| source_actions(ui, file, dark, ui.available_width()));
         return;
@@ -647,7 +696,8 @@ pub(crate) fn tab_toolbar(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool) 
                 190.0
             } else {
                 228.0
-            } + if file.markdown.is_some() { 140.0 } else { 0.0 };
+            } + if file.markdown.is_some() { 140.0 } else { 0.0 }
+                + if file.html.is_some() { 120.0 } else { 0.0 };
             ui.add_space((ui.available_width() - action_width).max(8.0));
             source_actions(ui, file, dark, 144.0);
         },
@@ -1370,6 +1420,12 @@ fn source_actions(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_w
 fn source_action_controls(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, search_width: f32) {
     let theme = crate::ui_kit::theme(dark, crate::Workspace::Reader);
     let chrome = crate::ui_kit::chrome(dark);
+    if let Some(state) = &mut file.html {
+        crate::html_presentation_ui::controls(ui, state, &file.path, file.html_secondary);
+        if state.preview {
+            return;
+        }
+    }
     let placeholder = if file.table.is_some() {
         "Filter rows"
     } else {
@@ -1535,6 +1591,116 @@ fn source_action_controls(ui: &mut egui::Ui, file: &mut SourceFile, dark: bool, 
 mod tests {
     use super::*;
     use egui_kittest::Harness;
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn html_preview_is_explicit_and_returning_to_source_preserves_the_file() {
+        use egui_kittest::kittest::Queryable;
+        struct Fixture(SourceFile);
+        impl eframe::App for Fixture {
+            fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+                crate::html_presentation_ui::begin_frame(ui.ctx());
+                show(ui, &mut self.0, false);
+            }
+        }
+        let path = std::env::temp_dir().join(format!(
+            "polymath-html-preview-ui-{}.html",
+            std::process::id()
+        ));
+        let text = "<!doctype html><html><body><h1>Local preview fixture</h1><p>Readable content.</p><script>window.__importedScript = true;</script></body></html>";
+        fs::write(&path, text).expect("write synthetic HTML fixture");
+        let file = SourceFile::load(&path).expect("load HTML source");
+        assert!(!file.html_previewing());
+        assert!(
+            file.html
+                .as_ref()
+                .expect("HTML controls")
+                .document
+                .is_none()
+        );
+        let mut harness = Harness::builder()
+            .with_size(vec2(900.0, 650.0))
+            .build_eframe(|_| Fixture(file));
+        harness.run_steps(3);
+        harness.get_by_label("Preview HTML").click();
+        harness.run_steps(3);
+        assert!(harness.state().0.html_previewing());
+        let state = harness.state().0.html.as_ref().expect("HTML preview state");
+        assert!(state.error.is_none(), "{:?}", state.error);
+        assert_eq!(state.slide_count(), 1);
+        assert!(harness.query_by_label("Present").is_some());
+        let warning_count = state
+            .document
+            .as_ref()
+            .expect("prepared document")
+            .warnings()
+            .len();
+        assert!(warning_count > 0);
+        harness.get_by_label("Present").click();
+        harness.run_steps(3);
+        assert!(harness.state().0.html_presenting());
+        harness
+            .get_by_label(&format!("Details · {warning_count}"))
+            .click();
+        harness.run_steps(3);
+        assert!(harness.query_by_label("Preview details").is_some());
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(2);
+        assert!(harness.query_by_label("Preview details").is_none());
+        assert!(
+            harness.state().0.html_presenting(),
+            "Escape dismisses Details before ending the show"
+        );
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(2);
+        assert!(!harness.state().0.html_presenting());
+        harness.get_by_label("Source").click();
+        harness.run_steps(3);
+        assert!(!harness.state().0.html_previewing());
+        assert_eq!(harness.state().0.text, text);
+        assert_eq!(fs::read_to_string(&path).expect("read original"), text);
+        fs::remove_file(path).expect("remove synthetic fixture");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn secondary_html_preview_requests_primary_without_loading_a_hidden_view() {
+        use egui_kittest::kittest::Queryable;
+        struct Fixture(SourceFile);
+        impl eframe::App for Fixture {
+            fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+                show(ui, &mut self.0, false);
+            }
+        }
+        let path = std::env::temp_dir().join(format!(
+            "polymath-html-secondary-ui-{}.html",
+            std::process::id()
+        ));
+        fs::write(&path, "<html><body>Secondary preview fixture</body></html>").expect("fixture");
+        let mut source = SourceFile::load(&path).expect("source");
+        source.html_secondary = true;
+        let mut harness = Harness::builder()
+            .with_size(vec2(520.0, 650.0))
+            .build_eframe(|_| Fixture(source));
+        harness.run_steps(3);
+        harness.get_by_label("Preview HTML").click();
+        harness.run_steps(3);
+        let state = harness.state().0.html.as_ref().expect("HTML state");
+        assert!(state.activate_in_primary);
+        assert!(!state.preview);
+        assert!(state.document.is_none());
+        harness
+            .state_mut()
+            .0
+            .html
+            .as_mut()
+            .expect("HTML state")
+            .preview = true;
+        harness.run_steps(3);
+        assert!(harness.query_by_label("Open preview").is_some());
+        assert!(harness.query_by_label("View source").is_some());
+        fs::remove_file(path).expect("remove fixture");
+    }
 
     #[test]
     fn mobile_markdown_toolbar_omits_unavailable_read_aloud() {

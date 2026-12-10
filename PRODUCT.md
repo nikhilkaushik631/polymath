@@ -19,22 +19,30 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings 198 native Rust text, data, calculator, design, business and security
-operations into the shared app, including URL/developer, IP/random and statistical
-helpers, exact-decimal business arithmetic and synthetic JSON/CSV generation.
-All 198 have passed core tests, and the ten newest forms passed scoped macOS
-native checks on the 198-tool candidate. The shared UI passed 14 tests at the 171-tool
-milestone; representative 188-tool macOS native checks and whole-host save/reopen
-checks also passed, including native Utilities import/cancel/export/reopen.
-This does not certify every tool form, Android or Windows. Users search a catalogue, enter or import UTF-8
-text, adjust explicit options and run locally, then review, copy or save the
-result. Existing documents are not changed by running a tool. Desktop uses a
-268-point catalogue sidebar; phones use one scrollable form with 48-point touch
-targets. Eight in-memory sessions preserve work while switching tools, with
-confirmation before reset or replacement. Only favorites and recent tool IDs
-enter preferences; inputs, outputs and secrets do not.
+Utilities brings **236 registered native Rust operations** into the shared app.
+They cover text, structured data, code and web helpers, math and conversions,
+design, security and privacy, and business arithmetic. Its tool-library overview
+has readable category cards, brief summaries and registry-derived counts. A
+212-point desktop rail opens the overview, categories, favorites and recent tools.
+Search matches every entered token across names, IDs, descriptions and categories.
+Continue working shows actual in-memory drafts and results; favorites and recent
+entries use the user's recorded tool IDs.
 
-This is source progress, not a new delivered package or a parity claim. The
-[Utilities catalogue](docs/UTILITIES.md) lists every implemented ID, option,
-processing limit and remaining inventory count. Installer/APK delivery and
-physical-device validation remain separate release gates.
+Users open a tool, enter or import UTF-8 text, adjust explicit options and run
+locally, then review, copy or save the result. Existing documents are not changed
+by running a tool. Narrow windows and phones show one scrollable library or form
+at a time. Links to PDF Tools, Images, Video and Compress reuse those existing
+workspaces. Eight in-memory sessions preserve work while browsing categories or
+switching tools, with confirmation before reset or replacement. Only favorites
+and recent tool IDs enter preferences; inputs, outputs and secrets do not.
+
+The acceptance baseline remains **198 Utilities plus four PDF operations
+(202/548)**. Thirty-eight additional Utilities are registered source candidates.
+The newest four provide calendar age, English currency wording with Indian
+grouping, clock/duration arithmetic and supplied-rate tax. Their [core/UI/GPU checks and Mac debug build](docs/testing/utilities-236-integration-receipt.json) passed; native/export/package validation remains pending. Currency wording has a prominent wrapped phrase and a **Copy words** action alongside complete JSON export.
+Earlier core, scoped native and file-panel results do not establish native
+acceptance of the new dashboard or every tool option. This source description
+is not a newly delivered installer/APK or a feature-parity claim. The
+[Utilities catalogue](docs/UTILITIES.md) records options, processing limits and
+current test evidence; platform and physical-device validation remain separate
+release gates.

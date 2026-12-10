@@ -1,0 +1,15 @@
+{
+  "status": "134 core tests and seven public-API/catalogue integration tests passed; host/native/package acceptance pending",
+  "registeredTools": 219,
+  "corePassed": 134,
+  "integrationPassed": 7,
+  "log": "artifacts/utilities-219-core/polymath-utilities-219-core.log",
+  "logSha256": "b3cea28e300a8a7ac84e8d19a7e30f1f5bc8648fb520f9f407145cfdeb24226b",
+  "sourceSha256": {
+    "crates/local-tools/src/lib.rs": "787952265e49188f076f7fe07238dfe73c57ee03af86d3c7f75a2f0b2a450c3c",
+    "crates/local-tools/src/business_metrics.rs": "3c119959701fbd931aa82dd87029e6a63197d507beaa7c054255fd28c9c05bd8",
+    "crates/local-tools/tests/catalogue_coverage.rs": "04b84f1b2aadc0044e5b35c871ad5ed53cf576d16420c14828d807ddd1636b2d",
+    "docs/testing/utilities-business-metrics.json": "7fd82767c7747b0749e1eeb99464ae841793076ff1c3c2dc1f96e10c36f9320f"
+  },
+  "completedToolsPromoted": 0
+}

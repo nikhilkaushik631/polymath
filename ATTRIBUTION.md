@@ -1,5 +1,25 @@
 # Polymath asset attribution
 
+## HTML presentation runtime
+
+Reveal.js 6.0.2 is MIT licensed, copyright 2011–2026 Hakim El Hattab and
+Reveal.js contributors. The unchanged JavaScript, stylesheet and full license
+were supplied in `Folio-source-0.4.3-7ce2b9b.zip`. Original upstream:
+https://github.com/hakimel/reveal.js. They support local slide layout/navigation;
+Polymath's importer and native UI are separate original code. The archive's
+sample decks, client media, branding and application runtime are not bundled.
+
+| File | SHA-256 |
+| --- | --- |
+| assets/html-presentations/reveal-6.0.2/reveal.js | aa1bbbf2617b23a623b23612cb3c5bdb63de512e652bf20fcfa832b045d37844 |
+| assets/html-presentations/reveal-6.0.2/reveal.css | 615ee850cbbb98a0f688b60ed37b21819a3f54c9f3e6f20e33e63693ab74a0c0 |
+| assets/html-presentations/reveal-6.0.2/LICENSE | b2883e4b610bfa1b4d8fff84c4d4b825cc7d553cbd9fec4777c04068a2859dc0 |
+
+Archive provenance and per-file sizes are recorded in the adjacent `SOURCE.json`.
+The runtime license is included in packaged notices.
+
+## Original artwork
+
 The original assets below are contributor-original Polymath artwork, licensed under MIT OR Apache-2.0 (LICENSE-MIT and LICENSE-APACHE). SVG masters are the source; packaging/icons.sh produces PNG and ICNS. No upstream publisher artwork is reused.
 
 | File | Author / source | License | SHA-256 | Use |
@@ -114,3 +134,15 @@ the documented starter packages rather than all of TeX Live. A runtime manifest
 records the compiler and ZIP hashes before local code signing. The compiler runs
 with `--untrusted --only-cached` and an explicit local ZIP; compilation does not
 fetch packages or upload source documents.
+
+### Native HTML viewer dependencies
+
+The macOS preview embeds the system WKWebView through Wry 0.58.2 (MIT OR
+Apache-2.0). The original HTML adapter uses the workspace's `craft-html` parser
+and unmodified cssparser 0.38.0 (MPL-2.0), with cssparser-macros 0.7.1 (MPL-2.0),
+dtoa 1.0.11 (MIT OR Apache-2.0), dtoa-short 0.3.5 (MPL-2.0), and cookie 0.18.3
+(MIT OR Apache-2.0). Packaging retains their supplied license files under
+`licenses/bundled-dependencies/`. Exact resolved source URLs/checksums remain in
+Cargo.lock; these published crates are available from crates.io under the same
+package names and versions. No private source deck, seed asset, Folio desktop
+shell or Folio client-specific executable script is included.

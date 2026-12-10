@@ -1,0 +1,160 @@
+{
+  "status": "focused tests passed; native/package pending",
+  "passed": 28,
+  "runs": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-engine",
+        "--lib",
+        "interleave::tests::"
+      ],
+      "log": "artifacts/pdf-interleave-focused/polymath-interleave-regression-0.log",
+      "exit": 0,
+      "seconds": 18.9,
+      "log_sha256": "80294da01e175aa8a888f2620798d72092b8cef254700f7ca346eeb6f144a93f",
+      "passed": 7
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-organize",
+        "--lib",
+        "tests::a_file_split_around_another_is_copied_once_with_one_bookmark",
+        "--",
+        "--exact"
+      ],
+      "log": "artifacts/pdf-interleave-focused/polymath-interleave-regression-1.log",
+      "exit": 0,
+      "seconds": 24.9,
+      "log_sha256": "aed542c63a11bd99eb3f5bf621f558607cc2a3771eb69e0033cff11c7d4e2bb5",
+      "passed": 1
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-organize",
+        "--lib",
+        "tests::grouped_runs_keep_their_order_repeats_and_separate_files",
+        "--",
+        "--exact"
+      ],
+      "log": "artifacts/pdf-interleave-focused/polymath-interleave-regression-2.log",
+      "exit": 0,
+      "seconds": 0.3,
+      "log_sha256": "282dbd31f65efbb9a607564184811bf871a5c5aed63bc83f555db61ade2ce543",
+      "passed": 1
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-organize",
+        "--lib",
+        "tests::combine_grouped_renames_colliding_field_names",
+        "--",
+        "--exact"
+      ],
+      "log": "artifacts/pdf-interleave-focused/polymath-interleave-regression-3.log",
+      "exit": 0,
+      "seconds": 0.2,
+      "log_sha256": "6bb224409ade23fcf98c94d66fc1c89df58f21d43ce748bfbd91c11e998cf5f6",
+      "passed": 1
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-automation",
+        "--test",
+        "it",
+        "pdf_interleave::",
+        "--",
+        "--nocapture"
+      ],
+      "log": "artifacts/pdf-interleave-focused/polymath-interleave-api.log",
+      "exit": 0,
+      "seconds": 217.1,
+      "log_sha256": "74094def989e3bb8e94b1d6989ad18882825ffd662924bb3ec6ff6f2bed549cd",
+      "passed": 7
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-automation",
+        "--lib",
+        "pdf_tool_presets::interleave::tests::",
+        "--",
+        "--nocapture"
+      ],
+      "log": "artifacts/pdf-interleave-focused/polymath-interleave-publication.log",
+      "exit": 0,
+      "seconds": 14.4,
+      "log_sha256": "4c818edd3f203c3a69e1b38b3567acf37610e6c9e028165790230c761f47019a",
+      "passed": 2
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-ui-egui",
+        "--lib",
+        "workflows::combine_ui::interleave::tests::",
+        "--",
+        "--nocapture"
+      ],
+      "log": "artifacts/pdf-interleave-focused/polymath-interleave-ui.log",
+      "exit": 0,
+      "seconds": 442.0,
+      "log_sha256": "d9137406677b444a1340dca0d9e768a0fae1eada195329ed95fbbb0eb0e79a32",
+      "passed": 9
+    }
+  ],
+  "reader_source_sha256": {
+    "crates/engine/src/interleave.rs": "1306949201692cd92493f4bae374ad1608e310eaabb475d005a8487672e04926",
+    "crates/engine/src/interleave/tests.rs": "e06fb645819250f06547e160db1ec59b89023d4063b9fcb2ad6637fbbfb84dd4",
+    "crates/organize/src/import/combine.rs": "764b0e1b92ca69d655c5954292c393c78d684801a8f4b321c079ed0ca80097fc",
+    "crates/automation/src/pdf_tool_presets/interleave.rs": "fe2b3d5beb901872ef119ab276694de1d6da7c98a39584156e22406246259ef5",
+    "crates/automation/tests/it/pdf_interleave.rs": "436c376232223cb2aa57240c58b5241d3d13917cafdfd3a241c4b990005d8fa3",
+    "crates/ui-egui/src/workflows/combine_ui/actions.rs": "c075e70779634c8aa960e97693182902663691ee222fa492a36147b596e2d2c8",
+    "crates/ui-egui/src/workflows/combine_ui/session.rs": "fba5d1774ae22a79ca39d94153d40eede57dc698dff74a95e73047d8c348f306",
+    "crates/ui-egui/src/workflows/combine_ui/files.rs": "1d2ab79ac44da81728f91894617bcf1b6a3ad19e224b49bcbd699105cb981a75",
+    "crates/ui-egui/src/workflows/combine_ui/interleave.rs": "3c88b54f3b81b8e26f1db19763c1a30a7da18d3334b7a669f4739aeb785833c2",
+    "crates/ui-egui/src/workflows/combine_ui/table.rs": "5cb0324e9025697c812ee53ed5be1ea457117462c2197664c92524bb4b4109ba",
+    "crates/ui-egui/src/workflows/combine_ui/tests.rs": "ee0e78803e2c95ba73728ec11a4fa7de6826b940f6f71ce0d663ea2a73976e3e",
+    "crates/ui-egui/src/workflows/combine_ui/parts.rs": "c772bc78d43d0cb6020564b42ecc93b253c8fe757a1091c63fc5278b4ad5bbe2",
+    "crates/ui-egui/src/workflows/combine_ui/view.rs": "dd62d0f8267644e531aad16b2cfab2df40cf8d5251f8bc0ba3101f21241a9005"
+  }
+}

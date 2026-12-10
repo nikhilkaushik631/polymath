@@ -1,0 +1,12 @@
+{
+  "status": "eight focused core tests passed; seven tools unregistered; host/native/package acceptance pending",
+  "passed": 8,
+  "positiveFixtures": 25,
+  "completedToolsPromoted": 0,
+  "log": "artifacts/business-metrics-core/polymath-business-metrics-core.log",
+  "logSha256": "1b475ea01e1830a138af46bb5c9efe7949ec4e3c03001186e8c0d2a8ffc846a1",
+  "sourceSha256": {
+    "crates/local-tools/src/business_metrics.rs": "3c119959701fbd931aa82dd87029e6a63197d507beaa7c054255fd28c9c05bd8",
+    "docs/testing/utilities-business-metrics.json": "7fd82767c7747b0749e1eeb99464ae841793076ff1c3c2dc1f96e10c36f9320f"
+  }
+}

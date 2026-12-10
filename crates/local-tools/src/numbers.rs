@@ -31,6 +31,7 @@ const fn choice(
 }
 const fn tool(
     id: &'static str,
+    input_label: &'static str,
     name: &'static str,
     description: &'static str,
     hint: &'static str,
@@ -41,13 +42,14 @@ const fn tool(
         name,
         category: "Calculators",
         description,
-        input_label: "Input",
+        input_label,
         input_hint: hint,
         fields,
     }
 }
 const fn design(
     id: &'static str,
+    input_label: &'static str,
     name: &'static str,
     description: &'static str,
     hint: &'static str,
@@ -58,7 +60,7 @@ const fn design(
         name,
         category: "Design",
         description,
-        input_label: "Input",
+        input_label,
         input_hint: hint,
         fields,
     }
@@ -151,6 +153,7 @@ const FLUID: &[Field] = &[
 pub static TOOLS: &[Tool] = &[
     tool(
         "length-converter",
+        "Length (selected From unit)",
         "Length converter",
         "Convert metric and international customary lengths.",
         "Length, for example 10",
@@ -161,6 +164,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "weight-converter",
+        "Mass (selected From unit)",
         "Weight converter",
         "Convert mass using avoirdupois ounces and pounds.",
         "Mass, for example 1",
@@ -171,6 +175,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "area-converter",
+        "Area (selected From unit)",
         "Area converter",
         "Convert square units, acres and hectares.",
         "Area, for example 100",
@@ -181,6 +186,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "volume-converter",
+        "Volume (selected From unit)",
         "Volume converter",
         "Convert volumes; US and imperial gallons are distinct.",
         "Volume, for example 1",
@@ -191,6 +197,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "speed-converter",
+        "Speed (selected From unit)",
         "Speed converter",
         "Convert speeds including nautical miles per hour.",
         "Speed, for example 100",
@@ -201,6 +208,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "bytes-converter",
+        "Data size (selected From unit)",
         "Data size converter",
         "Decimal prefixes use 1000; binary prefixes use 1024.",
         "Size, for example 1024",
@@ -211,6 +219,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "temperature-converter",
+        "Temperature (selected From unit)",
         "Temperature converter",
         "Convert temperatures at or above absolute zero.",
         "Temperature, for example 20",
@@ -221,6 +230,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "unit-converter",
+        "Value (selected From unit)",
         "Unit converter",
         "Convert compatible units of length, mass, area, volume, speed, data, temperature or time.",
         "Value, for example 1",
@@ -231,6 +241,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "number-base-converter",
+        "Integer (input base)",
         "Number base converter",
         "Convert signed integers between bases 2–36, within 128-bit magnitude.",
         "Integer without a prefix, for example FF",
@@ -241,6 +252,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "percentage-calculator",
+        "Value or part",
         "Percentage calculator",
         "Calculate a percentage, the percentage represented by a part, or an adjusted value.",
         "Value or part, for example 200",
@@ -261,6 +273,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "percentage-change",
+        "Initial value",
         "Percentage change",
         "Calculate (final − initial) / |initial| × 100, using a nonzero initial value.",
         "Initial value, for example 80",
@@ -268,6 +281,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "average-calculator",
+        "Numeric observations",
         "Average and statistics",
         "Calculate mean, median, range and population/sample standard deviation for up to 10,000 values.",
         "Numbers separated by commas or whitespace",
@@ -275,6 +289,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "weighted-average",
+        "Values (same order as weights)",
         "Weighted average",
         "Calculate an average using nonnegative weights with a positive total.",
         "Values separated by commas or whitespace",
@@ -282,6 +297,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "ratio-calculator",
+        "First nonnegative integer",
         "Ratio calculator",
         "Reduce two nonnegative integers to their simplest ratio.",
         "First integer, for example 1920",
@@ -289,6 +305,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "aspect-ratio",
+        "Original width (px)",
         "Aspect ratio calculator",
         "Reduce pixel dimensions and scale proportionally to a new width.",
         "Original width in pixels, for example 1920",
@@ -299,6 +316,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "resolution-calculator",
+        "Width (px)",
         "Resolution calculator",
         "Calculate pixel count, megapixels and uncompressed image storage.",
         "Width in pixels, for example 1920",
@@ -314,6 +332,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "dpi-calculator",
+        "Width (px)",
         "DPI and print size",
         "Convert pixel dimensions to physical size at the requested pixel density.",
         "Width in pixels, for example 3000",
@@ -324,6 +343,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "gcd-lcm",
+        "Nonnegative integers",
         "GCD and LCM",
         "Find the greatest common divisor and least common multiple of nonnegative integers.",
         "Integers separated by commas or whitespace",
@@ -331,6 +351,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "fraction-calculator",
+        "First fraction",
         "Fraction calculator",
         "Add, subtract, multiply or divide two signed fractions; reduce the result exactly.",
         "First fraction, for example 1/3",
@@ -346,6 +367,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "modulo-calculator",
+        "Dividend (signed integer)",
         "Modulo calculator",
         "Compute a nonnegative Euclidean remainder using a positive divisor.",
         "Signed integer, for example -7",
@@ -353,6 +375,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "factorial-calculator",
+        "Integer (0–34)",
         "Factorial calculator",
         "Calculate n! exactly for integers from 0 through 34.",
         "Integer from 0 to 34",
@@ -360,6 +383,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "prime-checker",
+        "Integer to test",
         "Prime number checker",
         "Test an integer up to 1 trillion by bounded trial division.",
         "Integer, for example 104729",
@@ -367,6 +391,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "exponent-calculator",
+        "Base or radicand",
         "Exponent and root calculator",
         "Calculate real powers or integer roots; non-real results are rejected.",
         "Base or radicand, for example 27",
@@ -377,6 +402,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "logarithm-calculator",
+        "Positive value",
         "Logarithm calculator",
         "Calculate a logarithm of a positive number in a positive base other than 1.",
         "Positive value, for example 1000",
@@ -384,6 +410,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "quadratic-solver",
+        "Coefficient a",
         "Quadratic equation solver",
         "Solve ax² + bx + c = 0, including linear and complex-root cases.",
         "Coefficient a, for example 1",
@@ -394,6 +421,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "proportion-calculator",
+        "a in a / b = c / x",
         "Proportion calculator",
         "Solve a / b = c / x for x, with nonzero a and b.",
         "a, for example 2",
@@ -401,6 +429,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "roman-numerals",
+        "Integer or Roman numeral",
         "Roman numeral converter",
         "Convert canonical Roman numerals and integers from 1 to 3999.",
         "Integer or Roman numeral, for example XIV",
@@ -408,6 +437,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "date-difference",
+        "Start date (YYYY-MM-DD)",
         "Date difference",
         "Count calendar days between Gregorian dates; the end is excluded.",
         "Start date YYYY-MM-DD",
@@ -415,6 +445,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "add-days",
+        "Date (YYYY-MM-DD)",
         "Add or subtract days",
         "Shift a Gregorian date by a signed number of calendar days.",
         "Date YYYY-MM-DD",
@@ -422,6 +453,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "working-days",
+        "Start date (YYYY-MM-DD)",
         "Working days calculator",
         "Count Monday–Friday dates from start inclusive to end exclusive. Public holidays are not removed.",
         "Start date YYYY-MM-DD",
@@ -429,6 +461,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "week-number",
+        "Date (YYYY-MM-DD)",
         "ISO week number",
         "Find the ISO week-year and Monday-based week number.",
         "Date YYYY-MM-DD",
@@ -436,6 +469,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "unix-timestamp",
+        "Unix seconds or UTC date-time",
         "Unix timestamp",
         "Convert Unix seconds and UTC dates. Leap seconds and local time zones are not used.",
         "Unix seconds or UTC date YYYY-MM-DD HH:MM:SS",
@@ -448,6 +482,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "iso-8601-formatter",
+        "Date or date-time (UTC)",
         "UTC date formatter",
         "Format a date or UTC date-time as YYYY-MM-DDTHH:MM:SSZ. Input offsets are not accepted.",
         "YYYY-MM-DD or YYYY-MM-DD HH:MM:SS (UTC)",
@@ -455,6 +490,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     tool(
         "duration-calculator",
+        "First duration (hours:minutes:seconds)",
         "Duration calculator",
         "Add or subtract signed durations in hours:minutes:seconds.",
         "Duration, for example 01:30:00",
@@ -465,6 +501,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "color-tools",
+        "Opaque HEX color",
         "Color values",
         "Convert an opaque HEX color to RGB, HSL, HSV and relative luminance.",
         "#RGB or #RRGGBB, for example #336699",
@@ -472,6 +509,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "contrast-checker",
+        "Foreground HEX",
         "Contrast checker",
         "Check two opaque sRGB colors against WCAG 2.2 text contrast thresholds.",
         "Foreground HEX, for example #333333",
@@ -479,6 +517,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "px-to-rem",
+        "Size (input unit)",
         "Pixels and rem converter",
         "Convert pixels and rem/em using an explicit reference font size.",
         "Size, for example 24",
@@ -494,6 +533,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "viewport-calculator",
+        "Size (input unit)",
         "Viewport unit calculator",
         "Convert pixels and vw/vh/vmin/vmax using supplied viewport dimensions.",
         "Size, for example 100",
@@ -511,6 +551,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "grid-calculator",
+        "Spacing (px)",
         "8-pixel grid calculator",
         "Find the nearest lower, upper and rounded 8-pixel grid values.",
         "Spacing in pixels, for example 23",
@@ -518,6 +559,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "spacing-calculator",
+        "Base spacing (px)",
         "Spacing scale",
         "Generate a linear spacing scale from a positive base unit.",
         "Base spacing (px), for example 4",
@@ -525,6 +567,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "type-scale",
+        "Base font size (px)",
         "Type scale",
         "Generate a modular typography scale above and below a base size.",
         "Base size (px), for example 16",
@@ -535,6 +578,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "golden-ratio",
+        "Total length",
         "Golden ratio calculator",
         "Split a positive total into lengths whose ratio is φ.",
         "Total length, for example 100",
@@ -542,6 +586,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "clamp-generator",
+        "Minimum font size (px)",
         "CSS clamp generator",
         "Generate a fluid font-size between two viewport widths. Sizes are converted to rem.",
         "Minimum size (px), for example 16",
@@ -549,6 +594,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "responsive-font-calculator",
+        "Minimum font size (px)",
         "Responsive font calculator",
         "Generate fluid font-size CSS and calculate sizes at five viewport widths.",
         "Minimum font size (px), for example 16",
@@ -556,6 +602,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "border-radius",
+        "Top-left radius (px)",
         "Border radius CSS",
         "Generate four-corner border-radius CSS in pixels.",
         "Top-left radius (px), for example 8",
@@ -567,6 +614,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "css-shadow",
+        "Horizontal offset (px)",
         "Box shadow CSS",
         "Generate a CSS box shadow with offsets, blur, spread and an opaque HEX color.",
         "Horizontal offset (px), for example 0",
@@ -580,6 +628,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "text-shadow-generator",
+        "Horizontal offset (px)",
         "Text shadow CSS",
         "Generate CSS text-shadow from offsets, blur and an opaque HEX color.",
         "Horizontal offset (px), for example 1",
@@ -591,6 +640,7 @@ pub static TOOLS: &[Tool] = &[
     ),
     design(
         "gradient-generator",
+        "Start color HEX",
         "Linear gradient CSS",
         "Generate a two-color CSS linear gradient from opaque HEX colors.",
         "Start color HEX, for example #336699",

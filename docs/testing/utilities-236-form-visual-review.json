@@ -1,0 +1,219 @@
+{
+  "status": "scoped_visual_review_passed",
+  "scope": "Root inspected 16 actual PNGs: form top and result overview for four new tools in desktop light and narrow dark at125%. GPU assertions separately verify field/action reachability.",
+  "manifest": "artifacts/utilities-form-design/everyday-236-final/manifest.json",
+  "manifestSha256": "a370e9f50a8164b00c913a4bddeca35e75c355091b41a69f0a3cf081b3c90492",
+  "cases": [
+    {
+      "id": "age-calculator",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 63540,
+          "file": "desktop-light-age-calculator-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "9a34bab1f2fe3dce515e0d3911f93cc967324dd2d3ee8965469d825a58790b10",
+          "width": 1200
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 78880,
+          "file": "desktop-light-age-calculator-02.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "84a46feaaa6771a2311fa6e3643c648b3c78583b346b82d78a1bb42cdc9b7742",
+          "width": 1200
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    },
+    {
+      "id": "age-calculator",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 31844,
+          "file": "narrow-dark-age-calculator-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "03347627e5f34929175498d773b8f29c03d81168603bac8a157faf78d641dedf",
+          "width": 450
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 37295,
+          "file": "narrow-dark-age-calculator-02.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "aa737f9476386abb3de901ac7bfc07ce111c1f43562480faec225d1dbbb27459",
+          "width": 450
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    },
+    {
+      "id": "amount-in-words",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 65827,
+          "file": "desktop-light-amount-in-words-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "4ce8c2a9dd7b31723ff1fff41dad84e0e79964cf0a3858cadeb3630da8dbfa6a",
+          "width": 1200
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 91460,
+          "file": "desktop-light-amount-in-words-02.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "d0b2ac1cbfa8d6bfbee76963897d5436e42ed2fecc1e3120d1b5ece286af2973",
+          "width": 1200
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    },
+    {
+      "id": "amount-in-words",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 32954,
+          "file": "narrow-dark-amount-in-words-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "ed41b86b8ca9a67b6941eb75b00404ecf610ed2397a8f1c1efef98e973a2a3fb",
+          "width": 450
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 36361,
+          "file": "narrow-dark-amount-in-words-02.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "b3f41127b2fb75ed720b4d1dc78d75da92a1c4da33bd7b3fdb02059ce8b1c970",
+          "width": 450
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    },
+    {
+      "id": "time-calculator",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 70598,
+          "file": "desktop-light-time-calculator-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "b4b898b224888bde4f49733004a8b6fbddd4d6b3137e7068bad951e5ce86ab09",
+          "width": 1200
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 94296,
+          "file": "desktop-light-time-calculator-02.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "32d9217c9b320aa2487d5ef63a6b4f728d07d74f890f50218895524875e2687a",
+          "width": 1200
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    },
+    {
+      "id": "time-calculator",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 36417,
+          "file": "narrow-dark-time-calculator-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "7179679fa7f7d97cd6bb2f4947334fe0eee78a3bed9cdfe032286c3ae6591e7e",
+          "width": 450
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 38007,
+          "file": "narrow-dark-time-calculator-03.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "3099cfdc59342af52015d2f96c92392144be68f0d0332879ccc8c23e7686b1e5",
+          "width": 450
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    },
+    {
+      "id": "vat-calculator",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 64383,
+          "file": "desktop-light-vat-calculator-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "fa6263564407f69cd58fc945bd18d3c35a5cee0e54ec233ff302889fa56ae637",
+          "width": 1200
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 80706,
+          "file": "desktop-light-vat-calculator-02.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "b3516cf8bcce9f06eb8b980414030f2f2e88fdc7b5adedeca984442da9b81cdf",
+          "width": 1200
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    },
+    {
+      "id": "vat-calculator",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 32028,
+          "file": "narrow-dark-vat-calculator-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "a2d26189e9265278d97ea45b3d891df2a723d80565a52acca7aad4a140d35afa",
+          "width": 450
+        },
+        {
+          "anchor": "result-overview",
+          "bytes": 34516,
+          "file": "narrow-dark-vat-calculator-02.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "8196a8464d7044a3f77f836ff8a5c34ee5f6bf45d6b07689c23e166d62932965",
+          "width": 450
+        }
+      ],
+      "finding": "Readable grouped fields, aligned labels, prominent answer and persistent Run; no blocking overlap in the inspected views."
+    }
+  ],
+  "notes": [
+    "Amount in Words displays the phrase full-width and provides Copy words while retaining complete JSON.",
+    "Time rule extends below the first narrow viewport and must be scrolled into view; actual UI operation-switch tests cover retained values.",
+    "Age overview capture shows only part of the Copy/Save row in narrow layout; the separately tested action anchor scrolls it into reach.",
+    "Long raw JSON continues inside its scroll viewport; these images are not whole-output screenshots."
+  ],
+  "limitations": [
+    "Native Mac interaction/export/file reopen remain pending idle-Mac availability.",
+    "Not an Android build or screen-reader acceptance.",
+    "Earlier232-tool evidence belongs to its previous source snapshot; this is the four-tool delta only."
+  ]
+}

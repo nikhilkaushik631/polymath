@@ -1,0 +1,544 @@
+{
+  "schemaVersion": 1,
+  "status": "source_registered_acceptance_pending",
+  "scope": "Seven exact-decimal Business calculators registered in the 219-tool source catalogue; host/native acceptance and package delivery remain pending.",
+  "howToTest": "Open Utilities → Business, enter named fields, Run, and compare complete JSON. Formulas and assumptions are part of the exact expected result.",
+  "cases": [
+    {
+      "id": "conversion-rate",
+      "input": "",
+      "parameters": {
+        "converted": "25",
+        "visitors": "1000"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "converted_visitors": 25,
+        "visitors": 1000,
+        "conversion_ratio": "0.025000",
+        "conversion_percent": "2.5000",
+        "formula": "conversion percent = unique converted visitors / total unique visitors × 100",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "conversion-rate",
+      "input": "",
+      "parameters": {
+        "converted": "0",
+        "visitors": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "converted_visitors": 0,
+        "visitors": 100,
+        "conversion_ratio": "0.000000",
+        "conversion_percent": "0.0000",
+        "formula": "conversion percent = unique converted visitors / total unique visitors × 100",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "conversion-rate",
+      "input": "",
+      "parameters": {
+        "converted": "1",
+        "visitors": "3"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "converted_visitors": 1,
+        "visitors": 3,
+        "conversion_ratio": "0.333333",
+        "conversion_percent": "33.3333",
+        "formula": "conversion percent = unique converted visitors / total unique visitors × 100",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "conversion-rate",
+      "input": "",
+      "parameters": {
+        "converted": "1000000000000",
+        "visitors": "1000000000000"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "converted_visitors": 1000000000000,
+        "visitors": 1000000000000,
+        "conversion_ratio": "1.000000",
+        "conversion_percent": "100.0000",
+        "formula": "conversion percent = unique converted visitors / total unique visitors × 100",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "ctr-calculator",
+      "input": "",
+      "parameters": {
+        "clicks": "50",
+        "impressions": "10000"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "clicks": 50,
+        "impressions": 10000,
+        "clicks_per_impression": "0.005000",
+        "ctr_percent": "0.5000",
+        "formula": "CTR percent = counted clicks / impressions × 100; repeated clicks may exceed 100%",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "ctr-calculator",
+      "input": "",
+      "parameters": {
+        "clicks": "3",
+        "impressions": "2"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "clicks": 3,
+        "impressions": 2,
+        "clicks_per_impression": "1.500000",
+        "ctr_percent": "150.0000",
+        "formula": "CTR percent = counted clicks / impressions × 100; repeated clicks may exceed 100%",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "ctr-calculator",
+      "input": "",
+      "parameters": {
+        "clicks": "1000000000000",
+        "impressions": "1"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "clicks": 1000000000000,
+        "impressions": 1,
+        "clicks_per_impression": "1000000000000.000000",
+        "ctr_percent": "100000000000000.0000",
+        "formula": "CTR percent = counted clicks / impressions × 100; repeated clicks may exceed 100%",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "revenue-calculator",
+      "input": "",
+      "parameters": {
+        "price": "19.99",
+        "units": "250"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "price_per_unit": "19.99",
+        "units": 250,
+        "gross_revenue": "4997.50",
+        "formula": "gross revenue = price per unit × whole units sold",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "revenue-calculator",
+      "input": "",
+      "parameters": {
+        "price": "10.00",
+        "units": "0"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "price_per_unit": "10.00",
+        "units": 0,
+        "gross_revenue": "0.00",
+        "formula": "gross revenue = price per unit × whole units sold",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "revenue-calculator",
+      "input": "",
+      "parameters": {
+        "price": "1000000000000.00",
+        "units": "1000000000000"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "price_per_unit": "1000000000000.00",
+        "units": 1000000000000,
+        "gross_revenue": "1000000000000000000000000.00",
+        "formula": "gross revenue = price per unit × whole units sold",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "roas-calculator",
+      "input": "",
+      "parameters": {
+        "revenue": "10000.00",
+        "spend": "2500.00"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "attributed_revenue": "10000.00",
+        "ad_spend": "2500.00",
+        "revenue_multiple": "4.000000",
+        "roas_percent": "400.0000",
+        "formula": "ROAS = attributable revenue / ad spend; percent = ROAS × 100; costs are not subtracted",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "roas-calculator",
+      "input": "",
+      "parameters": {
+        "revenue": "0.00",
+        "spend": "1.00"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "attributed_revenue": "0.00",
+        "ad_spend": "1.00",
+        "revenue_multiple": "0.000000",
+        "roas_percent": "0.0000",
+        "formula": "ROAS = attributable revenue / ad spend; percent = ROAS × 100; costs are not subtracted",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "roas-calculator",
+      "input": "",
+      "parameters": {
+        "revenue": "0.01",
+        "spend": "0.03"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "attributed_revenue": "0.01",
+        "ad_spend": "0.03",
+        "revenue_multiple": "0.333333",
+        "roas_percent": "33.3333",
+        "formula": "ROAS = attributable revenue / ad spend; percent = ROAS × 100; costs are not subtracted",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "roi-calculator",
+      "input": "",
+      "parameters": {
+        "value": "12500.00",
+        "cost": "10000.00"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "final_value": "12500.00",
+        "initial_cost": "10000.00",
+        "net_gain": "2500.00",
+        "roi_ratio": "0.250000",
+        "roi_percent": "25.0000",
+        "formula": "net gain = final total value − initial cost; ROI percent = net gain / initial cost × 100; not annualized",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "roi-calculator",
+      "input": "",
+      "parameters": {
+        "value": "75.00",
+        "cost": "100.00"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "final_value": "75.00",
+        "initial_cost": "100.00",
+        "net_gain": "-25.00",
+        "roi_ratio": "-0.250000",
+        "roi_percent": "-25.0000",
+        "formula": "net gain = final total value − initial cost; ROI percent = net gain / initial cost × 100; not annualized",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "roi-calculator",
+      "input": "",
+      "parameters": {
+        "value": "0.00",
+        "cost": "100.00"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "final_value": "0.00",
+        "initial_cost": "100.00",
+        "net_gain": "-100.00",
+        "roi_ratio": "-1.000000",
+        "roi_percent": "-100.0000",
+        "formula": "net gain = final total value − initial cost; ROI percent = net gain / initial cost × 100; not annualized",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "roi-calculator",
+      "input": "",
+      "parameters": {
+        "value": "19999.99",
+        "cost": "20000.00"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "final_value": "19999.99",
+        "initial_cost": "20000.00",
+        "net_gain": "-0.01",
+        "roi_ratio": "-0.000001",
+        "roi_percent": "-0.0001",
+        "formula": "net gain = final total value − initial cost; ROI percent = net gain / initial cost × 100; not annualized",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "salary-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "25.00",
+        "basis": "Hourly",
+        "hours": "40",
+        "weeks": "52"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Hourly",
+        "input_amount": "25.00",
+        "paid_hours_per_week": "40.00",
+        "paid_weeks_per_year": 52,
+        "paid_hours_per_year": "2080.00",
+        "annual_gross": "52000.00",
+        "monthly_gross": "4333.33",
+        "weekly_gross": "1000.00",
+        "hourly_gross": "25.00",
+        "formula": "annual = hourly × paid hours/week × paid weeks/year; hourly = annual / paid hours/year; monthly = annual / 12; weekly = annual / paid weeks/year; derive each from the unrounded amount",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "salary-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "60000.00",
+        "basis": "Annual",
+        "hours": "37.5",
+        "weeks": "48"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Annual",
+        "input_amount": "60000.00",
+        "paid_hours_per_week": "37.50",
+        "paid_weeks_per_year": 48,
+        "paid_hours_per_year": "1800.00",
+        "annual_gross": "60000.00",
+        "monthly_gross": "5000.00",
+        "weekly_gross": "1250.00",
+        "hourly_gross": "33.33",
+        "formula": "annual = hourly × paid hours/week × paid weeks/year; hourly = annual / paid hours/year; monthly = annual / 12; weekly = annual / paid weeks/year; derive each from the unrounded amount",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "salary-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "0.00",
+        "basis": "Annual",
+        "hours": "40",
+        "weeks": "52"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Annual",
+        "input_amount": "0.00",
+        "paid_hours_per_week": "40.00",
+        "paid_weeks_per_year": 52,
+        "paid_hours_per_year": "2080.00",
+        "annual_gross": "0.00",
+        "monthly_gross": "0.00",
+        "weekly_gross": "0.00",
+        "hourly_gross": "0.00",
+        "formula": "annual = hourly × paid hours/week × paid weeks/year; hourly = annual / paid hours/year; monthly = annual / 12; weekly = annual / paid weeks/year; derive each from the unrounded amount",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "salary-calculator",
+      "input": "",
+      "parameters": {
+        "amount": "0.01",
+        "basis": "Hourly",
+        "hours": "0.50",
+        "weeks": "1"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "basis": "Hourly",
+        "input_amount": "0.01",
+        "paid_hours_per_week": "0.50",
+        "paid_weeks_per_year": 1,
+        "paid_hours_per_year": "0.50",
+        "annual_gross": "0.01",
+        "monthly_gross": "0.00",
+        "weekly_gross": "0.01",
+        "hourly_gross": "0.01",
+        "formula": "annual = hourly × paid hours/week × paid weeks/year; hourly = annual / paid hours/year; monthly = annual / 12; weekly = annual / paid weeks/year; derive each from the unrounded amount",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "input": "",
+      "parameters": {
+        "income": "60000.00",
+        "costs": "12000.00",
+        "hours": "40",
+        "weeks": "48",
+        "billable": "75"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_income_target": "60000.00",
+        "annual_business_costs": "12000.00",
+        "annual_revenue_target": "72000.00",
+        "working_hours_per_week": "40.00",
+        "working_weeks_per_year": 48,
+        "billable_percent": "75.00",
+        "billable_hours_per_year": "1440.000000",
+        "required_hourly_rate": "50.00",
+        "annual_revenue_at_rate": "72000.00",
+        "formula": "billable hours/year = hours/week × weeks/year × billable percent / 100; required hourly rate = ceiling-to-cent((income target + costs) / billable hours/year)",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "input": "",
+      "parameters": {
+        "income": "1000.00",
+        "costs": "0.00",
+        "hours": "30",
+        "weeks": "1",
+        "billable": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_income_target": "1000.00",
+        "annual_business_costs": "0.00",
+        "annual_revenue_target": "1000.00",
+        "working_hours_per_week": "30.00",
+        "working_weeks_per_year": 1,
+        "billable_percent": "100.00",
+        "billable_hours_per_year": "30.000000",
+        "required_hourly_rate": "33.34",
+        "annual_revenue_at_rate": "1000.20",
+        "formula": "billable hours/year = hours/week × weeks/year × billable percent / 100; required hourly rate = ceiling-to-cent((income target + costs) / billable hours/year)",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "input": "",
+      "parameters": {
+        "income": "0.00",
+        "costs": "0.00",
+        "hours": "40",
+        "weeks": "52",
+        "billable": "100"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_income_target": "0.00",
+        "annual_business_costs": "0.00",
+        "annual_revenue_target": "0.00",
+        "working_hours_per_week": "40.00",
+        "working_weeks_per_year": 52,
+        "billable_percent": "100.00",
+        "billable_hours_per_year": "2080.000000",
+        "required_hourly_rate": "0.00",
+        "annual_revenue_at_rate": "0.00",
+        "formula": "billable hours/year = hours/week × weeks/year × billable percent / 100; required hourly rate = ceiling-to-cent((income target + costs) / billable hours/year)",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "input": "",
+      "parameters": {
+        "income": "1000000000000.00",
+        "costs": "1000000000000.00",
+        "hours": "0.01",
+        "weeks": "1",
+        "billable": "0.01"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "annual_income_target": "1000000000000.00",
+        "annual_business_costs": "1000000000000.00",
+        "annual_revenue_target": "2000000000000.00",
+        "working_hours_per_week": "0.01",
+        "working_weeks_per_year": 1,
+        "billable_percent": "0.01",
+        "billable_hours_per_year": "0.000001",
+        "required_hourly_rate": "2000000000000000000.00",
+        "annual_revenue_at_rate": "2000000000000.00",
+        "formula": "billable hours/year = hours/week × weeks/year × billable percent / 100; required hourly rate = ceiling-to-cent((income target + costs) / billable hours/year)",
+        "assumptions": "Use one currency and one matching measurement period. Exact decimal inputs; no taxes, fees, exchange rates or inflation are inferred. These are arithmetic scenarios, not take-home pay or investment forecasts.",
+        "rounding": "Amounts: 2 decimal places; percentages: 4; ratios and annual billable hours: 6. Round half away from zero only for display. Required freelance hourly rate is rounded upward to the next cent."
+      },
+      "status": "source_only"
+    }
+  ]
+}

@@ -33,6 +33,7 @@ projects.update({name: root / "vendor" / name for name in ("rfd", "arboard", "eg
 # These embedded assets have their own notices; framework root licenses alone
 # do not cover the bundled fonts or Adobe CMap compatibility data.
 required_assets = {
+    "polymath": ["assets/html-presentations/reveal-6.0.2/LICENSE"],
     "egui": [
         "crates/epaint_default_fonts/fonts/UFL.txt",
         "crates/epaint_default_fonts/fonts/OFL.txt",

@@ -1,0 +1,88 @@
+{
+  "status": "126 core tests, 32 host Utilities/preview tests, quick check and debug build passed; native acceptance pending",
+  "registeredTools": 212,
+  "completedToolsPromoted": 0,
+  "runs": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "polymath-local-tools",
+        "--lib"
+      ],
+      "exit": 0,
+      "seconds": 8.03,
+      "log": "artifacts/text-codecs-host-final/polymath-text-codecs-final-0.log",
+      "storageGuardStopped": false,
+      "sha256": "8a8ac3f3f9f61da68d5800d3642fea8d8084fd715e6e5737c380d67c2b76b987",
+      "testResults": [
+        "ok. 126 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s"
+      ]
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 64.2,
+      "log": "artifacts/text-codecs-host-final/polymath-text-codecs-final-1.log",
+      "storageGuardStopped": false,
+      "sha256": "e1e9cfb962a0b3dea66c3bb9a88bc783201b1016966c69e72b4a9a6677a7a93d",
+      "testResults": [
+        "ok. 32 passed; 0 failed; 0 ignored; 0 measured; 193 filtered out; finished in 6.98s"
+      ]
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 56.24,
+      "log": "artifacts/text-codecs-host-final/polymath-text-codecs-final-2.log",
+      "storageGuardStopped": false,
+      "sha256": "d2cb64b2e709d92d38ccf225cfa335aad7b5aa417633171cf6da7d1ec647640a",
+      "testResults": []
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": 0,
+      "seconds": 40.18,
+      "log": "artifacts/text-codecs-host-final/polymath-text-codecs-final-3.log",
+      "storageGuardStopped": false,
+      "sha256": "46f2839f9691b0ef600f9a20ff7e0bcd604df59a4a410a9853d287f89bbe964a",
+      "testResults": []
+    }
+  ],
+  "sourceSha256": {
+    "crates/local-tools/src/lib.rs": "1a8a92b840ceb3a1c448aabdd2b065ac82501c38ab8f2b38ca9b3d5d953f0021",
+    "crates/local-tools/src/text_codecs.rs": "458d83a6417b50dc02630ca1abe2172cb22b0c18b4971dc041eaf2831b0a0bc8",
+    "src/utilities.rs": "8b050e65496c5586dd1e09bd1a334668358e024258e099d6d240c70ea4a7b9c2",
+    "src/utilities_design_preview.rs": "eda995e5ead274d0e80ee6d10cf23f5ad80b7db1e45ff5a0d79cc3a2f49eca9a",
+    "src/html_presentation_ui.rs": "9c7674d174ec22fe6f664d0c69c711c328f6bbd2ee6e597d837c3d3b88505163",
+    "src/main.rs": "63315e54f639c90fa93ce858b8a70467a5bf152a53eb7e5d5f8910a8e40c36cb",
+    "docs/testing/utilities-text-codecs.json": "14426fadb07e1b5c03c8f164fe73294ba4c3557c7e1cb376e94f71af2f86ddf1"
+  },
+  "debugCandidate": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "sha256": "260650b75af3b6df9ad5ec146a374d49166b0353f2707e93d84ebb2d89d224b1",
+    "bytes": 1063781616
+  }
+}

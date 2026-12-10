@@ -1,0 +1,234 @@
+{
+  "scope": "Focused Reader Rotate, visible page numbers and date regression tests; no native acceptance or package claim.",
+  "started": "20261210-231828",
+  "config": "/tmp/polymath-reader-test.toml",
+  "config_sha256": "8c6aa15b5d58823ae8cc81c58a5e6643925311cf5d767d5c6ed6e061b99d01e4",
+  "original_reader_lock_sha256": "85971e182dc8667514eee8ffb0c4c5e4ee2d11181023c8687c91fab946e395d8",
+  "host_lock_sha256": "6261cb6ab6d95e5643259e71da52df103b92130a06dfa2edaac364a4528db1d6",
+  "backup": "/var/folders/3_/1y9gg4bj2k56nqdc8zzc6ghr0000gn/T/polymath-reader-lock-rotation-jci48oxz.lock",
+  "start_free_bytes": 11723919360,
+  "runs": [
+    {
+      "name": "catalogue",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/reader/Cargo.toml",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-engine",
+        "--lib",
+        "catalog::tests::rotate_catalogue_entry_opens_options_without_an_immediate_edit",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 164.44,
+      "log": "artifacts/pdf-rotation-numbering-tests/polymath-reader-20261210-231828-catalogue.log",
+      "log_sha256": "a03c2b802bdd44879c22250e581f3232a8e855832a611e2bb81dfbb8d5cb2ddb",
+      "summaries": [
+        [
+          "ok",
+          "1",
+          "0",
+          "0",
+          "0",
+          "854"
+        ]
+      ],
+      "tests": [
+        {
+          "name": "catalog::tests::rotate_catalogue_entry_opens_options_without_an_immediate_edit",
+          "status": "ok"
+        }
+      ],
+      "free_bytes": 10837311488,
+      "storage_aborted": false,
+      "test_executables": [
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/pdfcraft_engine-57ec5fba825ad405",
+          "sha256": "6b55e8818f6f9d4fa00e54be04c0474511563f1c8b3edc234d3b1ff3b5cc5333",
+          "bytes": 192262080
+        }
+      ],
+      "original_log": "/tmp/polymath-reader-20261210-231828-catalogue.log",
+      "log_base": "host repository root"
+    },
+    {
+      "name": "rotate",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/reader/Cargo.toml",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-ui-egui",
+        "--lib",
+        "dialogs::page_dialogs::rotate_tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 421.19,
+      "log": "artifacts/pdf-rotation-numbering-tests/polymath-reader-20261210-231828-rotate.log",
+      "log_sha256": "0280637271bc335138f3af756feedb71a7f9c15883218368b9cce8c5f58eb685",
+      "summaries": [
+        [
+          "ok",
+          "6",
+          "0",
+          "0",
+          "0",
+          "465"
+        ]
+      ],
+      "tests": [
+        {
+          "name": "dialogs::page_dialogs::rotate_tests::cancel_and_missing_rotate_target_leave_document_and_history_unchanged",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::page_dialogs::rotate_tests::reopening_rotate_uses_the_new_origin_and_discards_the_cancelled_target",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::page_dialogs::rotate_tests::rotate_confirmation_rejects_a_different_active_document",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::page_dialogs::rotate_tests::rotate_confirmation_rejects_an_edited_origin_without_an_extra_undo_entry",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::page_dialogs::rotate_tests::rotate_filters_physical_parity_and_orientation_and_refuses_empty_matches",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::page_dialogs::rotate_tests::rotate_uses_opening_selection_and_survives_undo_redo_and_save_reopen",
+          "status": "ok"
+        }
+      ],
+      "free_bytes": 8768339968,
+      "storage_aborted": false,
+      "test_executables": [
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/pdfcraft_ui_egui-94ff9cdf3b4057d1",
+          "sha256": "b651e1ac5c6dc3ac7ca3d95cdc4ecad0bcf854ecc23b20c98265489ebc19f50b",
+          "bytes": 507567504
+        }
+      ],
+      "original_log": "/tmp/polymath-reader-20261210-231828-rotate.log",
+      "log_base": "host repository root"
+    },
+    {
+      "name": "numbers-unit",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/reader/Cargo.toml",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-ui-egui",
+        "--lib",
+        "page_number",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 2.02,
+      "log": "artifacts/pdf-rotation-numbering-tests/polymath-reader-20261210-231828-numbers-unit.log",
+      "log_sha256": "ef47200eff0246e4126777abc404d07dcbd57b75895f01d13e0f489e80ebf6c1",
+      "summaries": [
+        [
+          "ok",
+          "4",
+          "0",
+          "0",
+          "0",
+          "467"
+        ]
+      ],
+      "tests": [
+        {
+          "name": "chrome::page_position_tests::position_shows_only_when_the_label_is_not_the_page_number",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::marks_ui::tests::page_number_fields_select_exactly_one_position_and_requested_pages",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::marks_ui::tests::page_numbers_cancel_target_loss_and_changed_document_restore_draft",
+          "status": "ok"
+        },
+        {
+          "name": "dialogs::marks_ui::tests::page_numbers_reopening_and_switching_presets_restore_the_general_draft",
+          "status": "ok"
+        }
+      ],
+      "free_bytes": 8767782912,
+      "storage_aborted": false,
+      "test_executables": [
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/pdfcraft_ui_egui-94ff9cdf3b4057d1",
+          "sha256": "b651e1ac5c6dc3ac7ca3d95cdc4ecad0bcf854ecc23b20c98265489ebc19f50b",
+          "bytes": 507567504
+        }
+      ],
+      "original_log": "/tmp/polymath-reader-20261210-231828-numbers-unit.log",
+      "log_base": "host repository root"
+    },
+    {
+      "name": "numbers-integration",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/reader/Cargo.toml",
+        "--config",
+        "/tmp/polymath-reader-test.toml",
+        "-p",
+        "pdfcraft-ui-egui",
+        "--test",
+        "it",
+        "marks::page_numbers_",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "seconds": 54.23,
+      "log": "artifacts/pdf-rotation-numbering-tests/polymath-reader-20261210-231828-numbers-integration.log",
+      "log_sha256": "e8265148c2152610c7a25e55e883ff75e4108d0eb949fb8301d545e94385274a",
+      "summaries": [],
+      "tests": [],
+      "free_bytes": 8517038080,
+      "storage_aborted": false,
+      "test_executables": [],
+      "original_log": "/tmp/polymath-reader-20261210-231828-numbers-integration.log",
+      "log_base": "host repository root"
+    }
+  ],
+  "resolved_reader_lock_sha256": "3228a0f088400f769fa39939a2e6e3f1ff26c4a1fd4bf510c75ec274922d1e67",
+  "status": "failed",
+  "error": "numbers-integration: failed or no passing tests; see /tmp/polymath-reader-20261210-231828-numbers-integration.log",
+  "restored_reader_lock_sha256": "85971e182dc8667514eee8ffb0c4c5e4ee2d11181023c8687c91fab946e395d8",
+  "reader_lock_restored": true,
+  "host_lock_unchanged": true,
+  "end_free_bytes": 8517013504,
+  "completed": "20261210-232910",
+  "unique_passing_tests": 11,
+  "archived_logs": "artifacts/pdf-rotation-numbering-tests"
+}

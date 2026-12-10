@@ -1,0 +1,48 @@
+{
+  "status": "failed",
+  "scope": "Native candidate212 UI checks during user-authorized idle period",
+  "runs": [
+    {
+      "report": "artifacts/utilities-design-native/run-d0sgxuda/report.json",
+      "sha256": "6fe075c8cad22429b0164fc2644ddd3aa8a9349a9f3c0f236d6fae2e66664b84",
+      "status": "failed",
+      "error": "Expected Design preview text missing: palette-generator-light",
+      "passedChecks": [],
+      "binarySha256": "260650b75af3b6df9ad5ec146a374d49166b0353f2707e93d84ebb2d89d224b1"
+    },
+    {
+      "report": "artifacts/html-presentation-native/run-9m_vllyk/report.json",
+      "sha256": "c84c52b52c9cfd371764319d3177fc406da807aea8f4618116fc77c3ff44974f",
+      "status": "failed",
+      "error": "HTML state did not reach expected transition",
+      "passedChecks": [
+        "folio-source",
+        "folio-explicit-preview-required",
+        "folio-preview",
+        "folio-next",
+        "folio-previous",
+        "folio-last",
+        "folio-native-arrow-navigation",
+        "folio-present",
+        "folio-present-chrome",
+        "folio-escape-restores-reader",
+        "folio-escape-restores-reader-state"
+      ],
+      "binarySha256": "260650b75af3b6df9ad5ec146a374d49166b0353f2707e93d84ebb2d89d224b1"
+    },
+    {
+      "report": "artifacts/pdf-interleave-native/run-dsjrorxj/report.json",
+      "sha256": "84c2375c6f0fda9affa7ca77176a429eb79e3e8eee27b31087caee9e97ba3ae2",
+      "status": "failed",
+      "error": "Owned non-fullscreen window resize failed",
+      "passedChecks": [],
+      "binarySha256": "260650b75af3b6df9ad5ec146a374d49166b0353f2707e93d84ebb2d89d224b1"
+    }
+  ],
+  "limitations": [
+    "No release acceptance or installed-app change.",
+    "Design palette screenshot was visually correct; observed OCR O/0 confusion fixed afterward in harness.",
+    "HTML Escape returned to Reader; End Show click remained unresolved.",
+    "PDF interleave stopped at the non-fullscreen resize precondition; Save/reopen not exercised."
+  ]
+}

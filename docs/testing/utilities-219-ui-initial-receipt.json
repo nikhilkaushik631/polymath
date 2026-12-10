@@ -1,0 +1,14 @@
+{
+  "status": "failed before font fallback and stricter fixture assertions",
+  "registeredTools": 219,
+  "passed": 34,
+  "failed": 2,
+  "failure": "Both all-form UI runs stopped at mathematical bold A (U+1D400), missing from installed fixture fonts.",
+  "log": "artifacts/utilities-219-ui-initial/polymath-utilities-219-ui.log",
+  "logSha256": "7d42730cc18d4a6bbc0ee6ae4bee2f95f131dfaa6357f81520e3bd19c752a8d6",
+  "limitations": [
+    "No219native executable was built in this run.",
+    "Subsequent Mac fallback changes and fixture assertion improvements require a rerun.",
+    "No native or packaged acceptance."
+  ]
+}

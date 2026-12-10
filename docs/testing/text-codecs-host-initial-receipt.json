@@ -1,0 +1,44 @@
+{
+  "status": "126 core tests passed; initial host run failed missing converter-name glyph; source corrected and rerun pending",
+  "runs": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "polymath-local-tools",
+        "--lib"
+      ],
+      "exit": 0,
+      "seconds": 28.07,
+      "log": "artifacts/text-codecs-host-regressions/polymath-text-codecs-host-0.log",
+      "storageGuardStopped": false,
+      "sha256": "d4679793aef3ef8a3d91cced91140f83a78a1eaf339e58943ee2e6e2cf699784",
+      "results": [
+        "ok. 126 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s"
+      ]
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit": 101,
+      "seconds": 68.18,
+      "log": "artifacts/text-codecs-host-regressions/polymath-text-codecs-host-1.log",
+      "storageGuardStopped": false,
+      "sha256": "b53dbd26ecaaf0f4e216a4cee6e69f4ad0f5a50d077e98c48a4e2148ca5c35fe",
+      "results": [
+        "FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 1.75s"
+      ]
+    }
+  ]
+}

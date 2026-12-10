@@ -1,0 +1,146 @@
+{
+  "recordedAtUtc": "2026-12-10T18:31:48.807816+00:00",
+  "registeredTools": 219,
+  "completedToolsPromoted": 0,
+  "completedInventoryBaseline": 202,
+  "inventoryTools": 548,
+  "testExecutable": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+    "sha256": "0bb911c0ecb6887f0a45db24f9aa383d75956805d90c473e2927a3c7a7593d01",
+    "bytes": 1059426688
+  },
+  "nativeAcceptance": "pending",
+  "appBuild": "pending root pipeline confirmation",
+  "packaged": false,
+  "warnings": "Compiler warnings remain in the archived logs; passing tests do not imply a warning-free build.",
+  "status": "36 Utilities/UI/preview tests passed, including 438 isolated form cases across 219 IDs; native/build/package acceptance pending",
+  "passed": 36,
+  "failed": 0,
+  "ignored": 0,
+  "filteredOut": 194,
+  "durationSeconds": 189.1,
+  "formCases": 438,
+  "uniqueFormTools": 219,
+  "formConfigurations": [
+    {
+      "mobile": false,
+      "dark": false,
+      "cases": 219
+    },
+    {
+      "mobile": true,
+      "dark": true,
+      "cases": 219
+    }
+  ],
+  "scope": [
+    "One shared positive fixture for every registered tool in desktop light and portrait dark isolated egui harnesses.",
+    "Fixtures populate state; accessibility actions activate the real Run tool control and exercise scrolling, selectable results and result-action reachability.",
+    "Declared extensions and exact-text/JSON fixture expectations are checked; other randomized/schema output contracts remain in separate API tests.",
+    "Additional shared UI/state-preservation and design-preview construction regressions passed."
+  ],
+  "log": "artifacts/host-219-final-focused-success/polymath-219-system-font-check-1.log",
+  "logSha256": "fa0b5b2d7b9f3a9747fd5448fd6e716ed320e3dfd429d44307cba2ba83db2518",
+  "sourceIdentities": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c"
+    },
+    {
+      "path": "src/utilities.rs",
+      "sha256": "630ee9aeac56fe5748bfe6ae7db2f595d7e613310b7e5505360a804489eefc99"
+    },
+    {
+      "path": "src/utilities_tests.rs",
+      "sha256": "cd716f3265beba500d4f7837d8e0d4b6797627504bbc1ae76964b2013aa1678c"
+    },
+    {
+      "path": "src/utilities_forms_tests.rs",
+      "sha256": "745adfc5b40e252d8d95191627705a96a0f6a22fb22222a3a1e0ecdfa0f2f9e9"
+    },
+    {
+      "path": "src/utilities_design_preview.rs",
+      "sha256": "eda995e5ead274d0e80ee6d10cf23f5ad80b7db1e45ff5a0d79cc3a2f49eca9a"
+    },
+    {
+      "path": "src/home_fonts.rs",
+      "sha256": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569"
+    },
+    {
+      "path": "crates/local-tools/src/lib.rs",
+      "sha256": "787952265e49188f076f7fe07238dfe73c57ee03af86d3c7f75a2f0b2a450c3c"
+    }
+  ],
+  "fixtureIdentities": [
+    {
+      "path": "docs/testing/utilities-business-metrics.json",
+      "sha256": "a2d75dabf148e80f38bef2b82ea6383f281023681d306d373c5a98e71a0d5469"
+    },
+    {
+      "path": "docs/testing/utilities-business.json",
+      "sha256": "01d9e346dccca7683d50a44bf00d5077902a3c4db2db4fa794823b21ffa929cf"
+    },
+    {
+      "path": "docs/testing/utilities-data.json",
+      "sha256": "6285e1a2aa6648d5afd1a18226072c1c79e4e4d8e1ceb067ae5f4f1ae6cc049c"
+    },
+    {
+      "path": "docs/testing/utilities-design-generators.json",
+      "sha256": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954"
+    },
+    {
+      "path": "docs/testing/utilities-developer.json",
+      "sha256": "673697965e25de33484abc5132885b8d4572197be3e3e6269bbb13405bb754bb"
+    },
+    {
+      "path": "docs/testing/utilities-everyday-numbers.json",
+      "sha256": "5b69a99f65d8a3bcdd6e1f51cdf41b453a4543ab16434772abd9395ab0840085"
+    },
+    {
+      "path": "docs/testing/utilities-mock-data.json",
+      "sha256": "765d90487c452ad9c006253e2bf39e5c3093c59ea10a3225e002d74068fabf47"
+    },
+    {
+      "path": "docs/testing/utilities-network-extra.json",
+      "sha256": "7e5f93b9a29f57fc8d1e8c769d8befe80ae4ea9e8189312db2a37d75c1b2bb01"
+    },
+    {
+      "path": "docs/testing/utilities-network-random.json",
+      "sha256": "64d98bc35ccc7b8f749b0aa2b5d9564aad25bea3390389fefbe3cc68213c427f"
+    },
+    {
+      "path": "docs/testing/utilities-numbers.json",
+      "sha256": "50e921c41264083919b4da809490c1a0848eb55e74bfd3875b1caffdef0de9db"
+    },
+    {
+      "path": "docs/testing/utilities-statistics.json",
+      "sha256": "2af9006d5a1ac595e704d740609add4c990678e6d4fbd3bce4f7f6d0e60be3ee"
+    },
+    {
+      "path": "docs/testing/utilities-text-codecs.json",
+      "sha256": "14426fadb07e1b5c03c8f164fe73294ba4c3557c7e1cb376e94f71af2f86ddf1"
+    },
+    {
+      "path": "docs/testing/utilities-text-extra.json",
+      "sha256": "954fc8604a34ce526175f798273349acd12b23a6a0450e61f875a318df874dc7"
+    },
+    {
+      "path": "docs/testing/utilities-text-security.json",
+      "sha256": "4d09fb0a922bfc260a097f134934c2c05fa36b8ef792d11a270112f7a4ead047"
+    },
+    {
+      "path": "docs/testing/utilities-xml.json",
+      "sha256": "f602126385fb8c38a44a95bfc26c5a1f50f9d8b4cb79f5d554202a0bac52db02"
+    }
+  ],
+  "limitations": [
+    "No WindowServer input, phone device, Android/Windows execution or native file-panel acceptance in this test run.",
+    "Fixture setup does not test manual field editing or every option; one positive fixture per tool and two layout/theme combinations were exercised.",
+    "No native HTML rendering, export, clipboard, security-audit clearance or package delivery is established.",
+    "Prior font-failure receipts are retained as historical runs; this successful rerun supersedes their pending UI result."
+  ]
+}

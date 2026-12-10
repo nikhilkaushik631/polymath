@@ -1,0 +1,86 @@
+{
+  "status": "passed_scoped_checks_and_mac_debug_build",
+  "registered_utilities": 236,
+  "accepted_inventory_count": 202,
+  "candidate_utilities": 38,
+  "changes": [
+    "Adaptive two-column directory with measured equal-height card pairs and one-column narrow layout",
+    "Clearer category cards, icon/title hierarchy and filters",
+    "Shared 36pt desktop/48pt mobile secondary actions, padded editors, aligned options and result sections"
+  ],
+  "verification": {
+    "utilities_suite": {
+      "passed": 71,
+      "ignored": 2,
+      "form_cases": 472,
+      "scope": "236 tool IDs each through real headless Run/resultactions on desktop and narrow layouts; not all options",
+      "logs": "artifacts/utilities-workspace-polish/verification-initial"
+    },
+    "final_dashboard_suite": {
+      "passed": 6,
+      "ignored": 1,
+      "logs": "artifacts/utilities-workspace-polish/verification-aligned"
+    },
+    "form_gpu": {
+      "cases": 16,
+      "unique_images_reviewed": 45,
+      "scope": "Eight representative forms, two profiles; sensitive hash-result pixels not retained; CSS Code output only",
+      "reviews": [
+        "docs/testing/utilities-workspace-forms-review-primary.json",
+        "docs/testing/utilities-workspace-forms-review-secondary.json"
+      ]
+    },
+    "dashboard_gpu": {
+      "images_reviewed": 16,
+      "review": "docs/testing/utilities-workspace-dashboard-review.json"
+    },
+    "quick": "passed after final dashboard change",
+    "prior_native_api": {
+      "cases": 403,
+      "tools": 236,
+      "receipt": "docs/testing/utilities-236-host-catalogue-receipt.json",
+      "scope": "Pre-workspace-polish Mac binary; not final visual build"
+    },
+    "mac_debug_build": {
+      "status": "passed",
+      "binary": "../../reader/target/debug/polymath",
+      "sha256": "215c2207efe1f42f94a53d31f9c5461a991fdd6faabb9abf471dd2f519bfa3ad",
+      "log": "artifacts/utilities-workspace-polish/build/polymath-workspace-app-build-0.log"
+    },
+    "native_render_review": {
+      "status": "reviewed_no_blocking_layout_issue",
+      "report": "artifacts/utilities-workspace-polish/native/run-7zh97yts/report.json",
+      "report_sha256": "f6a4899c71fd914407f2d87b14ed111fb6b00c109dcce2e6962a5f7c1a2a07e9",
+      "captures": [
+        {
+          "path": "artifacts/utilities-workspace-polish/native/run-7zh97yts/developer-directory-light.png",
+          "sha256": "88bea594e89f9b305443112c0ac5b99b4c7aa3cd94f105707605dadb4cdeacb1",
+          "bytes": 890207,
+          "metadata": {
+            "height": 1800,
+            "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-workspace-polish/native/run-7zh97yts/developer-directory-light.png",
+            "width": 2880
+          }
+        }
+      ],
+      "scope": "One actual running-app Developer directory capture using authenticated own-frame API. Cards, alignment, category selection and shared chrome reviewed. No native keyboard/pointer input or every tool window acceptance."
+    }
+  },
+  "source_sha256": {
+    "src/utilities.rs": "662d64c93a6485aca7f3ad8bfafc9f9606b882a53a62718ec31e8c9e8fb01e05",
+    "src/utilities_dashboard.rs": "ba48534bed5e51ffc67859ce693b345d27967d49d7c46d2e1dfb836718ad7841",
+    "src/utilities_form_style.rs": "d2614c9eadfc13ce0ee234f834936ebfee528118a2ddbe257ee4d9c1729fe233",
+    "src/utilities_dashboard_tests.rs": "834bc4df9f06a3b6e0993534f26407ea2e4ef8b0f120b618b90557fb166a3ad4",
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+    "DESIGN.md": "76efada0c7590d4a64999fdd9689739668036fca6fd11146a8a53187f6fc74ab"
+  },
+  "limits": [
+    "No all-option/manual every-tool visual acceptance",
+    "No native clipboard/export/file-picker validation",
+    "No native Design HTML preview or pointer-divider acceptance",
+    "No new signed DMG, installed app, APK or Windows installer replaced",
+    "Final release security audit remains pending"
+  ],
+  "storage": "One Cargo job, shared dependency cache preserved; completed test executables retired only after result/hash archival; no SSD used.",
+  "storage_free_gib_after": 6.66
+}

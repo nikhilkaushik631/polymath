@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "status": "source_only_unregistered",
+  "scope": "Six local request generators/URL tools. Outputs are not executed; native/UI/package acceptance pending.",
+  "cases": [
+    {
+      "id": "curl-generator",
+      "input": "https://example.com/api",
+      "parameters": {
+        "method": "GET",
+        "headers": "{}",
+        "body": ""
+      },
+      "expectedExtension": "sh",
+      "expectedEquals": "curl --globoff \\\n  --request 'GET' \\\n  --url 'https://example.com/api'\n"
+    },
+    {
+      "id": "curl-generator",
+      "input": "https://example.com/api?q=1&x=2",
+      "parameters": {
+        "method": "POST",
+        "headers": "{\"Content-Type\": \"text/plain\", \"X-Note\": \"it's literal\"}",
+        "body": "@literal $(nothing) `nothing` ' café\n"
+      },
+      "expectedExtension": "sh",
+      "expectedEquals": "curl --globoff \\\n  --request 'POST' \\\n  --url 'https://example.com/api?q=1&x=2' \\\n  --header 'Content-Type: text/plain' \\\n  --header 'X-Note: it'\\''s literal' \\\n  --data-raw '@literal $(nothing) `nothing` '\\'' café\n'\n"
+    },
+    {
+      "id": "curl-generator",
+      "input": "https://example.com/items/7",
+      "parameters": {
+        "method": "DELETE",
+        "headers": "{\"X-Empty\": \"\"}",
+        "body": ""
+      },
+      "expectedExtension": "sh",
+      "expectedEquals": "curl --globoff \\\n  --request 'DELETE' \\\n  --url 'https://example.com/items/7' \\\n  --header 'X-Empty;'\n"
+    },
+    {
+      "id": "fetch-generator",
+      "input": "https://example.com/api",
+      "parameters": {
+        "method": "GET",
+        "headers": "{}",
+        "body": ""
+      },
+      "expectedExtension": "js",
+      "expectedEquals": "const response = await fetch(\"https://example.com/api\", {\n  \"headers\": {},\n  \"method\": \"GET\"\n});\nconsole.log(await response.text());\n"
+    },
+    {
+      "id": "fetch-generator",
+      "input": "https://example.com/api?q=1&x=2",
+      "parameters": {
+        "method": "POST",
+        "headers": "{\"Content-Type\": \"text/plain\", \"X-Note\": \"it's literal\"}",
+        "body": "@literal $(nothing) `nothing` ' café\n"
+      },
+      "expectedExtension": "js",
+      "expectedEquals": "const response = await fetch(\"https://example.com/api?q=1\\u0026x=2\", {\n  \"body\": \"@literal $(nothing) `nothing` ' café\\n\",\n  \"headers\": {\n    \"Content-Type\": \"text/plain\",\n    \"X-Note\": \"it's literal\"\n  },\n  \"method\": \"POST\"\n});\nconsole.log(await response.text());\n"
+    },
+    {
+      "id": "fetch-generator",
+      "input": "https://example.com/items/7",
+      "parameters": {
+        "method": "DELETE",
+        "headers": "{\"X-Empty\": \"\"}",
+        "body": ""
+      },
+      "expectedExtension": "js",
+      "expectedEquals": "const response = await fetch(\"https://example.com/items/7\", {\n  \"headers\": {\n    \"X-Empty\": \"\"\n  },\n  \"method\": \"DELETE\"\n});\nconsole.log(await response.text());\n"
+    },
+    {
+      "id": "axios-generator",
+      "input": "https://example.com/api",
+      "parameters": {
+        "method": "GET",
+        "headers": "{}",
+        "body": ""
+      },
+      "expectedExtension": "js",
+      "expectedEquals": "import axios from \"axios\";\n\nconst request = {\n  \"headers\": {},\n  \"method\": \"GET\",\n  \"responseType\": \"text\",\n  \"url\": \"https://example.com/api\"\n};\n// Preserve the supplied raw text instead of Axios request serialization.\nrequest.transformRequest = [(data) => data];\nconst response = await axios.request(request);\nconsole.log(response.data);\n"
+    },
+    {
+      "id": "axios-generator",
+      "input": "https://example.com/api?q=1&x=2",
+      "parameters": {
+        "method": "POST",
+        "headers": "{\"Content-Type\": \"text/plain\", \"X-Note\": \"it's literal\"}",
+        "body": "@literal $(nothing) `nothing` ' café\n"
+      },
+      "expectedExtension": "js",
+      "expectedEquals": "import axios from \"axios\";\n\nconst request = {\n  \"data\": \"@literal $(nothing) `nothing` ' café\\n\",\n  \"headers\": {\n    \"Content-Type\": \"text/plain\",\n    \"X-Note\": \"it's literal\"\n  },\n  \"method\": \"POST\",\n  \"responseType\": \"text\",\n  \"url\": \"https://example.com/api?q=1\\u0026x=2\"\n};\n// Preserve the supplied raw text instead of Axios request serialization.\nrequest.transformRequest = [(data) => data];\nconst response = await axios.request(request);\nconsole.log(response.data);\n"
+    },
+    {
+      "id": "axios-generator",
+      "input": "https://example.com/items/7",
+      "parameters": {
+        "method": "DELETE",
+        "headers": "{\"X-Empty\": \"\"}",
+        "body": ""
+      },
+      "expectedExtension": "js",
+      "expectedEquals": "import axios from \"axios\";\n\nconst request = {\n  \"headers\": {\n    \"X-Empty\": \"\"\n  },\n  \"method\": \"DELETE\",\n  \"responseType\": \"text\",\n  \"url\": \"https://example.com/items/7\"\n};\n// Preserve the supplied raw text instead of Axios request serialization.\nrequest.transformRequest = [(data) => data];\nconst response = await axios.request(request);\nconsole.log(response.data);\n"
+    },
+    {
+      "id": "httpie-generator",
+      "input": "https://example.com/api",
+      "parameters": {
+        "method": "GET",
+        "headers": "{}",
+        "body": ""
+      },
+      "expectedExtension": "sh",
+      "expectedEquals": "http --ignore-stdin \\\n  -- \\\n  'GET' \\\n  'https://example.com/api'\n"
+    },
+    {
+      "id": "httpie-generator",
+      "input": "https://example.com/api?q=1&x=2",
+      "parameters": {
+        "method": "POST",
+        "headers": "{\"Content-Type\": \"text/plain\", \"X-Note\": \"it's literal\"}",
+        "body": "@literal $(nothing) `nothing` ' café\n"
+      },
+      "expectedExtension": "sh",
+      "expectedEquals": "http --ignore-stdin \\\n  --raw='@literal $(nothing) `nothing` '\\'' café\n' \\\n  -- \\\n  'POST' \\\n  'https://example.com/api?q=1&x=2' \\\n  'Content-Type:text/plain' \\\n  'X-Note:it'\\''s literal'\n"
+    },
+    {
+      "id": "httpie-generator",
+      "input": "https://example.com/items/7",
+      "parameters": {
+        "method": "DELETE",
+        "headers": "{\"X-Empty\": \"\"}",
+        "body": ""
+      },
+      "expectedExtension": "sh",
+      "expectedEquals": "http --ignore-stdin \\\n  -- \\\n  'DELETE' \\\n  'https://example.com/items/7' \\\n  'X-Empty;'\n"
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://github.com/octocat",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "profile",
+        "owner": "octocat",
+        "repository": null,
+        "repository_url": null,
+        "tail": [],
+        "number": null,
+        "revision": null,
+        "ref_and_path": null,
+        "query": null,
+        "fragment": null
+      }
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://github.com/octocat/project.git",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "repository",
+        "owner": "octocat",
+        "repository": "project",
+        "repository_url": "https://github.com/octocat/project",
+        "tail": [],
+        "number": null,
+        "revision": null,
+        "ref_and_path": null,
+        "query": null,
+        "fragment": null
+      }
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://github.com/octocat/project/issues/42#issuecomment-1",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "issue",
+        "owner": "octocat",
+        "repository": "project",
+        "repository_url": "https://github.com/octocat/project",
+        "tail": [
+          "issues",
+          "42"
+        ],
+        "number": 42,
+        "revision": null,
+        "ref_and_path": null,
+        "query": null,
+        "fragment": "issuecomment-1"
+      }
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://github.com/octocat/project/pull/7/files?diff=split",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "pull_request",
+        "owner": "octocat",
+        "repository": "project",
+        "repository_url": "https://github.com/octocat/project",
+        "tail": [
+          "pull",
+          "7",
+          "files"
+        ],
+        "number": 7,
+        "revision": null,
+        "ref_and_path": null,
+        "query": "diff=split",
+        "fragment": null
+      }
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://github.com/octocat/project/commit/abcdef1234",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "commit",
+        "owner": "octocat",
+        "repository": "project",
+        "repository_url": "https://github.com/octocat/project",
+        "tail": [
+          "commit",
+          "abcdef1234"
+        ],
+        "number": null,
+        "revision": "abcdef1234",
+        "ref_and_path": null,
+        "query": null,
+        "fragment": null
+      }
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://github.com/octocat/project/tree/feature/topic/docs",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "tree",
+        "owner": "octocat",
+        "repository": "project",
+        "repository_url": "https://github.com/octocat/project",
+        "tail": [
+          "tree",
+          "feature",
+          "topic",
+          "docs"
+        ],
+        "number": null,
+        "revision": null,
+        "ref_and_path": "feature/topic/docs",
+        "query": null,
+        "fragment": null
+      }
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://raw.githubusercontent.com/octocat/project/main/README.md",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "raw",
+        "owner": "octocat",
+        "repository": "project",
+        "repository_url": "https://github.com/octocat/project",
+        "tail": [
+          "main",
+          "README.md"
+        ],
+        "number": null,
+        "revision": null,
+        "ref_and_path": "main/README.md",
+        "query": null,
+        "fragment": null
+      }
+    },
+    {
+      "id": "github-url-parser",
+      "input": "https://github.com/octocat/project/releases/tag/v1%2Fstable",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "kind": "release_tag",
+        "owner": "octocat",
+        "repository": "project",
+        "repository_url": "https://github.com/octocat/project",
+        "tail": [
+          "releases",
+          "tag",
+          "v1/stable"
+        ],
+        "number": null,
+        "revision": "v1/stable",
+        "ref_and_path": null,
+        "query": null,
+        "fragment": null
+      }
+    },
+    {
+      "id": "url-cleaner",
+      "input": "https://example.com/a?UTM_Source=email&x=a%20b&x=2&fbclid=123#part",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "https://example.com/a?x=a%20b&x=2#part"
+    },
+    {
+      "id": "url-cleaner",
+      "input": "https://user:password@example.com/a?x=1#part",
+      "parameters": {
+        "credentials": "Remove",
+        "query": "Remove all",
+        "fragment": "Remove"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "https://example.com/a"
+    },
+    {
+      "id": "url-cleaner",
+      "input": "https://example.com/?utm_source=x&ref=a&ref=b&keep=%2f",
+      "parameters": {
+        "query": "Keep all",
+        "extra_keys": "ref"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "https://example.com/?utm_source=x&keep=%2f"
+    },
+    {
+      "id": "url-cleaner",
+      "input": "https://example.com/?%75tm_medium=email&campaign+key=x&keep=1",
+      "parameters": {
+        "extra_keys": "campaign key"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "https://example.com/?keep=1"
+    },
+    {
+      "id": "url-cleaner",
+      "input": "https://example.com/?",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "https://example.com/?"
+    },
+    {
+      "id": "url-cleaner",
+      "input": "https:///user:password@example.com/path",
+      "parameters": {
+        "credentials": "Remove"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "https://example.com/path"
+    },
+    {
+      "id": "httpie-generator",
+      "input": "https://example.com/",
+      "parameters": {
+        "method": "POST",
+        "body": "--offline",
+        "headers": "{\"-h\":\"value\"}"
+      },
+      "expectedExtension": "sh",
+      "expectedEquals": "http --ignore-stdin \\\n  --raw='--offline' \\\n  -- \\\n  'POST' \\\n  'https://example.com/' \\\n  '-h:value'\n"
+    }
+  ]
+}

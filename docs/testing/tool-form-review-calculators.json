@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "scoped_visual_review_completed_with_nonblocking_findings",
+  "reviewer": "Codex visual inspection; not a human sign-off",
+  "scope": {
+    "tool_ids": [
+      "compound-interest",
+      "roi-calculator"
+    ],
+    "profiles": [
+      "desktop-light",
+      "narrow-dark"
+    ],
+    "cases": 4,
+    "manifest_views": 21,
+    "unique_images_visually_inspected": 13,
+    "interface_zoom": 1.25
+  },
+  "manifest": {
+    "file": "artifacts/utilities-form-design/review-03/manifest.json",
+    "sha256": "ab26aa66b54c78209a7fdf40b7706e079de89d9c8c670da88034ccca47c488e0"
+  },
+  "renderer": "egui_kittest Harness::render, existing WgpuTestRenderer/PREDICTABLE; no WindowServer presentation",
+  "test_executable_sha256": "a853e6339eb3b148179e51c5bb77e9a14ff56d5346f2144a756d3666d146ceea",
+  "captured_source_sha256": {
+    "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+    "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+    "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+    "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "9e80e173e783eb1dbd4398e1d536b5e3c8795471f3c251e6773bf6e5743c74ef",
+    "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+    "src/utilities_form_style.rs": "61ff7bab664b7cdbf7d349cd6cae252df0429109bc40b622d90cb147894025af",
+    "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+    "src/utilities_forms_visual_tests.rs": "2b23db6b15b91e313e306a7029741fd9cdde8382ff1069c188ae01940d538945",
+    "src/utilities_tests.rs": "33d82d8ae4c95a74796e07b72edb18ba4b8b503d082525faaaa51fea9a2a8556"
+  },
+  "blocking_visual_issues": [],
+  "findings": [
+    {
+      "id": "calculator-answer-hierarchy",
+      "severity": "nonblocking",
+      "tools": [
+        "compound-interest",
+        "roi-calculator"
+      ],
+      "observation": "Overview rows have equal emphasis and alphabetical order. Compound Interest starts with Compounds per year rather than Final balance; ROI starts with Final value rather than ROI percent/net gain. The answer is readable but not the visual starting point.",
+      "recommendation": "Use explicit per-tool primary-result ordering and one restrained emphasis for final balance or ROI percent, retaining the other returned values and exact source.",
+      "evidence": [
+        "desktop-light-compound-interest-02.png",
+        "narrow-dark-compound-interest-03.png",
+        "desktop-light-roi-calculator-02.png",
+        "narrow-dark-roi-calculator-02.png"
+      ]
+    },
+    {
+      "id": "calculator-summary-alignment",
+      "severity": "nonblocking",
+      "tools": [
+        "compound-interest",
+        "roi-calculator"
+      ],
+      "observation": "Values follow variable-length inline labels, producing ragged value starts; automatic key capitalization displays Roi instead of ROI. Long nominal-rate labels remain readable in the narrow view but dominate their rows.",
+      "recommendation": "Use a responsive labelled value grid and explicit labels/acronyms for known contracts. Preserve displayed precision and currency-neutral amounts.",
+      "evidence": [
+        "narrow-dark-compound-interest-03.png",
+        "narrow-dark-roi-calculator-02.png"
+      ]
+    },
+    {
+      "id": "calculator-source-density",
+      "severity": "nonblocking",
+      "tools": [
+        "compound-interest",
+        "roi-calculator"
+      ],
+      "observation": "The raw JSON region follows every overview and shows lengthy assumptions/rounding notes in monospace. It is bounded and actions remain reachable, but duplicates the summary and increases scrolling for a simple calculation.",
+      "recommendation": "Consider an explicit Details/Source disclosure or mode while keeping full selectable output, copy/save bytes, accessible Result semantics and visible assumptions access. Do not remove notes.",
+      "evidence": [
+        "desktop-light-compound-interest-03.png",
+        "narrow-dark-compound-interest-04.png",
+        "desktop-light-roi-calculator-03.png",
+        "narrow-dark-roi-calculator-03.png"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "compound-interest",
+      "profile": "desktop-light",
+      "status": "reviewed_with_nonblocking_polish_findings",
+      "visual_observations": [
+        "Top view shows all four options with correctly aligned two-column labels/controls and an unclipped annual-frequency choice.",
+        "Overview shows all six returned scalar values, including final balance 1210.00 and interest 210.00. No value or label overlap.",
+        "Copy result and Save result remain aligned on one row; pinned Run tool stays outside the form scroll.",
+        "Raw-result view is scrolled inside its bounded region; faded top/bottom lines are viewport clipping, not evidence of lost data."
+      ],
+      "automated_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-compound-interest-00.png",
+          "sha256": "b188d72940c046152e5f4140fe0f2da4440fff01ef9f1c2376f66d599011d725",
+          "bytes": 64726,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-compound-interest-01.png",
+          "sha256": "b188d72940c046152e5f4140fe0f2da4440fff01ef9f1c2376f66d599011d725",
+          "bytes": 64726,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "desktop-light-compound-interest-00.png"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-compound-interest-02.png",
+          "sha256": "b3816569dc7a5ebfbd7d8757e43def0d75e7c136ccbad342c38b8b4fa075b865",
+          "bytes": 89762,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-compound-interest-03.png",
+          "sha256": "ae18abcbbb5fe88dfd46dae0b06a3a743192cbb18133ea95fd2f367dae9c2f5d",
+          "bytes": 109783,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-compound-interest-04.png",
+          "sha256": "ae18abcbbb5fe88dfd46dae0b06a3a743192cbb18133ea95fd2f367dae9c2f5d",
+          "bytes": 109783,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "desktop-light-compound-interest-03.png"
+        }
+      ]
+    },
+    {
+      "id": "compound-interest",
+      "profile": "narrow-dark",
+      "status": "reviewed_with_nonblocking_polish_findings",
+      "visual_observations": [
+        "Top view stacks fields with readable labels; annual-frequency control is partly below the body clip, then fully visible in field:frequency view.",
+        "Overview shows the six scalar values without horizontal clipping, with Copy result and Save result on one row.",
+        "Pinned Run tool stays fully visible and separate from the options/result region.",
+        "Raw-result view shows wrapped rounding notes. Summary and copy/save remain visible; capture does not establish mouse/trackpad scrolling."
+      ],
+      "automated_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-compound-interest-00.png",
+          "sha256": "9ec8178948a2e46092a20a8be6a1abfa219e45c90ed809d0aa59cf8abd7e999b",
+          "bytes": 31743,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "field:frequency",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-compound-interest-01.png",
+          "sha256": "215177d9a110324bfcdffd53723addcb066267320d7ed6bf0bc4521267296760",
+          "bytes": 22571,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-compound-interest-02.png",
+          "sha256": "215177d9a110324bfcdffd53723addcb066267320d7ed6bf0bc4521267296760",
+          "bytes": 22571,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "narrow-dark-compound-interest-01.png"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-compound-interest-03.png",
+          "sha256": "b090af7873caca9a9a07c40da7fcafa38915950a05e85eeca6bb07225b1aec16",
+          "bytes": 34069,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-compound-interest-04.png",
+          "sha256": "c9ae4727ae4863c5639d6501c8149d622745d8afdb0c5e89b66467484138b448",
+          "bytes": 53230,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-compound-interest-05.png",
+          "sha256": "c9ae4727ae4863c5639d6501c8149d622745d8afdb0c5e89b66467484138b448",
+          "bytes": 53230,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "narrow-dark-compound-interest-04.png"
+        }
+      ]
+    },
+    {
+      "id": "roi-calculator",
+      "profile": "desktop-light",
+      "status": "reviewed_with_nonblocking_polish_findings",
+      "visual_observations": [
+        "Two amount fields and their labels align in a two-column options group; full description is readable.",
+        "Overview contains final value 12500.00, initial cost 10000.00, net gain 2500.00, percent 25.0000 and ratio 0.250000.",
+        "Copy/Save actions align on one row; pinned Run tool remains unobstructed.",
+        "Raw JSON wraps inside its bounded result area without extending horizontally outside the panel."
+      ],
+      "automated_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-roi-calculator-00.png",
+          "sha256": "376c10da3fab1bc4891fedd730ef75d29425589a5d320703ce9be2d1fbb90832",
+          "bytes": 64276,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-roi-calculator-01.png",
+          "sha256": "376c10da3fab1bc4891fedd730ef75d29425589a5d320703ce9be2d1fbb90832",
+          "bytes": 64276,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "desktop-light-roi-calculator-00.png"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-roi-calculator-02.png",
+          "sha256": "54f9f10cb1e9c5dd45c6a6c040436613a353230169f06775a4a54b5a2a5fdb17",
+          "bytes": 104157,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-roi-calculator-03.png",
+          "sha256": "5d29ba3180ec9cb87bf16bbe685e6c108ef444567f56db46167f62a0ad4e6965",
+          "bytes": 101355,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-03/desktop-light-roi-calculator-04.png",
+          "sha256": "5d29ba3180ec9cb87bf16bbe685e6c108ef444567f56db46167f62a0ad4e6965",
+          "bytes": 101355,
+          "width": 1200,
+          "height": 950,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "desktop-light-roi-calculator-03.png"
+        }
+      ]
+    },
+    {
+      "id": "roi-calculator",
+      "profile": "narrow-dark",
+      "status": "reviewed_with_nonblocking_polish_findings",
+      "visual_observations": [
+        "Inputs stack without label overlap; description wraps cleanly. Empty-result panel extends below initial body viewport, then appears fully at result anchors.",
+        "Overview values and Copy/Save actions fit the narrow width without horizontal clipping.",
+        "Run tool remains separate and visible in top, overview and result views.",
+        "Raw JSON details are internally scrolled and wrapped; clipping at the region edge is intentional viewport clipping."
+      ],
+      "automated_check_reported_by_manifest": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "images": [
+        {
+          "anchor": "form-top",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-roi-calculator-00.png",
+          "sha256": "ab911e6af43cdcabaf481b533f09065dbe21769c147da71cd8a1880f9ff6b644",
+          "bytes": 36884,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "run-action",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-roi-calculator-01.png",
+          "sha256": "ab911e6af43cdcabaf481b533f09065dbe21769c147da71cd8a1880f9ff6b644",
+          "bytes": 36884,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "narrow-dark-roi-calculator-00.png"
+        },
+        {
+          "anchor": "result-overview",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-roi-calculator-02.png",
+          "sha256": "9081bcb56914aa3ac6dbbeb420998e2a5bd08e1441eb0d15fb893c498b49b779",
+          "bytes": 39032,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-roi-calculator-03.png",
+          "sha256": "cbc29c3aba4424423d8c81f208cdb29a564c3dcea8c5743076e45b2462e4222b",
+          "bytes": 50064,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Direct visual inspection with view_image"
+        },
+        {
+          "anchor": "result-actions",
+          "file": "artifacts/utilities-form-design/review-03/narrow-dark-roi-calculator-04.png",
+          "sha256": "cbc29c3aba4424423d8c81f208cdb29a564c3dcea8c5743076e45b2462e4222b",
+          "bytes": 50064,
+          "width": 450,
+          "height": 800,
+          "zoom_factor": 1.25,
+          "pixels_per_point": 1.25,
+          "review_method": "Exact byte/hash duplicate of visually inspected image",
+          "duplicate_of": "narrow-dark-roi-calculator-03.png"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only these two tools and the supplied positive fixtures were visually reviewed; this is not approval of all 232 tools or all options.",
+    "GPU egui_kittest captures do not show native WindowServer input, OS file panels, popup menus opened by a user, or an installer.",
+    "Negative ROI, zero-cost validation, alternative compounding frequencies and invalid/boundary inputs are outside these screenshots.",
+    "Light desktop and dark narrow are the only profiles; no claim for dark desktop or light narrow.",
+    "Clarity observations are qualitative visual inspection, not measured contrast ratios or a screen-reader test.",
+    "Exact-duplicate images were hash-verified against directly inspected representatives rather than redundantly displayed.",
+    "No code edits, Cargo/build, native launch, new captures, export actions or cleanup were performed during this review."
+  ]
+}

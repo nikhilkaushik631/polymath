@@ -1,0 +1,1725 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "scoped_visual_review_complete_no_new_blocker",
+  "review_method": "Assistant view_image inspection of every one of 27 unique retained PNGs for the requested cases; verification of 26 exact reused image references. This is not human-user acceptance.",
+  "scope": {
+    "tool_ids": [
+      "json-diff",
+      "json-path",
+      "curl-generator",
+      "semver-calculator",
+      "decrypt-text",
+      "encrypt-text"
+    ],
+    "case_count": 12,
+    "profiles": {
+      "desktop-light": {
+        "logical_size": [
+          960,
+          760
+        ],
+        "raster_size": [
+          1200,
+          950
+        ]
+      },
+      "narrow-dark": {
+        "logical_size": [
+          360,
+          640
+        ],
+        "raster_size": [
+          450,
+          800
+        ]
+      }
+    },
+    "zoom_factor": 1.25,
+    "anchor_count": 61,
+    "retained_anchor_references": 53,
+    "unique_images_visually_inspected": 27,
+    "reused_references_verified": 26,
+    "secret_result_or_action_views_not_retained": 8
+  },
+  "capture_manifest": {
+    "path": "artifacts/utilities-form-design/review-05/manifest.json",
+    "sha256": "d4db30e7ac0beb075322c4785f215271e8a274a4038359fbcd4135e03124557f",
+    "recorded_status": "rendered_pending_human_review",
+    "test_executable_sha256": "b9dee25be4fc9b4e0765b45cf6c7ede449534f009edf84995ea1e92142ebe94d",
+    "source_sha256": {
+      "Cargo.lock": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c",
+      "Cargo.toml": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd",
+      "DESIGN.md": "e04d15c33a2d6b7dd231c2a15b5799ee0cd2d7207352ebfc990942a38a23c3e5",
+      "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+      "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/utilities.rs": "5ab6e2a72f23590e7ecb711e527aa9c10076f395b94b755ad2b2e887977b6189",
+      "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+      "src/utilities_form_style.rs": "f08289dec37797d24ddd2cebe1f29d1866d018846eb89486002e22d1ab6891d9",
+      "src/utilities_forms_tests.rs": "c6038ab333ce7aa1bb2a40fe4bd178b6a6380890cfdf8e7bb8c2ba950e31fd05",
+      "src/utilities_forms_visual_tests.rs": "149594b65f691c3dbc2ad2bdde455b6a589f434e2129e61fbd2a142e8ef55701",
+      "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+      "src/utilities_tests.rs": "a5e7652b189ab1f7ca753f12a41de146d1b3b954826794ea375993137c8ad073"
+    }
+  },
+  "validation": {
+    "all_27_unique_files": "PNG signature dimensions, byte sizes and SHA-256 match manifest.",
+    "reused_references": "All 26 flagged reused images point to the preceding retained image with identical file, SHA-256, bytes and dimensions. Source at recorded hash compares full raw RGBA bytes and dimensions before reuse. Separate duplicate raw frames are not retained, so this review does not independently reconstruct them.",
+    "geometry": "All 12 result clips equal the result capture actual_result_clip, lie within body_clip, and visible_bounds equal bounds intersect clip. fully_visible agrees with containment using the harness 0.5 logical-point tolerance.",
+    "clip_provenance": "Read-only source review confirms utility-result-clip is output_scroll.inner_rect intersect ui.clip_rect; helper intersects that with utility-body-clip. Both source files match capture SHA-256.",
+    "secret_policy": "All eight secret result/result-action entries have retained=false and no image metadata. Their output pixels and hashes were not saved or visually inspected. Synthetic input and masked-key screenshots are retained.",
+    "checks_not_run": "No Cargo, native app, network requests, clipboard, export or production/test source modifications in this review."
+  },
+  "findings": [
+    {
+      "id": "FINAL-DATA-01",
+      "severity": "resolved-evidence-gap",
+      "summary": "Nested result clipping is now represented accurately.",
+      "related_previous_receipt": "docs/testing/tool-form-review-text-data.json",
+      "observation": "Both JSON Diff result views mark fully_visible=false and explicitly limit coverage to the partial editor. JSON Path now shows its complete short result.",
+      "remaining_limit": "JSON Diff output start is not included in these screenshots; no claim of visually checking the entire patch."
+    },
+    {
+      "id": "FINAL-SECURITY-01",
+      "severity": "coverage-limitation",
+      "summary": "Security output appearance is not visually approved.",
+      "observation": "Encryption and decryption form inputs and masked key controls were inspected. Result/action screenshots were intentionally withheld; their geometry and successful fixture checks are recorded by the harness only."
+    }
+  ],
+  "limitations": [
+    "Only six IDs in these two profiles were visually reviewed here, not all 232 tools or all options.",
+    "Synthetic isolated WGPU rendering does not establish native window, operating-system picker, keyboard, touch, Android, or packaged DMG acceptance.",
+    "Long content, alternate method/operation selections, dropdown-open states and error states were not newly exercised.",
+    "Result fit means the displayed editor fits within a 0.5 logical-point tolerance; application preview truncation and arbitrary long output remain outside this claim.",
+    "Contrast was assessed visually without numerical WCAG measurement; no comprehensive font-coverage claim.",
+    "Earlier scrolled top navigation clipping is normal viewport behavior.",
+    "Overall tool-completion counts and package status remain unchanged."
+  ],
+  "cases": [
+    {
+      "id": "json-path",
+      "profile": "desktop-light",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "JSON input and JSON path controls are labelled and horizontally contained.",
+        "The complete short [3, 9] result, including brackets, is visible in both profiles.",
+        "Copy and Save fit; Use as input is absent.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            924.8125,
+            643.1875
+          ],
+          "min": [
+            247.1875,
+            578.40625
+          ]
+        },
+        "clip": {
+          "max": [
+            925.0,
+            678.0
+          ],
+          "min": [
+            247.0,
+            578.34375
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            924.8125,
+            643.1875
+          ],
+          "min": [
+            247.1875,
+            578.40625
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-path-00.png",
+          "sha256": "865c2c22d8d70834d7c3988b60776d652c4dc55bd200dd108622cfa2f8b64934",
+          "bytes": 66505,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-path-00.png",
+          "sha256": "865c2c22d8d70834d7c3988b60776d652c4dc55bd200dd108622cfa2f8b64934",
+          "bytes": 66505,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-path-00.png",
+          "sha256": "865c2c22d8d70834d7c3988b60776d652c4dc55bd200dd108622cfa2f8b64934",
+          "bytes": 66505,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-path-03.png",
+          "sha256": "930b9fa15ae08935dc0b76b229cd8912bd450c1d169b01fd3b35573b8ac4b9f0",
+          "bytes": 64410,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              578.34375
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-path-03.png",
+          "sha256": "930b9fa15ae08935dc0b76b229cd8912bd450c1d169b01fd3b35573b8ac4b9f0",
+          "bytes": 64410,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              578.34375
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json-path",
+      "profile": "narrow-dark",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "JSON input and JSON path controls are labelled and horizontally contained.",
+        "The complete short [3, 9] result, including brackets, is visible in both profiles.",
+        "Copy and Save fit; Use as input is absent.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            442.40625
+          ]
+        },
+        "clip": {
+          "max": [
+            329.0,
+            542.15625
+          ],
+          "min": [
+            31.0,
+            442.15625
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            442.40625
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-path-00.png",
+          "sha256": "ec4a0aad1f5211b4bf672f59a78d268374b159dbf0dbdb3aa5b881c556baf5b2",
+          "bytes": 32736,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-path-01.png",
+          "sha256": "dfedb101cd6e373288e9b36285fa93cee27df0f28781998a39f14b2f9bb72e51",
+          "bytes": 32318,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-path-01.png",
+          "sha256": "dfedb101cd6e373288e9b36285fa93cee27df0f28781998a39f14b2f9bb72e51",
+          "bytes": 32318,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-path-03.png",
+          "sha256": "cae4b939753b4c5c61c2d1bd936c4cbfaa5830546fbcd0ccf47f5cdfbc466945",
+          "bytes": 19749,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              542.15625
+            ],
+            "min": [
+              31.0,
+              442.15625
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-path-03.png",
+          "sha256": "cae4b939753b4c5c61c2d1bd936c4cbfaa5830546fbcd0ccf47f5cdfbc466945",
+          "bytes": 19749,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              542.15625
+            ],
+            "min": [
+              31.0,
+              442.15625
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json-diff",
+      "profile": "desktop-light",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "Original and revised JSON inputs have distinct labels and visible boundaries.",
+        "Patch output shows its middle/end in a nested scroll viewport; the first remove operation is above the captured region. The manifest now correctly records fully_visible=false.",
+        "Copy and Save fit; inappropriate Use as input action is absent.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            924.8125,
+            643.1875
+          ],
+          "min": [
+            247.1875,
+            396.0
+          ]
+        },
+        "clip": {
+          "max": [
+            925.0,
+            643.25
+          ],
+          "min": [
+            247.0,
+            483.25
+          ]
+        },
+        "fully_visible": false,
+        "visible_bounds": {
+          "max": [
+            924.8125,
+            643.1875
+          ],
+          "min": [
+            247.1875,
+            483.25
+          ]
+        }
+      },
+      "result_capture_scope": "Partial preview editor inside the actual nested output viewport; output beginning and end are not both verified visually.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-diff-00.png",
+          "sha256": "5dc6d9b7e1795a766ea4e462a4e0626fbee05cd0bee0c6ab989a6b89bd3e3cd4",
+          "bytes": 65763,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-diff-00.png",
+          "sha256": "5dc6d9b7e1795a766ea4e462a4e0626fbee05cd0bee0c6ab989a6b89bd3e3cd4",
+          "bytes": 65763,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-diff-00.png",
+          "sha256": "5dc6d9b7e1795a766ea4e462a4e0626fbee05cd0bee0c6ab989a6b89bd3e3cd4",
+          "bytes": 65763,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-diff-03.png",
+          "sha256": "38e9a1ec3574c38fc26426bc02f2de3bec25bfc98f5dba95200da681ef106e42",
+          "bytes": 58888,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              643.25
+            ],
+            "min": [
+              247.0,
+              483.25
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-json-diff-03.png",
+          "sha256": "38e9a1ec3574c38fc26426bc02f2de3bec25bfc98f5dba95200da681ef106e42",
+          "bytes": 58888,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              643.25
+            ],
+            "min": [
+              247.0,
+              483.25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json-diff",
+      "profile": "narrow-dark",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "Original and revised JSON inputs have distinct labels and visible boundaries.",
+        "Patch output shows its middle/end in a nested scroll viewport; the first remove operation is above the captured region. The manifest now correctly records fully_visible=false.",
+        "Copy and Save fit; inappropriate Use as input action is absent.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            328.8125,
+            506.375
+          ],
+          "min": [
+            31.1875,
+            259.1875
+          ]
+        },
+        "clip": {
+          "max": [
+            329.0,
+            506.65625
+          ],
+          "min": [
+            31.0,
+            346.65625
+          ]
+        },
+        "fully_visible": false,
+        "visible_bounds": {
+          "max": [
+            328.8125,
+            506.375
+          ],
+          "min": [
+            31.1875,
+            346.65625
+          ]
+        }
+      },
+      "result_capture_scope": "Partial preview editor inside the actual nested output viewport; output beginning and end are not both verified visually.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-diff-00.png",
+          "sha256": "2e5164065f98ed4d7a06554c5908ffb9696f4a957f40fe3ea1579f9accbc033f",
+          "bytes": 31830,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-diff-01.png",
+          "sha256": "3907c37faa51d953dec5e246d6b5f9480d79732f4c544ff16f3e514e97d91541",
+          "bytes": 30792,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-diff-01.png",
+          "sha256": "3907c37faa51d953dec5e246d6b5f9480d79732f4c544ff16f3e514e97d91541",
+          "bytes": 30792,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-diff-03.png",
+          "sha256": "c70bebdbc2987f9d0a79f511452310a1a26a08ca64ec0f903dda6dd1f1fc01da",
+          "bytes": 25227,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              506.65625
+            ],
+            "min": [
+              31.0,
+              346.65625
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-json-diff-03.png",
+          "sha256": "c70bebdbc2987f9d0a79f511452310a1a26a08ca64ec0f903dda6dd1f1fc01da",
+          "bytes": 25227,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              506.65625
+            ],
+            "min": [
+              31.0,
+              346.65625
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "curl-generator",
+      "profile": "desktop-light",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "URL uses a compact input; Method, Headers and Raw text body remain distinct. The narrow body label wraps within its card.",
+        "The narrow form needs the recorded field:body scroll position to show all body controls; the fixed Run footer remains separate.",
+        "The three-line generated cURL command is fully visible for this fixture; Copy and Save fit; Use as input is absent. No command was executed by this review.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            924.8125,
+            643.1875
+          ],
+          "min": [
+            247.1875,
+            578.40625
+          ]
+        },
+        "clip": {
+          "max": [
+            925.0,
+            678.0
+          ],
+          "min": [
+            247.0,
+            578.3125
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            924.8125,
+            643.1875
+          ],
+          "min": [
+            247.1875,
+            578.40625
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-curl-generator-00.png",
+          "sha256": "10d6d94f5e6ed759c43c0536500a5fba103373bcbe08860f78251607dfb67ac0",
+          "bytes": 70215,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-curl-generator-00.png",
+          "sha256": "10d6d94f5e6ed759c43c0536500a5fba103373bcbe08860f78251607dfb67ac0",
+          "bytes": 70215,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-curl-generator-00.png",
+          "sha256": "10d6d94f5e6ed759c43c0536500a5fba103373bcbe08860f78251607dfb67ac0",
+          "bytes": 70215,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-curl-generator-03.png",
+          "sha256": "2e936e29b43a3156202800a10bef9444dd834af03e327a988e35971e3eb2124d",
+          "bytes": 60925,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              578.3125
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-curl-generator-03.png",
+          "sha256": "2e936e29b43a3156202800a10bef9444dd834af03e327a988e35971e3eb2124d",
+          "bytes": 60925,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              578.3125
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "curl-generator",
+      "profile": "narrow-dark",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "URL uses a compact input; Method, Headers and Raw text body remain distinct. The narrow body label wraps within its card.",
+        "The narrow form needs the recorded field:body scroll position to show all body controls; the fixed Run footer remains separate.",
+        "The three-line generated cURL command is fully visible for this fixture; Copy and Save fit; Use as input is absent. No command was executed by this review.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            442.40625
+          ]
+        },
+        "clip": {
+          "max": [
+            329.0,
+            542.53125
+          ],
+          "min": [
+            31.0,
+            442.53125
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            442.53125
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-curl-generator-00.png",
+          "sha256": "54608eff9c98aede4ee0cf3e649ee10b6fb5b53b82c73da583ae5678284fe9fe",
+          "bytes": 35314,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-curl-generator-01.png",
+          "sha256": "a8f9619de704baf4c7d961dc0b8a1e17727c6de5254e2a75445f5259a6792909",
+          "bytes": 36703,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "field:body",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-curl-generator-02.png",
+          "sha256": "dd984026f524a29f43a62856d46c19d6b0ce36426dd9f207ab11fd3af6d6fcc5",
+          "bytes": 22174,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-curl-generator-02.png",
+          "sha256": "dd984026f524a29f43a62856d46c19d6b0ce36426dd9f207ab11fd3af6d6fcc5",
+          "bytes": 22174,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-curl-generator-04.png",
+          "sha256": "b79eafb3736bec8fe40350a9730f8cfb59faea3413f9a80c640bd2213c6b0fb0",
+          "bytes": 25890,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              542.53125
+            ],
+            "min": [
+              31.0,
+              442.53125
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-curl-generator-04.png",
+          "sha256": "b79eafb3736bec8fe40350a9730f8cfb59faea3413f9a80c640bd2213c6b0fb0",
+          "bytes": 25890,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              542.53125
+            ],
+            "min": [
+              31.0,
+              442.53125
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "semver-calculator",
+      "profile": "desktop-light",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "Version and Operation controls are visible; the irrelevant comparison-version field is hidden for Bump patch.",
+        "The 1.2.4 result is visibly complete and Copy, Save and Use as input fit both profiles.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            924.8125,
+            590.25
+          ],
+          "min": [
+            247.1875,
+            556.0
+          ]
+        },
+        "clip": {
+          "max": [
+            925.0,
+            663.40625
+          ],
+          "min": [
+            247.0,
+            555.75
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            924.8125,
+            590.25
+          ],
+          "min": [
+            247.1875,
+            556.0
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-semver-calculator-00.png",
+          "sha256": "59f0e0144edbbff8c19bd26726974ce80fbeb7af36a2f0caad2101552527e993",
+          "bytes": 66237,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-semver-calculator-00.png",
+          "sha256": "59f0e0144edbbff8c19bd26726974ce80fbeb7af36a2f0caad2101552527e993",
+          "bytes": 66237,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-semver-calculator-00.png",
+          "sha256": "59f0e0144edbbff8c19bd26726974ce80fbeb7af36a2f0caad2101552527e993",
+          "bytes": 66237,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-semver-calculator-03.png",
+          "sha256": "34344743091588dd036c54c3798c085c9c0fa1a1c4119e4d6224658f4a853ad7",
+          "bytes": 67530,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              663.40625
+            ],
+            "min": [
+              247.0,
+              555.75
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-semver-calculator-03.png",
+          "sha256": "34344743091588dd036c54c3798c085c9c0fa1a1c4119e4d6224658f4a853ad7",
+          "bytes": 67530,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              663.40625
+            ],
+            "min": [
+              247.0,
+              555.75
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "semver-calculator",
+      "profile": "narrow-dark",
+      "review_status": "reviewed within captured viewport",
+      "observations": [
+        "Version and Operation controls are visible; the irrelevant comparison-version field is hidden for Bump patch.",
+        "The 1.2.4 result is visibly complete and Copy, Save and Use as input fit both profiles.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            459.1875
+          ]
+        },
+        "clip": {
+          "max": [
+            329.0,
+            558.0
+          ],
+          "min": [
+            31.0,
+            459.34375
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            459.34375
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "synthetic nonsecret fixture result retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-semver-calculator-00.png",
+          "sha256": "c9dfef5a29fb6d360c1dc30be34c0561465d86458f4aa68a22a1ce3a6795de9a",
+          "bytes": 33350,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-semver-calculator-01.png",
+          "sha256": "3a575fffa599bf66ad29026e5206461090fe1e6785fcdd19708fdd03dca795c1",
+          "bytes": 34971,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-semver-calculator-01.png",
+          "sha256": "3a575fffa599bf66ad29026e5206461090fe1e6785fcdd19708fdd03dca795c1",
+          "bytes": 34971,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-semver-calculator-03.png",
+          "sha256": "8e06971bffd27ed60e98ab10179522e6cc58a5f7fe4c4822ad08cf3586ca6628",
+          "bytes": 21599,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              558.0
+            ],
+            "min": [
+              31.0,
+              459.34375
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-semver-calculator-03.png",
+          "sha256": "8e06971bffd27ed60e98ab10179522e6cc58a5f7fe4c4822ad08cf3586ca6628",
+          "bytes": 21599,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              558.0
+            ],
+            "min": [
+              31.0,
+              459.34375
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "decrypt-text",
+      "profile": "desktop-light",
+      "review_status": "input/form reviewed; secret result withheld",
+      "observations": [
+        "The synthetic encrypted envelope wraps in narrow view; its input and key labels remain readable.",
+        "The Base64 key is visually masked by bullets in all retained form views.",
+        "Secret result and result-action pixels were not retained and were not visually reviewed. Only manifest geometry and recorded engine checks support those states.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            924.8125,
+            643.0625
+          ],
+          "min": [
+            247.1875,
+            608.8125
+          ]
+        },
+        "clip": {
+          "max": [
+            925.0,
+            678.0
+          ],
+          "min": [
+            247.0,
+            608.71875
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            924.8125,
+            643.0625
+          ],
+          "min": [
+            247.1875,
+            608.8125
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "not retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-decrypt-text-00.png",
+          "sha256": "193cbd0e10c5f5b9588e596859d0527fbbbdf1c83f6c23614ab86b5d07e496b7",
+          "bytes": 71866,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-decrypt-text-00.png",
+          "sha256": "193cbd0e10c5f5b9588e596859d0527fbbbdf1c83f6c23614ab86b5d07e496b7",
+          "bytes": 71866,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-decrypt-text-00.png",
+          "sha256": "193cbd0e10c5f5b9588e596859d0527fbbbdf1c83f6c23614ab86b5d07e496b7",
+          "bytes": 71866,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              608.71875
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              608.71875
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "decrypt-text",
+      "profile": "narrow-dark",
+      "review_status": "input/form reviewed; secret result withheld",
+      "observations": [
+        "The synthetic encrypted envelope wraps in narrow view; its input and key labels remain readable.",
+        "The Base64 key is visually masked by bullets in all retained form views.",
+        "Secret result and result-action pixels were not retained and were not visually reviewed. Only manifest geometry and recorded engine checks support those states.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            459.1875
+          ]
+        },
+        "clip": {
+          "max": [
+            329.0,
+            558.0
+          ],
+          "min": [
+            31.0,
+            458.96875
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            328.8125,
+            507.1875
+          ],
+          "min": [
+            31.1875,
+            459.1875
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "not retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-decrypt-text-00.png",
+          "sha256": "134a76f59bcb63482b430b5b29c7b692e2120a2127ad364d07ec839d16fb31a7",
+          "bytes": 37835,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-decrypt-text-01.png",
+          "sha256": "08fdb61fa0558c4ab40625ab92e14174af8cf194c9f9eeb226b5908ecc42b25b",
+          "bytes": 37390,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-decrypt-text-01.png",
+          "sha256": "08fdb61fa0558c4ab40625ab92e14174af8cf194c9f9eeb226b5908ecc42b25b",
+          "bytes": 37390,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              558.0
+            ],
+            "min": [
+              31.0,
+              458.96875
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              558.0
+            ],
+            "min": [
+              31.0,
+              458.96875
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "encrypt-text",
+      "profile": "desktop-light",
+      "review_status": "input/form reviewed; secret result withheld",
+      "observations": [
+        "Plaintext label, description and masked key field fit both profiles. The synthetic accented text and globe glyph render without a missing-glyph box.",
+        "The Base64 key remains visually masked in all retained form views.",
+        "Secret result and result-action pixels were not retained and were not visually reviewed. Only manifest geometry and recorded engine checks support those states.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            924.8125,
+            643.21875
+          ],
+          "min": [
+            247.1875,
+            608.8125
+          ]
+        },
+        "clip": {
+          "max": [
+            925.0,
+            678.0
+          ],
+          "min": [
+            247.0,
+            608.75
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            924.8125,
+            643.21875
+          ],
+          "min": [
+            247.1875,
+            608.8125
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "not retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-encrypt-text-00.png",
+          "sha256": "4d96358d431864caf080c78a6f7b44b1d839fe28a96c2ddf0ac157b321936b82",
+          "bytes": 68003,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-encrypt-text-00.png",
+          "sha256": "4d96358d431864caf080c78a6f7b44b1d839fe28a96c2ddf0ac157b321936b82",
+          "bytes": 68003,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/desktop-light-encrypt-text-00.png",
+          "sha256": "4d96358d431864caf080c78a6f7b44b1d839fe28a96c2ddf0ac157b321936b82",
+          "bytes": 68003,
+          "dimensions": [
+            1200,
+            950
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              608.75
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              925.0,
+              678.0
+            ],
+            "min": [
+              247.0,
+              608.75
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "encrypt-text",
+      "profile": "narrow-dark",
+      "review_status": "input/form reviewed; secret result withheld",
+      "observations": [
+        "Plaintext label, description and masked key field fit both profiles. The synthetic accented text and globe glyph render without a missing-glyph box.",
+        "The Base64 key remains visually masked in all retained form views.",
+        "Secret result and result-action pixels were not retained and were not visually reviewed. Only manifest geometry and recorded engine checks support those states.",
+        "Visible controls do not overlap the fixed Run footer. No missing-icon warning, horizontal form overflow or new blocking layout defect observed."
+      ],
+      "result_visibility": {
+        "bounds": {
+          "max": [
+            328.8125,
+            507.21875
+          ],
+          "min": [
+            31.1875,
+            442.40625
+          ]
+        },
+        "clip": {
+          "max": [
+            329.0,
+            542.15625
+          ],
+          "min": [
+            31.0,
+            442.15625
+          ]
+        },
+        "fully_visible": true,
+        "visible_bounds": {
+          "max": [
+            328.8125,
+            507.21875
+          ],
+          "min": [
+            31.1875,
+            442.40625
+          ]
+        }
+      },
+      "result_capture_scope": "Entire preview editor fits the actual nested output viewport; output may still be application-truncated.",
+      "engine_check_recorded_by_capture": "passed: real UI Run, result/fixture checks and result-action reachability",
+      "secret_output_policy": "not retained",
+      "views": [
+        {
+          "anchor": "form-top",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-encrypt-text-00.png",
+          "sha256": "c97797386bc53f2275f1a16abe44dcf4fb62a8d98004e4b2977dbae7e6031ed2",
+          "bytes": 33012,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "primary-input",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-encrypt-text-01.png",
+          "sha256": "a10f56ad4b71361830277ed91355b9311a43ef8c4d3b89c28cac96d5aaa0da14",
+          "bytes": 32526,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": false,
+          "review_method": "view_image"
+        },
+        {
+          "anchor": "run-action",
+          "rendered": true,
+          "retained": true,
+          "path": "artifacts/utilities-form-design/review-05/narrow-dark-encrypt-text-01.png",
+          "sha256": "a10f56ad4b71361830277ed91355b9311a43ef8c4d3b89c28cac96d5aaa0da14",
+          "bytes": 32526,
+          "dimensions": [
+            450,
+            800
+          ],
+          "reused_identical_frame": true,
+          "review_method": "verified reference to already visually inspected exact image"
+        },
+        {
+          "anchor": "result",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              542.15625
+            ],
+            "min": [
+              31.0,
+              442.15625
+            ]
+          }
+        },
+        {
+          "anchor": "result-actions",
+          "rendered": true,
+          "retained": false,
+          "review_method": "no visual review: pixels intentionally not retained",
+          "reason": "Secret-bearing output rendered and discarded without saving pixels, text or a result hash.",
+          "actual_result_clip": {
+            "max": [
+              329.0,
+              542.15625
+            ],
+            "min": [
+              31.0,
+              442.15625
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

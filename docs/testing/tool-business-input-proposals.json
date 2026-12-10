@@ -1,0 +1,622 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "status": "hypothesis_not_confirmed_no_primary_input_fix_needed",
+  "scope": "Read-only metadata/parser/shared-control review of all 17 registered Business tools; no screenshots, Cargo or native execution in this task.",
+  "finding": "All 17 tools are parameter-only. Both Business tool factories set input_label and input_hint to empty strings; neither TOOLS table overrides them. Consequently the primary-input branch is never rendered. Every numeric operand already uses a single-line option TextEdit.",
+  "production_change_recommendation": "Do not add a blanket Business category branch solely to fix this hypothesis. It would be bypassed by the existing empty-label guard and could mask future tools with different contracts.",
+  "compact_input_policy": {
+    "current_business_tools": "No primary input editor; render Number fields as existing bounded single-line exact-text entry and Choice fields as labelled selection controls.",
+    "future_nonempty_business_input": "Classify explicitly by actual input contract and ID; scalar numeric operands may use compact input, while lists/records remain multiline. Do not infer scalar input solely from the Business category.",
+    "labels": "There are no ambiguous primary Input labels among the current 17 Business tools. Preserve the existing operand-specific option labels listed below.",
+    "do_not_change": [
+      "Do not introduce an artificial primary amount field or duplicate existing operands.",
+      "Do not coerce decimals through floating-point widgets or locale currency formatting.",
+      "Do not replace labels/defaults/option keys without a demonstrated ambiguity or parser requirement.",
+      "Keep current error validation, same-currency assumptions and bounds."
+    ]
+  },
+  "source_evidence": {
+    "business_factory": "crates/local-tools/src/business.rs:24\u201333; input_label/input_hint are empty. All ten entries call this factory without override.",
+    "business_parser": "business.rs::run rejects !input.trim().is_empty(); decimal() rejects embedded whitespace, signs, separators/exponents and precision/range violations.",
+    "business_metrics_factory": "crates/local-tools/src/business_metrics.rs::tool also supplies empty primary metadata for all seven entries.",
+    "business_metrics_parser": "business_metrics.rs::run rejects non-whitespace primary text and limits option strings to 64 bytes; decimal parser handles field-specific precision/ranges.",
+    "host_primary_guard": "utilities_form_style.rs::single_line_input returns false immediately for empty input_label; utilities.rs::tool_ui skips the entire primary editor when label is empty.",
+    "host_options": "utilities.rs::tool_option_ui renders FieldKind::Text | Number | Secret through TextEdit::singleline; salary basis uses Choice."
+  },
+  "checks": {
+    "business_ids_reviewed": 17,
+    "nonempty_primary_inputs": 0,
+    "number_fields": 41,
+    "choice_fields": 1,
+    "multiline_fields": 0,
+    "source_only": true
+  },
+  "source_sha256": {
+    "crates/local-tools/src/business.rs": "d97d26cc2659be69e8cdc6908b03155fe20ad80557d93361f9828dcf73452870",
+    "crates/local-tools/src/business_metrics.rs": "4593e7b0491c0b6894c931b7633dbb641914f14dcfbc6e5f2e2359bc02867d16",
+    "src/utilities_form_style.rs": "f08289dec37797d24ddd2cebe1f29d1866d018846eb89486002e22d1ab6891d9",
+    "src/utilities.rs": "5ab6e2a72f23590e7ecb711e527aa9c10076f395b94b755ad2b2e887977b6189"
+  },
+  "tools": [
+    {
+      "id": "discount-calculator",
+      "name": "Discount Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 34,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "price",
+          "label": "Original price",
+          "default": "100.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "rate",
+          "label": "Discount (%)",
+          "default": "20",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "tip-calculator",
+      "name": "Tip Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 43,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "bill",
+          "label": "Bill amount",
+          "default": "100.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "rate",
+          "label": "Tip (%)",
+          "default": "15",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "split-bill",
+      "name": "Split Bill Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 52,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "total",
+          "label": "Total to split",
+          "default": "100.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "people",
+          "label": "Number of people",
+          "default": "3",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "unit-price",
+      "name": "Unit Price Comparison",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 61,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "price_a",
+          "label": "Price A",
+          "default": "10.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "quantity_a",
+          "label": "Quantity A (same unit as B)",
+          "default": "2",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "price_b",
+          "label": "Price B",
+          "default": "12.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "quantity_b",
+          "label": "Quantity B",
+          "default": "3",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "commission-calculator",
+      "name": "Commission Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 72,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "sales",
+          "label": "Sales amount",
+          "default": "1000.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "rate",
+          "label": "Commission (%)",
+          "default": "5",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "markup-calculator",
+      "name": "Markup Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 81,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "cost",
+          "label": "Cost",
+          "default": "80.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "rate",
+          "label": "Markup on cost (%)",
+          "default": "25",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "profit-margin",
+      "name": "Profit Margin Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 90,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "revenue",
+          "label": "Revenue",
+          "default": "100.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "default": "80.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "break-even-calculator",
+      "name": "Break-even Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 99,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "fixed",
+          "label": "Fixed cost",
+          "default": "1000.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "price",
+          "label": "Selling price per unit",
+          "default": "25.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "variable",
+          "label": "Variable cost per unit",
+          "default": "10.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "cpc-calculator",
+      "name": "Cost per Click Calculator",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 109,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "spend",
+          "label": "Campaign spend",
+          "default": "125.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "clicks",
+          "label": "Clicks",
+          "default": "200",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "cpm-calculator",
+      "name": "Cost per Thousand Impressions",
+      "metadata_source": "crates/local-tools/src/business.rs",
+      "metadata_line": 118,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "spend",
+          "label": "Campaign spend",
+          "default": "125.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "impressions",
+          "label": "Impressions",
+          "default": "50000",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "conversion-rate",
+      "name": "Conversion Rate Calculator",
+      "metadata_source": "crates/local-tools/src/business_metrics.rs",
+      "metadata_line": 34,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "converted",
+          "label": "Unique converted visitors",
+          "default": "25",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "visitors",
+          "label": "Total unique visitors",
+          "default": "1000",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "ctr-calculator",
+      "name": "Click-through Rate Calculator",
+      "metadata_source": "crates/local-tools/src/business_metrics.rs",
+      "metadata_line": 43,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "clicks",
+          "label": "Counted clicks",
+          "default": "50",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "impressions",
+          "label": "Impressions",
+          "default": "10000",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "name": "Freelance Rate Calculator",
+      "metadata_source": "crates/local-tools/src/business_metrics.rs",
+      "metadata_line": 52,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "income",
+          "label": "Annual income target before tax",
+          "default": "60000.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "costs",
+          "label": "Annual business costs",
+          "default": "12000.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "hours",
+          "label": "Working hours per week (0.01\u2013168)",
+          "default": "40",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "weeks",
+          "label": "Working weeks per year (1\u201352)",
+          "default": "48",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "billable",
+          "label": "Billable share of working hours (%)",
+          "default": "75",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "salary-calculator",
+      "name": "Hourly and Annual Pay Calculator",
+      "metadata_source": "crates/local-tools/src/business_metrics.rs",
+      "metadata_line": 64,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "amount",
+          "label": "Gross pay amount",
+          "default": "25.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "basis",
+          "label": "Amount is",
+          "default": "Hourly",
+          "kind": "Choice",
+          "choices": [
+            "Hourly",
+            "Annual"
+          ],
+          "current_control": "labelled ComboBox"
+        },
+        {
+          "key": "hours",
+          "label": "Paid hours per week (0.01\u2013168)",
+          "default": "40",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "weeks",
+          "label": "Paid weeks per year (1\u201352)",
+          "default": "52",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "revenue-calculator",
+      "name": "Revenue Calculator",
+      "metadata_source": "crates/local-tools/src/business_metrics.rs",
+      "metadata_line": 80,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "price",
+          "label": "Price per unit",
+          "default": "19.99",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "units",
+          "label": "Whole units sold",
+          "default": "250",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "roas-calculator",
+      "name": "Return on Ad Spend",
+      "metadata_source": "crates/local-tools/src/business_metrics.rs",
+      "metadata_line": 89,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "revenue",
+          "label": "Revenue attributed to the campaign",
+          "default": "10000.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "spend",
+          "label": "Ad spend",
+          "default": "2500.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    },
+    {
+      "id": "roi-calculator",
+      "name": "Return on Investment",
+      "metadata_source": "crates/local-tools/src/business_metrics.rs",
+      "metadata_line": 98,
+      "category": "Business",
+      "input_label": "",
+      "input_hint": "",
+      "primary_input_needed": false,
+      "primary_label_proposal": null,
+      "compact_primary_rule": "Do not render a primary input editor; all operands are explicit option fields.",
+      "fields": [
+        {
+          "key": "value",
+          "label": "Final total value, including principal",
+          "default": "12500.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        },
+        {
+          "key": "cost",
+          "label": "Initial investment cost",
+          "default": "10000.00",
+          "kind": "Number",
+          "current_control": "single-line exact text entry"
+        }
+      ],
+      "proposed_change": "None for primary input classification or labels. Preserve existing single-line Number controls and salary basis Choice.",
+      "parser_contract": "Non-whitespace primary input is rejected. Each supplied number is parsed from its named option as bounded exact decimal/integer data; values are not free-form multiline text."
+    }
+  ],
+  "test_proposal": {
+    "needed_for_this_hypothesis": "No new rebuild or targeted correction required. Existing all-form checks cover these parameter controls; preserve them.",
+    "optional_metadata_regression": "If desired when the parent next builds, assert all current Business entries have empty primary labels and only Number/Choice fields, and that a named parameter Number control remains a single-line accessible text input. Avoid tests that claim future Business tools must always be numeric."
+  },
+  "limitations": [
+    "No all-option/native visual acceptance is claimed.",
+    "This receipt does not resolve unrelated Business result presentation, negative/undefined-result display or arithmetic validation concerns.",
+    "Only this JSON file was created; production source was not edited."
+  ]
+}

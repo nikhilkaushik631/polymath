@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-11",
+  "status": "tiny_synthetic_staging_checks_passed",
+  "tests": 12,
+  "exit_code": 0,
+  "seconds": 0.378,
+  "log": "artifacts/dmg-staging-validation/tests-final.log",
+  "log_sha256": "5286af89a6bdf55057415135ce72d509720b39f3a9daf81af38fd073ac8ccd91",
+  "source_sha256": {
+    "packaging/build-dmg.sh": "b5879317ca3aadeac0a76b6a06eb3536ad4a85b8ed63f2188f88803849a172c6",
+    "packaging/stage_dmg.py": "4edf2b1d16f61a787071269d7fd27d8383d4f1a06096f3d5fcb580851c7736ef",
+    "tests/dmg_staging_test.py": "cd1fa6dc705203d09953c9734363095399dadf626b0a91c8913234c6c7bc0dd1"
+  },
+  "local_api_evidence": [
+    "macOS cp(1): -c uses clonefile but silently falls back to copying; deliberately not used.",
+    "macOS copyfile(3): COPYFILE_CLONE_FORCE fails when unsupported; ACL needs explicit flag, symlinks use NOFOLLOW.",
+    "Local SDK /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/copyfile.h supplies bit values.",
+    "macOS clonefile(2): COW writes modify only the written file; directory cloning discouraged, so files are cloned individually.",
+    "Darwin sys/acl.h ACL_TYPE_EXTENDED=0x100; acl_set_link_np changes the link itself, allowing owned cleanup without following symlink targets."
+  ],
+  "checks": [
+    "Actual APFS forced clone, distinct inodes and independent data/mode/xattr mutation.",
+    "Preserved ACL, xattrs, resource fork, file timestamp/mode, directory xattr, internal/external/dangling symlinks.",
+    "Actual ditto fallback preserves metadata and independent copies after injected unsupported-clone error.",
+    "Fallback refuses insufficient disk before invoking ditto; partial clone is removed.",
+    "I/O failure never triggers fallback; failed fallback removes only owned partial tree.",
+    "Existing destinations, inside-source destination and FIFO are refused; initial low-space gate creates nothing.",
+    "Tiny synthetic bundle signed ad hoc; original and clone pass codesign --verify --strict --deep.",
+    "Shell syntax and scoped diff whitespace check passed.",
+    "Failure after copying a0500directory with deny-delete/deny-delete-child ACL cleans the stage; original mode, ACL and resource bytes remain unchanged.",
+    "Successful-stage CLI cleanup preserves external symlink targets.",
+    "Source identity/size/timestamp/payload change before fallback prevents ditto; change after clone rejects and removes staging."
+  ],
+  "limits": [
+    "No actual Polymath bundle was copied/signed and no DMG was created or mounted.",
+    "Cross-filesystem/non-APFS clone failure is injected; full fallback uses the real ditto tool on tiny local fixtures.",
+    "Free-space checks are phase gates, not OS quotas; concurrent disk use and hdiutil workspace remain variable.",
+    "A cold optimized build still requires its own storage budget and final release/native/security gates.",
+    "Source must stay frozen: snapshot checks detect changed identity, size, mtime/ctime, mode, ownership, flags and attribute lengths, but do not promise protection against hostile concurrent ancestor-path swaps.",
+    "Cleanup is for the caller-owned disposable stage; it is not a general-purpose untrusted-directory deletion API."
+  ],
+  "storage": {
+    "test_fixture_scope": "Tiny synthetic resource files plus copied /bin/echo, temporary directories cleaned by unittest.",
+    "no_cargo": true,
+    "no_app_launch": true,
+    "no_existing_artifact_cleanup": true
+  },
+  "previous_eight_test_report": {
+    "path": "artifacts/dmg-staging-validation/report.json",
+    "sha256": "75f8bca8b6a5a33bd87851b77f48f558323c12fdb6682e409f0070e1c671bfea"
+  },
+  "review_observation": {
+    "time": "2026-12-11T02:26:50.167162+05:30",
+    "free_bytes": 9383075840,
+    "source_and_log_hashes_rechecked": true
+  },
+  "origin_report": {
+    "path": "artifacts/dmg-staging-validation/final-report.json",
+    "sha256": "5c6da1795dfc670120b5f6c6d8496ea9d2640c32d4362d2be7e3d9b63eda4b2b"
+  }
+}

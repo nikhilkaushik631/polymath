@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-11",
+  "scope": "Four assigned Design generators, both profiles, every retained manifest anchor; duplicate-frame anchors viewed once. Not an all-tool human review.",
+  "manifest": "artifacts/utilities-form-design/design-resize-final/manifest.json",
+  "manifest_sha256": "64bbd2934fce539dd731f039eae5d72742e3b0d253ccf5258e0ebc83af835dd6",
+  "capture_status": "rendered_pending_human_review",
+  "test_executable_sha256": "25db0300d830fd00288b8bd256ef125448cf46a8492f94909795e8e0d87b1a5e",
+  "method": "Opened all28 unique PNGs via view_image and independently verified their SHA-256 against the manifest. No builds, native input, app launches or production edits.",
+  "tool_count": 4,
+  "profile_count": 8,
+  "unique_images_viewed": 28,
+  "anchors_covered": 48,
+  "profiles": {
+    "desktop-light": "1200x950 pixels,960x760 logical",
+    "narrow-dark": "450x800 pixels,360x640 logical"
+  },
+  "scale": 1.25,
+  "overall_status": "no_blocking_visual_issue_in_captured_states",
+  "resolved": [
+    "Empty/stale results use a compact instructional strip instead of consuming approximately half the form.",
+    "Narrow primary inputs are visible before scrolling in all four assigned tools.",
+    "Real Code results retain Preview/Code and export actions plus a visible resize grip; Run remains in the separate footer."
+  ],
+  "remaining_observations": [
+    {
+      "severity": "minor",
+      "id": "css-pattern-generator",
+      "description": "The Pattern group heading immediately repeats the Pattern field label. This is slightly redundant but neither obscures nor mislabels the dropdown.",
+      "evidence": "narrow-dark-css-pattern-generator-02.png"
+    },
+    {
+      "severity": "limitation",
+      "id": "glassmorphism-generator",
+      "description": "Long narrow Code is only partially visible within its scroll viewport. This review does not claim the entire generated CSS is simultaneously visible."
+    }
+  ],
+  "limitations": [
+    "These are synthetic GPU egui captures; native WebView rendering, actual mouse/trackpad resize and macOS window behavior were not inspected.",
+    "The captures show Code, not live CSS previews. Do not infer blur/shadow/pattern rendering from them.",
+    "The divider grip is visually present; resize and focus behavior rely on separate behavioral tests, not screenshots.",
+    "Open dropdowns, error states and alternate options are outside these images.",
+    "No security, Android/APK, DMG or clipboard/export acceptance is implied."
+  ],
+  "reviews": [
+    {
+      "id": "css-blob-generator",
+      "profile": "desktop-light",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-css-blob-generator-00.png",
+          "sha256": "5d961b017dfbf29b2915b172b31afa66cff465416d1486897c71408e7a8f7ce9",
+          "anchors": [
+            "form-top",
+            "primary-input",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-css-blob-generator-03.png",
+          "sha256": "ad41dc86600ee6c82ed6623a41378aba11001d8a5222a7331036972f9404742d",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "The corner-percentage editor is fully visible in the initial narrow form; blank result space is reduced to a two-line notice.",
+        "Geometry and fill fields remain separated and readable in scrolled views. Desktop width/height fields align.",
+        "The generated short CSS is fully visible in the pictured Code view at both widths. The result grip and all actions are visible."
+      ]
+    },
+    {
+      "id": "css-blob-generator",
+      "profile": "narrow-dark",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-blob-generator-00.png",
+          "sha256": "3dbd48b3bddbd34db73d05ecdb53e624cdb891cdf42917577895a9c2dce5fa2a",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-blob-generator-01.png",
+          "sha256": "030bedd653c352092757b964d5f6292e39856d0bcd5c89985b245972b2481535",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-blob-generator-02.png",
+          "sha256": "011ad74cd0ddad55a8266ceefe803fc905a3d2f761e0d35f886761520b871e8a",
+          "anchors": [
+            "field:height",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-blob-generator-04.png",
+          "sha256": "f3fdcb5f9ad02b6a84b492cc06bea775231dc7f6f6ce771ae9c2ba2eb7e697e4",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "The corner-percentage editor is fully visible in the initial narrow form; blank result space is reduced to a two-line notice.",
+        "Geometry and fill fields remain separated and readable in scrolled views. Desktop width/height fields align.",
+        "The generated short CSS is fully visible in the pictured Code view at both widths. The result grip and all actions are visible."
+      ]
+    },
+    {
+      "id": "css-pattern-generator",
+      "profile": "desktop-light",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-css-pattern-generator-00.png",
+          "sha256": "766c840fc1ed6761d72be9ad467c71db7146a34f62bcafcedfda7b95812b9351",
+          "anchors": [
+            "form-top",
+            "primary-input",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-css-pattern-generator-03.png",
+          "sha256": "9fa3e6d14422611c94ce7f694de25f976d7dea52fbd668b7a2b8badd456c47ce",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "Foreground input and its labeled swatch fit the initial narrow form. Background, pattern and geometry options remain readable while scrolling.",
+        "Desktop option pairs align; the focused Thickness field has a visible outline in the narrow Angle capture.",
+        "Generated Code wraps without horizontal overflow; Copy result and Save result fit the two-row narrow toolbar."
+      ]
+    },
+    {
+      "id": "css-pattern-generator",
+      "profile": "narrow-dark",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-pattern-generator-00.png",
+          "sha256": "f501ae444361a88e1ce9010180bb909121933e78eb75eec939654df9dca83f14",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-pattern-generator-01.png",
+          "sha256": "cdad974f59ad8b64885bcd699c001f549fe4e122ce6b81713c4bf36a151c3b22",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-pattern-generator-02.png",
+          "sha256": "4552d3939d6c507f3a531a9d6fc07a0d22c1bb15098078ae7e9eab90fcd5ccf5",
+          "anchors": [
+            "field:pattern"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-pattern-generator-03.png",
+          "sha256": "3caa5966d0c3f605f813c66a9fdfc0e377fd274831a199558c4c076189fdc2ca",
+          "anchors": [
+            "field:angle",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-css-pattern-generator-05.png",
+          "sha256": "0602ee1b4fa4482d4dd01c6762b5027a16d9d33c521a0aad7d7424c5c421964c",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "Foreground input and its labeled swatch fit the initial narrow form. Background, pattern and geometry options remain readable while scrolling.",
+        "Desktop option pairs align; the focused Thickness field has a visible outline in the narrow Angle capture.",
+        "Generated Code wraps without horizontal overflow; Copy result and Save result fit the two-row narrow toolbar."
+      ]
+    },
+    {
+      "id": "glassmorphism-generator",
+      "profile": "desktop-light",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-glassmorphism-generator-00.png",
+          "sha256": "5ae566a39e170bbcb49ed768b8f2d87950c705feeb53e582aeb64e987681910c",
+          "anchors": [
+            "form-top",
+            "primary-input",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-glassmorphism-generator-03.png",
+          "sha256": "c2720522c16cd90e969b7be62678923ab81a55bca6d2d80b7a37dfecc7e2e896",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "Tint input/swatches are clear and the compact pre-run notice leaves substantially more height for effect options.",
+        "All effect and fallback fields are readable across the scrolled anchors, with visible focused Corner radius outline.",
+        "Result actions and resize grip remain visible. Desktop Code is readable; narrow Code shows a bounded, internally scrolled excerpt with partial lines at viewport boundaries."
+      ]
+    },
+    {
+      "id": "glassmorphism-generator",
+      "profile": "narrow-dark",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-glassmorphism-generator-00.png",
+          "sha256": "ecea8b75d1858889ebfffcb817672496e9ed00f183485e789d237985d719bfa0",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-glassmorphism-generator-01.png",
+          "sha256": "c14e857bdd41248fec460612a8c41108f499cf1c0e0cb9312edff5c386547e99",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-glassmorphism-generator-02.png",
+          "sha256": "ee9267939317a112d874ebd289b958037f1e72d12e1ed79fadd447613f72700e",
+          "anchors": [
+            "field:blur"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-glassmorphism-generator-03.png",
+          "sha256": "14d099900a54ddb5002f1f6c12de0371a6f72823e103e5f76ebf415d1ac7ef7c",
+          "anchors": [
+            "field:fallback",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-glassmorphism-generator-05.png",
+          "sha256": "eda7f865a2d5a92c376191950b4bb0d5467c29adbe12962c0c5a627e6c3b688f",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "Tint input/swatches are clear and the compact pre-run notice leaves substantially more height for effect options.",
+        "All effect and fallback fields are readable across the scrolled anchors, with visible focused Corner radius outline.",
+        "Result actions and resize grip remain visible. Desktop Code is readable; narrow Code shows a bounded, internally scrolled excerpt with partial lines at viewport boundaries."
+      ]
+    },
+    {
+      "id": "neumorphism-generator",
+      "profile": "desktop-light",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-neumorphism-generator-00.png",
+          "sha256": "f4877b4ce1311224bb44881ca66e55f2b2ea4af35683cd6b131709c8cb11cbed",
+          "anchors": [
+            "form-top",
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-neumorphism-generator-02.png",
+          "sha256": "2ef6563cbd218c60ffba5b4a6cfbe8a6a19411fdafc5ebfa9540fea4b6d76c7b",
+          "anchors": [
+            "field:radius",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/desktop-light-neumorphism-generator-04.png",
+          "sha256": "fd4dad073762273c4b44597ecbaf0bf9ec0cb0db8a0d3b4766afb1e9699eaee1",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "Surface input/swatches and Lighting controls are distinct; desktop pairs align and narrow controls stack.",
+        "The scrolled anchors expose light direction, distance, blur, intensity and corner radius without overlap.",
+        "Short generated Code fits the pictured result viewport in both profiles, with a visible grip and wrapped narrow action rows."
+      ]
+    },
+    {
+      "id": "neumorphism-generator",
+      "profile": "narrow-dark",
+      "status": "no_blocking_visual_issue_in_captured_states",
+      "images": [
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-neumorphism-generator-00.png",
+          "sha256": "dd0ca292d7eb92199ed9a7065a2fc0f7234943ec84d944e7fb46758e6beb9fbd",
+          "anchors": [
+            "form-top"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-neumorphism-generator-01.png",
+          "sha256": "353d221b9ab92ed7eefad3c92a15aeb215ab798cae680945d67fc171fa4e45a2",
+          "anchors": [
+            "primary-input"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-neumorphism-generator-02.png",
+          "sha256": "179d0326ca40c1ba219f615519480e5509c2b0f6ab68695352a60bea57647d7b",
+          "anchors": [
+            "field:light"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-neumorphism-generator-03.png",
+          "sha256": "2d37c1de8e2db0d985457ac1f89e5f8a22d6312c9ab0cbd0c516f6178553217d",
+          "anchors": [
+            "field:intensity",
+            "run-action"
+          ]
+        },
+        {
+          "path": "artifacts/utilities-form-design/design-resize-final/narrow-dark-neumorphism-generator-05.png",
+          "sha256": "354fa391944acbed5cdab345147ef5432768923136c0a7f36a7a83d30f958594",
+          "anchors": [
+            "result",
+            "result-actions"
+          ]
+        }
+      ],
+      "findings": [
+        "Surface input/swatches and Lighting controls are distinct; desktop pairs align and narrow controls stack.",
+        "The scrolled anchors expose light direction, distance, blur, intensity and corner radius without overlap.",
+        "Short generated Code fits the pictured result viewport in both profiles, with a visible grip and wrapped narrow action rows."
+      ]
+    }
+  ]
+}

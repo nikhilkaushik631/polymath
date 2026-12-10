@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "mode": "macOS candidate host control",
+  "binarySha256": "45a8b023f8383e34284600832fd94477919ce00d6dd0af025cac59bc1102f586",
+  "harnessSha256": "e30a61278c6d0f5ef1edc278b00e15612ed9038d682dcac741de794706b96cef",
+  "expectedCases": 364,
+  "expectedTools": 232,
+  "passedCases": 364,
+  "passedUniqueTools": 232,
+  "durationSeconds": 42.738,
+  "limitations": [
+    "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+    "No Android/Windows acceptance or security-audit clearance.",
+    "Synthetic local fixture inputs; no clipboard or external-network tool actions."
+  ],
+  "date": "2026-12-11",
+  "report": "artifacts/utilities-catalogue-smoke/run-3pqy1q8_/report.json",
+  "installerUpdated": false
+}

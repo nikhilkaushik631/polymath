@@ -1,30 +1,32 @@
 # Migration packaging
 
-Android source now targets **0.8.9-android-dev, version code 67**; portrait
-redesign validation is in progress and no 0.8.9 APK is available yet. The last
-verified deliveries remain the **0.8.8/code 66 APK** and **0.8.8/build 66 Mac
-DMG**. The installed egui app remains **0.8.6/build 64**. Source versions,
-verified packages and installed applications are separate; see
-[release records](RELEASES.md), [the APK receipt](validation/android-0.8.8.json)
-and [the Mac receipt](validation/macos-0.8.8.json).
+The latest recorded platform deliveries are **macOS 0.9.0/build 68**, **Android
+0.9.1/code 69** and **Windows 0.9.2/build 70**. The installed egui app remains
+**0.8.6/build 64**; the separate GPUI app is preserved. See the
+[release records](RELEASES.md), [Mac receipt](validation/macos-0.9.0.json),
+[APK receipt](validation/android-0.9.1.json) and
+[Windows receipt](validation/windows-0.9.2.json). Source versions, verified
+packages and installed applications are separate.
 
-## Pending Android portrait package
+## Next delivery: Mac first
 
-The 0.8.9 source revision covers the simpler header and File actions,
-contextual read-aloud/Raphael preview, explicit text selection, book-proportioned
-EPUB reading and portrait Images forms/dialogs. Native Android Video supports
-local MP4 trim, reorder, cuts and mute, with the restrictions documented in
-[Android](ANDROID.md). These source changes are not a delivered package claim.
+The next planned package is **macOS 0.9.3/build 71**. It is not built or delivered
+yet. The tool rollout currently has **202 implementations with passing core or
+focused tests**, including 198 Utilities and four PDF tools. Broader acceptance
+and packaging remain incomplete; front/back PDF interleaving is under
+implementation and is not included in that count. Follow the
+[Mac tools release plan](testing/mac-tools-release-plan.md) before creating and
+promoting its signed DMG. Android tooling updates come after the Mac delivery.
 
-The Android SDK and NDK are available; a real emulator is being prepared.
-No 0.8.9 emulator/device acceptance has run. Before delivery, build and verify
-the APK, then record actual Android checks for portrait layout, touch scrolling
-and selection, file access, keyboard/Back behavior, narration cancellation and
-Video playback/export. Host tests and native Mac phone previews provide
-separate evidence. Preserve the existing APK/DMG and their receipts until their
-replacements are verified; do not infer a new Mac release from Android's source
-version. Keep private Raphael assets outside Git and follow the existing
-[asset packaging instructions](ANDROID.md).
+The existing Android 0.9.1 APK includes the portrait redesign, compact Reader
+controls and contextual read-aloud/local Raphael narration. Focused emulator
+checks passed; physical-phone voice likeness/speed and broader device acceptance
+remain pending. See [Android validation](ANDROID_VALIDATION.md) and the
+[0.9.1 emulator receipt](validation/android-emulator-0.9.1.json). Keep private
+Raphael assets outside Git and follow the existing
+[asset packaging instructions](ANDROID.md). Preserve existing deliverables and
+receipts until replacements are verified. The separate security audit remains
+incomplete; functional checks do not provide security clearance.
 
 ## Shared storage
 

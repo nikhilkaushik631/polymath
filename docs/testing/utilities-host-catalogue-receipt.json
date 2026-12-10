@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "scope": "198 baseline Utilities IDs, 223 positive fixtures through authenticated host dispatch; not native form interaction",
+  "report": "artifacts/utilities-catalogue-smoke/run-_8npp02g/report.json",
+  "reportSha256": "3c19a73cb82ef0cad9ffead4d934953791251cc8189d1b6b72621c5df276995e",
+  "binarySha256": "afbc989ddfcb206ee3980b09eafb041781ad83652e8616299c27982c730e08db",
+  "limitations": [
+    "Positive shared fixtures only, not every option or native form.",
+    "Debug candidate, not signed app or DMG.",
+    "New eight Design tools were not part of this run."
+  ]
+}

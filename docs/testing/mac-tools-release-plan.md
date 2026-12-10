@@ -1,0 +1,182 @@
+# Mac tools release plan
+
+Status: **release planned; source/UI progress updated 11 December 2026**. Target **0.9.3/build 71**, Mac app and DMG
+first. No new signed release build, installer, audit clearance or Android
+acceptance is recorded here. The installed apps and existing deliveries remain unchanged.
+
+## Scope and acceptance
+
+The [tracker](../TOOLS_PROGRESS.md) records **202 implemented, core/focused-tested
+tools**: 198 Utilities and four PDF tools. The PDF batch has 123 focused tests
+and scoped Mac native acceptance. Representative Utilities checks cover selected
+forms; neither record establishes all-option or all-platform acceptance.
+Front/back PDF interleaving has 30 passing focused tests and is not counted until
+native acceptance. The current source registers **236 Utilities tools**: the 198
+baseline plus eight Design generators, six text codecs, seven Business
+calculators, seven supplied-rate calculators, six request/URL tools and four
+everyday helpers. These **38 candidate Utilities tools** remain outside the
+accepted **202/548** baseline.
+
+The [236-tool integration receipt](utilities-236-integration-receipt.json)
+records **167 core unit tests, nine integration tests, 67 focused UI checks,
+39 independent full-JSON goldens and eight new GPU form cases**, with quick
+verification and a Mac debug build passed. The catalogue has 18 fixture sets,
+403 cases and 236 unique IDs. Native export/reopen and package acceptance remain
+pending. Earlier 212-, 219- and 232-tool receipts are historical evidence bound
+to their recorded snapshots, not the current registry size.
+
+The [Utilities workspace refinement](utilities-workspace-polish-receipt.json)
+adds adaptive tool cards and consistent shared form chrome. The 71-test run
+covers all 236 forms in desktop and narrow layouts; the final card-alignment
+change has a separate six-test dashboard pass. The earlier Mac debug candidate
+also passed all [403 host API fixtures](utilities-236-host-catalogue-receipt.json).
+GPU and native-rendered screenshots are scoped evidence, not native input,
+export-dialog or signed-package acceptance. Registry/acceptance counts are
+unchanged.
+
+The latest [Properties/directory refinement](pdf-properties-directory-refinement-receipt.json)
+passed **32 PDF tests with three capture tests ignored in the ordinary run**,
+plus quick verification. Separate GPU review covers four directory captures
+(GPU07) and four Properties captures (GPU03). Strict accessibility-tree checks
+reach all 12 revision actions; headless wheel events and keyboard focus reveal
+the last action. Opening an older revision preserves the source document.
+The directory offers **19 safe routes and four guarded shortcuts** across 23
+mapped tasks. Fonts, Advanced and Space Audit open the correct Properties tab
+while retaining the unapplied draft. This is navigation coverage, not 23 new
+completed tools. Narrow directory checks preserve a usable first card/action and
+Reader canvas space; Android's existing PDF path is unchanged.
+
+The earlier [Header/footer refinement](tool-window-refinement-receipt.json)
+retains eight reviewed anchors represented by four unique images and focused-box
+insertion, cancellation and resize tests. Watermark/Background now use wrapping
+Acrobat-style page ranges. Its separate [verification receipt](pdf-watermark-layout-receipt.json)
+records two passing behavioral tests and quick verification, with all four GPU
+images of the actual Reader dialogs reviewed. These two checks are additional
+to the earlier 32-test PDF suite across separate focused runs, not one 34-test
+run. Native document workflows and new-package delivery
+remain pending; **202 accepted / 38 candidate Utilities / 236 registered Utilities**
+is unchanged.
+
+For historical comparison, the [219-tool UI rerun](utilities-219-ui-receipt.json)
+passed 36 tests including 438 form cases, and the [HTML suite](html-219-focused-receipt.json)
+passed 25 focused tests including an actual End Show click. Earlier font failures
+remain archived. Those checks do not establish native OS input, every option or
+final-candidate acceptance. Design native previews and the [HTML native checks](html-presentation-validation.md)
+still require acceptance on the final candidate. No new installer is available
+from this plan.
+
+1. Finish interleave engine, headless and UI regressions: physical order, reverse
+   backs, unequal-count policies, invalid/bounded input, cancellation, unchanged
+   sources and saved-output reopening. Review its light/dark native UI and actual
+   file-picker/save behavior. Record fixtures, binary hashes and limitations.
+2. Retain current 236-tool core/UI/build evidence, the scoped PDF refinement
+   receipt and historical receipts/failures without changing their source scope.
+   Validate Design previews and HTML source-first preview,
+   embedded packages, saved edits, local assets, slide fit, document scrolling,
+   fullscreen/Escape/End Show, overlay/tab transitions and unchanged inputs.
+   The real-button End Show kittest passed; run the native harness using a
+   unique enabled Accessibility match and recorded pre-click geometry. If that
+   match is unavailable, only the guarded current egui control-rectangle path is
+   permitted; padded screenshot/OCR coordinates remain forbidden. Refresh sibling
+   source patches/overlays and verify reconstruction integrity.
+   Synchronize `Cargo.toml`, `Cargo.lock`, `packaging/plist.py` and README to the
+   planned version/build; run the host quick check. Preserve unrelated edits.
+3. Build one signed candidate, run existing release checks and repeat focused
+   new-tool checks against that exact candidate. Record any remaining acceptance
+   gaps explicitly; do not promote a known failing workflow.
+4. Perform the requested post-build security review with the final source and
+   artifact identities. Keep incomplete coverage and runtime blockers visible.
+5. Verify the DMG checksum, mount it read-only and check the mounted app's strict
+   deep signature, version/build, executable and bundled-runtime hashes. Record
+   the receipt before promoting to `../../installers/Polymath.dmg`. Keep one
+   installer payload. Do not automatically replace Applications or rebuild APK.
+
+## Build inputs and signing
+
+Reuse the pinned inputs in `packaging/bundle.sh`: lean Voicebox and notices,
+Pocket executable/license, Whisper CLI/model, offline Tectonic resources,
+OCR models, and engine/font licenses. Inputs are present in the existing local
+runtime/source locations; retain checksum validation and do not download models.
+The USB helper's libmtp archive and library are cached. Reuse them rather than
+rebuilding unrelated runtimes.
+
+The [license-only collection](html-license-collection-receipt.json) records its
+output directory and file hashes. It now passes the required Mac notice gate:
+eleven objc2-family crates use verbatim upstream notices retrieved at their five
+recorded source revisions. The collector verifies crate/version, checksum,
+revision and notice hash. The upstream notices retain their linked license terms
+and Apple SDK qualification; collection is not legal clearance. The separately
+recorded non-Mac `r-efi` omission does not block Mac.
+
+`Polymath Local Code Signing` is available at preflight. Require and record it
+explicitly: the bundle script otherwise permits an ad-hoc fallback. Local signing
+is not Apple notarization. After the preflight and focused checks, run from the
+combined checkout with the low-memory profile used by the
+[previous verified Mac package](../validation/macos-0.9.0.json):
+
+```sh
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 \
+CARGO_PROFILE_RELEASE_LTO=false \
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
+CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_DEBUG=0 \
+POLYMATH_CODESIGN_IDENTITY=7CEF5B0E9D0256F5BE92C0EB2CC99BD6222FCF04 \
+./packaging/verify.sh release
+```
+
+This creates `dist/Polymath-verify.app` and `dist/verify/Polymath.dmg`. The script
+runs voice-supervisor, general native, LaTeX, background/reopen and read-aloud HUD
+checks, plus signature and DMG checksum checks. Mounted payload verification and
+new-tool acceptance remain explicit additional gates. Recheck the signing
+identity before use; its fingerprint above is the local preflight identity.
+
+## Storage controls
+
+The [11 December storage review](mac-release-storage-plan.md) found no release
+cache and only small obsolete test artifacts; its recorded debug/cache sizes
+are point-in-time measurements. A later check at 02:26 IST observed **8.74 GiB
+free**, below the routine 10 GiB reserve. Cold optimized compilation remains
+unmeasured and must have a separate bounded budget.
+
+DMG staging now attempts independent copy-on-write clones and verifies the staged
+signature. It reserves **4.5 GiB + bundle payload + 128 MiB + 16 KiB per entry**;
+unsupported cloning requires an additional full-payload allowance before the
+normal `ditto` fallback. Keep the source frozen; metadata-aware cleanup removes
+only the owned stage. The [12-test synthetic receipt](dmg-staging-receipt.json)
+verifies clone independence, metadata/signature preservation, source-change
+rejection and fallback/cleanup gates. It does **not** validate a real Polymath DMG.
+Do not assume clone savings on another filesystem, or treat the staging gate as
+a quota covering the earlier build/bundle phases. Full-copy packaging can still
+need approximately 3–4 GiB transiently, beyond the release cache and reserve.
+
+Use the single internal `../../reader/target`, one Cargo process and one job.
+Keep the [documented free-space reserve](../BUILD_STORAGE.md). After recording
+focused-test receipts, remove only identified completed test outputs if needed.
+If retaining both profiles would exhaust space, first stop all build/cache users,
+preserve the accepted candidate and evidence, and review retiring generated
+`target/debug` artifacts before creating the release tree. Keep the shared target
+root, source, runtime inputs, installed apps, old verified installer and SSD data.
+Measure again before compilation and packaging; do not silently fill the disk.
+
+## Security-review boundaries
+
+The available workflow is `security-audit`; this is not a Cloudflare-branded
+skill. Its execution rule is: “If every control cannot be enforced, do not execute
+target code: report the missing sandbox capability as a needs-validation blocker
+and give a safe validation plan.” It requires OS-enforced network isolation,
+allowlisted empty environment, scratch-only writes, read-only target/toolchain,
+and CPU, memory, process, file-size, disk and wall-clock limits. Ordinary native
+QA and the application's own LaTeX sandbox do not establish all these controls.
+
+Prior audit run 3 stopped in phase 2 after a service flag; independent candidate
+verification, coverage criticism and final verification were unfinished. Its
+`INTERRUPTED.md` and `run-metadata.json` are under the local
+`~/security-audit-skill/polymath/run-3/`. Run 2 metadata additionally names missing
+verified read-only mounts, isolated networking, scratch-only writes and resource
+limits. These historical snapshots are not clearance for current source.
+
+No new audit is started by this plan. The final review must compare prior source
+evidence, use the skill's complete reporting workflow and independently verify
+claims. If required execution controls remain unavailable, keep source-grounded
+runtime hypotheses as needing validation; do not execute audit fixtures without
+them or label functional test results a security pass. State any incomplete run
+and its exact blocker in the delivery record.

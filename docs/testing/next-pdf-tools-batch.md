@@ -1,5 +1,93 @@
 # Next PDF Tools integration batch
 
+## Current proposal: eight existing workflows
+
+**Read-only plan, 10 December 2026; not implemented or tested by this review.**
+Prioritize the eight inventory IDs below from the tracker's **188 existing
+capability / unverified** rows. They perform common document tasks through the
+existing Reader engine; none is a new text-codec alias. Counts stay unchanged.
+The previous four-tool plan and its receipt remain below as historical evidence.
+
+Sources: [existing PDF/Files audit](existing-pdf-files-audit.md),
+[inventory](../research/jellykit/tools.csv), [tracker](../TOOLS_PROGRESS.md),
+Reader [catalogue](../../../reader/crates/engine/src/catalog.rs),
+[commands](../../../reader/crates/engine/src/commands.rs),
+[UI dispatch](../../../reader/crates/ui-egui/src/commands.rs) and
+[automation schemas](../../../reader/crates/automation/src/tools.rs).
+The December 9 audit is historical: image export is now labeled
+**Images (PNG, JPEG, TIFF, WebP)**, and odd/even extraction, date and geometry
+presets already exist. Do not reimplement or recount those changes.
+
+### Entry points and minimum integration
+
+Keep operations in **PDF Tools**, using the active Reader document, permissions,
+selection, undo/redo, dialogs and file services. Add inventory-search aliases
+and deep links where needed; no new PDF workspace, parser or generic Utilities
+form. A deep link must open a usable workflow, not silently perform an edit.
+
+| Exact inventory ID | Existing user entry / command | Small gap to finish |
+| --- | --- | --- |
+| `pdf-merge` | PDF Tools → Combine files → Add files to combine; `page.combine` | Discoverable **Merge PDFs** route; PDF-only preset retaining ordered sources, ranges and existing field-conflict controls. Use the existing Combine result and Save a copy flow; preserve general multi-format Combine separately. |
+| `pdf-split` | Organize pages → Split; `page.split` | Confirm split-method labels, explicit destination and resulting-file list are reachable; report partial completion/cancellation honestly. |
+| `pdf-extract` | Organize pages → Extract; `page.extract` | Clear selected-range summary and saved-result handoff. Default to copying; do not inherit stale delete-after state. Combined extraction already disallows source deletion. |
+| `pdf-delete-pages` | Organize pages → Delete; `page.delete` | Show selected physical page numbers and retained count before confirmation; make Undo and Save a copy visible. This does not detect blank pages. |
+| `pdf-reorder` | Organize pages → Page grid; `page.organize`; Move earlier / Move later and drag | Expose **Reorder pages** alias and brief movement instructions. Existing [grid buttons](../../../reader/crates/ui-egui/src/canvas/organize.rs) already avoid a drag-only workflow; verify their boundaries and save behavior. |
+| `pdf-rotate` | Organize pages → Rotate; existing `page.rotate_dialog` | Route the utility to the degrees/range/subset/orientation dialog; existing `page.rotate` immediately rotates clockwise. Distinguish saved page rotation from temporary view rotation. |
+| `pdf-page-numbers` | Edit a PDF → Header and footer; `edit.header_footer` | Add **Visible page numbers** preset using a page token, with position/start/range preview. Preserve prior unrelated marks. `page.number` edits page labels and is not this tool. |
+| `pdf-watermark` | Edit a PDF → Watermark; `edit.watermark` | Expose text/image choices, opacity, placement and range with a preview; distinguish Add from explicitly replacing existing watermarks. |
+
+### Synthetic API and output checks
+
+Use two fixture PDFs: A–D and E–F, with distinct visible and extractable page
+tokens, mixed portrait/landscape sizes, an internal link, bookmarks and two
+same-named form fields. Use fresh copies per test. `doc` below means a freshly
+opened fixture's ID; API pages are physical **1-based** numbers. The following
+are headless Reader tool names and argument examples, **not** parameter objects
+for the combined host's `engine.execute` (which opens native dialogs only).
+
+| ID | Positive API case and exact expected fact | Invalid / boundary and export-reopen checks |
+| --- | --- | --- |
+| `pdf-merge` | `doc_combine {paths:[A_D,E_F], field_conflicts:"rename", out:new.pdf, open:false}` → A,B,C,D,E,F; colliding names remain separate. | Reject missing/non-PDF preset sources and unauthorized protected input. Test two one-page files, repeated source and source ranges. Reopen: counts/order, retained target links/bookmarks and field values; hash both sources. Do not claim `merge` coalesces logical fields: current shared-name behavior needs precise wording. |
+| `pdf-split` | `doc_split {doc,every:2,out_dir:fresh}` on A–F → AB, CD, EF. Also verify `before:[3,5]`. | Reject zero interval, out-of-range cuts and conflicting modes rather than silently selecting one. Test interval 1, interval ≥ page count, one-page source and last partial group. Reopen every part; collision must not silently replace another file. |
+| `pdf-extract` | `page_extract {doc,pages:[1,3,5],delete:false,out:new.pdf,open:false}` → A,C,E. | Reject page 0, page > count and empty selection; check duplicate/range behavior is explicitly documented. Test first/last/single-page and separate outputs. Reopen count/content/retained destinations; source hash and page count remain unchanged. Separate delete-after remains opt-in and requires successful writes first. |
+| `pdf-delete-pages` | `page_delete {doc,pages:[2,4]}` on A–F → A,C,E,F; Undo restores A–F, Redo restores result. | Reject missing/out-of-range selection and deletion of every page; verify duplicate IDs cannot cause extra deletion. Save to a new PDF and reopen; inspect content/count and surviving link/bookmark destinations. Source file bytes stay unchanged. |
+| `pdf-reorder` | `page_move {doc,pages:[3],to:1}` → C,A,B,D,E,F. | Reject 0/out-of-range page and destination; test no-op, first/last moves and discontiguous selected blocks. Native Move earlier/later at ends must disable correctly. Undo/redo and saved/reopened order must agree, with no page loss or duplication. |
+| `pdf-rotate` | `page_rotate {doc,pages:[2],degrees:90}` → only B rotates; `doc_page_geometry` confirms swapped display dimensions. | Reject 45° and invalid pages. Test −90°, 180°, 360° no-op, inherited rotation and rotated crop boxes; subset/orientation filters must leave nonmatching pages unchanged. Save/reopen and render, then check Undo. |
+| `pdf-page-numbers` | `doc_header_footer {doc,footer_center:"<<1>>",start_number:1,replace:false}` → visible 1–6 on A–F, unchanged logical page labels. | Reject start 0, invalid pages and nonfinite/invalid geometry. Test subset [2,3], custom start, first/last pages and existing header content. Specify whether numbering uses physical page offsets before asserting custom-start results. Extract text and render reopened output; repeat/update/remove must not erase unrelated marks. |
+| `pdf-watermark` | `doc_watermark {doc,text:"DRAFT",pages:[2,3],opacity:0.25,rotation:45,replace:false}` → DRAFT on B/C only. | Reject empty/missing content, bad image path, opacity outside 0–1 and nonfinite values. Test 0/1 opacity, behind/front and a tiny local synthetic image. Reopen: extracted text plus rendered placement/opacity; retain original page text and preexisting marks. Undo/redo and explicit update/remove must remain scoped. |
+
+These are required outcomes, not assertions that current implementations already
+meet every edge case. A failed safety/fidelity check blocks that ID's promotion;
+fix the shared engine narrowly instead of weakening the expected result.
+
+### Native acceptance, bounds and delivery
+
+For each ID, complete one real native route → option/selection → Apply → Save a
+copy sequence on an owned Mac candidate, then reopen the saved output. Cover
+keyboard-accessible selection, outer dialog scrolling, errors and cancellation;
+API success alone does not establish native access. Confirm changing tabs while
+a picker is open cannot apply results to the wrong document. Test no-document
+and restricted-permission disabled states. Keep Android/Windows separate.
+
+Audit existing byte/page/range limits before the batch; Merge/Split can amplify
+memory and file counts. Use checked counts and the existing worker/cancellation
+paths; do not claim current generic Combine is already bounded like Interleave.
+Declare finite source/output limits and reject oversize jobs before allocation.
+Small fixtures suffice for ordinary behavior; boundary tests should exercise
+planners/guards without writing thousands of files. Use fresh scratch output,
+at most two retained native captures per workflow and a compact structural
+receipt; remove only this run's generated intermediates. Preserve the shared
+Cargo cache and serialize builds. No full rebuild is needed for this plan.
+
+No new runtime, codec pack, model download or external conversion process is
+needed for these PDF-only paths. Reader engine/organize inherit
+`MIT OR Apache-2.0`; preserve existing notices. Do not copy reference-site code,
+branding or private PDFs. Mark source work, focused tests, native acceptance and
+DMG delivery separately; retain the original fixtures and source hashes in the
+receipt. No completed count or installer claim changes until execution passes.
+
+## Earlier four-tool batch — original plan
+
 **Original plan, 9 December 2026.** The four integrations now have source changes;
 combined-app compilation, 123 focused tests and scoped Mac native acceptance passed. Broader platform and option acceptance remains. See the
 [implementation and validation record](pdf-tools-batch-validation.md). This document

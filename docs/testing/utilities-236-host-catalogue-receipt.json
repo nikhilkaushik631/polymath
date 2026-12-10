@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "scope": "236-tool native Mac candidate API fixtures before subsequent Utilities visual refinements. Does not establish native keyboard/pointer interaction, all option combinations, export or release acceptance.",
+  "binary_sha256": "242896f7d9e337f3a6140020cb07b67ee50ea24e3172587852db4b7483c82ecc",
+  "expected_cases": 403,
+  "expected_tools": 236,
+  "report": "artifacts/utilities-catalogue-smoke/run-mwe2_263/report.json",
+  "report_sha256": "abd2edf15fb54be0c9d5118c5aeccf9e100a373cba78c33b25d3640f8340189c",
+  "build_log": "artifacts/tool-window-verification/pre-workspace-polish/polymath-ui-app-build-0.log",
+  "own_frame_review": {
+    "path": "artifacts/utilities-frame-review/run-4vgwc85a/dashboard-light.png",
+    "review": "Dashboard image reviewed. First capture passed; next timed out. Capture suite not accepted."
+  },
+  "native_capture": "Window capture helper exited 4; cause not established; no native workflow acceptance."
+}

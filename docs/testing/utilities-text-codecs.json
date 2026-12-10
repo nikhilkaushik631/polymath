@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "status": "registered_source_candidate",
+  "scope": "Six bounded Developer text codecs registered in the 212-tool source candidate; core tests and native/package acceptance pending. The current tested binary remains at 206 tools.",
+  "test_source": "crates/local-tools/src/text_codecs.rs",
+  "how_to_test": "After successful core tests and a candidate rebuild, open each tool in Utilities → Developer, supply the exact fixture input and direction, click Run, then compare exact text and txt extension. API-filled native Run checks do not cover native field editing or every option.",
+  "limitations": [
+    "No tool or platform count is promoted by this fixture file.",
+    "ASCII is strict 7-bit; binary and octal encode UTF-8 bytes, while Unicode escapes encode UTF-16 code units.",
+    "Unicode escape decoding is unquoted and supports four-digit u escapes and standard backslash, quote, slash, b, f, n, r and t escapes. Braced and eight-digit U escapes are unsupported.",
+    "Morse supports letters and digits only; case and whitespace are normalized. No punctuation alphabet, audio or timing generator.",
+    "ROT13 is not encryption. No network, files, clipboard or evaluation are accessed by these cores.",
+    "Input is bounded to 64 KiB and output to 1 MiB; each option is bounded to 64 bytes."
+  ],
+  "cases": [
+    {
+      "id": "ascii-converter",
+      "input": "Hi!",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "72 105 33",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "ascii-converter",
+      "input": "065 10",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "A\n",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "ascii-converter",
+      "input": "\u0000",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "0 127",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "ascii-converter",
+      "input": " \t\r\n",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "binary-converter",
+      "input": "é",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "11000011 10101001",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "binary-converter",
+      "input": "11000011 10101001",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "é",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "binary-converter",
+      "input": "A\n",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "01000001 00001010",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "binary-converter",
+      "input": "11110000 10011111 10001100 10001101",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "🌍",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "octal-converter",
+      "input": "é",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "303 251",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "octal-converter",
+      "input": "303 251",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "é",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "octal-converter",
+      "input": "A\n",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "101 012",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "octal-converter",
+      "input": "360 237 214 215",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "🌍",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "unicode-converter",
+      "input": "A🌍",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "\\u0041\\ud83c\\udf0d",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "unicode-converter",
+      "input": "\\u0041\\ud83c\\udf0d",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "A🌍",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "unicode-converter",
+      "input": "hello \\u0041\\n",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "hello A\n",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "unicode-converter",
+      "input": "é",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "\\u0065\\u0301",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "unicode-converter",
+      "input": "literal é",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "literal é",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "unicode-converter",
+      "input": "\\u00411",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "A1",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "morse-code",
+      "input": "sos 123",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "... --- ... / .---- ..--- ...--",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "morse-code",
+      "input": "... --- ... / .---- ..--- ...--",
+      "parameters": {
+        "direction": "Decode"
+      },
+      "expected": "SOS 123",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "morse-code",
+      "input": " \ta \r\n b ",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": ".- / -...",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "morse-code",
+      "input": "",
+      "parameters": {
+        "direction": "Encode"
+      },
+      "expected": "",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "rot13",
+      "input": "Hello, 世界!",
+      "parameters": {},
+      "expected": "Uryyb, 世界!",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "rot13",
+      "input": "Uryyb, 世界!",
+      "parameters": {},
+      "expected": "Hello, 世界!",
+      "extension": "txt",
+      "status": "source_only"
+    },
+    {
+      "id": "rot13",
+      "input": "AZaz 019\n",
+      "parameters": {},
+      "expected": "NMnm 019\n",
+      "extension": "txt",
+      "status": "source_only"
+    }
+  ]
+}

@@ -1,0 +1,749 @@
+//! Native tool library: browse operations without replacing their scratch work.
+use super::*;
+use egui::{Align2, FontId, Rect, Sense, Stroke, StrokeKind, WidgetInfo, WidgetType};
+
+struct Group {
+    name: &'static str,
+    title: &'static str,
+    detail: &'static str,
+    icon: &'static str,
+}
+
+const GROUPS: &[Group] = &[
+    Group {
+        name: "Text",
+        title: "Text & writing",
+        detail: "Clean up, compare, extract and reshape text.",
+        icon: "type",
+    },
+    Group {
+        name: "Data",
+        title: "Structured data",
+        detail: "Format JSON, work with tables and convert data.",
+        icon: "rows-3",
+    },
+    Group {
+        name: "Developer",
+        title: "Code & web",
+        detail: "Inspect URLs, networks, encodings and code.",
+        icon: "code-xml",
+    },
+    Group {
+        name: "Calculators",
+        title: "Math & conversions",
+        detail: "Calculate, convert units and work with dates.",
+        icon: "ruler",
+    },
+    Group {
+        name: "Design",
+        title: "Design",
+        detail: "Build palettes, CSS styles and type scales.",
+        icon: "palette",
+    },
+    Group {
+        name: "Security",
+        title: "Security & privacy",
+        detail: "Generate passwords, inspect tokens and hash text.",
+        icon: "shield-check",
+    },
+    Group {
+        name: "Business",
+        title: "Business & money",
+        detail: "Work out prices, revenue and marketing metrics.",
+        icon: "tag",
+    },
+];
+
+impl Utilities {
+    /// Navigation changes neither input nor job state and never evicts a draft.
+    pub fn browse(&mut self, category: &str) -> Result<(), String> {
+        if !category.is_empty() && !core::tools().any(|tool| tool.category == category) {
+            return Err("Choose an existing tool category.".into());
+        }
+        self.back();
+        self.category = category.into();
+        self.query.clear();
+        self.favorites_only = false;
+        self.recent_only = false;
+        self.notice = None;
+        Ok(())
+    }
+
+    pub fn take_workspace_request(&mut self) -> Option<Workspace> {
+        self.requested_workspace.take()
+    }
+
+    fn choose_from_library(&mut self, id: &'static str) {
+        if let Err(error) = self.select(id) {
+            self.notice = Some(error);
+        }
+    }
+
+    fn filtered_tools(&self) -> Vec<&'static Tool> {
+        let query = self.query.to_lowercase();
+        let words: Vec<_> = query.split_whitespace().collect();
+        let mut tools: Vec<_> = core::tools()
+            .filter(|tool| {
+                (self.category.is_empty() || self.category == tool.category)
+                    && (!self.favorites_only
+                        || self.preferences.favorites.iter().any(|id| id == tool.id))
+                    && (!self.recent_only || self.preferences.recent.iter().any(|id| id == tool.id))
+                    && {
+                        let haystack = format!(
+                            "{} {} {} {}",
+                            tool.name, tool.id, tool.description, tool.category
+                        )
+                        .to_lowercase();
+                        words.iter().all(|word| haystack.contains(word))
+                    }
+            })
+            .collect();
+        if self.recent_only {
+            tools.sort_by_key(|tool| self.preferences.recent.iter().position(|id| id == tool.id));
+        } else {
+            tools.sort_by_key(|tool| (tool.category, tool.name));
+        }
+        tools
+    }
+
+    pub(super) fn navigation_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
+        let colors = ui_kit::chrome(dark);
+        ui.spacing_mut().item_spacing.y = 4.0;
+        egui::ScrollArea::vertical()
+            .id_salt("tool-library-navigation")
+            .show(ui, |ui| {
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("TOOL LIBRARY")
+                        .size(11.0)
+                        .strong()
+                        .color(colors.muted),
+                );
+                ui.add_space(12.0);
+                if nav_row(
+                    ui,
+                    "Overview",
+                    "layout-grid",
+                    None,
+                    self.selected.is_none()
+                        && self.category.is_empty()
+                        && !self.favorites_only
+                        && !self.recent_only,
+                    dark,
+                )
+                .clicked()
+                {
+                    let _ = self.browse("");
+                }
+                if nav_row(
+                    ui,
+                    "Favorites",
+                    "star",
+                    Some(self.preferences.favorites.len()),
+                    self.selected.is_none() && self.favorites_only,
+                    dark,
+                )
+                .clicked()
+                {
+                    let _ = self.browse("");
+                    self.favorites_only = true;
+                }
+                if nav_row(
+                    ui,
+                    "Recently used",
+                    "clock",
+                    Some(self.preferences.recent.len()),
+                    self.selected.is_none() && self.recent_only,
+                    dark,
+                )
+                .clicked()
+                {
+                    let _ = self.browse("");
+                    self.recent_only = true;
+                }
+                ui.add_space(16.0);
+                ui.label(
+                    RichText::new("Categories")
+                        .small()
+                        .strong()
+                        .color(colors.muted),
+                );
+                ui.add_space(8.0);
+                for group in GROUPS {
+                    let count = core::tools()
+                        .filter(|tool| tool.category == group.name)
+                        .count();
+                    if nav_row(
+                        ui,
+                        group.name,
+                        group.icon,
+                        Some(count),
+                        self.category == group.name,
+                        dark,
+                    )
+                    .clicked()
+                    {
+                        let _ = self.browse(group.name);
+                    }
+                }
+                ui.add_space(16.0);
+                ui.separator();
+                ui.add_space(8.0);
+                ui.label(
+                    RichText::new("Files & media")
+                        .small()
+                        .strong()
+                        .color(colors.muted),
+                );
+                for (workspace, icon) in [
+                    (Workspace::Tools, "file-text"),
+                    (Workspace::Images, "image"),
+                    (Workspace::Video, "play"),
+                    (Workspace::Compress, "file-down"),
+                ] {
+                    if nav_row(ui, workspace.label(), icon, None, false, dark).clicked() {
+                        self.requested_workspace = Some(workspace);
+                    }
+                }
+            });
+    }
+
+    pub(super) fn library_ui(&mut self, ui: &mut egui::Ui, dark: bool, mobile: bool) {
+        let colors = ui_kit::chrome(dark);
+        let narrow = mobile || ui.ctx().content_rect().width() < 720.0;
+        egui::ScrollArea::vertical()
+            .id_salt("utility-catalogue-scroll")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                egui::Frame::new()
+                    .inner_margin(if narrow { 16 } else { 4 })
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.add_space(4.0);
+                        ui.label(
+                            RichText::new("Tool library")
+                                .size(26.0)
+                                .strong()
+                                .color(colors.ink),
+                        );
+                        ui.label(
+                            RichText::new(format!(
+                                "{} tools · works offline",
+                                core::tools().count()
+                            ))
+                            .size(13.0)
+                            .color(colors.muted),
+                        );
+                        ui.add_space(16.0);
+                        let label = ui.label(RichText::new("Search tools").strong());
+                        let search = ui
+                            .add_sized(
+                                [ui.available_width(), 44.0],
+                                egui::TextEdit::singleline(&mut self.query)
+                                    .id_salt("utility-search")
+                                    .hint_text("Search by name, task or format")
+                                    .char_limit(200)
+                                    .margin(vec2(12.0, 10.0)),
+                            )
+                            .labelled_by(label.id);
+                        ui.painter().rect_stroke(
+                            search.rect,
+                            8,
+                            Stroke::new(1.0, colors.muted.lerp_to_gamma(colors.surface, 0.25)),
+                            StrokeKind::Inside,
+                        );
+                        focus_ring(ui, &search, dark);
+                        if std::mem::take(&mut self.focus_search) {
+                            search.request_focus();
+                        }
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            if filter_button(ui, "Favorites only", self.favorites_only, dark)
+                                .clicked()
+                            {
+                                self.favorites_only = !self.favorites_only;
+                                if self.favorites_only {
+                                    self.recent_only = false;
+                                }
+                            }
+                            if filter_button(ui, "Recent tools", self.recent_only, dark).clicked() {
+                                self.recent_only = !self.recent_only;
+                                if self.recent_only {
+                                    self.favorites_only = false;
+                                }
+                            }
+                            if !self.query.is_empty()
+                                || !self.category.is_empty()
+                                || self.favorites_only
+                                || self.recent_only
+                            {
+                                if filter_button(ui, "Clear filters", false, dark).clicked() {
+                                    let _ = self.browse("");
+                                }
+                            }
+                        });
+                        if narrow {
+                            ui.add_space(8.0);
+                            ui.horizontal_wrapped(|ui| {
+                                for group in GROUPS {
+                                    if ui
+                                        .add(
+                                            egui::Button::new(group.name)
+                                                .selected(self.category == group.name)
+                                                .min_size(vec2(0.0, 44.0)),
+                                        )
+                                        .clicked()
+                                    {
+                                        let _ = self.browse(group.name);
+                                    }
+                                }
+                            });
+                        }
+                        if let Some(notice) = &self.notice {
+                            ui.add_space(8.0);
+                            ui.colored_label(ui.visuals().error_fg_color, notice);
+                        }
+                        ui.add_space(20.0);
+                        let overview = self.query.trim().is_empty()
+                            && self.category.is_empty()
+                            && !self.favorites_only
+                            && !self.recent_only;
+                        if overview {
+                            let drafts: Vec<_> = self
+                                .sessions
+                                .iter()
+                                .filter_map(|(id, session)| {
+                                    let tool = core::find(id)?;
+                                    (session.has_input_work(tool)
+                                        || session.output.is_some()
+                                        || session.error.is_some()
+                                        || self.job.as_ref().is_some_and(|job| job.tool == *id))
+                                    .then_some(tool)
+                                })
+                                .collect();
+                            self.tool_section(ui, "Continue working", &drafts, dark);
+                            let favorites: Vec<_> = self
+                                .preferences
+                                .favorites
+                                .iter()
+                                .filter_map(|id| core::find(id))
+                                .take(4)
+                                .collect();
+                            self.tool_section(ui, "Your favorites", &favorites, dark);
+                            // Do not repeat the same entries in the adjacent continuation section.
+                            let recent: Vec<_> = self
+                                .preferences
+                                .recent
+                                .iter()
+                                .filter_map(|id| core::find(id))
+                                .filter(|tool| {
+                                    !drafts.iter().any(|draft| draft.id == tool.id)
+                                        && !favorites.iter().any(|favorite| favorite.id == tool.id)
+                                })
+                                .take(4)
+                                .collect();
+                            self.tool_section(ui, "Recently used", &recent, dark);
+                            ui.label(RichText::new("Browse categories").size(18.0).strong());
+                            ui.add_space(12.0);
+                            let columns = if ui.available_width() >= 540.0 { 2 } else { 1 };
+                            for chunk in GROUPS.chunks(columns) {
+                                ui.columns(columns, |uis| {
+                                    for (column, group) in uis.iter_mut().zip(chunk.iter()) {
+                                        self.group_ui(column, group, dark);
+                                    }
+                                });
+                                ui.add_space(12.0);
+                            }
+                            ui.add_space(12.0);
+                            ui.label(RichText::new("Work with files").size(18.0).strong());
+                            ui.label(
+                                RichText::new("Open the workspace for your document or media.")
+                                    .color(colors.muted),
+                            );
+                            ui.add_space(8.0);
+                            ui.horizontal_wrapped(|ui| {
+                                for workspace in [
+                                    Workspace::Tools,
+                                    Workspace::Images,
+                                    Workspace::Video,
+                                    Workspace::Compress,
+                                ] {
+                                    if ui
+                                        .add(
+                                            egui::Button::new(format!(
+                                                "Open {}",
+                                                workspace.label()
+                                            ))
+                                            .min_size(vec2(0.0, 44.0)),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.requested_workspace = Some(workspace);
+                                    }
+                                }
+                            });
+                        } else {
+                            let tools = self.filtered_tools();
+                            let title = if self.favorites_only {
+                                "Favorites"
+                            } else if self.recent_only {
+                                "Recently used"
+                            } else if self.category.is_empty() {
+                                "Search results"
+                            } else {
+                                &self.category
+                            };
+                            ui.label(
+                                RichText::new(format!("{title}  ·  {}", tools.len()))
+                                    .size(18.0)
+                                    .strong(),
+                            );
+                            ui.add_space(12.0);
+                            if tools.is_empty() {
+                                ui.label(RichText::new("No tools found").size(16.0).strong());
+                                ui.label("Try another search or clear your filters.");
+                                if self.favorites_only {
+                                    ui.label(
+                                        "Open a tool and choose Add favorite to keep it here.",
+                                    );
+                                }
+                            }
+                            if self.category.is_empty() && !self.recent_only {
+                                // Keep category boundaries clear without wasting a full-width
+                                // row on every individual tool in a wide directory.
+                                let mut start = 0;
+                                while start < tools.len() {
+                                    let category = tools[start].category;
+                                    let end = start
+                                        + tools[start..]
+                                            .iter()
+                                            .take_while(|tool| tool.category == category)
+                                            .count();
+                                    ui.add_space(8.0);
+                                    ui.label(
+                                        RichText::new(category)
+                                            .size(12.0)
+                                            .strong()
+                                            .color(colors.muted),
+                                    );
+                                    ui.add_space(6.0);
+                                    self.tool_grid(ui, &tools[start..end], dark);
+                                    start = end;
+                                }
+                            } else {
+                                self.tool_grid(ui, &tools, dark);
+                            }
+                        }
+                        ui.add_space(20.0);
+                    });
+            });
+    }
+
+    fn tool_section(
+        &mut self,
+        ui: &mut egui::Ui,
+        heading: &str,
+        tools: &[&'static Tool],
+        dark: bool,
+    ) {
+        if tools.is_empty() {
+            return;
+        }
+        ui.label(RichText::new(heading).size(18.0).strong());
+        ui.add_space(8.0);
+        self.tool_grid(ui, tools, dark);
+        ui.add_space(20.0);
+    }
+
+    fn tool_grid(&mut self, ui: &mut egui::Ui, tools: &[&'static Tool], dark: bool) {
+        // Two readable cards beat a wall of long rows. A narrow library remains
+        // one column; keyboard order follows the visual row order in both modes.
+        let columns = if ui.available_width() >= 660.0 { 2 } else { 1 };
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing.x = 12.0;
+            for pair in tools.chunks(columns) {
+                ui.columns(columns, |uis| {
+                    let layouts: Vec<_> = uis
+                        .iter()
+                        .zip(pair.iter())
+                        .map(|(column, tool)| tool_card_layout(column, tool, dark))
+                        .collect();
+                    let row_height = layouts
+                        .iter()
+                        .map(|layout| layout.height)
+                        .fold(0.0, f32::max);
+                    for ((column, tool), layout) in uis.iter_mut().zip(pair.iter()).zip(layouts) {
+                        if tool_row(column, tool, dark, layout, row_height).clicked() {
+                            self.choose_from_library(tool.id);
+                        }
+                    }
+                });
+                ui.add_space(8.0);
+            }
+        });
+    }
+
+    fn group_ui(&mut self, ui: &mut egui::Ui, group: &Group, dark: bool) {
+        let colors = ui_kit::chrome(dark);
+        let accent = Workspace::Utilities.accent(dark);
+        let width = ui.available_width();
+        let title = ui.painter().layout(
+            group.title.into(),
+            FontId::proportional(16.0),
+            colors.ink,
+            (width - 32.0).max(1.0),
+        );
+        let detail = ui.painter().layout(
+            group.detail.into(),
+            FontId::proportional(12.0),
+            colors.muted,
+            (width - 32.0).max(1.0),
+        );
+        let title_y = 48.0;
+        let detail_y = title_y + title.size().y + 5.0;
+        let height = detail_y + detail.size().y + 16.0;
+        let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
+        response.widget_info(|| {
+            WidgetInfo::labeled(
+                WidgetType::Button,
+                ui.is_enabled(),
+                format!("Browse {}", group.name),
+            )
+        });
+        let active = response.hovered() || response.is_pointer_button_down_on();
+        ui.painter()
+            .rect_filled(rect, 10, if active { colors.hover } else { colors.surface });
+        ui.painter().rect_stroke(
+            rect,
+            10,
+            Stroke::new(1.0, if active { accent } else { colors.line }),
+            StrokeKind::Inside,
+        );
+        let badge = Rect::from_min_size(rect.min + vec2(14.0, 12.0), vec2(28.0, 28.0));
+        ui.painter().rect_filled(
+            badge,
+            7,
+            accent.gamma_multiply(if dark { 0.14 } else { 0.08 }),
+        );
+        crate::icons::paint(ui, badge, group.icon, 18.0, accent);
+        ui.painter()
+            .galley(rect.min + vec2(16.0, title_y), title, colors.ink);
+        ui.painter()
+            .galley(rect.min + vec2(16.0, detail_y), detail, colors.muted);
+        let count = core::tools()
+            .filter(|tool| tool.category == group.name)
+            .count();
+        ui.painter().text(
+            rect.right_top() + vec2(-38.0, 26.0),
+            Align2::RIGHT_CENTER,
+            format!("{count} tools"),
+            FontId::proportional(12.0),
+            colors.muted,
+        );
+        crate::icons::paint(
+            ui,
+            Rect::from_center_size(rect.right_top() + vec2(-22.0, 26.0), vec2(14.0, 14.0)),
+            "chevron-right",
+            14.0,
+            accent,
+        );
+        focus_ring(ui, &response, dark);
+        if response
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .clicked()
+        {
+            let _ = self.browse(group.name);
+        }
+    }
+}
+
+fn nav_row(
+    ui: &mut egui::Ui,
+    label: &str,
+    icon: &str,
+    count: Option<usize>,
+    selected: bool,
+    dark: bool,
+) -> egui::Response {
+    let colors = ui_kit::chrome(dark);
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::click());
+    response
+        .widget_info(|| WidgetInfo::selected(WidgetType::Button, ui.is_enabled(), selected, label));
+    if selected || response.hovered() || response.has_focus() {
+        ui.painter().rect_filled(rect, 7, colors.hover);
+    }
+    if selected {
+        ui.painter().rect_filled(
+            Rect::from_min_size(rect.min + vec2(0.0, 9.0), vec2(3.0, 20.0)),
+            2,
+            Workspace::Utilities.accent(dark),
+        );
+    }
+    crate::icons::paint(
+        ui,
+        Rect::from_center_size(rect.left_center() + vec2(21.0, 0.0), vec2(18.0, 18.0)),
+        icon,
+        18.0,
+        if selected {
+            Workspace::Utilities.accent(dark)
+        } else {
+            colors.muted
+        },
+    );
+    ui.painter().text(
+        rect.left_center() + vec2(39.0, 0.0),
+        Align2::LEFT_CENTER,
+        label,
+        FontId::proportional(13.0),
+        colors.ink,
+    );
+    if let Some(count) = count {
+        ui.painter().text(
+            rect.right_center() - vec2(8.0, 0.0),
+            Align2::RIGHT_CENTER,
+            count,
+            FontId::proportional(11.0),
+            colors.muted,
+        );
+    }
+    focus_ring(ui, &response, dark);
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+fn filter_button(ui: &mut egui::Ui, label: &str, selected: bool, dark: bool) -> egui::Response {
+    let colors = ui_kit::chrome(dark);
+    let response = ui.add(
+        egui::Button::new(RichText::new(label).color(colors.ink))
+            .selected(selected)
+            .corner_radius(7)
+            .fill(if selected {
+                colors.hover
+            } else {
+                colors.surface
+            })
+            .stroke(Stroke::new(
+                1.0,
+                if selected {
+                    Workspace::Utilities.accent(dark)
+                } else {
+                    colors.muted.lerp_to_gamma(colors.surface, 0.25)
+                },
+            ))
+            .min_size(vec2(0.0, 44.0)),
+    );
+    focus_ring(ui, &response, dark);
+    response
+}
+
+struct ToolCardLayout {
+    name: std::sync::Arc<egui::Galley>,
+    detail: std::sync::Arc<egui::Galley>,
+    heading_height: f32,
+    detail_y: f32,
+    height: f32,
+}
+
+fn tool_card_layout(ui: &egui::Ui, tool: &Tool, dark: bool) -> ToolCardLayout {
+    let colors = ui_kit::chrome(dark);
+    let width = ui.available_width();
+    let name = ui.painter().layout(
+        tool.name.into(),
+        FontId::proportional(15.0),
+        colors.ink,
+        (width - 84.0).max(1.0),
+    );
+    let detail = ui.painter().layout(
+        tool.description
+            .split(". ")
+            .next()
+            .unwrap_or(tool.description)
+            .into(),
+        FontId::proportional(12.0),
+        colors.muted,
+        (width - 28.0).max(1.0),
+    );
+    let heading_height = name.size().y.max(28.0);
+    let detail_y = 14.0 + heading_height + 9.0;
+    let height = detail_y + detail.size().y + 14.0;
+    ToolCardLayout {
+        name,
+        detail,
+        heading_height,
+        detail_y,
+        height,
+    }
+}
+
+fn tool_row(
+    ui: &mut egui::Ui,
+    tool: &Tool,
+    dark: bool,
+    layout: ToolCardLayout,
+    row_height: f32,
+) -> egui::Response {
+    let colors = ui_kit::chrome(dark);
+    let accent = Workspace::Utilities.accent(dark);
+    let width = ui.available_width();
+    let ToolCardLayout {
+        name,
+        detail,
+        heading_height,
+        detail_y,
+        height,
+    } = layout;
+    // Use the actual wrapped galleys for both measurement and paint. Single
+    // columns retain their natural height; pairs share the taller card's height.
+    let height = height.max(row_height);
+    let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
+    response.widget_info(|| WidgetInfo::labeled(WidgetType::Button, ui.is_enabled(), tool.name));
+    let active = response.hovered() || response.is_pointer_button_down_on();
+    ui.painter()
+        .rect_filled(rect, 9, if active { colors.hover } else { colors.surface });
+    ui.painter().rect_stroke(
+        rect,
+        9,
+        Stroke::new(1.0, if active { accent } else { colors.line }),
+        StrokeKind::Inside,
+    );
+    let icon = GROUPS
+        .iter()
+        .find(|group| group.name == tool.category)
+        .map_or("wrench", |group| group.icon);
+    let icon_rect = Rect::from_min_size(rect.min + vec2(14.0, 14.0), vec2(28.0, 28.0));
+    ui.painter().rect_filled(
+        icon_rect,
+        7,
+        accent.gamma_multiply(if dark { 0.14 } else { 0.08 }),
+    );
+    crate::icons::paint(ui, icon_rect, icon, 17.0, accent);
+    ui.painter().galley(
+        rect.min + vec2(52.0, 14.0 + (heading_height - name.size().y) * 0.5),
+        name,
+        colors.ink,
+    );
+    ui.painter()
+        .galley(rect.min + vec2(14.0, detail_y), detail, colors.muted);
+    crate::icons::paint(
+        ui,
+        Rect::from_center_size(rect.right_top() + vec2(-20.0, 28.0), vec2(14.0, 14.0)),
+        "chevron-right",
+        14.0,
+        if active { accent } else { colors.muted },
+    );
+    focus_ring(ui, &response, dark);
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+fn focus_ring(ui: &egui::Ui, response: &egui::Response, dark: bool) {
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            response.rect.shrink(1.0),
+            7,
+            Stroke::new(2.0, Workspace::Utilities.accent(dark)),
+            StrokeKind::Inside,
+        );
+    }
+    if response.gained_focus() {
+        response.scroll_to_me(Some(egui::Align::Center));
+    }
+}

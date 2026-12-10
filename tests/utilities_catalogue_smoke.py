@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+"""Exercise all 403 shared positive cases / 236 Utilities IDs in one Mac candidate.
+
+No build, screenshots, clipboard, file picker or external network action. This
+checks packaged host dispatch and results, not visual or all-option acceptance.
+Only the explicitly supplied candidate is launched, using private disposable data.
+Generated secrets and control tokens are never written to the report.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+from collections import Counter
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOGUES = (
+    "text-security", "data", "numbers", "developer", "network-random",
+    "statistics", "business", "mock-data", "text-extra", "xml",
+    "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
+    "financial-math", "request-tools", "everyday-helpers",
+)
+EXPECTED_CASES = 403
+EXPECTED_TOOLS = 236
+MAX_RESPONSE = 8 * 1024 * 1024
+
+
+class CheckFailure(Exception):
+    """Messages contain assertion names, never result text or generated secrets."""
+
+
+def require(condition, message):
+    if not condition:
+        raise CheckFailure(message)
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def strict_json(text):
+    def invalid(_):
+        raise CheckFailure("Nonfinite JSON number")
+    return json.loads(text, parse_constant=invalid)
+
+
+def same_json(actual, expected, approximate=False):
+    if isinstance(expected, bool) or expected is None or isinstance(expected, str):
+        return type(actual) is type(expected) and actual == expected
+    if isinstance(expected, (int, float)):
+        if type(actual) not in (int, float) or not math.isfinite(actual):
+            return False
+        if approximate:
+            return actual == 0 if expected == 0 else abs(actual - expected) <= abs(expected) * 1e-12
+        return actual == expected
+    if isinstance(expected, list):
+        return (isinstance(actual, list) and len(actual) == len(expected)
+                and all(same_json(a, b, approximate) for a, b in zip(actual, expected)))
+    if isinstance(expected, dict):
+        return (isinstance(actual, dict) and actual.keys() == expected.keys()
+                and all(same_json(actual[k], v, approximate) for k, v in expected.items()))
+    raise CheckFailure("Unsupported JSON expectation")
+
+
+def pointer(value, path):
+    if not path:
+        return value
+    require(path.startswith("/"), "Invalid JSON pointer fixture")
+    for token in path[1:].split("/"):
+        token = token.replace("~1", "/").replace("~0", "~")
+        if isinstance(value, list):
+            require(token.isascii() and token.isdigit(), "Invalid array pointer")
+            index = int(token)
+            require(index < len(value), "Missing JSON array entry")
+            value = value[index]
+        else:
+            require(isinstance(value, dict) and token in value, "Missing JSON field")
+            value = value[token]
+    return value
+
+
+def expectation(case, catalogue):
+    """Normalize the existing Rust fixture formats; reject unknown assertions."""
+    known = {"expected", "expectedEquals", "expectedJson", "expectedFields",
+             "expectedContains", "expectedNumericLines", "expectedMultiset",
+             "expectedDice", "expectedExtension"}
+    require(not {k for k in case if k.lower().startswith("expect")} - known,
+            "Unsupported fixture expectation key")
+    extension = case.get("extension", case.get("expectedExtension"))
+    checks = []
+    if "expected" in case:
+        value = case["expected"]
+        if catalogue == "statistics":
+            require(isinstance(value, dict), "Statistics expectation must be JSON")
+            checks.append(("json_approx", value))
+        elif isinstance(value, str):
+            extension = extension or "txt"
+            checks.append(("exact", value))
+        else:
+            require(isinstance(value, dict), "Unsupported expected fixture")
+            kind = value.get("type", value.get("kind"))
+            shapes = {
+                "exact": {"text", "extension"}, "json": {"value"},
+                "json_fields": {"fields"}, "random_lines": {"count", "length", "alphabet"},
+                "encoded_lines": {"count", "bytes", "encoding"}, "uuid": {"count"},
+                "aes_envelope": {"plaintext", "decoded_bytes"}, "one_of": {"values"},
+            }
+            require(kind in shapes, "Unsupported expectation type")
+            require(not set(value) - shapes[kind] - {"type", "kind"}, "Unsupported nested expectation")
+            required = shapes[kind] - ({"extension"} if kind == "exact" else set())
+            require(required <= set(value), "Missing nested assertion")
+            extension = extension or value.get("extension") or ("json" if kind in ("json", "json_fields") else "txt")
+            checks.append((kind, value))
+    for key, kind in (("expectedEquals", "exact"), ("expectedJson", "json_value"),
+                      ("expectedFields", "fields"), ("expectedContains", "contains"),
+                      ("expectedNumericLines", "numeric_lines"), ("expectedMultiset", "multiset"),
+                      ("expectedDice", "dice")):
+        if key in case:
+            checks.append((kind, case[key]))
+    require(isinstance(extension, str) and checks, "Fixture lacks extension or assertions")
+    require(isinstance(case.get("id"), str) and isinstance(case.get("input"), str), "Invalid fixture ID/input")
+    parameters = case.get("parameters", case.get("options"))
+    require(isinstance(parameters, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in parameters.items()),
+            "Fixture options must be strings")
+    return extension, checks, parameters
+
+
+def load_catalogues():
+    cases, receipts, owners = [], [], {}
+    for name in CATALOGUES:
+        path = ROOT / f"docs/testing/utilities-{name}.json"
+        document = strict_json(path.read_text())
+        require(document.get("schemaVersion", document.get("schema_version")) == 1,
+                f"Unsupported catalogue version: {name}")
+        source_cases = document.get("cases")
+        require(isinstance(source_cases, list) and source_cases, "Empty catalogue")
+        for index, case in enumerate(source_cases):
+            extension, checks, parameters = expectation(case, name)
+            require(owners.setdefault(case["id"], name) == name, "Tool appears in multiple catalogues")
+            cases.append({"catalogue": name, "index": index + 1, "case": case,
+                          "extension": extension, "checks": checks, "parameters": parameters})
+        receipts.append({"path": str(path.relative_to(ROOT)), "sha256": digest(path), "cases": len(source_cases)})
+    require(len(cases) == EXPECTED_CASES and len(owners) == EXPECTED_TOOLS, "Unexpected catalogue coverage")
+    return cases, receipts, set(owners)
+
+
+def lines(text, count):
+    result = text.splitlines()
+    require(len(result) == count and "\n".join(result) == text, "Line count/separator mismatch")
+    return result
+
+
+def canonical_base64(text, url=False):
+    try:
+        padded = text + "=" * ((4 - len(text) % 4) % 4) if url else text
+        decoded = base64.b64decode(padded, altchars=b"-_" if url else None, validate=True)
+    except (ValueError, TypeError):
+        raise CheckFailure("Invalid Base64 result") from None
+    encoded = base64.urlsafe_b64encode(decoded).decode().rstrip("=") if url else base64.b64encode(decoded).decode()
+    require(encoded == text, "Noncanonical Base64 result")
+    return decoded
+
+
+def check_output(record, state, roundtrip):
+    require(state.get("extension") == record["extension"], "Output extension mismatch")
+    text = state.get("output")
+    require(isinstance(text, str), "Missing output text")
+    for kind, expected in record["checks"]:
+        if kind == "exact":
+            target = expected["text"] if isinstance(expected, dict) else expected
+            require(text == target, "Exact text mismatch")
+        elif kind in ("json", "json_value", "json_approx"):
+            target = expected["value"] if kind == "json" else expected
+            require(same_json(strict_json(text), target, kind == "json_approx"), "JSON result mismatch")
+        elif kind in ("fields", "json_fields"):
+            fields = expected["fields"] if kind == "json_fields" else expected
+            actual = strict_json(text)
+            require(isinstance(fields, dict) and fields, "Empty JSON field assertions")
+            for key, target in fields.items():
+                if kind == "json_fields":
+                    value = pointer(actual, key)
+                else:
+                    require(isinstance(actual, dict) and key in actual, "Missing output field")
+                    value = actual[key]
+                require(same_json(value, target), "JSON field mismatch")
+        elif kind == "contains":
+            require(isinstance(expected, list) and expected and all(isinstance(v, str) and v and v in text for v in expected),
+                    "Required text missing")
+        elif kind == "numeric_lines":
+            for check in expected:
+                require(set(check) == {"prefix", "value", "absoluteTolerance"}, "Unsupported numeric line assertion")
+                matches = [line[len(check["prefix"]):] for line in text.splitlines() if line.startswith(check["prefix"])]
+                require(bool(matches), "Numeric line missing")
+                try:
+                    number = float(matches[0])
+                except ValueError:
+                    raise CheckFailure("Invalid numeric line") from None
+                require(math.isfinite(number) and abs(number - check["value"]) <= check["absoluteTolerance"], "Numeric tolerance mismatch")
+        elif kind == "multiset":
+            actual = strict_json(text)
+            require(isinstance(actual, list) and all(isinstance(v, str) for v in actual), "Expected string array")
+            require(Counter(actual) == Counter(expected), "Multiset mismatch")
+        elif kind == "dice":
+            require(set(expected) == {"count", "sides", "total"} and expected["total"] == "sum of rolls", "Unsupported dice assertion")
+            actual = strict_json(text)
+            rolls = actual.get("rolls") if isinstance(actual, dict) else None
+            require(isinstance(rolls, list) and len(rolls) == expected["count"], "Dice count mismatch")
+            require(all(type(v) is int and 1 <= v <= expected["sides"] for v in rolls), "Dice outside bounds")
+            require(type(actual.get("total")) is int and actual["total"] == sum(rolls), "Dice total mismatch")
+        elif kind == "one_of":
+            require(text in expected["values"], "Output not among documented alternatives")
+        elif kind == "random_lines":
+            for line in lines(text, expected["count"]):
+                require(len(line) == expected["length"] and all(c in expected["alphabet"] for c in line), "Random output structure mismatch")
+        elif kind == "encoded_lines":
+            for line in lines(text, expected["count"]):
+                encoding = expected["encoding"]
+                if encoding == "Hex":
+                    require(len(line) == expected["bytes"] * 2 and re.fullmatch("[0-9a-f]+", line), "Hex output mismatch")
+                else:
+                    require(encoding in ("Base64", "Base64URL"), "Unsupported encoding fixture")
+                    require(len(canonical_base64(line, encoding == "Base64URL")) == expected["bytes"], "Decoded byte count mismatch")
+        elif kind == "uuid":
+            for line in lines(text, expected["count"]):
+                require(re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", line), "UUID version/variant mismatch")
+        elif kind == "aes_envelope":
+            prefix = "polymath:v1:aes256gcm:"
+            require(text.startswith(prefix), "AES envelope type mismatch")
+            require(len(canonical_base64(text[len(prefix):])) == expected["decoded_bytes"], "AES envelope size mismatch")
+            reopened = roundtrip(text, record["parameters"])
+            require(reopened.get("extension") == "txt" and reopened.get("output") == expected["plaintext"], "AES authenticated roundtrip mismatch")
+        else:
+            raise CheckFailure("Unsupported assertion type")
+
+
+class Candidate:
+    def __init__(self, process, endpoint, deadline):
+        self.process, self.endpoint, self.deadline = process, endpoint, deadline
+        self.operation_calls = 0
+
+    def record(self):
+        require(self.process.poll() is None, "Owned candidate exited")
+        metadata = self.endpoint.lstat()
+        require(stat.S_ISREG(metadata.st_mode) and stat.S_IMODE(metadata.st_mode) == 0o600
+                and metadata.st_uid == os.getuid(), "Endpoint is not an owned private regular file")
+        require(metadata.st_size <= 8192, "Endpoint record too large")
+        record = strict_json(self.endpoint.read_text())
+        require(record.get("pid") == self.process.pid and record.get("host") == "127.0.0.1", "Endpoint ownership/loopback mismatch")
+        require(type(record.get("port")) is int and 1 <= record["port"] <= 65535
+                and isinstance(record.get("token"), str) and bool(record["token"]), "Incomplete endpoint record")
+        return record
+
+    def call(self, method, params=None, deadline=None):
+        deadline = min(self.deadline, deadline or self.deadline)
+        remaining = deadline - time.monotonic()
+        require(remaining > 0, "Candidate deadline exceeded")
+        record = self.record()
+        payload = {"id": 1, "token": record["token"], "method": method, "params": params or {}}
+        with socket.create_connection(("127.0.0.1", record["port"]), timeout=min(5, remaining)) as connection:
+            connection.settimeout(min(10, max(.001, deadline - time.monotonic())))
+            connection.sendall((json.dumps(payload) + "\n").encode())
+            raw = bytearray()
+            while b"\n" not in raw:
+                remaining = deadline - time.monotonic()
+                require(remaining > 0, "Candidate request deadline exceeded")
+                require(len(raw) <= MAX_RESPONSE, "Response above byte limit")
+                connection.settimeout(min(10, remaining))
+                chunk = connection.recv(min(65536, MAX_RESPONSE + 1 - len(raw)))
+                if not chunk:
+                    break
+                raw.extend(chunk)
+        raw = bytes(raw)
+        require(len(raw) <= MAX_RESPONSE and raw.endswith(b"\n"), "Response missing or above byte limit")
+        result = strict_json(raw)
+        require(result.get("ok") is True, "Candidate rejected control request")
+        return result.get("result")
+
+    def run(self, tool_id, text, parameters, defaults, deadline):
+        require(tool_id in defaults, "Unknown fixture tool")
+        require(set(parameters) <= set(defaults[tool_id]), "Fixture has unknown parameter")
+        merged = {**defaults[tool_id], **parameters}
+        self.operation_calls += 1
+        self.call("app.utilities.run", {"id": tool_id, "input": text, "parameters": merged}, deadline)
+        state = self.call("app.utilities.inspect", deadline=deadline)
+        while True:
+            require(state.get("selected") == tool_id, "Selected tool differs from request")
+            require(state.get("error") is None, "Utility returned an error")
+            require(type(state.get("running")) is bool, "Missing operation state")
+            if not state["running"]:
+                require(isinstance(state.get("output"), str), "Operation ended without output")
+                return state
+            require(time.monotonic() < min(deadline, self.deadline), "Utility case timed out")
+            time.sleep(.05)
+            state = self.call("app.utilities.inspect", deadline=deadline)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", type=Path, help="Existing candidate executable; required except with --validate-only")
+    parser.add_argument("--output", type=Path, default=ROOT / "artifacts/utilities-catalogue-smoke")
+    parser.add_argument("--case-timeout", type=float, default=30)
+    parser.add_argument("--total-timeout", type=float, default=900)
+    parser.add_argument("--validate-only", action="store_true", help="Validate all fixture schemas without launching an app")
+    args = parser.parse_args()
+    cases, catalogues, ids = load_catalogues()
+    if args.validate_only:
+        print(json.dumps({"status": "schemas-validated-only", "catalogues": len(catalogues), "cases": len(cases), "uniqueTools": len(ids)}))
+        return 0
+    if sys.platform != "darwin" or args.binary is None:
+        parser.error("Execution requires macOS and an explicit --binary candidate")
+    if not 1 <= args.case_timeout <= 120 or not 30 <= args.total_timeout <= 1800:
+        parser.error("Use case timeout 1–120s and total timeout 30–1800s")
+    binary = args.binary.expanduser().resolve(strict=True)
+    if not binary.is_file() or not os.access(binary, os.X_OK) or binary.is_relative_to(Path("/Applications")):
+        parser.error("Use an existing candidate executable outside Applications")
+    args.output.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="run-", dir=args.output.resolve()))
+    endpoint = output / "control.json"
+    home, temporary, data = output / "home", output / "tmp", output / "app-data"
+    for folder in (home, temporary, data):
+        folder.mkdir(mode=0o700)
+    env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(home), "TMPDIR": str(temporary),
+           "LANG": "en_US.UTF-8", "POLYMATH_NO_PREFS": "1", "PDFCRAFT_SYSTEM_FONTS": "0", "POLYMATH_DATA_DIR": str(data)}
+    report = {"status": "running", "mode": "macOS candidate host control", "binary": str(binary),
+              "binarySha256": digest(binary), "harnessSha256": digest(Path(__file__)),
+              "expectedCases": EXPECTED_CASES, "expectedTools": EXPECTED_TOOLS, "catalogues": catalogues,
+              "checks": [], "resetCalls": 0,
+              "limitations": ["Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+                                                "No Android/Windows acceptance or security-audit clearance.",
+                                                "Synthetic local fixture inputs; no clipboard or external-network tool actions."]}
+    process = None
+    started = time.monotonic()
+    previous_handler = signal.getsignal(signal.SIGALRM)
+
+    def timeout(_number, _frame):
+        raise CheckFailure("Total smoke-test deadline exceeded")
+
+    signal.signal(signal.SIGALRM, timeout)
+    signal.setitimer(signal.ITIMER_REAL, args.total_timeout)
+    try:
+        process = subprocess.Popen([str(binary), "--control", str(endpoint)], env=env, cwd=output,
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        report["ownedPid"] = process.pid
+        candidate = Candidate(process, endpoint, started + args.total_timeout)
+        startup_deadline = min(started + 60, candidate.deadline)
+        while True:
+            try:
+                candidate.record()
+                break
+            except (FileNotFoundError, json.JSONDecodeError):
+                require(process.poll() is None, "Candidate exited during startup")
+                require(time.monotonic() < startup_deadline, "Candidate startup timed out")
+                time.sleep(.1)
+        tools = candidate.call("app.utilities.list")["tools"]
+        require(len(tools) == EXPECTED_TOOLS and len({t["id"] for t in tools}) == EXPECTED_TOOLS,
+                "Registry count or duplicate ID mismatch")
+        require({t["id"] for t in tools} == ids, "Candidate registry differs from fixture IDs")
+        defaults = {tool["id"]: {field["key"]: field["default"] for field in tool["fields"]} for tool in tools}
+        require(all(len(defaults[tool["id"]]) == len(tool["fields"]) for tool in tools), "Duplicate registry option key")
+        require(all(isinstance(v, str) for values in defaults.values() for v in values.values()), "Invalid registry defaults")
+        for record in cases:
+            case = record["case"]
+            case_start = time.monotonic()
+            deadline = min(case_start + args.case_timeout, candidate.deadline)
+            check = {"catalogue": record["catalogue"], "caseIndex": record["index"], "id": case["id"], "status": "running"}
+            report["checks"].append(check)
+            state = candidate.run(case["id"], case["input"], record["parameters"], defaults, deadline)
+            used_ids = {case["id"]}
+
+            def reopen_envelope(text, options):
+                used_ids.add("decrypt-text")
+                return candidate.run("decrypt-text", text, options, defaults, deadline)
+
+            check_output(record, state, reopen_envelope)
+            # Discard only this test's verified synthetic sessions. This explicit
+            # reset keeps the app's eight-session unsaved-work guard effective.
+            for tool_id in sorted(used_ids):
+                candidate.call("app.utilities.reset", {"id": tool_id}, deadline)
+                report["resetCalls"] += 1
+            check.update(status="passed", extension=state["extension"], outputBytes=len(state["output"].encode()),
+                         resetIds=sorted(used_ids), durationSeconds=round(time.monotonic() - case_start, 3))
+            if len(report["checks"]) % 25 == 0:
+                print(json.dumps({"passedCases": len(report["checks"]), "totalCases": EXPECTED_CASES}), flush=True)
+        report["binarySha256After"] = digest(binary)
+        require(report["binarySha256After"] == report["binarySha256"], "Candidate binary changed during acceptance")
+        report.update(status="passed", operationCalls=candidate.operation_calls,
+                      extraRoundtripCalls=candidate.operation_calls - len(cases))
+    except (Exception, KeyboardInterrupt) as error:
+        # Unexpected parser/library exception strings can embed output. Keep only known safe
+        # assertion messages; no generated keys, passwords or request payloads enter receipts.
+        message = str(error) if isinstance(error, CheckFailure) else type(error).__name__
+        report.update(status="failed", error=message)
+        if report["checks"] and report["checks"][-1]["status"] == "running":
+            report["checks"][-1].update(status="failed", error=message)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous_handler)
+        if process is not None and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+        if process is not None and endpoint.exists():
+            try:
+                if endpoint.is_file() and not endpoint.is_symlink() and strict_json(endpoint.read_text()).get("pid") == process.pid:
+                    endpoint.unlink()
+                else:
+                    report["endpointCleanup"] = "Ownership could not be verified"
+            except (OSError, ValueError, CheckFailure):
+                report["endpointCleanup"] = "Ownership could not be verified"
+        report["passedCases"] = sum(check["status"] == "passed" for check in report["checks"])
+        report["passedUniqueTools"] = len({check["id"] for check in report["checks"] if check["status"] == "passed"})
+        report["durationSeconds"] = round(time.monotonic() - started, 3)
+        (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps({"status": report["status"], "passedCases": report["passedCases"], "report": str(output / "report.json")}))
+    return 0 if report["status"] == "passed" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

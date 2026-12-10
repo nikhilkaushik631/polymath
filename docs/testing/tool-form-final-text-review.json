@@ -1,0 +1,62 @@
+{
+  "scope": "Human-model visual inspection of four actual GPU-rendered PNGs; synthetic uppercase fixture only. Not native OS interaction or a claim about all tool outputs.",
+  "manifest": "artifacts/utilities-form-design/review-05/manifest.json",
+  "cases": [
+    {
+      "id": "uppercase",
+      "profile": "desktop-light",
+      "status": "no_blocking_issue_in_inspected_states",
+      "reviewed_images": [
+        {
+          "bytes": 54738,
+          "file": "desktop-light-uppercase-00.png",
+          "height": 950,
+          "reused_identical_frame": true,
+          "sha256": "f5b3b3d7afdffea316969380ab874d1b4c2f78df22919bd67d923018529f073a",
+          "width": 1200
+        },
+        {
+          "bytes": 57021,
+          "file": "desktop-light-uppercase-03.png",
+          "height": 950,
+          "reused_identical_frame": true,
+          "sha256": "c6337f3899e2f38b70afad4ad25a08c338bdf10a4b617201bef7ef124cbf957f",
+          "width": 1200
+        }
+      ],
+      "findings": [
+        "Input and result have visible outlines and readable Unicode text.",
+        "Copy, Save and compatible Use as input actions remain aligned within the result panel.",
+        "Pinned Run remains unobstructed; narrow result view scrolls the header normally."
+      ]
+    },
+    {
+      "id": "uppercase",
+      "profile": "narrow-dark",
+      "status": "no_blocking_issue_in_inspected_states",
+      "reviewed_images": [
+        {
+          "bytes": 24975,
+          "file": "narrow-dark-uppercase-00.png",
+          "height": 800,
+          "reused_identical_frame": true,
+          "sha256": "72b1062a3a4d6050d4177dd777f983ac1f6ad0232537258179d6805f7e04be2c",
+          "width": 450
+        },
+        {
+          "bytes": 27485,
+          "file": "narrow-dark-uppercase-03.png",
+          "height": 800,
+          "reused_identical_frame": true,
+          "sha256": "3ef5e2a22e59e85ed23b1efdb82bc212b12cc85e430e73e2232b1d70be960a0c",
+          "width": 450
+        }
+      ],
+      "findings": [
+        "Input and result have visible outlines and readable Unicode text.",
+        "Copy, Save and compatible Use as input actions remain aligned within the result panel.",
+        "Pinned Run remains unobstructed; narrow result view scrolls the header normally."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "recordedAtUtc": "2026-12-10T18:31:48.807816+00:00",
+  "registeredTools": 219,
+  "completedToolsPromoted": 0,
+  "completedInventoryBaseline": 202,
+  "inventoryTools": 548,
+  "testExecutable": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+    "sha256": "0bb911c0ecb6887f0a45db24f9aa383d75956805d90c473e2927a3c7a7593d01",
+    "bytes": 1059426688
+  },
+  "nativeAcceptance": "pending",
+  "appBuild": "pending root pipeline confirmation",
+  "packaged": false,
+  "warnings": "Compiler warnings remain in the archived logs; passing tests do not imply a warning-free build.",
+  "status": "25 focused HTML presentation/import/host interaction tests passed; native/build/package acceptance pending",
+  "passed": 25,
+  "failed": 0,
+  "ignored": 0,
+  "filteredOut": 205,
+  "durationSeconds": 1.38,
+  "log": "artifacts/host-219-final-focused-success/polymath-219-system-font-check-2.log",
+  "logSha256": "a6ff72360c7d6b3e786bf5fcb7337a86463303db964b4adea8119c9cbf05ff1d",
+  "scope": [
+    "Bounded HTML/Folio import, local asset routing, CSP/inert markup, packed data edits, limits and source preservation.",
+    "Fullscreen state transitions, bounded viewer messages, child-view geometry, explicit preview/source navigation and split-pane routing.",
+    "The isolated egui End Show test clicks the actual button and verifies restoration of prior fullscreen state while the preview remains open."
+  ],
+  "sourceIdentities": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "8a671cc9a531b9fdd8d6087e071bef8a33dfb95fe101ac9d2f06027c95fe3afd"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "501da2715d17aec50dcaebb1fa32e4298e05cc27841efafa7004ce4bfc3e419c"
+    },
+    {
+      "path": "src/html_presentation.rs",
+      "sha256": "49ce9edd102364767d0fd2c5057cf513038aa505c409c2b71f34d84c0e4e6a89"
+    },
+    {
+      "path": "src/html_presentation/import.rs",
+      "sha256": "26af74c98258ffa717ea21905544c7dcad5b5a5e01751f9b9e09deaea29ba2b5"
+    },
+    {
+      "path": "src/html_presentation/package.rs",
+      "sha256": "6a4079ab4073c371d69b697882450cde1fe72ba2f744c3cd5da984b065692957"
+    },
+    {
+      "path": "src/html_presentation/resources.rs",
+      "sha256": "4749e77dc02eb3bda6fa08d83a683a07b6c4e61d985ddf34bf758360e64cd2e6"
+    },
+    {
+      "path": "src/html_presentation/tests.rs",
+      "sha256": "c9f00aa88e89ad96d9aebce95765c9399c056fa942beb58f7b06286cab9abd39"
+    },
+    {
+      "path": "src/html_presentation/viewer.js",
+      "sha256": "b959dce3674d14c54cb44ed3876942c59441f52c31304637c3e275f979d115ee"
+    },
+    {
+      "path": "src/html_presentation_ui.rs",
+      "sha256": "c27f75fc29e223811e7be62dbcb32cf475b7fe5e33971ec0806521bf71df710b"
+    },
+    {
+      "path": "src/html_presentation_ui_end_show_tests.rs",
+      "sha256": "8b91020c4dcf0bf391a3bde70ca7f5f5bc80589407a3fbc7dba05b5dc1704757"
+    },
+    {
+      "path": "src/reader_tabs.rs",
+      "sha256": "0c8542dfc905cd767be387b463eb399c43ace6d96505a1c57e1e033862243e7f"
+    },
+    {
+      "path": "src/source_view.rs",
+      "sha256": "7e6069facc278bf6d5a742d5cf11787619895a5c717f4e96e2863b1afce3d73c"
+    }
+  ],
+  "limitations": [
+    "The End Show click is an isolated egui accessibility action, not native WindowServer input.",
+    "No WKWebView rendering, real fullscreen/keyboard focus, imported-media playback or native browser layout acceptance is established.",
+    "No newly built app, DMG, Android APK, Windows build or security-audit clearance is established."
+  ]
+}

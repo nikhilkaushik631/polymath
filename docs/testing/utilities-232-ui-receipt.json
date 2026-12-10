@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-11",
+  "status": "passed",
+  "registeredTools": 232,
+  "testsPassed": 45,
+  "testsFailed": 0,
+  "formCases": 464,
+  "formLayouts": [
+    "desktop light",
+    "narrow dark"
+  ],
+  "runtimeSeconds": 152.49,
+  "command": "CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo test --locked --offline --lib utilities -- --test-threads=1",
+  "log": "artifacts/utilities-232-checks/ui.log",
+  "logSha256": "8c8c20c49ec43e46ecd93d888edfc8facac78da7b27432651bf80d70549ea6ff",
+  "sourceSha256": {
+    "src/utilities.rs": "d4c339defca4401de7a400255739aeeb431bd6436c280272e183587baed5213e",
+    "src/utilities_tests.rs": "fc94de7fea4cf1640d00d0c21661d712c91139589455c4757285eca0ceb40808",
+    "src/utilities_dashboard.rs": "b3a862bf2e5d7cc3c40a352e335b558b7eaaf799dba6dddcb3d3574952f7a174",
+    "src/utilities_dashboard_tests.rs": "4e65600e456724345c3bcf336354194b19339d47075c12a73c4d0835451cc6f9",
+    "src/utilities_forms_tests.rs": "ced9ca136233f2bba326b84cfccb17884482d6aaf277b6684ae3c7ff71629d88",
+    "crates/local-tools/src/lib.rs": "99153b5345e2d45b7c0f93965b76eeb1561cd91acf0f9c374412ad4ec44a26ff",
+    "crates/local-tools/src/financial_math.rs": "8bbbfb22e8b2311b2a3c58c7af259c94fae69c1cf7bc97c97621c53b6d92dff4",
+    "crates/local-tools/src/request_tools.rs": "571c82c634b7cf277ee537140cfcf887ba0b10457e6f59e7d680d89ef4c38be2"
+  },
+  "newRegressions": [
+    "Real cURL generated output uses sensitive-copy route for keyboard selection and Copy result; draft and unsaved state preserved.",
+    "Savings/cURL oversized API updates preserve previous result/input/options atomically.",
+    "Real editor accepts64KiB UTF-8 request body and16KiB URL; oversized replacement pastes preserve existing draft."
+  ],
+  "limitations": [
+    "Headless egui fixtures; native OS input and file panels remain separate.",
+    "One positive fixture per tool in each layout; not exhaustive manual option editing.",
+    "No Android/Windows/package/security-audit acceptance."
+  ],
+  "completedInventoryBaseline": 202,
+  "inventoryTotal": 548
+}

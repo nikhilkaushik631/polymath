@@ -1,0 +1,7 @@
+{
+  "status": "34 passed; both all-form tests reached upside-down-text, then failed for missing U+A781",
+  "log": "artifacts/utilities-219-ui-system-font-initial/polymath-219-system-font-check-1.log",
+  "logSha256": "0783180fde713072d70ede085523d8467498d5fc04a1f88619f26edeca96ed33",
+  "fixPending": "Explicit bounded local Geneva fallback. CoreText read-only enumeration found U+A781 in /System/Library/Fonts/Geneva.ttf; no font copied or downloaded.",
+  "nativeAcceptance": false
+}

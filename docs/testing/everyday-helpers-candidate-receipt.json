@@ -1,0 +1,70 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--offline",
+    "-p",
+    "polymath-local-tools",
+    "--test",
+    "everyday_helpers_candidate",
+    "--",
+    "--test-threads=1"
+  ],
+  "cwd": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath",
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  },
+  "exit_code": 0,
+  "elapsed_seconds": 4.014,
+  "disk_guard": {
+    "start_minimum_gib": 6,
+    "stop_below_gib": 4.5,
+    "poll_seconds": 2,
+    "start_free_bytes": 7628587008,
+    "minimum_observed_free_bytes": 7625658368,
+    "end_free_bytes": 7625658368,
+    "triggered": false
+  },
+  "log": "/tmp/polymath-everyday-helpers-candidate.log",
+  "log_sha256": "cf6ea2ba6d025c23a00a4cbd9e822ecd615d15bb10bcfdd76bd8c62f2d5f0ff9",
+  "schema_version": 1,
+  "validation_date": "2026-12-11",
+  "status": "isolated_candidate_tests_passed",
+  "registered_utilities_count": 232,
+  "accepted_inventory_baseline": "202/548 (unchanged)",
+  "candidate_ids": [
+    "age-calculator",
+    "amount-in-words",
+    "time-calculator",
+    "vat-calculator"
+  ],
+  "module_tests": 11,
+  "integration_tests": 2,
+  "total_tests_passed": 13,
+  "full_json_goldens_compared": 39,
+  "independent_generator_check": "python3 tests/generate_everyday_helpers_fixtures.py: all 39 matched; compare-only, no files written",
+  "scope_limitations": [
+    "Candidate included only inside integration test crate; no production registration or Cargo.toml change.",
+    "No registered public dispatch, host forms, native input, clipboard/export, Android, DMG or package validation.",
+    "Existing unused manifest-key and unused patch warnings were emitted; test command exited successfully."
+  ],
+  "files": [
+    {
+      "path": "crates/local-tools/src/everyday_helpers.rs",
+      "sha256": "fc78db07f7c7d34439488921cc41ef25245c573c47caa2bbda7cd5922bd6ff19"
+    },
+    {
+      "path": "crates/local-tools/tests/everyday_helpers_candidate.rs",
+      "sha256": "7e7802a73eab840d5bebc4dd0c33c02c03962fbe5117b638bbe8fad498e0bb87"
+    },
+    {
+      "path": "docs/testing/utilities-everyday-helpers.json",
+      "sha256": "9e125225872b60d55bbde9c93ca6b90599d3cddfca7a15e52f4240abf567812c"
+    },
+    {
+      "path": "tests/generate_everyday_helpers_fixtures.py",
+      "sha256": "7eda4781d4228527f328d046f5dcf6fbc05f05cbaf88f41f46cd070104d012f7"
+    }
+  ],
+  "test_log": "warning: /Users/nikhilkaushik/Projects/polymath/upstream-migration/framework/craft-libs/crates/quit/Cargo.toml: unused manifest key `lints.cargo` (may be supported in a future version)\n\nthis Cargo does not support nightly features, but if you\nswitch to nightly channel you can pass\n`-Zcargo-lints` to enable this feature.\nwarning: /Users/nikhilkaushik/Projects/polymath/upstream-migration/framework/craft-libs/crates/craft/Cargo.toml: unused manifest key `lints.cargo` (may be supported in a future version)\n\nthis Cargo does not support nightly features, but if you\nswitch to nightly channel you can pass\n`-Zcargo-lints` to enable this feature.\nwarning: /Users/nikhilkaushik/Projects/polymath/upstream-migration/framework/craft-libs/crates/html/Cargo.toml: unused manifest key `lints.cargo` (may be supported in a future version)\n\nthis Cargo does not support nightly features, but if you\nswitch to nightly channel you can pass\n`-Zcargo-lints` to enable this feature.\nwarning: patch `egui_demo_lib v0.37.0 (/Users/nikhilkaushik/Projects/polymath/upstream-migration/framework/egui/crates/egui_demo_lib)` was not used in the crate graph\nwarning: patch `egui_inspection v0.37.0 (/Users/nikhilkaushik/Projects/polymath/upstream-migration/framework/egui/crates/egui_inspection)` was not used in the crate graph\nhelp: Check that the patched package version and available features are compatible\n      with the dependency requirements. If the patch has a different version from\n      what is locked in the Cargo.lock file, run `cargo update` to use the new\n      version. This may also occur with an optional dependency that is not enabled.\n   Compiling polymath-local-tools v0.1.0 (/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/crates/local-tools)\n    Finished `test` profile [unoptimized] target(s) in 2.17s\n     Running tests/everyday_helpers_candidate.rs (../../reader/target/debug/deps/everyday_helpers_candidate-7d3e274fe2becd1c)\n\nrunning 13 tests\ntest all_39_independent_full_json_goldens_match_candidate_output ... ok\ntest everyday_helpers::tests::age_century_and_supported_date_endpoints ... ok\ntest everyday_helpers::tests::age_leap_anniversary_can_leave_31_actual_days ... ok\ntest everyday_helpers::tests::age_leap_birthday_policy_and_month_end_are_explicit ... ok\ntest everyday_helpers::tests::all_helpers_have_bounded_valid_defaults_and_reject_unknown_options ... ok\ntest everyday_helpers::tests::cheque_groups_and_currency_units_are_not_integer_word_aliases ... ok\ntest everyday_helpers::tests::clock_difference_rollover_and_equal_clock_semantics ... ok\ntest everyday_helpers::tests::money_rejects_excess_precision_signs_and_overflow ... ok\ntest everyday_helpers::tests::shift_clock_handles_negative_and_multiple_days ... ok\ntest everyday_helpers::tests::signed_duration_arithmetic_preserves_seconds_and_bounds ... ok\ntest everyday_helpers::tests::vat_rounds_half_up_and_conserves_inclusive_and_exclusive_totals ... ok\ntest everyday_helpers::tests::vat_tiny_inclusive_rate_rounds_an_odd_denominator_correctly ... ok\ntest four_unregistered_helpers_have_exact_unique_contracts_and_39_distinct_goldens ... ok\n\ntest result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n"
+}

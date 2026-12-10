@@ -1,0 +1,99 @@
+{
+  "status": "scoped native checks and desktop visual review passed; save/reopen and package acceptance pending",
+  "scope": "Mac debug candidate: API-staged front/back scans and reverse-back setting, then a real native Interleave confirmation click",
+  "report": "artifacts/pdf-interleave-native/run-lcs1q3y6/report.json",
+  "reportSha256": "1a2fee25697d691d4533e1bb04227b3c997e984633b343f9de1b4ebced92d13b",
+  "binarySha256": "1ef39c2c9c77419966c460617b3456546337113dc944ecc73c5d3c9844ec5af4",
+  "harness": "tests/pdf_interleave_native.py",
+  "harnessSha256AtReceipt": "7402aee7aaeff963b44f4a919e7d81e29c82b838f9d1c5bfd4388497365ea0b7",
+  "checks": [
+    {
+      "name": "injected-reader-drop-to-combine",
+      "status": "passed"
+    },
+    {
+      "name": "interleave-light",
+      "status": "passed"
+    },
+    {
+      "name": "interleave-dark",
+      "status": "passed"
+    },
+    {
+      "name": "native-interleave-confirm",
+      "status": "passed",
+      "outputPages": 6,
+      "sourceFilesUnchanged": true
+    }
+  ],
+  "nativeEvents": {
+    "click": 1
+  },
+  "displayedOrder": "Front 1 \u2192 Back 3 \u2192 Front 2 \u2192 Back 2 \u2192 Front 3 \u2192 Back 1",
+  "reverseBack": true,
+  "appendRemainder": false,
+  "result": {
+    "name": "Interleaved.pdf",
+    "pages": 6,
+    "dirty": true,
+    "path": null,
+    "savedOrReopenedInThisRun": false
+  },
+  "sourceSha256": {
+    "fronts.pdf": "9d5a455c38e7f444936c86597c63499a9d45c0e116ebd25be2f4c905e5271bad",
+    "backs.pdf": "13e6b4ab99fbd17137feca5eead48c69bab479ba575fad9cc07fea80779f8198"
+  },
+  "sourceHashesRecheckedAtReceipt": true,
+  "captures": [
+    {
+      "path": "artifacts/pdf-interleave-native/run-lcs1q3y6/interleave-light.png",
+      "sha256": "7c0b04178e5e8fb379cf32be080ebdc6a7da883f1bda690933e358f668554b0e",
+      "bytes": 451507,
+      "pixelWidth": 2450,
+      "pixelHeight": 1690,
+      "visualReview": "reviewed at captured desktop size"
+    },
+    {
+      "path": "artifacts/pdf-interleave-native/run-lcs1q3y6/interleave-dark.png",
+      "sha256": "f4bbe6caaeccae2d6c89d4cdd00b98cb7008e039799c5d07a30871fc72bee7ab",
+      "bytes": 460098,
+      "pixelWidth": 2450,
+      "pixelHeight": 1690,
+      "visualReview": "reviewed at captured desktop size"
+    },
+    {
+      "path": "artifacts/pdf-interleave-native/run-lcs1q3y6/interleaved-output.png",
+      "sha256": "46be4f3e91dd22058df3933b3a1ad4868077dd0fa47aac789e67bb2b691e6e8f",
+      "bytes": 508665,
+      "pixelWidth": 2450,
+      "pixelHeight": 1690,
+      "visualReview": "reviewed at captured desktop size"
+    }
+  ],
+  "visualReview": {
+    "status": "scoped desktop review passed with existing Reader polish issues",
+    "reviewer": "root agent and mac_release_plan agent",
+    "date": "2026-12-10",
+    "observations": [
+      "Front/back roles, reversal, remainder policy and alternating-order preview are readable in light and dark captures.",
+      "Interleave action is visible without overlapping controls at the captured desktop size.",
+      "Both source thumbnails show distinct front/back labels; they continue below the scroll viewport.",
+      "Result renders A - front 1 and a source-preservation notification.",
+      "Existing Reader page count wraps onto a separate line and scrollbar is visually heavy; this review does not endorse those unrelated controls."
+    ],
+    "limits": [
+      "Static desktop screenshots only; no screen-reader, keyboard traversal or narrow-window acceptance.",
+      "This run did not save or reopen its unsaved output."
+    ]
+  },
+  "completedToolsPromoted": 0,
+  "separateEngineEvidence": "docs/testing/pdf-interleave-focused-receipt.json",
+  "limitations": [
+    "The files were supplied with ui.drop through Reader control; this is not a Finder/OS drag-and-drop test or host raw-input routing test.",
+    "Reverse-back was set by API. Only the final Interleave button was clicked natively; this does not test native editing of every option.",
+    "The run confirms the displayed ordering preview and a new unsaved six-page result, not saved page-text order, saved export or reopening; separate focused tests cover those contracts.",
+    "Light/dark screenshots were visually reviewed at the captured desktop size; OCR alone is not design/accessibility acceptance.",
+    "Unequal counts, append remainder, cancellation, password flows and form/link preservation are not exercised by this native run.",
+    "No Android, Windows, screen-reader, installed-app, signed DMG or APK acceptance."
+  ]
+}

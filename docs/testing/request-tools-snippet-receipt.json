@@ -1,0 +1,31 @@
+{
+  "recordedAtUtc": "2026-12-10T19:17:53.302439+00:00",
+  "status": "passed",
+  "shellArgvChecks": 7,
+  "javascriptSyntaxChecks": 6,
+  "javascriptStubChecks": 6,
+  "node": {
+    "path": "/opt/homebrew/bin/node",
+    "version": "v25.6.1"
+  },
+  "sourceIdentities": [
+    {
+      "path": "tests/request_tools_snippet_checks.py",
+      "sha256": "82549d4d16991b5f86d467017d9b664ba01962958b2d9d17ba15ea6a2df8f902"
+    },
+    {
+      "path": "docs/testing/utilities-request-tools.json",
+      "sha256": "acb85528875977b3dd3de23603938eb527000a05a3eb17ceffa30071265a984a"
+    },
+    {
+      "path": "crates/local-tools/src/request_tools.rs",
+      "sha256": "571c82c634b7cf277ee537140cfcf887ba0b10457e6f59e7d680d89ef4c38be2"
+    }
+  ],
+  "limitations": [
+    "Checks reviewed golden snippets, not executed Rust generator output.",
+    "Shell clients are argument-capture functions; HTTPie/cURL option parsing and transport are not executed.",
+    "JavaScript imports are syntax-checked; configuration execution uses VM stubs without fetch/Axios network implementations.",
+    "No downloads, HTTP requests, Cargo builds or native app launches; browser CORS and real-client default behavior remain unverified."
+  ]
+}

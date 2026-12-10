@@ -486,6 +486,18 @@ index 570bb7f7d34966be84866218a7f8146abf543922..768fbe44df302475f77afb40552d3c7a
      Other(String),
  }
  
+diff --git a/crates/automation/Cargo.toml b/crates/automation/Cargo.toml
+index 0aa48bf205168bd03603158e58519b5b1a22abdc..10b6f3e625e84bb4bb639c72b66366f3ae4131c3 100644
+--- a/crates/automation/Cargo.toml
++++ b/crates/automation/Cargo.toml
+@@ -43,5 +43,6 @@ flate2.workspace = true
+ pdfcraft-model = { workspace = true }
+ pdfcraft-xfa = { workspace = true }
+ 
+-[target.'cfg(target_os = "macos")'.dev-dependencies]
++[target.'cfg(unix)'.dependencies]
++# Nonblocking regular-file opens prevent a replaced scan path from hanging on a FIFO.
+ rustix = { version = "1", features = ["fs"] }
 diff --git a/crates/automation/README.md b/crates/automation/README.md
 index 6d835d8d1d495455dffe57b37bfc8459b807cb68..14a60d15391a546cc1b9c86fbe6093047e92c792 100644
 --- a/crates/automation/README.md
@@ -512,10 +524,10 @@ index 6d835d8d1d495455dffe57b37bfc8459b807cb68..14a60d15391a546cc1b9c86fbe609304
  Implemented: `initialize` (protocol 2025-06-18, 2025-03-26, 2024-11-05), `ping`, `tools/list` (with `readOnlyHint`/`destructiveHint` annotations), `tools/call` (JSON results also returned as `structuredContent`; images as `image/png`), and `resources/list`, `resources/templates/list` and `resources/read`. The resources expose the open documents read-only: `pdfcraft://doc/{doc}/info` (JSON), `…/text`, `…/page/{page}/text` and `…/page/{page}/image{?dpi}` (PNG, 1–600 dpi). Tool failures come back as `isError: true` results, so the agent can read and recover from them.
  
 diff --git a/crates/automation/src/dispatch.rs b/crates/automation/src/dispatch.rs
-index 2f6b3730baad8e38ad5841af8749681efc137d81..cc8596bf0f8eca91079b33c72b2b48cbac3e4c08 100644
+index 2f6b3730baad8e38ad5841af8749681efc137d81..a92d8ae1777e7549e98fc9476ec3abd65eea709c 100644
 --- a/crates/automation/src/dispatch.rs
 +++ b/crates/automation/src/dispatch.rs
-@@ -159,6 +159,9 @@ impl Automation {
+@@ -159,7 +159,11 @@ impl Automation {
              "page_insert_blank" => self.insert_blank(&a)?,
              "page_insert_file" => self.insert_file(&a)?,
              "page_extract" => self.page_extract(&a)?,
@@ -523,9 +535,11 @@ index 2f6b3730baad8e38ad5841af8749681efc137d81..cc8596bf0f8eca91079b33c72b2b48cb
 +            "doc_page_geometry" => self.doc_page_geometry(&a)?,
 +            "doc_add_date" => self.add_date(&a)?,
              "doc_combine" => self.doc_combine(&a)?,
++            "doc_interleave" => self.doc_interleave(&a)?,
              "doc_create_multiple" => self.doc_create_multiple(&a)?,
              "doc_split" => self.doc_split(&a)?,
-@@ -719,6 +722,18 @@ impl Automation {
+             "edit_undo" => {
+@@ -719,6 +723,18 @@ impl Automation {
                  let new = self.session.open_revision(id, n).map_err(failed)?;
                  summary(self.session.get(new).ok_or_else(|| failed("the document vanished"))?)
              }
@@ -660,10 +674,10 @@ index 5b248b3a175e15e8f3df72efe65b5d80a6d9858f..e0530763238897c3171e00b510e61bc6
  }
  
 diff --git a/crates/automation/src/tools.rs b/crates/automation/src/tools.rs
-index b9da1dbed5b3db0550e159530b2320592087af92..610dc36b9f6719a4aa67e25f8c99aa19606cd78b 100644
+index b9da1dbed5b3db0550e159530b2320592087af92..c8ce59eef5094b8737da2fed4db7c71d865d8348 100644
 --- a/crates/automation/src/tools.rs
 +++ b/crates/automation/src/tools.rs
-@@ -348,6 +348,23 @@ pub fn tools() -> Vec<ToolDef> {
+@@ -348,12 +348,39 @@ pub fn tools() -> Vec<ToolDef> {
          t("page_insert_file", "Insert pages from a file", "Insert pages of another PDF so the first becomes page `at`. Its bookmarks come along, collapsed under one bookmark named after the file, placed among the document's bookmarks where the pages went. Undoable.")
              .cmd("page.insert")
              .with(schema(json!({ "doc": doc(), "path": { "type": "string" }, "at": { "type": "integer", "minimum": 1 }, "pages": pages("of the source file (default: all)") }), &["doc", "path", "at"])),
@@ -687,7 +701,23 @@ index b9da1dbed5b3db0550e159530b2320592087af92..610dc36b9f6719a4aa67e25f8c99aa19
          t("page_extract", "Extract pages", "Copy pages into a new PDF (links, bookmarks, fields and layers that belong to them come along). separate: true writes each page as its own file into out_dir; delete: true removes the pages from this document afterwards (undoable).")
              .cmd("page.extract")
              .with(schema(
-@@ -1313,13 +1330,16 @@ pub fn tools() -> Vec<ToolDef> {
+                 json!({ "doc": doc(), "pages": pages("to extract"), "out": save_out.clone(), "open": open.clone(), "separate": { "type": "boolean" }, "out_dir": { "type": "string" }, "delete": { "type": "boolean" } }),
+                 &["doc", "pages"],
+             )),
++        t("doc_interleave", "Interleave front and back scans", "Alternate front and back pages into a new unencrypted PDF, preserving both source files. Each source is a PDF of at most 128 MiB and 10000 pages; the output is limited to 10000 selected pages. reverse_back reverses the selected back pages before assembly. Unequal counts are refused unless append_remainder is explicitly true. Pages use numeric range strings, with their order retained. Empty/missing ranges select all pages. Each source keeps one bookmark and its links and fields across its page runs; colliding field names are renamed by default (scripts are not rewritten). Optional passwords must allow page extraction. Passwords are never echoed. out must be a new file; without out the result opens as a new unsaved document.")
++            .cmd("page.interleave")
++            .with(schema(json!({
++                "fronts":{"type":"string"},"backs":{"type":"string"},
++                "front_pages":{"type":"string","maxLength":4096},"back_pages":{"type":"string","maxLength":4096},
++                "front_password":{"type":"string"},"back_password":{"type":"string"},
++                "reverse_back":{"type":"boolean"},"append_remainder":{"type":"boolean"},
++                "field_conflicts":{"type":"string","enum":["rename","merge"]},
++                "out":save_out.clone(),"open":open.clone()
++            }), &["fronts","backs"])),
+         t("doc_combine", "Combine files", "Combine files, in order, into one PDF (bookmarks are kept under one entry per file). Images (PNG, JPEG, TIFF, GIF, BMP, JPEG 2000), .txt files and Office documents (Word, Excel, PowerPoint, OpenDocument, RTF; through an installed LibreOffice) are made into PDFs first. pages optionally chooses each file's pages, in step with paths: a range such as \"1-3, 6\" or null for all pages. passwords, also in step with paths, opens encrypted files (the open password, or the permissions password where a file's security doesn't allow copying pages; null for none). The result is not encrypted. Passwords are never echoed back. groups, also in step with paths, splits a file around others: entries with the same number (they must name the same path) are one file, copied once, so it keeps one bookmark at its first page, its links and its form fields; null for a file of its own. A group uses its first entry's password. When two files' forms name the same field, field_conflicts says what happens: \"rename\" (the default) keeps the fields separate by renaming the later one (Text1 becomes Text1-1) and the result lists renamed_fields as [[old, new], …] — scripts that refer to the old name are not rewritten; \"merge\" makes them one field, as before.")
+             .cmd("page.combine")
+             .with(schema(
+@@ -1313,13 +1340,16 @@ pub fn tools() -> Vec<ToolDef> {
          t("doc_remove_marks", "Remove header & footer, watermark, background or printer marks", "Remove every header and footer, watermark, background or printer marks PdfCraft (or a compatible tool) added. Undoable.")
              .destructive()
              .with(schema(json!({ "doc": doc(), "kind": { "type": "string", "enum": ["header_footer", "watermark", "background", "printer_marks"] } }), &["doc", "kind"])),
@@ -724,16 +754,17 @@ index f1ccd7ea7383c97a9558bbae0b153fedfbd1ea3b..6428a7d4515f3467dcdb9174c3f03a6d
      assert_eq!(std::fs::read_to_string(dir.join("a.txt")).unwrap(), "Page 1\n\u{c}Page 2\n\u{c}Page 3\n");
      assert!(a.call("doc_export_text", &json!({ "doc": doc, "path": "/etc/x.txt" })).is_err(), "confined to the root");
 diff --git a/crates/automation/tests/it/main.rs b/crates/automation/tests/it/main.rs
-index 12d635233f18c12f619023b8fdbd91e78c76dd0c..11411c95667e0684a8f74e21c6026f04c1c2c160 100644
+index 12d635233f18c12f619023b8fdbd91e78c76dd0c..cfc04e388f02d0b4b9eaae1a4b9fe71bb58eb69f 100644
 --- a/crates/automation/tests/it/main.rs
 +++ b/crates/automation/tests/it/main.rs
-@@ -21,6 +21,10 @@ mod office;
+@@ -21,6 +21,11 @@ mod office;
  mod optimize_content_boundaries;
  mod page_actions;
  mod page_templates;
 +mod pdf_date;
 +mod pdf_extraction_subset;
 +mod pdf_geometry;
++mod pdf_interleave;
 +mod pdf_webp;
  mod portfolio_info;
  mod redact_after_stray_q_form;
@@ -765,7 +796,7 @@ index 6608cb3297019325dcd0c54308cf7602eb12b5b2..7b8b3c59e6faeedd09efa364b16b2310
  }
  
 diff --git a/crates/engine/src/catalog.rs b/crates/engine/src/catalog.rs
-index ced85412f33fdcc5c15deb7b76bbc7b425bdba9a..442b0d302b1830af6facf86e030ab52e1dd18d79 100644
+index ced85412f33fdcc5c15deb7b76bbc7b425bdba9a..dc061f5027b8dfc014df7b5c82c2f2de1c7ac209 100644
 --- a/crates/engine/src/catalog.rs
 +++ b/crates/engine/src/catalog.rs
 @@ -86,7 +86,8 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
@@ -787,19 +818,68 @@ index ced85412f33fdcc5c15deb7b76bbc7b425bdba9a..442b0d302b1830af6facf86e030ab52e
                      item("Organize pages", "layout_grid", "page.organize", Ready),
                  ],
              },
-@@ -146,6 +149,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
+@@ -146,6 +149,8 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
                      menu_item("Watermark", "stamp", &["edit.watermark", "edit.watermark.update", "edit.watermark.remove"]),
                      item("Link", "link", "edit.link", Ready),
                      item("Bates numbering", "hash", "edit.bates", Ready),
 +                    item("Add date", "clock-3", "edit.date", Ready),
++                    item("Page numbers", "hash", "edit.page_numbers", Ready),
                      menu_item("Background", "palette", &["edit.background", "edit.background.update", "edit.background.remove"]),
                      item("Attach file", "paperclip", "edit.attach", Ready),
                  ],
+@@ -178,7 +183,13 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
+         hue: BLUE,
+         badge: None,
+         availability: Ready,
+-        sections: &[ToolSection { title: "Combine", items: &[item("Add files to combine", "files", "page.combine", Ready)] }],
++        sections: &[ToolSection {
++            title: "Combine",
++            items: &[
++                item("Add files to combine", "files", "page.combine", Ready),
++                item("Interleave front/back scans", "files", "page.interleave", Ready),
++            ],
++        }],
+     },
+     ToolGroup {
+         id: "organize",
+@@ -192,7 +203,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
+                 title: "Page options",
+                 items: &[
+                     item("Page grid", "layout_grid", "page.organize", Ready),
+-                    item("Rotate", "rotate_cw", "page.rotate", Ready),
++                    item("Rotate", "rotate_cw", "page.rotate_dialog", Ready),
+                     item("Delete", "trash-2", "page.delete", Ready),
+                     item("Extract", "file-output", "page.extract", Ready),
+                     item("Insert", "file-plus-2", "page.insert", Ready),
+@@ -572,6 +583,15 @@ mod tests {
+     use super::*;
+     use std::collections::HashSet;
+ 
++    #[test]
++    fn rotate_catalogue_entry_opens_options_without_an_immediate_edit() {
++        let organize = group("organize").unwrap();
++        let rotate = organize.sections.iter().flat_map(|section| section.items).find(|item| item.label == "Rotate").unwrap();
++        assert_eq!(rotate.command, "page.rotate_dialog");
++        assert!(crate::commands::command("page.rotate").is_some(), "keep the explicit quick clockwise command");
++        assert!(crate::commands::command("page.rotate_ccw").is_some(), "keep the explicit quick counterclockwise command");
++    }
++
+     #[test]
+     fn ids_are_unique_and_every_group_has_items() {
+         let mut seen = HashSet::new();
 diff --git a/crates/engine/src/commands.rs b/crates/engine/src/commands.rs
-index f65a219252d90b4433856abc70caf13a4c71f880..68324d8e995427c65c3afa82c720a571eec91d69 100644
+index f65a219252d90b4433856abc70caf13a4c71f880..36f05d37bdb6c4793bf0338f6919280b3304149e 100644
 --- a/crates/engine/src/commands.rs
 +++ b/crates/engine/src/commands.rs
-@@ -388,6 +388,7 @@ pub const COMMANDS: &[CommandSpec] = &[
+@@ -198,6 +198,7 @@ pub const COMMANDS: &[CommandSpec] = &[
+     c("create.images", "Create PDF from images…", FILE, None, Nothing, "image"),
+     c("create.clipboard", "Create PDF from clipboard", FILE, None, Nothing, "copy-plus"),
+     c("page.combine", "Combine files…", FILE, None, Nothing, "files"),
++    c("page.interleave", "Interleave front/back scans…", FILE, None, Nothing, "files"),
+     c("file.save", "Save", FILE, Some(Shortcut::cmd("S")), Document, "save"),
+     c("file.save_as", "Save as…", FILE, Some(Shortcut::cmd_shift("S")), Document, "save"),
+     c("file.close", "Close file", FILE, Some(Shortcut::cmd("W")), Document, "close"),
+@@ -388,6 +389,7 @@ pub const COMMANDS: &[CommandSpec] = &[
      c("sign.fill.initials.remove", "Fill & Sign: remove saved initials", None, None, Nothing, "close"),
      c("sign.fill.initials.change", "Fill & Sign: change initials", None, None, Nothing, "signature"),
      c("export.image", "Export to image…", FILE, None, Copying, "image"),
@@ -807,10 +887,11 @@ index f65a219252d90b4433856abc70caf13a4c71f880..68324d8e995427c65c3afa82c720a571
      c("optimize.reduce", "Reduce file size…", FILE, None, Document, "file-down"),
      c("optimize.advanced", "Optimize PDF…", FILE, None, Document, "settings-2"),
      c("export.text", "Export to text…", FILE, None, Copying, "type"),
-@@ -413,6 +414,9 @@ pub const COMMANDS: &[CommandSpec] = &[
+@@ -413,6 +415,10 @@ pub const COMMANDS: &[CommandSpec] = &[
      c("a11y.tags", "Tags panel", None, None, Document, "tag"),
      c("export.all_images", "Export all images…", FILE, None, Copying, "image"),
      c("edit.header_footer", "Add header & footer…", None, None, Modification, "heading"),
++    c("edit.page_numbers", "Page numbers…", None, None, Modification, "hash"),
 +    c("edit.date", "Add date…", None, None, Modification, "clock-3"),
 +    c("page.extract_subset", "Extract odd/even pages…", PAGES, None, PageExtraction, "file-output"),
 +    c("file.page_dimensions", "Page dimensions…", FILE, None, Document, "info"),
@@ -1278,7 +1359,7 @@ index 97fee96e9616053fb0b76c0bd0d680548bcb543c..8458736a362d90a69a0a1fed797fd43c
 +#[path = "export_webp_tests.rs"]
 +mod webp_tests;
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index fcfc5e6c7cb038fb9a5c3051526ebca1bdbf8dcf..7eec75a439d4b7de50501a531fa6e0084319e490 100644
+index fcfc5e6c7cb038fb9a5c3051526ebca1bdbf8dcf..b6b132370d9c543a7a700058d698f2f73bd6537a 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -25,6 +25,7 @@ mod comments;
@@ -1289,7 +1370,15 @@ index fcfc5e6c7cb038fb9a5c3051526ebca1bdbf8dcf..7eec75a439d4b7de50501a531fa6e008
  pub mod dates;
  mod document;
  mod edit;
-@@ -158,7 +159,7 @@ use comments::comment_list;
+@@ -34,6 +35,7 @@ pub mod field_table;
+ mod fill_sign;
+ pub mod find_replace;
+ mod history;
++pub mod interleave;
+ pub mod js;
+ mod layers;
+ pub mod links;
+@@ -158,7 +160,7 @@ use comments::comment_list;
  pub use comments::{SummarySort, comment_kind, comment_summary, comment_type_name};
  #[cfg(test)]
  use document::page_runs;
@@ -1473,6 +1562,44 @@ index 94ac7cdcc65b0b86200c6646cd572051bbf5267e..c2bfd2451530700205938764b263551a
  //!
  //! PDF user space is y-up with the origin at the bottom-left of the page; view space is y-down.
  //! `PageRect` is always in PDF user space (points, 1/72 inch).
+diff --git a/crates/organize/src/import/combine.rs b/crates/organize/src/import/combine.rs
+index c1a1fed520df04a4cf986ee81906e59f7e07d86a..3f66bc4d747f8628747a6e55f110838f4d25e896 100644
+--- a/crates/organize/src/import/combine.rs
++++ b/crates/organize/src/import/combine.rs
+@@ -259,6 +259,7 @@ pub fn combine_grouped_with(runs: &[Run<'_>], conflicts: FieldConflicts) -> Resu
+     struct File<'a> {
+         title: &'a str,
+         src: &'a Document,
++        page_count: usize,
+         pages: Vec<usize>,
+     }
+     let mut files: Vec<(usize, File<'_>)> = Vec::new();
+@@ -267,12 +268,14 @@ pub fn combine_grouped_with(runs: &[Run<'_>], conflicts: FieldConflicts) -> Resu
+         let at = match files.iter().position(|(g, _)| g == group) {
+             Some(at) => at,
+             None => {
+-                files.push((*group, File { title, src, pages: Vec::new() }));
++                files.push((*group, File { title, src, page_count: crate::page_count(src)?, pages: Vec::new() }));
+                 files.len() - 1
+             }
+         };
+         let Some((_, file)) = files.get_mut(at) else { continue };
+-        let n = crate::page_count(file.src)?;
++        // A scan may contribute thousands of single-page runs. Walk its page tree once,
++        // at first use, rather than once per run.
++        let n = file.page_count;
+         let pages: Vec<usize> = match chosen {
+             Some(p) => {
+                 if let Some(bad) = p.iter().find(|i| **i >= n) {
+@@ -301,7 +304,7 @@ pub fn combine_grouped_with(runs: &[Run<'_>], conflicts: FieldConflicts) -> Resu
+             marks.push(Mark { title: file.title.to_string(), page: *first, outline: source_outline(file.src, imported.page_map) });
+         }
+         // Attachments come along with all of a file's pages, not with a selection of them.
+-        if file.pages.iter().collect::<HashSet<_>>().len() == crate::page_count(file.src)? {
++        if file.pages.iter().collect::<HashSet<_>>().len() == file.page_count {
+             collect_attachments(&mut out, file.src, &mut attachments)?;
+         }
+         let declared = crate::pdfx::PrintStandard::of(file.src);
 diff --git a/crates/organize/src/tests.rs b/crates/organize/src/tests.rs
 index e3d00b48027f61ec6b8331dc0ad79426ccc9d060..20c37c64b3df5b1e44b36022b540b582fba84d44 100644
 --- a/crates/organize/src/tests.rs
@@ -1602,7 +1729,7 @@ index 046ac7dd05dcc1cd7c765ed8c74e78bf7f04e790..619c9e7a41d142498cb6b41fa9a8bcc6
      pub fn external(public: PublicKey, key: std::sync::Arc<dyn ExternalKey>) -> PrivateKey {
          PrivateKey { inner: Inner::External(key), public, pkcs8: Zeroizing::new(Vec::new()) }
 diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
-index eb9102eb271bbff984fd526611820dfdb4a9dc1c..79403ed611501a42b941ad2efcbc5932b395a3bb 100644
+index eb9102eb271bbff984fd526611820dfdb4a9dc1c..bb0f41b8846d8f173fb876450e7d7ae001273b87 100644
 --- a/crates/ui-egui/Cargo.toml
 +++ b/crates/ui-egui/Cargo.toml
 @@ -10,6 +10,7 @@ rust-version = "1.95"
@@ -1613,6 +1740,17 @@ index eb9102eb271bbff984fd526611820dfdb4a9dc1c..79403ed611501a42b941ad2efcbc5932
  # The framework facade with the crates the UI uses (owed by pdf-hub-w1, which owns this manifest).
  craft = { workspace = true, features = ["ui", "ui-app","draw", "pages", "print", "review", "docpath", "font-catalog", "text", "text-font-picker", "text-find", "font-manager", "theme-store", "imaging", "window", "settings", "platform", "platform-clipboard", "atomic", "automation", "keymap", "menu", "quit", "web-host"] }
  edit-session = { workspace = true }
+@@ -74,7 +75,9 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std",
+ objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSGeometry", "NSBundle", "NSURL", "NSString", "NSError"] }
+ block2 = "0.6"
+ plist = "1.10"
+-# Query and read Finder association attributes without following symbolic links.
++
++[target.'cfg(unix)'.dependencies]
++# Finder attributes and nonblocking, bounded local source reads.
+ rustix = { version = "1.1.6", features = ["fs"] }
+ 
+ [target.'cfg(windows)'.dependencies]
 diff --git a/crates/ui-egui/examples/shot.rs b/crates/ui-egui/examples/shot.rs
 index 0632a5184590b47bcc4a8cf6b52e03f785c02493..1983e6dcdae3d024ddfe99324cd895e6a9201552 100644
 --- a/crates/ui-egui/examples/shot.rs
@@ -1624,7 +1762,7 @@ index 0632a5184590b47bcc4a8cf6b52e03f785c02493..1983e6dcdae3d024ddfe99324cd895e6
  //! ```text
  //! cargo run -p pdfcraft-ui-egui --example shot -- out.png [file.pdf] [--size 1440x900] [--scale 2] [--page 3 --panel pages …]
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 8af28a46c0f559d3958f952ddd9d2804d894b5d9..08092e1d0fb7f97e392402f95067316dafc4a405 100644
+index 8af28a46c0f559d3958f952ddd9d2804d894b5d9..5cde0d0242f4eb76883fdddd0eac378c139684e2 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
 @@ -130,6 +130,12 @@ fn queue<K: Clone + Eq + Hash + Send + 'static, R: Send + 'static>(host: &Host,
@@ -1681,7 +1819,23 @@ index 8af28a46c0f559d3958f952ddd9d2804d894b5d9..08092e1d0fb7f97e392402f95067316d
              #[cfg(not(target_arch = "wasm32"))]
              // PLAN: assumed open_worker::queue(&Host, Wake) -> JobQueue<u64, ResultKind> (pdf-shell-w13).
              opens: open_worker::queue(&host, wake.clone()),
-@@ -556,11 +589,13 @@ impl PdfCraftApp {
+@@ -264,6 +297,7 @@ impl PdfCraftApp {
+             optimize_jobs: queue(&host, &wake, "pdfcraft-optimize"),
+             scan_cleans: queue(&host, &wake, "pdfcraft-scan-clean"),
+             export_jobs: queue(&host, &wake, "pdfcraft-export"),
++            interleave_jobs: queue(&host, &wake, "pdfcraft-interleave"),
+             font_scan: queue(&host, &wake, "pdfcraft-font-scan"),
+             print_tasks: print_ui::PrintTasks::new(host.jobs_shared().clone(), wake.clone()),
+             host,
+@@ -503,6 +537,7 @@ impl PdfCraftApp {
+             text_style: content_ui::default_style(),
+             edit_more: false,
+             replace_source: None,
++            rotate_target: None,
+             #[cfg(not(target_arch = "wasm32"))]
+             document_fonts: None,
+             pending_urls: Vec::new(),
+@@ -556,11 +591,13 @@ impl PdfCraftApp {
          let direction = if lang.rtl() { craft_i18n::Direction::Rtl } else { craft_i18n::Direction::Ltr };
          let system = craft::ui::runtime::env::system_text_scale(ctx).unwrap_or(1.0);
          let native = ctx.native_pixels_per_point().unwrap_or(1.0);
@@ -1700,7 +1854,7 @@ index 8af28a46c0f559d3958f952ddd9d2804d894b5d9..08092e1d0fb7f97e392402f95067316d
          if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
              root.set_theme(theme);
          }
-@@ -716,7 +751,9 @@ impl eframe::App for PdfCraftApp {
+@@ -716,7 +753,9 @@ impl eframe::App for PdfCraftApp {
      fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
          self.begin_logic();
          #[cfg(not(target_arch = "wasm32"))]
@@ -1711,7 +1865,7 @@ index 8af28a46c0f559d3958f952ddd9d2804d894b5d9..08092e1d0fb7f97e392402f95067316d
          self.guarded_frame(ctx, |app| app.logic_unguarded(ctx));
          self.run_close_path(ctx);
      }
-@@ -740,6 +777,7 @@ impl eframe::App for PdfCraftApp {
+@@ -740,6 +779,7 @@ impl eframe::App for PdfCraftApp {
  
  impl PdfCraftApp {
      fn logic_unguarded(&mut self, ctx: &egui::Context) {
@@ -1719,7 +1873,15 @@ index 8af28a46c0f559d3958f952ddd9d2804d894b5d9..08092e1d0fb7f97e392402f95067316d
          #[cfg(test)]
          self.injected_panic(crate::frame_guard::FramePart::Logic);
          #[cfg(not(target_arch = "wasm32"))]
-@@ -830,6 +868,9 @@ impl PdfCraftApp {
+@@ -809,6 +849,7 @@ impl PdfCraftApp {
+         }
+         self.process_pending_edits(ctx);
+         self.poll_export();
++        self.poll_interleave(ctx);
+         self.auto_ocr_scanned_page(ctx);
+         self.poll_ocr(ctx);
+         self.poll_optimize();
+@@ -830,6 +871,9 @@ impl PdfCraftApp {
      }
  
      fn ui_unguarded(&mut self, ui: &mut egui::Ui) {
@@ -1729,6 +1891,28 @@ index 8af28a46c0f559d3958f952ddd9d2804d894b5d9..08092e1d0fb7f97e392402f95067316d
          #[cfg(test)]
          self.injected_panic(crate::frame_guard::FramePart::Ui);
          let ctx = ui.ctx().clone();
+diff --git a/crates/ui-egui/src/app/control.rs b/crates/ui-egui/src/app/control.rs
+index 22f3b718dddad7e3a47d2f3454a5e0e36a36c7e1..94df4491da49a2d3db1dc45bd953fc033e2ce154 100644
+--- a/crates/ui-egui/src/app/control.rs
++++ b/crates/ui-egui/src/app/control.rs
+@@ -425,6 +425,17 @@ impl PdfCraftApp {
+                 v.session.comments.reveal = true;
+             }
+             // `--combine-view list`: Combine files as thumbnails (grid) or as the table (list).
++            ("combine-interleave" | "combine-reverse-back" | "combine-append-remainder", _) => {
++                if self.combine_tab.interleave_running.is_some() {
++                    return Err("Cancel interleaving before changing its options".into());
++                }
++                let enabled = value.parse::<bool>().map_err(|_| format!("{key} must be true or false"))?;
++                match key {
++                    "combine-interleave" => self.combine_tab.interleave = enabled,
++                    "combine-reverse-back" => self.combine_tab.interleave_options.reverse_back = enabled,
++                    _ => self.combine_tab.interleave_options.append_remainder = enabled,
++                }
++            }
+             ("combine-view", _) => {
+                 self.combine_view = combine_ui::CombineView::parse(value).ok_or("combine-view must be grid or list")?;
+             }
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
 index e9bc46e9501daf898b14760090337e38f0210c18..0da06673e3c72e0f1c11d64be4f9187926d055f5 100644
 --- a/crates/ui-egui/src/app/files.rs
@@ -2330,7 +2514,7 @@ index 49c6d4e2941a98fa0d31b82a645f228c4a52c657..96a387b8cd8a6b90f914684a9e302d90
  }
  
 diff --git a/crates/ui-egui/src/commands.rs b/crates/ui-egui/src/commands.rs
-index 6385cde0241c17e7376fbd18275fd98a96a05abd..3bf030347116b76e05d950ddba2d1da897bac005 100644
+index 6385cde0241c17e7376fbd18275fd98a96a05abd..52a7160a5d3900614d10caedfc5189d4b7765877 100644
 --- a/crates/ui-egui/src/commands.rs
 +++ b/crates/ui-egui/src/commands.rs
 @@ -429,6 +429,7 @@ impl PdfCraftApp {
@@ -2352,7 +2536,21 @@ index 6385cde0241c17e7376fbd18275fd98a96a05abd..3bf030347116b76e05d950ddba2d1da8
                          "view.rotate.cw" => v.view.rotation = (v.view.rotation + 90) % 360,
                          _ => v.view.rotation = (v.view.rotation + 270) % 360,
                      }
-@@ -682,6 +683,7 @@ impl PdfCraftApp {
+@@ -614,7 +615,12 @@ impl PdfCraftApp {
+ 
+     fn run_page_command(&mut self, ctx: &egui::Context, id: &str, active: Option<usize>, targets: Vec<usize>) -> Option<bool> {
+         match id {
+-            "page.combine" => self.open_combine_tab(),
++            "page.combine" => {
++                self.cancel_interleave();
++                self.combine_tab.interleave = false;
++                self.open_combine_tab();
++            }
++            "page.interleave" => self.open_interleave_tab(),
+             "page.number" => self.open_number_pages(ctx),
+             "page.properties" => {
+                 if let Some(i) = active
+@@ -682,6 +688,7 @@ impl PdfCraftApp {
              }
              "page.boxes" => self.open_page_boxes(ctx, false),
              "page.extract" => self.open_extract(ctx),
@@ -2360,15 +2558,16 @@ index 6385cde0241c17e7376fbd18275fd98a96a05abd..3bf030347116b76e05d950ddba2d1da8
              "page.rotate_dialog" => self.open_rotate(ctx),
              "page.split" => self.open_split(ctx, false),
              _ => return None,
-@@ -751,6 +753,7 @@ impl PdfCraftApp {
+@@ -751,6 +758,8 @@ impl PdfCraftApp {
                  };
                  self.open_marks(ctx, kind, id.ends_with(".update"));
              }
++            "edit.page_numbers" => self.open_page_numbers(ctx),
 +            "edit.date" => self.open_date_stamp(ctx),
              "edit.bates" => {
                  // Bates numbering ▸ Add: the header & footer dialog with a Bates number in the
                  // bottom-right box (6 digits from 1), ready to edit.
-@@ -771,6 +774,7 @@ impl PdfCraftApp {
+@@ -771,6 +780,7 @@ impl PdfCraftApp {
                  };
                  self.apply_edit(ctx, Edit::RemoveMarks { kind });
              }
@@ -2377,7 +2576,7 @@ index 6385cde0241c17e7376fbd18275fd98a96a05abd..3bf030347116b76e05d950ddba2d1da8
              "export.text" => crate::export_ui::open(self, ctx, crate::export_ui::ExportKind::Text),
              "ocr.recognize" => self.open_recognize_text(ctx),
 diff --git a/crates/ui-egui/src/control/host.rs b/crates/ui-egui/src/control/host.rs
-index 01151e3556663586957ccd7b0f3d3e4cde9b1125..8cfb80d45226e4b9e6d2460b16b460d5f5cbb79b 100644
+index 01151e3556663586957ccd7b0f3d3e4cde9b1125..5b96fce40a2fd20767254db9fd1261eec4be59a1 100644
 --- a/crates/ui-egui/src/control/host.rs
 +++ b/crates/ui-egui/src/control/host.rs
 @@ -72,6 +72,10 @@ impl crate::PdfCraftApp {
@@ -2391,6 +2590,19 @@ index 01151e3556663586957ccd7b0f3d3e4cde9b1125..8cfb80d45226e4b9e6d2460b16b460d5
                  "page": v.current() + 1,
                  "zoom_percent": (v.view.zoom * 100.0).round(),
                  "fit": format!("{:?}", v.view.fit),
+@@ -107,6 +111,12 @@ impl crate::PdfCraftApp {
+             // The Combine files tab: how its files show, and each grid thumbnail's state.
+             "combine": {
+                 "showing": self.combine_showing(),
++                "interleave": self.combine_tab.interleave,
++                "reverse_back": self.combine_tab.interleave_options.reverse_back,
++                "append_remainder": self.combine_tab.interleave_options.append_remainder,
++                "running": self.combine_tab.interleave_running.is_some(),
++                "order_preview": self.combine_tab.interleave.then(|| self.interleave_order_label().ok()).flatten(),
++                "error": self.combine_tab.interleave.then(|| self.interleave_preview().err()).flatten(),
+                 "view": self.combine_view.as_str(),
+                 "zoom": self.combine_zoom,
+                 "files": self.combine_draft.iter().map(|f| f.name.clone()).collect::<Vec<_>>(),
 diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
 index 5299221a626883341fd2c3d7cee77ca9f9b0c213..16e1f1bb18c89f6569a3856d58c20d4450d8ac32 100644
 --- a/crates/ui-egui/src/dialogs/about.rs
@@ -2432,7 +2644,7 @@ index 769842925d7f096a71435cc554947b7bafae1363..4637dae85f0662421bbdee7629eff427
              let key = request.key.clone();
              self.open_colour_picker(PickerHost::App, request, move |app, _: &egui::Context, color: Srgba| {
 diff --git a/crates/ui-egui/src/dialogs/marks_ui.rs b/crates/ui-egui/src/dialogs/marks_ui.rs
-index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826ef38d4af 100644
+index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..2111dadf08c66c437d474891b4029800f4219fcf 100644
 --- a/crates/ui-egui/src/dialogs/marks_ui.rs
 +++ b/crates/ui-egui/src/dialogs/marks_ui.rs
 @@ -3,6 +3,7 @@
@@ -2443,30 +2655,46 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
  use std::collections::{HashMap, HashSet};
  use std::sync::{Arc, Mutex};
  
-@@ -158,6 +159,9 @@ fn pages_phrase(pages: &[usize], one: &str, many: &str) -> String {
+@@ -10,9 +11,11 @@ use craft::behavior::CanvasTransform;
+ use craft::host::queue::{JobQueue, Priority, QueueOptions, QueueOrder};
+ use craft::pages::PageRange;
+ use craft::pages::ui::{PageRangeChoices, PageRangeOptions};
+-use craft::ui::contract::Show;
++use craft::ui::buttons::Button;
++use craft::ui::contract::{Props as _, Show, ShowContainer as _, Sizing, clicked};
+ use craft::ui::dialog::{DialogResult, dialog_id};
+ use craft::ui::display::Text;
++use craft::ui::layout_components::Row;
+ use craft::ui::patterns::form_dialogs::{
+     DialogFields, FieldValue, HostedParamDialog, PagerStep, PagerUnit, PanePager, Param, ParamDialog, ParamKind, ParamResult, PreviewState,
+     SharedOverlay,
+@@ -158,6 +161,11 @@ fn pages_phrase(pages: &[usize], one: &str, many: &str) -> String {
  #[derive(Clone, Debug, PartialEq)]
  pub struct MarksDraft {
      pub hf: HeaderFooter,
 +    /// Fixed date preset; absent for the general header/footer editor.
 +    pub(crate) date_stamp: Option<DateStamp>,
-+    date_restore: Option<SavedHeaderFooterDraft>,
++    preset_restore: Option<SavedHeaderFooterDraft>,
++    /// Visible page-number preset position; absent in the general editor.
++    page_numbers: Option<usize>,
      pub wm: Watermark,
      pub bg: Background,
      pub range: PageRange,
-@@ -184,6 +188,8 @@ impl Default for MarksDraft {
+@@ -184,6 +192,9 @@ impl Default for MarksDraft {
      fn default() -> Self {
          Self {
              hf: HeaderFooter::default(),
 +            date_stamp: None,
-+            date_restore: None,
++            preset_restore: None,
++            page_numbers: None,
              wm: Watermark::default(),
              bg: Background::default(),
              range: PageRange::default(),
-@@ -201,6 +207,89 @@ impl Default for MarksDraft {
+@@ -201,6 +212,105 @@ impl Default for MarksDraft {
      }
  }
  
-+/// Only the general settings the date preset temporarily changes. This is not a recursive
++/// Only the general settings a header/footer preset temporarily changes. This is not a recursive
 +/// MarksDraft: cloning a preview keeps one small snapshot of the prior header/footer draft.
 +#[derive(Clone, Debug, PartialEq)]
 +struct SavedHeaderFooterDraft {
@@ -2480,10 +2708,10 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +}
 +
 +impl MarksDraft {
-+    fn begin_date_stamp(&mut self, date: DateStamp) {
-+        // Reopening the preset keeps the original general draft, never the last date draft.
++    fn save_header_footer_draft(&mut self) {
++        // Reopening either preset keeps the original general draft.
 +        self.restore_header_footer_draft();
-+        self.date_restore = Some(SavedHeaderFooterDraft {
++        self.preset_restore = Some(SavedHeaderFooterDraft {
 +            hf: std::mem::take(&mut self.hf),
 +            range: std::mem::take(&mut self.range),
 +            focused_box: self.focused_box,
@@ -2492,6 +2720,12 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +            date_format: self.date_format,
 +            preview: self.preview,
 +        });
++        self.replace = false;
++        self.preview = None;
++    }
++
++    fn begin_date_stamp(&mut self, date: DateStamp) {
++        self.save_header_footer_draft();
 +        date.apply_to(&mut self.hf);
 +        self.date_stamp = Some(date);
 +        self.focused_box = 5;
@@ -2499,9 +2733,19 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +        self.preview = None;
 +    }
 +
++    fn begin_page_numbers(&mut self) {
++        self.save_header_footer_draft();
++        self.page_numbers = Some(4);
++        self.hf.text[4] = PAGE_FORMATS[0].into();
++        self.hf.start_number = 1;
++        self.page_format = 0;
++        self.focused_box = 4;
++    }
++
 +    fn restore_header_footer_draft(&mut self) {
 +        self.date_stamp = None;
-+        if let Some(saved) = self.date_restore.take() {
++        self.page_numbers = None;
++        if let Some(saved) = self.preset_restore.take() {
 +            self.hf = saved.hf;
 +            self.range = saved.range;
 +            self.focused_box = saved.focused_box;
@@ -2552,7 +2796,7 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
  const PAGE_FORMATS: [&str; 5] = ["<<1>>", "<<1 of n>>", "<<1/n>>", "<<Page 1>>", "<<Page 1 of n>>"];
  // New formats go last: `date_format` is an index into this list.
  const DATE_FORMATS: [&str; 11] = [
-@@ -354,6 +443,10 @@ fn colour_of(f: &DialogFields, key: &str, or: [f64; 3]) -> [f64; 3] {
+@@ -354,6 +464,13 @@ fn colour_of(f: &DialogFields, key: &str, or: [f64; 3]) -> [f64; 3] {
  fn opening_fields(d: &MarksDraft, kind: MarkKind, m: &MarginUnits) -> DialogFields {
      let mut f = DialogFields::new();
      f.set("range", PageRangeOptions::field_value(&d.range));
@@ -2560,10 +2804,13 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +        f.set("date.text", FieldValue::Text(date.text.clone()));
 +        f.set("date.position", FieldValue::Text(date.position.to_string()));
 +    }
++    if let Some(position) = d.page_numbers {
++        f.set("numbers.position", FieldValue::Text(position.to_string()));
++    }
      match kind {
          MarkKind::HeaderFooter => {
              f.set("font", FieldValue::Text(face_id(d.hf.font).into()));
-@@ -437,6 +530,13 @@ fn read_fields(d: &mut MarksDraft, f: &DialogFields, kind: MarkKind, m: &MarginU
+@@ -437,6 +554,18 @@ fn read_fields(d: &mut MarksDraft, f: &DialogFields, kind: MarkKind, m: &MarginU
              d.date_format = f.text("date_format").and_then(|k| k.parse().ok()).filter(|k| *k < DATE_FORMATS.len()).unwrap_or(d.date_format);
              d.hf.start_number = f.int("hf.start").map_or(d.hf.start_number, |n| n.clamp(1, 999_999) as u32);
              d.hf.shrink = f.bool("shrink").unwrap_or(d.hf.shrink);
@@ -2574,10 +2821,15 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +                date.position = f.text("date.position").and_then(|n| n.parse::<usize>().ok()).filter(|&n| n < 6).unwrap_or(date.position);
 +                date.apply_to(&mut d.hf);
 +            }
++            if let Some(position) = &mut d.page_numbers {
++                *position = f.text("numbers.position").and_then(|n| n.parse::<usize>().ok()).filter(|&n| n < 6).unwrap_or(*position);
++                d.hf.text = Default::default();
++                d.hf.text[*position] = PAGE_FORMATS[d.page_format].into();
++            }
          }
          MarkKind::Watermark | MarkKind::Background => {
              d.use_file = f.text("source") == Some("file");
-@@ -485,6 +585,9 @@ struct Notes {
+@@ -485,6 +614,9 @@ struct Notes {
  /// holds a name.
  fn notes_of(kind: MarkKind, d: &MarksDraft, has_file: bool, g: &Geometry, selection: &[usize]) -> Notes {
      let applies = d.range.pages(g.count, g.current, selection).len();
@@ -2587,12 +2839,71 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
      let refused = undrawable(kind, d);
      let ready = refused.is_none()
          && match kind {
-@@ -577,14 +680,32 @@ fn file_rows(rows: &mut Vec<Param>) {
+@@ -524,21 +656,29 @@ fn percent(key: &str, label: &'static str, default: f64) -> Param {
+ /// Insert Page Number and Insert Date type into.
+ fn boxes_row() -> Param {
+     let companions: Vec<String> = (0..6).map(|k| format!("hf.text.{k}")).chain(["hf.focused".to_string()]).collect();
+-    Param::custom("hf.boxes", tl!("Header and footer text"), |ui, fields, _cx| {
++    Param::custom("hf.boxes", tl!("Header and footer text"), |ui, fields, cx| {
+         let mut out: Option<egui::Response> = None;
+-        // Two rows of three, the header's boxes over the footer's, as production lays them out: one row of six runs
+-        // past the dialog's edge.
++        // Keep the page's left/centre/right relationship when there is room for readable
++        // fields. A narrow dialog stacks them; its body owns vertical scrolling.
++        let columns = if ui.available_width() >= 500.0 { 3 } else { 1 };
++        let boxes_id = ui.scope_id().with("hf-boxes");
+         ui.vertical(|ui| {
+-            for (row, names) in BOX_NAMES.chunks(3).enumerate() {
+-                ui.horizontal(|ui| {
++            for (row, names) in BOX_NAMES.chunks(columns).enumerate() {
++                ui.columns(columns, |cells| {
+                     for (col, name) in names.iter().enumerate() {
+-                        let k = row * 3 + col;
++                        let ui = &mut cells[col];
++                        let k = row * columns + col;
+                         let key = format!("hf.text.{k}");
+                         let before = fields.text(&key).unwrap_or_default().to_owned();
+                         let mut text = before.clone();
+                         let r = ui
+-                            .push_id(("hf-box", k), |ui| {
+-                                TextField::new(tl!(name), craft::ui::contract::Bind::bound(&mut text)).lines(2).show(ui).response
++                            .scope_builder(egui::UiBuilder::new().scope_id(boxes_id.with(k)), |ui| {
++                                ui.add(egui::Label::new(tl!(name)).wrap());
++                                TextField::new(tl!(name), craft::ui::contract::Bind::bound(&mut text))
++                                    .lines(2)
++                                    .sizing(Sizing::FillWidth)
++                                    .show(ui)
++                                    .response
+                             })
+                             .inner;
+                         // The field's focus stop is the component: egui's focus sits on its text part.
+@@ -555,6 +695,19 @@ fn boxes_row() -> Param {
+                     }
+                 });
+             }
++            // These edit the focused text box rather than confirm the dialog. Keep them
++            // with the fields so the fixed footer needs only Preview, Cancel and OK.
++            let actions = Row::new().wrap(true).show(ui, |ui, _| {
++                for (id, label) in [("insert.page", tl!("Insert Page Number")), ("insert.date", tl!("Insert Date"))] {
++                    if clicked(&Button::new(label).show(ui)) {
++                        cx.request_action(id);
++                    }
++                }
++            });
++            out = Some(match out.take() {
++                Some(response) => response.union(actions.output),
++                None => actions.output,
++            });
+         });
+         out.unwrap_or_else(|| ui.response())
+     })
+@@ -577,14 +730,55 @@ fn file_rows(rows: &mut Vec<Param>) {
  }
  
  /// The rows of the dialog for `kind`.
 -fn rows(kind: MarkKind, g: &Geometry) -> Vec<Param> {
-+fn rows(kind: MarkKind, g: &Geometry, date_only: bool) -> Vec<Param> {
++fn rows(kind: MarkKind, g: &Geometry, date_only: bool, numbers_only: bool) -> Vec<Param> {
++    let preset = date_only || numbers_only;
      let mut rows = Vec::new();
      match kind {
          MarkKind::HeaderFooter => {
@@ -2611,27 +2922,49 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +                    ),
 +                ));
 +            }
++            if numbers_only {
++                rows.push(Param::new(
++                    "numbers.position",
++                    tl!("Position"),
++                    choice(
++                        ["Header left", "Header center", "Header right", "Footer left", "Footer center", "Footer right"]
++                            .into_iter()
++                            .enumerate()
++                            .map(|(i, label)| (i.to_string(), label.to_string())),
++                        "4",
++                    ),
++                ));
++                rows.push(Param::new(
++                    "page_format",
++                    tl!("Number format"),
++                    choice(
++                        ["1", "1 of n", "1/n", "Page 1", "Page 1 of n"].into_iter().enumerate().map(|(i, label)| (i.to_string(), label.to_string())),
++                        "0",
++                    ),
++                ));
++                rows.push(Param::new("hf.start", tl!("Start at"), ParamKind::int(Some(1), Some(999_999), 1)));
++            }
              rows.push(Param::new("font", tl!("Font:"), choice(FACES.iter().map(|(id, f)| ((*id).to_string(), f.label().to_string())), "helvetica")));
 -            rows.push(Param::number("hf.size", tl!("Size"), 12.0, 0.5, 1).bounds(Some(4.0), Some(72.0)).beside_previous());
 -            rows.push(Param::new("hf.underline", tl!("Underline"), ParamKind::bool(false)).beside_previous());
 -            rows.push(Param::new("marks.hf.colour", tl!("Colour"), ParamKind::color(None)).beside_previous());
 +            let size = Param::number("hf.size", tl!("Size"), 12.0, 0.5, 1).bounds(Some(4.0), Some(72.0));
-+            rows.push(if date_only { size } else { size.beside_previous() });
++            rows.push(if preset { size } else { size.beside_previous() });
 +            let underline = Param::new("hf.underline", tl!("Underline"), ParamKind::bool(false));
-+            rows.push(if date_only { underline } else { underline.beside_previous() });
++            rows.push(if preset { underline } else { underline.beside_previous() });
 +            let color = Param::new("marks.hf.colour", tl!("Colour"), ParamKind::color(None));
-+            rows.push(if date_only { color } else { color.beside_previous() });
++            rows.push(if preset { color } else { color.beside_previous() });
              let m = g.units;
              for (k, label) in [(0, tl!("Top margin")), (1, tl!("Bottom margin")), (2, tl!("Left margin")), (3, tl!("Right margin"))] {
                  // Up to 10 inches, whatever the unit.
-@@ -592,16 +713,18 @@ fn rows(kind: MarkKind, g: &Geometry) -> Vec<Param> {
+@@ -592,16 +786,18 @@ fn rows(kind: MarkKind, g: &Geometry) -> Vec<Param> {
                      .unit(m.kind)
                      .bounds(Some(0.0), Some(720.0 * m.per));
                  // The four margins stand on one line.
 -                rows.push(if k == 0 { margin } else { margin.beside_previous() });
-+                rows.push(if date_only || k == 0 { margin } else { margin.beside_previous() });
++                rows.push(if preset || k == 0 { margin } else { margin.beside_previous() });
 +            }
-+            if !date_only {
++            if !preset {
 +                rows.push(boxes_row());
 +                let list = |formats: &[&str]| {
 +                    formats.iter().enumerate().map(|(k, f)| (k.to_string(), f.trim_matches(['<', '>']).to_string())).collect::<Vec<_>>()
@@ -2652,7 +2985,20 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
          }
          MarkKind::Watermark => {
              let source = [("text".to_string(), tl!("Text").to_string()), ("file".to_string(), tl!("File").to_string())];
-@@ -696,6 +819,7 @@ type RenderKey = (DocId, u64, &'static str, usize, u32);
+@@ -638,10 +834,8 @@ fn rows(kind: MarkKind, g: &Geometry) -> Vec<Param> {
+         }
+         MarkKind::PrinterMarks => {}
+     }
+-    // Production's Background and Watermark put the range on one line with no page count; Header & Footer keeps
+-    // Acrobat's rows.
+-    let choices = if matches!(kind, MarkKind::Background | MarkKind::Watermark) { PageRangeChoices::Line } else { PageRangeChoices::Acrobat };
+-    rows.push(PageRangeOptions::param("range", tl!("Page Range Options"), g.count, g.current, choices));
++    // Keep All / Range / Subset available while allowing the page fields to wrap in narrow dialogs.
++    rows.push(PageRangeOptions::param("range", tl!("Page Range Options"), g.count, g.current, PageRangeChoices::Acrobat));
+     rows
+ }
+ 
+@@ -696,6 +890,7 @@ type RenderKey = (DocId, u64, &'static str, usize, u32);
  /// cancels its jobs.
  pub struct MarksPreview {
      kind: MarkKind,
@@ -2660,7 +3006,7 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
      backdrops: JobQueue<BackdropKey, Result<Vec<Option<Backdrop>>, String>>,
      renders: JobQueue<RenderKey, Result<egui::ColorImage, String>>,
      /// The document without its marks of `kind`, made once per document version: `None` inside
-@@ -714,9 +838,10 @@ fn queue<K: Clone + Eq + std::hash::Hash + Send + 'static, R: Send + 'static>(
+@@ -714,9 +909,10 @@ fn queue<K: Clone + Eq + std::hash::Hash + Send + 'static, R: Send + 'static>(
  }
  
  impl MarksPreview {
@@ -2672,12 +3018,12 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
              backdrops: queue(jobs.clone(), wake.clone(), "marks-backdrops"),
              renders: queue(jobs, wake, "marks-preview"),
              unmarked: None,
-@@ -910,7 +1035,41 @@ fn overlay(kind: MarkKind, d: &MarksDraft, size: (f64, f64)) -> SharedOverlay {
+@@ -910,7 +1106,55 @@ fn overlay(kind: MarkKind, d: &MarksDraft, size: (f64, f64)) -> SharedOverlay {
  impl PdfCraftApp {
      /// Opens the dialog for `kind`: Add, or Update when `replace`. The draft carries over from the
      /// last opening; the preview starts at the current page.
 +    pub(crate) fn open_date_stamp(&mut self, ctx: &egui::Context) {
-+        self.leave_date_stamp(ctx);
++        self.leave_marks_preset(ctx);
 +        if self.active_ids().is_none() {
 +            return;
 +        }
@@ -2693,15 +3039,29 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +        self.open_marks_inner(ctx, MarkKind::HeaderFooter, false);
 +    }
 +
++    pub(crate) fn open_page_numbers(&mut self, ctx: &egui::Context) {
++        self.leave_marks_preset(ctx);
++        if self.active_ids().is_none() {
++            return;
++        }
++        if let Some(previous) = self.marks_preview.take() {
++            let id = dialog_id(dialog_key(previous.kind));
++            self.dialogs.cancel_by_id(ctx, id);
++            let _ = self.dialogs.take_by_id::<HostedParamDialog>(id);
++        }
++        self.marks_draft.begin_page_numbers();
++        self.open_marks_inner(ctx, MarkKind::HeaderFooter, false);
++    }
++
      pub(crate) fn open_marks(&mut self, ctx: &egui::Context, kind: MarkKind, replace: bool) {
-+        self.leave_date_stamp(ctx);
++        self.leave_marks_preset(ctx);
 +        self.open_marks_inner(ctx, kind, replace);
 +    }
 +
-+    /// A date dialog shares the header/footer dialog key. Close its old instance before a
++    /// Preset dialogs share the header/footer dialog key. Close its old instance before a
 +    /// different mark is opened so its pending answer cannot apply to a replacement draft.
-+    fn leave_date_stamp(&mut self, ctx: &egui::Context) {
-+        if self.marks_draft.date_stamp.is_some() {
++    fn leave_marks_preset(&mut self, ctx: &egui::Context) {
++        if self.marks_draft.date_stamp.is_some() || self.marks_draft.page_numbers.is_some() {
 +            let id = dialog_id(dialog_key(MarkKind::HeaderFooter));
 +            self.dialogs.cancel_by_id(ctx, id);
 +            let _ = self.dialogs.take_by_id::<HostedParamDialog>(id);
@@ -2714,45 +3074,43 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
          if kind == MarkKind::PrinterMarks {
              return;
          }
-@@ -925,7 +1084,9 @@ impl PdfCraftApp {
+@@ -925,7 +1169,16 @@ impl PdfCraftApp {
          let geometry = Geometry { count, current, units };
          let fields = opening_fields(&self.marks_draft, kind, &units);
          let base = self.marks_draft.clone();
 -        let heading = title(kind, replace);
 +        let date_only = self.marks_draft.date_stamp.is_some();
++        let numbers_only = self.marks_draft.page_numbers.is_some();
 +        let date_note = self.marks_draft.date_stamp.as_ref().map(|date| date.clock_note.clone());
-+        let heading = if date_only { tl!("Add date").to_string() } else { title(kind, replace) };
++        let heading = if date_only {
++            tl!("Add date").to_string()
++        } else if numbers_only {
++            tl!("Page numbers").to_string()
++        } else {
++            title(kind, replace)
++        };
          // Passed inline: a closure made apart from the call gets one lifetime for its argument and result.
          // PLAN: assumed `self.dialogs: DialogHost`, `self.host`/`self.wake` (pdf-hub-w1 note 11)
          let mut dialog = HostedParamDialog::new(ctx, dialog_key(kind), fields, move |fields: &mut DialogFields| {
-@@ -935,12 +1096,23 @@ impl PdfCraftApp {
+@@ -935,15 +1188,11 @@ impl PdfCraftApp {
              let notes = notes_of(kind, &draft, has_file, &geometry, &selection);
              let applies = notes.applies;
              let refusal = notes.reason.clone();
 -            let mut dialog = ParamDialog::new(dialog_key(kind), heading.clone(), rows(kind, &geometry))
 +            let date_note = date_note.clone();
-+            let mut dialog = ParamDialog::new(dialog_key(kind), heading.clone(), rows(kind, &geometry, date_only))
++            let mut dialog = ParamDialog::new(dialog_key(kind), heading.clone(), rows(kind, &geometry, date_only, numbers_only))
                  .values(craft::ui::contract::Bind::bound(fields))
                  .previews(true)
                  .ok_enabled(notes.ready)
 -                .extra_buttons(if kind == MarkKind::HeaderFooter {
 -                    vec![("insert.page".to_string(), tl!("Insert Page Number").into()), ("insert.date".to_string(), tl!("Insert Date").into())]
-+                .extra_buttons(if kind == MarkKind::HeaderFooter && !date_only {
-+                    vec![
-+                        (
-+                            "insert.page".to_string(),
-+                            craft::ui::sections::FooterButton::new(tl!("Insert Page Number"), craft::ui::sections::DialogRole::Other)
-+                                .stays_open(true),
-+                        ),
-+                        (
-+                            "insert.date".to_string(),
-+                            craft::ui::sections::FooterButton::new(tl!("Insert Date"), craft::ui::sections::DialogRole::Other).stays_open(true),
-+                        ),
-+                    ]
-                 } else {
-                     Vec::new()
-                 })
-@@ -954,6 +1126,10 @@ impl PdfCraftApp {
+-                } else {
+-                    Vec::new()
+-                })
+                 .below(move |ui, _| {
+                     let applies = if applies == 1 {
+                         tl!("Applies to 1 page").to_string()
+@@ -954,6 +1203,15 @@ impl PdfCraftApp {
                          Text::new(reason.clone()).tone(craft::theme::variant::Tone::Bad).show(ui);
                      }
                      Text::new(applies).show(ui);
@@ -2760,10 +3118,15 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +                        Text::new(note.clone()).show(ui);
 +                        Text::new(tl!("Adds a date without replacing existing headers or footers.")).show(ui);
 +                    }
++                    if numbers_only {
++                        Text::new(tl!("Selected pages are numbered consecutively from Start at. In a format, n is the full document page count."))
++                            .show(ui);
++                        Text::new(tl!("Adds visible numbers without replacing headers, footers or page labels.")).show(ui);
++                    }
                      if replace {
                          Text::new(tl!("Replaces the existing one on those pages.")).show(ui);
                      }
-@@ -966,7 +1142,8 @@ impl PdfCraftApp {
+@@ -966,7 +1224,8 @@ impl PdfCraftApp {
          // The pager row is there from the first pass, so the dialog is sized with its row.
          dialog.set_preview_pager(Some(PanePager { shown: current + 1, count, shown_label: None, back: false, next: false, unit: PagerUnit::Page }));
          self.dialogs.open(dialog);
@@ -2773,7 +3136,7 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
      }
  
      /// The pages (0-based) selected in view `index`.
-@@ -977,35 +1154,56 @@ impl PdfCraftApp {
+@@ -977,35 +1236,56 @@ impl PdfCraftApp {
      /// One pass of the open marks dialog: answers its requests, reads its values into the draft,
      /// keeps the preview current and applies the edit once OK answered.
      pub(crate) fn marks_pass(&mut self, ctx: &egui::Context) {
@@ -2835,7 +3198,7 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
                  }
              });
          }
-@@ -1023,10 +1221,14 @@ impl PdfCraftApp {
+@@ -1023,10 +1303,14 @@ impl PdfCraftApp {
                  }
              }
              let target = self.pick_target(Some(doc_id));
@@ -2851,7 +3214,7 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
                      Ok(None) => {}
                      Err((name, e)) => app.notify_fmt("Couldn't read {name}: {e}", &[("name", &name), ("e", &e)]),
                  }
-@@ -1046,7 +1248,9 @@ impl PdfCraftApp {
+@@ -1046,7 +1330,9 @@ impl PdfCraftApp {
          }
  
          let Some(doc) = self.session.get(doc_id) else {
@@ -2862,7 +3225,7 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
              return;
          };
          let count = doc.info.pages.len();
-@@ -1092,22 +1296,46 @@ impl PdfCraftApp {
+@@ -1092,22 +1378,46 @@ impl PdfCraftApp {
      }
  
      /// OK answered: the values go into the draft and the edit is applied.
@@ -2912,7 +3275,7 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
              return;
          }
          let is_pdf = bytes.starts_with(b"%PDF");
-@@ -1142,6 +1370,158 @@ type SharedUnmarked = Arc<Mutex<pdfcraft_engine::UnmarkedPages>>;
+@@ -1142,6 +1452,237 @@ type SharedUnmarked = Arc<Mutex<pdfcraft_engine::UnmarkedPages>>;
  mod tests {
      use super::*;
  
@@ -3031,6 +3394,85 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
 +    }
 +
 +    #[test]
++    fn page_numbers_reopening_and_switching_presets_restore_the_general_draft() {
++        let original = general_draft();
++        let mut draft = original.clone();
++        draft.begin_page_numbers();
++        assert_eq!(draft.hf.text, ["", "", "", "", "<<1>>", ""]);
++        assert_eq!(draft.hf.start_number, 1);
++        assert_eq!(draft.range, PageRange::default());
++        assert!(!draft.replace);
++        draft.hf.font_size = 40.0;
++        draft.begin_page_numbers();
++        assert_eq!(draft.hf.font_size, HeaderFooter::default().font_size);
++        draft.begin_date_stamp(DateStamp::captured(Some(("2028-02-29".into(), 0))));
++        assert!(draft.page_numbers.is_none());
++        draft.begin_page_numbers();
++        assert!(draft.date_stamp.is_none());
++        draft.restore_header_footer_draft();
++        assert_eq!(draft, original);
++    }
++
++    #[test]
++    fn page_number_fields_select_exactly_one_position_and_requested_pages() {
++        let units = MarginUnits::of(crate::persist::units::Unit::Points);
++        for position in 0..6 {
++            let mut draft = general_draft();
++            draft.begin_page_numbers();
++            let mut fields = opening_fields(&draft, MarkKind::HeaderFooter, &units);
++            fields.set("numbers.position", FieldValue::Text(position.to_string()));
++            fields.set("page_format", FieldValue::Text("1".into()));
++            fields.set("hf.start", FieldValue::Int(7));
++            fields.set(
++                "range",
++                PageRangeOptions::field_value(&PageRange {
++                    scope: craft::pages::PageScope::Range,
++                    from: 2,
++                    to: Some(5),
++                    subset: craft::pages::Subset::Odd,
++                }),
++            );
++            read_fields(&mut draft, &fields, MarkKind::HeaderFooter, &units);
++            let Edit::AddHeaderFooter { pages, settings, replace } = edit(&draft, MarkKind::HeaderFooter, 6, 0, &[]) else {
++                panic!("page-number edit")
++            };
++            assert_eq!(pages, [2, 4]);
++            for (slot, text) in settings.text.iter().enumerate() {
++                assert_eq!(text, if slot == position { "<<1 of n>>" } else { "" });
++            }
++            assert_eq!(settings.start_number, 7);
++            assert!(!settings.shrink);
++            assert!(!replace);
++        }
++    }
++
++    #[cfg(not(target_arch = "wasm32"))]
++    #[test]
++    fn page_numbers_cancel_target_loss_and_changed_document_restore_draft() {
++        let (mut app, ctx) = date_test_app();
++        let original = app.marks_draft.clone();
++        let id = app.views[0].id;
++        let before = app.session.get(id).unwrap().bytes.clone();
++        app.open_page_numbers(&ctx);
++        assert!(app.dialogs.cancel_by_id(&ctx, dialog_id(dialog_key(MarkKind::HeaderFooter))));
++        app.marks_pass(&ctx);
++        assert_eq!(app.marks_draft, original);
++        assert_eq!(app.session.get(id).unwrap().bytes, before);
++        app.open_page_numbers(&ctx);
++        app.session.apply(id, Edit::RotatePages { pages: vec![0], degrees: 90 }).unwrap();
++        let changed = app.session.get(id).unwrap().bytes.clone();
++        app.marks_pass(&ctx);
++        assert_eq!(app.marks_draft, original);
++        assert_eq!(app.session.get(id).unwrap().bytes, changed);
++        assert!(app.marks_preview.is_none());
++        app.open_page_numbers(&ctx);
++        app.active = None;
++        app.marks_pass(&ctx);
++        assert_eq!(app.marks_draft, original);
++        assert!(app.marks_preview.is_none());
++    }
++
++    #[test]
 +    fn fixed_date_requires_a_real_iso_calendar_date() {
 +        let mut date = DateStamp::captured(None);
 +        assert!(!date.valid());
@@ -3072,18 +3514,36 @@ index f2eff5fc7e3dc5f7c7fd8e9cd4f827e371ee723b..e71e249f378d94acefca0daf0066d826
      fn text_applying_would_refuse_is_caught_in_the_dialog() {
          let mut d = MarksDraft::default();
 diff --git a/crates/ui-egui/src/dialogs/page_dialogs.rs b/crates/ui-egui/src/dialogs/page_dialogs.rs
-index 5118e2e0b43c50a1a1355a3ce330228981593448..fc428004c2ab374617e8be2ab7eca2c69a0a9b6f 100644
+index 5118e2e0b43c50a1a1355a3ce330228981593448..0e30a0fdb9461655f2617a4a2c9e7515944417da 100644
 --- a/crates/ui-egui/src/dialogs/page_dialogs.rs
 +++ b/crates/ui-egui/src/dialogs/page_dialogs.rs
-@@ -14,6 +14,7 @@ use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDia
+@@ -14,7 +14,8 @@ use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDia
  use craft::ui::pickers::Select;
  use craft::ui::runtime::env::Label;
  use craft::ui::runtime::memory::SaveKey;
+-use pdfcraft_engine::{Edit, LabelStyle, PageOrientation, PageParity};
 +use pdfcraft_engine::print::Subset as ExtractSubset;
- use pdfcraft_engine::{Edit, LabelStyle, PageOrientation, PageParity};
++use pdfcraft_engine::{DocId, Edit, LabelStyle, PageOrientation, PageParity};
  
  use crate::i18n::fmt;
-@@ -123,16 +124,36 @@ struct ExtractFacts {
+ use crate::workflows::files::{ExtractOptions, PickTarget, SplitPlan, pages_to_extract, strip_pdf};
+@@ -26,6 +27,15 @@ const ROTATE: &str = "page.rotate_dialog";
+ const NUMBER: &str = "page.number";
+ const REPLACE: &str = "page.replace";
+ 
++/// Rotation uses the document and selection at opening, never another tab's current pages.
++pub(crate) struct RotateTarget {
++    doc: DocId,
++    generation: u64,
++    count: usize,
++    current: usize,
++    selected: Vec<usize>,
++}
++
+ /// `(id, label)` options of a radio or choice row.
+ fn options(items: &[(&str, &str)]) -> Vec<(String, Label)> {
+     items.iter().map(|(id, label)| (id.to_string(), Label::from(label.to_string()))).collect()
+@@ -123,16 +133,36 @@ struct ExtractFacts {
      count: usize,
  }
  
@@ -3123,7 +3583,7 @@ index 5118e2e0b43c50a1a1355a3ce330228981593448..fc428004c2ab374617e8be2ab7eca2c6
          let message = match &chosen {
              Ok(pages) if pages.len() == 1 => tl!("1 page selected.").to_string(),
              Ok(pages) => fmt(tl!("{n} pages selected."), &[("n", &pages.len().to_string())]),
-@@ -140,15 +161,25 @@ impl ExtractFacts {
+@@ -140,15 +170,25 @@ impl ExtractFacts {
          };
          let bad = chosen.is_err();
          let params = vec![
@@ -3150,7 +3610,7 @@ index 5118e2e0b43c50a1a1355a3ce330228981593448..fc428004c2ab374617e8be2ab7eca2c6
          ];
          let dialog = ParamDialog::new(EXTRACT, tl!("Extract pages"), params).ok_label(tl!("Extract").into()).values(Bind::bound(fields));
          dialog.ok_enabled(chosen.is_ok())
-@@ -367,13 +398,33 @@ impl PdfCraftApp {
+@@ -367,25 +407,75 @@ impl PdfCraftApp {
          self.open_page_dialog(ctx, SPLIT, seeds, move |fields| facts.dialog(fields));
      }
  
@@ -3187,7 +3647,52 @@ index 5118e2e0b43c50a1a1355a3ce330228981593448..fc428004c2ab374617e8be2ab7eca2c6
      }
  
      /// Show Rotate Pages, on the selected pages when there are any, else on all.
-@@ -440,15 +491,22 @@ impl PdfCraftApp {
+     pub fn open_rotate(&mut self, ctx: &egui::Context) {
+         let Some((i, id)) = self.active_ids() else { return };
+-        let count = self.session.get(id).map_or(1, |d| d.info.pages.len());
+-        let current = self.views[i].current();
+-        let scope = if self.views[i].selected.items.is_empty() { PageScope::All } else { PageScope::Selection };
++        let Some(doc) = self.session.get(id) else { return };
++        let Some(view) = self.views.get(i) else { return };
++        let count = doc.info.pages.len();
++        let current = view.current();
++        let scope = if view.selected.items.is_empty() { PageScope::All } else { PageScope::Selection };
++        let target = RotateTarget { doc: id, generation: doc.edit_generation(), count, current, selected: view.target_pages() };
+         let range = PageRangeOptions::field_value(&PageRange { scope, ..PageRange::default() });
++        // A replaced dialog's queued answer must not acquire the new opening's target.
++        self.dialogs.cancel_by_id(ctx, dialog_id(ROTATE));
++        let _ = self.dialogs.take_by_id::<HostedParamDialog>(dialog_id(ROTATE));
++        self.rotate_target = Some(target);
+         self.open_page_dialog(ctx, ROTATE, vec![("pages", range)], move |fields| rotate_dialog(fields, count, current));
+     }
+ 
++    fn finish_rotate(&mut self, ctx: &egui::Context, fields: &DialogFields) -> bool {
++        let Some(target) = self.rotate_target.take() else {
++            self.notify_tr("Open Rotate Pages again before applying changes.");
++            return false;
++        };
++        let active = self.active_ids().map(|(_, id)| id);
++        let Some(doc) = self.session.get(target.doc).filter(|doc| active == Some(target.doc) && doc.edit_generation() == target.generation) else {
++            self.notify_tr("The document changed. Open Rotate Pages again; nothing was rotated.");
++            return false;
++        };
++        let Some(range) = PageRangeOptions::value(fields, "pages") else {
++            self.notify_tr("Choose a valid page range before rotating pages.");
++            return false;
++        };
++        let base = range.pages(target.count, target.current, &target.selected);
++        let pages = pdfcraft_engine::filter_pages(&doc.info, &base, parity_of(range.subset), orientation_of(fields));
++        if pages.is_empty() {
++            self.notify_tr("No pages match those choices");
++            return false;
++        }
++        self.apply_edit(ctx, Edit::RotatePages { pages, degrees: degrees_of(fields) })
++    }
++
+     /// Show Number pages over the selected pages (or the current one).
+     pub fn open_number_pages(&mut self, ctx: &egui::Context) {
+         let Some((i, id)) = self.active_ids() else { return };
+@@ -440,24 +530,33 @@ impl PdfCraftApp {
          }
          if let Some(result) = self.answered(ctx, EXTRACT) {
              let f = &result.fields;
@@ -3217,9 +3722,28 @@ index 5118e2e0b43c50a1a1355a3ce330228981593448..fc428004c2ab374617e8be2ab7eca2c6
 +                );
 +            }
          }
-         if let Some(result) = self.answered(ctx, ROTATE)
-             && let Some(range) = PageRangeOptions::value(&result.fields, "pages")
-@@ -494,3 +552,36 @@ impl PdfCraftApp {
+-        if let Some(result) = self.answered(ctx, ROTATE)
+-            && let Some(range) = PageRangeOptions::value(&result.fields, "pages")
+-            && let Some((i, id)) = self.active_ids()
+-        {
+-            let count = self.session.get(id).map_or(0, |d| d.info.pages.len());
+-            let base = range.pages(count, self.views[i].current(), &self.views[i].target_pages());
+-
+-            self.rotate_pages(ctx, degrees_of(&result.fields), base, parity_of(range.subset), orientation_of(&result.fields));
++        if let Some(result) = self.dialogs.take_by_id::<HostedParamDialog>(dialog_id(ROTATE)) {
++            if let DialogResult::Ok(answer) = result {
++                if self.finish_rotate(ctx, &answer.fields) {
++                    answer.remember(ctx);
++                }
++            } else {
++                self.rotate_target = None;
++            }
++        } else if !self.dialogs.stack().contains(dialog_id(ROTATE)) {
++            self.rotate_target = None;
+         }
+         if let Some(result) = self.answered(ctx, NUMBER) {
+             let (from, to) = span(&result.fields);
+@@ -494,3 +593,40 @@ impl PdfCraftApp {
          }
      }
  }
@@ -3256,8 +3780,12 @@ index 5118e2e0b43c50a1a1355a3ce330228981593448..fc428004c2ab374617e8be2ab7eca2c6
 +        assert_eq!(fields.bool("delete"), Some(false));
 +    }
 +}
++
++#[cfg(all(test, not(target_arch = "wasm32")))]
++#[path = "page_dialogs_rotate_tests.rs"]
++mod rotate_tests;
 diff --git a/crates/ui-egui/src/dialogs/properties.rs b/crates/ui-egui/src/dialogs/properties.rs
-index 839594894aeca5d6e539894603603250cfa299b8..4336982bd2b6b6edf3af74a9ef5fc0cbedf995c0 100644
+index 839594894aeca5d6e539894603603250cfa299b8..e15f0968a9c79f93f0e82c3c3236cb7b52cee262 100644
 --- a/crates/ui-egui/src/dialogs/properties.rs
 +++ b/crates/ui-egui/src/dialogs/properties.rs
 @@ -1,6 +1,8 @@
@@ -3294,7 +3822,16 @@ index 839594894aeca5d6e539894603603250cfa299b8..4336982bd2b6b6edf3af74a9ef5fc0cb
              _ => return None,
          })
      }
-@@ -260,8 +265,21 @@ impl PdfCraftApp {
+@@ -107,6 +112,8 @@ fn radio_row(key: &str, label: &str, options: [(&str, &str); 2]) -> PropertyRow
+ fn action_row(key: &str, label: &str, lead: Option<String>, actions: Vec<(String, String)>) -> PropertyRow {
+     PropertyRow::field(Param::custom(key, tl!(label).to_string(), move |ui, _, cx| {
+         Row::new()
++            .wrap(true)
++            .fill_width()
+             .show(ui, |ui, _| {
+                 if let Some(lead) = &lead {
+                     Text::new(lead.clone()).show(ui);
+@@ -260,8 +267,21 @@ impl PdfCraftApp {
  
      /// Rebuilds the open dialog on the tab it shows, from the live document.
      pub(crate) fn rebuild_properties(&mut self, ctx: &egui::Context, tab: PropsTab) {
@@ -3316,7 +3853,7 @@ index 839594894aeca5d6e539894603603250cfa299b8..4336982bd2b6b6edf3af74a9ef5fc0cb
      }
  
      /// Closes the dialog without a result for the app.
-@@ -340,7 +358,7 @@ impl PdfCraftApp {
+@@ -340,7 +360,7 @@ impl PdfCraftApp {
          }
      }
  
@@ -3325,7 +3862,7 @@ index 839594894aeca5d6e539894603603250cfa299b8..4336982bd2b6b6edf3af74a9ef5fc0cb
      fn properties_tabs(&self, doc: &Document, space: Param) -> Vec<PropertiesTab> {
          let editable = doc.allows_modification();
          let tab = |title: &str, rows| PropertiesTab::new(tl!(title).to_string(), rows);
-@@ -353,6 +371,7 @@ impl PdfCraftApp {
+@@ -353,6 +373,7 @@ impl PdfCraftApp {
              tab("Custom", vec![custom_row(doc.custom_info().len(), editable, doc.custom_info())]),
              tab("Advanced", self.advanced_rows(doc, editable)),
              tab("Space Audit", vec![PropertyRow::field(space)]),
@@ -3333,7 +3870,7 @@ index 839594894aeca5d6e539894603603250cfa299b8..4336982bd2b6b6edf3af74a9ef5fc0cb
          ]
      }
  
-@@ -375,9 +394,7 @@ impl PdfCraftApp {
+@@ -375,9 +396,7 @@ impl PdfCraftApp {
              value("Location", doc.path.clone().unwrap_or_default()),
              value("File size", format!("{} ({})", crate::panels::human_size(i.file_size), crate::panels::byte_count(i.file_size))),
          ];
@@ -3344,6 +3881,28 @@ index 839594894aeca5d6e539894603603250cfa299b8..4336982bd2b6b6edf3af74a9ef5fc0cb
          rows.extend([
              value("Number of pages", i.pages.len().to_string()),
              value("Tagged PDF", yes(i.tagged)),
+@@ -390,12 +409,15 @@ impl PdfCraftApp {
+         // Each incremental update is a revision; earlier ones open as their own document.
+         let ends = doc.revision_ends();
+         if ends.len() > 1 {
+-            let buttons = (1..ends.len())
+-                .rev()
+-                .take(12)
+-                .map(|n| (format!("revision:{n}"), crate::i18n::fmt(tl!("View revision {n}"), &[("n", &n.to_string())]).to_string()))
+-                .collect();
+-            rows.push(action_row("revisions", "Revisions", Some(ends.len().to_string()), buttons));
++            rows.push(value("Revisions", ends.len().to_string()));
++            // A tall custom row is revealed as a unit by the form's scroll owner.
++            // Keep each revision in its own row so keyboard and accessibility
++            // reveal can bring the chosen action above the fixed footer.
++            for n in (1..ends.len()).rev().take(12) {
++                let action = format!("revision:{n}");
++                let label = crate::i18n::fmt(tl!("View revision {n}"), &[("n", &n.to_string())]);
++                rows.push(action_row(&format!("revision.action.{n}"), "", None, vec![(action, label)]));
++            }
+         }
+         let reading = |row: PropertyRow| match row {
+             PropertyRow::Field(param) if !editable => PropertyRow::field(param.disabled()),
 diff --git a/crates/ui-egui/src/editing/close.rs b/crates/ui-egui/src/editing/close.rs
 index f4c3046ee0e15e1f0d2182e43fed6481f8157da0..e7ca45aa3848d6a12bc0828b4e174f395acbb513 100644
 --- a/crates/ui-egui/src/editing/close.rs
@@ -3382,7 +3941,7 @@ index 28ca005e0077060d6ec0acec8324a2a6233d87cf..10589cd7c2f235cc646d4c017834b00b
                  // The file on disk is another version than the document came from (#2166).
                  let name = self.session.get(key).map(|d| d.name.clone()).unwrap_or_default();
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index b4683f521ad370cbb8341f0a533c83e292fa1567..655e21c9cba734916bd16b1ce963f90c91c02da1 100644
+index b4683f521ad370cbb8341f0a533c83e292fa1567..2248ee1d47ba91d9fb40eb2c2b885bbaed27d634 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -213,6 +213,14 @@ struct PendingDestination {
@@ -3400,6 +3959,23 @@ index b4683f521ad370cbb8341f0a533c83e292fa1567..655e21c9cba734916bd16b1ce963f90c
      /// The app's services: jobs, files, settings sections, commands. Every queue is built from it.
      pub(crate) host: std::sync::Arc<craft::host::Host>,
      host_date_language: Option<String>,
+@@ -691,6 +699,7 @@ pub struct PdfCraftApp {
+     /// A running export's progress.
+     export_status: Option<std::sync::Arc<JobCount>>,
+     pub(crate) export_jobs: export_ui::ExportJobs,
++    pub(crate) interleave_jobs: combine_ui::InterleaveJobs,
+     /// The saved Fill & Sign signature and initials (drawn, typed or an image).
+     pub signature: Option<craft::review::SavedSignature>,
+     pub initials: Option<craft::review::SavedSignature>,
+@@ -716,6 +725,8 @@ pub struct PdfCraftApp {
+     pub(crate) edit_more: bool,
+     /// The file Replace pages takes its pages from, once picked.
+     pub(crate) replace_source: Option<std::sync::Arc<dialogs::page_dialogs::ReplaceSource>>,
++    /// The unchanged document and page selection that the open Rotate dialog belongs to.
++    pub(crate) rotate_target: Option<dialogs::page_dialogs::RotateTarget>,
+     /// The fonts installed on this machine, for Add text and font embedding (desktop).
+     #[cfg(not(target_arch = "wasm32"))]
+     pub(crate) document_fonts: Option<files::InstalledFonts>,
 diff --git a/crates/ui-egui/src/notices.rs b/crates/ui-egui/src/notices.rs
 index 46646bbf074b08cee1f4ab53019c6c65238e977e..c98232f7d947b090749734917064fb10cbc0a014 100644
 --- a/crates/ui-egui/src/notices.rs
@@ -3834,10 +4410,20 @@ index 92205e93faa66b7b480a05901a6d47b415ec7cd9..8beb31d929f49b64384ff72b1c7bf4fe
                      action = finding_action(report, *rule, *index).or(action);
                  }
 diff --git a/crates/ui-egui/src/workflows/combine_grid.rs b/crates/ui-egui/src/workflows/combine_grid.rs
-index 351fb59a48809ecc50b528ef3a79195f2da9accd..ec8a12e1920db02ca6c9e4e5bc63d1adf4904b52 100644
+index 351fb59a48809ecc50b528ef3a79195f2da9accd..f396417f33e9fcd494aa9134b3ec45f2c93788a2 100644
 --- a/crates/ui-egui/src/workflows/combine_grid.rs
 +++ b/crates/ui-egui/src/workflows/combine_grid.rs
-@@ -258,7 +258,7 @@ pub(crate) fn grid(app: &mut PdfCraftApp, ui: &mut egui::Ui, checks: &[Result<us
+@@ -230,6 +230,9 @@ pub(crate) fn grid(app: &mut PdfCraftApp, ui: &mut egui::Ui, checks: &[Result<us
+ 
+     let shown = TileGrid::<CombineKey>::new(tl!("Files").to_string())
+         .id(crate::combine_ui::collection_id())
++        // Combine lives in a vertically scrolling Panel. Bound this collection's
++        // own scroll; expanding a scan must not build thousands of page rows.
++        .max_rows(2)
+         .card()
+         .detail_line()
+         .selection(Bind::bound(&mut app.combine_tab.selection))
+@@ -258,7 +261,7 @@ pub(crate) fn grid(app: &mut PdfCraftApp, ui: &mut egui::Ui, checks: &[Result<us
      let mut selection_changed = false;
      for event in shown.response.events {
          match event {
@@ -3846,11 +4432,139 @@ index 351fb59a48809ecc50b528ef3a79195f2da9accd..ec8a12e1920db02ca6c9e4e5bc63d1ad
              CollectionEvent::Reorder(EditEvent::Commit { after: mv, .. } | EditEvent::Set { after: mv, .. }) => {
                  let revision = app.combine_tab.revision;
                  let ids: Vec<u64> = app.combine_draft.iter().map(|f| f.id).collect();
+diff --git a/crates/ui-egui/src/workflows/combine_ui.rs b/crates/ui-egui/src/workflows/combine_ui.rs
+index c05fbefc4ebbb2695a29e2cf1313ec44c11d3664..1e8f4610a37439f92bd5d09beafec2c7eb6664fe 100644
+--- a/crates/ui-egui/src/workflows/combine_ui.rs
++++ b/crates/ui-egui/src/workflows/combine_ui.rs
+@@ -14,6 +14,7 @@ use crate::combine_grid::OpenDocuments;
+ 
+ mod actions;
+ mod files;
++mod interleave;
+ mod parts;
+ mod session;
+ mod table;
+@@ -23,6 +24,8 @@ use files::CombineList;
+ pub(crate) use files::Incoming;
+ pub use files::{CombineFile, CombineView, ConflictPreview, Lock, SortKey};
+ pub(crate) use files::{CombineKey, Preview, RowAction, UnlockAsk};
++#[cfg(not(target_arch = "wasm32"))]
++pub(crate) use interleave::read_source as read_interleave_source;
+ pub(crate) use parts::range_of;
+ #[cfg(test)]
+ pub(crate) use parts::{Part, moved_order, moved_pages, removed_pages};
+@@ -31,6 +34,8 @@ use parts::{title_of, utc_stamp};
+ pub(crate) use table::columns_from_legacy;
+ pub(crate) use view::page;
+ 
++pub(crate) type InterleaveJobs = craft::host::queue::JobQueue<u64, Result<pdfcraft_engine::Combined, String>>;
++
+ /// The active Combine collection receives navigation left unused by its toolbar.
+ pub(crate) fn collection_id() -> egui::Id {
+     egui::Id::unique("combine_files_collection")
+@@ -48,6 +53,10 @@ const MAX_FOLDER_DEPTH: usize = 16;
+ pub struct CombineTab {
+     pub open: bool,
+     pub focused: bool,
++    /// Alternates the first two entries as fronts and backs, preserving the list.
++    pub(crate) interleave: bool,
++    pub(crate) interleave_options: pdfcraft_engine::interleave::InterleaveOptions,
++    pub(crate) interleave_running: Option<u64>,
+     /// The column the list is sorted by and whether ascending; cleared when rows are moved.
+     pub sort: Option<(SortKey, bool)>,
+     /// Undo and redo of the list, its selection and its sort.
+@@ -80,6 +89,9 @@ impl Default for CombineTab {
+         CombineTab {
+             open: false,
+             focused: false,
++            interleave: false,
++            interleave_options: Default::default(),
++            interleave_running: None,
+             sort: None,
+             history: EditHistory::new(&CombineList::default()),
+             selection: Selection::default(),
+diff --git a/crates/ui-egui/src/workflows/combine_ui/session.rs b/crates/ui-egui/src/workflows/combine_ui/session.rs
+index a5160f7114c6a0ecf90ed30b5bf7c632a0d604b8..683d9a53fb7d038105ea9abc9b9688234c9c5ffb 100644
+--- a/crates/ui-egui/src/workflows/combine_ui/session.rs
++++ b/crates/ui-egui/src/workflows/combine_ui/session.rs
+@@ -278,6 +278,7 @@ impl PdfCraftApp {
+ 
+     /// Close the Combine files tab and forget its list; the last document shows, if any.
+     pub fn close_combine_tab(&mut self, ctx: &egui::Context) {
++        self.cancel_interleave();
+         let showing = self.combine_showing();
+         crate::combine_grid::release_thumbnails(ctx, &self.combine_tab);
+         // (Revisions keep counting: a drag begun before can never match a list made after.)
+@@ -324,19 +325,30 @@ impl PdfCraftApp {
+                 notes: Vec::new(),
+             };
+             let source = bytes.clone();
+-            let (bytes, assessed) = match self.session.as_pdf_inline(&name, &bytes) {
+-                Ok(pdf) => {
+-                    let assessed = assess(&pdf, None);
+-                    (pdf, assessed)
+-                }
+-                Err(e) => {
+-                    // (The engine's message names the file, which the row already shows.)
+-                    let e = match e {
+-                        pdfcraft_engine::EditError::Source(m) => m,
+-                        other => other.to_string(),
+-                    };
+-                    let why = e.strip_prefix(&format!("{name}: ")).unwrap_or(&e).to_string();
+-                    (bytes, Ok(unreadable(&why)))
++            let interleave_problem = if self.combine_tab.interleave && bytes.len() > pdfcraft_engine::interleave::MAX_INTERLEAVE_SOURCE_BYTES {
++                Some(tl!("Each source must be 128 MiB or smaller."))
++            } else if self.combine_tab.interleave && pdfcraft_engine::source_kind(&name, &bytes) != Some(pdfcraft_engine::SourceKind::Pdf) {
++                Some(tl!("Interleaving accepts PDF files only. Remove this file and add a PDF."))
++            } else {
++                None
++            };
++            let (bytes, assessed) = if let Some(problem) = interleave_problem {
++                (bytes, Ok(unreadable(problem)))
++            } else {
++                match self.session.as_pdf_inline(&name, &bytes) {
++                    Ok(pdf) => {
++                        let assessed = assess(&pdf, None);
++                        (pdf, assessed)
++                    }
++                    Err(e) => {
++                        // (The engine's message names the file, which the row already shows.)
++                        let e = match e {
++                            pdfcraft_engine::EditError::Source(m) => m,
++                            other => other.to_string(),
++                        };
++                        let why = e.strip_prefix(&format!("{name}: ")).unwrap_or(&e).to_string();
++                        (bytes, Ok(unreadable(&why)))
++                    }
+                 }
+             };
+             let assessed = match assessed {
+@@ -520,6 +532,10 @@ impl PdfCraftApp {
+     /// Combine the listed files into a new, unsaved document; the tab makes way for it.
+     /// Files that can't be read are left out (the user was asked).
+     pub fn combine_staged(&mut self, ctx: &egui::Context) {
++        if self.combine_tab.interleave {
++            self.interleave_staged();
++            return;
++        }
+         let files: Vec<&CombineFile> = self.combine_draft.iter().filter(|f| !f.unreadable()).collect();
+         if files.is_empty() {
+             return;
 diff --git a/crates/ui-egui/src/workflows/combine_ui/table.rs b/crates/ui-egui/src/workflows/combine_ui/table.rs
-index c1bd899f9db42328d013c8424b1338aa57819125..52304bb61d69c4a71625b1e2f6033892074193f4 100644
+index c1bd899f9db42328d013c8424b1338aa57819125..d73d69303aef6bbde7a479e72a3b91e44326eaa1 100644
 --- a/crates/ui-egui/src/workflows/combine_ui/table.rs
 +++ b/crates/ui-egui/src/workflows/combine_ui/table.rs
-@@ -264,7 +264,7 @@ pub(super) fn table(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> Option<RowActio
+@@ -217,6 +217,9 @@ pub(super) fn table(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> Option<RowActio
+ 
+     let out = Table::<CombineKey>::new(tl!("Files"), columns())
+         .id(super::collection_id())
++        // A bounded collection may own its rows' scroll inside the workflow's
++        // scrolling Panel; the surrounding controls remain reachable too.
++        .max_rows(8)
+         .request_focus(craft::ui::runtime::focus::FocusRequest::WhenNone)
+         .sort(sort)
+         .selection(Bind::bound(&mut app.combine_tab.selection))
+@@ -264,7 +267,7 @@ pub(super) fn table(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> Option<RowActio
      }
      for event in out.events {
          match event {
@@ -3859,6 +4573,292 @@ index c1bd899f9db42328d013c8424b1338aa57819125..52304bb61d69c4a71625b1e2f6033892
              CollectionEvent::Column(ColumnEvent::Sort { key, .. }) => {
                  if let Some(key) = sort_key_of(&key) {
                      action = Some(RowAction::Sort(key));
+diff --git a/crates/ui-egui/src/workflows/combine_ui/view.rs b/crates/ui-egui/src/workflows/combine_ui/view.rs
+index cee8262fbf81d8e24f5b311e3e2b7cef08d362cc..b9d22988f30b8a00f5ec949c9c234a07b3a146bf 100644
+--- a/crates/ui-egui/src/workflows/combine_ui/view.rs
++++ b/crates/ui-egui/src/workflows/combine_ui/view.rs
+@@ -4,7 +4,7 @@ use craft::behavior::IconId;
+ use craft::theme::variant::{Tone, Variant};
+ use craft::ui::bars::{Bar, BarKind};
+ use craft::ui::buttons::{Button, IconButton, SplitButton};
+-use craft::ui::choice::Segmented;
++use craft::ui::choice::{Checkbox, Segmented};
+ use craft::ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _, Trigger};
+ use craft::ui::dialog::Prompt;
+ use craft::ui::display::Text;
+@@ -31,10 +31,21 @@ enum AddHow {
+ /// The Combine files page.
+ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     // Ranges are checked before anything below reads them.
+-    let checks: Vec<Result<usize, String>> = app.combine_draft.iter_mut().map(CombineFile::selection).collect();
++    let checks: Vec<Result<usize, String>> = if app.combine_tab.interleave {
++        app.combine_draft
++            .iter()
++            .map(|f| {
++                pdfcraft_engine::interleave::interleave_selection(f.pages, Some(&f.range)).map(|pages| pages.len()).map_err(|error| error.to_string())
++            })
++            .collect()
++    } else {
++        app.combine_draft.iter_mut().map(CombineFile::selection).collect()
++    };
+     // Same-named form fields across the files are renamed when combining: preview it once per
+     // list, so the Warnings column can say so before anything is combined.
+-    app.combine_conflicts.refresh(&app.session, &app.combine_draft);
++    if !app.combine_tab.interleave || app.interleave_preview().is_ok() {
++        app.combine_conflicts.refresh(&app.session, &app.combine_draft);
++    }
+     let twice = app.combine_tab.duplicate_warnings(&app.combine_draft);
+     // A file stays expanded only while it can show as its pages (not locked again by undo, nor
+     // edited down to one page or a bad range): it doesn't come back expanded by itself.
+@@ -65,7 +76,7 @@ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     let selected: Vec<bool> = app.combine_draft.iter().map(|f| app.combine_tab.selection.contains(&CombineKey::File(f.id))).collect();
+     let count = selected.iter().filter(|s| **s).count();
+     let pages_picked = app.combine_tab.selection.items.iter().filter(|k| matches!(k, CombineKey::Page(..))).count();
+-    let blocker = blocker(&app.combine_draft, &checks);
++    let mut blocker = blocker(&app.combine_draft, &checks);
+     let grid = app.combine_view == CombineView::Grid;
+ 
+     let mut action: Option<RowAction> = None;
+@@ -74,103 +85,149 @@ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     let mut dropped = None;
+ 
+     Panel::new(tl!("Combine files")).titled().fallback_collection(super::collection_id()).show(ui, |ui, _| {
++        let running = app.combine_tab.interleave_running.is_some();
++        let orders = [Entry::new(false, tl!("By file")), Entry::new(true, tl!("Fronts & backs"))];
++        Segmented::new(tl!("Page order"), Bind::bound(&mut app.combine_tab.interleave), &orders).enabled(!running).show(ui);
++        if app.combine_tab.interleave {
++            Text::new(tl!("First file: fronts. Second file: backs. Reorder the files to swap them.")).show(ui);
++            for (role, file) in [tl!("Fronts"), tl!("Backs")].into_iter().zip(&app.combine_draft) {
++                Text::new(format!("{role}: {}", file.name)).show(ui);
++            }
++            Checkbox::new(Bind::bound(&mut app.combine_tab.interleave_options.reverse_back))
++                .label(tl!("Reverse back pages"))
++                .enabled(!running)
++                .show(ui);
++            Checkbox::new(Bind::bound(&mut app.combine_tab.interleave_options.append_remainder))
++                .label(tl!("Append remaining pages"))
++                .enabled(!running)
++                .show(ui);
++            Text::new(tl!("Unequal page counts stop the operation unless remaining pages are explicitly kept.")).show(ui);
++            blocker = app.interleave_preview().err();
++            if let Some(error) = &blocker {
++                Text::new(error.clone()).tone(if n < 2 { Tone::Info } else { Tone::Bad }).show(ui);
++            } else if let Ok(order) = app.interleave_order_label() {
++                Text::new(order).show(ui);
++            }
++        }
++        if running {
++            Text::new(tl!("Interleaving… Original files are unchanged.")).show(ui);
++            if Button::new(tl!("Cancel interleaving"))
++                .tooltip(tl!("Discard the result. Processing already in progress may finish in the background."))
++                .show(ui)
++                .clicked()
++            {
++                app.cancel_interleave();
++            }
++        }
+         // Why it can't run is the button's hover text, as in production (no warning line above the grid).
+         let why = blocker.clone().unwrap_or_default();
+-        let mut combine_button = Button::new(tl!("Combine")).variant(Variant::PRIMARY).icon(IconId::new("files")).enabled(blocker.is_none());
++        let label = if app.combine_tab.interleave { tl!("Interleave") } else { tl!("Combine") };
++        let mut combine_button = Button::new(label).variant(Variant::PRIMARY).icon(IconId::new("files")).enabled(blocker.is_none() && !running);
+         if blocker.is_some() {
+             combine_button = combine_button.tooltip(why);
+         }
+         if combine_button.show(ui).clicked() {
+             combine = true;
+         }
+-        let hint = if grid {
++        let hint = if app.combine_tab.interleave {
++            tl!("Creates a new PDF with alternating front and back pages. Original files stay unchanged.")
++        } else if grid {
+             tl!("Files are combined in the order shown. Drag them to change it.")
+         } else {
+             tl!("Files are combined from top to bottom. Leave Pages empty to take every page.")
+         };
+         Text::new(hint).show(ui);
+ 
+-        Bar::new(tl!("Combine"), BarKind::Tool).show(ui, |ui, _| {
+-            add_files(app, ui);
+-            add_open_documents(app, ui);
+-            // Moves need a selected row with room to move; the buttons stay put either way.
+-            let can_up = selected.iter().skip_while(|s| **s).any(|s| *s);
+-            let can_down = selected.iter().rev().skip_while(|s| **s).any(|s| *s);
+-            let remove = match (pages_picked, count) {
+-                (1, _) => tl!("Remove page").to_string(),
+-                (k, _) if k > 1 => crate::i18n::fmt(tl!("Remove {n} pages"), &[("n", &k.to_string())]),
+-                (_, 1) => {
+-                    let name = app.combine_draft.iter().zip(&selected).find(|(_, s)| **s).map_or("", |(f, _)| f.name.as_str());
+-                    crate::i18n::fmt(tl!("Remove {name}"), &[("name", name)])
++        ui.add_enabled_ui(!running, |ui| {
++            Bar::new(tl!("Combine"), BarKind::Tool).show(ui, |ui, _| {
++                add_files(app, ui);
++                add_open_documents(app, ui);
++                // Moves need a selected row with room to move; the buttons stay put either way.
++                let can_up = selected.iter().skip_while(|s| **s).any(|s| *s);
++                let can_down = selected.iter().rev().skip_while(|s| **s).any(|s| *s);
++                let remove = match (pages_picked, count) {
++                    (1, _) => tl!("Remove page").to_string(),
++                    (k, _) if k > 1 => crate::i18n::fmt(tl!("Remove {n} pages"), &[("n", &k.to_string())]),
++                    (_, 1) => {
++                        let name = app.combine_draft.iter().zip(&selected).find(|(_, s)| **s).map_or("", |(f, _)| f.name.as_str());
++                        crate::i18n::fmt(tl!("Remove {name}"), &[("name", name)])
++                    }
++                    (_, 0) => tl!("Remove").to_string(),
++                    (_, k) => crate::i18n::fmt(tl!("Remove {n} files"), &[("n", &k.to_string())]),
++                };
++                if IconButton::new(IconId::new("chevron-up")).label(tl!("Move up")).enabled(can_up).show(ui).clicked() {
++                    action = Some(RowAction::MoveUp);
+                 }
+-                (_, 0) => tl!("Remove").to_string(),
+-                (_, k) => crate::i18n::fmt(tl!("Remove {n} files"), &[("n", &k.to_string())]),
+-            };
+-            if IconButton::new(IconId::new("chevron-up")).label(tl!("Move up")).enabled(can_up).show(ui).clicked() {
+-                action = Some(RowAction::MoveUp);
+-            }
+-            if IconButton::new(IconId::new("chevron-down")).label(tl!("Move down")).enabled(can_down).show(ui).clicked() {
+-                action = Some(RowAction::MoveDown);
+-            }
+-            if IconButton::new(IconId::new("trash-2")).label(remove).enabled(count > 0 || pages_picked > 0).show(ui).clicked() {
+-                action = Some(RowAction::Remove);
+-            }
+-            let locked = app.combine_draft.iter().zip(&selected).any(|(f, s)| *s && f.lock.is_some());
+-            if Button::new(tl!("Unlock…")).icon(IconId::new("lock-open")).enabled(locked).show(ui).clicked() {
+-                action = Some(RowAction::Unlock(None));
+-            }
+-            IconButton::command(IconId::new("undo-2"), "edit.undo").enabled(app.combine_can_undo(true)).show(ui);
+-            IconButton::command(IconId::new("redo-2"), "edit.redo").enabled(app.combine_can_undo(false)).show(ui);
+-            let views = [
+-                Entry::new(CombineView::Grid, tl!("Grid view")).icon(IconId::new("layout-grid")),
+-                Entry::new(CombineView::List, tl!("List view")).icon(IconId::new("list")),
+-            ];
+-            Segmented::new(tl!("View"), Bind::bound(&mut app.combine_view), &views).show(ui);
+-            if count > 1 {
+-                Text::new(crate::i18n::fmt(tl!("{n} selected"), &[("n", &count.to_string())])).show(ui);
+-            }
+-            if grid && n > 0 {
+-                // Every file as its pages, or all as cards again.
+-                let can_expand = app.combine_draft.iter_mut().any(|f| !app.combine_tab.expanded.contains(&f.id) && expandable(f));
+-                if IconButton::new(IconId::new("maximize-2")).label(tl!("Expand all")).enabled(can_expand).show(ui).clicked() {
+-                    action = Some(RowAction::ExpandAll(true));
++                if IconButton::new(IconId::new("chevron-down")).label(tl!("Move down")).enabled(can_down).show(ui).clicked() {
++                    action = Some(RowAction::MoveDown);
+                 }
+-                let can_collapse = !app.combine_tab.expanded.is_empty();
+-                if IconButton::new(IconId::new("minimize-2")).label(tl!("Collapse all")).enabled(can_collapse).show(ui).clicked() {
+-                    action = Some(RowAction::ExpandAll(false));
++                if IconButton::new(IconId::new("trash-2")).label(remove).enabled(count > 0 || pages_picked > 0).show(ui).clicked() {
++                    action = Some(RowAction::Remove);
+                 }
+-                ThumbnailSlider::new(tl!("Card size"), Bind::bound(&mut app.combine_zoom), TileZoom::Ladder).show(ui);
+-            }
+-        });
+-
+-        // The list; files dropped over the window join it.
+-        DropVeil::new(tl!("Drop to add the files")).show_with_files(ui, |ui, files| {
+-            if let Some(files) = files {
+-                dropped = Some(files.files.clone());
+-            }
+-            if n == 0 {
+-                // Choose the files, or on the desktop a folder of them.
+-                let mut empty = Notice::new(Tone::Info, tl!("Add the files to combine"))
+-                    .lines([tl!("Drop PDFs, images, text files or folders here, or choose them.")])
+-                    .action(NoticeAction::new(tl!("Add files…")).default_action());
+-                if cfg!(not(target_arch = "wasm32")) {
+-                    empty = empty.action(NoticeAction::new(tl!("Add folder…")));
++                let locked = app.combine_draft.iter().zip(&selected).any(|(f, s)| *s && f.lock.is_some());
++                if Button::new(tl!("Unlock…")).icon(IconId::new("lock-open")).enabled(locked).show(ui).clicked() {
++                    action = Some(RowAction::Unlock(None));
+                 }
+-                match empty.show(ui).action {
+-                    Some(0) => app.combine_dialog(),
+-                    Some(1) => app.combine_add_folder(false),
+-                    _ => {}
++                IconButton::command(IconId::new("undo-2"), "edit.undo").enabled(app.combine_can_undo(true)).show(ui);
++                IconButton::command(IconId::new("redo-2"), "edit.redo").enabled(app.combine_can_undo(false)).show(ui);
++                let views = [
++                    Entry::new(CombineView::Grid, tl!("Grid view")).icon(IconId::new("layout-grid")),
++                    Entry::new(CombineView::List, tl!("List view")).icon(IconId::new("list")),
++                ];
++                Segmented::new(tl!("View"), Bind::bound(&mut app.combine_view), &views).show(ui);
++                if count > 1 {
++                    Text::new(crate::i18n::fmt(tl!("{n} selected"), &[("n", &count.to_string())])).show(ui);
+                 }
+-            } else if grid {
+-                grid_actions = crate::combine_grid::grid(app, ui, &checks, &twice);
+-                // PLAN: assumed `combine_grid::preview(app, ui)`, the sheet names it `card::preview` (pdf-workflows-w7)
+-                crate::combine_grid::preview(app, ui);
+-            } else {
+-                if let Some(next) = table(app, ui) {
+-                    action = Some(next);
++                if grid && n > 0 {
++                    // Every file as its pages, or all as cards again.
++                    let can_expand = app.combine_draft.iter_mut().any(|f| !app.combine_tab.expanded.contains(&f.id) && expandable(f));
++                    if IconButton::new(IconId::new("maximize-2")).label(tl!("Expand all")).enabled(can_expand).show(ui).clicked() {
++                        action = Some(RowAction::ExpandAll(true));
++                    }
++                    let can_collapse = !app.combine_tab.expanded.is_empty();
++                    if IconButton::new(IconId::new("minimize-2")).label(tl!("Collapse all")).enabled(can_collapse).show(ui).clicked() {
++                        action = Some(RowAction::ExpandAll(false));
++                    }
++                    ThumbnailSlider::new(tl!("Card size"), Bind::bound(&mut app.combine_zoom), TileZoom::Ladder).show(ui);
+                 }
+-                crate::combine_grid::preview(app, ui);
+-            }
++            });
++
++            // The list; files dropped over the window join it.
++            DropVeil::new(tl!("Drop to add the files")).show_with_files(ui, |ui, files| {
++                if let Some(files) = files {
++                    dropped = Some(files.files.clone());
++                }
++                if n == 0 {
++                    // Choose the files, or on the desktop a folder of them.
++                    let (title, hint, action) = if app.combine_tab.interleave {
++                        (
++                            tl!("Add the front and back scans"),
++                            tl!("Choose two PDFs: all fronts first, then all backs. Each file can be up to 128 MiB."),
++                            tl!("Add PDFs…"),
++                        )
++                    } else {
++                        (tl!("Add the files to combine"), tl!("Drop PDFs, images, text files or folders here, or choose them."), tl!("Add files…"))
++                    };
++                    let mut empty = Notice::new(Tone::Info, title).lines([hint]).action(NoticeAction::new(action).default_action());
++                    if cfg!(not(target_arch = "wasm32")) && !app.combine_tab.interleave {
++                        empty = empty.action(NoticeAction::new(tl!("Add folder…")));
++                    }
++                    match empty.show(ui).action {
++                        Some(0) => app.combine_dialog(),
++                        Some(1) => app.combine_add_folder(false),
++                        _ => {}
++                    }
++                } else if grid {
++                    grid_actions = crate::combine_grid::grid(app, ui, &checks, &twice);
++                    // PLAN: assumed `combine_grid::preview(app, ui)`, the sheet names it `card::preview` (pdf-workflows-w7)
++                    crate::combine_grid::preview(app, ui);
++                } else {
++                    if let Some(next) = table(app, ui) {
++                        action = Some(next);
++                    }
++                    crate::combine_grid::preview(app, ui);
++                }
++            });
+         });
+ 
+         if n > 0 {
+@@ -222,6 +279,12 @@ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+ /// "Add files…" with a menu of the other ways to add: folders (desktop).
+ #[cfg(not(target_arch = "wasm32"))]
+ fn add_files(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
++    if app.combine_tab.interleave {
++        if Button::new(tl!("Add PDFs…")).icon(IconId::new("plus")).enabled(app.combine_draft.len() < 2).show(ui).clicked() {
++            app.combine_dialog();
++        }
++        return;
++    }
+     let entries = [
+         Entry::new(AddHow::Files, tl!("Add files…")).icon(IconId::new("file-plus")),
+         Entry::new(AddHow::Folder, tl!("Add folder…")).icon(IconId::new("folder")),
 diff --git a/crates/ui-egui/src/workflows/create_ui.rs b/crates/ui-egui/src/workflows/create_ui.rs
 index 84a685fb04d40ba548e32a3f9974e30ca6ccade1..8fd1575bb410a78af80eb9ba4352c173a29e0bb4 100644
 --- a/crates/ui-egui/src/workflows/create_ui.rs
@@ -4231,7 +5231,7 @@ index 7c44ae1e866821c3a31a38343a17b97fe17eaf41..672f02b97fd9c486c02396c7d85678e9
 +    }
 +}
 diff --git a/crates/ui-egui/src/workflows/files.rs b/crates/ui-egui/src/workflows/files.rs
-index 3958630bd7e8bb1575e33806d925da89a238ff74..9e3b64e415c3fe3368d026a272f0db5fd80e22f3 100644
+index 3958630bd7e8bb1575e33806d925da89a238ff74..5e0fa8156c652ef8e554de843448919cfb745625 100644
 --- a/crates/ui-egui/src/workflows/files.rs
 +++ b/crates/ui-egui/src/workflows/files.rs
 @@ -8,6 +8,7 @@ use std::sync::Arc;
@@ -4302,15 +5302,87 @@ index 3958630bd7e8bb1575e33806d925da89a238ff74..9e3b64e415c3fe3368d026a272f0db5f
 +    } else {
 +        let mut seen = std::collections::HashSet::new();
 +        pages.retain(|page| seen.insert(*page));
-     }
++    }
 +    if pages.is_empty() {
 +        return Err(tl!("No pages selected").to_string());
-+    }
+     }
 +    Ok(pages)
  }
  
  /// A file name's last component ("file.pdf" when the path has none).
-@@ -446,12 +467,16 @@ impl PdfCraftApp {
+@@ -159,6 +180,18 @@ pub(crate) fn dropped_name(f: &OsFile) -> String {
+ impl PdfCraftApp {
+     /// Ask for files to add to the Combine files list (its Add files… button).
+     pub fn combine_dialog(&mut self) {
++        if self.combine_tab.interleave {
++            let revision = self.combine_tab.revision;
++            let request = PickRequest::open_many("interleave.sources").title(tl!("Choose front and back PDFs")).filter("PDF", &["pdf"]);
++            self.pick_file(request, None, move |app, ctx, picked| {
++                if !app.combine_tab.open || !app.combine_tab.interleave || app.combine_tab.revision != revision {
++                    app.notify_tr("The source list changed while choosing files. Choose the scans again.");
++                    return;
++                }
++                app.use_picked(ctx, FilePurpose::Combine, picked);
++            });
++            return;
++        }
+         self.pick_files(FilePurpose::Combine, true);
+     }
+ 
+@@ -217,6 +250,10 @@ impl PdfCraftApp {
+     /// Read the picked files and use them.
+     #[cfg(not(target_arch = "wasm32"))]
+     pub(crate) fn use_paths(&mut self, ctx: &egui::Context, purpose: FilePurpose, paths: &[std::path::PathBuf]) {
++        if purpose == FilePurpose::Combine && self.combine_tab.interleave && paths.len().saturating_add(self.combine_draft.len()) > 2 {
++            self.notify_tr("Interleaving uses exactly two PDFs. Remove an existing source before adding another.");
++            return;
++        }
+         if matches!(purpose, FilePurpose::DigitalId | FilePurpose::SignGraphic | FilePurpose::SignedCopy) {
+             return;
+         }
+@@ -245,7 +282,9 @@ impl PdfCraftApp {
+                 self.notify_fmt("{name} is too large for a word list (at most 1 MB).", &[("name", &name)]);
+                 return;
+             }
+-            let read = if matches!(purpose, FilePurpose::TextFont { .. }) {
++            let read = if purpose == FilePurpose::Combine && self.combine_tab.interleave {
++                crate::combine_ui::read_interleave_source(p)
++            } else if matches!(purpose, FilePurpose::TextFont { .. }) {
+                 use std::io::Read;
+                 std::fs::File::open(p).and_then(|f| {
+                     let mut bytes = Vec::new();
+@@ -299,6 +338,10 @@ impl PdfCraftApp {
+     /// Files dropped on the Combine files tab join its list in the order dropped (see
+     /// [`Self::add_dropped_to_combine`]); a folder adds the files in it and its subfolders.
+     pub(crate) fn drop_into_combine(&mut self, ctx: &egui::Context, files: Vec<OsFile>) {
++        if self.combine_tab.interleave && files.len().saturating_add(self.combine_draft.len()) > 2 {
++            self.notify_tr("Interleaving uses exactly two PDFs. Remove an existing source before adding another.");
++            return;
++        }
+         let mut incoming = Vec::new();
+         for f in files {
+             let name = dropped_name(&f);
+@@ -306,13 +349,18 @@ impl PdfCraftApp {
+             #[cfg(not(target_arch = "wasm32"))]
+             if let Some(path) = f.path.as_deref().filter(|p| p.is_absolute()) {
+                 if path.is_dir() {
++                    if self.combine_tab.interleave {
++                        self.notify_tr("Choose two PDF files for interleaving, not a folder.");
++                        continue;
++                    }
+                     // After the files dropped before it.
+                     self.add_dropped_to_combine(std::mem::take(&mut incoming));
+                     self.add_folder_to_combine(ctx, path, true);
+                     continue;
+                 }
+                 let modified = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+-                match std::fs::read(path) {
++                let read = if self.combine_tab.interleave { crate::combine_ui::read_interleave_source(path) } else { std::fs::read(path) };
++                match read {
+                     Ok(bytes) => incoming.push(crate::combine_ui::Incoming { modified, ..crate::combine_ui::Incoming::new(name, bytes) }),
+                     Err(e) => self.notify_fmt("Couldn't read {name}: {e}", &[("name", &name), ("e", &e.to_string())]),
+                 }
+@@ -446,12 +494,16 @@ impl PdfCraftApp {
      /// Copy the pages typed in Extract pages, else the selected pages (or the current page), into
      /// a new unsaved document tab.
      pub fn extract_selection(&mut self, ctx: &egui::Context, opts: ExtractOptions) {
@@ -4328,7 +5400,7 @@ index 3958630bd7e8bb1575e33806d925da89a238ff74..9e3b64e415c3fe3368d026a272f0db5f
              Ok(pages) => pages,
              Err(e) => {
                  self.notify_fmt("Couldn't extract pages: {e}", &[("e", &e)]);
-@@ -521,11 +546,6 @@ impl PdfCraftApp {
+@@ -521,11 +573,6 @@ impl PdfCraftApp {
                  return;
              }
          }
@@ -4340,7 +5412,7 @@ index 3958630bd7e8bb1575e33806d925da89a238ff74..9e3b64e415c3fe3368d026a272f0db5f
      }
  
      /// Write named files into a chosen folder (desktop) or as downloads (web).
-@@ -889,8 +909,67 @@ mod tests {
+@@ -889,8 +936,67 @@ mod tests {
  
      use craft::host::{AppInfo, Host, ManualJobs, Picked, ScriptedFiles};
  
@@ -4610,7 +5682,7 @@ index 4b5fdfe62b6e0d1139dfd15ec2f6678b5b43cbfa..fb442e2cfc88b84cca912279be53e7e5
      // The larger page can put the field above the viewport; scroll back to the page top.
      h.state_mut().views[0].view.go_to(0);
 diff --git a/crates/ui-egui/tests/it/marks.rs b/crates/ui-egui/tests/it/marks.rs
-index f62fa94d6ec32eec8055d8893cf274e397cdd665..332f366e260d0135c8c054e8a48b4225846acee2 100644
+index f62fa94d6ec32eec8055d8893cf274e397cdd665..ee95a0474158f813bcda4db89d1ac0b41d53470c 100644
 --- a/crates/ui-egui/tests/it/marks.rs
 +++ b/crates/ui-egui/tests/it/marks.rs
 @@ -535,7 +535,6 @@ fn near(a: f32, b: f32, what: &str) {
@@ -4621,7 +5693,7 @@ index f62fa94d6ec32eec8055d8893cf274e397cdd665..332f366e260d0135c8c054e8a48b4225
  #[test]
  fn the_preview_shows_the_page_the_range_selects_under_the_marks() {
      let mut h = harness_with(content_fixture());
-@@ -691,3 +690,147 @@ fn update_previews_the_page_without_the_marks_it_replaces() {
+@@ -691,3 +690,236 @@ fn update_previews_the_page_without_the_marks_it_replaces() {
      let page = wait_for_preview(&mut h, "the page without the old header", |i| count(i, blue) == 0).image;
      assert!(at(&page, 0.5, 0.75) == yellow && count(&page, red) > 200, "the background and watermark stay");
  }
@@ -4768,6 +5840,95 @@ index f62fa94d6ec32eec8055d8893cf274e397cdd665..332f366e260d0135c8c054e8a48b4225
 +        .text
 +        .expect("synthetic date page text")
 +        .plain_text()
++}
++
++#[test]
++fn page_numbers_preview_places_plain_numbers_at_the_footer_center() {
++    let mut h = harness();
++    let id = h.state().views[0].id;
++    let before = h.state().session.get(id).unwrap().bytes.clone();
++    assert!(h.execute("edit.page_numbers"));
++    h.steps(3);
++    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Page numbers");
++    let kind = MarkKind::HeaderFooter;
++    assert_eq!(fields(&h, kind).text("numbers.position"), Some("4"));
++    assert_eq!(fields(&h, kind).text("page_format"), Some("0"));
++    assert_eq!(fields(&h, kind).int("hf.start"), Some(1));
++    let picture = wait_for_preview(&mut h, "page 1 under its number", |_| true);
++    let (_, number) = painted(&h, "1", picture.rect);
++    near(number.center().x, picture.rect.center().x, "number centered across the page");
++    near(number.center().y, picture.rect.bottom() - 36.0 * picture.rect.width() / 300.0, "number at the bottom margin");
++    h.get_by_label("Cancel").click();
++    h.steps(3);
++    assert!(!is_open(&h));
++    assert_eq!(h.state().session.get(id).unwrap().bytes, before);
++    assert!(!h.state().session.get(id).unwrap().dirty);
++}
++
++#[test]
++fn page_numbers_apply_selected_sequence_preserve_headers_labels_and_undo() {
++    let mut h = harness();
++    let id = h.state().views[0].id;
++    let kind = MarkKind::HeaderFooter;
++    let mut header = pdfcraft_engine::HeaderFooter::default();
++    header.text[0] = "Keep this header".into();
++    h.state_mut().session.apply(id, pdfcraft_engine::Edit::AddHeaderFooter { pages: vec![0, 1, 2], settings: header, replace: false }).unwrap();
++    h.state_mut()
++        .session
++        .apply(
++            id,
++            pdfcraft_engine::Edit::NumberPages { from: 0, to: 2, style: pdfcraft_engine::LabelStyle::LowerRoman, prefix: String::new(), first: 1 },
++        )
++        .unwrap();
++    let before = h.state().session.get(id).unwrap().bytes.clone();
++    let depth = h.state().session.get(id).unwrap().undo_depth();
++    // A carried general-editor draft must survive both Cancel and Apply of the preset.
++    assert!(h.execute("edit.header_footer"));
++    h.steps(3);
++    set_field(&mut h, kind, "hf.text.2", json!("Unapplied draft"));
++    set_field(&mut h, kind, "hf.size", json!(19.0));
++    h.get_by_label("Cancel").click();
++    h.steps(3);
++    assert!(h.execute("edit.page_numbers"));
++    h.steps(3);
++    set_field(&mut h, kind, "hf.start", json!(99));
++    h.get_by_label("Cancel").click();
++    h.steps(3);
++    assert!(h.execute("edit.page_numbers"));
++    h.steps(3);
++    assert_eq!(fields(&h, kind).int("hf.start"), Some(1), "each preset opening starts from its explicit defaults");
++    set_field(&mut h, kind, "hf.start", json!(7));
++    set_field(&mut h, kind, "page_format", json!("1"));
++    set_range(&mut h, kind, PageRange { scope: PageScope::Range, from: 2, to: Some(3), ..PageRange::default() });
++    h.get_by_label("OK").click();
++    h.steps(4);
++    assert!(!is_open(&h));
++    let doc = h.state().session.get(id).unwrap();
++    assert_eq!(doc.undo_depth(), depth + 1);
++    assert_eq!(date_page_text(doc, 0).trim(), "Keep this header");
++    assert!(date_page_text(doc, 1).contains("7 of 3"));
++    assert!(date_page_text(doc, 2).contains("8 of 3"));
++    for page in 0..3 {
++        assert!(date_page_text(doc, page).contains("Keep this header"));
++        assert!(!date_page_text(doc, page).contains("Unapplied draft"));
++    }
++    assert_eq!(doc.info.pages.iter().map(|page| page.label.as_str()).collect::<Vec<_>>(), ["i", "ii", "iii"]);
++    let saved = h.state().session.save_bytes(id).unwrap();
++    let mut reopened = pdfcraft_engine::Session::new();
++    let reopened_id = reopened.open("numbered.pdf", None, saved, None).unwrap();
++    let doc = reopened.get(reopened_id).unwrap();
++    assert!(date_page_text(doc, 2).contains("8 of 3"));
++    assert!(date_page_text(doc, 2).contains("Keep this header"));
++    assert_eq!(doc.info.pages.iter().map(|page| page.label.as_str()).collect::<Vec<_>>(), ["i", "ii", "iii"]);
++    assert!(h.execute("edit.header_footer"));
++    h.steps(3);
++    assert_eq!(fields(&h, kind).text("hf.text.2"), Some("Unapplied draft"));
++    assert_eq!(fields(&h, kind).number("hf.size"), Some(19.0));
++    h.get_by_label("Cancel").click();
++    h.steps(3);
++    assert!(h.execute("edit.undo"));
++    h.steps(3);
++    assert_eq!(h.state().session.get(id).unwrap().bytes, before);
 +}
 diff --git a/crates/ui-egui/tests/it/pickers.rs b/crates/ui-egui/tests/it/pickers.rs
 index 4798f8ba7eabf3ddd5b8cb50905e81b33b613972..8a7f50bd58cd03341fc09308d38dec6b3d2b4d69 100644

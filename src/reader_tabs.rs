@@ -17,6 +17,81 @@ pub(crate) enum TabId {
     Restored(u64),
 }
 
+#[cfg(all(test, target_os = "macos"))]
+#[allow(clippy::expect_used)]
+mod html_split_tests {
+    use super::*;
+
+    #[test]
+    fn html_preview_closes_split_without_closing_either_file() {
+        let ctx = egui::Context::default();
+        crate::services::install_runtime(&ctx).expect("test runtime");
+        let mut app = Polymath::new(&ctx, Default::default());
+        let dir = std::env::temp_dir().join(format!("polymath-html-split-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("fixture directory");
+        let html = dir.join("slides.html");
+        let note = dir.join("notes.txt");
+        std::fs::write(&html, "<html><body><h1>Synthetic slides</h1></body></html>")
+            .expect("HTML fixture");
+        std::fs::write(&note, "Synthetic comparison notes").expect("text fixture");
+        app.open_in_reader(&html.to_string_lossy(), &ctx)
+            .expect("HTML tab");
+        let html_id = app.active_reader_tab().expect("HTML tab id");
+        app.open_in_reader(&note.to_string_lossy(), &ctx)
+            .expect("notes tab");
+        let note_id = app.active_reader_tab().expect("notes tab id");
+        assert!(app.select_reader_tab(html_id, &ctx));
+        assert!(app.set_reader_secondary_tab(Some(note_id), &ctx));
+        let source = app.source.as_mut().expect("active source");
+        source.html.as_mut().expect("HTML state").open(&source.path);
+        app.close_split_for_html_preview(&ctx);
+        assert!(app.reader_secondary_tab.is_none());
+        assert_eq!(app.reader_tabs().len(), 2);
+        assert_eq!(app.active_reader_tab(), Some(html_id));
+        assert!(!app.set_reader_secondary_tab(Some(note_id), &ctx));
+        app.source
+            .as_mut()
+            .expect("source")
+            .html
+            .as_mut()
+            .expect("HTML")
+            .preview = false;
+        assert!(app.set_reader_secondary_tab(Some(note_id), &ctx));
+        let state = app
+            .source
+            .as_mut()
+            .expect("source")
+            .html
+            .as_mut()
+            .expect("HTML");
+        state.preview = true;
+        state.presenting = true;
+        assert!(app.select_reader_tab(note_id, &ctx));
+        assert!(app.select_reader_tab(html_id, &ctx));
+        let state = app
+            .source
+            .as_ref()
+            .expect("returned source")
+            .html
+            .as_ref()
+            .expect("HTML");
+        assert!(
+            state.preview,
+            "tab switches retain the preview and slide position"
+        );
+        assert!(
+            !state.presenting,
+            "returning to a tab must not restart its presentation"
+        );
+        assert!(state.document.is_some());
+        assert_eq!(
+            std::fs::read_to_string(&note).expect("original notes"),
+            "Synthetic comparison notes"
+        );
+        std::fs::remove_dir_all(dir).expect("fixture cleanup");
+    }
+}
+
 impl TabId {
     pub(crate) fn key(self) -> String {
         match self {
@@ -151,7 +226,11 @@ impl Polymath {
 
     fn take_active_preview(&mut self, ctx: &egui::Context) -> Option<PreviewSlot> {
         let id = self.active_preview_id.take()?;
-        let preview = if let Some(file) = self.source.take() {
+        let preview = if let Some(mut file) = self.source.take() {
+            if let Some(state) = &mut file.html {
+                state.end_show();
+            }
+            self.html_viewer.hide();
             Preview::Source(file)
         } else if let Some(mut file) = self.media.take() {
             file.pause();
@@ -328,6 +407,14 @@ impl Polymath {
         ctx: &egui::Context,
     ) -> bool {
         self.sync_reader_tabs();
+        if id.is_some()
+            && self
+                .source
+                .as_ref()
+                .is_some_and(source_view::SourceFile::html_previewing)
+        {
+            return false;
+        }
         if let Some(id) = id
             && (matches!(id, TabId::Restored(_))
                 || Some(id) == self.active_reader_tab()
@@ -338,6 +425,19 @@ impl Polymath {
         self.reader_secondary_tab = id;
         ctx.request_repaint();
         true
+    }
+
+    /// Native HTML occupies one reading canvas; keep both tabs when entering preview.
+    fn close_split_for_html_preview(&mut self, ctx: &egui::Context) {
+        if self.reader_secondary_tab.is_some()
+            && self
+                .source
+                .as_ref()
+                .is_some_and(source_view::SourceFile::html_previewing)
+        {
+            self.reader_secondary_tab = None;
+            ctx.request_repaint();
+        }
     }
 
     pub(crate) fn sync_reader_tabs(&mut self) {
@@ -564,6 +664,7 @@ impl Polymath {
     }
 
     pub(crate) fn reader_split_ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        self.close_split_for_html_preview(ui.ctx());
         let Some(secondary) = self.reader_secondary_tab else {
             self.reader_content_ui(ui, frame);
             return;
@@ -579,6 +680,7 @@ impl Polymath {
         let mut edit_image = None;
         let mut expand_secondary = false;
         let mut read_request = None;
+        let mut activate_html_preview = false;
 
         egui::Panel::right("polymath-reader-split")
             .resizable(true)
@@ -680,7 +782,16 @@ impl Polymath {
                                 match &mut slot.preview {
                                     Preview::Source(file) => {
                                         file.toolbar_in_tab = false;
+                                        file.html_secondary = true;
                                         source_view::show(ui, file, self.dark);
+                                        file.html_secondary = false;
+                                        if let Some(state) = &mut file.html
+                                            && state.activate_in_primary
+                                        {
+                                            state.activate_in_primary = false;
+                                            activate_html_preview = true;
+                                            expand_secondary = true;
+                                        }
                                         read_request = file.take_read_aloud_request();
                                     }
                                     Preview::Media(file) => {
@@ -727,6 +838,15 @@ impl Polymath {
             let _ = self.set_reader_secondary_tab(Some(id), &ctx);
         } else if expand_secondary {
             let _ = self.select_reader_tab(secondary, &ctx);
+            if activate_html_preview {
+                self.reader_secondary_tab = None;
+                if let Some(source) = &mut self.source
+                    && let Some(state) = &mut source.html
+                {
+                    state.open(&source.path);
+                }
+                ctx.request_repaint();
+            }
         }
         if let Some(path) = edit_image
             && let Err(error) = self.open_for_edit(&path, &ctx)
@@ -734,6 +854,7 @@ impl Polymath {
             self.notice = Some(error);
         }
         self.reader_content_ui(ui, frame);
+        self.close_split_for_html_preview(&ctx);
     }
 
     fn mobile_reader_tabs_ui(&mut self, ui: &mut egui::Ui) -> bool {
@@ -1233,13 +1354,19 @@ impl Polymath {
                             }
                         }
                     }
+                    let html_previewing = self
+                        .source
+                        .as_ref()
+                        .is_some_and(source_view::SourceFile::html_previewing);
                     let split_label = if self.reader_secondary_tab.is_some() {
                         "Close side-by-side view"
+                    } else if html_previewing {
+                        "Return to Source to use side-by-side view"
                     } else {
                         "Show another tab side by side"
                     };
                     let response = ui.add_enabled(
-                        tabs.len() > 1,
+                        tabs.len() > 1 && (!html_previewing || self.reader_secondary_tab.is_some()),
                         egui::Button::image(crate::icons::image(
                             "columns-2",
                             17.0,
@@ -1282,6 +1409,7 @@ impl Polymath {
                 let _ = self.set_reader_secondary_tab(Some(id), &ctx);
             }
         }
+        self.close_split_for_html_preview(&ctx);
         open_requested
     }
 }

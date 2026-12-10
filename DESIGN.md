@@ -128,26 +128,80 @@ reading actions. Validate 320, 360, 390 and 412 point portrait widths.
 
 ## Utilities workspace
 
-The current egui source exposes 198 registered utilities in a native searchable
-catalogue with a 268-point
-sidebar on desktop, category filtering, favorites and recent tools. The selected
-tool occupies one aligned form with its description, input, options and result;
-use restrained shared surfaces and one **Run tool** primary action. Long content
-uses a bounded preview with explicit full-result Copy and Save actions. Give
-scrolling results at least 160 points of height so long forms do not compress
-them to a few lines; short content may shrink to fit.
-Keep descriptions to one or two sentences; detailed formulas and bounds belong
-in the guide or result. Parameter-only calculators omit the unused text editor.
+The current egui source exposes **236 registered utilities** through a native tool
+library. On desktop, use a **212-point navigation rail** for Overview, Favorites,
+Recently used and the seven categories. The main area shows either the overview,
+a filtered category/search directory, or the selected tool form; avoid a second
+full tool list beside the form. Category cards use readable names, short task
+descriptions and counts derived from the registry. Make the entire compact card
+clickable. Individual tools use separate bordered tiles with an icon badge,
+name, short description and trailing chevron, rather than bare text links.
+Wide tool directories use two columns above 660 points of content width, with
+equal-height cards per row measured from wrapped text. Narrow directories use
+one natural-height column. Category cards keep icon/count navigation separate
+from the title and explanation. Provide visible hover, pressed and keyboard-focus
+states and an accessible button name. Search and filter controls retain visible outlines in both themes. Their
+names are Text & writing, Structured data, Code & web, Math & conversions,
+Design, Security & privacy, and Business & money.
 
-On phones and narrow windows, show either the catalogue or a single scrollable
-form, with **All utilities** as the return action. Use 48-point touch targets,
-visible labels and keyboard focus, and preserve safe areas and IME insets. Keep
-**Reset tool** available even for generators without an input field; confirm
-**Clear tool** before removing input, options and result. Confirm replacement
-before opening the import picker over unsaved work. Persist only favorites and
-recent IDs, never text, results, credentials or secret options. See
-[Utilities](docs/UTILITIES.md) for limits and source rollout status; this design
-does not establish packaged or physical-device acceptance.
+The overview shows Continue working only for sessions containing actual work,
+results, errors or a running job. Favorites and recent entries come from stored
+tool IDs; do not invent activity, saved documents or usage metrics. Search matches
+all whitespace-separated tokens against tool names, IDs, descriptions and
+categories, ignoring case. Keep category, favorites and recent filters visible,
+with Clear filters and an explanatory empty state. Files & media links open the
+existing PDF Tools, Images, Video and Compress workspaces; they are not duplicate
+utility implementations or additional items in the 236-tool count.
+
+The selected tool occupies one aligned form with a category icon/title header,
+description, input, options and result. Secondary actions use outlined 36-point
+controls on desktop and 48-point controls on mobile. Editors share padded neutral
+surfaces, with consistent label spacing and visible focus outlines. Keep one **Run tool** primary action in a separate fixed footer;
+clip the scrolling body above it and preserve keyboard reading order. Use
+single-line inputs for scalar values, URLs, versions and colors; keep code,
+prose and lists multiline. Group options in a bordered surface, pair fields
+only when there is enough width, and align editors below wrapped labels.
+Bound multiline options to 180 points and retain their complete values.
+Calculator and business JSON results may show up to 12 labelled scalar summary
+rows before the exact selectable output. Keep Copy and Save attached to the
+result; summaries never replace or reformat exported values.
+Long content uses a bounded preview with explicit full-result Copy and Save
+actions. Give scrolling results at least 160 points of height so long forms do
+not compress them to a few lines; short content may shrink to fit. Keep
+descriptions to one or two sentences; detailed formulas and bounds belong in the
+guide or result. Parameter-only calculators omit the unused text editor.
+
+For the eight Design generators, empty or edited results use a compact instruction
+strip, leaving the input pane usable before Run. Once output exists, expose a
+resizable result pane with a visible divider; retain its size separately for each
+tool and compact/wide layout. Keep Preview/Code and Copy/Save with the result,
+Run in the fixed footer, and the native preview canvas outside the scrolling form.
+The canvas rectangle must remain clipped to the result pane after resizing.
+Amount in Words leads with the complete wrapped phrase, followed by numeric
+context; **Copy words** copies only that phrase without replacing full JSON export.
+
+The latest scoped form checks passed **69 Utilities tests** and **16 Design GPU
+cases** (eight generators in desktop light/narrow dark at 125%). The
+[primary](docs/testing/design-resize-visual-review-primary.json) and
+[secondary visual reviews](docs/testing/design-resize-visual-review-secondary.json)
+cover actual retained images. They verify form layout, not native HTML/CSS preview
+rendering, mouse-driven divider behavior, export dialogs or release acceptance.
+
+On phones and windows below 720 points, omit the navigation rail and show one
+scrollable page at a time: the library with wrapped category controls, or the
+selected form with **All utilities** as its return action. Preserve visible
+labels, keyboard focus, safe areas and IME insets; retain the 48-point touch-target
+guideline. Browsing categories and switching workspaces must preserve the eight
+in-memory tool sessions and running jobs. Keep **Reset tool** available even for
+generators without an input field; confirm **Clear tool** before removing input,
+options and result. Confirm replacement before opening the import picker over
+unsaved work. Persist only favorites and recent IDs, never text, results,
+credentials or secret options.
+
+The acceptance baseline remains **198 Utilities plus four PDF operations
+(202/548)**; the additional 38 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
+[Utilities](docs/UTILITIES.md) for current evidence; installer, APK and physical-device
+acceptance remain separate.
 
 The 188-tool macOS mobile-preview build received visual review of top/result
 views at 320×640 and 412×850 in both themes, plus the percentile form. These

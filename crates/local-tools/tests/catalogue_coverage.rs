@@ -17,6 +17,36 @@ struct Case {
 fn all_catalogues_cover_exactly_the_registered_tools() {
     let catalogues = [
         (
+            "everyday-helpers",
+            include_str!("../../../docs/testing/utilities-everyday-helpers.json"),
+            true,
+        ),
+        (
+            "financial-math",
+            include_str!("../../../docs/testing/utilities-financial-math.json"),
+            true,
+        ),
+        (
+            "request-tools",
+            include_str!("../../../docs/testing/utilities-request-tools.json"),
+            true,
+        ),
+        (
+            "design-generators",
+            include_str!("../../../docs/testing/utilities-design-generators.json"),
+            true,
+        ),
+        (
+            "text-codecs",
+            include_str!("../../../docs/testing/utilities-text-codecs.json"),
+            true,
+        ),
+        (
+            "business-metrics",
+            include_str!("../../../docs/testing/utilities-business-metrics.json"),
+            true,
+        ),
+        (
             "everyday-numbers",
             include_str!("../../../docs/testing/utilities-everyday-numbers.json"),
             true,
@@ -108,7 +138,7 @@ fn all_catalogues_cover_exactly_the_registered_tools() {
     );
     assert_eq!(
         registered_ids.len(),
-        198,
+        236,
         "update acceptance coverage when shipping another batch"
     );
     let documented_ids: BTreeSet<_> = owners.into_keys().collect();

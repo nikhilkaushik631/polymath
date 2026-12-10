@@ -1,0 +1,37 @@
+{
+  "status": "54 focused host regressions passed; native/package acceptance pending",
+  "passed": 54,
+  "logs": [
+    {
+      "path": "artifacts/design-host-regressions/polymath-design-host-final-0.log",
+      "passed": 29,
+      "sha256": "445bc6503ea45d3653cd1be9e017bf1bb2e7051a8b8821cf3f47e7f748e69f18"
+    },
+    {
+      "path": "artifacts/design-host-regressions/polymath-design-host-final-1.log",
+      "passed": 24,
+      "sha256": "48cd794256e351e46960740ed2d23e0edf34b4404d06c5ded8fb220087ccffaf"
+    },
+    {
+      "path": "artifacts/design-host-regressions/polymath-design-host-final-2.log",
+      "passed": 1,
+      "sha256": "514a0f667916431409bea39cba3946959bbd43f0127c712bddfb3e5410afed9d"
+    }
+  ],
+  "sourceSha256": {
+    "src/main.rs": "63315e54f639c90fa93ce858b8a70467a5bf152a53eb7e5d5f8910a8e40c36cb",
+    "src/automation.rs": "31fd0d6ab706779f4010b692867de76e68bcbd5bb05545ca423f30053a1dbc86",
+    "src/utilities.rs": "33cec51a27535dc2d0281a7f8ac72b0963c89b88141051f24d9723e1ea1f7a13",
+    "src/utilities_tests.rs": "a7a8c732f252648f87e8c9ae995aa0cf25bfa4782b1b3d4df30ae7db00ff1390",
+    "src/utilities_design_preview.rs": "eda995e5ead274d0e80ee6d10cf23f5ad80b7db1e45ff5a0d79cc3a2f49eca9a",
+    "src/html_presentation.rs": "49ce9edd102364767d0fd2c5057cf513038aa505c409c2b71f34d84c0e4e6a89",
+    "src/html_presentation_ui.rs": "9c7674d174ec22fe6f664d0c69c711c328f6bbd2ee6e597d837c3d3b88505163",
+    "src/html_presentation/viewer.js": "b959dce3674d14c54cb44ed3876942c59441f52c31304637c3e275f979d115ee",
+    "src/html_presentation/tests.rs": "c9f00aa88e89ad96d9aebce95765c9399c056fa942beb58f7b06286cab9abd39"
+  },
+  "debugCandidate": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "sha256": "1ef39c2c9c77419966c460617b3456546337113dc944ecc73c5d3c9844ec5af4",
+    "bytes": 1063727920
+  }
+}

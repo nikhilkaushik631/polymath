@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-09T19:02:19.690031+00:00",
+  "generated_utc": "2026-12-10T21:47:21.094806+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -12,8 +12,8 @@
       "revision": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
       "patch": {
         "path": "patches/reader.patch",
-        "sha256": "f09fd6a81a6216384bb03ae1715be51d527bb57e7ba21eef433e2c47c9b50049",
-        "bytes": 335373
+        "sha256": "9162cb59ce8249f49dfb99a90d7501e2f17f72ecd5c4134971c275167fbfd219",
+        "bytes": 400704
       },
       "overlay": [
         {
@@ -150,11 +150,18 @@
           "bytes": 2917
         },
         {
+          "path": "crates/automation/src/pdf_tool_presets/interleave.rs",
+          "source": "overlays/reader/crates/automation/src/pdf_tool_presets/interleave.rs",
+          "mode": "100644",
+          "sha256": "fe2b3d5beb901872ef119ab276694de1d6da7c98a39584156e22406246259ef5",
+          "bytes": 6776
+        },
+        {
           "path": "crates/automation/src/pdf_tool_presets/mod.rs",
           "source": "overlays/reader/crates/automation/src/pdf_tool_presets/mod.rs",
           "mode": "100644",
-          "sha256": "a1589f3d7776a368312126b944704a48f0d2f5752f9077c2bb9ca4658850b866",
-          "bytes": 40
+          "sha256": "69df7f56f1aae61176a84bb8e9f337d5e997d34fa39a7a2d7cf8836620ad64e2",
+          "bytes": 56
         },
         {
           "path": "crates/automation/tests/it/pdf_date.rs",
@@ -176,6 +183,13 @@
           "mode": "100644",
           "sha256": "11916c5bf46b12efa2b36187cf5db8231d523ac59d447caf485ab13b236faf80",
           "bytes": 8378
+        },
+        {
+          "path": "crates/automation/tests/it/pdf_interleave.rs",
+          "source": "overlays/reader/crates/automation/tests/it/pdf_interleave.rs",
+          "mode": "100644",
+          "sha256": "436c376232223cb2aa57240c58b5241d3d13917cafdfd3a241c4b990005d8fa3",
+          "bytes": 7596
         },
         {
           "path": "crates/automation/tests/it/pdf_webp.rs",
@@ -213,11 +227,39 @@
           "bytes": 6174
         },
         {
+          "path": "crates/engine/src/interleave.rs",
+          "source": "overlays/reader/crates/engine/src/interleave.rs",
+          "mode": "100644",
+          "sha256": "1306949201692cd92493f4bae374ad1608e310eaabb475d005a8487672e04926",
+          "bytes": 7264
+        },
+        {
+          "path": "crates/engine/src/interleave/tests.rs",
+          "source": "overlays/reader/crates/engine/src/interleave/tests.rs",
+          "mode": "100644",
+          "sha256": "e06fb645819250f06547e160db1ec59b89023d4063b9fcb2ad6637fbbfb84dd4",
+          "bytes": 7466
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/page_dialogs_rotate_tests.rs",
+          "source": "overlays/reader/crates/ui-egui/src/dialogs/page_dialogs_rotate_tests.rs",
+          "mode": "100644",
+          "sha256": "669300d904ea50097d16fa312590cfd443a93e12cab3c8e2ae95e1f0e9ca0685",
+          "bytes": 6803
+        },
+        {
           "path": "crates/ui-egui/src/dialogs/properties/geometry.rs",
           "source": "overlays/reader/crates/ui-egui/src/dialogs/properties/geometry.rs",
           "mode": "100644",
           "sha256": "6a7796b51e39df646f53de8cbe0c68baa16dfdcaae57fd96092d6e52fc6929b4",
           "bytes": 11274
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/combine_ui/interleave.rs",
+          "source": "overlays/reader/crates/ui-egui/src/workflows/combine_ui/interleave.rs",
+          "mode": "100644",
+          "sha256": "3c88b54f3b81b8e26f1db19763c1a30a7da18d3334b7a669f4739aeb785833c2",
+          "bytes": 14377
         },
         {
           "path": "docs/AGENT_GUIDE.md",
@@ -446,6 +488,13 @@
           "bytes": 26311
         },
         {
+          "path": "crates/automation/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "86854bf1c06b3836a915cbbda35fe85c7ee3798e4bb79177c3223f5ea5e98fa7",
+          "bytes": 1654
+        },
+        {
           "path": "crates/automation/README.md",
           "state": "modified",
           "mode": "100644",
@@ -456,8 +505,8 @@
           "path": "crates/automation/src/dispatch.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "93e97345c8e87e1ce182621e45ff538f7a8e544e9c17b197cd88019a0be18138",
-          "bytes": 59919
+          "sha256": "42a77f9b97154e87a19350f553386ac84785c3061258303e7d8d5e307fcbae4a",
+          "bytes": 59977
         },
         {
           "path": "crates/automation/src/documents.rs",
@@ -502,18 +551,25 @@
           "bytes": 2917
         },
         {
+          "path": "crates/automation/src/pdf_tool_presets/interleave.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "fe2b3d5beb901872ef119ab276694de1d6da7c98a39584156e22406246259ef5",
+          "bytes": 6776
+        },
+        {
           "path": "crates/automation/src/pdf_tool_presets/mod.rs",
           "state": "added",
           "mode": "100644",
-          "sha256": "a1589f3d7776a368312126b944704a48f0d2f5752f9077c2bb9ca4658850b866",
-          "bytes": 40
+          "sha256": "69df7f56f1aae61176a84bb8e9f337d5e997d34fa39a7a2d7cf8836620ad64e2",
+          "bytes": 56
         },
         {
           "path": "crates/automation/src/tools.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "82db7d14640f385a37a906cd006048f40ae1004b9fa632aa2b8f51591e2be55d",
-          "bytes": 228173
+          "sha256": "d2e142ba354d5e6a042aac10fedae74c508331485ffb4634d8ae66555d3c4f6a",
+          "bytes": 229577
         },
         {
           "path": "crates/automation/tests/it/automation.rs",
@@ -526,8 +582,8 @@
           "path": "crates/automation/tests/it/main.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "1c92de815b2edf93a8c7e9bdc550c11ed613120b80884435e1d0cd9cce06d5ca",
-          "bytes": 706
+          "sha256": "4b57e7c48a55af15806eb13c1490a8a4ff3298cb4e41427aa85c3133257bea2c",
+          "bytes": 726
         },
         {
           "path": "crates/automation/tests/it/pdf_date.rs",
@@ -549,6 +605,13 @@
           "mode": "100644",
           "sha256": "11916c5bf46b12efa2b36187cf5db8231d523ac59d447caf485ab13b236faf80",
           "bytes": 8378
+        },
+        {
+          "path": "crates/automation/tests/it/pdf_interleave.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "436c376232223cb2aa57240c58b5241d3d13917cafdfd3a241c4b990005d8fa3",
+          "bytes": 7596
         },
         {
           "path": "crates/automation/tests/it/pdf_webp.rs",
@@ -575,15 +638,15 @@
           "path": "crates/engine/src/catalog.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "4f9f213f76e03d4ba684ad7f9ab49603ab0faea03738a4fd875311c45eef1bf7",
-          "bytes": 27600
+          "sha256": "69d94a133ca66c865d1f36e6e143320eb145416a3b2a4a5e76f322b327a69ed3",
+          "bytes": 28402
         },
         {
           "path": "crates/engine/src/commands.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "6809cc966bda81b563706253a76088f06e8411f219e03ada73609a01f12c22ce",
-          "bytes": 35609
+          "sha256": "3a7c05bfdf258d13d1bfee0faa018a620c63c21c114009cc808bff16bb6fb2d2",
+          "bytes": 35780
         },
         {
           "path": "crates/engine/src/date_stamp.rs",
@@ -628,11 +691,25 @@
           "bytes": 6174
         },
         {
+          "path": "crates/engine/src/interleave.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "1306949201692cd92493f4bae374ad1608e310eaabb475d005a8487672e04926",
+          "bytes": 7264
+        },
+        {
+          "path": "crates/engine/src/interleave/tests.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "e06fb645819250f06547e160db1ec59b89023d4063b9fcb2ad6637fbbfb84dd4",
+          "bytes": 7466
+        },
+        {
           "path": "crates/engine/src/lib.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "6cc3297e9fcc5fd3e58596f7c0d32300e29d379c3faf4ba3250788136b717c8d",
-          "bytes": 9613
+          "sha256": "1576fc2fe3bf73b525b34852283bb1e14ee28d676111988d014fc093e22f1efe",
+          "bytes": 9633
         },
         {
           "path": "crates/engine/src/session/view.rs",
@@ -682,6 +759,13 @@
           "mode": "100644",
           "sha256": "5fdb81d2a79b1d9eb8b3a029aff767ab196f9448eb9512f08d3d6fa7ad73b15a",
           "bytes": 1934
+        },
+        {
+          "path": "crates/organize/src/import/combine.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "764b0e1b92ca69d655c5954292c393c78d684801a8f4b321c079ed0ca80097fc",
+          "bytes": 16676
         },
         {
           "path": "crates/organize/src/tests.rs",
@@ -736,8 +820,8 @@
           "path": "crates/ui-egui/Cargo.toml",
           "state": "modified",
           "mode": "100644",
-          "sha256": "d03616da704e5293938892e2bcec8c57f9fcecefb2e325dd2c6300baf5cbe081",
-          "bytes": 6677
+          "sha256": "66e28b9523d43ac2ebc3d56e1068136d67eed56ba67fd29b808664c3bd9bb55e",
+          "bytes": 6696
         },
         {
           "path": "crates/ui-egui/examples/shot.rs",
@@ -750,8 +834,15 @@
           "path": "crates/ui-egui/src/app.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "436426cdd686efc30142c795a0881d218bbacd08e9564cd215fe49c834ff44f6",
-          "bytes": 43814
+          "sha256": "5007d1e52cfb381624ffcc25df91b2c8cdbb83fcd0862dd072cd6fd2e903e369",
+          "bytes": 43955
+        },
+        {
+          "path": "crates/ui-egui/src/app/control.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e0a17405f676051d3b82ac7e285414dafc1f121a1febb159f43fcbf7dbc64527",
+          "bytes": 30997
         },
         {
           "path": "crates/ui-egui/src/app/files.rs",
@@ -855,15 +946,15 @@
           "path": "crates/ui-egui/src/commands.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "6cbed1cfd6a8ff1f26a605fe4e72985f43db1cb4c95252302923c45fab64e726",
-          "bytes": 58133
+          "sha256": "5014618b32eab44cb33257c93b9d13b61c09945ae0c21a290a2a7f15b26e36ab",
+          "bytes": 58385
         },
         {
           "path": "crates/ui-egui/src/control/host.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "6fb6ce9bb977765969e609aa8eb983c1fa5bcb8bed795d30f5356d353ae72031",
-          "bytes": 12465
+          "sha256": "5750dab5d3915307defa45611cddf2f8589a6293496ac4a6212f99ea43ef005d",
+          "bytes": 12991
         },
         {
           "path": "crates/ui-egui/src/dialogs/about.rs",
@@ -883,22 +974,29 @@
           "path": "crates/ui-egui/src/dialogs/marks_ui.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "186acefe89652d0d36534413d27268c1ee76ed1fd90c13dd4eb6ec19eb21825a",
-          "bytes": 78553
+          "sha256": "4377d5a87296c260c1a9e1c56115f1f51809c45379e0afda94486ca31b1d8c4b",
+          "bytes": 85768
         },
         {
           "path": "crates/ui-egui/src/dialogs/page_dialogs.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "698c8107a7827b6b9f069b85f535440010b1ac99e636d3653813c5103a3cb2cb",
-          "bytes": 27027
+          "sha256": "372a13a474533ed1f6d537b0ad1226505774f601e51abd65f1935711ed449146",
+          "bytes": 29003
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/page_dialogs_rotate_tests.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "669300d904ea50097d16fa312590cfd443a93e12cab3c8e2ae95e1f0e9ca0685",
+          "bytes": 6803
         },
         {
           "path": "crates/ui-egui/src/dialogs/properties.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "221806acaef276076990cafea3dec70b1aeed7eac5ca1e7b7926405440078b2a",
-          "bytes": 25274
+          "sha256": "e7fb9af7a828184b525603235da2e8f2d4c6820e350687bb5c7d65a27571fca0",
+          "bytes": 25599
         },
         {
           "path": "crates/ui-egui/src/dialogs/properties/geometry.rs",
@@ -925,8 +1023,8 @@
           "path": "crates/ui-egui/src/lib.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "2e2e4aa0e9332892d6c324671732d93669052cab511d7c5fd920964e9a8f4a0d",
-          "bytes": 41064
+          "sha256": "1cdac01e81b1f9ce6368104c0fa927e65b1d1e7f5c8b6e766c16e102bd7f8447",
+          "bytes": 41289
         },
         {
           "path": "crates/ui-egui/src/notices.rs",
@@ -1044,15 +1142,43 @@
           "path": "crates/ui-egui/src/workflows/combine_grid.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "b088d5ceca5dc868b4b683119675900a6e4b7e5e858036e753d5997828d2dca6",
-          "bytes": 19872
+          "sha256": "f47d4a5eeacca0250cd864f5279279663eb57b769e6b41d03ed0bd5f5f7414d9",
+          "bytes": 20054
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/combine_ui.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "22a3adaa512979e791235cfa42b72ac886406ba94e7dc62b1f6d1fb10b40a87d",
+          "bytes": 6393
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/combine_ui/interleave.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "3c88b54f3b81b8e26f1db19763c1a30a7da18d3334b7a669f4739aeb785833c2",
+          "bytes": 14377
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/combine_ui/session.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "fba5d1774ae22a79ca39d94153d40eede57dc698dff74a95e73047d8c348f306",
+          "bytes": 27094
         },
         {
           "path": "crates/ui-egui/src/workflows/combine_ui/table.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "5cb0324e9025697c812ee53ed5be1ea457117462c2197664c92524bb4b4109ba",
-          "bytes": 13362
+          "sha256": "9b6c92662fb119e1924c427a06c59b4dc5c9e3770633957496616d748e3f44cc",
+          "bytes": 13537
+        },
+        {
+          "path": "crates/ui-egui/src/workflows/combine_ui/view.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "dd62d0f8267644e531aad16b2cfab2df40cf8d5251f8bc0ba3101f21241a9005",
+          "bytes": 21418
         },
         {
           "path": "crates/ui-egui/src/workflows/create_ui.rs",
@@ -1072,8 +1198,8 @@
           "path": "crates/ui-egui/src/workflows/files.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "4a824d568d05df0fb976e6682ece18e195bb9835afd46f522141633d8dc0507e",
-          "bytes": 50166
+          "sha256": "a88da82abb158fb1aa2155c501da8cd826da0feee8e84d0044d240f2a1569beb",
+          "bytes": 51854
         },
         {
           "path": "crates/ui-egui/src/workflows/ocr_verify/panes.rs",
@@ -1121,8 +1247,8 @@
           "path": "crates/ui-egui/tests/it/marks.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "adf03f6516a1b869888c551659caf8a5b851ec823026cf61a33dccf7c853a304",
-          "bytes": 37088
+          "sha256": "cdb155e4ce68fe0e6248a148204e413110c926f9a58a3513590061b805121418",
+          "bytes": 41421
         },
         {
           "path": "crates/ui-egui/tests/it/pickers.rs",
@@ -1343,7 +1469,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "d9528c1fc1882e14d8ef0bc896e992fcc3df2766"
+      "result_tree": "123c3ff1f853bc0dbeec340e387934a7e16e0eed"
     },
     {
       "path": "writer",

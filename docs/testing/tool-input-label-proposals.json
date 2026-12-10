@@ -1,0 +1,871 @@
+{
+  "schema_version": 1,
+  "status": "applied_registry_metadata_focused_tests_passed_native_acceptance_pending",
+  "source_sha256": {
+    "crates/local-tools/src/numbers.rs": "16ec29a0d7aa75a07b9b753d7c902f813cdd859cdf5e9f1203a428511c69b6c4"
+  },
+  "scope": "Registry-backed primary-label proposals for current Design22 and Calculators50; no arbitrary-prose labels changed.",
+  "counts": {
+    "reviewed_design_tools": 22,
+    "reviewed_calculator_tools": 50,
+    "proposed_design_labels": 14,
+    "proposed_calculator_labels": 34,
+    "proposals": 48
+  },
+  "implementation_notes": [
+    "Prefer changing registry input_label metadata so visible labels and accessibility names stay identical. Preserve identifiers, hints, parsers and operation defaults.",
+    "Optional mode-specific labels are evidence-backed refinements; static proposed_label remains valid across all modes. Changes in operation must retain input and all option drafts.",
+    "Empty input labels mean there is no primary editor; do not invent a primary input for option-only tools.",
+    "Update exact-name UI tests and harness locators deliberately after applying labels; this document does not claim visual acceptance."
+  ],
+  "reviewed_without_proposal": [
+    {
+      "source_file": "crates/local-tools/src/design_generators.rs",
+      "count": 8,
+      "reason": "Each generator already declares a specific primary label: base/background/tint/surface/fill HEX, eight corner percentages, or gradient layers."
+    },
+    {
+      "source_file": "crates/local-tools/src/statistics.rs",
+      "count": 3,
+      "reason": "Numeric observations already names the multi-value input accurately."
+    },
+    {
+      "source_file": "crates/local-tools/src/financial_math.rs",
+      "count": 7,
+      "reason": "No primary input; all values are separately labelled options."
+    },
+    {
+      "source_file": "crates/local-tools/src/everyday_numbers.rs",
+      "count": 4,
+      "reason": "Signed whole number is explicit; electricity/fuel/pace are option-only."
+    },
+    {
+      "source_file": "crates/local-tools/src/network_random.rs",
+      "count": 2,
+      "reason": "Random number and dice roller are option-only."
+    }
+  ],
+  "proposals": [
+    {
+      "id": "length-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Length (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 152,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert metric and international customary lengths.",
+        "input_hint": "Length, for example 10",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "weight-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Mass (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 162,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert mass using avoirdupois ounces and pounds.",
+        "input_hint": "Mass, for example 1",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "area-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Area (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 172,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert square units, acres and hectares.",
+        "input_hint": "Area, for example 100",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "volume-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Volume (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 182,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert volumes; US and imperial gallons are distinct.",
+        "input_hint": "Volume, for example 1",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "speed-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Speed (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 192,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert speeds including nautical miles per hour.",
+        "input_hint": "Speed, for example 100",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "bytes-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Data size (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 202,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Decimal prefixes use 1000; binary prefixes use 1024.",
+        "input_hint": "Size, for example 1024",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "temperature-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Temperature (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 212,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert temperatures at or above absolute zero.",
+        "input_hint": "Temperature, for example 20",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "unit-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Value (selected From unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 222,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert compatible units of length, mass, area, volume, speed, data, temperature or time.",
+        "input_hint": "Value, for example 1",
+        "operation": "convert_units",
+        "operation_line": 884
+      },
+      "confidence": "high",
+      "unit_note": "Do not hardcode a unit: From selects the input unit. A dynamic label may substitute the validated selected From choice."
+    },
+    {
+      "id": "number-base-converter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Integer (input base)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 232,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert signed integers between bases 2–36, within 128-bit magnitude.",
+        "input_hint": "Integer without a prefix, for example FF",
+        "operation": "convert_base",
+        "operation_line": 927
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "percentage-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Value or part",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 242,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate a percentage, the percentage represented by a part, or an adjusted value.",
+        "input_hint": "Value or part, for example 200",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high",
+      "optional_mode_specific_labels": {
+        "parameter": "operation",
+        "labels": {
+          "Percent of value": "Value",
+          "Part as percent": "Part",
+          "Increase by percent": "Initial value",
+          "Decrease by percent": "Initial value"
+        }
+      }
+    },
+    {
+      "id": "percentage-change",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Initial value",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 262,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate (final − initial) / |initial| × 100, using a nonzero initial value.",
+        "input_hint": "Initial value, for example 80",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "average-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Numeric observations",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 269,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate mean, median, range and population/sample standard deviation for up to 10,000 values.",
+        "input_hint": "Numbers separated by commas or whitespace",
+        "operation": "statistics",
+        "operation_line": 961
+      },
+      "confidence": "high",
+      "editor_note": "Keep multiline entry and the existing comma/whitespace hint."
+    },
+    {
+      "id": "weighted-average",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Values (same order as weights)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 276,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate an average using nonnegative weights with a positive total.",
+        "input_hint": "Values separated by commas or whitespace",
+        "operation": "weighted_average",
+        "operation_line": 1007
+      },
+      "confidence": "high",
+      "editor_note": "Keep multiline entry and the existing comma/whitespace hint."
+    },
+    {
+      "id": "ratio-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "First nonnegative integer",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 283,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Reduce two nonnegative integers to their simplest ratio.",
+        "input_hint": "First integer, for example 1920",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "aspect-ratio",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Original width (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 290,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Reduce pixel dimensions and scale proportionally to a new width.",
+        "input_hint": "Original width in pixels, for example 1920",
+        "operation": "dimensions",
+        "operation_line": 1040
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "resolution-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Width (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 300,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate pixel count, megapixels and uncompressed image storage.",
+        "input_hint": "Width in pixels, for example 1920",
+        "operation": "dimensions",
+        "operation_line": 1040
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "dpi-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Width (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 315,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert pixel dimensions to physical size at the requested pixel density.",
+        "input_hint": "Width in pixels, for example 3000",
+        "operation": "dimensions",
+        "operation_line": 1040
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "gcd-lcm",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Nonnegative integers",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 325,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Find the greatest common divisor and least common multiple of nonnegative integers.",
+        "input_hint": "Integers separated by commas or whitespace",
+        "operation": "gcd_lcm",
+        "operation_line": 1095
+      },
+      "confidence": "high",
+      "editor_note": "Keep multiline entry and the existing comma/whitespace hint."
+    },
+    {
+      "id": "fraction-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "First fraction",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 332,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Add, subtract, multiply or divide two signed fractions; reduce the result exactly.",
+        "input_hint": "First fraction, for example 1/3",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "modulo-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Dividend (signed integer)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 347,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Compute a nonnegative Euclidean remainder using a positive divisor.",
+        "input_hint": "Signed integer, for example -7",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "factorial-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Integer (0–34)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 354,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate n! exactly for integers from 0 through 34.",
+        "input_hint": "Integer from 0 to 34",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "prime-checker",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Integer to test",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 361,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Test an integer up to 1 trillion by bounded trial division.",
+        "input_hint": "Integer, for example 104729",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "exponent-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Base or radicand",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 368,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate real powers or integer roots; non-real results are rejected.",
+        "input_hint": "Base or radicand, for example 27",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high",
+      "optional_mode_specific_labels": {
+        "parameter": "operation",
+        "labels": {
+          "Power": "Base",
+          "Root": "Radicand"
+        }
+      }
+    },
+    {
+      "id": "logarithm-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Positive value",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 378,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Calculate a logarithm of a positive number in a positive base other than 1.",
+        "input_hint": "Positive value, for example 1000",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "quadratic-solver",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Coefficient a",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 385,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Solve ax² + bx + c = 0, including linear and complex-root cases.",
+        "input_hint": "Coefficient a, for example 1",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "proportion-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "a in a / b = c / x",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 395,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Solve a / b = c / x for x, with nonzero a and b.",
+        "input_hint": "a, for example 2",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "roman-numerals",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Integer or Roman numeral",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 402,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert canonical Roman numerals and integers from 1 to 3999.",
+        "input_hint": "Integer or Roman numeral, for example XIV",
+        "operation": "run",
+        "operation_line": 686
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "date-difference",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Start date (YYYY-MM-DD)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 409,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Count calendar days between Gregorian dates; the end is excluded.",
+        "input_hint": "Start date YYYY-MM-DD",
+        "operation": "dates",
+        "operation_line": 1457
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "add-days",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Date (YYYY-MM-DD)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 416,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Shift a Gregorian date by a signed number of calendar days.",
+        "input_hint": "Date YYYY-MM-DD",
+        "operation": "dates",
+        "operation_line": 1457
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "working-days",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Start date (YYYY-MM-DD)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 423,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Count Monday–Friday dates from start inclusive to end exclusive. Public holidays are not removed.",
+        "input_hint": "Start date YYYY-MM-DD",
+        "operation": "dates",
+        "operation_line": 1457
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "week-number",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Date (YYYY-MM-DD)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 430,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Find the ISO week-year and Monday-based week number.",
+        "input_hint": "Date YYYY-MM-DD",
+        "operation": "dates",
+        "operation_line": 1457
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "unix-timestamp",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Unix seconds or UTC date-time",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 437,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Convert Unix seconds and UTC dates. Leap seconds and local time zones are not used.",
+        "input_hint": "Unix seconds or UTC date YYYY-MM-DD HH:MM:SS",
+        "operation": "dates",
+        "operation_line": 1457
+      },
+      "confidence": "high",
+      "optional_mode_specific_labels": {
+        "parameter": "mode",
+        "labels": {
+          "Seconds to UTC": "Unix timestamp (seconds)",
+          "UTC to seconds": "UTC date-time"
+        }
+      }
+    },
+    {
+      "id": "iso-8601-formatter",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "Date or date-time (UTC)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 449,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Format a date or UTC date-time as YYYY-MM-DDTHH:MM:SSZ. Input offsets are not accepted.",
+        "input_hint": "YYYY-MM-DD or YYYY-MM-DD HH:MM:SS (UTC)",
+        "operation": "dates",
+        "operation_line": 1457
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "duration-calculator",
+      "category": "Calculators",
+      "current_label": "Input",
+      "proposed_label": "First duration (hours:minutes:seconds)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 456,
+      "current_label_declaration_line": 44,
+      "evidence": {
+        "description": "Add or subtract signed durations in hours:minutes:seconds.",
+        "input_hint": "Duration, for example 01:30:00",
+        "operation": "dates",
+        "operation_line": 1457
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "color-tools",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Opaque HEX color",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 466,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Convert an opaque HEX color to RGB, HSL, HSV and relative luminance.",
+        "input_hint": "#RGB or #RRGGBB, for example #336699",
+        "operation": "colors",
+        "operation_line": 1581
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "contrast-checker",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Foreground HEX",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 473,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Check two opaque sRGB colors against WCAG 2.2 text contrast thresholds.",
+        "input_hint": "Foreground HEX, for example #333333",
+        "operation": "colors",
+        "operation_line": 1581
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "px-to-rem",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Size (input unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 480,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Convert pixels and rem/em using an explicit reference font size.",
+        "input_hint": "Size, for example 24",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high",
+      "optional_mode_specific_labels": {
+        "parameter": "mode",
+        "labels": {
+          "px to rem/em": "Size (px)",
+          "rem/em to px": "Size (rem/em)"
+        }
+      }
+    },
+    {
+      "id": "viewport-calculator",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Size (input unit)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 495,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Convert pixels and vw/vh/vmin/vmax using supplied viewport dimensions.",
+        "input_hint": "Size, for example 100",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high",
+      "optional_mode_specific_labels": {
+        "parameter": "mode",
+        "labels": {
+          "px to viewport": "Size (px)",
+          "viewport to px": "Size (selected viewport unit)"
+        }
+      }
+    },
+    {
+      "id": "grid-calculator",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Spacing (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 512,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Find the nearest lower, upper and rounded 8-pixel grid values.",
+        "input_hint": "Spacing in pixels, for example 23",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "spacing-calculator",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Base spacing (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 519,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate a linear spacing scale from a positive base unit.",
+        "input_hint": "Base spacing (px), for example 4",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "type-scale",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Base font size (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 526,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate a modular typography scale above and below a base size.",
+        "input_hint": "Base size (px), for example 16",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "golden-ratio",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Total length",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 536,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Split a positive total into lengths whose ratio is φ.",
+        "input_hint": "Total length, for example 100",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high",
+      "unit_note": "No physical unit is prescribed by the engine. Keep this unitless; output parts use the same units as the supplied total."
+    },
+    {
+      "id": "clamp-generator",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Minimum font size (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 543,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate a fluid font-size between two viewport widths. Sizes are converted to rem.",
+        "input_hint": "Minimum size (px), for example 16",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "responsive-font-calculator",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Minimum font size (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 550,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate fluid font-size CSS and calculate sizes at five viewport widths.",
+        "input_hint": "Minimum font size (px), for example 16",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "border-radius",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Top-left radius (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 557,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate four-corner border-radius CSS in pixels.",
+        "input_hint": "Top-left radius (px), for example 8",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "css-shadow",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Horizontal offset (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 568,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate a CSS box shadow with offsets, blur, spread and an opaque HEX color.",
+        "input_hint": "Horizontal offset (px), for example 0",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "text-shadow-generator",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Horizontal offset (px)",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 581,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate CSS text-shadow from offsets, blur and an opaque HEX color.",
+        "input_hint": "Horizontal offset (px), for example 1",
+        "operation": "layout",
+        "operation_line": 1650
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "gradient-generator",
+      "category": "Design",
+      "current_label": "Input",
+      "proposed_label": "Start color HEX",
+      "source_file": "crates/local-tools/src/numbers.rs",
+      "registry_line": 592,
+      "current_label_declaration_line": 61,
+      "evidence": {
+        "description": "Generate a two-color CSS linear gradient from opaque HEX colors.",
+        "input_hint": "Start color HEX, for example #336699",
+        "operation": "colors",
+        "operation_line": 1581
+      },
+      "confidence": "high"
+    }
+  ],
+  "applied_source_sha256": {
+    "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de"
+  },
+  "applied_scope": "All 48 static proposed labels; optional mode-specific variants are not implemented. Parsers, hints and tool IDs unchanged."
+}

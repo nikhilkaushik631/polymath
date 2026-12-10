@@ -1,0 +1,95 @@
+{
+  "status": "positive host catalogue checks passed; native forms and package acceptance pending",
+  "scope": "206 registered Utilities IDs, including the eight Design generators, exercised through authenticated owned-candidate host dispatch",
+  "report": "artifacts/utilities-catalogue-smoke/run-9ntai47l/report.json",
+  "reportSha256": "cf8db0092a756566e0317099c7dea0b8168c9058937464ec23990960de676bc4",
+  "binarySha256": "1ef39c2c9c77419966c460617b3456546337113dc944ecc73c5d3c9844ec5af4",
+  "binarySha256After": "1ef39c2c9c77419966c460617b3456546337113dc944ecc73c5d3c9844ec5af4",
+  "binaryUnchanged": true,
+  "harness": "tests/utilities_catalogue_smoke.py",
+  "harnessSha256": "db491bc66ee121f79e23e7a6c0b3919954a071a4d4408d5b42ee3b8ad4e50aea",
+  "passedCases": 250,
+  "passedUniqueTools": 206,
+  "operationCalls": 251,
+  "extraRoundtripCalls": 1,
+  "resetCalls": 251,
+  "durationSeconds": 29.158,
+  "catalogues": [
+    {
+      "path": "docs/testing/utilities-text-security.json",
+      "sha256": "4d09fb0a922bfc260a097f134934c2c05fa36b8ef792d11a270112f7a4ead047",
+      "cases": 73
+    },
+    {
+      "path": "docs/testing/utilities-data.json",
+      "sha256": "6285e1a2aa6648d5afd1a18226072c1c79e4e4d8e1ceb067ae5f4f1ae6cc049c",
+      "cases": 30
+    },
+    {
+      "path": "docs/testing/utilities-numbers.json",
+      "sha256": "50e921c41264083919b4da809490c1a0848eb55e74bfd3875b1caffdef0de9db",
+      "cases": 48
+    },
+    {
+      "path": "docs/testing/utilities-developer.json",
+      "sha256": "673697965e25de33484abc5132885b8d4572197be3e3e6269bbb13405bb754bb",
+      "cases": 12
+    },
+    {
+      "path": "docs/testing/utilities-network-random.json",
+      "sha256": "64d98bc35ccc7b8f749b0aa2b5d9564aad25bea3390389fefbe3cc68213c427f",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-statistics.json",
+      "sha256": "2af9006d5a1ac595e704d740609add4c990678e6d4fbd3bce4f7f6d0e60be3ee",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-business.json",
+      "sha256": "01d9e346dccca7683d50a44bf00d5077902a3c4db2db4fa794823b21ffa929cf",
+      "cases": 10
+    },
+    {
+      "path": "docs/testing/utilities-mock-data.json",
+      "sha256": "765d90487c452ad9c006253e2bf39e5c3093c59ea10a3225e002d74068fabf47",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-text-extra.json",
+      "sha256": "954fc8604a34ce526175f798273349acd12b23a6a0450e61f875a318df874dc7",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-xml.json",
+      "sha256": "f602126385fb8c38a44a95bfc26c5a1f50f9d8b4cb79f5d554202a0bac52db02",
+      "cases": 6
+    },
+    {
+      "path": "docs/testing/utilities-network-extra.json",
+      "sha256": "7e5f93b9a29f57fc8d1e8c769d8befe80ae4ea9e8189312db2a37d75c1b2bb01",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-everyday-numbers.json",
+      "sha256": "5b69a99f65d8a3bcdd6e1f51cdf41b453a4543ab16434772abd9395ab0840085",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-design-generators.json",
+      "sha256": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954",
+      "cases": 27
+    }
+  ],
+  "catalogueHashesRecheckedAtReceipt": true,
+  "completedToolsPromoted": 0,
+  "limitations": [
+    "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+    "No Android/Windows acceptance or security-audit clearance.",
+    "Synthetic local fixture inputs; no clipboard or external-network tool actions.",
+    "Inputs and execution use the host API; this receipt does not establish that all 206 native Run buttons are reachable.",
+    "Generated outputs were checked using the catalogue expectations; random-output assertions validate structure/contracts rather than fixed random bytes.",
+    "No native field editing, design preview fidelity, Save/reopen, clipboard or file-provider flow was tested here.",
+    "No completed-tool tracker count is promoted by this receipt, and no signed app, DMG or APK was produced by this run."
+  ]
+}

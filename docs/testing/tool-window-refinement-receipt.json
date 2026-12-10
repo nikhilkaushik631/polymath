@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-11T02:55:24.319603+05:30",
+  "status": "focused_tests_and_rendered_review_passed_app_build_storage_stopped",
+  "sourceSha256": {
+    "src/pdf_tool_catalogue.rs": "a61c94d7b95855b8ebf322c0026c817f607f6a6fd856513b2698fbfa15d99dac",
+    "src/pdf_tools_dashboard.rs": "ac5ea4298a30a14a77049266b9c589e873c1726624f8bbeef273860f19cc117d",
+    "src/pdf_dialog_layout_tests.rs": "4bf88c2771eca854c3cbc364620b633c11e51ecebca80f67b53c4a93a1246db2",
+    "src/main.rs": "b3e764d3ff7437d0810894a0905bd4107a52ed2116aec341959e2c15d8013b4a",
+    "src/utilities.rs": "2b06e59e479f65bb427844e5d0493b8069f3c9151963c07cf19a5446a8f203a0",
+    "src/utilities_form_layout_tests.rs": "6b95b4fefe2c2a924f763b4d1a781323efd791c1f2af6d9654c0a74a7e7ba1fa",
+    "../reader/crates/ui-egui/src/dialogs/marks_ui.rs": "41bdcc481da04abb22895afabb1e6283fd8467a128bd87db4621499f26850ae1"
+  },
+  "testExecutable": {
+    "sha256": "019a7699756189b743ba63afd68388a8968f00b30cea7d5b74a9f7e4276fa61b",
+    "bytes": 1061113536
+  },
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "pdf_",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 152.62,
+      "log": "artifacts/tool-window-verification/refined-header-directory/polymath-pdf-refined-0.log",
+      "guardStopped": null,
+      "logSha256": "4b61fc067beb3d7a1ff99a9e14dba4b0ca0eb9220f585aa6d436b60a76ef7b24"
+    },
+    {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+        "pdf_tools_dashboard::tests::rendered_pdf_directory_desktop_light_and_narrow_dark",
+        "--ignored",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 4.04,
+      "log": "artifacts/tool-window-verification/refined-header-directory/polymath-pdf-refined-1.log",
+      "guardStopped": null,
+      "logSha256": "c7d77194df1036dbe2c2cb6def4f40c1397089ef938fb9050e1faacddcb11471"
+    },
+    {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-306aeaef3acc82e5",
+        "pdf_dialog_layout_tests::render_header_footer_desktop_and_narrow_diagnostics",
+        "--ignored",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "seconds": 8.07,
+      "log": "artifacts/tool-window-verification/refined-header-directory/polymath-pdf-refined-2.log",
+      "guardStopped": null,
+      "logSha256": "71b4fd7573eed574a660921e5266eee64c97e51e55e0b9e0aac1b40988e995c2"
+    },
+    {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "exit": 0,
+      "seconds": 60.27,
+      "log": "artifacts/tool-window-verification/refined-header-directory/polymath-pdf-refined-3.log",
+      "guardStopped": null,
+      "logSha256": "290f729a69172752d5ae9657a5e2d837d97de8140029529d5724832d37198a02"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": -15,
+      "seconds": 40.21,
+      "log": "artifacts/tool-window-verification/refined-header-directory/polymath-pdf-refined-4.log",
+      "guardStopped": "storage reserve",
+      "logSha256": "008e37bcba71336f8ce06ebc20d5242848e332e0e47e2d6528d3110dd99c3bd8"
+    }
+  ],
+  "pdfTests": {
+    "passed": 26,
+    "ignored": 2
+  },
+  "visualReview": [
+    {
+      "path": "artifacts/pdf-tools-dashboard/gpu-review-05/desktop-light-no-document.png",
+      "sha256": "876545ce7f654c978e8452df53cbf2d6c83265066215ba042191d89cd9142177",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-tools-dashboard/gpu-review-05/desktop-light-inspect.png",
+      "sha256": "2687daad85c2bdb1bacfb095255c972cd40fc3d85570021603fb4b6bdaefa8af",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-tools-dashboard/gpu-review-05/narrow-dark-no-document.png",
+      "sha256": "fa2344abd40bbe7567d6fbb280e4405b186afe49b34bf0e0e6a41ad479bc537d",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-tools-dashboard/gpu-review-05/narrow-dark-inspect.png",
+      "sha256": "0b2c2a40966b632865981cb53cf7e7af796e2b483e490dd400df5dcd9aa2ba82",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/desktop-light-header-left.png",
+      "sha256": "7184ca0d5d680a97dfa917b629eedbf3f92cd2f6d08fe0a249afff1287dc9203",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/desktop-light-header-right.png",
+      "sha256": "7184ca0d5d680a97dfa917b629eedbf3f92cd2f6d08fe0a249afff1287dc9203",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/desktop-light-footer-right.png",
+      "sha256": "7184ca0d5d680a97dfa917b629eedbf3f92cd2f6d08fe0a249afff1287dc9203",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/desktop-light-actions.png",
+      "sha256": "7184ca0d5d680a97dfa917b629eedbf3f92cd2f6d08fe0a249afff1287dc9203",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/narrow-dark-header-left.png",
+      "sha256": "41714aca38a6253f543634a499f19a2c8f12264aaf07d7ab178c3c716e31cf72",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/narrow-dark-header-right.png",
+      "sha256": "26d9b6a4c5a34b0f4a424bce1cf89610679cbd270f2b7f49f290d46d2bbd79ca",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/narrow-dark-footer-right.png",
+      "sha256": "d23598a17f7f1fc2fa3fd99830a9edf5c666d25651b7c46f9189ab355677b50b",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    },
+    {
+      "path": "artifacts/pdf-dialogs/after/narrow-dark-actions.png",
+      "sha256": "d23598a17f7f1fc2fa3fd99830a9edf5c666d25651b7c46f9189ab355677b50b",
+      "review": "Visible layout inspected; duplicate byte-identical anchors covered by same image."
+    }
+  ],
+  "earlierUnchangedDesignEvidence": [
+    "docs/testing/design-resize-visual-review-primary.json",
+    "docs/testing/design-resize-visual-review-secondary.json"
+  ],
+  "limitations": [
+    "Synthetic headless GPU fixtures; no native pointer/trackpad, system file picker, exported file or release acceptance.",
+    "Design earlier focused suite passed69 tests and16 newer GPUcases; these are separate builds and recorded sources.",
+    "Native app build interrupted by4.5GiB reserve guard; installed apps and DMG unchanged.",
+    "PDF directory previews Reader canvas as labeled placeholder; Header/Footer fixtures render actual Reader UI."
+  ],
+  "currentDebugAppSha256": "6b8173f39c3512b5a5457c79152e441feb952328cee379dc76f48e1840d29640",
+  "acceptedToolCount": 202,
+  "registeredUtilities": 236
+}

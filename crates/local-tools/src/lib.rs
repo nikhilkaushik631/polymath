@@ -3,16 +3,22 @@
 use std::collections::BTreeMap;
 
 mod business;
+mod business_metrics;
 mod data;
+mod design_generators;
 mod developer;
+mod everyday_helpers;
 mod everyday_numbers;
+mod financial_math;
 mod mock_data;
 mod network_extra;
 mod network_random;
 mod numbers;
+mod request_tools;
 mod security;
 mod statistics;
 mod text;
+mod text_codecs;
 mod text_extra;
 mod xml;
 
@@ -99,7 +105,13 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(mock_data::TOOLS)
         .chain(xml::TOOLS)
         .chain(everyday_numbers::TOOLS)
+        .chain(everyday_helpers::TOOLS)
         .chain(network_extra::TOOLS)
+        .chain(design_generators::TOOLS)
+        .chain(text_codecs::TOOLS)
+        .chain(business_metrics::TOOLS)
+        .chain(financial_math::TOOLS)
+        .chain(request_tools::TOOLS)
 }
 
 pub fn find(id: &str) -> Option<&'static Tool> {
@@ -149,12 +161,24 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         text_extra::run(id, input, params)
     } else if mock_data::TOOLS.iter().any(|t| t.id == id) {
         mock_data::run(id, input, params)
+    } else if everyday_helpers::TOOLS.iter().any(|t| t.id == id) {
+        everyday_helpers::run(id, input, params)
     } else if everyday_numbers::TOOLS.iter().any(|t| t.id == id) {
         everyday_numbers::run(id, input, params)
     } else if network_extra::TOOLS.iter().any(|t| t.id == id) {
         network_extra::run(id, input, params)
     } else if xml::TOOLS.iter().any(|t| t.id == id) {
         xml::run(id, input, params)
+    } else if design_generators::TOOLS.iter().any(|t| t.id == id) {
+        design_generators::run(id, input, params)
+    } else if text_codecs::TOOLS.iter().any(|t| t.id == id) {
+        text_codecs::run(id, input, params)
+    } else if business_metrics::TOOLS.iter().any(|t| t.id == id) {
+        business_metrics::run(id, input, params)
+    } else if financial_math::TOOLS.iter().any(|t| t.id == id) {
+        financial_math::run(id, input, params)
+    } else if request_tools::TOOLS.iter().any(|t| t.id == id) {
+        request_tools::run(id, input, params)
     } else {
         security::run(id, input, params)
     }?;

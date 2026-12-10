@@ -1,0 +1,215 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_visual_review_passed",
+  "manifest": "artifacts/utilities-form-design/design-resize-final/manifest.json",
+  "manifestSha256": "64bbd2934fce539dd731f039eae5d72742e3b0d253ccf5258e0ebc83af835dd6",
+  "review": "Root viewed these16actualPNGs at full resolution. Two anchors per tool/profile; other fields/actions covered by GPU assertions, not claimed individually human-reviewed here.",
+  "cases": [
+    {
+      "id": "mesh-gradient-generator",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 73776,
+          "file": "desktop-light-mesh-gradient-generator-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "1f8f732e8194215770172f2eac12120eb771b990a78740636f4b9fe14c1b6cf9",
+          "width": 1200
+        },
+        {
+          "anchor": "result",
+          "bytes": 88751,
+          "file": "desktop-light-mesh-gradient-generator-03.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "90b412e5f5b8d7653a61c2593ae8d772c64eb885c4fdf7fe56bb2aed53a04ef4",
+          "width": 1200
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    },
+    {
+      "id": "mesh-gradient-generator",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 40174,
+          "file": "narrow-dark-mesh-gradient-generator-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "763fc3d4f3f644a910a851101ee7145579ff2d801225f2888b1ec09123c7a0f5",
+          "width": 450
+        },
+        {
+          "anchor": "result",
+          "bytes": 45132,
+          "file": "narrow-dark-mesh-gradient-generator-04.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "868374a05a391eeacea9d163d6d8a7a8eb60eb542fa2e604e73d90ee26dace6e",
+          "width": 450
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    },
+    {
+      "id": "css-button-generator",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 76796,
+          "file": "desktop-light-css-button-generator-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "91e2556195427e67c7d7ac9a77769c40d4e6e170bf35eb1a17745dfdd68ea6e7",
+          "width": 1200
+        },
+        {
+          "anchor": "result",
+          "bytes": 94171,
+          "file": "desktop-light-css-button-generator-04.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "1ec528886a4f790f828a6fd40e189a9376b02318e8cf96c9c15a0c7ca5d993d9",
+          "width": 1200
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    },
+    {
+      "id": "css-button-generator",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 34731,
+          "file": "narrow-dark-css-button-generator-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "17a89b778854e5e74ddee1d178402257a4dcfcc15e81d6d591e512b9651d528e",
+          "width": 450
+        },
+        {
+          "anchor": "result",
+          "bytes": 43358,
+          "file": "narrow-dark-css-button-generator-05.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "549437bf7f7eb9dd197144cb0cd5c18405dae6a04b1ad4bda834e0bcf398c11a",
+          "width": 450
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    },
+    {
+      "id": "neo-brutalism-generator",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 75174,
+          "file": "desktop-light-neo-brutalism-generator-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "e1f8384e9d4d4d192e4cf8878197da490262fb2db5c50700e190508243a88b7f",
+          "width": 1200
+        },
+        {
+          "anchor": "result",
+          "bytes": 96916,
+          "file": "desktop-light-neo-brutalism-generator-04.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "a8e4bc9de6c5d40834ab4f48875caa2f5072f0f361613dfe4ebfbe6759fbe626",
+          "width": 1200
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    },
+    {
+      "id": "neo-brutalism-generator",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 35547,
+          "file": "narrow-dark-neo-brutalism-generator-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "d461279b74919edb987acf70f7b8712a2315cea68d6caf5e0c2197d7fdf08325",
+          "width": 450
+        },
+        {
+          "anchor": "result",
+          "bytes": 42662,
+          "file": "narrow-dark-neo-brutalism-generator-06.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "259b9a4496ca2f215a35a12cd8602bb169749c9c6338bb036b9bf2b7d7e1a491",
+          "width": 450
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    },
+    {
+      "id": "palette-generator",
+      "profile": "desktop-light",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 65108,
+          "file": "desktop-light-palette-generator-00.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "a0e51a5fec8fbc4a5a9d434fffd5553c64bf626fb6a200eeda851ae528277040",
+          "width": 1200
+        },
+        {
+          "anchor": "result",
+          "bytes": 76314,
+          "file": "desktop-light-palette-generator-03.png",
+          "height": 950,
+          "reused_identical_frame": false,
+          "sha256": "5e4b0d23dc18d5526f7f42266f40ff3d785d0b0c7959d98f9be0141b68df900e",
+          "width": 1200
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    },
+    {
+      "id": "palette-generator",
+      "profile": "narrow-dark",
+      "reviewedImages": [
+        {
+          "anchor": "form-top",
+          "bytes": 35668,
+          "file": "narrow-dark-palette-generator-00.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "5fe129db43c80f9c215cbe315e9cb60c8b8aaa13990f0d3fe043423979d5cf25",
+          "width": 450
+        },
+        {
+          "anchor": "result",
+          "bytes": 38219,
+          "file": "narrow-dark-palette-generator-03.png",
+          "height": 800,
+          "reused_identical_frame": false,
+          "sha256": "103da4cd9eeccd2c2927788e2ddc8ad40e68b1cb267b58a2ad52afb6818e8867",
+          "width": 450
+        }
+      ],
+      "finding": "Initial form has usable input space; labels and grouped options are readable. Completed output has a visible resize grip, reachable Copy/Save actions and a separate Run footer. Scrolling clips document content at the intended pane edge."
+    }
+  ],
+  "notes": [
+    "The narrow mesh editor is fully visible before Run; it was previously clipped by the empty result pane.",
+    "Long raw CSS/JSON results show scroll excerpts, not entire outputs.",
+    "Native CSS preview rendering, pointer-driven splitter changes and clipboard/filesystem dialogs remain outside these captures.",
+    "Design source unchanged during the later PDF-harness font fix; these images retain their own test executable/source identities."
+  ]
+}
