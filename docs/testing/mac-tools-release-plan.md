@@ -34,6 +34,23 @@ GPU and native-rendered screenshots are scoped evidence, not native input,
 export-dialog or signed-package acceptance. Registry/acceptance counts are
 unchanged.
 
+The latest Utilities layout has a compact header/category rail, an active-category
+indicator, resizable side-by-side completed results at content widths of at least
+760 points, a fixed Run footer and reading-order Tab navigation. Ordinary
+execution checks passed for all 236 forms in desktop/narrow layouts before the
+Tab follow-up; the final ten layout regressions passed afterward. The app build
+succeeded with SHA-256 `0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185`.
+That exact binary passed all [403 host cases across 236 IDs](utilities-layout-catalogue-receipt.json)
+and [16 native Design render checks](utilities-layout-design-native-receipt.json)
+on a diagnostic rerun: seven WebViews plus an egui palette per theme. The
+[layout receipt](utilities-layout-validation.json) records scope and retained
+failures. All eight [light](utilities-layout-design-light-review.json) and eight
+[dark](utilities-layout-design-dark-review.json) screenshots were individually reviewed. The preceding same-binary
+[blob-readiness timeout](utilities-layout-design-startup-timeout.json) remains
+recorded with no proven cause. Native input, divider dragging, clipboard and
+file-picker workflows remain unaccepted; this is not all-form visual acceptance. **202/548 accepted, 236 Utilities registrations and 27 image candidates**
+remain unchanged, with no new DMG/APK delivery claim.
+
 The latest [Properties/directory refinement](pdf-properties-directory-refinement-receipt.json)
 passed **32 PDF tests with three capture tests ignored in the ordinary run**,
 plus quick verification. Separate GPU review covers four directory captures
@@ -61,9 +78,19 @@ For historical comparison, the [219-tool UI rerun](utilities-219-ui-receipt.json
 passed 36 tests including 438 form cases, and the [HTML suite](html-219-focused-receipt.json)
 passed 25 focused tests including an actual End Show click. Earlier font failures
 remain archived. Those checks do not establish native OS input, every option or
-final-candidate acceptance. Design native previews and the [HTML native checks](html-presentation-validation.md)
-still require acceptance on the final candidate. No new installer is available
-from this plan.
+final-candidate acceptance. The historical [Design render receipt](utilities-design-render-receipt.json)
+records **16 passing actual Mac render checks**: seven native WebView previews
+and one egui palette per theme. All eight [light](utilities-design-light-render-review.json)
+and eight [dark](utilities-design-dark-render-review.json) captures were reviewed:
+visible content is readable, previews/footer remain bounded and the blob fits at
+its correct aspect ratio. Lower long-demo states were not viewed. This evidence
+is bound to binary `349998ffc69001c597329e628151cb354e2ab00e1899fc0e19b24784e12ad372`,
+not the subsequent shared layout described above. Capture paths in the raw
+receipt resolve under `artifacts/utilities-design-render/run-3m_zp0vn/`. Earlier
+guarded input attempts remain incomplete; this render pass does not validate
+clicks, keyboard, scrolling or pickers. Design input workflows and the
+[HTML native checks](html-presentation-validation.md) still require acceptance
+on the final release candidate. No new installer is available from this plan.
 
 1. Finish interleave engine, headless and UI regressions: physical order, reverse
    backs, unequal-count policies, invalid/bounded input, cancellation, unchanged
@@ -71,7 +98,7 @@ from this plan.
    file-picker/save behavior. Record fixtures, binary hashes and limitations.
 2. Retain current 236-tool core/UI/build evidence, the scoped PDF refinement
    receipt and historical receipts/failures without changing their source scope.
-   Validate Design previews and HTML source-first preview,
+   Complete Design input workflows and validate HTML source-first preview,
    embedded packages, saved edits, local assets, slide fit, document scrolling,
    fullscreen/Escape/End Show, overlay/tab transitions and unchanged inputs.
    The real-button End Show kittest passed; run the native harness using a

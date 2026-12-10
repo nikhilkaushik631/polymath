@@ -411,7 +411,11 @@ impl Utilities {
         tool: &'static Tool,
         dark: bool,
         busy: bool,
+        mobile: bool,
     ) -> (bool, bool) {
+        let accent = Workspace::Utilities.accent(dark);
+        ui.visuals_mut().selection.bg_fill = accent.gamma_multiply(if dark { 0.20 } else { 0.10 });
+        ui.visuals_mut().selection.stroke = egui::Stroke::new(1.0, accent);
         self.design_preview_visible = false;
         self.design_canvas = None;
         let output = self
@@ -433,20 +437,33 @@ impl Utilities {
         };
         let mut export = false;
         let mut open_contrast = false;
-        let result_label = ui.horizontal_wrapped(|ui| {
-            let result_label = ui.label(RichText::new("Result").strong()).id;
-            ui.selectable_value(&mut self.design_view, DesignView::Preview, "Preview");
-            ui.selectable_value(
-                &mut self.design_view,
-                DesignView::Code,
-                if tool.id == "palette-generator" {
-                    "JSON"
-                } else {
-                    "Code"
-                },
-            );
+        let result_label = ui
+            .horizontal_wrapped(|ui| {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+                let label = ui.label(RichText::new("Result").strong()).id;
+                ui.selectable_value(&mut self.design_view, DesignView::Preview, "Preview");
+                ui.selectable_value(
+                    &mut self.design_view,
+                    DesignView::Code,
+                    if tool.id == "palette-generator" {
+                        "JSON"
+                    } else {
+                        "Code"
+                    },
+                );
+                label
+            })
+            .inner;
+        ui.horizontal_wrapped(|ui| {
+            // Wrap complete actions to the next line, never individual label words.
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
             let enabled = !busy;
-            if ui.add_enabled(enabled, egui::Button::new("Copy result")).clicked()
+            if ui
+                .add_enabled_ui(enabled, |ui| {
+                    form_style::secondary_button(ui, "Copy result", dark, mobile)
+                })
+                .inner
+                .clicked()
             {
                 ui.ctx().copy_text(output.text.clone());
                 if let Some(session) = self.sessions.get_mut(tool.id) {
@@ -454,14 +471,24 @@ impl Utilities {
                     session.note = Some("Result copied.".into());
                 }
             }
-            export = ui.add_enabled(enabled, egui::Button::new("Save result")).clicked();
+            export = ui
+                .add_enabled_ui(enabled, |ui| {
+                    form_style::secondary_button(ui, "Save result", dark, mobile)
+                })
+                .inner
+                .clicked();
             if tool.id == "palette-generator" {
-                open_contrast = ui.add_enabled(enabled, egui::Button::new("Open contrast checker"))
-                    .on_hover_text("Keep this palette and any existing contrast-checker inputs and results.")
+                open_contrast = ui
+                    .add_enabled_ui(enabled, |ui| {
+                        form_style::secondary_button(ui, "Open contrast checker", dark, mobile)
+                    })
+                    .inner
+                    .on_hover_text(
+                        "Keep this palette and any existing contrast-checker inputs and results.",
+                    )
                     .clicked();
             }
-            result_label
-        }).inner;
+        });
         ui.separator();
         if self.design_view == DesignView::Code {
             let code_scroll = egui::ScrollArea::vertical()
@@ -784,11 +811,34 @@ impl Utilities {
                 footer_rect,
             );
         });
-        // Render in reading order: fields first, then the persistent action.
-        // Separate clipped regions keep long forms from covering the footer.
+        let has_output = self
+            .sessions
+            .get(tool.id)
+            .is_some_and(|session| session.output.is_some());
+        let side_result = !compact && !mobile && body_rect.width() >= 760.0 && has_output;
+        // Independently clipped form/result regions cannot cover the persistent footer.
         ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
         ui.set_clip_rect(ui.clip_rect().intersect(body_rect));
-        if design_generator(tool.id) {
+        let mut result_region=None;
+        if side_result {
+            let width=ui.available_width();
+            let panel=egui::Panel::right(("utilities-result-side",tool.id))
+                .resizable(true).default_size(width*0.53).min_size(360.0).max_size(width-320.0)
+                .frame(egui::Frame::new().fill(colors.canvas).inner_margin(12))
+                .show(ui,|ui|{
+                    let rect=ui.available_rect_before_wrap();
+                    ui.take_available_space();
+                    rect
+                });
+            result_region=Some(panel.inner);
+            let center=egui::pos2(panel.response.rect.left()+2.0,panel.response.rect.center().y);
+            ui.painter().line_segment([center-vec2(0.0,18.0),center+vec2(0.0,18.0)],egui::Stroke::new(2.0,colors.muted));
+            #[cfg(test)]
+            ui.ctx().data_mut(|data|{
+                data.insert_temp(egui::Id::unique(("utility-result-panel",tool.id)),panel.response.rect);
+                if design_generator(tool.id){data.insert_temp(egui::Id::unique(("utility-design-panel",tool.id)),panel.response.rect);}
+            });
+        } else if design_generator(tool.id) {
             let available = ui.available_height().max(0.0);
             let has_output = self.sessions.get(tool.id).is_some_and(|session| session.output.is_some());
             // Empty/stale results need only a notice, not a reserved native canvas.
@@ -817,9 +867,11 @@ impl Utilities {
                         .inner_margin(egui::Margin::same(12)),
                 )
                 .show(ui, |ui| {
+                    let rect=ui.available_rect_before_wrap();
                     ui.take_available_space();
-                    (export, open_contrast) = self.design_result_ui(ui, tool, dark, busy);
+                    rect
                 });
+            result_region=Some(panel.inner);
             if has_output {
                 let center = egui::pos2(panel.response.rect.center().x, panel.response.rect.top() + 2.0);
                 ui.painter().line_segment([center - vec2(18.0, 0.0), center + vec2(18.0, 0.0)], egui::Stroke::new(2.0, colors.muted));
@@ -839,17 +891,17 @@ impl Utilities {
                 let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
                 let mut reset = false;
                 ui.horizontal_wrapped(|ui| {
-                    if form_style::secondary_button(ui, "All utilities", dark, mobile).clicked() { self.back(); }
-                    if form_style::secondary_button(ui, if favorite { "Remove favorite" } else { "Add favorite" }, dark, mobile).clicked() {
+                    if form_style::header_button(ui, "All utilities", dark, mobile).clicked() { self.back(); }
+                    if form_style::header_button(ui, if favorite { "Remove favorite" } else { "Add favorite" }, dark, mobile).clicked() {
                         if favorite { self.preferences.favorites.retain(|id| id != tool.id); }
                         else { self.preferences.favorites.push(tool.id.into()); }
                         self.preferences_changed = true;
                     }
-                    reset = ui.add_enabled_ui(!busy, |ui| form_style::secondary_button(ui, "Reset tool", dark, mobile)).inner.clicked();
+                    reset = ui.add_enabled_ui(!busy, |ui| form_style::header_button(ui, "Reset tool", dark, mobile)).inner.clicked();
                 });
-                ui.add_space(12.0);
+                ui.add_space(8.0);
                 form_style::tool_heading(ui, tool, dark);
-                ui.add_space(16.0);
+                ui.add_space(10.0);
                 let Some(session) = self.sessions.get_mut(tool.id) else { return };
                 if reset { session.confirm_clear = true; }
                 ui.add_enabled_ui(!busy, |ui| {
@@ -983,76 +1035,27 @@ impl Utilities {
                     if error.len() > PREVIEW_BYTES { ui.label("Error message shortened to keep the interface responsive."); }
                 }
                 if let Some(note) = &session.note { ui.label(RichText::new(note).color(colors.muted)); }
-                if !design_generator(tool.id) {
-                ui.add_space(16.0);
-                egui::Frame::new().fill(colors.surface)
-                    .stroke(egui::Stroke::new(1.0, colors.line)).corner_radius(8)
-                    .inner_margin(14).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                let result_label = form_style::section_heading(ui, "Result", dark);
-                ui.add_space(8.0);
-                if let Some(output) = &session.output {
-                    form_style::result_overview(ui, tool, output, dark);
-                    let copy_words = form_style::copyable_words(tool, output);
-                    let retain_input = session.has_input_work(tool);
-                    let can_reuse_input = reuse::supports_reuse(tool, &session.parameters) && fits_input(tool.id, session, &output.text);
-                    let mut use_input = false;
-                    ui.add_enabled_ui(!busy, |ui| {
-                        ui.horizontal_wrapped(|ui| {
-                            if let Some(words) = &copy_words
-                                && form_style::secondary_button(ui, "Copy words", dark, mobile).clicked() {
-                                ui.ctx().copy_text(words.clone());
-                                session.note = Some("Words copied.".into());
-                            }
-                            if form_style::secondary_button(ui, "Copy result", dark, mobile).clicked() {
-                                if sensitive_tool(tool) {
-                                    secure_copy = Some((output.text.clone(), true));
-                                } else {
-                                    ui.ctx().copy_text(output.text.clone());
-                                    session.unsaved = retain_input;
-                                    session.note = Some("Result copied.".into());
-                                }
-                            }
-                            export = form_style::secondary_button(ui, "Save result", dark, mobile).clicked();
-                            if !tool.input_label.is_empty() && can_reuse_input {
-                                use_input = form_style::secondary_button(ui, "Use as input", dark, mobile).clicked();
-                            }
-                        });
-                    });
-                    ui.add_space(8.0);
-                    let mut text = preview(&output.text);
-                    let output_id = ui.make_persistent_id((tool.id, "output"));
-                    let reveal_output = ui.input(|input| input.has_accesskit_action_request(
-                        output_id, egui::accesskit::Action::ScrollIntoView));
-                    let output_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(if output.text.lines().count() > 8 { 160.0 } else { 100.0 }).max_height(340.0).show(ui, |ui| {
-                        let response = ui.add(egui::TextEdit::multiline(&mut text).id(output_id)
-                            .font(egui::TextStyle::Monospace).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
-                            .labelled_by(result_label.id);
-                        input_outline(ui, &response, dark);
-                    });
-                    #[cfg(test)]
-                    ui.ctx().data_mut(|data| data.insert_temp(egui::Id::unique(("utility-result-clip", tool.id)), output_scroll.inner_rect.intersect(ui.clip_rect())));
-                    // The inner scroll consumes the accessibility target even when its
-                    // text already fits. Also reveal its bounded viewport in the outer
-                    // form, so the result can be reached from below the window edge.
-                    if reveal_output {
-                        ui.scroll_to_rect_animation(output_scroll.inner_rect, Some(egui::Align::Center),
-                            egui::style::ScrollAnimation::none());
-                    }
-                    if output.text.len() > PREVIEW_BYTES {
-                        ui.label("Showing the first 16 KiB. Copy result and Save result include the complete output.");
-                    }
-                    if use_input { session.input = output.text.clone(); session.changed(); }
-                } else {
-                    ui.add_space(8.0);
-                    ui.add(egui::Label::new(RichText::new("Run the tool to see a selectable result here.").color(colors.muted)).wrap());
-                    ui.add_space(8.0);
-                }
-                });
+                if !design_generator(tool.id) && !side_result {
+                    ui.add_space(16.0);
+                    (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy);
                 }
                 ui.add_space(12.0);
             });
         });
+        // Register fields before result controls so Tab follows the visual workflow.
+        // The reserved panel owns geometry; this scope keeps native content fixed.
+        if let Some(rect)=result_region {
+            ui.scope_builder(egui::UiBuilder::new().id_salt(("utility-result-content",tool.id,side_result)).max_rect(rect),|ui|{
+                ui.set_clip_rect(ui.clip_rect().intersect(rect));
+                if design_generator(tool.id) {
+                    (export,open_contrast)=self.design_result_ui(ui,tool,dark,busy,mobile);
+                } else if let Some(session)=self.sessions.get_mut(tool.id) {
+                    egui::ScrollArea::vertical().id_salt(("utility-result-side-scroll",tool.id)).auto_shrink([false,false]).show(ui,|ui|{
+                        (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy);
+                    });
+                }
+            });
+        }
         });
         ui.scope_builder(egui::UiBuilder::new().max_rect(footer_rect), |ui| {
             ui.set_clip_rect(ui.clip_rect().intersect(footer_rect));
@@ -1409,6 +1412,84 @@ fn request_tool(id: &str) -> bool {
             | "github-url-parser"
             | "url-cleaner"
     )
+}
+
+fn standard_result_ui(
+    ui: &mut egui::Ui,
+    tool: &Tool,
+    session: &mut Session,
+    dark: bool,
+    mobile: bool,
+    busy: bool,
+) -> (bool, Option<(String, bool)>) {
+    let colors = ui_kit::chrome(dark);
+    let mut export = false;
+    let mut secure_copy = None;
+    egui::Frame::new().fill(colors.surface)
+                    .stroke(egui::Stroke::new(1.0, colors.line)).corner_radius(8)
+                    .inner_margin(14).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                let result_label = form_style::section_heading(ui, "Result", dark);
+                ui.add_space(8.0);
+                if let Some(output) = &session.output {
+                    form_style::result_overview(ui, tool, output, dark);
+                    let copy_words = form_style::copyable_words(tool, output);
+                    let retain_input = session.has_input_work(tool);
+                    let can_reuse_input = reuse::supports_reuse(tool, &session.parameters) && fits_input(tool.id, session, &output.text);
+                    let mut use_input = false;
+                    ui.add_enabled_ui(!busy, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            if let Some(words) = &copy_words
+                                && form_style::secondary_button(ui, "Copy words", dark, mobile).clicked() {
+                                ui.ctx().copy_text(words.clone());
+                                session.note = Some("Words copied.".into());
+                            }
+                            if form_style::secondary_button(ui, "Copy result", dark, mobile).clicked() {
+                                if sensitive_tool(tool) {
+                                    secure_copy = Some((output.text.clone(), true));
+                                } else {
+                                    ui.ctx().copy_text(output.text.clone());
+                                    session.unsaved = retain_input;
+                                    session.note = Some("Result copied.".into());
+                                }
+                            }
+                            export = form_style::secondary_button(ui, "Save result", dark, mobile).clicked();
+                            if !tool.input_label.is_empty() && can_reuse_input {
+                                use_input = form_style::secondary_button(ui, "Use as input", dark, mobile).clicked();
+                            }
+                        });
+                    });
+                    ui.add_space(8.0);
+                    let mut text = preview(&output.text);
+                    let output_id = ui.make_persistent_id((tool.id, "output"));
+                    let reveal_output = ui.input(|input| input.has_accesskit_action_request(
+                        output_id, egui::accesskit::Action::ScrollIntoView));
+                    let output_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(if output.text.lines().count() > 8 { 160.0 } else { 100.0 }).max_height(340.0).show(ui, |ui| {
+                        let response = ui.add(egui::TextEdit::multiline(&mut text).id(output_id)
+                            .font(egui::TextStyle::Monospace).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                            .labelled_by(result_label.id);
+                        input_outline(ui, &response, dark);
+                    });
+                    #[cfg(test)]
+                    ui.ctx().data_mut(|data| data.insert_temp(egui::Id::unique(("utility-result-clip", tool.id)), output_scroll.inner_rect.intersect(ui.clip_rect())));
+                    // The inner scroll consumes the accessibility target even when its
+                    // text already fits. Also reveal its bounded viewport in the outer
+                    // form, so the result can be reached from below the window edge.
+                    if reveal_output {
+                        ui.scroll_to_rect_animation(output_scroll.inner_rect, Some(egui::Align::Center),
+                            egui::style::ScrollAnimation::none());
+                    }
+                    if output.text.len() > PREVIEW_BYTES {
+                        ui.label("Showing the first 16 KiB. Copy result and Save result include the complete output.");
+                    }
+                    if use_input { session.input = output.text.clone(); session.changed(); }
+                } else {
+                    ui.add_space(8.0);
+                    ui.add(egui::Label::new(RichText::new("Run the tool to see a selectable result here.").color(colors.muted)).wrap());
+                    ui.add_space(8.0);
+                }
+                });
+    (export, secure_copy)
 }
 
 fn sensitive_tool(tool: &Tool) -> bool {

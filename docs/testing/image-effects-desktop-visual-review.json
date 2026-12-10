@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-11",
+  "reviewer": "root",
+  "status": "scoped_visual_pass",
+  "scope": "All15desktop-light GPU snapshots of five effect forms at1100x780,125% scale, each top/Original/Result.",
+  "images": [
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-grayscale-image-original.png",
+      "sha256": "6b2f282b1fa4ff26b3c2abee1ef5da9ee97fdb34d7f554514de412488742f56b",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-grayscale-image-result.png",
+      "sha256": "23e2f8847a7c1382d0bdb67506e7788ca78cfdc1c4225d15c92c497adf1cc9cd",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-grayscale-image-top.png",
+      "sha256": "a6e3c564db00e31771a44be565a49a831ec7b2c6d9142c9f7e2562676d42d359",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-invert-image-original.png",
+      "sha256": "af8444e7cf5ecc9746cae3d09bbf36e5784672d3171affd9f34d1bcee5e73cd0",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-invert-image-result.png",
+      "sha256": "1300b7eca241cf67a982f768fcbc9ca8e1e4d1138326e12a87c2b57e486bba35",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-invert-image-top.png",
+      "sha256": "1300b7eca241cf67a982f768fcbc9ca8e1e4d1138326e12a87c2b57e486bba35",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-posterize-image-original.png",
+      "sha256": "51dbc14e3ca359905b5a10b5e8f172ee4067ece802584d69257dd86193b28b50",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-posterize-image-result.png",
+      "sha256": "8a498f182d9db6e4655ab7f8d6a3a607472794e8d76a1d93e975f03ca26642fe",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-posterize-image-top.png",
+      "sha256": "8a498f182d9db6e4655ab7f8d6a3a607472794e8d76a1d93e975f03ca26642fe",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-solarize-image-original.png",
+      "sha256": "6f98e99916a29621d27851ac0e6ef1c388b7c9e191e077398d62f110bd3d673a",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-solarize-image-result.png",
+      "sha256": "6324348efd9305068636f9f541532a6d55f3c8cd4a8c46e894ff2b20fff5ebe3",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-solarize-image-top.png",
+      "sha256": "6324348efd9305068636f9f541532a6d55f3c8cd4a8c46e894ff2b20fff5ebe3",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-threshold-image-original.png",
+      "sha256": "0433de55d46b24f1a29c01ae15d8028c00d62944cce2b365bb0a6eea58745a92",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-threshold-image-result.png",
+      "sha256": "7fd78b10366afd0bae10d135e348e5f1288dacbc955d51d6b5de2247e65a066d",
+      "reviewed": true
+    },
+    {
+      "path": "artifacts/image-effects-visual-01/desktop-light-threshold-image-top.png",
+      "sha256": "7fd78b10366afd0bae10d135e348e5f1288dacbc955d51d6b5de2247e65a066d",
+      "reviewed": true
+    }
+  ],
+  "findings": [
+    "Titles, labels, cutoff/levels values and output choices are legible.",
+    "Original previews remain unchanged; Result views visibly reflect each effect and preserve checkerboard transparency.",
+    "Preview image fits completely above the pinned Preview/Save footer.",
+    "Lower output-dimension notes continue below the viewport and can be reached by scrolling."
+  ],
+  "limits": [
+    "Synthetic12x8 image is interpolated for display; screenshots do not prove exact export pixels.",
+    "No complete option/theme/OS-input/file-picker acceptance."
+  ]
+}

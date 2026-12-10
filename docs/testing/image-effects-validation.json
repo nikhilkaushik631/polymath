@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_linked_candidate_pass",
+  "tools": 27,
+  "newIds": [
+    "grayscale-image",
+    "invert-image",
+    "threshold-image",
+    "posterize-image",
+    "solarize-image"
+  ],
+  "binary": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-2b1de0c20f8562d5",
+    "sha256": "349998ffc69001c597329e628151cb354e2ab00e1899fc0e19b24784e12ad372",
+    "strictSignatureVerificationExit": 0
+  },
+  "sourceHashes": {
+    "src/image_tools_config.rs": "e079456506ebcbaaa23f7baeef3d76af6394a6ef7b42cc6c7cecf3e60bc37bb3",
+    "src/image_tools_export.rs": "8f31e6988ae00ec56f075d44c19eae2de96bd849ad53e982102148e4a0152af4",
+    "src/image_tools_presentation.rs": "4476a8d90c80f36295c9f5deebfb0a495c7d70cd9a95e5059b01a9907afe813c",
+    "src/image_tools_tests.rs": "0112edd3d40fb76fdb55c2e3a41c9818bcaa4c24ab48117d024fb83550eec5b4",
+    "src/image_tools.rs": "9b78dbdcee1c6a39730d6524fdfd3d2f00c9c8d3141a7a935c54492117485e62",
+    "src/image_tools_core.rs": "7554aa3d921fd4beb91f5bb4643db8dd8ad4c8ddb183352dbe91048104e84f03",
+    "src/image_tools_host.rs": "f02f4fb09b81a5a83c6a2436566876254083c5762a87ad60a5eea1c2d8688756",
+    "src/image_tools_core/watermark.rs": "4da16f8ca10c19a19907d391213f012946a4a1361a87be08ed4531f57b4950b5",
+    "src/image_tools_core/effects.rs": "e0d756ba832f67f545f156e418b6ad6a5db1b75e9b27fb6631e8fa0881767b34",
+    "src/image_tools_core/tests.rs": "0072b2436394acb8a3bfef2c0547674276cca266c525d1656800c03a0006e1c9",
+    "src/utilities_design_preview.rs": "0c5ec54196f6fee7ec67859144d7e54212095af52aa0257dddb6f70f669399b7",
+    "tests/image_tools_smoke.py": "7adb45782bae2922d0f2feef135470770e8658a3dd04850aad55bedb00b39296",
+    "docs/testing/image-effects-fixtures.json": "2184b4b03a26d831449b8622ef77ade69961d099fcedb312ab3164cfbaabc007"
+  },
+  "checks": {
+    "quick": "passed",
+    "imageTests": {
+      "passed": 37,
+      "ignored": 2,
+      "formProfileCases": 54
+    },
+    "designPreviewTests": {
+      "passed": 7
+    },
+    "gpuEffects": {
+      "test": "passed",
+      "captures": 30,
+      "reviewed": 30,
+      "reviews": [
+        "image-effects-desktop-visual-review.json",
+        "image-effects-narrow-visual-review.json"
+      ]
+    },
+    "nativeImage": {
+      "passed": 61,
+      "taskIds": 27,
+      "independentRgbaGoldens": 11,
+      "atomicInvalidSettingCases": 4,
+      "sourcesUnchanged": true,
+      "receipt": "image-effects-native-receipt.json"
+    },
+    "nativeLibraryCapture": {
+      "path": "artifacts/image-tools-native/run-ae0_xwa8/image-tools-library-light.png",
+      "sha256": "edee23fd151101405e8a1056172bcbd3b1de77ddbd6138bc5d987759823547f8",
+      "reviewer": "root",
+      "status": "scoped_visual_pass",
+      "finding": "27-task library includes Effects filter; margins, readable cards and full-width mode canvas retained."
+    }
+  },
+  "build": {
+    "cargo": [
+      {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "--offline",
+          "--bin",
+          "polymath"
+        ],
+        "exit": -15,
+        "seconds": 40.1,
+        "log": "/tmp/polymath-image-effects-build-0.log",
+        "guardStopped": "storage reserve"
+      }
+    ],
+    "note": "Cargo build was stopped by4.5GiBfree-spaceguard after producing a linked signed executable. Normal target/debug/polymath copy was not created. Runtime checks used the exact signed linked executable directly; this is not a successful uninterrupted cargo build or release package."
+  },
+  "logsDirectory": "artifacts/image-effects-verification",
+  "limits": [
+    "No new installed app, DMG, APK or Windows package.",
+    "No full548tool completion or baseline-count promotion.",
+    "Explicit Preview changes rather than automatic live preview; GIF/SVG input remains unsupported.",
+    "Native OS input/file-picker and all-option acceptance remain separate.",
+    "Final packaged-release security audit pending."
+  ],
+  "reproduce": [
+    "CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo test --locked --offline --lib image_tools -- --test-threads=1",
+    "CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo test --locked --offline --lib utilities_design_preview::tests -- --test-threads=1",
+    "POLYMATH_IMAGE_TOOLS_CAPTURE_DIR=/absolute/new/directory cargo test --locked --offline --lib image_tools::tests::rendered_image_effect_forms_and_previews -- --exact --ignored --test-threads=1",
+    "python3 tests/image_tools_smoke.py --binary /absolute/verified/candidate --capture"
+  ]
+}

@@ -10,6 +10,8 @@ use std::{
     sync::atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
+#[path = "image_tools_core/effects.rs"]
+mod effects;
 #[path = "image_tools_core/watermark.rs"]
 mod watermark;
 
@@ -103,6 +105,22 @@ pub enum Operation {
     Rotate(Rotation),
     Flip(Flip),
     Watermark(Watermark),
+    /// Encoded-sRGB weighted luma: (2126R + 7152G + 722B + 5000) / 10000.
+    Grayscale,
+    /// Each RGB channel becomes 255 - channel; alpha is unchanged.
+    Invert,
+    /// White where the rounded weighted luma is at least the cutoff, else black.
+    Threshold {
+        cutoff: u8,
+    },
+    /// Nearest of 2–256 evenly spaced values per RGB channel, endpoints included.
+    Posterize {
+        levels: u16,
+    },
+    /// Invert only RGB channels at least the cutoff; zero inverts every channel.
+    Solarize {
+        cutoff: u8,
+    },
     Inspect,
     RemoveMetadata,
 }
@@ -282,6 +300,8 @@ fn process_bytes(
     if let Some(resize) = options.convert_resize {
         dimensions(resize.width, resize.height)?;
     }
+    // Validate effect parameters before any decoder work or pixel mutation.
+    effects::validate(&options.operation)?;
     // Validate requested allocation bounds before decoding the input.
     match &options.operation {
         Operation::Resize { width, height, .. } | Operation::Crop { width, height, .. } => {
@@ -496,6 +516,11 @@ fn process_bytes(
             )?
         }
         Operation::Watermark(mark) => watermark::draw(&mut raster, mark, cancel)?,
+        Operation::Grayscale
+        | Operation::Invert
+        | Operation::Threshold { .. }
+        | Operation::Posterize { .. }
+        | Operation::Solarize { .. } => effects::apply(&mut raster, &options.operation, cancel)?,
         Operation::Convert | Operation::Inspect | Operation::RemoveMetadata => {}
     }
     if matches!(options.operation, Operation::Convert)

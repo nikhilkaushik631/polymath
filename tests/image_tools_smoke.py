@@ -18,7 +18,7 @@ import zipfile
 
 from PIL import Image
 from image_tools_fixtures import generate, ORIENTED, pixels, png, COLORS
-from utilities_catalogue_smoke import Candidate, digest, require
+from utilities_catalogue_smoke import Candidate, CheckFailure, digest, require
 
 ROOT = Path(__file__).resolve().parent.parent
 IDS = {
@@ -27,6 +27,7 @@ IDS = {
     "avif-to-png", "image-resize", "batch-resize", "image-crop", "batch-crop",
     "image-rotate", "batch-rotate", "image-flip", "image-watermark",
     "image-metadata", "image-dimensions", "remove-metadata",
+    "grayscale-image", "invert-image", "threshold-image", "posterize-image", "solarize-image",
 }
 
 
@@ -44,13 +45,17 @@ def main():
     manifest = generate(fixtures, with_pillow=True)
     large = fixtures / "watermark.png"
     large.write_bytes(png(256, 128, bytes([40, 70, 100, 255]) * (256 * 128)))
+    effect_path = ROOT / "docs/testing/image-effects-fixtures.json"
+    effect_fixtures = json.loads(effect_path.read_text())
+    (fixtures / "effects.png").write_bytes(png(*effect_fixtures["size"],
+        bytes(channel for pixel in effect_fixtures["source"] for channel in pixel)))
     original_hashes = {str(p.relative_to(fixtures)): digest(p) for p in fixtures.rglob("*") if p.is_file()}
     for name in ["app-data", "tmp", "outputs"]:
         (out / name).mkdir(mode=0o700)
     endpoint = out / "control.json"
     started = time.monotonic()
     report = {"status": "running", "scope": __doc__, "binarySha256": digest(binary),
-              "scriptSha256": digest(Path(__file__)), "fixtureGenerator": manifest["generator_sha256"],
+              "scriptSha256": digest(Path(__file__)), "fixtureGenerator": manifest["generator_sha256"], "effectFixturesSha256": digest(effect_path),
               "pillow": Image.__version__, "cases": [], "captures": []}
     proc = None
     signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError("Bounded test deadline")))
@@ -69,7 +74,7 @@ def main():
             time.sleep(.1)
         candidate.record()
         tools = candidate.call("app.image_tools.list")["tools"]
-        require({tool["id"] for tool in tools} == IDS and len(tools) == 22, "Exact image task registry")
+        require({tool["id"] for tool in tools} == IDS and len(tools) == 27, "Exact image task registry")
 
         def wait():
             until = time.monotonic() + 20
@@ -90,6 +95,7 @@ def main():
                 "vertical": False, "crop_ratio": 0, "ratio_width": 1, "ratio_height": 1,
                 "watermark": "Polymath", "watermark_size": 12, "watermark_margin": 4,
                 "watermark_position": 4, "watermark_color": [255, 255, 255, 255],
+                "threshold_cutoff": 128, "solarize_cutoff": 128, "posterize_levels": 4,
                 "quality": 95, "webp_lossless": True, "jpeg_background": [255, 255, 255], "archive": False,
                 **(options or {}),
             })
@@ -187,6 +193,37 @@ def main():
                     with Image.open(files[0]) as im:
                         require(not im.getexif() and not im.info.get("xmp") and "Comment" not in im.info, "Metadata removed")
             report["cases"].append({"id": tool, "status": "passed", "outputs": [{"path": str(p.relative_to(out)), "sha256": digest(p)} for p in files]})
+
+        for index, fixture in enumerate(effect_fixtures["cases"]):
+            report["activeCase"] = f"effect-pixels-{index}-{fixture['id']}"
+            files = exported(fixture["id"], ["effects.png"],
+                             options={"format": "png", **fixture["options"]}, preview=True)
+            expected = bytes(channel for pixel in fixture["expected"] for channel in pixel)
+            image_check(files[0], effect_fixtures["size"], expected, fmt="PNG", tolerance=0)
+            report["cases"].append({"id": report["activeCase"], "status": "passed",
+                                    "options": fixture["options"], "allRgbaBytesExact": True})
+
+        # Each invalid multi-field update must fail without replacing the valid
+        # threshold draft. A subsequent real export proves rollback, not merely
+        # an error string from the protocol.
+        invalid_options = [{"posterize_levels": 1}, {"posterize_levels": 257},
+                           {"threshold_cutoff": -1}, {"solarize_cutoff": 256}]
+        for index, invalid in enumerate(invalid_options):
+            prepare("threshold-image", ["effects.png"], {"format": "png", "threshold_cutoff": 128})
+            rejected = False
+            try:
+                candidate.call("app.image_tools.configure", {"format": "jpeg", **invalid})
+            except CheckFailure as error:
+                require(str(error) == "Candidate rejected control request", "Expected validation refusal")
+                rejected = True
+            require(rejected, "Invalid effect option accepted")
+            target = out / "outputs" / f"atomic-effects-{index}.png"
+            candidate.call("app.image_tools.export", {"path": str(target)})
+            state = wait()
+            require(state["queue"][0].get("output"), "Valid draft survives rejected effect configuration")
+            expected = bytes(c for pixel in effect_fixtures["cases"][2]["expected"] for c in pixel)
+            image_check(target, effect_fixtures["size"], expected, fmt="PNG", tolerance=0)
+            report["cases"].append({"id": f"reject-effect-config-{index}", "status": "passed"})
 
         for n, rows in ORIENTED.items():
             report["activeCase"] = f"orientation-{n}"

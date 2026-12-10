@@ -9,7 +9,7 @@ For agents, `polymath_commands {workspace:"images"}` exposes available engine co
 ## Image tools candidate
 
 The Mac source now adds an **Image tools** mode alongside **Photo editor**, with
-22 task presets grouped into Convert, Transform and Inspect. This is a Mac debug
+27 task presets grouped into Convert, Transform, Effects and Inspect. This is a Mac debug
 candidate; signed package delivery remains pending. See the
 [contract and verification gates](testing/image-tools-contract.md).
 
@@ -34,14 +34,29 @@ integration and signed installer acceptance remain separate work.
 
 ## Validation and remaining coverage
 
-The image batch passed 27 focused tests, including all 22 forms in desktop-light
-and narrow-dark profiles (44 form cases). A separate GPU test produced 26
-captures; all received scoped visual review. Running-app checks exercise all
-22 tasks and reopen exported files with an independent decoder, alongside
-orientation, alpha, corrupt-input and collision cases. Exact build hashes and
-results are in the [validation record](testing/image-tools-validation.json).
+The expanded image batch passed 37 focused tests, including all 27 forms in
+desktop-light and narrow-dark profiles (54 form cases). The effects capture test
+produced 30 reviewed images. Running-app checks passed 61 cases, including all
+27 tasks, 11 independent RGBA goldens and four invalid-setting rollback cases.
+The [latest validation record](testing/image-effects-validation.json) identifies
+the signed linked executable and the storage-stopped Cargo build. Earlier
+22-tool receipts remain historical evidence, including 26 earlier form captures.
 
 These checks do not establish every option combination, native file-picker or
 keyboard workflow, Android provider behavior, or complete reference parity.
 GIF/SVG input and non-ASCII watermark text are not supported by these presets.
 The AVIF 512 MiB decoder-buffer budget is not a total process-memory limit.
+
+## Image effects
+
+**Effects** contains Grayscale, Invert, Threshold, Posterize and Solarize.
+Grayscale uses weighted encoded-sRGB brightness. Threshold turns that brightness
+into black/white at an inclusive cutoff (0–255). Solarize inverts individual
+channels at or above its cutoff. Posterize uses 2–256 levels per channel; 256
+preserves the original colors. These effects preserve alpha. Use PNG or lossless
+WebP when exact output color levels matter; JPEG/AVIF can introduce intermediate
+colors through lossy encoding.
+
+Adjust labeled controls, then choose **Preview changes** to update Result.
+Original stays available for comparison. Edits do not automatically run or save.
+See the [effect contracts and formulas](testing/image-effects-contract.md).

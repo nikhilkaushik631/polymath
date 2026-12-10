@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_visual_pass",
+  "binarySha256": "0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185",
+  "reviewer": "root",
+  "sourceReport": "artifacts/utilities-design-render/run-yy9e_7n7/report.json",
+  "scope": "All eight light-theme owned-window captures individually viewed. Seven actual native WebViews and the native palette result, with desktop side columns.",
+  "findings": [
+    "Input/options remain in the left column while results occupy a separate full-height right column.",
+    "Result view selectors and Copy/Save actions occupy coherent separate rows; Save result stays on one line.",
+    "Selected Design category and all four file/media navigation shortcuts fit.",
+    "Full blob with 320x240 caption, complete pattern/mesh samples and paired-shadow stage fit within the preview.",
+    "Button default/hover samples and contrast feedback are readable. Translucent panel and hard-edge panel/default action are visible.",
+    "Long preview documents and left options remain clipped above the fixed Run footer."
+  ],
+  "limitations": [
+    "Lower button states, opaque fallback bottom and hard-edge focus/pressed samples extend below the viewport and were not fully reviewed.",
+    "No actual mouse/keyboard, divider drag, clipboard, file picker or scroll interaction established by this capture review.",
+    "The immediately preceding run timed out waiting for the blob WebView; unchanged binary passed all16 checks on diagnostic rerun. Cause remains unproven."
+  ],
+  "images": [
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/css-blob-generator-light.png",
+      "sha256": "45ab3d31845a6c02390188122e0fbbee2936add012b589042ce24f09068e5f5a"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/css-button-generator-light.png",
+      "sha256": "53c6a4b0b0381181c05b4f345adc99bdd9c5a0ad284ae097623fb852340676bb"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/css-pattern-generator-light.png",
+      "sha256": "6abec2604dfac94389c93ec9083c93c19e209c919776646c335336d6bc072ad8"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/glassmorphism-generator-light.png",
+      "sha256": "c631c8199d49b5912c8e1b3a40c3c3d467805ddf10ab61c1f82890bada206bca"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/mesh-gradient-generator-light.png",
+      "sha256": "7cd412a640e33aa448b3467f9eaee1e5b9c446cec2da5f998823e45697831815"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/neo-brutalism-generator-light.png",
+      "sha256": "0c4d244a5ed412ad8c5343885fde86ee184431a21e5085f786a0f9ccbb3250b8"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/neumorphism-generator-light.png",
+      "sha256": "6dc7a3f5f98f491fb53b1841f943f934199af9a490ea15e2d01862a62070af48"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/palette-generator-light.png",
+      "sha256": "8e17ad33f65e4b8651679433ece0972bc2026c0a603d5d056dbe140d0b596765"
+    }
+  ]
+}

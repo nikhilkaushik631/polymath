@@ -72,9 +72,9 @@ impl Drop for Files {
 }
 
 #[test]
-fn all_twenty_two_image_forms_keep_actions_reachable_and_preserve_sources() {
+fn all_twenty_seven_image_forms_keep_actions_reachable_and_preserve_sources() {
     let ids: std::collections::BTreeSet<_> = PRESETS.iter().map(|p| p.id).collect();
-    assert_eq!(ids.len(), 22);
+    assert_eq!(ids.len(), 27);
     for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
         let mut h = fixture(width, height, dark);
         for preset in PRESETS {
@@ -252,6 +252,141 @@ fn single_image_queue_is_compact_and_preview_selectors_switch_without_reprocessi
 }
 
 #[test]
+fn effect_sliders_are_keyboard_adjustable_and_independent_drafts_survive_switches() {
+    let files = Files::new();
+    let mut h = fixture(360.0, 640.0, true);
+    h.state_mut().tools.select("threshold-image").unwrap();
+    h.state_mut()
+        .tools
+        .add_paths(vec![files.source("effects.png")])
+        .unwrap();
+    let ctx = h.ctx.clone();
+    h.state_mut().tools.start_preview(&ctx).unwrap();
+    finish(&mut h);
+    h.get_by_role_and_label(Role::Slider, "Brightness cutoff (0–255)")
+        .scroll_to_me();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Slider, "Brightness cutoff (0–255)")
+        .focus();
+    h.run_steps(2);
+    h.key_press(egui::Key::ArrowRight);
+    h.run_steps(3);
+    assert!(h.state().tools.threshold_cutoff > 128);
+    assert!(
+        h.state().tools.preview.as_ref().unwrap().after.is_none(),
+        "Changed controls must invalidate the old result"
+    );
+    assert!(
+        !h.state().tools.is_busy(),
+        "Changes require explicit Preview changes"
+    );
+    let threshold = h.state().tools.threshold_cutoff;
+    h.state_mut().tools.select("solarize-image").unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"solarize_cutoff":91}))
+        .unwrap();
+    h.run_steps(3);
+    assert!(
+        h.query_by_role_and_label(Role::Slider, "Channel cutoff (0–255)")
+            .is_some()
+    );
+    assert!(
+        h.query_by_role_and_label(Role::Slider, "Brightness cutoff (0–255)")
+            .is_none()
+    );
+    h.state_mut().tools.select("posterize-image").unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"posterize_levels":7}))
+        .unwrap();
+    h.run_steps(3);
+    assert!(
+        h.query_by_role_and_label(Role::Slider, "Levels per channel (2–256)")
+            .is_some()
+    );
+    h.state_mut().tools.start_preview(&ctx).unwrap();
+    finish(&mut h);
+    let previous = h
+        .state()
+        .tools
+        .preview
+        .as_ref()
+        .unwrap()
+        .after
+        .as_ref()
+        .unwrap()
+        .id();
+    for invalid in [
+        serde_json::json!({"posterize_levels":1,"width":17}),
+        serde_json::json!({"threshold_cutoff":256}),
+        serde_json::json!({"solarize_cutoff":-1}),
+    ] {
+        assert!(h.state_mut().tools.configure(invalid).is_err());
+        assert_eq!(
+            h.state()
+                .tools
+                .preview
+                .as_ref()
+                .unwrap()
+                .after
+                .as_ref()
+                .unwrap()
+                .id(),
+            previous
+        );
+        assert_eq!(h.state().tools.posterize_levels, 7);
+    }
+    h.state_mut().tools.select("threshold-image").unwrap();
+    assert_eq!(h.state().tools.threshold_cutoff, threshold);
+    assert_eq!(h.state().tools.solarize_cutoff, 91);
+    assert!(
+        matches!(h.state().tools.prepared().operation,core::Operation::Threshold{cutoff} if cutoff==threshold)
+    );
+}
+
+#[test]
+fn effect_catalogue_launches_named_cards_and_maps_each_operation_without_exporting() {
+    let mut h = fixture(1100.0, 780.0, false);
+    h.get_by_role_and_label(Role::Button, "Effects").click();
+    h.run_steps(3);
+    assert!(
+        h.query_by_role_and_label(Role::Button, "JPEG to PNG")
+            .is_none()
+    );
+    for (id, name) in [
+        ("grayscale-image", "Grayscale image"),
+        ("invert-image", "Invert image"),
+        ("threshold-image", "Threshold image"),
+        ("posterize-image", "Posterize image"),
+        ("solarize-image", "Solarize image"),
+    ] {
+        h.get_by_role_and_label(Role::Button, name).scroll_to_me();
+        h.run_steps(4);
+        h.get_by_role_and_label(Role::Button, name).click();
+        h.run_steps(3);
+        assert_eq!(PRESETS[h.state().tools.selected.unwrap()].id, id);
+        let operation = h.state().tools.prepared().operation;
+        assert!(match (id, operation) {
+            ("grayscale-image", core::Operation::Grayscale)
+            | ("invert-image", core::Operation::Invert) => true,
+            ("threshold-image", core::Operation::Threshold { cutoff: 128 })
+            | ("solarize-image", core::Operation::Solarize { cutoff: 128 }) => true,
+            ("posterize-image", core::Operation::Posterize { levels: 4 }) => true,
+            _ => false,
+        });
+        assert!(!h.state().tools.is_busy());
+        assert!(h.state().tools.queue.is_empty());
+        h.get_by_role_and_label(Role::Button, "All image tools")
+            .scroll_to_me();
+        h.run_steps(4);
+        h.get_by_role_and_label(Role::Button, "All image tools")
+            .click();
+        h.run_steps(3);
+    }
+}
+
+#[test]
 fn configuration_rejection_is_atomic_and_ratio_units_do_not_replace_resize_pixels() {
     let mut tools = ImageTools::default();
     tools.select("image-resize").unwrap();
@@ -393,6 +528,28 @@ fn output_stem_respects_byte_budget_and_zip_staging_preserves_existing_files() {
 #[test]
 #[ignore = "GPU evidence: root runs serially with bounded synthetic files"]
 fn rendered_image_library_and_representative_forms() {
+    capture_tools(&[
+        "library",
+        "image-convert",
+        "image-resize",
+        "image-crop",
+        "image-metadata",
+    ]);
+}
+
+#[test]
+#[ignore = "GPU evidence: root runs serially with bounded synthetic files"]
+fn rendered_image_effect_forms_and_previews() {
+    capture_tools(&[
+        "grayscale-image",
+        "invert-image",
+        "threshold-image",
+        "posterize-image",
+        "solarize-image",
+    ]);
+}
+
+fn capture_tools(ids: &[&str]) {
     let output = std::env::var_os("POLYMATH_IMAGE_TOOLS_CAPTURE_DIR")
         .map(PathBuf::from)
         .expect("explicit evidence directory");
@@ -409,13 +566,7 @@ fn rendered_image_library_and_representative_forms() {
         let mut h = fixture(width, height, dark);
         h.ctx.set_zoom_factor(1.25);
         h.run_steps(3);
-        for id in [
-            "library",
-            "image-convert",
-            "image-resize",
-            "image-crop",
-            "image-metadata",
-        ] {
+        for &id in ids {
             h.state_mut().tools = ImageTools::default();
             h.ctx.memory_mut(|m| m.data.clear());
             if id != "library" {

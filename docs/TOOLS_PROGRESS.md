@@ -7,10 +7,14 @@ This tracker covers **548 distinct tool IDs** from the existing
 [source baseline](research/jellykit/source-baseline.json). It is updated from the
 current egui source, not a list of delivered installer/APK capabilities.
 
-The current Images workspace work adds **22 image-task presets** in a separate
-native library, covering conversion, transformations and inspection. They are
+The current Images workspace work adds **27 image-task presets** in a separate
+native library, covering conversion, transformations, five pixel effects and inspection. They are
 Mac debug candidates with focused tests and scoped running-app validation, not
-additions to the accepted count. See the [image validation record](testing/image-tools-validation.json).
+additions to the accepted count. See the [latest image validation record](testing/image-effects-validation.json):
+37 image tests, 54 form/profile cases, 30 reviewed effect captures and 61 running-app
+checks passed on the signed linked candidate. Cargo stopped at the disk reserve
+before creating its usual output copy; packaging remains pending.
+The five new effects have separate [contracts and pixel fixtures](testing/image-effects-contract.md).
 Their exact IDs, individual reference contracts and remaining gaps are tracked
 in [Image tools contracts](testing/image-tools-contract.md). They use the existing
 image codecs and preserve photo-editor sessions rather than duplicating the
@@ -25,6 +29,23 @@ The four newest helpers are registered in **Calculators**. Schema validation
 confirms **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
 bound to their previous source snapshot. All four IDs have original inventory
 category **Utilities**, despite the app’s **Calculators** placement.
+
+The shared Utilities layout now has compact headers and a compact rail highlighting
+the active category. Completed results use a resizable side-by-side pane at
+content widths of at least 760 points; narrow forms stack their content. The Run
+footer stays fixed and Tab follows reading order. All 236 forms passed ordinary
+desktop/narrow execution checks before the Tab follow-up; the final ten layout
+regressions passed afterward. The app build succeeded with SHA-256
+`0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185`. That exact binary passed all
+[403 host cases across 236 IDs](testing/utilities-layout-catalogue-receipt.json)
+and [16 native Design render checks](testing/utilities-layout-design-native-receipt.json)
+on a diagnostic rerun. The [layout receipt](testing/utilities-layout-validation.json)
+retains scope and earlier failures. All 16 light/dark screenshots were
+individually reviewed. Native input, divider dragging, clipboard and file-picker
+acceptance remain pending. This is not all-form visual approval or new DMG/APK delivery;
+**202/548 accepted, 236 Utilities registrations and 27 image candidates** remain
+unchanged. The [Design render baseline](testing/utilities-design-render-receipt.json)
+remains historical evidence for its own binary, not this layout.
 
 The current PDF task directory is a **navigation integration**, not 23 additional completed tools. It groups 23 exact inventory IDs into four task families, with **19 safe dialog/panel/tab routes** and **four guarded shortcuts** offering explicit paths through the original Reader catalogue. The [Properties/directory refinement](testing/pdf-properties-directory-refinement-receipt.json) passed **32 PDF tests; three capture tests were ignored in that run**, plus quick verification. Separate GPU review covers four directory captures (GPU07) and four Properties captures (GPU03). Strict accessibility-tree checks reach all 12 revision actions; headless wheel events and keyboard focus reveal the last action; opening an older revision preserves the original document. Direct Fonts, Advanced and Space Audit routes preserve document/view state and an unapplied Properties draft. Earlier [Header/footer evidence](testing/tool-window-refinement-receipt.json) covers eight anchors represented by four unique images, focused-box insertion, cancellation and resize preservation. The separate [Watermark/Background run](testing/pdf-watermark-layout-receipt.json) passed two behavioral tests and quick verification; all four GPU images of the actual Reader dialogs were reviewed. These are two additional tests after the 32-test PDF suite, across separate focused runs, not one 34-test run. These are scoped layout/behavior checks, not native save/reopen, complete workflow or package acceptance. Android keeps its existing PDF Tools UI; **202 accepted baseline / 38 candidate Utilities / 236 registered Utilities** remains unchanged.
 

@@ -1,0 +1,13 @@
+{
+  "status": "needs_visual_correction",
+  "binarySha256": "d82077d78c49730d5244f704b8bf1cd189fb0dd3e8a45b68c3d7bb2ba7f6dbec",
+  "report": "artifacts/utilities-design-render/run-v_8808kk/report.json",
+  "nativeFixtureChecks": 16,
+  "nativeFixtureStatus": "passed",
+  "reviewedImages": [
+    "palette-generator-light.png",
+    "css-blob-generator-light.png"
+  ],
+  "finding": "Desktop input/result columns and full blob fit work; Save result wraps within its button in the narrow result toolbar. Split view selectors from result actions before accepting appearance.",
+  "limitations": "Remaining captures not visually accepted; a revised capture pass is required."
+}

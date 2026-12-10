@@ -543,3 +543,270 @@ fn bounded_avif_api_accepts_fixture_and_rejects_allocation_and_malformed_input()
     assert!(codecs::decode_avif_bounded(&bytes[..32], options, 32 * 1024 * 1024).is_err());
     assert!(codecs::decode_avif_bounded(b"not an AVIF", options, 32 * 1024 * 1024).is_err());
 }
+
+#[test]
+fn effects_grayscale_uses_declared_encoded_srgb_weights_and_preserves_alpha() {
+    let mut image = Rgba8 {
+        width: 6,
+        height: 1,
+        data: vec![
+            [255, 0, 0, 0],
+            [0, 255, 0, 1],
+            [0, 0, 255, 127],
+            [12, 130, 240, 128],
+            [0, 0, 0, 254],
+            [255, 255, 255, 255],
+        ],
+    };
+    effects::apply(&mut image, &Operation::Grayscale, &cancel()).unwrap();
+    // Hand-derived weighted sums: red 54.213, green 182.376, blue 18.411,
+    // mixed 112.8552; black/white are exact. All six original alphas survive.
+    assert_eq!(
+        image.data,
+        vec![
+            [54, 54, 54, 0],
+            [182, 182, 182, 1],
+            [18, 18, 18, 127],
+            [113, 113, 113, 128],
+            [0, 0, 0, 254],
+            [255, 255, 255, 255]
+        ]
+    );
+    let previous = image.clone();
+    effects::apply(&mut image, &Operation::Grayscale, &cancel()).unwrap();
+    assert_eq!(image, previous, "grayscale pixels remain unchanged");
+}
+
+#[test]
+fn effects_invert_is_exact_and_self_inverse_including_transparent_pixels() {
+    let original = Rgba8 {
+        width: 2,
+        height: 1,
+        data: vec![[0, 127, 255, 0], [12, 130, 240, 153]],
+    };
+    let mut image = original.clone();
+    effects::apply(&mut image, &Operation::Invert, &cancel()).unwrap();
+    assert_eq!(image.data, vec![[255, 128, 0, 0], [243, 125, 15, 153]]);
+    effects::apply(&mut image, &Operation::Invert, &cancel()).unwrap();
+    assert_eq!(image, original);
+}
+
+#[test]
+fn effects_threshold_equality_and_endpoint_cutoffs_are_explicit() {
+    let original = Rgba8 {
+        width: 5,
+        height: 1,
+        data: vec![
+            [0, 0, 0, 0],
+            [127, 127, 127, 1],
+            [128, 128, 128, 128],
+            [255, 255, 255, 255],
+            [255, 0, 0, 80],
+        ],
+    };
+    for (cutoff, expected) in [
+        (0, [255, 255, 255, 255, 255]),
+        (128, [0, 0, 255, 255, 0]),
+        (255, [0, 0, 0, 255, 0]),
+    ] {
+        let mut image = original.clone();
+        effects::apply(&mut image, &Operation::Threshold { cutoff }, &cancel()).unwrap();
+        for (at, pixel) in image.data.iter().enumerate() {
+            assert_eq!(&pixel[..3], &[expected[at]; 3]);
+            assert_eq!(pixel[3], original.data[at][3]);
+        }
+    }
+}
+
+#[test]
+fn effects_posterize_quantization_boundaries_levels_and_identity() {
+    let original = Rgba8 {
+        width: 4,
+        height: 1,
+        data: vec![
+            [0, 42, 43, 0],
+            [127, 128, 212, 1],
+            [213, 254, 255, 128],
+            [63, 64, 192, 255],
+        ],
+    };
+    let mut four = original.clone();
+    effects::apply(&mut four, &Operation::Posterize { levels: 4 }, &cancel()).unwrap();
+    assert_eq!(
+        four.data,
+        vec![
+            [0, 0, 85, 0],
+            [85, 170, 170, 1],
+            [255, 255, 255, 128],
+            [85, 85, 170, 255]
+        ]
+    );
+    let mut two = original.clone();
+    effects::apply(&mut two, &Operation::Posterize { levels: 2 }, &cancel()).unwrap();
+    assert_eq!(two.data[1], [0, 255, 255, 1]);
+    let mut three = original.clone();
+    effects::apply(&mut three, &Operation::Posterize { levels: 3 }, &cancel()).unwrap();
+    assert_eq!(three.data[3], [0, 128, 255, 255]);
+    let mut identity = original.clone();
+    effects::apply(
+        &mut identity,
+        &Operation::Posterize { levels: 256 },
+        &cancel(),
+    )
+    .unwrap();
+    assert_eq!(identity, original);
+    for levels in [0, 1, 257, u16::MAX] {
+        let mut unchanged = original.clone();
+        assert!(
+            effects::apply(&mut unchanged, &Operation::Posterize { levels }, &cancel()).is_err()
+        );
+        assert_eq!(
+            unchanged, original,
+            "invalid options must not mutate pixels"
+        );
+        assert!(
+            process_bytes(
+                b"not an image",
+                &Options {
+                    operation: Operation::Posterize { levels },
+                    ..Default::default()
+                },
+                &cancel()
+            )
+            .unwrap_err()
+            .contains("levels")
+        );
+    }
+}
+
+#[test]
+fn effects_solarize_applies_per_channel_and_honors_cutoff_equality() {
+    let original = Rgba8 {
+        width: 2,
+        height: 1,
+        data: vec![[0, 127, 128, 0], [129, 254, 255, 150]],
+    };
+    let mut middle = original.clone();
+    effects::apply(&mut middle, &Operation::Solarize { cutoff: 128 }, &cancel()).unwrap();
+    assert_eq!(middle.data, vec![[0, 127, 127, 0], [126, 1, 0, 150]]);
+    let mut high = original.clone();
+    effects::apply(&mut high, &Operation::Solarize { cutoff: 255 }, &cancel()).unwrap();
+    assert_eq!(high.data, vec![[0, 127, 128, 0], [129, 254, 0, 150]]);
+    let mut full = original.clone();
+    effects::apply(&mut full, &Operation::Solarize { cutoff: 0 }, &cancel()).unwrap();
+    let mut inverted = original;
+    effects::apply(&mut inverted, &Operation::Invert, &cancel()).unwrap();
+    assert_eq!(full, inverted);
+}
+
+#[test]
+fn effects_cancel_and_malformed_rasters_leave_pixels_unchanged() {
+    for operation in [
+        Operation::Grayscale,
+        Operation::Invert,
+        Operation::Threshold { cutoff: 128 },
+        Operation::Posterize { levels: 4 },
+        Operation::Solarize { cutoff: 128 },
+    ] {
+        let mut image = asymmetric();
+        let original = image.clone();
+        assert!(
+            effects::apply(&mut image, &operation, &AtomicBool::new(true))
+                .unwrap_err()
+                .contains("cancelled")
+        );
+        assert_eq!(image, original);
+    }
+    let mut malformed = Rgba8 {
+        width: 0,
+        height: 1,
+        data: vec![],
+    };
+    assert!(effects::apply(&mut malformed, &Operation::Invert, &cancel()).is_err());
+    let mut malformed = Rgba8 {
+        width: 2,
+        height: 2,
+        data: vec![[1, 2, 3, 4]],
+    };
+    let original = malformed.clone();
+    assert!(effects::apply(&mut malformed, &Operation::Invert, &cancel()).is_err());
+    assert_eq!(malformed, original);
+}
+
+#[test]
+fn effects_pipeline_png_export_preserves_dimensions_alpha_and_source_bytes() {
+    let source = Rgba8 {
+        width: 3,
+        height: 1,
+        data: vec![[0, 127, 255, 255], [12, 130, 240, 128], [255, 0, 0, 0]],
+    };
+    let original_bytes = png(&source);
+    let mut expected_source = codecs::decode(&original_bytes, DecodeOptions::default())
+        .unwrap()
+        .to_srgb8();
+    assert_eq!(expected_source.width, 3);
+    // Independently hand-derived negative of the two visible source pixels.
+    expected_source.data = vec![[255, 128, 0, 255], [243, 125, 15, 128], [0, 255, 255, 0]];
+    let result = process_bytes(
+        &original_bytes,
+        &Options {
+            operation: Operation::Invert,
+            ..Default::default()
+        },
+        &cancel(),
+    )
+    .unwrap();
+    let decoded = decode_output(&result);
+    assert_eq!((result.output_width, result.output_height), (3, 1));
+    for (got, expected) in decoded.data.iter().zip(&expected_source.data) {
+        assert_eq!(got[3], expected[3]);
+        if expected[3] != 0 {
+            for channel in 0..3 {
+                assert!(got[channel].abs_diff(expected[channel]) <= 1);
+            }
+        }
+    }
+    assert_eq!(original_bytes, png(&source));
+    assert_eq!(result.preview.width, 3);
+    assert!(
+        result
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("metadata"))
+    );
+}
+
+#[test]
+fn effects_posterize_ramp_is_monotonic_has_all_levels_and_preserves_endpoints() {
+    let source = Rgba8 {
+        width: 256,
+        height: 1,
+        data: (0..=255)
+            .map(|value| [value, value, value, value])
+            .collect(),
+    };
+    for levels in 2..=256 {
+        let mut image = source.clone();
+        effects::apply(&mut image, &Operation::Posterize { levels }, &cancel()).unwrap();
+        assert_eq!(image.data[0], [0; 4]);
+        assert_eq!(image.data[255], [255; 4]);
+        assert!(image.data.windows(2).all(|pair| pair[0][0] <= pair[1][0]));
+        assert_eq!(
+            image
+                .data
+                .iter()
+                .map(|pixel| pixel[0])
+                .collect::<std::collections::BTreeSet<_>>()
+                .len(),
+            usize::from(levels)
+        );
+        for (at, pixel) in image.data.iter().enumerate() {
+            assert_eq!(pixel[0], pixel[1]);
+            assert_eq!(pixel[1], pixel[2]);
+            assert_eq!(pixel[3], at as u8);
+        }
+    }
+    let mut gray = source.clone();
+    effects::apply(&mut gray, &Operation::Grayscale, &cancel()).unwrap();
+    assert_eq!(gray, source);
+}

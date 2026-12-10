@@ -85,13 +85,24 @@ compact instruction strip; generated results have a resizable pane with a
 visible divider, retained Preview/Code actions and a separate Run footer.
 Those historical captures are scoped form/layout checks. A subsequent
 [Mac host run](testing/utilities-236-host-catalogue-receipt.json) passed all
-403 fixture cases across 236 tools before the latest presentation-only changes. Native HTML/CSS preview, pointer-driven resizing, clipboard/export
-panels and DMG/APK acceptance remain pending. The acceptance baseline stays
+403 fixture cases across 236 tools before the latest presentation-only changes.
+The historical [Design render run](testing/utilities-design-render-receipt.json)
+passed **16 actual Mac render checks**: seven native WebViews and one egui palette
+in each of light and dark themes. All eight [light](testing/utilities-design-light-render-review.json)
+and eight [dark](testing/utilities-design-dark-render-review.json) images were reviewed:
+visible content is readable, preview/footer bounds hold and the complete blob
+retains its aspect ratio. Lower states in long demos were not viewed. This evidence
+belongs to binary `349998ffc69001c597329e628151cb354e2ab00e1899fc0e19b24784e12ad372`;
+it does **not** cover the subsequent shared layout described below.
+The raw receipt retains capture paths relative to
+`artifacts/utilities-design-render/run-3m_zp0vn/`; subsequent human reviews are
+recorded separately. Guarded input attempts remain incomplete. Pointer-driven
+resizing, clipboard/export panels and DMG/APK acceptance remain pending. The acceptance baseline stays
 **202/548**; the earlier 67-test receipt remains historical evidence for its own
 snapshot. The same attempt also contained a separate failing PDF GPU fixture;
 its status is not included in the Utilities pass count.
 
-The latest workspace refinement gives the directory two-column tool cards on
+The preceding workspace refinement gave the directory two-column tool cards on
 wide windows, equal-height row pairs, separate category cards and consistent
 outlined filters. Every shared tool form now has a category/icon heading, padded
 editors, aligned options and readable result actions. **71 Utilities checks**
@@ -101,6 +112,26 @@ records the subsequent focused dashboard alignment check, visual review and
 build status separately. Representative form captures cover eight tools in two
 profiles; this does not claim manual review of every tool/option or native HTML
 preview, export, APK or signed-installer acceptance.
+
+The latest shared layout uses a compact header and category rail with an active
+category indicator. At **760 points of content width or more**, completed results
+sit beside the input in a resizable pane; narrow forms stack their content.
+The Run footer stays fixed, and Tab follows reading order. Ordinary desktop and
+narrow execution checks passed for all **236 forms before the Tab follow-up**;
+the final **ten layout regressions** passed afterward. The app build succeeded
+with SHA-256 `0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185`.
+That exact binary passed all [403 host cases across 236 IDs](testing/utilities-layout-catalogue-receipt.json)
+and [16 native Design render checks](testing/utilities-layout-design-native-receipt.json)
+on a diagnostic rerun: seven WebViews plus an egui palette in each theme. The
+[layout receipt](testing/utilities-layout-validation.json) records the final scope.
+All eight [light](testing/utilities-layout-design-light-review.json) and eight
+[dark](testing/utilities-layout-design-dark-review.json) screenshots were individually
+reviewed. A preceding same-binary
+[blob-readiness timeout](testing/utilities-layout-design-startup-timeout.json) is
+retained; its cause is unproven. Mouse/keyboard, divider dragging, clipboard and
+file-picker workflows remain unaccepted. These checks do not establish visual
+acceptance of every form, every option, or new DMG/APK delivery. The **202/548** baseline, **236 Utilities registrations** and
+**27 separately tracked image candidates** are unchanged.
 
 The following 232-tool receipts describe the preceding snapshot, not validation
 of the four newly registered tools.
@@ -185,12 +216,15 @@ for clock bounds, rounding and unsupported cases. Registration is not acceptance
    whether to keep the input or **Choose replacement file**; the system picker
    opens only after that choice. Existing options are retained. **All utilities**
    returns to the library on desktop and narrow screens, retaining search,
-   category and the tool's work. Tab and Shift+Tab move focus; Enter or Space
+   category and the tool's work. The compact rail highlights the active category.
+   Tab and Shift+Tab follow reading order; Enter or Space
    opens a focused tile. Focused tiles scroll into view.
 3. Choose the pinned **Run tool** button. Options scroll above it; short values use
    compact fields, while prose, code and lists keep larger editors. Processing
    happens on a worker thread, one operation at a time. Calculation summaries
-   show the main answer first and retain the complete result below.
+   show the main answer first and retain the complete output. Completed results
+   use a resizable side-by-side pane at content widths of 760 points or more;
+   narrower forms stack the input and result.
 4. **Copy result** and **Save result** use the complete output. **Use as input**
    appears only when the tool and selected mode accept their own output with
    unchanged options, and the result fits the input limit. It is omitted for

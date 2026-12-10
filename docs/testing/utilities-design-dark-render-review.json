@@ -1,0 +1,212 @@
+{
+  "review_date": "2026-12-11",
+  "status": "scoped_visual_pass",
+  "source_report": {
+    "path": "artifacts/utilities-design-render/run-3m_zp0vn/report.json",
+    "sha256": "982d47b121d74e7ebb225c9efa069cff87765c9d05518ff2b376a1f63fec7cf6",
+    "reported_status": "passed"
+  },
+  "binary_sha256": "349998ffc69001c597329e628151cb354e2ab00e1899fc0e19b24784e12ad372",
+  "profile": "desktop-dark",
+  "reviewed_image_count": 8,
+  "scope": "Human visual review of eight actual Mac app owned-window screenshots captured through ScreenCaptureKit following typed API fixture dispatch. Seven CSS previews use the real native WebView; Color palette uses egui swatches. No global mouse/keyboard input was posted by this render harness.",
+  "common_findings": [
+    "Dark chrome, headings, field labels, result toolbar and visible output are legible.",
+    "Preview content stays below its toolbar and above the fixed Run tool footer without drawing over them.",
+    "The blob and paired-shadow samples fit completely in the current stage.",
+    "Long button/panel documents show only their current scroll viewport; lower states remain unreviewed."
+  ],
+  "acceptance": {
+    "visible_dark_rendering": true,
+    "linked_candidate_fixture_dispatch_reported_pass": true,
+    "lower_offscreen_states": false,
+    "mouse_keyboard_or_scroll_interactions": false,
+    "copy_save_and_native_pickers": false,
+    "narrow_viewport": false,
+    "release_package": false
+  },
+  "limitations": [
+    "Fixture output comparison, readiness and reset results are attributed to the linked source report; the reviewer did not rerun the app or build.",
+    "Passing render checks do not supersede earlier guarded keyboard-input failures or prove those interactions now pass.",
+    "Upper option forms are separately scrollable and not fully exposed in these screenshots.",
+    "No source edits, builds, application launches or global input were performed for this review."
+  ],
+  "images": [
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/palette-generator-dark.png",
+      "sha256": "66808ad2655aee1180badf380c0d479c0accaaa3972779656691ba774fbfe2ed",
+      "bytes": 356095,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "palette-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "Two complementary swatches, HEX/RGB labels and the Open contrast checker action are fully readable. The result toolbar and Run tool action fit.",
+      "limitations": "Other palette modes/counts and contrast-checker click behavior were not inspected.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": null,
+        "native": {
+          "ready": false,
+          "visible": false
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/css-blob-generator-dark.png",
+      "sha256": "075d18ed0efbf23caf404f2caf99a9198f35b50c5dc837c4e713bc2477fe600e",
+      "bytes": 365314,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "css-blob-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "The complete blue asymmetric blob is visible, with margins around all edges and the 320 x 240 CSS-pixel fitted-preview caption. No blob clipping is visible.",
+      "limitations": "Only this fixture size/shape was visually inspected; arbitrary dimensions require separate coverage.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:css-blob-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/css-pattern-generator-dark.png",
+      "sha256": "05595dd6a8a2195e4c89a57953c48c0b9eaa23c07cba4500427c4ec0f1c9bc3c",
+      "bytes": 578617,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "css-pattern-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "The repeating stripe preview is fully visible within its bounded stage; heading and explanatory text are legible.",
+      "limitations": "Dots/checkerboard, different pitches and scrolling are outside this capture.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:css-pattern-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/mesh-gradient-generator-dark.png",
+      "sha256": "0b9a29a3568aa712ae616744c9654851059364287197f323d41fd938402b753e",
+      "bytes": 688110,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "mesh-gradient-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "The red/blue layered gradient sample fills the intended visible rectangle; description, multiline source input and result actions are readable.",
+      "limitations": "Other layer counts/positions and source editing are outside this capture.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:mesh-gradient-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/css-button-generator-dark.png",
+      "sha256": "e57cf6030a3982391b6bcd13db11e775c54383abdd9adf9c0be5b59123381698",
+      "bytes": 388560,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "css-button-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "Default and hover button samples are fully visible. Contrast ratios, AA results and the limitation on focus/disabled contrast are clearly readable.",
+      "limitations": "Lower focus/disabled states are outside the captured viewport; actual hover, Tab and internal scrolling were not exercised.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:css-button-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/glassmorphism-generator-dark.png",
+      "sha256": "ef64e5c19edb970a08b5a57d952cf20a535c6be3e2ba1e4ae88e8fb6e5448d70",
+      "bytes": 668544,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "glassmorphism-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "The visible portions of the translucent blurred panel and opaque fallback are clearly differentiated against the striped backdrop. Both labels are readable.",
+      "limitations": "The lower panel portions are intentionally below the scroll viewport and were not viewed; this is not whole-panel or scroll-interaction acceptance.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:glassmorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/neumorphism-generator-dark.png",
+      "sha256": "7703bcdec6167b3172f1648b72df8d5b3a0494f2efe85b333a1caaf634a490d2",
+      "bytes": 350797,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "neumorphism-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "The complete fitted gray surface and raised rounded square with paired shadows are visible. The sample stays within the preview stage above Run tool.",
+      "limitations": "Inset mode, alternate colors and shadow bounds were not inspected.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:neumorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/neo-brutalism-generator-dark.png",
+      "sha256": "57ffc62b2167cf63acd5a05d7465e502b28b93cb7ddb978fcdfba7a76c627dc3",
+      "bytes": 346459,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "neo-brutalism-generator",
+      "review_method": "Individually viewed using view_image",
+      "observation": "The yellow hard-edge panel and its shadow are visible with readable Panel text. Lower sample section headings are visible at the viewport edge.",
+      "limitations": "Default-action, keyboard-focus and pressed-state examples below those headings were not viewed or interacted with.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:neo-brutalism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    }
+  ]
+}

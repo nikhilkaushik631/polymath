@@ -5,6 +5,7 @@ use egui::{FontId, Rect, Sense, Stroke, StrokeKind, WidgetInfo, WidgetType};
 const GROUPS: &[(&str, &str)] = &[
     ("Convert", "arrow-left-right"),
     ("Transform", "crop"),
+    ("Effects", "palette"),
     ("Inspect & privacy", "shield-check"),
 ];
 
@@ -13,7 +14,7 @@ impl ImageTools {
         let colors = ui_kit::chrome(dark);
         egui::ScrollArea::vertical().id_salt("image-tools-library").auto_shrink([false,false]).show(ui,|ui|{
             ui.label(RichText::new("Image tools").size(26.0).strong());
-            ui.label(RichText::new("22 local tasks · originals stay unchanged").size(13.0).color(colors.muted));
+            ui.label(RichText::new(format!("{} local tasks · originals stay unchanged",PRESETS.len())).size(13.0).color(colors.muted));
             ui.add_space(14.0);
             let label=ui.label(RichText::new("Search image tools").strong());
             let search=ui.add_sized([ui.available_width(),44.0],egui::TextEdit::singleline(&mut self.query).hint_text("Name, format or task").margin(vec2(12.0,10.0)).char_limit(100)).labelled_by(label.id);
@@ -132,6 +133,9 @@ fn card(
         Kind::Metadata => "info",
         Kind::Dimensions => "ruler",
         Kind::RemoveMetadata => "shield-check",
+        Kind::Grayscale | Kind::Threshold => "contrast",
+        Kind::Invert | Kind::Solarize => "blend",
+        Kind::Posterize => "layers",
     };
     crate::icons::paint(ui, badge, icon, 17.0, accent);
     ui.painter().galley(

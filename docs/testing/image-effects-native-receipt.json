@@ -1,0 +1,484 @@
+{
+  "status": "passed",
+  "scope": "Exercise the owned Mac candidate's real image queue/export worker.\n\nUses generated fixtures and an independently installed Pillow decoder. No OS\ninput, user files, network services or dependency installation. This is not a\nfile-picker, keyboard, Android or signed-package acceptance test.\n",
+  "binarySha256": "349998ffc69001c597329e628151cb354e2ab00e1899fc0e19b24784e12ad372",
+  "scriptSha256": "7adb45782bae2922d0f2feef135470770e8658a3dd04850aad55bedb00b39296",
+  "fixtureGenerator": "56ffacb756c28ff07e09a87209f12b594bd558f2067a2880c24be608ec8d2766",
+  "effectFixturesSha256": "2184b4b03a26d831449b8622ef77ade69961d099fcedb312ab3164cfbaabc007",
+  "pillow": "12.1.1",
+  "cases": [
+    {
+      "id": "avif-to-jpg",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/000-avif-to-jpg/result.jpg",
+          "sha256": "5cbecd758c0991a4b556065a0fdc5114f43f50361c6e10c31edc4cd0c77fafe1"
+        }
+      ]
+    },
+    {
+      "id": "avif-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/001-avif-to-png/result.png",
+          "sha256": "d16d3e59974ff3cd08664493b5641980f81fdfb95cf094f885deb3dbbb8e6549"
+        }
+      ]
+    },
+    {
+      "id": "batch-convert",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/002-batch-convert/pattern-batch-convert.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        },
+        {
+          "path": "outputs/002-batch-convert/photo-batch-convert.png",
+          "sha256": "bc5efb680a664b34ad998f1d6e0cb5c7f02c50fc804f53a91e206c845e7c041e"
+        }
+      ]
+    },
+    {
+      "id": "batch-crop",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/003-batch-crop/pattern-batch-crop.png",
+          "sha256": "26f420c50763e05d61727ab41672b8b66e3f9ac0239ccbeba181e250daaaddc6"
+        },
+        {
+          "path": "outputs/003-batch-crop/photo-batch-crop.png",
+          "sha256": "2a1605def3540e64a7e45602a61b2a5e30588e1c0258f7f865006e296fbce1f4"
+        }
+      ]
+    },
+    {
+      "id": "batch-resize",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/004-batch-resize/pattern-batch-resize.png",
+          "sha256": "1e4768855b2c3bfaaa18c10d402a6fb21983ad0ec2e485279d533f213e10d719"
+        },
+        {
+          "path": "outputs/004-batch-resize/photo-batch-resize.png",
+          "sha256": "e8b1d8c57f8d1edec210d7bcf9fbc70140fe7813ce8deb78f41a292ed92ca465"
+        }
+      ]
+    },
+    {
+      "id": "batch-rotate",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/005-batch-rotate/pattern-batch-rotate.png",
+          "sha256": "d731920bc7b4b2350979c5e8dda5b20207fa40b39f28d78e49c009d76f65503b"
+        },
+        {
+          "path": "outputs/005-batch-rotate/photo-batch-rotate.png",
+          "sha256": "b2001d425a628a04d196fc3c13eece07d88ea46e2223a118bd732f35b6814edb"
+        }
+      ]
+    },
+    {
+      "id": "bmp-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/006-bmp-to-png/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "grayscale-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/007-grayscale-image/result.png",
+          "sha256": "f7d6eadf8b38343219525c8a05a1af8652a1349dd82c950a56412c63f74872a7"
+        }
+      ]
+    },
+    {
+      "id": "image-convert",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/008-image-convert/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "image-crop",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/009-image-crop/result.png",
+          "sha256": "bf23457323edf5c726fb84a9bd50183b6c87f4e791ddfc466cef60e292de82b3"
+        }
+      ]
+    },
+    {
+      "id": "image-dimensions",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/010-image-dimensions/result.json",
+          "sha256": "66f2fd502d49b66ec3335c4a7870cb0da1236019f30e4f880190da384bdb0281"
+        }
+      ]
+    },
+    {
+      "id": "image-flip",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/011-image-flip/result.png",
+          "sha256": "b2001d425a628a04d196fc3c13eece07d88ea46e2223a118bd732f35b6814edb"
+        }
+      ]
+    },
+    {
+      "id": "image-metadata",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/012-image-metadata/result.json",
+          "sha256": "c89d40e8a2bb2ece12630c43750fd89203c95000d275888b7f3b4a80cf223485"
+        }
+      ]
+    },
+    {
+      "id": "image-resize",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/013-image-resize/result.png",
+          "sha256": "1e4768855b2c3bfaaa18c10d402a6fb21983ad0ec2e485279d533f213e10d719"
+        }
+      ]
+    },
+    {
+      "id": "image-rotate",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/014-image-rotate/result.png",
+          "sha256": "d731920bc7b4b2350979c5e8dda5b20207fa40b39f28d78e49c009d76f65503b"
+        }
+      ]
+    },
+    {
+      "id": "image-watermark",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/015-image-watermark/result.png",
+          "sha256": "2a530f65b009615c02b2433403ae1319fba92caddc0d7caa6b6a702853a5ef5c"
+        }
+      ]
+    },
+    {
+      "id": "invert-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/016-invert-image/result.png",
+          "sha256": "a0db05697d9bda814616590ae5c0b8bdafccfcaf65e1c6e9f8ef14e15bc477d2"
+        }
+      ]
+    },
+    {
+      "id": "jpg-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/017-jpg-to-png/result.png",
+          "sha256": "a79a083fa8b1347d21b522edf59fbb522c2ed3ff870ebf7fe2e59a94001ee5c2"
+        }
+      ]
+    },
+    {
+      "id": "jpg-to-webp",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/018-jpg-to-webp/result.webp",
+          "sha256": "acc4158b231b2bc4e095de540ee1b4124d3393bd69569968405750ce639b76ae"
+        }
+      ]
+    },
+    {
+      "id": "png-to-jpg",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/019-png-to-jpg/result.jpg",
+          "sha256": "72a142c89409b850795b8e0d6012b674df7ac2718a9cf1c4fd512c73d9fe293a"
+        }
+      ]
+    },
+    {
+      "id": "png-to-webp",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/020-png-to-webp/result.webp",
+          "sha256": "9ae6d04d4f6963ea64f2ffbbdf52d0ea11b9d7dcac9c8161a882e058de8ce3dc"
+        }
+      ]
+    },
+    {
+      "id": "posterize-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/021-posterize-image/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "remove-metadata",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/022-remove-metadata/result.png",
+          "sha256": "d731920bc7b4b2350979c5e8dda5b20207fa40b39f28d78e49c009d76f65503b"
+        }
+      ]
+    },
+    {
+      "id": "solarize-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/023-solarize-image/result.png",
+          "sha256": "5a9f68f0e16e2902eb7ac00a386756d68736bc3991eb61942dae3cf89853e45d"
+        }
+      ]
+    },
+    {
+      "id": "threshold-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/024-threshold-image/result.png",
+          "sha256": "0d398d73aafcf42d14f67700eb90bbb80b5c1c9030d41ae8a55a6e6cbc84b694"
+        }
+      ]
+    },
+    {
+      "id": "webp-to-jpg",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/025-webp-to-jpg/result.jpg",
+          "sha256": "8b0c9493f9a190339798a5049ead483803b248ac459d3f6e3776172d390d392d"
+        }
+      ]
+    },
+    {
+      "id": "webp-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/026-webp-to-png/result.png",
+          "sha256": "a85dba5ac798cddfa30a95f74091591aebfa8eede915ae7010d67b518f6a28d8"
+        }
+      ]
+    },
+    {
+      "id": "effect-pixels-0-grayscale-image",
+      "status": "passed",
+      "options": {},
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-1-invert-image",
+      "status": "passed",
+      "options": {},
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-2-threshold-image",
+      "status": "passed",
+      "options": {
+        "threshold_cutoff": 128
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-3-posterize-image",
+      "status": "passed",
+      "options": {
+        "posterize_levels": 4
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-4-solarize-image",
+      "status": "passed",
+      "options": {
+        "solarize_cutoff": 128
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-5-threshold-image",
+      "status": "passed",
+      "options": {
+        "threshold_cutoff": 0
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-6-threshold-image",
+      "status": "passed",
+      "options": {
+        "threshold_cutoff": 255
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-7-posterize-image",
+      "status": "passed",
+      "options": {
+        "posterize_levels": 256
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-8-posterize-image",
+      "status": "passed",
+      "options": {
+        "posterize_levels": 2
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-9-solarize-image",
+      "status": "passed",
+      "options": {
+        "solarize_cutoff": 0
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-10-solarize-image",
+      "status": "passed",
+      "options": {
+        "solarize_cutoff": 255
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "reject-effect-config-0",
+      "status": "passed"
+    },
+    {
+      "id": "reject-effect-config-1",
+      "status": "passed"
+    },
+    {
+      "id": "reject-effect-config-2",
+      "status": "passed"
+    },
+    {
+      "id": "reject-effect-config-3",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-1",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-2",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-3",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-4",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-5",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-6",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-7",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-8",
+      "status": "passed"
+    },
+    {
+      "id": "bmp-top-down",
+      "status": "passed"
+    },
+    {
+      "id": "resize-percent",
+      "status": "passed"
+    },
+    {
+      "id": "batch-zip-collision",
+      "status": "passed"
+    },
+    {
+      "id": "alpha-resample",
+      "status": "passed"
+    },
+    {
+      "id": "lossy-avif",
+      "status": "passed"
+    },
+    {
+      "id": "lossy-webp",
+      "status": "passed"
+    },
+    {
+      "id": "destination-collision",
+      "status": "passed"
+    },
+    {
+      "id": "partial-batch",
+      "status": "passed"
+    },
+    {
+      "id": "reject-truncated.png",
+      "status": "passed"
+    },
+    {
+      "id": "reject-oversized-header.png",
+      "status": "passed"
+    },
+    {
+      "id": "reject-wrong-extension.jpg",
+      "status": "passed"
+    }
+  ],
+  "captures": [
+    {
+      "path": "image-tools-library-light.png",
+      "sha256": "edee23fd151101405e8a1056172bcbd3b1de77ddbd6138bc5d987759823547f8",
+      "review": "pending"
+    }
+  ],
+  "activeCase": "reject-wrong-extension.jpg",
+  "registryCount": 27,
+  "sourcesUnchanged": true,
+  "seconds": 20.58
+}

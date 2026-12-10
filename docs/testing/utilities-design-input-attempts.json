@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-11",
+  "status": "incomplete",
+  "attempts": [
+    {
+      "path": "artifacts/utilities-design-native/run-ipfhwl60/report.json",
+      "sha256": "0b0f0a225d968d8ca0f48e3edee35a5843485bc8ae36e4a777b3b85c2686f7f0",
+      "status": "failed",
+      "error": "Owned window moved during input recovery; stale point rejected",
+      "checks": [
+        {
+          "id": "palette-generator",
+          "status": "passed",
+          "documentedOutputMatches": true,
+          "swatchPixelCounts": {
+            "red": 19540,
+            "cyan": 19540
+          },
+          "contrastFollowUp": "native action + typed return: both exact results retained; original visible colors and palette mode verified by OCR"
+        },
+        {
+          "id": "css-blob-generator",
+          "status": "passed",
+          "documentedOutputMatches": true
+        }
+      ],
+      "nativeRunCalls": 2,
+      "binarySha256": "862c51322368d3a0a4aa8d138b16ca68924958dc2fd5fdd27511764960fbe2f4"
+    },
+    {
+      "path": "artifacts/utilities-design-native/run-cauh_r_r/report.json",
+      "sha256": "fb7197a9a41f52a6909188d28c54929a7f46932ed33c18b19cc03e5719c37228",
+      "status": "failed",
+      "error": "Native input refused; no event posted",
+      "checks": [],
+      "nativeRunCalls": 0,
+      "binarySha256": "862c51322368d3a0a4aa8d138b16ca68924958dc2fd5fdd27511764960fbe2f4"
+    }
+  ],
+  "visualFinding": "InitialBlob screenshot visibly clipped its bottom; subsequent source fix fits the generated shape to the preview pane. Final rendering validation recorded separately.",
+  "limits": [
+    "Input ownership/movement guards stopped these runs. No full eight-tool native-input pass.",
+    "First run verified Palette andBlob output/preview readiness; screenshot fidelity is separate."
+  ]
+}

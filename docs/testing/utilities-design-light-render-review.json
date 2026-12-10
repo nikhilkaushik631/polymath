@@ -1,0 +1,210 @@
+{
+  "review_date": "2026-12-11",
+  "status": "scoped_visual_pass",
+  "reviewer": "/root",
+  "source_report": {
+    "path": "artifacts/utilities-design-render/run-3m_zp0vn/report.json",
+    "sha256": "982d47b121d74e7ebb225c9efa069cff87765c9d05518ff2b376a1f63fec7cf6",
+    "reported_status": "passed",
+    "archived_copy": "docs/testing/utilities-design-render-receipt.json",
+    "capture_paths_relative_to": "artifacts/utilities-design-render/run-3m_zp0vn"
+  },
+  "binary_sha256": "349998ffc69001c597329e628151cb354e2ab00e1899fc0e19b24784e12ad372",
+  "candidate_scope": "Historical baseline only. Newer shared Utilities layout changes being implemented after this run are not covered.",
+  "profile": "desktop-light",
+  "reviewed_image_count": 8,
+  "scope": "Human visual review of eight actual Mac owned-window screenshots following typed fixture dispatch: seven native WebView previews and one egui palette. No global mouse or keyboard input was posted by the render harness.",
+  "common_findings": [
+    "Visible light-theme headings, controls and previews are readable.",
+    "Preview and Run footer regions remain bounded.",
+    "The entire blob is visible at its correct aspect ratio.",
+    "Lower states in long demo documents were not viewed."
+  ],
+  "acceptance": {
+    "visible_light_rendering": true,
+    "linked_candidate_fixture_dispatch_reported_pass": true,
+    "lower_offscreen_states": false,
+    "mouse_keyboard_or_scroll_interactions": false,
+    "copy_save_and_native_pickers": false,
+    "narrow_viewport": false,
+    "newer_shared_layout": false,
+    "release_package": false
+  },
+  "limitations": [
+    "The copied raw report retains capture review=pending; this separate record contains the subsequently completed human review.",
+    "Output comparisons and WebView readiness are attributed to the source report, not a rerun.",
+    "Earlier guarded input attempts remain incomplete; rendering success does not establish input success.",
+    "Upper option forms and lower long-demo states are not fully exposed in these images.",
+    "No source edits, builds, application launches or global input were performed for this documentation task."
+  ],
+  "images": [
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/palette-generator-light.png",
+      "sha256": "efce88c84073f454d6b4098f56d32add3bc6154c79238db506c26bf88374029a",
+      "bytes": 373400,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "palette-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds. This tool uses egui palette swatches, not a native WebView.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": null,
+        "native": {
+          "ready": false,
+          "visible": false
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/css-blob-generator-light.png",
+      "sha256": "ab388be19fdc313d95e182dc003cf9e622f6f60cc923c9e6080372b1bbb16da3",
+      "bytes": 380246,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "css-blob-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds. The complete blob is visible at the correct aspect ratio.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:css-blob-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/css-pattern-generator-light.png",
+      "sha256": "b28ad1a21bbd38cb6c50bc3885ae9c97ac5f2727c5dd28e1a6bd2902bed9a140",
+      "bytes": 595784,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "css-pattern-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:css-pattern-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/mesh-gradient-generator-light.png",
+      "sha256": "13de313981a599a81b690295c267e7dff27600bec80df279ad2348ff72476d85",
+      "bytes": 705888,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "mesh-gradient-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:mesh-gradient-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/css-button-generator-light.png",
+      "sha256": "8c814b736f3f52d6bec0234bc245061127300815a779180a17acc4bc16f600d9",
+      "bytes": 406609,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "css-button-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:css-button-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/glassmorphism-generator-light.png",
+      "sha256": "03526bd62d9ee1e37b5f62ba29f430a3939549ebcf0d84b09a6f10547e90989e",
+      "bytes": 701672,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "glassmorphism-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:glassmorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/neumorphism-generator-light.png",
+      "sha256": "f76dfb18e487a86273383c86cc830063a6e37eac210b4eefa288bb243c0793af",
+      "bytes": 367761,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "neumorphism-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:neumorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "file": "artifacts/utilities-design-render/run-3m_zp0vn/neo-brutalism-generator-light.png",
+      "sha256": "3ee2c335f09fbf7d1e6c4e2a729763cd29b94a21cae3e8cf1dd338e4dee241c2",
+      "bytes": 363017,
+      "pixels": [
+        2560,
+        1864
+      ],
+      "tool": "neo-brutalism-generator",
+      "review_method": "Parent agent /root personally viewed the retained image; review findings supplied to this documentation agent.",
+      "observation": "Visible light-theme content and labels are readable; preview and footer stay within their intended bounds.",
+      "blocking_visual_issue_observed": false,
+      "reported_fixture_output_matches": true,
+      "reported_native_preview": {
+        "key": "utilities:neo-brutalism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    }
+  ]
+}

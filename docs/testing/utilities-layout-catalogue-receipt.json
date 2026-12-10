@@ -1,0 +1,4953 @@
+{
+  "status": "passed",
+  "mode": "macOS candidate host control",
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+  "binarySha256": "0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185",
+  "harnessSha256": "c0a05eb89ec583848a367940da25bf96d5e2a268e70ebd05d491953748365baf",
+  "expectedCases": 403,
+  "expectedTools": 236,
+  "catalogues": [
+    {
+      "path": "docs/testing/utilities-text-security.json",
+      "sha256": "4d09fb0a922bfc260a097f134934c2c05fa36b8ef792d11a270112f7a4ead047",
+      "cases": 73
+    },
+    {
+      "path": "docs/testing/utilities-data.json",
+      "sha256": "6285e1a2aa6648d5afd1a18226072c1c79e4e4d8e1ceb067ae5f4f1ae6cc049c",
+      "cases": 30
+    },
+    {
+      "path": "docs/testing/utilities-numbers.json",
+      "sha256": "50e921c41264083919b4da809490c1a0848eb55e74bfd3875b1caffdef0de9db",
+      "cases": 48
+    },
+    {
+      "path": "docs/testing/utilities-developer.json",
+      "sha256": "673697965e25de33484abc5132885b8d4572197be3e3e6269bbb13405bb754bb",
+      "cases": 12
+    },
+    {
+      "path": "docs/testing/utilities-network-random.json",
+      "sha256": "64d98bc35ccc7b8f749b0aa2b5d9564aad25bea3390389fefbe3cc68213c427f",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-statistics.json",
+      "sha256": "2af9006d5a1ac595e704d740609add4c990678e6d4fbd3bce4f7f6d0e60be3ee",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-business.json",
+      "sha256": "01d9e346dccca7683d50a44bf00d5077902a3c4db2db4fa794823b21ffa929cf",
+      "cases": 10
+    },
+    {
+      "path": "docs/testing/utilities-mock-data.json",
+      "sha256": "765d90487c452ad9c006253e2bf39e5c3093c59ea10a3225e002d74068fabf47",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-text-extra.json",
+      "sha256": "954fc8604a34ce526175f798273349acd12b23a6a0450e61f875a318df874dc7",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-xml.json",
+      "sha256": "f602126385fb8c38a44a95bfc26c5a1f50f9d8b4cb79f5d554202a0bac52db02",
+      "cases": 6
+    },
+    {
+      "path": "docs/testing/utilities-network-extra.json",
+      "sha256": "7e5f93b9a29f57fc8d1e8c769d8befe80ae4ea9e8189312db2a37d75c1b2bb01",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-everyday-numbers.json",
+      "sha256": "5b69a99f65d8a3bcdd6e1f51cdf41b453a4543ab16434772abd9395ab0840085",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-design-generators.json",
+      "sha256": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954",
+      "cases": 27
+    },
+    {
+      "path": "docs/testing/utilities-text-codecs.json",
+      "sha256": "14426fadb07e1b5c03c8f164fe73294ba4c3557c7e1cb376e94f71af2f86ddf1",
+      "cases": 25
+    },
+    {
+      "path": "docs/testing/utilities-business-metrics.json",
+      "sha256": "a2d75dabf148e80f38bef2b82ea6383f281023681d306d373c5a98e71a0d5469",
+      "cases": 25
+    },
+    {
+      "path": "docs/testing/utilities-financial-math.json",
+      "sha256": "1ab94ddde6673f8e786b5228cd5e983427272b65acb99844f9b3b7792aacb785",
+      "cases": 37
+    },
+    {
+      "path": "docs/testing/utilities-request-tools.json",
+      "sha256": "acb85528875977b3dd3de23603938eb527000a05a3eb17ceffa30071265a984a",
+      "cases": 27
+    },
+    {
+      "path": "docs/testing/utilities-everyday-helpers.json",
+      "sha256": "6f59a0908036250e9b55664ea180645f2bd7ace02ff0cf33b7c32e5b4def7742",
+      "cases": 39
+    }
+  ],
+  "checks": [
+    {
+      "catalogue": "text-security",
+      "caseIndex": 1,
+      "id": "lowercase",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 12,
+      "resetIds": [
+        "lowercase"
+      ],
+      "durationSeconds": 0.753
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 2,
+      "id": "uppercase",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 13,
+      "resetIds": [
+        "uppercase"
+      ],
+      "durationSeconds": 0.116
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 3,
+      "id": "title-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 13,
+      "resetIds": [
+        "title-case"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 4,
+      "id": "sentence-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 25,
+      "resetIds": [
+        "sentence-case"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 5,
+      "id": "camel-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "camel-case"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 6,
+      "id": "pascal-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "pascal-case"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 7,
+      "id": "snake-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "snake-case"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 8,
+      "id": "kebab-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "kebab-case"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 9,
+      "id": "constant-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "constant-case"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 10,
+      "id": "dot-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "dot-case"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 11,
+      "id": "path-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "path-case"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 12,
+      "id": "slug-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "slug-generator"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 13,
+      "id": "case-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "case-converter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 14,
+      "id": "word-counter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "word-counter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 15,
+      "id": "character-counter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 100,
+      "resetIds": [
+        "character-counter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 16,
+      "id": "line-counter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "line-counter"
+      ],
+      "durationSeconds": 0.043
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 17,
+      "id": "paragraph-counter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "paragraph-counter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 18,
+      "id": "sentence-counter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "sentence-counter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 19,
+      "id": "reading-time",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 111,
+      "resetIds": [
+        "reading-time"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 20,
+      "id": "text-analyzer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 138,
+      "resetIds": [
+        "text-analyzer"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 21,
+      "id": "remove-duplicate-lines",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "remove-duplicate-lines"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 22,
+      "id": "remove-empty-lines",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 4,
+      "resetIds": [
+        "remove-empty-lines"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 23,
+      "id": "remove-extra-spaces",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "remove-extra-spaces"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 24,
+      "id": "reverse-lines",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 4,
+      "resetIds": [
+        "reverse-lines"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 25,
+      "id": "sort-lines",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "sort-lines"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 26,
+      "id": "trim-whitespace",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 3,
+      "resetIds": [
+        "trim-whitespace"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 27,
+      "id": "line-numbers",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "line-numbers"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 28,
+      "id": "whitespace-visualizer",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "whitespace-visualizer"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 29,
+      "id": "smart-quotes",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 12,
+      "resetIds": [
+        "smart-quotes"
+      ],
+      "durationSeconds": 0.044
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 30,
+      "id": "text-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 23,
+      "resetIds": [
+        "text-cleaner"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 31,
+      "id": "find-replace",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "find-replace"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 32,
+      "id": "duplicate-word-finder",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 88,
+      "resetIds": [
+        "duplicate-word-finder"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 33,
+      "id": "repeated-phrase-finder",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 49,
+      "resetIds": [
+        "repeated-phrase-finder"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 34,
+      "id": "extract-emails",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 33,
+      "resetIds": [
+        "extract-emails"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 35,
+      "id": "extract-urls",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 42,
+      "resetIds": [
+        "extract-urls"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 36,
+      "id": "extract-phone-numbers",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 17,
+      "resetIds": [
+        "extract-phone-numbers"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 37,
+      "id": "extract-numbers",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "extract-numbers"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 38,
+      "id": "extract-mentions",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 13,
+      "resetIds": [
+        "extract-mentions"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 39,
+      "id": "extract-hashtags",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 12,
+      "resetIds": [
+        "extract-hashtags"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 40,
+      "id": "regex-escape",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 13,
+      "resetIds": [
+        "regex-escape"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 41,
+      "id": "regex-tester",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 198,
+      "resetIds": [
+        "regex-tester"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 42,
+      "id": "regex-match-extractor",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "regex-match-extractor"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 43,
+      "id": "regex-splitter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 23,
+      "resetIds": [
+        "regex-splitter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 44,
+      "id": "base64",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "base64"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 45,
+      "id": "base64-decode",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "base64-decode"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 46,
+      "id": "hex-encoder",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "hex-encoder"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 47,
+      "id": "hex-decoder",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 3,
+      "resetIds": [
+        "hex-decoder"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 48,
+      "id": "url-encoder",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 17,
+      "resetIds": [
+        "url-encoder"
+      ],
+      "durationSeconds": 0.036
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 49,
+      "id": "url-decoder",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "url-decoder"
+      ],
+      "durationSeconds": 0.108
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 50,
+      "id": "html-entities",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 34,
+      "resetIds": [
+        "html-entities"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 51,
+      "id": "html-decode",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 15,
+      "resetIds": [
+        "html-decode"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 52,
+      "id": "base32-encoder",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "base32-encoder"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 53,
+      "id": "text-diff",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 12,
+      "resetIds": [
+        "text-diff"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 54,
+      "id": "lorem-ipsum",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 464,
+      "resetIds": [
+        "lorem-ipsum"
+      ],
+      "durationSeconds": 0.043
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 55,
+      "id": "bold-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 17,
+      "resetIds": [
+        "bold-text-generator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 56,
+      "id": "italic-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 13,
+      "resetIds": [
+        "italic-text-generator"
+      ],
+      "durationSeconds": 0.032
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 57,
+      "id": "bubble-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 12,
+      "resetIds": [
+        "bubble-text"
+      ],
+      "durationSeconds": 0.085
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 58,
+      "id": "strikethrough-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "strikethrough-text"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 59,
+      "id": "hash-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 64,
+      "resetIds": [
+        "hash-generator"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 60,
+      "id": "jwt-decoder",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 400,
+      "resetIds": [
+        "jwt-decoder"
+      ],
+      "durationSeconds": 0.107
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 61,
+      "id": "jwt-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 201,
+      "resetIds": [
+        "jwt-generator"
+      ],
+      "durationSeconds": 0.126
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 62,
+      "id": "jwt-inspect",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 830,
+      "resetIds": [
+        "jwt-inspect"
+      ],
+      "durationSeconds": 0.107
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 63,
+      "id": "uuid-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 110,
+      "resetIds": [
+        "uuid-generator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 64,
+      "id": "totp-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 191,
+      "resetIds": [
+        "totp-generator"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 65,
+      "id": "password-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 49,
+      "resetIds": [
+        "password-generator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 66,
+      "id": "pin-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 26,
+      "resetIds": [
+        "pin-generator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 67,
+      "id": "random-string",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 49,
+      "resetIds": [
+        "random-string"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 68,
+      "id": "random-base64",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 49,
+      "resetIds": [
+        "random-base64"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 69,
+      "id": "random-hex",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 69,
+      "resetIds": [
+        "random-hex"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 70,
+      "id": "secret-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 87,
+      "resetIds": [
+        "secret-generator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 71,
+      "id": "text-redactor",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "text-redactor"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 72,
+      "id": "encrypt-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 86,
+      "resetIds": [
+        "decrypt-text",
+        "encrypt-text"
+      ],
+      "durationSeconds": 0.198
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 73,
+      "id": "decrypt-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 20,
+      "resetIds": [
+        "decrypt-text"
+      ],
+      "durationSeconds": 0.095
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 1,
+      "id": "json-formatter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 26,
+      "resetIds": [
+        "json-formatter"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 2,
+      "id": "json-minifier",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 47,
+      "resetIds": [
+        "json-minifier"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 3,
+      "id": "json-validator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 65,
+      "resetIds": [
+        "json-validator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 4,
+      "id": "json-sort-keys",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 65,
+      "resetIds": [
+        "json-sort-keys"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 5,
+      "id": "json-escape",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 22,
+      "resetIds": [
+        "json-escape"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 6,
+      "id": "json-unescape",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 15,
+      "resetIds": [
+        "json-unescape"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 7,
+      "id": "json-flatten",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 65,
+      "resetIds": [
+        "json-flatten"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 8,
+      "id": "json-unflatten",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 73,
+      "resetIds": [
+        "json-unflatten"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 9,
+      "id": "json-path",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 12,
+      "resetIds": [
+        "json-path"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 10,
+      "id": "json-schema",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 292,
+      "resetIds": [
+        "json-schema"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 11,
+      "id": "json-diff",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 179,
+      "resetIds": [
+        "json-diff"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 12,
+      "id": "json-to-typescript",
+      "status": "passed",
+      "extension": "ts",
+      "outputBytes": 77,
+      "resetIds": [
+        "json-to-typescript"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 13,
+      "id": "json-to-csv",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 22,
+      "resetIds": [
+        "json-to-csv"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 14,
+      "id": "json-to-sql",
+      "status": "passed",
+      "extension": "sql",
+      "outputBytes": 75,
+      "resetIds": [
+        "json-to-sql"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 15,
+      "id": "csv-formatter",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 29,
+      "resetIds": [
+        "csv-formatter"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 16,
+      "id": "csv-validator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 73,
+      "resetIds": [
+        "csv-validator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 17,
+      "id": "csv-analyzer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 187,
+      "resetIds": [
+        "csv-analyzer"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 18,
+      "id": "csv-missing",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 241,
+      "resetIds": [
+        "csv-missing"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 19,
+      "id": "csv-cleaner",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 17,
+      "resetIds": [
+        "csv-cleaner"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 20,
+      "id": "csv-delimiter-converter",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 18,
+      "resetIds": [
+        "csv-delimiter-converter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 21,
+      "id": "csv-to-json",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 30,
+      "resetIds": [
+        "csv-to-json"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 22,
+      "id": "csv-to-tsv",
+      "status": "passed",
+      "extension": "tsv",
+      "outputBytes": 28,
+      "resetIds": [
+        "csv-to-tsv"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 23,
+      "id": "tsv-to-csv",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 20,
+      "resetIds": [
+        "tsv-to-csv"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 24,
+      "id": "csv-duplicates",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 7,
+      "resetIds": [
+        "csv-duplicates"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 25,
+      "id": "csv-sort-filter",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 10,
+      "resetIds": [
+        "csv-sort-filter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 26,
+      "id": "csv-split-column",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 47,
+      "resetIds": [
+        "csv-split-column"
+      ],
+      "durationSeconds": 0.102
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 27,
+      "id": "csv-merge-columns",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 28,
+      "resetIds": [
+        "csv-merge-columns"
+      ],
+      "durationSeconds": 0.098
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 28,
+      "id": "csv-to-sql",
+      "status": "passed",
+      "extension": "sql",
+      "outputBytes": 65,
+      "resetIds": [
+        "csv-to-sql"
+      ],
+      "durationSeconds": 0.117
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 29,
+      "id": "sql-insert-generator",
+      "status": "passed",
+      "extension": "sql",
+      "outputBytes": 48,
+      "resetIds": [
+        "sql-insert-generator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 30,
+      "id": "sql-in-clause",
+      "status": "passed",
+      "extension": "sql",
+      "outputBytes": 24,
+      "resetIds": [
+        "sql-in-clause"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 1,
+      "id": "length-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "length-converter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 2,
+      "id": "weight-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "weight-converter"
+      ],
+      "durationSeconds": 0.05
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 3,
+      "id": "area-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "area-converter"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 4,
+      "id": "volume-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "volume-converter"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 5,
+      "id": "speed-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "speed-converter"
+      ],
+      "durationSeconds": 0.043
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 6,
+      "id": "bytes-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "bytes-converter"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 7,
+      "id": "temperature-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "temperature-converter"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 8,
+      "id": "unit-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "unit-converter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 9,
+      "id": "number-base-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "number-base-converter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 10,
+      "id": "percentage-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 2,
+      "resetIds": [
+        "percentage-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 11,
+      "id": "percentage-change",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 3,
+      "resetIds": [
+        "percentage-change"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 12,
+      "id": "average-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 152,
+      "resetIds": [
+        "average-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 13,
+      "id": "weighted-average",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 2,
+      "resetIds": [
+        "weighted-average"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 14,
+      "id": "ratio-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 4,
+      "resetIds": [
+        "ratio-calculator"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 15,
+      "id": "aspect-ratio",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 72,
+      "resetIds": [
+        "aspect-ratio"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 16,
+      "id": "resolution-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 130,
+      "resetIds": [
+        "resolution-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 17,
+      "id": "dpi-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 41,
+      "resetIds": [
+        "dpi-calculator"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 18,
+      "id": "gcd-lcm",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 15,
+      "resetIds": [
+        "gcd-lcm"
+      ],
+      "durationSeconds": 0.111
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 19,
+      "id": "fraction-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 16,
+      "resetIds": [
+        "fraction-calculator"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 20,
+      "id": "modulo-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "modulo-calculator"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 21,
+      "id": "factorial-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "factorial-calculator"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 22,
+      "id": "prime-checker",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 16,
+      "resetIds": [
+        "prime-checker"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 23,
+      "id": "exponent-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "exponent-calculator"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 24,
+      "id": "logarithm-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "logarithm-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 25,
+      "id": "quadratic-solver",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 17,
+      "resetIds": [
+        "quadratic-solver"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 26,
+      "id": "proportion-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 1,
+      "resetIds": [
+        "proportion-calculator"
+      ],
+      "durationSeconds": 0.043
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 27,
+      "id": "roman-numerals",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 2,
+      "resetIds": [
+        "roman-numerals"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 28,
+      "id": "date-difference",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 61,
+      "resetIds": [
+        "date-difference"
+      ],
+      "durationSeconds": 0.117
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 29,
+      "id": "add-days",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "add-days"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 30,
+      "id": "working-days",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 91,
+      "resetIds": [
+        "working-days"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 31,
+      "id": "week-number",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 36,
+      "resetIds": [
+        "week-number"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 32,
+      "id": "unix-timestamp",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 20,
+      "resetIds": [
+        "unix-timestamp"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 33,
+      "id": "iso-8601-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 20,
+      "resetIds": [
+        "iso-8601-formatter"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 34,
+      "id": "duration-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 28,
+      "resetIds": [
+        "duration-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 35,
+      "id": "color-tools",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 139,
+      "resetIds": [
+        "color-tools"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 36,
+      "id": "contrast-checker",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 239,
+      "resetIds": [
+        "contrast-checker"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 37,
+      "id": "px-to-rem",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "px-to-rem"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 38,
+      "id": "viewport-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "viewport-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 39,
+      "id": "grid-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 40,
+      "resetIds": [
+        "grid-calculator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 40,
+      "id": "spacing-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 33,
+      "resetIds": [
+        "spacing-calculator"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 41,
+      "id": "type-scale",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 48,
+      "resetIds": [
+        "type-scale"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 42,
+      "id": "golden-ratio",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 90,
+      "resetIds": [
+        "golden-ratio"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 43,
+      "id": "clamp-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 47,
+      "resetIds": [
+        "clamp-generator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 44,
+      "id": "responsive-font-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 238,
+      "resetIds": [
+        "responsive-font-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 45,
+      "id": "border-radius",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 33,
+      "resetIds": [
+        "border-radius"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 46,
+      "id": "css-shadow",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 44,
+      "resetIds": [
+        "css-shadow"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 47,
+      "id": "text-shadow-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 33,
+      "resetIds": [
+        "text-shadow-generator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 48,
+      "id": "gradient-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 53,
+      "resetIds": [
+        "gradient-generator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 1,
+      "id": "query-string-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 130,
+      "resetIds": [
+        "query-string-parser"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 2,
+      "id": "query-string-builder",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 32,
+      "resetIds": [
+        "query-string-builder"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 3,
+      "id": "url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 124,
+      "resetIds": [
+        "url-parser"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 4,
+      "id": "utm-builder",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 101,
+      "resetIds": [
+        "utm-builder"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 5,
+      "id": "utm-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 37,
+      "resetIds": [
+        "utm-cleaner"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 6,
+      "id": "semver-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 92,
+      "resetIds": [
+        "semver-parser"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 7,
+      "id": "semver-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "semver-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 8,
+      "id": "chmod-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 101,
+      "resetIds": [
+        "chmod-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 9,
+      "id": "conventional-commit",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 36,
+      "resetIds": [
+        "conventional-commit"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 10,
+      "id": "code-point-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "code-point-converter"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 11,
+      "id": "unicode-inspector",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 121,
+      "resetIds": [
+        "unicode-inspector"
+      ],
+      "durationSeconds": 0.104
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 12,
+      "id": "shuffle-lines",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "shuffle-lines"
+      ],
+      "durationSeconds": 0.131
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 1,
+      "id": "ip-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "ip-converter"
+      ],
+      "durationSeconds": 0.103
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 2,
+      "id": "ip-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "ip-converter"
+      ],
+      "durationSeconds": 0.086
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 3,
+      "id": "subnet-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 162,
+      "resetIds": [
+        "subnet-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 4,
+      "id": "subnet-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 194,
+      "resetIds": [
+        "subnet-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 5,
+      "id": "random-picker",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 34,
+      "resetIds": [
+        "random-picker"
+      ],
+      "durationSeconds": 0.124
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 6,
+      "id": "random-picker",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 23,
+      "resetIds": [
+        "random-picker"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 7,
+      "id": "random-number",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "random-number"
+      ],
+      "durationSeconds": 0.12
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 8,
+      "id": "dice-roller",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 47,
+      "resetIds": [
+        "dice-roller"
+      ],
+      "durationSeconds": 0.139
+    },
+    {
+      "catalogue": "statistics",
+      "caseIndex": 1,
+      "id": "percentile-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 144,
+      "resetIds": [
+        "percentile-calculator"
+      ],
+      "durationSeconds": 0.168
+    },
+    {
+      "catalogue": "statistics",
+      "caseIndex": 2,
+      "id": "percentile-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 141,
+      "resetIds": [
+        "percentile-calculator"
+      ],
+      "durationSeconds": 0.108
+    },
+    {
+      "catalogue": "statistics",
+      "caseIndex": 3,
+      "id": "standard-deviation",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 110,
+      "resetIds": [
+        "standard-deviation"
+      ],
+      "durationSeconds": 0.13
+    },
+    {
+      "catalogue": "statistics",
+      "caseIndex": 4,
+      "id": "statistics-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 443,
+      "resetIds": [
+        "statistics-calculator"
+      ],
+      "durationSeconds": 0.111
+    },
+    {
+      "catalogue": "statistics",
+      "caseIndex": 5,
+      "id": "standard-deviation",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 114,
+      "resetIds": [
+        "standard-deviation"
+      ],
+      "durationSeconds": 0.102
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 1,
+      "id": "discount-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 424,
+      "resetIds": [
+        "discount-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 2,
+      "id": "tip-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 393,
+      "resetIds": [
+        "tip-calculator"
+      ],
+      "durationSeconds": 0.113
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 3,
+      "id": "split-bill",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 546,
+      "resetIds": [
+        "split-bill"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 4,
+      "id": "unit-price",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 415,
+      "resetIds": [
+        "unit-price"
+      ],
+      "durationSeconds": 0.14
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 5,
+      "id": "commission-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 430,
+      "resetIds": [
+        "commission-calculator"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 6,
+      "id": "markup-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 419,
+      "resetIds": [
+        "markup-calculator"
+      ],
+      "durationSeconds": 0.118
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 7,
+      "id": "profit-margin",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 466,
+      "resetIds": [
+        "profit-margin"
+      ],
+      "durationSeconds": 0.107
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 8,
+      "id": "break-even-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 493,
+      "resetIds": [
+        "break-even-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 9,
+      "id": "cpc-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 340,
+      "resetIds": [
+        "cpc-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 10,
+      "id": "cpm-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 370,
+      "resetIds": [
+        "cpm-calculator"
+      ],
+      "durationSeconds": 0.05
+    },
+    {
+      "catalogue": "mock-data",
+      "caseIndex": 1,
+      "id": "mock-json",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 192,
+      "resetIds": [
+        "mock-json"
+      ],
+      "durationSeconds": 0.108
+    },
+    {
+      "catalogue": "mock-data",
+      "caseIndex": 2,
+      "id": "mock-csv",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 33,
+      "resetIds": [
+        "mock-csv"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "mock-data",
+      "caseIndex": 3,
+      "id": "mock-csv",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 20,
+      "resetIds": [
+        "mock-csv"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "mock-data",
+      "caseIndex": 4,
+      "id": "mock-csv",
+      "status": "passed",
+      "extension": "tsv",
+      "outputBytes": 23,
+      "resetIds": [
+        "mock-csv"
+      ],
+      "durationSeconds": 0.103
+    },
+    {
+      "catalogue": "mock-data",
+      "caseIndex": 5,
+      "id": "mock-json",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 56,
+      "resetIds": [
+        "mock-json"
+      ],
+      "durationSeconds": 0.117
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 1,
+      "id": "cursive-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "cursive-text-generator"
+      ],
+      "durationSeconds": 0.133
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 2,
+      "id": "cursive-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "cursive-text-generator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 3,
+      "id": "fancy-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 26,
+      "resetIds": [
+        "fancy-text-generator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 4,
+      "id": "fancy-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "fancy-text-generator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 5,
+      "id": "fancy-to-plain-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "fancy-to-plain-text"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 6,
+      "id": "fancy-to-plain-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "fancy-to-plain-text"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 7,
+      "id": "small-caps-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 24,
+      "resetIds": [
+        "small-caps-text"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 8,
+      "id": "small-caps-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "small-caps-text"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 9,
+      "id": "upside-down-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 18,
+      "resetIds": [
+        "upside-down-text"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 1,
+      "id": "xml-validator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 189,
+      "resetIds": [
+        "xml-validator"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 2,
+      "id": "xml-validator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 198,
+      "resetIds": [
+        "xml-validator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 3,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 54,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 4,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 44,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 5,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 50,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 6,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 53,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 1,
+      "id": "ip-range-to-cidr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 189,
+      "resetIds": [
+        "ip-range-to-cidr"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 2,
+      "id": "ip-range-to-cidr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 182,
+      "resetIds": [
+        "ip-range-to-cidr"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 3,
+      "id": "ip-range-to-cidr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 147,
+      "resetIds": [
+        "ip-range-to-cidr"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 4,
+      "id": "cidr-splitter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 79,
+      "resetIds": [
+        "cidr-splitter"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 5,
+      "id": "cidr-splitter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 12,
+      "resetIds": [
+        "cidr-splitter"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 6,
+      "id": "ipv6-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 269,
+      "resetIds": [
+        "ipv6-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 7,
+      "id": "ipv6-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 302,
+      "resetIds": [
+        "ipv6-calculator"
+      ],
+      "durationSeconds": 0.082
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 8,
+      "id": "git-branch-name",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 19,
+      "resetIds": [
+        "git-branch-name"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 9,
+      "id": "git-branch-name",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 23,
+      "resetIds": [
+        "git-branch-name"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 1,
+      "id": "number-to-words",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 16,
+      "resetIds": [
+        "number-to-words"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 2,
+      "id": "number-to-words",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 26,
+      "resetIds": [
+        "number-to-words"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 3,
+      "id": "electricity-cost-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 338,
+      "resetIds": [
+        "electricity-cost-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 4,
+      "id": "electricity-cost-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 335,
+      "resetIds": [
+        "electricity-cost-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 5,
+      "id": "fuel-cost-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 376,
+      "resetIds": [
+        "fuel-cost-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 6,
+      "id": "fuel-cost-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 388,
+      "resetIds": [
+        "fuel-cost-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 7,
+      "id": "pace-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 405,
+      "resetIds": [
+        "pace-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "everyday-numbers",
+      "caseIndex": 8,
+      "id": "pace-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 399,
+      "resetIds": [
+        "pace-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 1,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 390,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 2,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 543,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 3,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 883,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.085
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 4,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 889,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 5,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 413,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 6,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 432,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 7,
+      "id": "css-blob-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 127,
+      "resetIds": [
+        "css-blob-generator"
+      ],
+      "durationSeconds": 0.256
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 8,
+      "id": "css-blob-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 117,
+      "resetIds": [
+        "css-blob-generator"
+      ],
+      "durationSeconds": 0.105
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 9,
+      "id": "css-blob-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 135,
+      "resetIds": [
+        "css-blob-generator"
+      ],
+      "durationSeconds": 0.095
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 10,
+      "id": "css-pattern-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 220,
+      "resetIds": [
+        "css-pattern-generator"
+      ],
+      "durationSeconds": 0.114
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 11,
+      "id": "css-pattern-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 208,
+      "resetIds": [
+        "css-pattern-generator"
+      ],
+      "durationSeconds": 0.119
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 12,
+      "id": "css-pattern-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 226,
+      "resetIds": [
+        "css-pattern-generator"
+      ],
+      "durationSeconds": 0.098
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 13,
+      "id": "css-pattern-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 221,
+      "resetIds": [
+        "css-pattern-generator"
+      ],
+      "durationSeconds": 0.106
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 14,
+      "id": "mesh-gradient-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 268,
+      "resetIds": [
+        "mesh-gradient-generator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 15,
+      "id": "mesh-gradient-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 636,
+      "resetIds": [
+        "mesh-gradient-generator"
+      ],
+      "durationSeconds": 0.095
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 16,
+      "id": "css-button-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 444,
+      "resetIds": [
+        "css-button-generator"
+      ],
+      "durationSeconds": 0.105
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 17,
+      "id": "css-button-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 444,
+      "resetIds": [
+        "css-button-generator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 18,
+      "id": "glassmorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 338,
+      "resetIds": [
+        "glassmorphism-generator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 19,
+      "id": "glassmorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 332,
+      "resetIds": [
+        "glassmorphism-generator"
+      ],
+      "durationSeconds": 0.107
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 20,
+      "id": "glassmorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 325,
+      "resetIds": [
+        "glassmorphism-generator"
+      ],
+      "durationSeconds": 0.097
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 21,
+      "id": "neumorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 136,
+      "resetIds": [
+        "neumorphism-generator"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 22,
+      "id": "neumorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 148,
+      "resetIds": [
+        "neumorphism-generator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 23,
+      "id": "neumorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 148,
+      "resetIds": [
+        "neumorphism-generator"
+      ],
+      "durationSeconds": 0.117
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 24,
+      "id": "neumorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 148,
+      "resetIds": [
+        "neumorphism-generator"
+      ],
+      "durationSeconds": 0.105
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 25,
+      "id": "neumorphism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 132,
+      "resetIds": [
+        "neumorphism-generator"
+      ],
+      "durationSeconds": 0.095
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 26,
+      "id": "neo-brutalism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 624,
+      "resetIds": [
+        "neo-brutalism-generator"
+      ],
+      "durationSeconds": 0.117
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 27,
+      "id": "neo-brutalism-generator",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 629,
+      "resetIds": [
+        "neo-brutalism-generator"
+      ],
+      "durationSeconds": 0.095
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 1,
+      "id": "ascii-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "ascii-converter"
+      ],
+      "durationSeconds": 0.103
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 2,
+      "id": "ascii-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 2,
+      "resetIds": [
+        "ascii-converter"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 3,
+      "id": "ascii-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "ascii-converter"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 4,
+      "id": "ascii-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 0,
+      "resetIds": [
+        "ascii-converter"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 5,
+      "id": "binary-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 17,
+      "resetIds": [
+        "binary-converter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 6,
+      "id": "binary-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 2,
+      "resetIds": [
+        "binary-converter"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 7,
+      "id": "binary-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 17,
+      "resetIds": [
+        "binary-converter"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 8,
+      "id": "binary-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 4,
+      "resetIds": [
+        "binary-converter"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 9,
+      "id": "octal-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "octal-converter"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 10,
+      "id": "octal-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 2,
+      "resetIds": [
+        "octal-converter"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 11,
+      "id": "octal-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "octal-converter"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 12,
+      "id": "octal-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 4,
+      "resetIds": [
+        "octal-converter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 13,
+      "id": "unicode-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 18,
+      "resetIds": [
+        "unicode-converter"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 14,
+      "id": "unicode-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "unicode-converter"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 15,
+      "id": "unicode-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "unicode-converter"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 16,
+      "id": "unicode-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 12,
+      "resetIds": [
+        "unicode-converter"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 17,
+      "id": "unicode-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "unicode-converter"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 18,
+      "id": "unicode-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 2,
+      "resetIds": [
+        "unicode-converter"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 19,
+      "id": "morse-code",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 31,
+      "resetIds": [
+        "morse-code"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 20,
+      "id": "morse-code",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "morse-code"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 21,
+      "id": "morse-code",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "morse-code"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 22,
+      "id": "morse-code",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 0,
+      "resetIds": [
+        "morse-code"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 23,
+      "id": "rot13",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "rot13"
+      ],
+      "durationSeconds": 0.224
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 24,
+      "id": "rot13",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "rot13"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "text-codecs",
+      "caseIndex": 25,
+      "id": "rot13",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "rot13"
+      ],
+      "durationSeconds": 0.034
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 1,
+      "id": "conversion-rate",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 649,
+      "resetIds": [
+        "conversion-rate"
+      ],
+      "durationSeconds": 0.167
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 2,
+      "id": "conversion-rate",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 647,
+      "resetIds": [
+        "conversion-rate"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 3,
+      "id": "conversion-rate",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 646,
+      "resetIds": [
+        "conversion-rate"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 4,
+      "id": "conversion-rate",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 671,
+      "resetIds": [
+        "conversion-rate"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 5,
+      "id": "ctr-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 644,
+      "resetIds": [
+        "ctr-calculator"
+      ],
+      "durationSeconds": 0.15
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 6,
+      "id": "ctr-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 641,
+      "resetIds": [
+        "ctr-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 7,
+      "id": "ctr-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 677,
+      "resetIds": [
+        "ctr-calculator"
+      ],
+      "durationSeconds": 0.111
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 8,
+      "id": "revenue-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 581,
+      "resetIds": [
+        "revenue-calculator"
+      ],
+      "durationSeconds": 0.19
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 9,
+      "id": "revenue-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 576,
+      "resetIds": [
+        "revenue-calculator"
+      ],
+      "durationSeconds": 0.131
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 10,
+      "id": "revenue-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 623,
+      "resetIds": [
+        "revenue-calculator"
+      ],
+      "durationSeconds": 0.139
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 11,
+      "id": "roas-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 668,
+      "resetIds": [
+        "roas-calculator"
+      ],
+      "durationSeconds": 0.156
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 12,
+      "id": "roas-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 659,
+      "resetIds": [
+        "roas-calculator"
+      ],
+      "durationSeconds": 0.108
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 13,
+      "id": "roas-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 660,
+      "resetIds": [
+        "roas-calculator"
+      ],
+      "durationSeconds": 0.186
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 14,
+      "id": "roi-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 702,
+      "resetIds": [
+        "roi-calculator"
+      ],
+      "durationSeconds": 0.131
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 15,
+      "id": "roi-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 698,
+      "resetIds": [
+        "roi-calculator"
+      ],
+      "durationSeconds": 0.118
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 16,
+      "id": "roi-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 699,
+      "resetIds": [
+        "roi-calculator"
+      ],
+      "durationSeconds": 0.116
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 17,
+      "id": "roi-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 701,
+      "resetIds": [
+        "roi-calculator"
+      ],
+      "durationSeconds": 0.131
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 18,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 904,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 19,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 907,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 20,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 892,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 21,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 887,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 22,
+      "id": "freelance-rate-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 950,
+      "resetIds": [
+        "freelance-rate-calculator"
+      ],
+      "durationSeconds": 0.114
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 23,
+      "id": "freelance-rate-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 941,
+      "resetIds": [
+        "freelance-rate-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 24,
+      "id": "freelance-rate-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 934,
+      "resetIds": [
+        "freelance-rate-calculator"
+      ],
+      "durationSeconds": 0.089
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 25,
+      "id": "freelance-rate-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 993,
+      "resetIds": [
+        "freelance-rate-calculator"
+      ],
+      "durationSeconds": 0.11
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 1,
+      "id": "simple-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 994,
+      "resetIds": [
+        "simple-interest"
+      ],
+      "durationSeconds": 0.121
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 2,
+      "id": "simple-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 991,
+      "resetIds": [
+        "simple-interest"
+      ],
+      "durationSeconds": 0.088
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 3,
+      "id": "simple-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1012,
+      "resetIds": [
+        "simple-interest"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 4,
+      "id": "simple-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 993,
+      "resetIds": [
+        "simple-interest"
+      ],
+      "durationSeconds": 0.125
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 5,
+      "id": "compound-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1041,
+      "resetIds": [
+        "compound-interest"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 6,
+      "id": "compound-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1042,
+      "resetIds": [
+        "compound-interest"
+      ],
+      "durationSeconds": 0.157
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 7,
+      "id": "compound-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1042,
+      "resetIds": [
+        "compound-interest"
+      ],
+      "durationSeconds": 0.112
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 8,
+      "id": "compound-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1060,
+      "resetIds": [
+        "compound-interest"
+      ],
+      "durationSeconds": 0.097
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 9,
+      "id": "compound-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1038,
+      "resetIds": [
+        "compound-interest"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 10,
+      "id": "compound-interest",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1039,
+      "resetIds": [
+        "compound-interest"
+      ],
+      "durationSeconds": 0.102
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 11,
+      "id": "cagr-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 994,
+      "resetIds": [
+        "cagr-calculator"
+      ],
+      "durationSeconds": 0.115
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 12,
+      "id": "cagr-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 993,
+      "resetIds": [
+        "cagr-calculator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 13,
+      "id": "cagr-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 986,
+      "resetIds": [
+        "cagr-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 14,
+      "id": "cagr-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 992,
+      "resetIds": [
+        "cagr-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 15,
+      "id": "inflation-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1057,
+      "resetIds": [
+        "inflation-calculator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 16,
+      "id": "inflation-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1059,
+      "resetIds": [
+        "inflation-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 17,
+      "id": "inflation-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1051,
+      "resetIds": [
+        "inflation-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 18,
+      "id": "inflation-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1088,
+      "resetIds": [
+        "inflation-calculator"
+      ],
+      "durationSeconds": 0.099
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 19,
+      "id": "inflation-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1054,
+      "resetIds": [
+        "inflation-calculator"
+      ],
+      "durationSeconds": 0.095
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 20,
+      "id": "rule-of-72",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1171,
+      "resetIds": [
+        "rule-of-72"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 21,
+      "id": "rule-of-72",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1170,
+      "resetIds": [
+        "rule-of-72"
+      ],
+      "durationSeconds": 0.129
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 22,
+      "id": "rule-of-72",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1172,
+      "resetIds": [
+        "rule-of-72"
+      ],
+      "durationSeconds": 0.104
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 23,
+      "id": "rule-of-72",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1189,
+      "resetIds": [
+        "rule-of-72"
+      ],
+      "durationSeconds": 0.098
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 24,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1738,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.118
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 25,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1733,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.107
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 26,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1739,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 27,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1743,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.109
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 28,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1734,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 29,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1739,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 30,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1732,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 31,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1730,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.098
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 32,
+      "id": "savings-goal",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1731,
+      "resetIds": [
+        "savings-goal"
+      ],
+      "durationSeconds": 0.159
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 33,
+      "id": "sip-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1157,
+      "resetIds": [
+        "sip-calculator"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 34,
+      "id": "sip-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1155,
+      "resetIds": [
+        "sip-calculator"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 35,
+      "id": "sip-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1157,
+      "resetIds": [
+        "sip-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 36,
+      "id": "sip-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1161,
+      "resetIds": [
+        "sip-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "financial-math",
+      "caseIndex": 37,
+      "id": "sip-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1154,
+      "resetIds": [
+        "sip-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 1,
+      "id": "curl-generator",
+      "status": "passed",
+      "extension": "sh",
+      "outputBytes": 71,
+      "resetIds": [
+        "curl-generator"
+      ],
+      "durationSeconds": 0.115
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 2,
+      "id": "curl-generator",
+      "status": "passed",
+      "extension": "sh",
+      "outputBytes": 218,
+      "resetIds": [
+        "curl-generator"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 3,
+      "id": "curl-generator",
+      "status": "passed",
+      "extension": "sh",
+      "outputBytes": 102,
+      "resetIds": [
+        "curl-generator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 4,
+      "id": "fetch-generator",
+      "status": "passed",
+      "extension": "js",
+      "outputBytes": 133,
+      "resetIds": [
+        "fetch-generator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 5,
+      "id": "fetch-generator",
+      "status": "passed",
+      "extension": "js",
+      "outputBytes": 266,
+      "resetIds": [
+        "fetch-generator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 6,
+      "id": "fetch-generator",
+      "status": "passed",
+      "extension": "js",
+      "outputBytes": 161,
+      "resetIds": [
+        "fetch-generator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 7,
+      "id": "axios-generator",
+      "status": "passed",
+      "extension": "js",
+      "outputBytes": 340,
+      "resetIds": [
+        "axios-generator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 8,
+      "id": "axios-generator",
+      "status": "passed",
+      "extension": "js",
+      "outputBytes": 473,
+      "resetIds": [
+        "axios-generator"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 9,
+      "id": "axios-generator",
+      "status": "passed",
+      "extension": "js",
+      "outputBytes": 368,
+      "resetIds": [
+        "axios-generator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 10,
+      "id": "httpie-generator",
+      "status": "passed",
+      "extension": "sh",
+      "outputBytes": 67,
+      "resetIds": [
+        "httpie-generator"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 11,
+      "id": "httpie-generator",
+      "status": "passed",
+      "extension": "sh",
+      "outputBytes": 189,
+      "resetIds": [
+        "httpie-generator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 12,
+      "id": "httpie-generator",
+      "status": "passed",
+      "extension": "sh",
+      "outputBytes": 89,
+      "resetIds": [
+        "httpie-generator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 13,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 206,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.098
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 14,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 246,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.082
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 15,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 277,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 16,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 289,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 17,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 284,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.083
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 18,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 310,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 19,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 282,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 20,
+      "id": "github-url-parser",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 300,
+      "resetIds": [
+        "github-url-parser"
+      ],
+      "durationSeconds": 0.104
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 21,
+      "id": "url-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 38,
+      "resetIds": [
+        "url-cleaner"
+      ],
+      "durationSeconds": 0.106
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 22,
+      "id": "url-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 21,
+      "resetIds": [
+        "url-cleaner"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 23,
+      "id": "url-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 42,
+      "resetIds": [
+        "url-cleaner"
+      ],
+      "durationSeconds": 0.094
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 24,
+      "id": "url-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 27,
+      "resetIds": [
+        "url-cleaner"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 25,
+      "id": "url-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 21,
+      "resetIds": [
+        "url-cleaner"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 26,
+      "id": "url-cleaner",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 24,
+      "resetIds": [
+        "url-cleaner"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "request-tools",
+      "caseIndex": 27,
+      "id": "httpie-generator",
+      "status": "passed",
+      "extension": "sh",
+      "outputBytes": 102,
+      "resetIds": [
+        "httpie-generator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 1,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 496,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.107
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 2,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 496,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 3,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 494,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 4,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 492,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 5,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 491,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 6,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 485,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 7,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 505,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 8,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 489,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 9,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 489,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 10,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 416,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 11,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 455,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 12,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 444,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 13,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 382,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 14,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 383,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 15,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 368,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 16,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 373,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 17,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 378,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 18,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 497,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 19,
+      "id": "amount-in-words",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 379,
+      "resetIds": [
+        "amount-in-words"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 20,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 384,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 21,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 387,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 22,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 388,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 23,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 388,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 24,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 314,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 25,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 316,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 26,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 331,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 27,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 296,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 28,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 321,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.092
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 29,
+      "id": "time-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 298,
+      "resetIds": [
+        "time-calculator"
+      ],
+      "durationSeconds": 0.091
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 30,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 412,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 31,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 414,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 32,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 407,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.1
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 33,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 410,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 34,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 412,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.101
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 35,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 413,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 36,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 411,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 37,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 428,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.093
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 38,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 445,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 39,
+      "id": "vat-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 443,
+      "resetIds": [
+        "vat-calculator"
+      ],
+      "durationSeconds": 0.093
+    }
+  ],
+  "resetCalls": 404,
+  "limitations": [
+    "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+    "No Android/Windows acceptance or security-audit clearance.",
+    "Synthetic local fixture inputs; no clipboard or external-network tool actions."
+  ],
+  "ownedPid": 72436,
+  "binarySha256After": "0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185",
+  "operationCalls": 404,
+  "extraRoundtripCalls": 1,
+  "passedCases": 403,
+  "passedUniqueTools": 236,
+  "durationSeconds": 42.469
+}

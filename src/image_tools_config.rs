@@ -30,6 +30,9 @@ struct Configuration {
     webp_lossless: Option<bool>,
     jpeg_background: Option<[u8; 3]>,
     archive: Option<bool>,
+    threshold_cutoff: Option<u8>,
+    posterize_levels: Option<u16>,
+    solarize_cutoff: Option<u8>,
 }
 impl ImageTools {
     pub fn configure(&mut self, value: serde_json::Value) -> Result<(), String> {
@@ -75,6 +78,9 @@ impl ImageTools {
             .is_some_and(|v| !v.is_finite() || !(-180.0..=180.0).contains(&v))
         {
             return Err("degrees must be between -180 and 180.".into());
+        }
+        if c.posterize_levels.is_some_and(|v| !(2..=256).contains(&v)) {
+            return Err("posterize_levels must be between 2 and 256.".into());
         }
         if c.quality.is_some_and(|v| !(1..=100).contains(&v)) {
             return Err("quality must be between 1 and 100.".into());
@@ -123,7 +129,10 @@ impl ImageTools {
             watermark_margin,
             watermark_position,
             watermark_color,
-            archive
+            archive,
+            threshold_cutoff,
+            posterize_levels,
+            solarize_cutoff
         );
         if let Some(format) = format {
             self.options.format = format;

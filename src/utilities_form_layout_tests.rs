@@ -447,3 +447,182 @@ fn result_reuse_is_offered_only_for_a_compatible_next_input() {
         }
     }
 }
+
+#[test]
+fn desktop_result_columns_keep_full_height_inputs_footer_and_drafts_separate() {
+    for id in ["mesh-gradient-generator", "uppercase"] {
+        // 1280x900 native points at the application's standard125% zoom.
+        let mut harness = fixture(1280.0, 900.0, false, false);
+        harness.ctx.set_zoom_factor(1.25);
+        harness.state_mut().utilities.select(id).unwrap();
+        if id == "uppercase" {
+            harness
+                .state_mut()
+                .utilities
+                .set_input("A readable result".into(), Parameters::new())
+                .unwrap();
+        }
+        harness.run_steps(3);
+        harness
+            .get_by_role_and_label(Role::Button, "Run tool")
+            .click();
+        harness.run_steps(1);
+        finish_job(&mut harness);
+        let panel = clip(&harness, "utility-result-panel", id);
+        let body = clip(&harness, "utility-body-clip", id);
+        let form = clip(&harness, "utility-form-clip", id);
+        let footer = clip(&harness, "utility-footer-clip", id);
+        assert!(
+            form.right() <= panel.left() + 1.0,
+            "Inputs belong beside results: {form:?} {panel:?}"
+        );
+        assert!(
+            form.height() >= body.height() - 2.0,
+            "Inputs keep the full height"
+        );
+        assert!(panel.height() >= body.height() - 2.0);
+        assert!(
+            panel.bottom() <= footer.top() + 0.5,
+            "Result panel must not extend into footer: {panel:?} {footer:?}"
+        );
+        assert!(
+            footer.contains_rect(
+                harness
+                    .get_by_role_and_label(Role::Button, "Run tool")
+                    .rect()
+            )
+        );
+        let session = &harness.state().utilities.sessions[id];
+        let saved = (
+            session.input.clone(),
+            session.parameters.clone(),
+            session.output.clone(),
+        );
+        let result_edge = egui::pos2(panel.left(), panel.center().y);
+        let candidates: Vec<_> = harness
+            .query_all_by_role_and_label(Role::Splitter, "Resize panel")
+            .filter(|node| node.rect().expand(4.0).contains(result_edge))
+            .collect();
+        assert_eq!(
+            candidates.len(),
+            1,
+            "Exactly one splitter must cover result edge {result_edge:?}"
+        );
+        candidates[0].increment_accesskit();
+        drop(candidates);
+        harness.run_steps(4);
+        let resized = clip(&harness, "utility-result-panel", id);
+        assert!((resized.width() - panel.width()).abs() > 1.0);
+        assert_eq!(clip(&harness, "utility-footer-clip", id), footer);
+        let session = &harness.state().utilities.sessions[id];
+        assert_eq!(
+            (
+                session.input.clone(),
+                session.parameters.clone(),
+                session.output.clone()
+            ),
+            saved
+        );
+        if id == "mesh-gradient-generator" {
+            let canvas = harness
+                .state()
+                .utilities
+                .design_canvas
+                .expect("Fixed native preview canvas");
+            assert!(resized.contains_rect(canvas));
+            assert!(!canvas.intersects(clip(&harness, "utility-form-clip", id)));
+            assert!(!canvas.intersects(footer));
+        } else {
+            visible_control(&mut harness, Role::Button, "Copy result");
+            visible_control(&mut harness, Role::Button, "Save result");
+            assert_eq!(
+                harness
+                    .get_by_role_and_label(Role::MultilineTextInput, "Result")
+                    .value()
+                    .as_deref(),
+                Some("A READABLE RESULT")
+            );
+        }
+    }
+}
+
+#[test]
+fn desktop_tab_order_reaches_inputs_then_result_actions_then_run() {
+    let mut harness = fixture(1280.0, 900.0, false, false);
+    harness.ctx.set_zoom_factor(1.25);
+    harness.state_mut().utilities.select("uppercase").unwrap();
+    harness
+        .state_mut()
+        .utilities
+        .set_input("Keyboard workflow".into(), Parameters::new())
+        .unwrap();
+    harness.run_steps(3);
+    harness
+        .get_by_role_and_label(Role::Button, "Run tool")
+        .click();
+    harness.run_steps(1);
+    finish_job(&mut harness);
+    harness
+        .get_by_role_and_label(Role::Button, "All utilities")
+        .focus();
+    harness.run_steps(2);
+    let input_label = core::find("uppercase").unwrap().input_label;
+    let mut input_seen = false;
+    let mut copy_seen = false;
+    let mut run_seen = false;
+    for _ in 0..24 {
+        harness.key_press(egui::Key::Tab);
+        harness.run_steps(2);
+        if harness
+            .get_by_role_and_label(Role::MultilineTextInput, input_label)
+            .is_focused()
+        {
+            input_seen = true;
+        }
+        if harness
+            .get_by_role_and_label(Role::Button, "Copy result")
+            .is_focused()
+        {
+            assert!(input_seen, "Input must precede result actions");
+            copy_seen = true;
+        }
+        if harness
+            .get_by_role_and_label(Role::Button, "Run tool")
+            .is_focused()
+        {
+            assert!(copy_seen, "Result actions must precede the pinned footer");
+            run_seen = true;
+            break;
+        }
+    }
+    assert!(
+        input_seen && copy_seen && run_seen,
+        "All three regions must be keyboard reachable"
+    );
+}
+
+#[test]
+fn mobile_design_copy_and_save_preserve_touch_height() {
+    let mut harness = fixture(360.0, 640.0, true, true);
+    harness
+        .state_mut()
+        .utilities
+        .select("palette-generator")
+        .unwrap();
+    harness.run_steps(3);
+    harness
+        .get_by_role_and_label(Role::Button, "Run tool")
+        .click();
+    harness.run_steps(1);
+    finish_job(&mut harness);
+    for label in ["Copy result", "Save result"] {
+        assert!(
+            harness
+                .get_by_role_and_label(Role::Button, label)
+                .rect()
+                .height()
+                >= 48.0,
+            "{label} needs a48pt touch target"
+        );
+    }
+}

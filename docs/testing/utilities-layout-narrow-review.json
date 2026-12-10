@@ -1,0 +1,112 @@
+{
+  "review_date": "2026-12-11",
+  "status": "scoped_visual_pass",
+  "profile": "narrow-dark",
+  "source_manifest": {
+    "path": "artifacts/utilities-layout-visual-01/manifest.json",
+    "sha256": "91011125b4dd859720c45d7c9ebd6e8730dfccde60ad306c656b0e13e93cf1b7"
+  },
+  "reviewed_unique_images": 5,
+  "scope": "Five unique synthetic GPU screenshots for uppercase and amount-in-words at a360x640 logical viewport, rendered as450x800 pixels at125%. Duplicate anchors sharing the same PNG were not counted as additional images.",
+  "findings": [
+    "Compact titles and header actions remain readable.",
+    "Options and result actions fit without horizontal overflow or footer overlap.",
+    "Long words summary wraps and keeps aligned supporting values.",
+    "The raw amount-in-words result is a visible excerpt rather than the entire JSON, as expected for the bounded scrollable editor."
+  ],
+  "acceptance": {
+    "captured_narrow_layouts": true,
+    "all_236_tool_forms": false,
+    "side_by_side_desktop_layout": false,
+    "native_clicks_keyboard_or_scroll": false,
+    "package_or_release": false
+  },
+  "limitations": [
+    "This visual review does not resolve the separate test-only geometry assertion under investigation.",
+    "Scroll positions intentionally crop earlier/later body content; screenshots do not establish actual pointer/keyboard scrolling.",
+    "The source manifest reports fixture and result-action reachability checks; no tests or builds were run by this reviewer.",
+    "Only the two named tools and five retained images are covered."
+  ],
+  "images": [
+    {
+      "file": "artifacts/utilities-layout-visual-01/narrow-dark-uppercase-00.png",
+      "sha256": "c96c5ddff7af8dccf0b07ccde58fb427445a594ac4a5304f03a49906495f31cc",
+      "bytes": 25436,
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ],
+      "review_method": "Individually viewed with view_image",
+      "finding": "Compact header actions and title fit. Input label and the complete sample editor are legible. Import, empty Result guidance and the fixed Run action are visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/utilities-layout-visual-01/narrow-dark-uppercase-03.png",
+      "sha256": "22e4c25d84347c1c29f2a9026d1a26f47b817195b972bfcf6238cdc6e4f03a4f",
+      "bytes": 28302,
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "Individually viewed with view_image",
+      "finding": "The result card shows Copy result, Save result and Use as input in one readable row. The complete short uppercase result is visible above the footer. Top header controls are partly outside the viewport due to the recorded scroll position.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/utilities-layout-visual-01/narrow-dark-amount-in-words-00.png",
+      "sha256": "b10e97f42089d6548f4f75c6b6d4cb45c3296ec35bce158457db5d736d657812",
+      "bytes": 30815,
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "form-top",
+        "run-action"
+      ],
+      "review_method": "Individually viewed with view_image",
+      "finding": "The Amount field, Number grouping and Currency labels selectors fit within the narrow options card with visible labels/current values. Header and fixed Run action are legible. More content continues below the scroll viewport.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/utilities-layout-visual-01/narrow-dark-amount-in-words-02.png",
+      "sha256": "80ba4ac7d818104949032f9f5158c973e3511e9463d7b6b845913449f2edf90a",
+      "bytes": 35117,
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "result-overview"
+      ],
+      "review_method": "Individually viewed with view_image",
+      "finding": "The words summary wraps naturally without horizontal overflow. Amount/currency/numbering values align in two columns. Copy words, Copy result and Save result fit above the footer; the raw result editor is below this anchor.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/utilities-layout-visual-01/narrow-dark-amount-in-words-03.png",
+      "sha256": "db114b7211e96eeaa55a04ab281e839dfb26ff5cb4a9e903cde2ccc7e33dd4b6",
+      "bytes": 46426,
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "Individually viewed with view_image",
+      "finding": "The complete main words summary and three result actions remain visible. A selectable raw-result excerpt is visible in its bounded editor; its contents are scrolled/clipped, so this image does not show the full JSON. Footer remains separate.",
+      "blocking_visual_issue_observed": false
+    }
+  ]
+}

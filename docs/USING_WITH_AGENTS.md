@@ -56,7 +56,7 @@ Full engine/control references remain in the sibling projects:
 | `app.image_tools.browse` | `{}` | Open the Image tools library, preserving the queue and photo-editor session |
 | `app.image_tools.open` | `{id}` | Select an image task; no file is decoded or written |
 | `app.image_tools.add` | `{paths:[string]}` | Stage up to 64 explicitly supplied image paths; no folder enumeration |
-| `app.image_tools.configure` | typed option object | Atomically validate options such as `format`, `quality`, `width`, `height`, `fit`, `percent_mode`, `percent`, crop coordinates, watermark text and `archive`; unknown keys are rejected |
+| `app.image_tools.configure` | typed option object | Atomically validate options such as `format`, `quality`, `width`, `height`, `fit`, `percent_mode`, `percent`, crop coordinates, watermark text, `threshold_cutoff`/`solarize_cutoff` (0–255), `posterize_levels` (2–256) and `archive`; unknown keys are rejected |
 | `app.image_tools.preview` | `{}` | Start the same bounded worker used by Preview; poll inspect until `busy` is false |
 | `app.image_tools.export` | `{path}` | Save a new file, a batch into an existing chosen folder, or a new ZIP when `archive:true`; never overwrite an existing destination |
 | `app.image_tools.inspect` | `{}` | Inspect visibility, selected task, queue statuses, saved basenames, preview presence and busy/dirty state |

@@ -136,7 +136,7 @@ photo editor. Preserve both sessions when switching. Hide editor document tabs
 while the tools pane is active, and route its Open command and drops into the
 image queue rather than importing into the hidden editor.
 
-Group the image library into Convert, Transform and Inspect, with individual
+Group the image library into Convert, Transform, Effects and Inspect, with individual
 bordered tool cards and visible keyboard focus. A selected task has a compact
 title/return row, bounded file queue, clearly labeled options and a prominent
 fit preview. Use a checkerboard to show transparency. Keep Preview and Save a
@@ -179,8 +179,14 @@ with Clear filters and an explanatory empty state. Files & media links open the
 existing PDF Tools, Images, Video and Compress workspaces; they are not duplicate
 utility implementations or additional items in the 236-tool count.
 
-The selected tool occupies one aligned form with a category icon/title header,
-description, input, options and result. Secondary actions use outlined 36-point
+The selected tool has a compact icon/title header and a short description.
+Keep additional explanation under About this tool. Use smaller desktop header
+actions while retaining 48-point mobile targets. Completed results sit beside
+inputs in a resizable right pane when at least 760 points of content width are
+available; inputs and results scroll independently. Narrow windows keep the
+stacked layout. Register keyboard focus in reading order: inputs, options,
+result actions, then the fixed Run footer. Resizing must preserve drafts and
+keep native preview content inside the result pane. Secondary actions use outlined 36-point
 controls on desktop and 48-point controls on mobile. Editors share padded neutral
 surfaces, with consistent label spacing and visible focus outlines. Keep one **Run tool** primary action in a separate fixed footer;
 clip the scrolling body above it and preserve keyboard reading order. Use
@@ -206,12 +212,15 @@ The canvas rectangle must remain clipped to the result pane after resizing.
 Amount in Words leads with the complete wrapped phrase, followed by numeric
 context; **Copy words** copies only that phrase without replacing full JSON export.
 
-The latest scoped form checks passed **69 Utilities tests** and **16 Design GPU
+The earlier scoped form checks passed **69 Utilities tests** and **16 Design GPU
 cases** (eight generators in desktop light/narrow dark at 125%). The
 [primary](docs/testing/design-resize-visual-review-primary.json) and
 [secondary visual reviews](docs/testing/design-resize-visual-review-secondary.json)
 cover actual retained images. They verify form layout, not native HTML/CSS preview
 rendering, mouse-driven divider behavior, export dialogs or release acceptance.
+The [current layout receipt](docs/testing/utilities-layout-validation.json) records
+the subsequent compact headers, desktop columns, keyboard checks and native
+light/dark preview review, including the retained startup timeout.
 
 On phones and windows below 720 points, omit the navigation rail and show one
 scrollable page at a time: the library with wrapped category controls, or the

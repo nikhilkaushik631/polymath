@@ -1,0 +1,71 @@
+{
+  "status": "failed",
+  "scope": "Render all eight Design tools in the real Mac app without global input.\n\nTyped fixture dispatch, actual native WebView readiness and owned-window capture\nonly. This does not verify clicks, keyboard, file pickers or every option. Existing\ncapture/AX permissions are used; no permissions or global settings are changed.\n",
+  "binarySha256": "0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185",
+  "scriptSha256": "5b3fb0cd75b2f4f0b2ac31c79df98144dbeec64ccb95fd81e40e7928ba03a01b",
+  "checks": [
+    {
+      "id": "palette-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": null,
+        "native": {
+          "ready": false,
+          "visible": false
+        }
+      }
+    }
+  ],
+  "captures": [
+    {
+      "path": "palette-generator-light.png",
+      "sha256": "8e17ad33f65e4b8651679433ece0972bc2026c0a603d5d056dbe140d0b596765",
+      "review": "pending"
+    }
+  ],
+  "nativeInputPosted": false,
+  "resize": {
+    "requestedSize": {
+      "width": 1280,
+      "height": 900
+    },
+    "status": "ready",
+    "fullscreenState": "false",
+    "bounds": {
+      "X": 80,
+      "Y": 80,
+      "Height": 932,
+      "Width": 1280
+    },
+    "reason": "Owned window sized and raised",
+    "hitPid": 72094,
+    "sizeResult": 0,
+    "positionResult": 0,
+    "frontmostPid": 72094
+  },
+  "resizeAttempts": [
+    {
+      "requestedSize": {
+        "width": 1280,
+        "height": 900
+      },
+      "status": "ready",
+      "fullscreenState": "false",
+      "bounds": {
+        "X": 80,
+        "Y": 80,
+        "Height": 932,
+        "Width": 1280
+      },
+      "reason": "Owned window sized and raised",
+      "hitPid": 72094,
+      "sizeResult": 0,
+      "positionResult": 0,
+      "frontmostPid": 72094
+    }
+  ],
+  "activeCase": "css-blob-generator-light",
+  "error": "Design preview readiness: css-blob-generator-light",
+  "seconds": 28.38
+}

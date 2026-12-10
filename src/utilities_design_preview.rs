@@ -401,7 +401,18 @@ fn css_document(id: &str, css: &str, width: f32, dark: bool) -> Result<HtmlPrevi
             let w = pixels(css, "width", 32.0, 1024.0)?;
             let h = pixels(css, "height", 32.0, 1024.0)?;
             let factor = ((layout_width - 48.0) / w).min(280.0 / h).min(1.0);
-            let markup = format!("<div class=\"demo-center\"><div style=\"width:{}px;height:{}px;position:relative\"><div class=\"polymath-blob\" style=\"transform:scale({});transform-origin:top left\"></div></div></div><p class=\"demo-note\">{} × {} CSS px · Preview {}%</p>", fmt(w * factor), fmt(h * factor), fmt(factor), fmt(w), fmt(h), fmt(factor * 100.0));
+            // Fit the unchanged generated element as a single vector viewport.
+            // A fixed 280px shape can exceed the host's resizable result pane;
+            // flex leaves its actual remaining height after wrapping labels.
+            extra.push_str(&format!(r#"
+body {{ min-height:0; }}
+.preview-root.demo-fit-viewport {{ width:100%; height:100vh; min-height:180px; transform:none; display:flex; flex-direction:column; }}
+.demo-fit-viewport > .demo-title,.demo-fit-viewport > .demo-note {{ flex-shrink:0; }}
+.demo-fit-stage {{ display:flex; align-items:center; justify-content:center; flex:1 1 0; min-height:32px; margin:0 0 12px; }}
+.demo-fit-stage svg {{ display:block; width:100%; height:100%; max-width:{w}px; max-height:{h}px; }}
+.demo-fit-viewport > .demo-note:last-child {{ margin-bottom:0; }}
+"#));
+            let markup = format!("<div class=\"demo-fit-stage\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {} {}\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"Generated organic shape\"><foreignObject width=\"{}\" height=\"{}\"><div xmlns=\"http://www.w3.org/1999/xhtml\" class=\"polymath-blob\"></div></foreignObject></svg></div><p class=\"demo-note\">{} × {} CSS px · Fitted preview</p>", fmt(w),fmt(h),fmt(w),fmt(h),fmt(w),fmt(h));
             ("Organic rounded shape", "Elliptical corners use the exported CSS normalization.", markup, h * factor + 140.0)
         }
         "css-pattern-generator" => ("Repeating pattern", "The pattern is rendered from the exported CSS at its stated pixel pitch.", "<div class=\"polymath-pattern demo-field\" aria-label=\"Generated repeating pattern\"></div>".into(), 340.0),
@@ -458,6 +469,11 @@ fn css_document(id: &str, css: &str, width: f32, dark: bool) -> Result<HtmlPrevi
     let muted = theme_hex(chrome.muted);
     let rule = theme_hex(chrome.line);
     let height = (layout_height * scale).ceil();
+    let fit_class = if id == "css-blob-generator" {
+        " demo-fit-viewport"
+    } else {
+        ""
+    };
     let html = format!(
         r#"<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -482,7 +498,7 @@ body {{ margin:0; width:100%; min-height:{height}px; }}
 .demo-panel-area {{ padding:36px; background:{surface}; }}
 .demo-panel-area p {{ margin:0 0 16px; color:{muted}; }}
 @media (max-width:599px) {{ .demo-grid {{ grid-template-columns:1fr; }} }}
-{extra}</style></head><body><main class="preview-root" tabindex="-1"><h1 class="demo-title">{title}</h1><p class="demo-note">{note}</p>{markup}</main></body></html>
+{extra}</style></head><body><main class="preview-root{fit_class}" tabindex="-1"><h1 class="demo-title">{title}</h1><p class="demo-note">{note}</p>{markup}</main></body></html>
 "#
     );
     if html.len() > MAX_HTML_BYTES || height > MAX_PREVIEW_HEIGHT {
@@ -662,6 +678,72 @@ mod tests {
                 rule_body(css, selector).unwrap()
             )));
         }
+    }
+
+    #[test]
+    fn blob_uses_remaining_viewport_without_changing_export_geometry_or_scroll_policy() {
+        let catalogue = fixtures();
+        for case in catalogue["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|case| case["id"] == "css-blob-generator")
+        {
+            let css = case["expected"]["text"].as_str().unwrap();
+            let w = pixels(css, "width", 32.0, 1024.0).unwrap();
+            let h = pixels(css, "height", 32.0, 1024.0).unwrap();
+            for width in [160.0, 320.0, 1024.0] {
+                let preview = css_document("css-blob-generator", css, width, false).unwrap();
+                assert!(
+                    preview
+                        .html
+                        .contains("class=\"preview-root demo-fit-viewport\"")
+                );
+                assert!(
+                    preview
+                        .html
+                        .contains(&format!("viewBox=\"0 0 {} {}\"", fmt(w), fmt(h)))
+                );
+                assert!(preview.html.contains(&format!(
+                    "<foreignObject width=\"{}\" height=\"{}\">",
+                    fmt(w),
+                    fmt(h)
+                )));
+                assert!(
+                    preview
+                        .html
+                        .contains("preserveAspectRatio=\"xMidYMid meet\"")
+                );
+                assert!(
+                    preview
+                        .html
+                        .contains("height:100vh; min-height:180px; transform:none; display:flex")
+                );
+                assert!(preview.html.contains("flex:1 1 0; min-height:32px"));
+                assert!(preview.html.contains("overflow-y:auto"));
+                assert!(!preview.html.contains("style=\"transform:scale("));
+                assert!(
+                    preview
+                        .html
+                        .contains(&format!("<style id=\"generated-css\">{css}</style>"))
+                );
+            }
+        }
+        let button = catalogue["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["id"] == "css-button-generator")
+            .unwrap();
+        let button = css_document(
+            "css-button-generator",
+            button["expected"]["text"].as_str().unwrap(),
+            320.0,
+            false,
+        )
+        .unwrap();
+        assert!(!button.html.contains("demo-fit-viewport"));
+        assert!(button.html.contains("overflow-y:auto"));
     }
 
     #[test]

@@ -1,0 +1,250 @@
+{
+  "review_date": "2026-12-11",
+  "status": "scoped_visual_pass",
+  "profile": "narrow-dark",
+  "source_manifest": {
+    "path": "artifacts/image-effects-visual-01/manifest.json",
+    "sha256": "b38bd52d541b0ee5696cfc9cffa327228df99a608483fb3fdd26993233c434b7"
+  },
+  "reviewed_image_count": 15,
+  "tools": [
+    "grayscale-image",
+    "invert-image",
+    "threshold-image",
+    "posterize-image",
+    "solarize-image"
+  ],
+  "scope": "All 15 retained 360x640 narrow-dark synthetic GPU captures: top, Original and Result for each of five image effects. The reviewer did not launch the native app or execute tests/builds.",
+  "summary": [
+    "Titles, descriptions and visible parameter controls are legible and fit the narrow content area.",
+    "All 10 Original/Result anchors show the complete preview above the fixed action bar.",
+    "Preview mode selection is clear; every Result visibly differs from Original.",
+    "The Preview changes and Save a copy actions remain visible, with readable dark text on the gold primary action."
+  ],
+  "acceptance": {
+    "captured_narrow_layouts": true,
+    "exact_exported_pixels": false,
+    "all_options_and_error_states": false,
+    "native_input_and_pickers": false,
+    "full_app_embedding": false,
+    "release_or_dmg": false
+  },
+  "limitations": [
+    "Only three captured scroll anchors per tool are reviewed; lower descriptions, expanded output details and every parameter value are not exhaustively visually inspected.",
+    "Enlarged tiny image previews are interpolated. Exact threshold binary values, posterize levels and alpha bytes require independent decoded-output assertions.",
+    "Pointer, keyboard, scrolling, file-picker and export interactions require the separate native harness.",
+    "Desktop/light images are reviewed separately by the parent. This receipt does not promote tool counts or complete reference parity."
+  ],
+  "images": [
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-grayscale-image-top.png",
+      "sha256": "d0aa3fddab7160e50096320d153e30d010bf3bceb24782b4a9d1f127ed35d2b2",
+      "bytes": 61824,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "grayscale-image",
+      "anchor": "top",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Back navigation and full-width title occupy separate rows. Description, compact single-file queue and visible Options area are readable. Both footer actions fit without overlap. Effect explanation wraps clearly in the Options card.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-grayscale-image-original.png",
+      "sha256": "6644ca49d7b378664cd4a3d6e1464285515aa44a4b36f58aa8b6fd9127d95cc4",
+      "bytes": 48407,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "grayscale-image",
+      "anchor": "original",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Original tab is selected; all three preview-mode buttons and the complete original image canvas fit above the fixed footer. Transparency checkerboard remains visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-grayscale-image-result.png",
+      "sha256": "14d2ca65d681ab70c7acdb0a14bdfa148840dc80fa377bdf75ba86389f062bdf",
+      "bytes": 65730,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "grayscale-image",
+      "anchor": "result",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Result tab is selected; the complete output canvas and both footer actions are visible. The visible output is monochrome with a retained transparent checkerboard region.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-invert-image-top.png",
+      "sha256": "747b84217f079ef0820525ef88f047f0032b3bd5db16d9c3981127a99e384cc9",
+      "bytes": 56272,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "invert-image",
+      "anchor": "top",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Back navigation and full-width title occupy separate rows. Description, compact single-file queue and visible Options area are readable. Both footer actions fit without overlap. Effect explanation wraps clearly in the Options card.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-invert-image-original.png",
+      "sha256": "8e579a0c74f644bfe1da9a52548d312a59fc858c3d5cf9452ebbcbc5e539f3cb",
+      "bytes": 48401,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "invert-image",
+      "anchor": "original",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Original tab is selected; all three preview-mode buttons and the complete original image canvas fit above the fixed footer. Transparency checkerboard remains visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-invert-image-result.png",
+      "sha256": "8fe412eb6095bbbc720eb9889555ea7eda61a04d0babb707ed31711ab1a4bed1",
+      "bytes": 48134,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "invert-image",
+      "anchor": "result",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Result tab is selected; the complete output canvas and both footer actions are visible. The visible output is a color negative and remains distinct from Original.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-threshold-image-top.png",
+      "sha256": "6e196d1e4d54a604a2aa090f2ed2ef3836fcc354247401975c52309ede4396ae",
+      "bytes": 51944,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "threshold-image",
+      "anchor": "top",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Back navigation and full-width title occupy separate rows. Description, compact single-file queue and visible Options area are readable. Both footer actions fit without overlap. Cutoff label, slider and current value 128 are fully visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-threshold-image-original.png",
+      "sha256": "7f2b99e6a632e8536dee3e32a5c40f31bffbdf919a99d259a4e89f5ab8bd9458",
+      "bytes": 48274,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "threshold-image",
+      "anchor": "original",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Original tab is selected; all three preview-mode buttons and the complete original image canvas fit above the fixed footer. Transparency checkerboard remains visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-threshold-image-result.png",
+      "sha256": "d82b6392018f70461c4cf7f5965a8fe2788ee5d4e4c99fd73c7ab15733905760",
+      "bytes": 49644,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "threshold-image",
+      "anchor": "result",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Result tab is selected; the complete output canvas and both footer actions are visible. The visible output divides into black/white regions; display interpolation visibly softens the enlarged tiny-fixture boundary. This does not establish exported pixel values.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-posterize-image-top.png",
+      "sha256": "561d9463565c620a82274dbbafbd84bdade21edf23f4e89bd661a6c22428c62e",
+      "bytes": 50739,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "posterize-image",
+      "anchor": "top",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Back navigation and full-width title occupy separate rows. Description, compact single-file queue and visible Options area are readable. Both footer actions fit without overlap. Levels-per-channel label, slider and current value 4 are fully visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-posterize-image-original.png",
+      "sha256": "308c81987ced477abd4c34757854c1ba7b67cf211376afea91a1f934008bef30",
+      "bytes": 48266,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "posterize-image",
+      "anchor": "original",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Original tab is selected; all three preview-mode buttons and the complete original image canvas fit above the fixed footer. Transparency checkerboard remains visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-posterize-image-result.png",
+      "sha256": "7b6e4c9eed61fd10f06a2f82c12e7008d351401ba90fcabd783698ff6383ab13",
+      "bytes": 45321,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "posterize-image",
+      "anchor": "result",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Result tab is selected; the complete output canvas and both footer actions are visible. The visible output shows reduced color bands, distinct from Original.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-solarize-image-top.png",
+      "sha256": "311c157844c19f0bf8b9131d1901a980db891df28f8e9df1f95f4a8b496cf712",
+      "bytes": 49813,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "solarize-image",
+      "anchor": "top",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Back navigation and full-width title occupy separate rows. Description, compact single-file queue and visible Options area are readable. Both footer actions fit without overlap. Cutoff label, slider and current value 128 are fully visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-solarize-image-original.png",
+      "sha256": "b43d27b2ad89b8cb225281c08edcac00e835e463f9a997d73e64ec68bd8b0fbc",
+      "bytes": 48245,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "solarize-image",
+      "anchor": "original",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Original tab is selected; all three preview-mode buttons and the complete original image canvas fit above the fixed footer. Transparency checkerboard remains visible.",
+      "blocking_visual_issue_observed": false
+    },
+    {
+      "file": "artifacts/image-effects-visual-01/narrow-dark-solarize-image-result.png",
+      "sha256": "85bcf18794811bcbcc8ece571ef32fa5c18bf0c5a408808521d53c3d3b9d10ae",
+      "bytes": 48000,
+      "pixels": [
+        360,
+        640
+      ],
+      "tool": "solarize-image",
+      "anchor": "result",
+      "review_method": "Individually viewed using view_image",
+      "finding": "Result tab is selected; the complete output canvas and both footer actions are visible. The visible output shows partially inverted color transitions, distinct from Original.",
+      "blocking_visual_issue_observed": false
+    }
+  ]
+}

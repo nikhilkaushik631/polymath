@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_visual_pass",
+  "reviewer": "root",
+  "sourceManifest": "artifacts/utilities-layout-visual-01/manifest.json",
+  "scope": "Individually viewed all five unique desktop-light GPU screenshots for uppercase and amount-in-words at the retained 960 logical-point width. This profile exercises stacked forms, not the new wider side columns.",
+  "findings": [
+    "Compact headings leave more room for inputs; current category is outlined in the navigation rail.",
+    "All four file/media workspace shortcuts fit in the visible rail.",
+    "Uppercase input and resulting text fit; Copy, Save and Use as input remain grouped.",
+    "Amount in Words shows the complete phrase and aligned numeric context above exact JSON output.",
+    "Scrolled JSON excerpts and partially scrolled headings remain clipped above the fixed Run footer."
+  ],
+  "limitations": [
+    "No native OS interaction, clipboard, file picker or every option tested by screenshot review.",
+    "Only visible JSON excerpts were reviewed; complete output checks are separate."
+  ],
+  "images": [
+    {
+      "path": "artifacts/utilities-layout-visual-01/desktop-light-amount-in-words-00.png",
+      "sha256": "2e4ab95208dbb20ec0ba135a9585d0f0544aa6e5a02f3b0aef5eaaf4ba99a473"
+    },
+    {
+      "path": "artifacts/utilities-layout-visual-01/desktop-light-amount-in-words-02.png",
+      "sha256": "52275e783b7e57b20ec3c06358b3c598c87976fa2631c67310011cfebd41d0a6"
+    },
+    {
+      "path": "artifacts/utilities-layout-visual-01/desktop-light-amount-in-words-03.png",
+      "sha256": "3a8e57d0c2e40d5c2eae72b5d832ac326cd09ccf7d3ae0c00ef68e40cb710973"
+    },
+    {
+      "path": "artifacts/utilities-layout-visual-01/desktop-light-uppercase-00.png",
+      "sha256": "fe1cc18ace559386d7c5fe1064cc463a9b9e795142623f2292b9569d9bf0e2d6"
+    },
+    {
+      "path": "artifacts/utilities-layout-visual-01/desktop-light-uppercase-03.png",
+      "sha256": "6cb2e6a4bb045f72372b170fa8d84fc74d845e838d759840eacb31436ecd4b3e"
+    }
+  ]
+}

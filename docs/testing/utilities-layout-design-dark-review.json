@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-11",
+  "status": "passed_for_visible_scope",
+  "reviewer": "mac_release_plan",
+  "scope": "Individual visual review of eight dark-theme owned-window captures from the real Mac app. Side-by-side form/result layout, visible content, action labels and footer separation only.",
+  "sourceReport": {
+    "path": "artifacts/utilities-design-render/run-yy9e_7n7/report.json",
+    "sha256": "877ea8663c58517f5e2c07a3096534a8804537031ff412f260f9438efda5555b",
+    "status": "passed",
+    "checksPassed": 16,
+    "binarySha256": "0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185",
+    "scriptSha256": "70d0e8a8f8c79356997b39ecbfaf515c4ae27c6357111467e8eeb870d9fb46c9",
+    "nativeInputPosted": false,
+    "windowBounds": {
+      "X": 80,
+      "Y": 80,
+      "Height": 932,
+      "Width": 1280
+    }
+  },
+  "commonFindings": [
+    "Tool title, category icon, descriptive text and visible controls are readable in the middle form column.",
+    "Result mode controls and Copy result / Save result occupy separate toolbar rows. No Save result label is split in these eight captures.",
+    "The form and result remain side by side with distinct boundaries; visible native preview content does not paint over the fixed Run tool footer.",
+    "The Design navigation row is visibly selected, and PDF Tools, Images, Video and Compress links fit in the visible rail.",
+    "No blocking clipping, overlapping actions or unreadable visible labels were found in these eight captures."
+  ],
+  "images": [
+    {
+      "tool": "palette-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/palette-generator-dark.png",
+      "sha256": "5c00d5da51f6130098d5eeab8a0b6f90fc62b89875bafe5f49a55d73ebb713cd",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Both color swatches and their HEX/RGB labels are fully visible.",
+        "Preview/JSON controls and all three result actions fit; Save result remains one intact label."
+      ]
+    },
+    {
+      "tool": "css-blob-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/css-blob-generator-dark.png",
+      "sha256": "b12aa2fdc05b1807f2226d7db6be70b43569daae2f124dba24e0003555d5620e",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete blob and 320 × 240 CSS-pixel preview caption are visible without clipping.",
+        "Width and height inputs remain readable alongside the result; lower options require form scrolling."
+      ]
+    },
+    {
+      "tool": "css-pattern-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/css-pattern-generator-dark.png",
+      "sha256": "9ab3dff871d49ebcfb14b3a2e2315d8a311c643f631e0eb592cf8c3626e5c7ad",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete stripe sample and explanatory text fit the result column.",
+        "Pattern and color controls fit the form column; lower tile options are outside this captured viewport."
+      ]
+    },
+    {
+      "tool": "mesh-gradient-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/mesh-gradient-generator-dark.png",
+      "sha256": "4523b98792d84b98ccd97ef9b117e9df0449a28575af2cc0694678e90a5c21bd",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete gradient sample is visible; the multiline point input and background control remain readable alongside it.",
+        "Lower ellipse options are outside this captured viewport."
+      ]
+    },
+    {
+      "tool": "css-button-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/css-button-generator-dark.png",
+      "sha256": "8af31b4fa1e11f4efff0ffe7ce35f13c6204455068ceb04ba20b48bb5ca3b12a",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Default and hover contrast feedback wraps legibly above the native preview.",
+        "Default and hover samples are visible; focus and disabled samples below the captured viewport were not visually reviewed."
+      ]
+    },
+    {
+      "tool": "glassmorphism-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/glassmorphism-generator-dark.png",
+      "sha256": "595bdebabc2da8b24eb411ce044159307fc37c49baa0bf6608a55ad568c610f4",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "The complete translucent panel and the upper portion of its opaque fallback are visible.",
+        "The fallback continues below the native viewport; this capture does not verify its lower edge or scrolling."
+      ]
+    },
+    {
+      "tool": "neumorphism-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/neumorphism-generator-dark.png",
+      "sha256": "d09176a3c11cd6ef06265c38a4cc13d34349b3bc088dc446b846bdd49e634d22",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete paired-shadow canvas fits within the native result viewport.",
+        "Surface and light-direction controls remain legible alongside the preview."
+      ]
+    },
+    {
+      "tool": "neo-brutalism-generator",
+      "path": "artifacts/utilities-design-render/run-yy9e_7n7/neo-brutalism-generator-dark.png",
+      "sha256": "6f7d0847bc930723ff7f1b3ee88cb6cadb9e7f29775946cef50c099bc7084d94",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Panel and default action fit; the keyboard-focus section begins below them.",
+        "The keyboard-focus sample is only partly visible and lower pressed-state content is outside this capture."
+      ]
+    }
+  ],
+  "priorAttempt": {
+    "path": "artifacts/utilities-design-render/run-_2guuoxu/report.json",
+    "sha256": "80d2cbded356f715081ea6db3ab48b95da519123d0059ef5c4119504a80ed5d3",
+    "status": "failed",
+    "activeCase": "css-blob-generator-light",
+    "error": "Design preview readiness: css-blob-generator-light",
+    "checksPassed": 1,
+    "binarySha256": "0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185",
+    "scriptSha256": "5b3fb0cd75b2f4f0b2ac31c79df98144dbeec64ccb95fd81e40e7928ba03a01b",
+    "nativeInputPosted": false,
+    "interpretation": "Earlier CSS blob readiness timeout is retained. The passing rerun used the identical application binary with a different harness script hash. No application source change was needed between these attempts; the rerun does not establish the timeout cause or general reliability."
+  },
+  "limitations": [
+    "No global native input was posted: this review does not verify mouse clicks, keyboard traversal, scrolling, resizing by the user, file pickers or Copy/Save side effects.",
+    "Only the visible dark viewport was reviewed here. Light captures are reviewed separately; no narrow-layout claim is made from these images.",
+    "Long form options and lower native preview states outside each screenshot remain unreviewed visually. Partial viewport edges in the long button/panel previews are not treated as complete-content acceptance.",
+    "Fixture dispatch, output comparison and native readiness are recorded by the source report, not independently rerun by this reviewer.",
+    "This is not installer, release or comprehensive accessibility acceptance."
+  ]
+}

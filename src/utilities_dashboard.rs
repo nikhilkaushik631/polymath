@@ -108,7 +108,7 @@ impl Utilities {
 
     pub(super) fn navigation_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
         let colors = ui_kit::chrome(dark);
-        ui.spacing_mut().item_spacing.y = 4.0;
+        ui.spacing_mut().item_spacing.y = 2.0;
         egui::ScrollArea::vertical()
             .id_salt("tool-library-navigation")
             .show(ui, |ui| {
@@ -119,7 +119,7 @@ impl Utilities {
                         .strong()
                         .color(colors.muted),
                 );
-                ui.add_space(12.0);
+                ui.add_space(8.0);
                 if nav_row(
                     ui,
                     "Overview",
@@ -161,7 +161,7 @@ impl Utilities {
                     let _ = self.browse("");
                     self.recent_only = true;
                 }
-                ui.add_space(16.0);
+                ui.add_space(10.0);
                 ui.label(
                     RichText::new("Categories")
                         .small()
@@ -178,7 +178,11 @@ impl Utilities {
                         group.name,
                         group.icon,
                         Some(count),
-                        self.category == group.name,
+                        self.selected
+                            .and_then(core::find)
+                            .map_or(self.category == group.name, |tool| {
+                                tool.category == group.name
+                            }),
                         dark,
                     )
                     .clicked()
@@ -186,7 +190,7 @@ impl Utilities {
                         let _ = self.browse(group.name);
                     }
                 }
-                ui.add_space(16.0);
+                ui.add_space(10.0);
                 ui.separator();
                 ui.add_space(8.0);
                 ui.label(
@@ -566,17 +570,21 @@ fn nav_row(
     dark: bool,
 ) -> egui::Response {
     let colors = ui_kit::chrome(dark);
-    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::click());
+    // Desktop-only rail: give workspace shortcuts more room at 125% while
+    // retaining a comfortably clickable full-width row and focus scrolling.
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 34.0), Sense::click());
     response
         .widget_info(|| WidgetInfo::selected(WidgetType::Button, ui.is_enabled(), selected, label));
-    if selected || response.hovered() || response.has_focus() {
+    let pressed = response.is_pointer_button_down_on();
+    if selected || response.hovered() || response.has_focus() || pressed {
         ui.painter().rect_filled(rect, 7, colors.hover);
     }
-    if selected {
-        ui.painter().rect_filled(
-            Rect::from_min_size(rect.min + vec2(0.0, 9.0), vec2(3.0, 20.0)),
-            2,
-            Workspace::Utilities.accent(dark),
+    if selected || pressed {
+        ui.painter().rect_stroke(
+            rect,
+            7,
+            Stroke::new(1.0, Workspace::Utilities.accent(dark)),
+            StrokeKind::Inside,
         );
     }
     crate::icons::paint(

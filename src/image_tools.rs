@@ -28,6 +28,11 @@ enum Kind {
     Metadata,
     Dimensions,
     RemoveMetadata,
+    Grayscale,
+    Invert,
+    Threshold,
+    Posterize,
+    Solarize,
 }
 
 struct Preset {
@@ -276,6 +281,56 @@ const PRESETS: &[Preset] = &[
         None,
         true
     ),
+    preset!(
+        "grayscale-image",
+        "Grayscale image",
+        "Effects",
+        "Turn color into weighted grayscale while keeping transparency.",
+        Grayscale,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "invert-image",
+        "Invert image",
+        "Effects",
+        "Create a color negative while keeping transparency.",
+        Invert,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "threshold-image",
+        "Threshold image",
+        "Effects",
+        "Split image brightness into black and white at a chosen cutoff.",
+        Threshold,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "posterize-image",
+        "Posterize image",
+        "Effects",
+        "Reduce each color channel to evenly spaced levels.",
+        Posterize,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "solarize-image",
+        "Solarize image",
+        "Effects",
+        "Invert color channels at or above a chosen cutoff.",
+        Solarize,
+        None,
+        None,
+        true
+    ),
 ];
 
 struct Entry {
@@ -359,6 +414,9 @@ pub(crate) struct ImageTools {
     crop_ratio: usize,
     ratio_width: u32,
     ratio_height: u32,
+    threshold_cutoff: u8,
+    posterize_levels: u16,
+    solarize_cutoff: u8,
 }
 
 impl Default for ImageTools {
@@ -397,6 +455,9 @@ impl Default for ImageTools {
             crop_ratio: 0,
             ratio_width: 4,
             ratio_height: 3,
+            threshold_cutoff: 128,
+            posterize_levels: 4,
+            solarize_cutoff: 128,
         }
     }
 }
@@ -635,6 +696,17 @@ impl ImageTools {
             }),
             Kind::Metadata | Kind::Dimensions => core::Operation::Inspect,
             Kind::RemoveMetadata => core::Operation::RemoveMetadata,
+            Kind::Grayscale => core::Operation::Grayscale,
+            Kind::Invert => core::Operation::Invert,
+            Kind::Threshold => core::Operation::Threshold {
+                cutoff: self.threshold_cutoff,
+            },
+            Kind::Posterize => core::Operation::Posterize {
+                levels: self.posterize_levels,
+            },
+            Kind::Solarize => core::Operation::Solarize {
+                cutoff: self.solarize_cutoff,
+            },
         };
         options
     }
@@ -1142,6 +1214,23 @@ impl ImageTools {
                     choice(ui,"Position",&mut self.watermark_position,&["Top left","Top right","Center","Bottom left","Bottom right"]);
                     ui.horizontal_wrapped(|ui|{ui.label("Text color and opacity");ui.color_edit_button_srgba_unmultiplied(&mut self.watermark_color);});
                     ui.label("Uses bundled Manrope. Printable ASCII text only; unsupported characters are rejected.");
+                }
+                Kind::Grayscale=>{ui.label("Uses weighted RGB brightness: 21.26% red, 71.52% green and 7.22% blue. Transparency is unchanged.");}
+                Kind::Invert=>{ui.label("Replaces every color channel with 255 minus its value. Transparency is unchanged.");}
+                Kind::Threshold=>{
+                    let label=ui.label("Brightness cutoff (0–255)");
+                    ui.add(egui::Slider::new(&mut self.threshold_cutoff,0..=255)).labelled_by(label.id);
+                    ui.label("Weighted brightness at or above the cutoff becomes white; lower values become black. Transparency is unchanged. PNG or lossless WebP keeps exact black and white pixels.");
+                }
+                Kind::Posterize=>{
+                    let label=ui.label("Levels per channel (2–256)");
+                    ui.add(egui::Slider::new(&mut self.posterize_levels,2..=256)).labelled_by(label.id);
+                    ui.label("Each RGB channel uses the nearest evenly spaced level. Fewer levels create flatter colors; 256 leaves colors unchanged. PNG or lossless WebP keeps the exact levels.");
+                }
+                Kind::Solarize=>{
+                    let label=ui.label("Channel cutoff (0–255)");
+                    ui.add(egui::Slider::new(&mut self.solarize_cutoff,0..=255)).labelled_by(label.id);
+                    ui.label("Each RGB channel at or above the cutoff is inverted independently. Zero inverts every channel. Transparency is unchanged.");
                 }
                 Kind::Metadata=>{ui.label("Shows technical properties and available EXIF / GPS fields. Reports can contain location information.");}
                 Kind::Dimensions=>{ui.label("Shows source and orientation-adjusted dimensions without changing the file.");}

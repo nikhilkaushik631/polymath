@@ -20,6 +20,29 @@ pub(super) fn secondary_button(
     response
 }
 
+/// Header actions retain accessible names and touch targets without a large desktop row.
+pub(super) fn header_button(
+    ui: &mut egui::Ui,
+    label: &str,
+    dark: bool,
+    mobile: bool,
+) -> egui::Response {
+    let colors = ui_kit::chrome(dark);
+    let response = ui.add(
+        egui::Button::new(
+            RichText::new(label)
+                .size(if mobile { 14.0 } else { 12.0 })
+                .color(colors.ink),
+        )
+        .fill(colors.surface)
+        .stroke(egui::Stroke::new(1.0, colors.line))
+        .corner_radius(6)
+        .min_size(vec2(0.0, if mobile { 48.0 } else { 32.0 })),
+    );
+    input_outline(ui, &response, dark);
+    response
+}
+
 pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
     let colors = ui_kit::chrome(dark);
     let (category, icon) = match tool.category {
@@ -33,16 +56,16 @@ pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
         other => (other, "wrench"),
     };
     ui.horizontal_top(|ui| {
-        let (rect, _) = ui.allocate_exact_size(vec2(40.0, 40.0), egui::Sense::hover());
+        let (rect, badge) = ui.allocate_exact_size(vec2(28.0, 28.0), egui::Sense::hover());
+        badge.on_hover_text(category);
         ui.painter().rect_filled(rect, 8, colors.hover);
-        crate::icons::paint(ui, rect, icon, 22.0, Workspace::Utilities.accent(dark));
+        crate::icons::paint(ui, rect, icon, 18.0, Workspace::Utilities.accent(dark));
         ui.add_space(4.0);
         ui.vertical(|ui| {
-            ui.label(RichText::new(category).small().color(colors.muted));
             ui.add(
                 egui::Label::new(
                     RichText::new(tool.name)
-                        .size(24.0)
+                        .size(20.0)
                         .strong()
                         .color(colors.ink),
                 )
@@ -50,8 +73,24 @@ pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
             );
         });
     });
-    ui.add_space(8.0);
-    ui.add(egui::Label::new(RichText::new(tool.description).color(colors.muted)).wrap());
+    let summary = tool
+        .description
+        .split_once(". ")
+        .map(|(first, _)| first)
+        .unwrap_or(tool.description);
+    ui.add(egui::Label::new(RichText::new(summary).size(12.0).color(colors.muted)).wrap());
+    if summary.len() < tool.description.len() {
+        ui.collapsing("About this tool", |ui| {
+            ui.add(
+                egui::Label::new(
+                    RichText::new(tool.description)
+                        .size(12.0)
+                        .color(colors.muted),
+                )
+                .wrap(),
+            );
+        });
+    }
 }
 
 pub(super) fn section_heading(ui: &mut egui::Ui, label: &str, dark: bool) -> egui::Response {

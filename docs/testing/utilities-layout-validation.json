@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_debug_ui_verified_release_pending",
+  "registeredUtilities": 236,
+  "acceptedBaseline": 202,
+  "referenceInventory": 548,
+  "imageTaskCandidates": 27,
+  "binary": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "bytes": 1065711392,
+    "sha256": "0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185",
+    "strictSignatureExit": 0,
+    "freeBytes": 6097563648
+  },
+  "changes": [
+    "Compact shared tool heading and desktop header actions; full explanation under About this tool.",
+    "Resizable completed-result column beside inputs at >=760 content points, with independent scrolling.",
+    "Reading-order keyboard registration: inputs, options, result actions, fixed Run footer.",
+    "Active category follows directly opened tools; compact rail exposes file/media shortcuts.",
+    "Separate Design view selectors and Copy/Save action rows; whole-button wrapping; mobile48-point Copy/Save targets.",
+    "Generated blob fits its native preview stage without changing exported CSS."
+  ],
+  "sourceHashes": {
+    "src/utilities.rs": "9ce1f37b8d1407eacf0cc40c7c521f0317eecb749647de61c30c35df54dc7f18",
+    "src/utilities_form_style.rs": "87c17f3e84b328161abfbb91481a50d1896089bcf822182211473a4d90514893",
+    "src/utilities_form_layout_tests.rs": "7f13e9b75d7c9eed6f9f8998948bca2d070c8b89b4df4f149d8e7d3484de05bc",
+    "src/utilities_dashboard.rs": "70a40242322f694165f9fd7c67aa89d9aa76a01d4a0060dda87952908afad750",
+    "src/utilities_design_preview.rs": "0c5ec54196f6fee7ec67859144d7e54212095af52aa0257dddb6f70f669399b7",
+    "tests/utilities_design_render_smoke.py": "70d0e8a8f8c79356997b39ecbfaf515c4ae27c6357111467e8eeb870d9fb46c9",
+    "DESIGN.md": "60902df72c12452faee7ef8badb7a9a9b6c9c424fe10d74479c52b6e862072e7"
+  },
+  "verification": {
+    "quick": {
+      "status": "passed",
+      "receipt": "artifacts/utilities-layout-verification/final-tests-results.json",
+      "scope": "Before final toolbar-only row refinement; final app build validates that refinement."
+    },
+    "fullFormExecution": {
+      "status": "passed",
+      "uniqueTools": 236,
+      "profiles": [
+        "desktop",
+        "narrow-dark"
+      ],
+      "log": "artifacts/utilities-layout-verification/tests-1.log",
+      "scope": "Before Tab follow-up; both full-form execution tests passed. Overall run had72passes and one subsequently corrected test assertion."
+    },
+    "focusedSuite": {
+      "passed": 72,
+      "failed": 1,
+      "receipt": "artifacts/utilities-layout-verification/direct-tests.json",
+      "scope": "Failure was ambiguous splitter lookup in new geometry test; fixed to match result-splitter geometry. Actual Tab and48-point checks passed."
+    },
+    "finalLayoutTests": {
+      "passed": 10,
+      "failed": 0,
+      "log": "artifacts/utilities-layout-verification/geometry-final.log",
+      "binaryReceipt": "artifacts/utilities-layout-verification/final-test-binary.json",
+      "scope": "Includes explicit result-splitter geometry, draft retention, footer/canvas bounds, Tab traversal and mobile target heights. Before final toolbar row refinement."
+    },
+    "gpu": {
+      "status": "scoped_visual_pass",
+      "cases": 4,
+      "uniqueImages": 10,
+      "manifest": "artifacts/utilities-layout-visual-01/manifest.json",
+      "reviews": [
+        "utilities-layout-light-review.json",
+        "utilities-layout-narrow-review.json"
+      ],
+      "scope": "Uppercase and Amount in Words in stacked desktop-light/narrow-dark forms; these paths were unchanged by the later Design toolbar row refinement."
+    },
+    "finalAppBuild": [
+      {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "--offline",
+          "--bin",
+          "polymath"
+        ],
+        "exit": 0,
+        "seconds": 44.12,
+        "log": "artifacts/utilities-layout-verification/toolbar-build-0.log",
+        "guardStopped": null,
+        "freeAfter": 6088105984
+      }
+    ],
+    "hostCatalogue": {
+      "status": "passed",
+      "cases": 403,
+      "uniqueTools": 236,
+      "receipt": "utilities-layout-catalogue-receipt.json"
+    },
+    "nativeDesign": {
+      "status": "passed_on_diagnostic_rerun",
+      "cases": 16,
+      "receipt": "utilities-layout-design-native-receipt.json",
+      "artifactDirectory": "artifacts/utilities-design-render/run-yy9e_7n7",
+      "reviews": [
+        "utilities-layout-design-light-review.json",
+        "utilities-layout-design-dark-review.json"
+      ],
+      "scope": "Eight generators in light/dark on exact final binary: seven real WebViews and native egui palette. Exact fixture output, readiness/reset and full-blob pixel bounds. No global mouse/keyboard input.",
+      "reviewedCaptures": 16
+    },
+    "finalLint": {
+      "status": "passed",
+      "command": "./packaging/verify.sh lint",
+      "exit": 0,
+      "log": "artifacts/utilities-layout-verification/final-lint.log"
+    }
+  },
+  "retainedFailures": [
+    {
+      "receipt": "utilities-layout-design-startup-timeout.json",
+      "finding": "Same final binary timed out once at blob WebView readiness before completing all16 cases on diagnostic rerun. No application source change; cause remains unproven."
+    },
+    {
+      "receipt": "utilities-layout-first-native-review.json",
+      "finding": "Earlier candidate passed16 fixture/render checks but Save result wrapped internally. Corrected in final toolbar."
+    },
+    {
+      "receipt": "artifacts/utilities-layout-verification/final-tests-results.json",
+      "finding": "Storage guard stopped Cargo test link. Valid linked executable ran directly; this is not a completed Cargo test command."
+    }
+  ],
+  "limits": [
+    "Not every form or option was visually reviewed.",
+    "Native keyboard/mouse, divider drag, clipboard and file-picker workflows are not accepted by screenshot/host-dispatch checks.",
+    "An unexplained intermittent native preview readiness timeout remains recorded.",
+    "No new DMG/APK, installed app replacement, final release security audit or full548-tool completion is claimed."
+  ],
+  "storage": {
+    "freeBytesAtReceipt": 6029570048,
+    "policy": "Completed test/candidate executables retired by exact path/hash/open-file checks; current candidate and shared dependencies retained; no new installer copies.",
+    "receipts": [
+      "artifacts/utilities-layout-verification/retired-baseline-candidate.json",
+      "artifacts/utilities-layout-verification/retired-first-layout-app.json",
+      "artifacts/utilities-layout-verification/retired-test-executable.json"
+    ]
+  }
+}

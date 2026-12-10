@@ -1,0 +1,337 @@
+{
+  "status": "passed",
+  "scope": "Render all eight Design tools in the real Mac app without global input.\n\nTyped fixture dispatch, actual native WebView readiness and owned-window capture\nonly. This does not verify clicks, keyboard, file pickers or every option. Existing\ncapture/AX permissions are used; no permissions or global settings are changed.\n",
+  "binarySha256": "349998ffc69001c597329e628151cb354e2ab00e1899fc0e19b24784e12ad372",
+  "scriptSha256": "5b3fb0cd75b2f4f0b2ac31c79df98144dbeec64ccb95fd81e40e7928ba03a01b",
+  "checks": [
+    {
+      "id": "palette-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": null,
+        "native": {
+          "ready": false,
+          "visible": false
+        }
+      }
+    },
+    {
+      "id": "css-blob-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:css-blob-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      },
+      "blobPixelBounds": [
+        1328,
+        1209,
+        1762,
+        1535
+      ]
+    },
+    {
+      "id": "css-pattern-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:css-pattern-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "mesh-gradient-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:mesh-gradient-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "css-button-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:css-button-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "glassmorphism-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:glassmorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "neumorphism-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:neumorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "neo-brutalism-generator-light",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:neo-brutalism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "palette-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": null,
+        "native": {
+          "ready": false,
+          "visible": false
+        }
+      }
+    },
+    {
+      "id": "css-blob-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:css-blob-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      },
+      "blobPixelBounds": [
+        1328,
+        1209,
+        1762,
+        1535
+      ]
+    },
+    {
+      "id": "css-pattern-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:css-pattern-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "mesh-gradient-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:mesh-gradient-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "css-button-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:css-button-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "glassmorphism-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:glassmorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "neumorphism-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:neumorphism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "neo-brutalism-generator-dark",
+      "status": "passed",
+      "outputMatches": true,
+      "nativePreview": {
+        "key": "utilities:neo-brutalism-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    }
+  ],
+  "captures": [
+    {
+      "path": "palette-generator-light.png",
+      "sha256": "efce88c84073f454d6b4098f56d32add3bc6154c79238db506c26bf88374029a",
+      "review": "pending"
+    },
+    {
+      "path": "css-blob-generator-light.png",
+      "sha256": "ab388be19fdc313d95e182dc003cf9e622f6f60cc923c9e6080372b1bbb16da3",
+      "review": "pending"
+    },
+    {
+      "path": "css-pattern-generator-light.png",
+      "sha256": "b28ad1a21bbd38cb6c50bc3885ae9c97ac5f2727c5dd28e1a6bd2902bed9a140",
+      "review": "pending"
+    },
+    {
+      "path": "mesh-gradient-generator-light.png",
+      "sha256": "13de313981a599a81b690295c267e7dff27600bec80df279ad2348ff72476d85",
+      "review": "pending"
+    },
+    {
+      "path": "css-button-generator-light.png",
+      "sha256": "8c814b736f3f52d6bec0234bc245061127300815a779180a17acc4bc16f600d9",
+      "review": "pending"
+    },
+    {
+      "path": "glassmorphism-generator-light.png",
+      "sha256": "03526bd62d9ee1e37b5f62ba29f430a3939549ebcf0d84b09a6f10547e90989e",
+      "review": "pending"
+    },
+    {
+      "path": "neumorphism-generator-light.png",
+      "sha256": "f76dfb18e487a86273383c86cc830063a6e37eac210b4eefa288bb243c0793af",
+      "review": "pending"
+    },
+    {
+      "path": "neo-brutalism-generator-light.png",
+      "sha256": "3ee2c335f09fbf7d1e6c4e2a729763cd29b94a21cae3e8cf1dd338e4dee241c2",
+      "review": "pending"
+    },
+    {
+      "path": "palette-generator-dark.png",
+      "sha256": "66808ad2655aee1180badf380c0d479c0accaaa3972779656691ba774fbfe2ed",
+      "review": "pending"
+    },
+    {
+      "path": "css-blob-generator-dark.png",
+      "sha256": "075d18ed0efbf23caf404f2caf99a9198f35b50c5dc837c4e713bc2477fe600e",
+      "review": "pending"
+    },
+    {
+      "path": "css-pattern-generator-dark.png",
+      "sha256": "05595dd6a8a2195e4c89a57953c48c0b9eaa23c07cba4500427c4ec0f1c9bc3c",
+      "review": "pending"
+    },
+    {
+      "path": "mesh-gradient-generator-dark.png",
+      "sha256": "0b9a29a3568aa712ae616744c9654851059364287197f323d41fd938402b753e",
+      "review": "pending"
+    },
+    {
+      "path": "css-button-generator-dark.png",
+      "sha256": "e57cf6030a3982391b6bcd13db11e775c54383abdd9adf9c0be5b59123381698",
+      "review": "pending"
+    },
+    {
+      "path": "glassmorphism-generator-dark.png",
+      "sha256": "ef64e5c19edb970a08b5a57d952cf20a535c6be3e2ba1e4ae88e8fb6e5448d70",
+      "review": "pending"
+    },
+    {
+      "path": "neumorphism-generator-dark.png",
+      "sha256": "7703bcdec6167b3172f1648b72df8d5b3a0494f2efe85b333a1caaf634a490d2",
+      "review": "pending"
+    },
+    {
+      "path": "neo-brutalism-generator-dark.png",
+      "sha256": "57ffc62b2167cf63acd5a05d7465e502b28b93cb7ddb978fcdfba7a76c627dc3",
+      "review": "pending"
+    }
+  ],
+  "nativeInputPosted": false,
+  "resize": {
+    "fullscreenState": "false",
+    "sizeResult": 0,
+    "status": "ready",
+    "reason": "Owned window sized and raised",
+    "positionResult": 0,
+    "bounds": {
+      "Width": 1280,
+      "Y": 80,
+      "X": 80,
+      "Height": 932
+    },
+    "requestedSize": {
+      "width": 1280,
+      "height": 900
+    },
+    "hitPid": 68534,
+    "frontmostPid": 68534
+  },
+  "resizeAttempts": [
+    {
+      "fullscreenState": "false",
+      "sizeResult": 0,
+      "status": "ready",
+      "reason": "Owned window sized and raised",
+      "positionResult": 0,
+      "bounds": {
+        "Width": 1280,
+        "Y": 80,
+        "X": 80,
+        "Height": 932
+      },
+      "requestedSize": {
+        "width": 1280,
+        "height": 900
+      },
+      "hitPid": 68534,
+      "frontmostPid": 68534
+    }
+  ],
+  "activeCase": "neo-brutalism-generator-dark",
+  "seconds": 26.04
+}

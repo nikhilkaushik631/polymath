@@ -23,16 +23,21 @@ are the current priority; this candidate is not yet packaged. See the
 
 ## Image tools dashboard
 
-The Mac source candidate adds **22 image tasks** under **Images → Image tools**.
-Searchable cards group conversion, resizing/cropping/rotation and inspection.
+The Mac source candidate adds **27 image tasks** under **Images → Image tools**.
+Searchable cards group conversion, resizing/cropping/rotation, effects and inspection.
 Tool pages use compact labeled controls, Original/Result previews, a scrolling
 body and a fixed Preview/Save action bar. Batch tasks save copies to a folder or
 ZIP; the photo editor keeps its separate session.
 
 See [Images](docs/IMAGES.md) for supported formats and limits, and the
-[validation record](docs/testing/image-tools-validation.json) for test evidence.
-This is a verified debug candidate, not a newly delivered DMG or APK. The
-548-tool acceptance baseline remains unchanged.
+[latest validation record](docs/testing/image-effects-validation.json) for 37 focused
+image tests, 30 reviewed effect captures and 61 running-app export checks. The
+linked image-effects candidate passed signature verification; its historical
+build stopped at the storage reserve before creating the normal output copy.
+The later shared-UI app build succeeded, as recorded in the
+[layout validation](docs/testing/utilities-layout-validation.json); the earlier
+image receipt remains unchanged. These are debug candidates, not a newly
+delivered DMG or APK. The 548-tool acceptance baseline remains unchanged.
 
 ## Native utilities in development
 
@@ -50,14 +55,25 @@ age with explicit leap-day policy, currency amounts in English/Indian grouping,
 clock/duration arithmetic, and inclusive/exclusive supplied-rate tax. Schema
 validation covers **18 catalogues, 403 cases and 236 IDs**. The [236-tool integration checks](docs/testing/utilities-236-integration-receipt.json) passed 167 core unit tests, nine integration tests, 67 focused UI tests, all 39 new independent goldens and eight new GPU form cases, plus quick verification and the Mac debug build. The four forms received [scoped visual review](docs/testing/utilities-236-form-visual-review.json). Native export/reopen and packaging remain pending. The 232-tool receipts below describe the preceding snapshot.
 
-The shared tool forms now use compact scalar fields, grouped options, a pinned
-**Run tool** button and readable calculation summaries with complete output kept
-for copying/export. **Use as input** appears only for compatible tool modes.
+Shared forms now have compact headers and a category rail that highlights the
+active category. Completed results sit beside the input in a resizable pane when
+content width is at least 760 points; narrower forms stack their content. A fixed
+**Run tool** footer remains visible, and Tab follows reading order. **Use as input**
+appears only for compatible modes. All 236 forms passed ordinary desktop/narrow
+execution checks before the Tab follow-up; the final ten layout regressions
+passed afterward. The latest app build succeeded (SHA-256
+`0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185`). That exact binary passed all
+[403 host cases across 236 IDs](docs/testing/utilities-layout-catalogue-receipt.json)
+and [16 native Design render checks](docs/testing/utilities-layout-design-native-receipt.json)
+on a diagnostic rerun. The [layout receipt](docs/testing/utilities-layout-validation.json)
+records scope and retained failures. All 16 light/dark screenshots were
+individually reviewed. Native mouse/keyboard, divider dragging and file pickers
+remain unaccepted. This is not visual acceptance of every form or a new DMG/APK delivery.
 The [previous snapshot’s form checks](docs/testing/utilities-232-form-design-receipt.json) passed
 all **464 GPU-rendered cases** (232 tools × desktop light/narrow dark) on that snapshot’s matching
 source hashes. Scoped image review covers 22 representative tools, not all 232.
 [That snapshot’s quick verification, core tests and Mac debug build](docs/testing/utilities-232-form-build-receipt.json)
-also passed. Native interaction, Design previews and a new DMG remain separate
+also passed. Native interaction and a new DMG remain separate
 acceptance gates; the completed count stays **202/548**. The 232-tool native
 dashboard attempt stopped on foreground-ownership verification before running
 a tool; Design acceptance did not run in that attempt.
