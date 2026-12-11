@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "selectors",
+    "version": "0.41.0",
+    "crateChecksum": "8322aebea94a6cc288ff884e8a49bdbceef60206c400c6c46d22e62fc4fd91a6",
+    "declaredLicense": "MPL-2.0",
+    "repository": "https://github.com/servo/stylo",
+    "authors": [
+      "The Servo Project Developers"
+    ],
+    "upstreamRevision": "34d25f741765a0bdb894f8271852e633299352d8",
+    "pathInRepository": "selectors",
+    "sourceNoticeFile": "lib.rs",
+    "sourceNoticeHeader": "/* This Source Code Form is subject to the terms of the Mozilla Public\n * License, v. 2.0. If a copy of the MPL was not distributed with this\n * file, You can obtain one at https://mozilla.org/MPL/2.0/. */\n",
+    "sourceNoticeSha256": "766674381e88a468d55e07de3596987391cf0e8beebe51baf4fddf11078785b3"
+  },
+  "licenseText": {
+    "path": "packaging/licenses/markup/MPL-2.0.txt",
+    "bytes": 16726,
+    "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+    "provenance": "Canonical Mozilla Public License 2.0 text reused verbatim from the locally cached cssparser registry package. The published selectors package omits a license text; this is not represented as a file supplied by selectors.",
+    "sourcePackage": {
+      "name": "cssparser",
+      "version": "0.38.0",
+      "crateChecksum": "11119743ad110e8c1bdccd930d7f5c30c99e5fc76a7b63ec9807e84eef0c5f59",
+      "relativePath": "LICENSE"
+    }
+  }
+}

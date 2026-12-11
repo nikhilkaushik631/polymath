@@ -2,8 +2,13 @@
 
 ## Scope and status
 
-The current source adds [identifier, regex and timestamp workspaces](DEVELOPER_IDS_TIME.md).
-The registry has **259 IDs**, with **820 positive cases in 25 catalogues**.
+Four [HTML/CSS formatter/minifier routes](MARKUP_FORMATTERS.md) are now registered,
+bringing source coverage to **263 Utilities**. The signed development app includes
+these tools. Core, component, 52 visual-state checks and all 933 signed-app runtime cases
+passed; native file-panel and release verification remain pending.
+
+The preceding source adds [identifier, regex and timestamp workspaces](DEVELOPER_IDS_TIME.md).
+That earlier registry had **259 IDs**, with **820 positive cases in 25 catalogues**.
 The signed development candidate passed all 820 runtime cases, 266 core unit
 tests, nine focused UI tests, seven shared-state regressions and scoped review
 of 52 visual states. Actual regex timeout, child cleanup and recovery passed.
@@ -148,7 +153,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **61 additional tools are registered in source (259 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows and three identifier/regex/time tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **65 additional tools are registered in source (263 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows three identifier/regex/time tools and four HTML/CSS formatters/minifiers.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -242,13 +247,13 @@ establishes complete cross-platform parity or a delivered installer/APK.
 | implemented, core + scoped Mac passed; acceptance incomplete | 10 | Core tests and one documented Mac case per tool passed, with narrow light/dark form review and outer scrolling; see the [latest-form receipt](testing/utilities-198-native-receipt.json). |
 | implemented, core passed; acceptance incomplete | 188 | Core checks passed. The [earlier representative Mac receipt](testing/utilities-native-receipt.json) and [file-panel receipt](testing/utilities-files-native-receipt.json) cover selected workflows, not all 188 forms. |
 | implemented, focused + scoped Mac passed; acceptance incomplete | 4 | PDF Tools batch: extraction subsets, geometry, fixed date, lossless WebP. Combined-app compilation, 123 focused tests and a full scoped Mac native sequence passed; [broader acceptance and packages remain pending](testing/pdf-tools-batch-validation.md). |
-| implemented source; acceptance pending | 61 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner plus three Git/Cron workflows and three identifier/regex/time tools; registered source, with validation recorded per batch, excluded from the completed baseline. |
+| implemented source; acceptance pending | 65 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner plus three Git/Cron workflows and three identifier/regex/time tools plus four HTML/CSS formatters/minifiers; registered source, with validation recorded per batch, excluded from the completed baseline. |
 | existing capability / unverified | 180 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 105 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 101 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 61 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 44, Calculators 54, Design 29, Security 15 and Business 17 (259 total).
+All 198 baseline IDs and 65 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 48, Calculators 54, Design 29, Security 15 and Business 17 (263 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -354,15 +359,15 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **259 Utilities source registrations**, including 61 candidates.
-It does not increase the completed 202/548 baseline. The 289 IDs outside Utilities
+This table counts the **263 Utilities source registrations**, including 65 candidates.
+It does not increase the completed 202/548 baseline. The 285 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
 | --- | ---: | ---: | ---: | --- |
 | Text | 61 | 53 | 8 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
-| Developer | 91 | 72 | 19 | Utilities / Reader |
+| Developer | 91 | 76 | 15 | Utilities / Reader |
 | Utilities | 79 | 63 | 16 | Utilities |
 | Design | 33 | 22 | 11 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
@@ -372,7 +377,7 @@ include the four validated PDF tools and other existing editor capabilities.
 | Files | 12 | 0 | 12 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **259** | **289** | |
+| **Total** | **548** | **263** | **285** | |
 
 ## Per-tool ledger
 
@@ -492,8 +497,8 @@ in this pass.
 | Code to Image<br>`code-to-image` | Utilities | planned | No standalone Code to Image workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Conventional Commit Builder<br>`conventional-commit` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Cron Expression Helper<br>`cron-helper` | Utilities / Developer | implemented source; acceptance pending | [Native workflow guide](DEVELOPER_WORKFLOWS.md), [behavior contract](testing/developer-workflow-contract.md), and [independent fixtures](testing/utilities-developer-workflows.json). Core, reviewed UI and scoped signed-candidate native checks passed; [verification](testing/developer-workflows-validation.json). Final DMG acceptance pending. |
-| CSS Formatter<br>`css-formatter` | Utilities | planned | No standalone CSS Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| CSS Minifier<br>`css-minifier` | Utilities | planned | No standalone CSS Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| CSS Formatter<br>`css-formatter` | Utilities | implemented source; acceptance pending | Dedicated source/result workspace with language drafts, explicit formatting/minification, comments and indentation options, exact Copy/Save, bounded input/output. Core and component checks passed; see [validation](testing/markup-formatters-validation.json). Native/package gates remain. |
+| CSS Minifier<br>`css-minifier` | Utilities | implemented source; acceptance pending | Dedicated source/result workspace with language drafts, explicit formatting/minification, comments and indentation options, exact Copy/Save, bounded input/output. Core and component checks passed; see [validation](testing/markup-formatters-validation.json). Native/package gates remain. |
 | CSS Playground<br>`css-playground` | Utilities | planned | No standalone CSS Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | CSV to SQL INSERT<br>`csv-to-sql` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | cURL Converter<br>`curl-converter` | Utilities | planned | No standalone cURL Converter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
@@ -510,8 +515,8 @@ in this pass.
 | HTML / CSS / JS Playground<br>`html-playground` | Utilities | planned | No standalone HTML / CSS / JS Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | HTML Decoder<br>`html-decode` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | HTML Encoder<br>`html-entities` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| HTML Formatter<br>`html-formatter` | Utilities | planned | No standalone HTML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| HTML Minifier<br>`html-minifier` | Utilities | planned | No standalone HTML Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTML Formatter<br>`html-formatter` | Utilities | implemented source; acceptance pending | Dedicated source/result workspace with language drafts, explicit formatting/minification, comments and indentation options, exact Copy/Save, bounded input/output. Core and component checks passed; see [validation](testing/markup-formatters-validation.json). Native/package gates remain. |
+| HTML Minifier<br>`html-minifier` | Utilities | implemented source; acceptance pending | Dedicated source/result workspace with language drafts, explicit formatting/minification, comments and indentation options, exact Copy/Save, bounded input/output. Core and component checks passed; see [validation](testing/markup-formatters-validation.json). Native/package gates remain. |
 | HTTP Client<br>`http-client` | Utilities | planned | No standalone HTTP Client workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | HTTP Headers Reference<br>`http-headers-reference` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |
 | HTTP Status Codes<br>`http-status` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |

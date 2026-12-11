@@ -731,53 +731,7 @@ impl Polymath {
         ctx.request_repaint();
     }
     fn home_theme(&self, ctx: &egui::Context) {
-        let chrome = ui_kit::chrome(self.dark);
-        ctx.set_theme(if self.dark {
-            egui::Theme::Dark
-        } else {
-            egui::Theme::Light
-        });
-        let mut style = egui::Style {
-            visuals: if self.dark {
-                egui::Visuals::dark()
-            } else {
-                egui::Visuals::light()
-            },
-            ..Default::default()
-        };
-        style.visuals.override_text_color = Some(chrome.ink);
-        style.visuals.weak_text_color = Some(chrome.muted);
-        style.visuals.panel_fill = chrome.canvas;
-        style.visuals.window_fill = chrome.surface;
-        style.visuals.widgets.inactive.weak_bg_fill = chrome.surface;
-        style.visuals.widgets.hovered.weak_bg_fill = chrome.hover;
-        style.visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, chrome.line);
-        style.visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, chrome.line);
-        style.visuals.selection.bg_fill =
-            egui::Color32::from_gray(if self.dark { 80 } else { 210 });
-        style.visuals.selection.stroke = egui::Stroke::new(1.0, style.visuals.text_color());
-        style.spacing.button_padding = egui::vec2(12.0, 8.0);
-        style.spacing.item_spacing = egui::vec2(10.0, 10.0);
-        style
-            .text_styles
-            .insert(egui::TextStyle::Body, egui::FontId::proportional(13.0));
-        style
-            .text_styles
-            .insert(egui::TextStyle::Button, egui::FontId::proportional(13.0));
-        style
-            .text_styles
-            .insert(egui::TextStyle::Small, egui::FontId::proportional(11.0));
-        style
-            .text_styles
-            .insert(egui::TextStyle::Heading, egui::FontId::proportional(18.0));
-        ctx.set_style_of(
-            if self.dark {
-                egui::Theme::Dark
-            } else {
-                egui::Theme::Light
-            },
-            style,
-        );
+        ui_kit::apply_app_theme(ctx, self.dark);
     }
     fn open(&mut self, path: &str, ctx: &egui::Context) -> Result<Value, String> {
         // Every ordinary open enters a visible Reader tab. Editing is an explicit handoff.

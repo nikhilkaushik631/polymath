@@ -310,7 +310,7 @@ all whitespace-separated tokens against tool names, IDs, descriptions and
 categories, ignoring case. Keep category, favorites and recent filters visible,
 with Clear filters and an explanatory empty state. Files & media links open the
 existing PDF Tools, Images, Video and Compress workspaces; they are not duplicate
-utility implementations or additional items in the 259-tool count.
+utility implementations or additional items in the 263-tool count.
 
 The selected tool has a compact icon/title header and a short description.
 On wide, tall desktop windows, that header spans both panes so Input and Result
@@ -347,6 +347,13 @@ not compress them to a few lines; short content may shrink to fit. Keep
 descriptions to one or two sentences; detailed formulas and bounds belong in the
 guide or result. Parameter-only calculators omit the unused text editor.
 
+HTML/CSS formatting uses an original source/result workbench. Keep language and
+Beautify/Minify choices distinct, with separate drafts for each language. Wide
+windows align source and result; narrow windows stack them with bounded editor
+scrolling. Label the primary action explicitly (Format HTML, Minify CSS, etc.).
+Keep Copy/Save beside selectable read-only output and disable them when stale.
+Show UTF-8 byte counts and preservation notes without rendering or executing source.
+
 For the eight Design generators, empty or edited results use a compact instruction
 strip, leaving the input pane usable before Run. Once output exists, expose a
 resizable result pane with a visible divider; retain its size separately for each
@@ -378,7 +385,7 @@ unsaved work. Persist only favorites and recent IDs, never text, results,
 credentials or secret options.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**; the additional 61 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
+(202/548)**; the additional 65 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
 [Utilities](docs/UTILITIES.md) for current evidence; installer, APK and physical-device
 acceptance remain separate.
 

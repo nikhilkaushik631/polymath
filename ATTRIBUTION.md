@@ -209,3 +209,20 @@ Apache-2.0). Packaging preserves Jiff's COPYING, UNLICENSE and LICENSE-MIT
 files under `licenses/bundled-dependencies/`. The cron parser, native controls,
 Git command explanations and Gitignore template assemblies are original
 Polymath code; command syntax and template capabilities are documented facts.
+
+### Native HTML/CSS source formatting
+
+The source-only formatter uses unmodified cssparser 0.38.0 (MPL-2.0), html5ever
+0.40.1 (MIT OR Apache-2.0), and dom_query 0.30.0 (MIT). HTML5 tree context selects
+tokenizer states; output retains original source spans instead of serializing
+the DOM. The Polymath adapter and workbench are original code. Packaging retains
+these dependencies’ license files under `licenses/bundled-dependencies/`; exact
+versions and registry checksums remain in Cargo.lock.
+
+The formatter's locked transitive dependency notices, including the Servo
+selectors 0.41.0 (MPL-2.0) and servo_arc 0.5.0 (MIT OR Apache-2.0) crates,
+are recorded in `licenses/markup-dependencies.json`. The published selectors
+archive omits the full MPL text. Packaging therefore reuses the canonical MPL
+2.0 text supplied by cached cssparser, explicitly recording that provenance
+alongside selectors' original source notice, crate checksum, and pinned upstream
+source revision. This fallback is not represented as a selectors-supplied file.

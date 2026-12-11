@@ -8,8 +8,9 @@ intentional differences from the capability reference.
 
 The signed Mac development candidate passed 820 runtime fixtures, 266 core unit
 tests, nine focused UI tests and scoped review of 52 visual states. The actual
-regex worker timeout, cleanup and recovery passed. Native file-picker checks
-remain pending; see the [validation record](testing/developer-ids-time-validation.json).
+regex worker timeout, cleanup and recovery passed. Five native Nano ID generation,
+copy, Save Cancel, exact Save and reopen checks passed. Regex and timestamp native
+checks remain incomplete; see the [validation record](testing/developer-ids-time-validation.json).
 
 ## Generate and inspect identifiers
 

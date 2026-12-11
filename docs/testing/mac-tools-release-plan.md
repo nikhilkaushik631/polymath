@@ -7,8 +7,8 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **259 Utilities**,
-including **61 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **263 Utilities**,
+including **65 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
@@ -16,15 +16,19 @@ No registration or headless pass alone promotes a tool to packaged acceptance.
 
 The QR/barcode batch adds six source routes with eight QR modes and five barcode
 formats; [contract](code-generators-contract.md). The current fixture corpus has
-25 sets, 820 positive cases and 259 IDs, including identifier, regex and time candidates.
+26 sets, 933 positive cases and 263 IDs, including HTML/CSS formatting candidates.
+The signed development app includes all 263 registered tools and passed all
+933 runtime cases. Native file-panel and release checks remain pending. The prior bundle was retired to free
+build space; its receipts and the installed/delivered apps are preserved.
 Final package acceptance remains pending.
 
 The [identifier/time receipt](developer-ids-time-validation.json) records 266
 core unit tests, nine focused UI tests, seven shared-state regressions, 52
 reviewed visual states and all 820 runtime fixtures on the signed development
 candidate. A pathological regex was stopped by the three-second worker deadline;
-cleanup and a subsequent successful operation passed. Native file-picker checks
-and release acceptance remain pending.
+cleanup and a subsequent successful operation passed. Five native Nano ID
+generation/copy/save/cancel/reopen checks passed. Regex Accessibility targeting
+blocked the remaining native checks; release acceptance remains pending.
 
 The [Developer workflow receipt](developer-workflows-validation.json) records
 253 core unit and 34 integration tests, 12 final Developer UI tests, seven reset

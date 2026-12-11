@@ -15,7 +15,9 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations; four new integrations in source with validation pending |
-| Utilities | [Utilities](UTILITIES.md) | 256 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| Utilities | [Utilities](UTILITIES.md) | 263 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| HTML/CSS source | [Formatters and minifiers](MARKUP_FORMATTERS.md) | Separate language drafts, explicit formatting, exact output and preservation limits |
+| Identifiers and time | [Identifiers, regex and timestamps](DEVELOPER_IDS_TIME.md) | Local ID generation, JavaScript regex testing and timezone conversion |
 | Developer workflows | [Git and Cron tools](DEVELOPER_WORKFLOWS.md) | Command reference, Gitignore templates and offline Cron schedule previews |
 | QR and barcodes | [Code generators](CODE_GENERATORS.md) | Eight QR payload modes, five linear formats, native previews and SVG/PNG export |
 | Developer references | [Reference desk](DEVELOPER_REFERENCES.md) | Offline ASCII, HTTP status/header and MIME lookup; bounded file-type inspection |

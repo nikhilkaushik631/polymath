@@ -18,6 +18,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-qr-scanner.json"),
         include_str!("../docs/testing/utilities-developer-workflows.json"),
         include_str!("../docs/testing/utilities-developer-ids-time.json"),
+        include_str!("../docs/testing/utilities-markup-formatters.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -51,7 +52,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        259,
+        263,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -163,10 +164,15 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             let ctx = harness.ctx.clone();
             harness.state_mut().utilities.start(&ctx);
         } else {
-            visible_control(&mut harness, Role::Button, run_label(&id));
-            harness
-                .get_by_role_and_label(Role::Button, run_label(&id))
-                .click();
+            let label = if markup_formatters::supports(&id) {
+                markup_formatters::run_label(
+                    &serde_json::from_value(parameters.clone()).expect("options"),
+                )
+            } else {
+                run_label(&id).to_owned()
+            };
+            visible_control(&mut harness, Role::Button, &label);
+            harness.get_by_role_and_label(Role::Button, &label).click();
         }
         harness.run_steps(1);
         finish_job(&mut harness);
@@ -188,6 +194,21 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             "Run must keep the chosen tool"
         );
         check_fixture_result(&id, &case, &state, output);
+        if markup_formatters::supports(&id) {
+            for label in ["Copy result", "Save result"] {
+                visible_control(&mut harness, Role::Button, label);
+                assert!(
+                    !harness
+                        .get_by_role_and_label(Role::Button, label)
+                        .accesskit_node()
+                        .is_disabled()
+                );
+            }
+            let result = harness.get_by_role_and_label(Role::MultilineTextInput, "Result");
+            assert!(result.accesskit_node().data().is_read_only());
+            assert_eq!(result.value().as_deref(), Some(output));
+            continue;
+        }
         if ids_time::supports(&id) {
             let labels: &[&str] = match id.as_str() {
                 "nanoid-generator" => &["Copy all IDs", "Save IDs"],

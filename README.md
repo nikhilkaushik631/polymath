@@ -138,19 +138,27 @@ filename hints. Bundled reference data covers 128 ASCII values, 64 status codes,
 264 headers and 2,757 media types. These are source candidates, with verification
 tracked separately from installed-app and DMG delivery.
 
-Three new [identifier, regex and timestamp workspaces](docs/DEVELOPER_IDS_TIME.md)
+Four [HTML/CSS formatters and minifiers](docs/MARKUP_FORMATTERS.md) are now
+registered in source, with independent language drafts, explicit actions and exact
+Copy/Save output. The signed development app now contains 263 Utilities. Core, component and
+52 visual-state checks passed, as did all 933 signed-app runtime cases.
+Native file-panel checks and the release installer remain pending.
+Installed apps and the delivered DMG are unchanged.
+
+Three preceding [identifier, regex and timestamp workspaces](docs/DEVELOPER_IDS_TIME.md)
 add Nano IDs/UUIDs, 16 regex presets with a JavaScript tester, and exact
 nanosecond/timezone conversion. The signed Mac development candidate passed all
 820 runtime fixtures, 266 core unit tests and nine focused UI tests. The real
-regex worker timeout and recovery also passed. Native file-picker checks and
+regex worker timeout and recovery also passed. Five native Nano ID generation,
+copy, save/cancel and reopen checks passed; remaining native checks and
 release delivery remain pending; see the [verification record](docs/testing/developer-ids-time-validation.json).
 
-The current egui source registers **259 local Rust utilities** across text,
+The current egui source registers **263 local Rust utilities** across text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **289 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **285 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-61 source candidates have not been promoted to packaged acceptance.
+65 source candidates have not been promoted to packaged acceptance.
 
 The dashboard groups tools into seven categories with distinct, keyboard-accessible
 tiles. Wide layouts place search beside the title and keep Favorites, Recently
@@ -172,7 +180,7 @@ local, with bounded input, output and parser work. See the [contracts](docs/test
 
 The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **25 catalogues, 820 positive cases and 259 IDs**.
+The current corpus contains **26 catalogues, 933 positive cases and 263 IDs**.
 The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and

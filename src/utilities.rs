@@ -46,6 +46,23 @@ mod developer;
 #[path = "utilities_ids_time.rs"]
 mod ids_time;
 
+#[path = "utilities_markup_formatters.rs"]
+mod markup_formatters;
+
+#[derive(Clone)]
+struct RunRequest {
+    input: String,
+    parameters: Parameters,
+}
+
+#[derive(Default)]
+struct WorkbenchActions {
+    run: Option<RunRequest>,
+    copy: Option<String>,
+    save: Option<Output>,
+    import: bool,
+}
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Preferences {
@@ -69,12 +86,14 @@ struct Session {
     scanner: scanner::State,
     developer: developer::State,
     ids_time: ids_time::State,
+    markup_formatters: markup_formatters::State,
     pending_mime_file: Option<std::path::PathBuf>,
 }
 
 impl Session {
     fn has_input_work(&self, tool: &Tool) -> bool {
-        self.input != initial_input(tool)
+        self.markup_formatters.has_draft_work()
+            || self.input != initial_input(tool)
             || tool.fields.iter().any(|field| {
                 self.parameters.get(field.key).is_some_and(|value| {
                     value
@@ -103,6 +122,11 @@ impl Session {
 
 enum Event {
     Output(Output),
+    MarkupOutput {
+        output: Output,
+        notes: Vec<String>,
+        source_bytes: usize,
+    },
     Imported(String),
     Saved,
     Copied(bool),
@@ -194,10 +218,11 @@ impl Utilities {
             return true;
         }
         self.job.is_some()
-            || self
-                .sessions
-                .values()
-                .any(|session| session.unsaved || session.scanner.has_work())
+            || self.sessions.values().any(|session| {
+                session.unsaved
+                    || session.scanner.has_work()
+                    || session.markup_formatters.has_draft_work()
+            })
     }
 
     pub fn is_busy(&self) -> bool {
@@ -245,6 +270,7 @@ impl Utilities {
                 let removable = self.sessions.iter().find_map(|(&id, session)| {
                     (!session.unsaved
                         && !session.scanner.has_work()
+                        && !session.markup_formatters.has_draft_work()
                         && self.job.as_ref().is_none_or(|job| job.tool != id))
                     .then_some(id)
                 });
@@ -368,10 +394,20 @@ impl Utilities {
             session.scanner.stop_camera();
             session.scanner.cancel();
         }
+        if markup_formatters::supports(tool.id) {
+            session
+                .markup_formatters
+                .remember_current(&session.input, &session.parameters);
+        }
         session.input = input;
         session.parameters = merged;
         session.changed();
         session.ids_time.invalidate();
+        if markup_formatters::supports(tool.id) {
+            session
+                .markup_formatters
+                .accept_external_input(&session.input, &session.parameters);
+        }
         self.design_cache = None;
         self.design_preview_visible = false;
         self.design_canvas = None;
@@ -696,19 +732,14 @@ impl Utilities {
         if id == "qr-scanner" && (session.input.is_empty() || session.scanner.busy()) {
             return;
         }
-        let request = ids_time::Request {
+        let request = RunRequest {
             input: session.input.clone(),
             parameters: session.parameters.clone(),
         };
         self.start_request(ctx, id, request);
     }
 
-    fn start_request(
-        &mut self,
-        ctx: &egui::Context,
-        id: &'static str,
-        mut request: ids_time::Request,
-    ) {
+    fn start_request(&mut self, ctx: &egui::Context, id: &'static str, mut request: RunRequest) {
         if self.job.is_some() {
             return;
         }
@@ -717,7 +748,22 @@ impl Utilities {
         {
             session.ids_time.begin_request(&request);
         }
+        if markup_formatters::supports(id)
+            && let Some(session) = self.sessions.get_mut(id)
+        {
+            session.markup_formatters.begin_request(&request);
+            session.output = None;
+        }
         self.spawn(ctx, id, move || {
+            if markup_formatters::supports(id) {
+                let source_bytes = request.input.len();
+                let result = core::format_markup(id, &request.input, &request.parameters)?;
+                return Ok(Some(Event::MarkupOutput {
+                    output: result.output,
+                    notes: result.notes,
+                    source_bytes,
+                }));
+            }
             let context = if id == "cron-helper" {
                 developer::prepare_cron(&mut request.parameters)
             } else if ids_time::supports(id) {
@@ -775,6 +821,17 @@ impl Utilities {
             && session.revision == revision
         {
             match result {
+                Ok(Some(Event::MarkupOutput {
+                    output,
+                    notes,
+                    source_bytes,
+                })) => {
+                    session
+                        .markup_formatters
+                        .accept_output(&output, notes, source_bytes);
+                    session.output = Some(output);
+                    session.unsaved = true;
+                }
                 Ok(Some(Event::Output(output))) => {
                     if ids_time::supports(id) {
                         session.ids_time.accept_output(&output);
@@ -789,9 +846,19 @@ impl Utilities {
                 }
                 Ok(Some(Event::Imported(text))) => {
                     if fits_input(id, session, &text) {
+                        if markup_formatters::supports(id) {
+                            session
+                                .markup_formatters
+                                .remember_current(&session.input, &session.parameters);
+                        }
                         session.input = text;
                         session.changed();
                         session.ids_time.input_changed();
+                        if markup_formatters::supports(id) {
+                            session
+                                .markup_formatters
+                                .accept_external_input(&session.input, &session.parameters);
+                        }
                         session.note =
                             Some("Imported locally. The source file is unchanged.".into());
                     } else {
@@ -824,7 +891,7 @@ impl Utilities {
         #[cfg(target_os = "android")]
         {
             let _ = frame;
-            self.spawn(ctx, id, android_import);
+            self.spawn(ctx, id, move || android_import(id));
         }
         #[cfg(not(target_os = "android"))]
         {
@@ -835,7 +902,12 @@ impl Utilities {
                 let Some(file) = pollster::block_on(dialog.pick_file()) else {
                     return Ok(None);
                 };
-                read_input(file.path()).map(Event::Imported).map(Some)
+                let text = if markup_formatters::supports(id) {
+                    read_input_with_limit(file.path(), core::MAX_MARKUP_INPUT_BYTES, true)
+                } else {
+                    read_input(file.path())
+                }?;
+                Ok(Some(Event::Imported(text)))
             });
         }
     }
@@ -1242,7 +1314,7 @@ impl Utilities {
         }
     }
 
-    fn ids_time_ui(
+    fn workbench_ui(
         &mut self,
         ui: &mut egui::Ui,
         frame: &eframe::Frame,
@@ -1259,8 +1331,16 @@ impl Utilities {
             return;
         };
         let mut import_confirmed = false;
+        let markup = markup_formatters::supports(tool.id);
         let actions = egui::ScrollArea::vertical()
-            .id_salt((tool.id, "ids-time-workspace"))
+            .id_salt((
+                tool.id,
+                if markup {
+                    "markup-formatters-workspace"
+                } else {
+                    "ids-time-workspace"
+                },
+            ))
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 if session.confirm_clear {
@@ -1307,7 +1387,13 @@ impl Utilities {
                 }
                 ui.add_space(8.0);
                 let actions = ui
-                    .add_enabled_ui(!busy, |ui| ids_time::show(ui, tool, session, dark, mobile))
+                    .add_enabled_ui(!busy, |ui| {
+                        if markup {
+                            markup_formatters::show(ui, tool, session, dark, mobile)
+                        } else {
+                            ids_time::show(ui, tool, session, dark, mobile)
+                        }
+                    })
                     .inner;
                 if let Some(note) = &session.note {
                     ui.label(note);
@@ -1320,7 +1406,7 @@ impl Utilities {
             })
             .inner;
         if actions.import {
-            if session.unsaved {
+            if session.unsaved || session.markup_formatters.has_draft_work() {
                 session.confirm_import = true;
             } else {
                 import_confirmed = true;
@@ -1338,7 +1424,14 @@ impl Utilities {
         if let Some(text) = actions.copy {
             #[cfg(test)]
             ui.ctx().data_mut(|data| {
-                data.insert_temp(egui::Id::unique("ids-time-exact-copy"), text.clone())
+                data.insert_temp(
+                    egui::Id::unique(if markup {
+                        "markup-formatters-exact-copy"
+                    } else {
+                        "ids-time-exact-copy"
+                    }),
+                    text.clone(),
+                )
             });
             self.spawn(ui.ctx(), tool.id, move || {
                 #[cfg(not(test))]
@@ -1434,8 +1527,8 @@ impl Utilities {
             self.developer_ui(ui, frame, tool, dark, mobile);
             return;
         }
-        if ids_time::supports(tool.id) {
-            self.ids_time_ui(ui, frame, tool, dark, mobile);
+        if ids_time::supports(tool.id) || markup_formatters::supports(tool.id) {
+            self.workbench_ui(ui, frame, tool, dark, mobile);
             return;
         }
         if reference::supports(tool.id) && !mobile {
@@ -2060,16 +2153,37 @@ fn action_button(ui: &mut egui::Ui, label: &str, dark: bool, mobile: bool) -> eg
 }
 
 fn read_input(path: &Path) -> Result<String, String> {
+    read_input_with_limit(path, core::MAX_INPUT_BYTES, false)
+}
+
+fn read_input_with_limit(
+    path: &Path,
+    max_bytes: usize,
+    preserve_bom: bool,
+) -> Result<String, String> {
+    let limit_message = if max_bytes == core::MAX_INPUT_BYTES {
+        "Choose a text file no larger than 1 MiB."
+    } else {
+        "Choose a UTF-8 source file no larger than 256 KiB."
+    };
     // Reject special files before open: opening a named pipe can otherwise wait
     // indefinitely. Recheck the opened handle below before reading its content.
     let metadata = std::fs::metadata(path).map_err(|error| error.to_string())?;
     if !metadata.is_file() {
         return Err("Choose a regular text file.".into());
     }
-    if metadata.len() > core::MAX_INPUT_BYTES as u64 {
-        return Err("Choose a text file no larger than 1 MiB.".into());
+    if metadata.len() > max_bytes as u64 {
+        return Err(limit_message.into());
     }
-    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        // A path can change after metadata: never block if replaced by a FIFO.
+        options.custom_flags(rustix::fs::OFlags::NONBLOCK.bits() as i32);
+    }
+    let file = options.open(path).map_err(|error| error.to_string())?;
     if !file
         .metadata()
         .map_err(|error| error.to_string())?
@@ -2078,14 +2192,20 @@ fn read_input(path: &Path) -> Result<String, String> {
         return Err("Choose a regular text file.".into());
     }
     let mut bytes = Vec::new();
-    file.take(core::MAX_INPUT_BYTES as u64 + 1)
+    file.take(max_bytes as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|error| error.to_string())?;
-    if bytes.len() > core::MAX_INPUT_BYTES {
-        return Err("Choose a text file no larger than 1 MiB.".into());
+    if bytes.len() > max_bytes {
+        return Err(limit_message.into());
     }
     String::from_utf8(bytes)
-        .map(|text| text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())
+        .map(|text| {
+            if preserve_bom {
+                text
+            } else {
+                text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned()
+            }
+        })
         .map_err(|_| "This file is not UTF-8 text. Export it as UTF-8 before importing.".into())
 }
 
@@ -2281,7 +2401,15 @@ fn standard_result_ui(
 }
 
 fn run_label(id: &str) -> &'static str {
-    if id == "nanoid-generator" {
+    if id == "html-formatter" {
+        "Format HTML"
+    } else if id == "html-minifier" {
+        "Minify HTML"
+    } else if id == "css-formatter" {
+        "Format CSS"
+    } else if id == "css-minifier" {
+        "Minify CSS"
+    } else if id == "nanoid-generator" {
         "Generate IDs"
     } else if id == "regex-library" {
         "Test pattern"
@@ -2312,6 +2440,9 @@ fn sensitive_tool(tool: &Tool) -> bool {
 }
 
 fn input_within_limits(id: &str, input_bytes: usize, parameters: &Parameters) -> bool {
+    if markup_formatters::supports(id) && input_bytes > core::MAX_MARKUP_INPUT_BYTES {
+        return false;
+    }
     if (id == "git-commands" && input_bytes > developer::GIT_QUERY_BYTES)
         || (id == "gitignore-generator" && input_bytes > developer::CUSTOM_RULE_BYTES)
     {
@@ -2359,7 +2490,9 @@ fn input_limit(id: &str) -> usize {
 }
 
 fn input_limit_message(id: &str) -> &'static str {
-    if id == "git-commands" {
+    if markup_formatters::supports(id) {
+        "HTML/CSS source must fit within 256 KiB of UTF-8 text."
+    } else if id == "git-commands" {
         "Git command searches must fit within 1 KiB."
     } else if id == "gitignore-generator" {
         "Custom ignore rules must fit within 64 KiB."
@@ -2482,7 +2615,7 @@ impl egui::TextBuffer for BoundedText<'_> {
 mod ui_tests;
 
 #[cfg(target_os = "android")]
-fn android_import() -> Result<Option<Event>, String> {
+fn android_import(id: &str) -> Result<Option<Event>, String> {
     let reply = polymath_android_platform::request("utility.import", serde_json::json!({}))?;
     let Some(path) = reply
         .as_array()
@@ -2499,7 +2632,13 @@ fn android_import() -> Result<Option<Event>, String> {
     {
         return Err("Android returned an unexpected temporary input path.".into());
     }
-    let result = read_input(&path).map(Event::Imported).map(Some);
+    let result = if markup_formatters::supports(id) {
+        read_input_with_limit(&path, core::MAX_MARKUP_INPUT_BYTES, true)
+    } else {
+        read_input(&path)
+    }
+    .map(Event::Imported)
+    .map(Some);
     let _ = std::fs::remove_file(&path);
     result
 }
@@ -2510,6 +2649,7 @@ fn android_export(id: &str, output: &Output) -> Result<Option<Event>, String> {
         "json" => "application/json",
         "csv" => "text/csv",
         "html" => "text/html",
+        "css" => "text/css",
         "svg" => "image/svg+xml",
         _ => "text/plain",
     };
@@ -2548,6 +2688,57 @@ fn android_export_bytes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn markup_file_import_preserves_bytes_and_rejects_invalid_or_oversized_sources() {
+        struct OwnedDirectory(std::path::PathBuf);
+        impl Drop for OwnedDirectory {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = OwnedDirectory(std::env::temp_dir().join(format!(
+            "polymath-markup-import-{}-{stamp}",
+            std::process::id()
+        )));
+        std::fs::create_dir(&directory.0).unwrap();
+        let path = directory.0.join("synthetic.css");
+        let input = "\u{feff}a { --raw: é\r\n  ; }\r\n";
+        std::fs::write(&path, input.as_bytes()).unwrap();
+        assert_eq!(
+            read_input_with_limit(&path, core::MAX_MARKUP_INPUT_BYTES, true).unwrap(),
+            input
+        );
+        // Existing text tools retain their documented BOM-stripping behavior.
+        assert_eq!(read_input(&path).unwrap(), &input[3..]);
+        assert_eq!(std::fs::read(&path).unwrap(), input.as_bytes());
+
+        let boundary = "x".repeat(core::MAX_MARKUP_INPUT_BYTES);
+        std::fs::write(&path, boundary.as_bytes()).unwrap();
+        assert_eq!(
+            read_input_with_limit(&path, core::MAX_MARKUP_INPUT_BYTES, true).unwrap(),
+            boundary
+        );
+        let oversized = format!("{boundary}x");
+        std::fs::write(&path, oversized.as_bytes()).unwrap();
+        assert!(
+            read_input_with_limit(&path, core::MAX_MARKUP_INPUT_BYTES, true)
+                .unwrap_err()
+                .contains("256 KiB")
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), oversized.as_bytes());
+        std::fs::write(&path, [0xff, 0xfe]).unwrap();
+        assert!(
+            read_input_with_limit(&path, core::MAX_MARKUP_INPUT_BYTES, true)
+                .unwrap_err()
+                .contains("not UTF-8")
+        );
+        assert!(read_input_with_limit(&directory.0, core::MAX_MARKUP_INPUT_BYTES, true).is_err());
+    }
 
     #[test]
     fn business_metric_host_rejects_oversized_options_without_replacing_a_draft() {

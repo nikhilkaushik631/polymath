@@ -23,6 +23,8 @@ aes-gcm = "0.10"
 quick-xml = "=0.38.4"
 roxmltree = "=0.20.0"
 html5ever = "=0.40.1"
+cssparser = "=0.38.0"
+dom_query = { version = "=0.30.0", default-features = false }
 pulldown-cmark = { version = "=0.13.6", default-features = false }
 twitter-text = "=0.3.1"
 twitter_text_config = "=0.3.1"

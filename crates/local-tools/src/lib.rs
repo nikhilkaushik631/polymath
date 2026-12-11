@@ -17,6 +17,7 @@ mod everyday_numbers;
 mod financial_math;
 mod html_text;
 mod markdown_links;
+mod markup_formatters;
 mod mock_data;
 mod network_extra;
 mod network_random;
@@ -39,6 +40,9 @@ pub use developer_references::{MAX_MIME_PREFIX_BYTES, inspect_mime_bytes};
 pub use developer_workflows::{
     GitignoreTemplate, cron_current_utc, gitignore_templates, supported_timezone_ids,
     validate_cron_timezone,
+};
+pub use markup_formatters::{
+    MAX_MARKUP_INPUT_BYTES, MAX_MARKUP_OUTPUT_BYTES, MarkupResult, format_markup,
 };
 pub use qr_scanner::{
     MAX_SCAN_BYTES, MAX_SCAN_CODES, MAX_SCAN_EDGE, MAX_SCAN_PIXELS, SCAN_PREVIEW_EDGE,
@@ -142,6 +146,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(developer_references::TOOLS)
         .chain(developer_workflows::TOOLS)
         .chain(developer_ids_time::TOOLS)
+        .chain(markup_formatters::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -223,6 +228,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         code_generators::run(id, input, params)
     } else if developer_ids_time::TOOLS.iter().any(|t| t.id == id) {
         developer_ids_time::run(id, input, params)
+    } else if markup_formatters::TOOLS.iter().any(|t| t.id == id) {
+        markup_formatters::run(id, input, params)
     } else if developer_workflows::TOOLS.iter().any(|t| t.id == id) {
         developer_workflows::run(id, input, params)
     } else if developer_references::TOOLS.iter().any(|t| t.id == id) {

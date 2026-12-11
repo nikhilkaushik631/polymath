@@ -1,0 +1,640 @@
+{
+  "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "scope": "Independent browser parser equivalence of authored fixture input/expected pairs; no production output. Detached inert HTML documents and constructed CSSStyleSheet only.",
+  "results": [
+    {
+      "name": "css-formatter shared CSS Beautify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "css-formatter shared CSS Minify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "css-formatter shared HTML Beautify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "css-formatter shared HTML Minify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "css-minifier shared CSS Beautify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "css-minifier shared CSS Minify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "css-minifier shared HTML Beautify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "css-minifier shared HTML Minify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "html-formatter shared CSS Beautify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "html-formatter shared CSS Minify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "html-formatter shared HTML Beautify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "html-formatter shared HTML Minify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "html-minifier shared CSS Beautify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "html-minifier shared CSS Minify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "html-minifier shared HTML Beautify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "html-minifier shared HTML Minify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "CSS nested indentation 2",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "HTML indentation 2",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "CSS nested indentation 4",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "HTML indentation 4",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "CSS nested indentation Tab",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "HTML indentation Tab",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Descendant selector",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Binary calc spaces",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Custom property spelling",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Comment prevents token merger",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Quoted content and URL",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Exact long number",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Keep comment policy",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Nested keyframes",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Unicode and escape",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Explicit remove ordinary comments",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Removal still preserves token separator",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Mixed inline spaces",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Attribute spaces and greater-than",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Pre and textarea exact",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Inert script exact",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Ordinary and conditional comments",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Template content",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Foreign content",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Entity spelling and Unicode",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Optional end tags preserved",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Complete doctype identifiers",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Nested style minifies CSS only",
+      "kind": "dom-style-cssom",
+      "equivalent": true
+    },
+    {
+      "name": "Explicit HTML comment removal",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Format raw islands without internal changes",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Empty file remains empty css-formatter",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 0
+    },
+    {
+      "name": "Empty file remains empty css-minifier",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 0
+    },
+    {
+      "name": "Empty file remains empty html-formatter",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Empty file remains empty html-minifier",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Plain trailing spaces html-formatter",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Trailing CRLF after markup html-formatter",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Leading BOM with trailing text html-formatter",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Whitespace-only source html-formatter",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "BOM only html-formatter",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Plain trailing spaces html-minifier",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Trailing CRLF after markup html-minifier",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Leading BOM with trailing text html-minifier",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Whitespace-only source html-minifier",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "BOM only html-minifier",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "CSS BOM and protected CRLF",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "CSS string continuation preserved",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "CSS BOM beautify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "CSS custom final value without semicolon",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "CSS custom final value with spaces",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "CSS custom value before semicolon",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "CSS custom CRLF in beautify",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Native CSS nesting",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Supports and container nesting",
+      "kind": "cssom",
+      "equivalent": false,
+      "ruleCount": 1,
+      "before": [
+        "@supports (display: grid) {\n  @container (width > 20px) {\n  .a { display: grid; }\n}\n}"
+      ],
+      "after": [
+        "@supports (display:grid) {\n  @container (width > 20px) {\n  .a { display: grid; }\n}\n}"
+      ],
+      "declaredConditionNormalization": {
+        "before": {
+          "declaration": "display: grid;",
+          "supported": true,
+          "children": [
+            "@container (width > 20px) {\n  .a { display: grid; }\n}"
+          ]
+        },
+        "after": {
+          "declaration": "display: grid;",
+          "supported": true,
+          "children": [
+            "@container (width > 20px) {\n  .a { display: grid; }\n}"
+          ]
+        }
+      },
+      "equivalentAfterDeclaredConditionNormalization": true
+    },
+    {
+      "name": "Unknown at-rule preserved",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 0
+    },
+    {
+      "name": "Comma in selector attribute",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Escaped identifier",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Math functions preserve spaces",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Empty comment separator retained",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Comments in selector preserved on removal",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 1
+    },
+    {
+      "name": "Script escaped comments",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Script double escape",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Script false end-tag prefix",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Script end-tag attributes",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Script end-tag case",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "XMP raw state",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Iframe raw state",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Noembed raw state",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Noframes raw state",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Plaintext consumes rest",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "RCDATA title entities",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Textarea leading newline",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "SVG CDATA",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "SVG integration point",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "MathML integration point",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Nested template",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Optional paragraph end",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Optional table end tags",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Foreign self closing",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Data attributes keep whitespace",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Script MIME remains exact",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Embedded CSS with independent raw neighbors",
+      "kind": "dom-style-cssom",
+      "equivalent": true
+    },
+    {
+      "name": "128 attributes allowed",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Noscript opaque contents",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Non-CSS style remains opaque",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Foreign style CDATA remains opaque",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Explicit CSS style MIME",
+      "kind": "dom-style-cssom",
+      "equivalent": true
+    },
+    {
+      "name": "Empty style MIME",
+      "kind": "dom-style-cssom",
+      "equivalent": true
+    },
+    {
+      "name": "Case-insensitive CSS style MIME",
+      "kind": "dom-style-cssom",
+      "equivalent": true
+    },
+    {
+      "name": "Plaintext beautify has no invented newline",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Recovered optional tags beautify stays compact",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Mixed final text stays exact",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Listing preserved during beautify",
+      "kind": "dom",
+      "equivalent": true
+    },
+    {
+      "name": "Unknown at-rule statement css-formatter",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 0
+    },
+    {
+      "name": "Unknown at-rule statement css-minifier",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 0
+    },
+    {
+      "name": "Unknown at-rule EOF prelude css-formatter",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 0
+    },
+    {
+      "name": "Unknown at-rule EOF prelude css-minifier",
+      "kind": "cssom",
+      "equivalent": true,
+      "ruleCount": 0
+    }
+  ],
+  "limitations": [
+    "Independent authored proposal pairs only; not application output or implementation acceptance.",
+    "CSSOM normalizes/drops unsupported or invalid declarations and at-rules; exact source/token assertions remain necessary.",
+    "HTML parser normalizes line endings and repairs structure; raw bytes are separately asserted by exact fixture tests.",
+    "One @supports condition retains source whitespace in CSSOM; explicitly declared single-declaration normalization uses a detached style declaration, CSS.supports and exact nested rule strings.",
+    "No live document rendering, network fetch, OS clipboard, native dialogs or app runtime exercised."
+  ],
+  "browserCleanup": "Owned pages 21, 22, 23 and 24 closed; existing page 11 preserved. Final synchronized oracle ran on page 24."
+}

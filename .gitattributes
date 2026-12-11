@@ -11,3 +11,6 @@ crates/local-tools/data/developer-references/*.xml -whitespace -text
 # QR decoder notices and README retain upstream bytes recorded in UPSTREAM.json.
 vendor/quircs/LICENSE -whitespace -text
 vendor/quircs/README.md -whitespace -text
+
+# Canonical MPL notice retains exact upstream bytes verified by provenance.json.
+packaging/licenses/markup/MPL-2.0.txt -whitespace -text

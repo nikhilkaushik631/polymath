@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "scope": "Independent capability and source-preservation research for four local formatting routes; no implementation acceptance.",
+  "referencePages": [
+    {
+      "id": "css-formatter",
+      "url": "https://jellykit.site/tools/css-formatter/",
+      "evidence": "Hydrated controls inspected in owned isolated background page; original synthetic inputs only."
+    },
+    {
+      "id": "css-minifier",
+      "url": "https://jellykit.site/tools/css-minifier/",
+      "evidence": "Hydrated controls inspected in owned isolated background page; original synthetic inputs only."
+    },
+    {
+      "id": "html-formatter",
+      "url": "https://jellykit.site/tools/html-formatter/",
+      "evidence": "Hydrated controls inspected in owned isolated background page; original synthetic inputs only."
+    },
+    {
+      "id": "html-minifier",
+      "url": "https://jellykit.site/tools/html-minifier/",
+      "evidence": "Hydrated controls inspected in owned isolated background page; original synthetic inputs only."
+    }
+  ],
+  "observedControls": {
+    "sharedLanguages": [
+      "HTML",
+      "CSS"
+    ],
+    "sharedModes": [
+      "Beautify",
+      "Minify"
+    ],
+    "indentation": {
+      "values": [
+        "2 spaces",
+        "4 spaces",
+        "Tab"
+      ],
+      "default": "2 spaces",
+      "visible": "Beautify only"
+    },
+    "source": "Editable prefilled sample; live result recomputation",
+    "result": "Readonly; UTF-8 source/result byte counts; rounded minification percentage where input nonempty",
+    "actions": [
+      "Open file",
+      "Clear",
+      "Copy formatted/minified result",
+      "Download result"
+    ],
+    "languageSwitch": "Replaces source with built-in sample without confirmation; route URL stays unchanged",
+    "modeSwitch": "Retains source",
+    "localInformation": "Browser-local processing/storage explanation; no distinct downloadable local engine observed",
+    "additionalOptions": "No browser-target, prefix insertion, optimization level, comment-policy, line-width or JavaScript minification controls observed."
+  },
+  "fileAndClipboardEvidence": {
+    "inputAccept": "Empty accept attribute; original in-memory synthetic.bin with octet-stream MIME and UTF-8 contents accepted via file-input event. Native picker not exercised.",
+    "copy": "Intercepted navigator.clipboard.writeText inside owned reference page; no OS clipboard access. Payload equalled displayed result.",
+    "downloadNames": [
+      "formatted.css",
+      "formatted.html",
+      "min.css",
+      "min.html"
+    ],
+    "download": "Intercepted anchor click; no real download. CSS minification Blob bytes were exact output and MIME text/plain;charset=utf-8. Other Blob MIME types not independently inspected.",
+    "empty": "Beautify produced LF and enabled export; Minify produced empty result and disabled export."
+  },
+  "observedDefectsNotAdopted": [
+    "CSS comment removal merged a/**/b into ab.",
+    "CSS minification removed required spaces around arithmetic operators in calc.",
+    "Custom-property value whitespace was collapsed.",
+    "HTML beautification altered pre/textarea contents and adjacent inline spacing.",
+    "HTML minification collapsed whitespace inside attribute values.",
+    "Malformed source could produce partial results without a clear diagnostic."
+  ],
+  "originalNativeChoices": [
+    "Preserve comments by default; explicit Remove ordinary retains license and token-separator comments.",
+    "Explicit bounded computation, preserved independent language drafts and stale-result export disabling.",
+    "Source-span transformations preserve raw islands, attributes, CSS custom values and unknown at-rule source; no DOM serialization.",
+    "Empty input is a valid empty file in every mode.",
+    "Native import/Save cancellation preserves drafts; copy and saved UTF-8 bytes equal complete output.",
+    "Bounds are native design decisions: 256 KiB input, 1 MiB output, depth128, tokens200000, attributes128."
+  ],
+  "standards": [
+    {
+      "url": "https://html.spec.whatwg.org/multipage/parsing.html#tokenization",
+      "title": "WHATWG HTML parsing and tokenization",
+      "accessed": "2026-12-12",
+      "use": "Data, RCDATA, RAWTEXT, script escaped/double-escaped, PLAINTEXT and namespace-sensitive CDATA states; optional-tag recovery and foreign/template context."
+    },
+    {
+      "url": "https://www.w3.org/TR/css-syntax-3/#serialization",
+      "title": "CSS Syntax Module Level 3 serialization",
+      "accessed": "2026-12-12",
+      "use": "Syntax-aware token preservation and separator requirements; no blanket whitespace/comment erasure."
+    }
+  ],
+  "localFoundations": [
+    {
+      "crate": "cssparser",
+      "version": "0.38.0",
+      "licenseMetadata": "MPL-2.0",
+      "status": "Cached parser foundation; source spans must retain original spelling. Packaged license verification is a separate gate."
+    },
+    {
+      "crate": "html5ever",
+      "version": "0.40.1",
+      "licenseMetadata": "MIT OR Apache-2.0",
+      "status": "Cached HTML5 parser foundation; do not use DOM serialization as a lossless formatter."
+    }
+  ],
+  "independentFixtures": {
+    "generator": "markup-formatters-goldens.py",
+    "catalogue": "utilities-markup-formatters.json",
+    "positive": 113,
+    "rejection": 28,
+    "method": "Original exact literals and mathematical byte/resource boundaries, authored independently of production output. No tests changed to match implementation results.",
+    "preBuildCorrection": "Unknown at-rule fixture originally contradicted the opaque-grammar contract; corrected to retain all original bytes before any implementation test result. Known supports/container/math expectations unchanged.",
+    "additionalReviewCases": "Template and SVG depth129 rejections added before first build, covering resource checks before protected-island collapse. Four independent unknown-at-rule statement/EOF cases were added after the first implementation run without changing existing goldens. Three unsupported SCSS/Less selector-interpolation rejections added; all113 positive expectations retained."
+  },
+  "browserOracle": {
+    "script": "markup-formatters-browser-oracle.js",
+    "receipt": "markup-formatters-browser-oracle.json",
+    "engine": "Chromium158",
+    "pairs": 112,
+    "directMatches": 111,
+    "declaredNormalizationMatches": 1,
+    "scope": "Authored input/expected pairs, not application output. Detached DOMParser and constructed CSSStyleSheet; no rendering or script execution.",
+    "limits": [
+      "CSSOM can discard invalid/unsupported syntax and normalize numeric spelling.",
+      "DOM parsing repairs structure and normalizes CRLF.",
+      "Per-case parent whitespace exclusions are explicit.",
+      "Supports condition whitespace normalized through parsed declaration, CSS.supports and exact child rules.",
+      "Exact fixture source bytes remain necessary; browser equivalence alone cannot establish safety."
+    ]
+  },
+  "researchCleanup": {
+    "referencePagesClosed": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "oraclePagesClosed": [
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "preservedExistingPage": 11,
+    "operations": "All newly created pages isolated and background; no activation, live native app, real clipboard, real download, camera, or unrelated page access."
+  },
+  "pendingAcceptance": [
+    "Compile/run exact and rejection fixtures against production implementation.",
+    "Review HTML/CSS protected-state coverage and license notices.",
+    "Native Open/Copy/Save/cancel/reopen actions, keyboard/scroll and responsive visual tests.",
+    "Signed candidate runtime and installer checks."
+  ],
+  "acceptedBaseline": "202/548 unchanged",
+  "files": {
+    "markup-formatters-goldens.py": {
+      "sha256": "617f4ff7d0d2ca1533f16c58ce71bc23d745082d35c73f72b43c459b3db90914"
+    },
+    "utilities-markup-formatters.json": {
+      "sha256": "63fe95b31f37feb53b3b24713fde5817eb2078d016d75546add22a4bda67a565"
+    },
+    "markup-formatters-browser-oracle.js": {
+      "sha256": "b0a8373159aa862d465c7830b80e5dc6cd51114b35d5ff05a47b9cd5ed2bb954"
+    },
+    "markup-formatters-browser-oracle.json": {
+      "sha256": "212c4af480f06a7637e75df7008057dfb74dbd7a7e80c9bee568af8cefd980a3"
+    }
+  }
+}

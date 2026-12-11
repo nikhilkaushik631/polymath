@@ -25,6 +25,8 @@ required={
  'encoding_rs':['LICENSE-APACHE','LICENSE-MIT','LICENSE-WHATWG','COPYRIGHT'],
  'wry':['LICENSE-MIT','LICENSE-APACHE'],
  'cssparser':['LICENSE'],
+ 'dom_query':['LICENSE'],
+ 'html5ever':['LICENSE-MIT','LICENSE-APACHE'],
  'cssparser-macros':['LICENSE'],
  'cookie':['LICENSE-MIT','LICENSE-APACHE'],
  'dtoa':['LICENSE-MIT','LICENSE-APACHE'],
@@ -227,3 +229,161 @@ if blockers:
     names = ', '.join(f"{p['name']}-{p['version']}" for p in blockers)
     raise SystemExit(f'Missing Mac system-font dependency license texts: {names}. '
                      f'Collection is incomplete; see {manifest_path}. No downloads were attempted.')
+
+# The source formatter activates dom_query's parser/selector closure. Collect
+# locked build/optional/platform branches conservatively, without invoking Cargo
+# or downloading anything. The selectors crate omits its MPL license file, so
+# its explicitly recorded fallback is canonical text from cached cssparser—not
+# an invented claim that selectors published that file.
+markup_pending = [locked_package('dom_query')]
+markup_closure = {}
+while markup_pending:
+    package = markup_pending.pop()
+    key = (package['name'], package['version'])
+    if key in markup_closure:
+        continue
+    if len(markup_closure) >= 128:
+        raise SystemExit('Markup notice closure exceeds 128 packages; review the lockfile.')
+    markup_closure[key] = package
+    markup_pending.extend(locked_package(d) for d in package.get('dependencies', []))
+
+markup_provenance_path = suite / 'packaging/licenses/markup/provenance.json'
+if (markup_provenance_path.is_symlink()
+        or markup_provenance_path.stat().st_size > 65_536):
+    raise SystemExit('Markup fallback provenance is not a bounded regular file.')
+markup_provenance = json.loads(markup_provenance_path.read_text())
+selector_pin = markup_provenance['package']
+license_pin = markup_provenance['licenseText']
+canonical_path = suite / license_pin['path']
+if (canonical_path.is_symlink()
+        or not canonical_path.resolve().is_relative_to((suite / 'packaging/licenses/markup').resolve())
+        or canonical_path.stat().st_size > 65_536):
+    raise SystemExit('Invalid canonical MPL notice path.')
+canonical_mpl = canonical_path.read_bytes()
+if (len(canonical_mpl) != license_pin['bytes']
+        or hashlib.sha256(canonical_mpl).hexdigest() != license_pin['sha256']):
+    raise SystemExit('Canonical MPL notice differs from its pinned provenance.')
+canonical_mpl.decode('utf-8')
+source_pin = license_pin['sourcePackage']
+source_package = locked_package(f"{source_pin['name']} {source_pin['version']}")
+if source_package.get('checksum') != source_pin['crateChecksum']:
+    raise SystemExit('Canonical MPL source package changed; refresh notice provenance.')
+source_roots = sorted(registry.glob(f"*/{source_pin['name']}-{source_pin['version']}"))
+if len(source_roots) != 1:
+    raise SystemExit('Canonical MPL cached source package is missing or ambiguous.')
+source_notice = source_roots[0] / source_pin['relativePath']
+if (source_notice.is_symlink()
+        or not source_notice.resolve().is_relative_to(source_roots[0].resolve())
+        or source_notice.stat().st_size > 65_536
+        or source_notice.read_bytes() != canonical_mpl):
+    raise SystemExit('Canonical MPL cached source text differs from reviewed provenance.')
+
+markup_manifest = {
+    'scope': 'Locked dom_query dependency closure; includes build, optional and non-Mac branches.',
+    'cargoLockSha256': hashlib.sha256((suite / 'Cargo.lock').read_bytes()).hexdigest(),
+    'roots': ['dom_query'],
+    'packages': [],
+    'totalNoticeBytes': 0,
+}
+markup_bytes = 0
+markup_files = 0
+
+def write_markup_notice(relative, data):
+    global markup_bytes, markup_files
+    if (relative.is_absolute() or '..' in relative.parts
+            or len(data) > 2_000_000 or markup_bytes + len(data) > 8_000_000
+            or markup_files >= 512):
+        raise SystemExit('Markup notices exceed reviewed path, file-count or byte bounds.')
+    data.decode('utf-8')
+    target = out / relative
+    if target.is_symlink() or (target.exists() and target.read_bytes() != data):
+        raise SystemExit(f'Conflicting existing bundled notice: {relative}')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    markup_bytes += len(data)
+    markup_files += 1
+    return {'path': relative.as_posix(), 'bytes': len(data),
+            'sha256': hashlib.sha256(data).hexdigest()}
+
+for (name, version), package in sorted(markup_closure.items()):
+    sources = sorted(registry.glob(f'*/{name}-{version}'))
+    if len(sources) != 1:
+        raise SystemExit(f'Missing or ambiguous cached markup license source: {name}-{version}')
+    source = sources[0]
+    manifest_file = source / 'Cargo.toml'
+    if manifest_file.is_symlink() or manifest_file.stat().st_size > 2_000_000:
+        raise SystemExit(f'Invalid cached markup manifest: {name}-{version}')
+    metadata = tomllib.loads(manifest_file.read_text())['package']
+    if metadata['name'] != name or metadata['version'] != version:
+        raise SystemExit(f'Markup cache metadata does not match lockfile: {name}-{version}')
+    candidates = {p for p in source.iterdir() if p.is_file() and p.name.upper().startswith(
+        ('LICENSE', 'LICENCE', 'COPYING', 'NOTICE', 'COPYRIGHT', 'AUTHORS'))}
+    if relative := metadata.get('license-file'):
+        notice_path = (source / relative).resolve()
+        if not notice_path.is_relative_to(source.resolve()) or not notice_path.is_file():
+            raise SystemExit(f'Invalid markup license-file metadata: {name}-{version}')
+        candidates.add(notice_path)
+    entry = {
+        'name': name, 'version': version, 'source': package.get('source'),
+        'crateChecksum': package.get('checksum'), 'declaredLicense': metadata.get('license'),
+        'cargoManifestSha256': hashlib.sha256(manifest_file.read_bytes()).hexdigest(),
+        'files': [],
+    }
+    has_license = False
+    for notice_path in sorted(candidates):
+        if (notice_path.is_symlink()
+                or not notice_path.resolve().is_relative_to(source.resolve())
+                or notice_path.stat().st_size > 2_000_000):
+            raise SystemExit(f'Unsafe or oversized cached markup notice: {notice_path.name}')
+        relative = Path('bundled-dependencies') / f'{name}-{version}' / notice_path.relative_to(source)
+        entry['files'].append(write_markup_notice(relative, notice_path.read_bytes()))
+        has_license |= notice_path.name.upper().startswith(('LICENSE', 'LICENCE', 'COPYING'))
+    if name == selector_pin['name']:
+        if (version != selector_pin['version']
+                or package.get('checksum') != selector_pin['crateChecksum']
+                or metadata.get('license') != selector_pin['declaredLicense']
+                or metadata.get('repository') != selector_pin['repository']
+                or metadata.get('authors') != selector_pin['authors']):
+            raise SystemExit('Selectors package metadata changed; refresh MPL provenance.')
+        vcs_path = source / '.cargo_vcs_info.json'
+        if vcs_path.is_symlink() or vcs_path.stat().st_size > 16_384:
+            raise SystemExit('Selectors VCS provenance is not a bounded regular file.')
+        vcs = json.loads(vcs_path.read_text())
+        if (vcs.get('git', {}).get('sha1') != selector_pin['upstreamRevision']
+                or vcs.get('path_in_vcs') != selector_pin['pathInRepository']):
+            raise SystemExit('Selectors cached VCS provenance differs from the reviewed revision.')
+        source_header_path = source / selector_pin['sourceNoticeFile']
+        if (source_header_path.is_symlink()
+                or not source_header_path.resolve().is_relative_to(source.resolve())):
+            raise SystemExit('Invalid selectors source-notice path.')
+        with source_header_path.open('rb') as source_header_file:
+            prefix = source_header_file.read(4096)
+        if b'*/' not in prefix:
+            raise SystemExit('Selectors source license header is missing.')
+        header = prefix[:prefix.index(b'*/') + 2] + b'\n'
+        if (header.decode('utf-8') != selector_pin['sourceNoticeHeader']
+                or hashlib.sha256(header).hexdigest() != selector_pin['sourceNoticeSha256']):
+            raise SystemExit('Selectors source license header differs from reviewed provenance.')
+        base = Path('bundled-dependencies') / f'{name}-{version}'
+        if not has_license:
+            entry['files'].append(write_markup_notice(base / 'LICENSE-MPL-2.0.txt', canonical_mpl))
+            has_license = True
+        notice = (f"{name} {version} — {', '.join(selector_pin['authors'])}\n\n"
+                  f"{selector_pin['sourceNoticeHeader']}\n"
+                  f"Unmodified source: {selector_pin['repository']}/tree/"
+                  f"{selector_pin['upstreamRevision']}/{selector_pin['pathInRepository']}\n"
+                  f"Registry crate SHA-256: {selector_pin['crateChecksum']}\n\n"
+                  f"{license_pin['provenance']}\n").encode('utf-8')
+        entry['files'].append(write_markup_notice(base / 'SOURCE-NOTICE.txt', notice))
+        entry['licenseTextProvenance'] = license_pin
+        entry['upstreamRevision'] = selector_pin['upstreamRevision']
+        entry['pathInRepository'] = selector_pin['pathInRepository']
+    if not has_license:
+        raise SystemExit(f'Cached markup dependency has no supplied or reviewed license text: {name}-{version}')
+    markup_manifest['packages'].append(entry)
+
+markup_manifest['totalNoticeBytes'] = markup_bytes
+markup_manifest['noticeFileCount'] = markup_files
+manifest_data = (json.dumps(markup_manifest, indent=2) + '\n').encode('utf-8')
+write_markup_notice(Path('markup-dependencies.json'), manifest_data)
+write_markup_notice(Path('markup-license-provenance.json'), markup_provenance_path.read_bytes())

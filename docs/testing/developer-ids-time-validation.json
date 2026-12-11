@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-12",
-  "status": "signed-candidate-runtime-verified-native-pending",
+  "status": "signed-candidate-runtime-verified-native-partial",
   "scope": "Mac development candidate; no installed-app, DMG, Android or Windows acceptance.",
   "registry": {
     "registeredUtilities": 259,
@@ -82,9 +82,21 @@
     "limitation": "Deadline/process isolation, not an OS memory quota or sandbox."
   },
   "nativeInputs": {
-    "status": "pending-Mac-idle-availability",
+    "status": "partial-native-pass",
     "harness": "tests/developer_ids_time_native.py",
-    "scope": "Planned native Generate/Copy/Save/cancel/reopen, regex edits/import and forward/reverse date actions; not yet run."
+    "passedChecks": 5,
+    "receipt": "artifacts/developer-ids-time-verification/native/run-oicm58ei/report.json",
+    "scope": "Native Nano Generate, exact Copy, Save Cancel, exact Save bytes and native Open into Base64/Run roundtrip passed on the signed candidate. Entire all-tools run failed at the subsequent regex harness step; not a complete native pass.",
+    "blocked": [
+      "Regex edit harness first exceeded native scroll bound; corrected2000pixel maximum.",
+      "OCR could not match underscore-delimited seed text. Exact Accessibility-labelled fallback also unavailable.",
+      "Remaining regex and timestamp native actions unverified."
+    ],
+    "attemptReceipts": [
+      "artifacts/developer-ids-time-verification/native/run-f0qusggy/report.json",
+      "artifacts/developer-ids-time-verification/native/run-xilei9w4/report.json"
+    ],
+    "harnessFollowup": "The harness now retries exact owned Accessibility labels for two seconds, adds AXHelp fallback and records bounded diagnostics. AST checked only; no retry was run after telling the user they could resume the Mac."
   },
   "signedCandidate": {
     "status": "signed-and-strictly-verified",
@@ -93,7 +105,9 @@
     "build": "71",
     "sha256": "8e37bf3895fcc3ba6fd78e4ea126b349e2acf2ab009666f9b8f4c334c4e29fa7",
     "localSigningNotNotarization": true,
-    "freeAfterBytes": 4645617664
+    "freeAfterBytes": 4645617664,
+    "artifactAvailability": "Retired after recording native follow-up to make storage room for the next candidate. Installed apps and delivered installers were preserved.",
+    "retirementReceipt": "artifacts/markup-formatters-verification/previous-candidate-retired.json"
   },
   "dmg": "pending",
   "priorAttempts": {

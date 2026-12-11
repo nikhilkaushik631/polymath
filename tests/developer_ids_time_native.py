@@ -167,7 +167,7 @@ class Run:
                             raise
                         before, box = self.native.window, fresh[0]
                         time.sleep(.35)
-            self.scroll(6000 if attempt == 0 else -300)
+            self.scroll(2000 if attempt == 0 else -300)
         raise AssertionError("Control not visible/reachable: " + label)
 
     def type_text(self, value):
@@ -185,34 +185,119 @@ class Run:
         self.type_text(value)
 
     def field_frame(self, label):
-        """Read only the owned main window's exactly labelled editor geometry."""
-        self.ax.clear()
-        windows = [w for w in self.ax.children(self.ax.app, "AXWindows")
-                   if self.ax.text(w, "AXTitle") == self.native.window_title]
-        if len(windows) != 1:
-            raise AssertionError("Owned main AX window is not unique")
-        found = []
-        for node in self.ax.nodes(windows[0]):
-            if self.ax.text(node, "AXRole") not in ("AXTextField", "AXTextArea"):
-                continue
-            title = self.ax.attribute(node, "AXTitleUIElement")
-            labels = [self.ax.text(node, key) for key in ("AXTitle", "AXDescription")]
-            if title:
-                labels += [self.ax.text(title, key) for key in ("AXValue", "AXTitle")]
-            if label not in labels:
-                continue
-            self.ax.ax.AXValueGetValue.argtypes = [ct.c_void_p, ct.c_int, ct.c_void_p]
-            self.ax.ax.AXValueGetValue.restype = ct.c_bool
-            values = []
-            for name, kind in (("AXPosition", 1), ("AXSize", 2)):
-                raw, pair = self.ax.attribute(node, name), (ct.c_double * 2)()
-                if not raw or not self.ax.ax.AXValueGetValue(raw, kind, ct.byref(pair)):
-                    raise AssertionError("Editor geometry unavailable: " + label)
-                values.extend(pair)
-            found.append(tuple(values))
-        if len(found) != 1:
-            raise AssertionError("Exact labelled AX editor unavailable: " + label)
-        return found[0]
+        """Retry lazy AccessKit hydration; never infer an editor from nearby text."""
+        self.owned()
+        if self.panel:
+            raise AssertionError("Main-window AX lookup above native panel forbidden")
+        # This is a timeout for queries to this test-owned process, not an AX
+        # action or a system setting. Individual stale AX calls stay bounded too.
+        self.ax.ax.AXUIElementSetMessagingTimeout.argtypes = [ct.c_void_p, ct.c_float]
+        self.ax.ax.AXUIElementSetMessagingTimeout.restype = ct.c_int
+        timeout_status = self.ax.ax.AXUIElementSetMessagingTimeout(self.ax.app, .1)
+        if timeout_status != 0:
+            raise AssertionError("Cannot bound owned AX queries")
+        self.ax.ax.AXUIElementGetTypeID.argtypes = []
+        self.ax.ax.AXUIElementGetTypeID.restype = ct.c_ulong
+        self.ax.ax.AXValueGetValue.argtypes = [ct.c_void_p, ct.c_int, ct.c_void_p]
+        self.ax.ax.AXValueGetValue.restype = ct.c_bool
+        deadline, attempt, snapshots = time.monotonic() + 2, 0, []
+
+        def owned_element(element):
+            if self.ax.cf.CFGetTypeID(element) != self.ax.ax.AXUIElementGetTypeID():
+                return False
+            pid = ct.c_int()
+            return self.ax.ax.AXUIElementGetPid(element, ct.byref(pid)) == 0 and pid.value == self.process.pid
+
+        def text_attribute(element, name):
+            raw, status = self.ax.attribute_status(element, name)
+            if not raw or self.ax.cf.CFGetTypeID(raw) != self.ax.cf.CFStringGetTypeID():
+                return "", status
+            buffer = ct.create_string_buffer(8192)
+            if not self.ax.cf.CFStringGetCString(raw, buffer, len(buffer), 0x08000100):
+                return "", status
+            return buffer.value.decode("utf-8"), status
+
+        def record(result):
+            # Leave the pre-existing native-panel helper's timeout policy alone.
+            self.ax.ax.AXUIElementSetMessagingTimeout(self.ax.app, 0)
+            records = self.report.setdefault("axEditorLookups", [])
+            if len(records) < 32:
+                records.append({"label": label, "result": result, "attempts": attempt,
+                                "lastAttempts": snapshots[-3:],
+                                "scope": "Owned-window labels and geometry only; no editor values recorded"})
+
+        while time.monotonic() < deadline:
+            attempt += 1
+            self.owned()
+            self.ax.clear()
+            owned_windows = self.ax.children(self.ax.app, "AXWindows")
+            if len(owned_windows) > 8:
+                record("window-budget-exceeded")
+                raise AssertionError("Owned AX window enumeration exceeded its bound")
+            windows = []
+            for window in owned_windows:
+                if time.monotonic() >= deadline:
+                    break
+                if owned_element(window) and self.ax.text(window, "AXTitle") == self.native.window_title:
+                    windows.append(window)
+            summary = {"attempt": attempt, "matchingWindows": len(windows), "nodes": 0,
+                       "roles": {}, "editors": [], "nodeBudgetPossiblyReached": False}
+            snapshots.append(summary)
+            snapshots = snapshots[-3:]
+            if len(windows) > 1:
+                record("ambiguous-window")
+                raise AssertionError("Owned main AX window is not unique")
+            found = []
+            if windows:
+                for node in self.ax.nodes(windows[0]):
+                    if time.monotonic() >= deadline:
+                        summary["deadlineReached"] = True
+                        break
+                    summary["nodes"] += 1
+                    role = self.ax.text(node, "AXRole")
+                    if role in summary["roles"] or len(summary["roles"]) < 24:
+                        summary["roles"][role] = summary["roles"].get(role, 0) + 1
+                    if role not in ("AXTextField", "AXTextArea") or not owned_element(node):
+                        continue
+                    labels, statuses = [], {}
+                    for name in ("AXTitle", "AXDescription", "AXHelp"):
+                        text, status = text_attribute(node, name)
+                        labels.append(text)
+                        statuses[name] = {"status": status, "present": bool(text), "exactMatch": text == label}
+                    title, title_status = self.ax.attribute_status(node, "AXTitleUIElement")
+                    if title and owned_element(title):
+                        labels.append(self.ax.text(title, "AXTitle"))
+                        # AXValue is a label only for static text. Never read an
+                        # editor's value as an inferred accessible name.
+                        if self.ax.text(title, "AXRole") == "AXStaticText":
+                            labels.append(self.ax.text(title, "AXValue"))
+                    if len(summary["editors"]) < 24:
+                        summary["editors"].append({"role": role, "attributes": statuses,
+                                                   "titleRelationStatus": title_status,
+                                                   "exactMatch": label in labels})
+                    if label not in labels:
+                        continue
+                    values = []
+                    for name, kind in (("AXPosition", 1), ("AXSize", 2)):
+                        raw, pair = self.ax.attribute(node, name), (ct.c_double * 2)()
+                        if not raw or not self.ax.ax.AXValueGetValue(raw, kind, ct.byref(pair)):
+                            record("geometry-unavailable")
+                            raise AssertionError("Editor geometry unavailable: " + label)
+                        values.extend(pair)
+                    found.append(tuple(values))
+                summary["nodeBudgetPossiblyReached"] = summary["nodes"] >= 256
+            summary["exactMatches"] = len(found)
+            if len(found) > 1:
+                record("ambiguous-editor")
+                raise AssertionError("Exact labelled AX editor is not unique: " + label)
+            if len(found) == 1 and not summary.get("deadlineReached") and not summary["nodeBudgetPossiblyReached"]:
+                record("resolved")
+                return found[0]
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                time.sleep(min(.1, remaining))
+        record("unavailable")
+        raise AssertionError("Exact labelled AX editor unavailable after bounded retry: " + label)
 
     def edit_labelled(self, label, value):
         self.click(label)  # Locate/scroll to the actual heading; no assumed offset.
@@ -318,8 +403,8 @@ class Run:
 
     def regex(self):
         self.seed("regex-library", "NATIVE_TEXT_SEED", {"pattern": "NATIVE_PATTERN_SEED", "flags": "g", "replace": "No", "replacement": "NATIVE_REPLACEMENT_SEED"})
-        self.edit("NATIVE_PATTERN_SEED", "(cat)")
-        self.edit("NATIVE_TEXT_SEED", "cat CAT")
+        self.edit_labelled("Regular expression", "(cat)")
+        self.edit_labelled("Test text", "cat CAT")
         self.click("Ignore case")
         self.click("Test pattern")
         result = self.result()
@@ -328,7 +413,7 @@ class Run:
         self.mark("native-regex-pattern-text-flags-test")
         self.copy("Copy regex literal", "/(cat)/gi", "native-regex-copy-literal")
         self.click("Replace matches")
-        self.edit("NATIVE_REPLACEMENT_SEED", "[$1]")
+        self.edit_labelled("Replacement text", "[$1]")
         self.click("Test pattern")
         if self.result().get("replacement", {}).get("text") != "[cat] [CAT]":
             raise AssertionError("Native replacement differs from ECMAScript expectation")
@@ -371,7 +456,8 @@ class Run:
     def start(self):
         self.budget()
         env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG", "LC_CTYPE") if k in os.environ}
-        env.update(POLYMATH_NO_PREFS="1", PDFCRAFT_SYSTEM_FONTS="0", POLYMATH_DATA_DIR=str(self.output / "app-data"))
+        env.update(POLYMATH_NO_PREFS="1", POLYMATH_DATA_DIR=str(self.output / "app-data"))
+        self.report["systemFontPolicy"] = "Normal native fallback enabled; no font opt-out override"
         with (self.output / "app.log").open("w") as log:
             self.process = subprocess.Popen([str(self.binary), "--control", str(self.endpoint)], env=env, stdout=log, stderr=log)
         self.native.process, self.native.endpoint = self.process, self.endpoint

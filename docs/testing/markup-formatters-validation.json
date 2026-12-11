@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "signed-candidate-runtime-verified-native-pending",
+  "scope": "Four Mac native source tools verified in core, component, scoped visuals and signed runtime; native input, installer and other platforms remain pending.",
+  "tools": [
+    "css-formatter",
+    "css-minifier",
+    "html-formatter",
+    "html-minifier"
+  ],
+  "acceptedInventoryBaseline": {
+    "accepted": 202,
+    "total": 548,
+    "status": "unchanged"
+  },
+  "fixtures": {
+    "path": "docs/testing/utilities-markup-formatters.json",
+    "sha256": "63fe95b31f37feb53b3b24713fde5817eb2078d016d75546add22a4bda67a565",
+    "positiveCases": 113,
+    "rejectionCases": 28,
+    "generator": "docs/testing/markup-formatters-goldens.py",
+    "integrationHarness": "crates/local-tools/tests/markup_formatters_catalogue.rs",
+    "frozen": true,
+    "independence": "Original literal expectations and resource boundaries authored without production output. Fixtures remain unchanged after first implementation failures.",
+    "preBuildContractCorrection": "Unknown at-rule entire-source preservation corrected before the first build; depth129 template and SVG cases added before the first build.",
+    "postFirstRunAdditions": "Four unknown-at-rule statement/EOF cases added independently; existing109 positive and25 rejection expectations unchanged. Three unsupported SCSS/Less selector-interpolation rejections added before the next final run; all113 positives retained."
+  },
+  "research": {
+    "status": "complete-scoped-independent-evidence",
+    "contract": "docs/testing/markup-formatters-contract.md",
+    "sources": "docs/testing/markup-formatters-sources.json",
+    "browserOracle": "docs/testing/markup-formatters-browser-oracle.json",
+    "browserScript": "docs/testing/markup-formatters-browser-oracle.js",
+    "authoredPairs": 112,
+    "directEquivalent": 111,
+    "declaredSupportsNormalizationEquivalent": 1,
+    "scope": "Independent authored input/expected pairs in Chromium158, not production output. Detached parsing, no page rendering or script execution.",
+    "limits": [
+      "CSSOM can drop invalid or unsupported syntax; DOM parsing repairs structure and normalizes line endings.",
+      "Literal source/token/byte assertions remain necessary.",
+      "No native clipboard, file picker or app interactions were exercised."
+    ],
+    "cleanup": "Owned research and oracle pages closed; existing page11 preserved."
+  },
+  "core": {
+    "status": "passed",
+    "receipt": "artifacts/markup-formatters-verification/core-early-depth.json",
+    "unitPassed": 282,
+    "integrationTestsPassed": 4,
+    "positiveCases": 113,
+    "rejectionCases": 28,
+    "scope": "All local-tools unit tests, exact output bytes, stable repeat formatting, malformed/resource rejection and full registry coverage. Earlier 39 everyday goldens also passed before the final selector-only rejection guard.",
+    "earlyResourceGuard": "A 250 KB input with 50,000 nested div starts forwards only 128 starts to html5ever; depth 129 fails before tree-builder work."
+  },
+  "historicalAttempts": [
+    {
+      "receipt": "artifacts/markup-formatters-verification/core-first.json",
+      "log": "artifacts/markup-formatters-verification/core-first.log",
+      "status": "failed",
+      "exitCode": 101,
+      "summary": "Compile failed with E0283 type inference error; retained as historical evidence."
+    },
+    {
+      "status": "partial-pass-fixture-failure",
+      "latestReceipt": "artifacts/markup-formatters-verification/core-second.json",
+      "latestLog": "artifacts/markup-formatters-verification/core-second.log",
+      "unitPassed": 278,
+      "coverageTestsPassed": 1,
+      "fixtureIntegrationTests": {
+        "passed": 1,
+        "failed": 2,
+        "rejections": "passed",
+        "exactOutputs": "failed",
+        "idempotence": "failed"
+      },
+      "unresolvedFailure": {
+        "fixtureIndex": 98,
+        "name": "Exact input byte boundary",
+        "error": "HTML, line 1, column 200002: More than 200,000 HTML tokens.",
+        "summary": "Plain HTML text at the accepted 256 KiB boundary was counted character-by-character against the token budget. Implementation correction is pending; the independent golden is preserved."
+      },
+      "completeCommandExitCode": 101,
+      "fixtureCatalogueAtAttempt": {
+        "positiveCases": 109,
+        "rejectionCases": 25,
+        "sha256": "027bf3a4fcaeb2b46d7c02b9bdb3988fad139518311bd066c968e206ad0e49fc"
+      }
+    },
+    {
+      "receipt": "artifacts/markup-formatters-verification/core-third.json",
+      "status": "failed",
+      "summary": "280 core units, registry coverage and 39 everyday goldens passed; unknown at-rule semicolon Beautify added an unwanted LF. The original golden was retained and the implementation corrected."
+    },
+    {
+      "status": "passed-before-final-syntax-review",
+      "latestReceipt": "artifacts/markup-formatters-verification/core-final.json",
+      "unitPassed": 280,
+      "integrationTestsPassed": 6,
+      "positiveCases": 113,
+      "rejectionCases": 25,
+      "scope": "All local-tools unit tests, registry coverage, 39 everyday goldens, and markup exact-byte, idempotence and rejection checks. Unsupported syntax review follow-up remains pending."
+    }
+  ],
+  "host": {
+    "status": "passed-focused-and-shared",
+    "attempts": [
+      {
+        "receipt": "artifacts/markup-formatters-verification/host-first.json",
+        "reason": "Intentional stop before large link to compress completed dependency outputs."
+      },
+      {
+        "receipt": "artifacts/markup-formatters-verification/host-resumed.json",
+        "reason": "Storage guard stopped linking; no UI tests ran.",
+        "minimumObservedFreeBytes": 2945044480,
+        "freeAtStopBytes": 2822893568
+      }
+    ],
+    "cleanup": "artifacts/markup-formatters-verification/interrupted-test-cleanup.json",
+    "next": "Focused native Open/Copy/Save/reopen after current idle-Mac availability; final release installer remains pending.",
+    "focusedAttempt": {
+      "receipt": "artifacts/markup-formatters-verification/host-final-preview.json",
+      "build": "passed",
+      "passed": 8,
+      "failed": 1,
+      "ignoredCapture": 1,
+      "failure": "Unicode fixture needed normal native system font provider; original fixture retained. Exact rerun passed."
+    },
+    "fontProviderRerun": {
+      "receipt": "artifacts/markup-formatters-verification/host-font-final.json",
+      "passed": 1,
+      "scope": "Original failing Unicode preview case. Prior eight tests passed before fixture font change."
+    },
+    "sharedRegressions": {
+      "status": "passed-before-local-viewport-follow-up",
+      "receipt": "artifacts/markup-formatters-verification/shared-regressions.json",
+      "passed": 29,
+      "ignored": 2,
+      "scope": "All263 desktop and narrow forms, nine identifier/time tests and host session/import regressions. Local formatter viewport changes and global style extraction tested separately next."
+    },
+    "layoutAttempt": {
+      "receipt": "artifacts/markup-formatters-verification/host-layout-final.json",
+      "passed": 9,
+      "failed": 1,
+      "ignored": 1,
+      "failure": "New narrow result regression exposed missing forwarding of Accessibility ScrollIntoView to outer form. Corrected; rerun in progress."
+    },
+    "focusedFinal": {
+      "receipt": "artifacts/markup-formatters-verification/host-reveal-final.json",
+      "passed": 10,
+      "failed": 0,
+      "ignoredDedicatedCapture": 1,
+      "sourceHashes": "artifacts/markup-formatters-verification/reveal-source.json",
+      "scope": "All formatter component regressions with native theme/font setup; includes nested accessibility reveal and bounded preview exact copying."
+    }
+  },
+  "nativeInputs": {
+    "status": "pending",
+    "plannedActions": [
+      "Open synthetic UTF-8 source",
+      "Explicit Format/Minify",
+      "Copy complete result with RAM clipboard restoration",
+      "Cancel Save preserving state",
+      "Save exact bytes",
+      "Reopen saved source"
+    ]
+  },
+  "visual": {
+    "status": "passed-after-corrections",
+    "receipt": "artifacts/markup-formatters-verification/visual-final.json",
+    "captures": 52,
+    "findings": [
+      "Narrow result viewport too short and outline drawn beyond inner clipping.",
+      "Preservation-note text stretched by inherited column justification.",
+      "Fixture omitted native global style; local Utilities visuals also reset selection defaults."
+    ],
+    "refreshed": {
+      "status": "passed-scoped-visual-review",
+      "receipt": "artifacts/markup-formatters-verification/visual-reveal.json",
+      "captures": 52,
+      "desktopLight": "artifacts/markup-formatters-verification/visual-reveal/desktop-light-review.json",
+      "desktopDark": "artifacts/markup-formatters-verification/visual-reveal/desktop-dark-review.json",
+      "scope": "All52 actual PNGs reviewed at125% in desktop/narrow light/dark. Static images do not establish native file panels or wheel input.",
+      "narrow": "artifacts/markup-formatters-verification/visual-reveal/narrow-review.json"
+    }
+  },
+  "runtime": {
+    "status": "passed",
+    "receipt": "artifacts/markup-formatters-verification/full-runtime.json",
+    "report": "artifacts/markup-formatters-verification/runtime/run-mtn093_a/report.json",
+    "passedCases": 933,
+    "tools": 263,
+    "catalogues": 26,
+    "binarySha256": "e26166ce613eef89320ba8a06750ed44e825317270bc8cf76264e5b55f919947",
+    "scope": "Positive host-dispatch cases, not native dialogs or all-option acceptance."
+  },
+  "signedCandidate": {
+    "status": "signature-verified",
+    "bundle": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+    "binarySha256": "e26166ce613eef89320ba8a06750ed44e825317270bc8cf76264e5b55f919947",
+    "version": "0.9.3",
+    "build": "71",
+    "sourceHashes": "artifacts/markup-formatters-verification/reveal-source.json",
+    "installedAppsChanged": false,
+    "installerChanged": false
+  },
+  "dmg": {
+    "status": "pending"
+  },
+  "otherPlatforms": {
+    "android": "not verified in this batch",
+    "windows": "not verified in this batch"
+  },
+  "limits": {
+    "inputBytes": 262144,
+    "outputBytes": 1048576,
+    "depth": 128,
+    "tokens": 200000,
+    "attributesPerTag": 128
+  },
+  "notes": [
+    "Accepted inventory baseline remains202/548; registered candidates are not packaged completion.",
+    "Independent fixture expectations were not weakened to match implementation output."
+  ],
+  "storage": {
+    "receipt": "artifacts/markup-formatters-verification/generated-cache-compression.json",
+    "status": "verified-lossless-compression",
+    "files": 269,
+    "freeBeforeBytes": 4984672256,
+    "freeAfterBytes": 6445363200,
+    "policy": "Generated rlib/rmeta contents, paths, modes and mtimes preserved; no cache entries removed.",
+    "additionalCompressionReceipts": [
+      "artifacts/markup-formatters-verification/cache-after-dependencies/generated-cache-compression.json",
+      "artifacts/markup-formatters-verification/cache-before-test-link/generated-cache-compression.json"
+    ],
+    "interruptedLinkCleanup": "artifacts/markup-formatters-verification/interrupted-test-cleanup.json",
+    "previousCandidateRetired": "artifacts/markup-formatters-verification/previous-candidate-retired.json",
+    "freeBeforeFinalHostAttemptBytes": 7530106880,
+    "latestFreeBytes": 6707720192
+  },
+  "licenses": {
+    "status": "passed-scoped-collector-check",
+    "manifest": "artifacts/markup-formatters-verification/licenses-core-vfcaqqf9/markup-dependencies.json",
+    "packages": 53,
+    "packageNotices": 93,
+    "noticeBytes": 498898,
+    "provenance": "packaging/licenses/markup/provenance.json",
+    "scope": "53 locked dependency packages and 93 notices verified in final signed bundle; full collector also retains prior engine/platform notices.",
+    "packagedVerification": "artifacts/markup-formatters-verification/bundle-licenses.json"
+  },
+  "quick": {
+    "status": "passed",
+    "firstReceipt": "artifacts/markup-formatters-verification/quick-final.json",
+    "reason": "Three rustfmt wraps in the new integration harness; corrected without changing behavior.",
+    "receipt": "artifacts/markup-formatters-verification/quick-formatted.json"
+  },
+  "appBuild": {
+    "status": "passed",
+    "receipt": "artifacts/markup-formatters-verification/app-build.json",
+    "profile": "dev, stripped Mac executable",
+    "warnings": "Existing unused/dead-code warnings and child sysroot probe jobserver warning retained in log; command succeeded."
+  }
+}

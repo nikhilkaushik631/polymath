@@ -11,18 +11,8 @@ pub(super) fn supports(id: &str) -> bool {
         "nanoid-generator" | "regex-library" | "timestamp-converter"
     )
 }
-#[derive(Clone)]
-pub(super) struct Request {
-    pub input: String,
-    pub parameters: Parameters,
-}
-#[derive(Default)]
-pub(super) struct Actions {
-    pub run: Option<Request>,
-    pub copy: Option<String>,
-    pub save: Option<Output>,
-    pub import: bool,
-}
+pub(super) type Request = super::RunRequest;
+pub(super) type Actions = super::WorkbenchActions;
 #[derive(Default)]
 pub(super) struct State {
     generated: Option<Value>,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 820 shared positive cases / 259 Utilities IDs in one Mac candidate.
+"""Exercise all 933 shared positive cases / 263 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -30,10 +30,10 @@ CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters",
 )
-EXPECTED_CASES = 820
-EXPECTED_TOOLS = 259
+EXPECTED_CASES = 933
+EXPECTED_TOOLS = 263
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -99,7 +99,7 @@ def expectation(case, catalogue):
     """Normalize the existing Rust fixture formats; reject unknown assertions."""
     known = {"expected", "expectedEquals", "expectedJson", "expectedFields",
              "expectedContains", "expectedNumericLines", "expectedMultiset",
-             "expectedDice", "expectedExtension"}
+             "expectedDice", "expectedExtension", "expectedUtf8Bytes"}
     require(not {k for k in case if k.lower().startswith("expect")} - known,
             "Unsupported fixture expectation key")
     extension = case.get("extension", case.get("expectedExtension"))
@@ -134,6 +134,11 @@ def expectation(case, catalogue):
                       ("expectedDice", "dice")):
         if key in case:
             checks.append((kind, case[key]))
+    if "expectedUtf8Bytes" in case:
+        bounds = case["expectedUtf8Bytes"]
+        require(set(bounds) == {"input", "output"} and all(type(v) is int and v >= 0 for v in bounds.values()), "Invalid UTF8 byte expectation")
+        require(len(case["input"].encode("utf-8")) == bounds["input"], "Input UTF8 byte fixture mismatch")
+        checks.append(("utf8_bytes", bounds["output"]))
     require(isinstance(extension, str) and checks, "Fixture lacks extension or assertions")
     require(isinstance(case.get("id"), str) and isinstance(case.get("input"), str), "Invalid fixture ID/input")
     parameters = case.get("parameters", case.get("options"))
@@ -183,7 +188,9 @@ def check_output(record, state, roundtrip):
     text = state.get("output")
     require(isinstance(text, str), "Missing output text")
     for kind, expected in record["checks"]:
-        if kind == "exact":
+        if kind == "utf8_bytes":
+            require(len(text.encode("utf-8")) == expected, "Output UTF8 byte count mismatch")
+        elif kind == "exact":
             target = expected["text"] if isinstance(expected, dict) else expected
             require(text == target, "Exact text mismatch")
         elif kind in ("json", "json_value", "json_approx"):
