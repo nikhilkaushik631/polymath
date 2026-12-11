@@ -8,8 +8,10 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
 198 Utilities and four PDF operations. Current source registers **242 Utilities**,
-including **44 additional source candidates**, plus 27 separately tracked image
-tasks. Front/back PDF interleaving remains a candidate with 30 focused tests.
+including **44 additional source candidates**, plus 41 separately tracked image
+tasks and ten Business Documents source types. See the current
+[image validation](image-tonal-validation.json) and
+[document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
 No registration or headless pass alone promotes a tool to packaged acceptance.
 
 The latest [Social and shared UI receipt](utilities-social-validation.json)

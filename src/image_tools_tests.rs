@@ -95,9 +95,9 @@ impl Drop for Files {
 }
 
 #[test]
-fn all_thirty_two_image_forms_keep_actions_reachable_and_preserve_sources() {
+fn all_forty_one_image_forms_keep_actions_reachable_and_preserve_sources() {
     let ids: std::collections::BTreeSet<_> = PRESETS.iter().map(|p| p.id).collect();
-    assert_eq!(ids.len(), 32);
+    assert_eq!(ids.len(), 41);
     for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
         let mut h = fixture(width, height, dark);
         for preset in PRESETS {
@@ -388,6 +388,15 @@ fn effect_catalogue_launches_named_cards_and_maps_each_operation_without_exporti
         ("emboss-image", "Emboss image"),
         ("pixel-art-maker", "Pixelate image"),
         ("sharpen-image", "Sharpen image"),
+        ("sepia-filter", "Sepia filter"),
+        ("duotone-generator", "Duotone"),
+        ("colorize-image", "Colorize image"),
+        ("gamma-correction", "Gamma correction"),
+        ("hue-shift", "Hue shift"),
+        ("vignette-effect", "Vignette"),
+        ("film-grain", "Film grain"),
+        ("photo-to-sketch", "Pencil sketch"),
+        ("halftone-generator", "Halftone"),
     ] {
         h.get_by_role_and_label(Role::Button, name).scroll_to_me();
         h.run_steps(4);
@@ -406,6 +415,32 @@ fn effect_catalogue_launches_named_cards_and_maps_each_operation_without_exporti
             | ("emboss-image", core::Operation::Emboss)
             | ("pixel-art-maker", core::Operation::Pixelate { block_size: 12 })
             | ("sharpen-image", core::Operation::Sharpen) => true,
+            ("sepia-filter", core::Operation::Sepia)
+            | (
+                "duotone-generator",
+                core::Operation::Duotone {
+                    shadows: [17, 17, 17],
+                    highlights: [255, 216, 77],
+                },
+            )
+            | (
+                "colorize-image",
+                core::Operation::Colorize {
+                    color: [40, 117, 138],
+                },
+            )
+            | ("gamma-correction", core::Operation::Gamma { hundredths: 100 })
+            | ("hue-shift", core::Operation::HueShift { degrees: 90 })
+            | ("vignette-effect", core::Operation::Vignette { size: 60 })
+            | (
+                "film-grain",
+                core::Operation::FilmGrain {
+                    amount: 25,
+                    seed: 1,
+                },
+            )
+            | ("photo-to-sketch", core::Operation::PencilSketch { line_strength: 5 })
+            | ("halftone-generator", core::Operation::Halftone { dot_size: 10 }) => true,
             _ => false,
         });
         assert!(!h.state().tools.is_busy());
@@ -724,6 +759,299 @@ fn rendered_image_spatial_forms_and_previews() {
     ]);
 }
 
+#[test]
+#[ignore = "GPU evidence: root runs serially with bounded synthetic files"]
+fn rendered_image_tonal_forms_and_previews() {
+    capture_tools(TONAL_IDS);
+}
+
+const TONAL_IDS: &[&str] = &[
+    "sepia-filter",
+    "duotone-generator",
+    "colorize-image",
+    "gamma-correction",
+    "hue-shift",
+    "vignette-effect",
+    "film-grain",
+    "photo-to-sketch",
+    "halftone-generator",
+];
+
+#[test]
+fn tonal_effects_preview_export_reopen_and_keep_sources_unchanged() {
+    let files = Files::new();
+    let source = files.spatial_source();
+    let original = std::fs::read(&source).unwrap();
+    let source_pixels = image::load_from_memory(&original).unwrap().to_rgba8();
+    for id in TONAL_IDS {
+        let mut h = fixture(1100.0, 780.0, false);
+        h.state_mut().tools.select(id).unwrap();
+        if *id == "gamma-correction" {
+            h.state_mut()
+                .tools
+                .configure(serde_json::json!({"gamma_hundredths":160}))
+                .unwrap();
+        }
+        h.state_mut().tools.add_paths(vec![source.clone()]).unwrap();
+        let ctx = h.ctx.clone();
+        h.state_mut().tools.start_preview(&ctx).unwrap();
+        finish(&mut h);
+        assert!(
+            h.state().tools.preview.as_ref().unwrap().after.is_some(),
+            "{id}"
+        );
+        let output = files.0.join(format!("{id}.png"));
+        h.state_mut()
+            .tools
+            .start_export(output.clone(), &ctx)
+            .unwrap();
+        finish(&mut h);
+        let actual = image::open(&output).unwrap().to_rgba8();
+        assert_eq!(actual.dimensions(), source_pixels.dimensions());
+        assert_ne!(actual, source_pixels, "{id} must apply its operation");
+        assert!(
+            actual
+                .pixels()
+                .zip(source_pixels.pixels())
+                .all(|(a, b)| a[3] == b[3]),
+            "{id} alpha"
+        );
+        assert_eq!(std::fs::read(&source).unwrap(), original);
+        let saved = std::fs::read(&output).unwrap();
+        h.state_mut()
+            .tools
+            .start_export(output.clone(), &ctx)
+            .unwrap();
+        finish(&mut h);
+        assert_ne!(h.state().tools.queue[0].status, "Saved");
+        assert_eq!(std::fs::read(output).unwrap(), saved);
+    }
+}
+
+#[test]
+fn tonal_configuration_validation_is_atomic_and_preserves_preview() {
+    let files = Files::new();
+    let mut h = fixture(360.0, 640.0, true);
+    h.state_mut().tools.select("duotone-generator").unwrap();
+    h.state_mut()
+        .tools
+        .add_paths(vec![files.spatial_source()])
+        .unwrap();
+    let ctx = h.ctx.clone();
+    h.state_mut().tools.start_preview(&ctx).unwrap();
+    finish(&mut h);
+    let before = h.state().tools.option_key();
+    let texture = h
+        .state()
+        .tools
+        .preview
+        .as_ref()
+        .unwrap()
+        .after
+        .as_ref()
+        .unwrap()
+        .id();
+    for invalid in [
+        serde_json::json!({"gamma_hundredths":19,"effect_strength":22}),
+        serde_json::json!({"gamma_hundredths":301}),
+        serde_json::json!({"hue_degrees":-181}),
+        serde_json::json!({"hue_degrees":181}),
+        serde_json::json!({"vignette_size":9}),
+        serde_json::json!({"vignette_size":101}),
+        serde_json::json!({"grain_amount":0}),
+        serde_json::json!({"grain_amount":101}),
+        serde_json::json!({"grain_seed":-1}),
+        serde_json::json!({"grain_seed":4294967296_u64}),
+        serde_json::json!({"sketch_strength":0}),
+        serde_json::json!({"sketch_strength":11}),
+        serde_json::json!({"halftone_size":3}),
+        serde_json::json!({"halftone_size":41}),
+        serde_json::json!({"shadow_color":[0,1],"effect_strength":22}),
+        serde_json::json!({"highlight_color":[0,1,256]}),
+        serde_json::json!({"tint_color":[-1,0,0]}),
+    ] {
+        assert!(
+            h.state_mut().tools.configure(invalid.clone()).is_err(),
+            "{invalid}"
+        );
+        assert_eq!(h.state().tools.option_key(), before);
+        assert_eq!(
+            h.state()
+                .tools
+                .preview
+                .as_ref()
+                .unwrap()
+                .after
+                .as_ref()
+                .unwrap()
+                .id(),
+            texture
+        );
+    }
+}
+
+#[test]
+fn tonal_sliders_accept_keyboard_changes_without_running_a_job() {
+    let mut h = fixture(360.0, 640.0, true);
+    for (id, label, key) in [
+        ("gamma-correction", "Gamma", "gamma_hundredths"),
+        ("hue-shift", "Hue shift (degrees)", "hue_degrees"),
+        ("vignette-effect", "Vignette size (%)", "vignette_size"),
+        ("film-grain", "Grain amount (%)", "grain_amount"),
+        ("photo-to-sketch", "Line strength", "sketch_strength"),
+        ("halftone-generator", "Dot size (px)", "halftone_size"),
+    ] {
+        h.state_mut().tools.select(id).unwrap();
+        h.run_steps(4);
+        let before = h.state().tools.inspect()["parameters"][key]
+            .as_i64()
+            .expect("inspected numeric control");
+        h.get_by_role_and_label(Role::Slider, label).scroll_to_me();
+        h.run_steps(4);
+        let control = h.get_by_role_and_label(Role::Slider, label);
+        assert!(h.ctx.content_rect().contains_rect(control.rect()));
+        control.focus();
+        h.run_steps(2);
+        h.key_press(egui::Key::ArrowRight);
+        h.run_steps(3);
+        assert!(
+            h.state().tools.inspect()["parameters"][key]
+                .as_i64()
+                .unwrap()
+                > before,
+            "{id}"
+        );
+        assert!(!h.state().tools.is_busy());
+    }
+}
+
+fn replace_color_text(h: &mut Harness<'_, Fixture>, label: &str, value: &str) {
+    h.get_by_role_and_label(Role::TextInput, label)
+        .scroll_to_me();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::TextInput, label).focus();
+    h.run_steps(2);
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.get_by_role_and_label(Role::TextInput, label)
+        .type_text(value);
+    h.run_steps(4);
+}
+
+#[test]
+fn tonal_hex_fields_edit_colors_and_invalid_drafts_preserve_applied_preview() {
+    let files = Files::new();
+    let mut h = fixture(360.0, 640.0, true);
+    for (id, label, key) in [
+        ("duotone-generator", "Shadow color (hex)", "shadow_color"),
+        (
+            "duotone-generator",
+            "Highlight color (hex)",
+            "highlight_color",
+        ),
+        ("colorize-image", "Tint color (hex)", "tint_color"),
+    ] {
+        h.state_mut().tools.select(id).unwrap();
+        h.state_mut()
+            .tools
+            .add_paths(vec![files.spatial_source()])
+            .unwrap();
+        h.run_steps(4);
+        replace_color_text(&mut h, label, "#2A7BC1");
+        assert_eq!(
+            h.state().tools.inspect()["parameters"][key],
+            serde_json::json!([42, 123, 193])
+        );
+        let ctx = h.ctx.clone();
+        h.state_mut().tools.start_preview(&ctx).unwrap();
+        finish(&mut h);
+        let before = h.state().tools.option_key();
+        let texture = h
+            .state()
+            .tools
+            .preview
+            .as_ref()
+            .unwrap()
+            .after
+            .as_ref()
+            .unwrap()
+            .id();
+        replace_color_text(&mut h, label, "#GG1234");
+        assert_eq!(h.state().tools.option_key(), before);
+        assert_eq!(
+            h.state()
+                .tools
+                .preview
+                .as_ref()
+                .unwrap()
+                .after
+                .as_ref()
+                .unwrap()
+                .id(),
+            texture
+        );
+        replace_color_text(&mut h, label, "F1E2D3");
+        assert_eq!(
+            h.state().tools.inspect()["parameters"][key],
+            serde_json::json!([241, 226, 211])
+        );
+        assert!(h.state().tools.preview.as_ref().unwrap().after.is_none());
+        assert!(!h.state().tools.is_busy());
+    }
+}
+
+fn assert_color_popup_fits(h: &Harness<'_, Fixture>, label: &str) {
+    let name = label.strip_suffix(" (hex)").unwrap();
+    let rect = h
+        .ctx
+        .data(|data| {
+            data.get_temp::<egui::Rect>(egui::Id::unique(("image-effect-color-popup", name)))
+        })
+        .expect("popup rectangle recorded");
+    assert!(
+        h.ctx.content_rect().expand(0.5).contains_rect(rect),
+        "{label} popup {rect:?} must fit {:?}",
+        h.ctx.content_rect()
+    );
+    let done = h.get_by_role_and_label(Role::Button, "Done").rect();
+    assert!(
+        h.ctx.content_rect().contains_rect(done),
+        "Done must stay visible"
+    );
+}
+
+#[test]
+fn tonal_color_popups_close_on_escape_and_keep_the_tool_and_applied_colors() {
+    let mut h = fixture(360.0, 640.0, true);
+    for (id, label) in [
+        ("duotone-generator", "Shadow color (hex)"),
+        ("duotone-generator", "Highlight color (hex)"),
+        ("colorize-image", "Tint color (hex)"),
+    ] {
+        h.state_mut().tools.select(id).unwrap();
+        h.run_steps(4);
+        h.get_by_role_and_label(Role::ColorWell, label)
+            .scroll_to_me();
+        h.run_steps(4);
+        let before = h.state().tools.option_key();
+        h.get_by_role_and_label(Role::ColorWell, label).click();
+        h.run_steps(4);
+        assert!(egui::Popup::is_any_open(&h.ctx), "{label} opens");
+        assert_color_popup_fits(&h, label);
+        h.get_by_role_and_label(Role::Button, "Done").click();
+        h.run_steps(4);
+        assert!(!egui::Popup::is_any_open(&h.ctx), "Done closes picker");
+        h.get_by_role_and_label(Role::ColorWell, label).click();
+        h.run_steps(4);
+        assert!(egui::Popup::is_any_open(&h.ctx));
+        h.key_press(egui::Key::Escape);
+        h.run_steps(4);
+        assert!(!egui::Popup::is_any_open(&h.ctx), "{label} closes");
+        assert_eq!(h.state().tools.option_key(), before);
+        assert_eq!(PRESETS[h.state().tools.selected.unwrap()].id, id);
+        assert!(!h.state().tools.is_busy());
+    }
+}
+
 fn capture_tools(ids: &[&str]) {
     let output = std::env::var_os("POLYMATH_IMAGE_TOOLS_CAPTURE_DIR")
         .map(PathBuf::from)
@@ -731,7 +1059,7 @@ fn capture_tools(ids: &[&str]) {
     assert!(!output.exists(), "Use a new evidence directory");
     std::fs::create_dir_all(&output).unwrap();
     let files = Files::new();
-    let source = if ids.contains(&"blur-image") {
+    let source = if ids.contains(&"blur-image") || ids.contains(&"sepia-filter") {
         files.spatial_source()
     } else {
         files.source("synthetic-alpha.png")
@@ -754,6 +1082,12 @@ fn capture_tools(ids: &[&str]) {
                     .tools
                     .configure(serde_json::json!({"width":6,"height":4}))
                     .unwrap();
+                if id == "gamma-correction" {
+                    h.state_mut()
+                        .tools
+                        .configure(serde_json::json!({"gamma_hundredths":160}))
+                        .unwrap();
+                }
                 h.state_mut().tools.add_paths(vec![source.clone()]).unwrap();
                 let ctx = h.ctx.clone();
                 h.state_mut().tools.start_preview(&ctx).unwrap();
@@ -769,6 +1103,9 @@ fn capture_tools(ids: &[&str]) {
             let anchors: &[&str] = match id {
                 "library" => &["top"],
                 "image-metadata" => &["top", "information", "report"],
+                "duotone-generator" | "colorize-image" => {
+                    &["top", "original", "result", "color-picker"]
+                }
                 _ => &["top", "original", "result"],
             };
             for anchor in anchors {
@@ -796,6 +1133,20 @@ fn capture_tools(ids: &[&str]) {
                                 .content_rect()
                                 .contains_rect(h.get_by_label(label).rect())
                         );
+                    }
+                    "color-picker" => {
+                        let label = if id == "duotone-generator" {
+                            "Shadow color (hex)"
+                        } else {
+                            "Tint color (hex)"
+                        };
+                        h.get_by_role_and_label(Role::ColorWell, label)
+                            .scroll_to_me();
+                        h.run_steps(4);
+                        h.get_by_role_and_label(Role::ColorWell, label).click();
+                        h.run_steps(4);
+                        assert!(egui::Popup::is_any_open(&h.ctx));
+                        assert_color_popup_fits(&h, label);
                     }
                     "information" => {
                         h.get_by_label("Image information").scroll_to_me();
@@ -835,6 +1186,11 @@ fn capture_tools(ids: &[&str]) {
                 total += bytes;
                 assert!(total < 16 * 1024 * 1024);
                 rows.push(serde_json::json!({"profile":profile,"tool":id,"anchor":anchor,"file":name,"bytes":bytes,"human_review":"pending"}));
+                if *anchor == "color-picker" {
+                    h.key_press(egui::Key::Escape);
+                    h.run_steps(4);
+                    assert!(!egui::Popup::is_any_open(&h.ctx));
+                }
             }
         }
     }

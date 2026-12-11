@@ -36,6 +36,16 @@ struct Configuration {
     blur_radius: Option<u8>,
     pixel_block_size: Option<u16>,
     effect_strength: Option<u8>,
+    gamma_hundredths: Option<u16>,
+    hue_degrees: Option<i16>,
+    vignette_size: Option<u8>,
+    grain_amount: Option<u8>,
+    grain_seed: Option<u32>,
+    sketch_strength: Option<u8>,
+    halftone_size: Option<u8>,
+    shadow_color: Option<[u8; 3]>,
+    highlight_color: Option<[u8; 3]>,
+    tint_color: Option<[u8; 3]>,
 }
 impl ImageTools {
     pub fn configure(&mut self, value: serde_json::Value) -> Result<(), String> {
@@ -94,6 +104,24 @@ impl ImageTools {
         if c.effect_strength.is_some_and(|v| v > 100) {
             return Err("effect_strength must be between 0 and 100 percent.".into());
         }
+        if c.gamma_hundredths.is_some_and(|v| !(20..=300).contains(&v)) {
+            return Err("gamma_hundredths must be between 20 and 300.".into());
+        }
+        if c.hue_degrees.is_some_and(|v| !(-180..=180).contains(&v)) {
+            return Err("hue_degrees must be between -180 and 180.".into());
+        }
+        if c.vignette_size.is_some_and(|v| !(10..=100).contains(&v)) {
+            return Err("vignette_size must be between 10 and 100.".into());
+        }
+        if c.grain_amount.is_some_and(|v| !(1..=100).contains(&v)) {
+            return Err("grain_amount must be between 1 and 100.".into());
+        }
+        if c.sketch_strength.is_some_and(|v| !(1..=10).contains(&v)) {
+            return Err("sketch_strength must be between 1 and 10.".into());
+        }
+        if c.halftone_size.is_some_and(|v| !(4..=40).contains(&v)) {
+            return Err("halftone_size must be between 4 and 40.".into());
+        }
         if c.quality.is_some_and(|v| !(1..=100).contains(&v)) {
             return Err("quality must be between 1 and 100.".into());
         }
@@ -146,8 +174,28 @@ impl ImageTools {
             posterize_levels,
             solarize_cutoff,
             blur_radius,
-            pixel_block_size
+            pixel_block_size,
+            gamma_hundredths,
+            hue_degrees,
+            vignette_size,
+            grain_amount,
+            grain_seed,
+            sketch_strength,
+            halftone_size,
+            shadow_color,
+            highlight_color,
+            tint_color
         );
+        // Synchronize hex drafts even when automation reapplies the same color.
+        if c.shadow_color.is_some() {
+            self.shadow_hex = color_hex(self.shadow_color);
+        }
+        if c.highlight_color.is_some() {
+            self.highlight_hex = color_hex(self.highlight_color);
+        }
+        if c.tint_color.is_some() {
+            self.tint_hex = color_hex(self.tint_color);
+        }
         if let Some(value) = c.effect_strength {
             self.options.effect_strength = value;
         }

@@ -1,0 +1,3255 @@
+{
+  "status": "passed",
+  "scope": "Exercise the owned Mac candidate's real image queue/export worker.\n\nUses generated fixtures and an independently installed Pillow decoder. No OS\ninput, user files, network services or dependency installation. This is not a\nfile-picker, keyboard, Android or signed-package acceptance test.\n",
+  "binarySha256": "f8b14c77b3980d53e2e1328b70dc82c52850dd3112463ec99bbe35363a43b23f",
+  "scriptSha256": "b3ff822407f53e21688de467bbeac3975c308ea9b6e9863616b03f9b97e54fa2",
+  "fixtureGenerator": "56ffacb756c28ff07e09a87209f12b594bd558f2067a2880c24be608ec8d2766",
+  "effectFixturesSha256": "2184b4b03a26d831449b8622ef77ade69961d099fcedb312ab3164cfbaabc007",
+  "independentCorpora": {
+    "spatial": {
+      "sha256": "652a8ba33ac1a08a7e9bb3755fbb20f54ba1c1674b47b7df149ffd8e23a63f47",
+      "cases": 52
+    },
+    "tonal": {
+      "sha256": "45dc21cb6361350e5c3efdff3cd4ad50a3614862353f6e54d789a8d053ec5170",
+      "cases": 54
+    }
+  },
+  "sourceSha256": {
+    "orientation-3.png": "83ce2e67fa19b099f13b8cf0db679aa3feabe6f693435b7c48185d6a5ec5d6c5",
+    "bmp-bottom-up.bmp": "ebe8465e3502579b72eaa366d7a3690fee0823a6e2a4745fbb6c5bd9182ab7f2",
+    "watermark.png": "007a8b1d4a13ef92582debc094749a5122035d14e4e9774da14a01d53c24e1b0",
+    "orientation-2.png": "fe891c0a86bd96ea8b2d70211d4600120d7e185892f0aad90c4ad913834efd63",
+    "alpha-edge.png": "5075d85b0982acd47cccc0ea26ac1d54255d99c613623549b1a115b6a16cd230",
+    "orientation-1.png": "2d14b444af2f765fa27bd1be416ebe441506a7f0d1c6a1fdf5a3f70aaf48d279",
+    "orientation-5.png": "aa6b0e279a81c5ab4710249040ffb1db0ff2c4d0f1fc695e87e5b9f901a7e343",
+    "codec-atlas.avif": "800c8646381eb89f69ee8fa3088568d91d3911e8c58ce75a8c119ca3e6494498",
+    "orientation-4.png": "8c6f562970314a37919afc45e782a1075dc56f1235e59d94a2ed207986f89fb4",
+    "orientation-6.png": "218260e209f1aecde2e0212988d4f6674ada0405b29d26cc11ec77121ee57dcb",
+    "truncated.png": "73359fc184d735ecfc92e56c9076403d78c9045de0d927655a09e2652982d3e1",
+    "orientation-7.png": "44606a8d67419e2d4667a72f4c54dc30cadd989dfcf2e04bb8d9bd51fe937a1d",
+    "wrong-extension.jpg": "b21f560b56e62836c176f288176a282d546c1a6378980b560a6d7a36b92cf474",
+    "metadata.png": "53f913617cfbbc7dbd93aa45ccd3ba3f5a7cca90e1abdc5f3ed3e8ec062b1384",
+    "codec-atlas.jpg": "7ddc697a0e73ae2f94fcd6d2f8aff6e6eed27bb6186617f37a729eb0e79acdf9",
+    "pattern.png": "b21f560b56e62836c176f288176a282d546c1a6378980b560a6d7a36b92cf474",
+    "tonal-source-08.png": "0131efa1297e13262a1bf94ff96eb977fed08883d9db7c21b129bead1bbea035",
+    "tonal-source-09.png": "36e8e15e41c70c03de19b13c0329803dd92e5f2d7afaccfc4b0a7ca0ad5813b3",
+    "tonal-source-10.png": "dc5687b50f70cb95379bfced5a0eae768dd4382cd6b393ee77d65bbdd6373fbf",
+    "tonal-source-04.png": "890416a72d1533061a769f99be9dfff64bbc9fd25010d5517a6fd7fd8c21d756",
+    "tonal-source-05.png": "8d66ab5f7fa088d8404bf651d3dbeb2919417af49a97e24e83743da732a96ddb",
+    "tonal-source-11.png": "11daa9d7457a28fdc4fc2339ab2d726fed906b6acde43a69eba1fc975f4f58b6",
+    "tonal-source-07.png": "9b2ec482b2686492aa5c5661ef4f8c8c534aed5b0a2b47ffb917cd10d96007f5",
+    "tonal-source-06.png": "437dfad76142f91ca1c48515df0db77a065497701f5061954f314e3d812a0e8a",
+    "tonal-source-02.png": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+    "tonal-source-03.png": "954ae1712d7c8169e781414a4878d46e91ac13a07c9afe7257a06b311af0df3f",
+    "manifest.json": "a2026a97e7de60b81329cb4d6c26ecf662ec29bf4b1aa55de5a73fadb4ca32dc",
+    "tonal-source-01.png": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+    "tonal-source-00.png": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+    "spatial-source-07.png": "2eb59e2a4b1c58f42a8685cd04be22b6061f4f1746220335bf0cad2512430d78",
+    "spatial-source-06.png": "2bebb4821b77232aaafcc637c21da7f1e70f6799cf38f16a699a02fd4173c888",
+    "oversized-header.png": "0bcc2f0922857c612e72672d79d4eddf230658b65f0da8380e2117aeb29dd36e",
+    "bmp-top-down.bmp": "d30da628e788a3fa0785d587de06e68fc987767df67977f35fd9de2cbe92a5ff",
+    "spatial-source-04.png": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+    "effects.png": "8377b16e9630959d9b2c425e5b1d8a2bee49507bdd27e58d2317fdd9a696c065",
+    "spatial-source-05.png": "a4be0fd79c924bfd8e95580b118534b3fb6116d69b625ac2c8e85d01f1c15591",
+    "orientation-8.png": "3620f2acd5c9d0c50b7510eb152a709c22ed8f1dcd094f76e6f3070da3cbbe9e",
+    "spatial-source-01.png": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+    "codec-atlas.webp": "fc9b61485e8368a6d804205a7d9308ec8f55570e039ea4f5e8e8923bd6120fa6",
+    "spatial-source-00.png": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+    "spatial-source-02.png": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+    "spatial-source-03.png": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+    "same-b/photo.png": "fed60e05778ff0a31c7c5f69cf443545dfaabf58f74d8b976ad6f85fb327da61",
+    "same-a/photo.png": "b21f560b56e62836c176f288176a282d546c1a6378980b560a6d7a36b92cf474"
+  },
+  "artifactLimitBytes": 31457280,
+  "pillow": "12.1.1",
+  "cases": [
+    {
+      "id": "avif-to-jpg",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/000-avif-to-jpg/result.jpg",
+          "sha256": "5cbecd758c0991a4b556065a0fdc5114f43f50361c6e10c31edc4cd0c77fafe1"
+        }
+      ]
+    },
+    {
+      "id": "avif-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/001-avif-to-png/result.png",
+          "sha256": "d16d3e59974ff3cd08664493b5641980f81fdfb95cf094f885deb3dbbb8e6549"
+        }
+      ]
+    },
+    {
+      "id": "batch-convert",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/002-batch-convert/pattern-batch-convert.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        },
+        {
+          "path": "outputs/002-batch-convert/photo-batch-convert.png",
+          "sha256": "bc5efb680a664b34ad998f1d6e0cb5c7f02c50fc804f53a91e206c845e7c041e"
+        }
+      ]
+    },
+    {
+      "id": "batch-crop",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/003-batch-crop/pattern-batch-crop.png",
+          "sha256": "26f420c50763e05d61727ab41672b8b66e3f9ac0239ccbeba181e250daaaddc6"
+        },
+        {
+          "path": "outputs/003-batch-crop/photo-batch-crop.png",
+          "sha256": "2a1605def3540e64a7e45602a61b2a5e30588e1c0258f7f865006e296fbce1f4"
+        }
+      ]
+    },
+    {
+      "id": "batch-resize",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/004-batch-resize/pattern-batch-resize.png",
+          "sha256": "1e4768855b2c3bfaaa18c10d402a6fb21983ad0ec2e485279d533f213e10d719"
+        },
+        {
+          "path": "outputs/004-batch-resize/photo-batch-resize.png",
+          "sha256": "e8b1d8c57f8d1edec210d7bcf9fbc70140fe7813ce8deb78f41a292ed92ca465"
+        }
+      ]
+    },
+    {
+      "id": "batch-rotate",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/005-batch-rotate/pattern-batch-rotate.png",
+          "sha256": "d731920bc7b4b2350979c5e8dda5b20207fa40b39f28d78e49c009d76f65503b"
+        },
+        {
+          "path": "outputs/005-batch-rotate/photo-batch-rotate.png",
+          "sha256": "b2001d425a628a04d196fc3c13eece07d88ea46e2223a118bd732f35b6814edb"
+        }
+      ]
+    },
+    {
+      "id": "blur-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/006-blur-image/result.png",
+          "sha256": "c80604cc473f1d55d63510a9e2f9b3f3eab37c887a5af96b1dbbb4f733beb2f7"
+        }
+      ]
+    },
+    {
+      "id": "bmp-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/007-bmp-to-png/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "colorize-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/008-colorize-image/result.png",
+          "sha256": "712af3f98439b9b159a7a3451a5007d2156f0dc4ff97068e5e67096b1eabf81f"
+        }
+      ]
+    },
+    {
+      "id": "duotone-generator",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/009-duotone-generator/result.png",
+          "sha256": "d5585e1c2db341c870494d75c4cf2f0dfa4f3246b57a12d3cf3637fd14785aa6"
+        }
+      ]
+    },
+    {
+      "id": "edge-detection",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/010-edge-detection/result.png",
+          "sha256": "5cf5973faed0369ee9d8355fe48800c218b857dc77bf223591021bafaec83484"
+        }
+      ]
+    },
+    {
+      "id": "emboss-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/011-emboss-image/result.png",
+          "sha256": "1ea656f82a9aa70f2148269c00d0ed540936b887510d8c8fa84433b95282ffb8"
+        }
+      ]
+    },
+    {
+      "id": "film-grain",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/012-film-grain/result.png",
+          "sha256": "c22ac978452248404e364c6bb69fd29b5ddaf58ccdc67fa27d74ecc361b1c416"
+        }
+      ]
+    },
+    {
+      "id": "gamma-correction",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/013-gamma-correction/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "grayscale-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/014-grayscale-image/result.png",
+          "sha256": "f7d6eadf8b38343219525c8a05a1af8652a1349dd82c950a56412c63f74872a7"
+        }
+      ]
+    },
+    {
+      "id": "halftone-generator",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/015-halftone-generator/result.png",
+          "sha256": "5a9f68f0e16e2902eb7ac00a386756d68736bc3991eb61942dae3cf89853e45d"
+        }
+      ]
+    },
+    {
+      "id": "hue-shift",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/016-hue-shift/result.png",
+          "sha256": "034c9f2fb7aefc94b7b347d073eb88c5b843217f6bab8821c02765bb9d033a36"
+        }
+      ]
+    },
+    {
+      "id": "image-convert",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/017-image-convert/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "image-crop",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/018-image-crop/result.png",
+          "sha256": "bf23457323edf5c726fb84a9bd50183b6c87f4e791ddfc466cef60e292de82b3"
+        }
+      ]
+    },
+    {
+      "id": "image-dimensions",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/019-image-dimensions/result.json",
+          "sha256": "66f2fd502d49b66ec3335c4a7870cb0da1236019f30e4f880190da384bdb0281"
+        }
+      ]
+    },
+    {
+      "id": "image-flip",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/020-image-flip/result.png",
+          "sha256": "b2001d425a628a04d196fc3c13eece07d88ea46e2223a118bd732f35b6814edb"
+        }
+      ]
+    },
+    {
+      "id": "image-metadata",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/021-image-metadata/result.json",
+          "sha256": "c89d40e8a2bb2ece12630c43750fd89203c95000d275888b7f3b4a80cf223485"
+        }
+      ]
+    },
+    {
+      "id": "image-resize",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/022-image-resize/result.png",
+          "sha256": "1e4768855b2c3bfaaa18c10d402a6fb21983ad0ec2e485279d533f213e10d719"
+        }
+      ]
+    },
+    {
+      "id": "image-rotate",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/023-image-rotate/result.png",
+          "sha256": "d731920bc7b4b2350979c5e8dda5b20207fa40b39f28d78e49c009d76f65503b"
+        }
+      ]
+    },
+    {
+      "id": "image-watermark",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/024-image-watermark/result.png",
+          "sha256": "2a530f65b009615c02b2433403ae1319fba92caddc0d7caa6b6a702853a5ef5c"
+        }
+      ]
+    },
+    {
+      "id": "invert-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/025-invert-image/result.png",
+          "sha256": "a0db05697d9bda814616590ae5c0b8bdafccfcaf65e1c6e9f8ef14e15bc477d2"
+        }
+      ]
+    },
+    {
+      "id": "jpg-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/026-jpg-to-png/result.png",
+          "sha256": "a79a083fa8b1347d21b522edf59fbb522c2ed3ff870ebf7fe2e59a94001ee5c2"
+        }
+      ]
+    },
+    {
+      "id": "jpg-to-webp",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/027-jpg-to-webp/result.webp",
+          "sha256": "acc4158b231b2bc4e095de540ee1b4124d3393bd69569968405750ce639b76ae"
+        }
+      ]
+    },
+    {
+      "id": "photo-to-sketch",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/028-photo-to-sketch/result.png",
+          "sha256": "a9dc8db8d2043f84e428490e7aa9fc01f4fab3866d8574c6a667a8e9b8b58bbb"
+        }
+      ]
+    },
+    {
+      "id": "pixel-art-maker",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/029-pixel-art-maker/result.png",
+          "sha256": "003deb7a1142000d23c15c0915373ce44d8be451a69c1d9bb20d4992d4697b77"
+        }
+      ]
+    },
+    {
+      "id": "png-to-jpg",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/030-png-to-jpg/result.jpg",
+          "sha256": "72a142c89409b850795b8e0d6012b674df7ac2718a9cf1c4fd512c73d9fe293a"
+        }
+      ]
+    },
+    {
+      "id": "png-to-webp",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/031-png-to-webp/result.webp",
+          "sha256": "9ae6d04d4f6963ea64f2ffbbdf52d0ea11b9d7dcac9c8161a882e058de8ce3dc"
+        }
+      ]
+    },
+    {
+      "id": "posterize-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/032-posterize-image/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "remove-metadata",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/033-remove-metadata/result.png",
+          "sha256": "d731920bc7b4b2350979c5e8dda5b20207fa40b39f28d78e49c009d76f65503b"
+        }
+      ]
+    },
+    {
+      "id": "sepia-filter",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/034-sepia-filter/result.png",
+          "sha256": "d191fab679075e6cb2a5050536b3fed3131ce5583ad87ce3d23e5b3e479fc454"
+        }
+      ]
+    },
+    {
+      "id": "sharpen-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/035-sharpen-image/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "solarize-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/036-solarize-image/result.png",
+          "sha256": "5a9f68f0e16e2902eb7ac00a386756d68736bc3991eb61942dae3cf89853e45d"
+        }
+      ]
+    },
+    {
+      "id": "threshold-image",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/037-threshold-image/result.png",
+          "sha256": "0d398d73aafcf42d14f67700eb90bbb80b5c1c9030d41ae8a55a6e6cbc84b694"
+        }
+      ]
+    },
+    {
+      "id": "vignette-effect",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/038-vignette-effect/result.png",
+          "sha256": "388cbf8052813cccd886cae18d16a8a0d539dbc2087533303ff300a11e8a3487"
+        }
+      ]
+    },
+    {
+      "id": "webp-to-jpg",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/039-webp-to-jpg/result.jpg",
+          "sha256": "8b0c9493f9a190339798a5049ead483803b248ac459d3f6e3776172d390d392d"
+        }
+      ]
+    },
+    {
+      "id": "webp-to-png",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "outputs/040-webp-to-png/result.png",
+          "sha256": "a85dba5ac798cddfa30a95f74091591aebfa8eede915ae7010d67b518f6a28d8"
+        }
+      ]
+    },
+    {
+      "id": "effect-pixels-0-grayscale-image",
+      "status": "passed",
+      "options": {},
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-1-invert-image",
+      "status": "passed",
+      "options": {},
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-2-threshold-image",
+      "status": "passed",
+      "options": {
+        "threshold_cutoff": 128
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-3-posterize-image",
+      "status": "passed",
+      "options": {
+        "posterize_levels": 4
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-4-solarize-image",
+      "status": "passed",
+      "options": {
+        "solarize_cutoff": 128
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-5-threshold-image",
+      "status": "passed",
+      "options": {
+        "threshold_cutoff": 0
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-6-threshold-image",
+      "status": "passed",
+      "options": {
+        "threshold_cutoff": 255
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-7-posterize-image",
+      "status": "passed",
+      "options": {
+        "posterize_levels": 256
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-8-posterize-image",
+      "status": "passed",
+      "options": {
+        "posterize_levels": 2
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-9-solarize-image",
+      "status": "passed",
+      "options": {
+        "solarize_cutoff": 0
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "effect-pixels-10-solarize-image",
+      "status": "passed",
+      "options": {
+        "solarize_cutoff": 255
+      },
+      "allRgbaBytesExact": true
+    },
+    {
+      "id": "spatial-pixels-blur-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/053-blur-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/054-blur-image/result.png",
+          "sha256": "c787d8b2cba478609852ab9bbc25a3c8ff374ec2b2f7bc5330af714ee0ae9ae6"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/055-blur-image/result.png",
+          "sha256": "f674876a7817c9b440894a3be0768b1c5de7eb8e778c17eb5c649bcd6afeb263"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-image-single-row",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-image-single-row",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-01.png",
+      "sourceSha256Before": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/056-blur-image/result.png",
+          "sha256": "2c1d72f30a2fc7a698fc94319f3aef2f124033001c65aafac9f038538d6f2f25"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-image-single-column",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-image-single-column",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-02.png",
+      "sourceSha256Before": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/057-blur-image/result.png",
+          "sha256": "59f7de8e9e3034e9a1bd02829648c7bb8c24e474811f903d5e3d6d9ff7a19ac2"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-image-transparent",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-image-transparent",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-03.png",
+      "sourceSha256Before": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/058-blur-image/result.png",
+          "sha256": "6adade2910a28cc6cef9b6495b65a328a3d4b6f99c9884d08d3d2b193136a69d"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-image-opaque-edge",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-image-opaque-edge",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-04.png",
+      "sourceSha256Before": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/059-blur-image/result.png",
+          "sha256": "f13b89d69fb0e0c74e8b0d08efebe5aaf607c5fce41922e0fe08b103e21a28c0"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-edge-detection-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "edge-detection",
+      "corpusCase": "edge-detection-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/060-edge-detection/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-edge-detection-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "edge-detection",
+      "corpusCase": "edge-detection-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/061-edge-detection/result.png",
+          "sha256": "f7536d04f076e9cd43982a4be3157996af5d66ce1d457fe45ae971af40bd328b"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-edge-detection-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "edge-detection",
+      "corpusCase": "edge-detection-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/062-edge-detection/result.png",
+          "sha256": "6be3e9f1323382318484ee2f175cedaa7c710a6f16bae9e9bafcff71cf49d9c1"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-edge-detection-single-row",
+      "status": "passed",
+      "tool": "edge-detection",
+      "corpusCase": "edge-detection-single-row",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-01.png",
+      "sourceSha256Before": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/063-edge-detection/result.png",
+          "sha256": "1224bab8a469cd9149c80a4d2d5b74d6795fe52d52cd449d42268020ecdeeb59"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-edge-detection-single-column",
+      "status": "passed",
+      "tool": "edge-detection",
+      "corpusCase": "edge-detection-single-column",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-02.png",
+      "sourceSha256Before": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/064-edge-detection/result.png",
+          "sha256": "0921d9d4e5f2059dca2724de55e4aa5e83775e5b4d20b93543661e1b7fdd3358"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-edge-detection-transparent",
+      "status": "passed",
+      "tool": "edge-detection",
+      "corpusCase": "edge-detection-transparent",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-03.png",
+      "sourceSha256Before": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/065-edge-detection/result.png",
+          "sha256": "c4f392c5f32c262e7903131474d0c5d0e41aa3c56317e2c9a0420aff4d85c0c4"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-edge-detection-opaque-edge",
+      "status": "passed",
+      "tool": "edge-detection",
+      "corpusCase": "edge-detection-opaque-edge",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-04.png",
+      "sourceSha256Before": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/066-edge-detection/result.png",
+          "sha256": "5b6986a8588082de322f24ce334512af8856930eaa31ad5f38df0711a4f5672c"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-emboss-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "emboss-image",
+      "corpusCase": "emboss-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/067-emboss-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-emboss-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "emboss-image",
+      "corpusCase": "emboss-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/068-emboss-image/result.png",
+          "sha256": "4429a8b8227021ee459fb2f5bd83a29b507e4aca5db6d3400e6aabdc1919a705"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-emboss-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "emboss-image",
+      "corpusCase": "emboss-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/069-emboss-image/result.png",
+          "sha256": "1c2913f27fc6338a120656ccf5e9beb53d930721274d28f465bc0e0f595ee45b"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-emboss-image-single-row",
+      "status": "passed",
+      "tool": "emboss-image",
+      "corpusCase": "emboss-image-single-row",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-01.png",
+      "sourceSha256Before": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/070-emboss-image/result.png",
+          "sha256": "3a81c630adade657aeaf9507876c0fb42405f22d55a80cd3808009971de27c43"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-emboss-image-single-column",
+      "status": "passed",
+      "tool": "emboss-image",
+      "corpusCase": "emboss-image-single-column",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-02.png",
+      "sourceSha256Before": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/071-emboss-image/result.png",
+          "sha256": "803d8ed5b63b7a827e74abeeffe08351f4d07ba9af2d5d2f48798ace890b3f59"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-emboss-image-transparent",
+      "status": "passed",
+      "tool": "emboss-image",
+      "corpusCase": "emboss-image-transparent",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-03.png",
+      "sourceSha256Before": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/072-emboss-image/result.png",
+          "sha256": "c4f392c5f32c262e7903131474d0c5d0e41aa3c56317e2c9a0420aff4d85c0c4"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-emboss-image-opaque-edge",
+      "status": "passed",
+      "tool": "emboss-image",
+      "corpusCase": "emboss-image-opaque-edge",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-04.png",
+      "sourceSha256Before": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/073-emboss-image/result.png",
+          "sha256": "7c6e5d7b211bd6ebdcc327b02e7816003757082eaf6a976eb8fc6b97f02581bb"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-art-maker-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-art-maker-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "pixel_block_size": 2
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/074-pixel-art-maker/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-art-maker-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-art-maker-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "pixel_block_size": 2
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/075-pixel-art-maker/result.png",
+          "sha256": "e94a8626631b8ed6d5cc7ab8103fd02a615db0af900aa5c7ad062c765411405c"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-art-maker-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-art-maker-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "pixel_block_size": 2
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/076-pixel-art-maker/result.png",
+          "sha256": "87f77382e2dfd1bb90c271c68f3b92e40c7083b33b9ee1521cf179d827f5fe6f"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-art-maker-single-row",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-art-maker-single-row",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "pixel_block_size": 2
+      },
+      "source": "fixtures/spatial-source-01.png",
+      "sourceSha256Before": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/077-pixel-art-maker/result.png",
+          "sha256": "e62993a6b7f4a19436ddab68d979a0d672364b4528cdd1bcc2b2e70ae01faa2b"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-art-maker-single-column",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-art-maker-single-column",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "pixel_block_size": 2
+      },
+      "source": "fixtures/spatial-source-02.png",
+      "sourceSha256Before": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/078-pixel-art-maker/result.png",
+          "sha256": "46aa4514d862e2c9817e7c19d366b0db78d504b92d43811f8be1ecf948788b1a"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-art-maker-transparent",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-art-maker-transparent",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "pixel_block_size": 2
+      },
+      "source": "fixtures/spatial-source-03.png",
+      "sourceSha256Before": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/079-pixel-art-maker/result.png",
+          "sha256": "6adade2910a28cc6cef9b6495b65a328a3d4b6f99c9884d08d3d2b193136a69d"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-art-maker-opaque-edge",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-art-maker-opaque-edge",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "pixel_block_size": 2
+      },
+      "source": "fixtures/spatial-source-04.png",
+      "sourceSha256Before": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/080-pixel-art-maker/result.png",
+          "sha256": "c412125258f5310337917bcbeca552a8df907d1712e552e05cda05eeb46fa72b"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-sharpen-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "sharpen-image",
+      "corpusCase": "sharpen-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/081-sharpen-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-sharpen-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "sharpen-image",
+      "corpusCase": "sharpen-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/082-sharpen-image/result.png",
+          "sha256": "e990e3e6149bfa66868ee32bdf763e8ce9a07597d9f502e2ae14d4193d0b44b3"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-sharpen-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "sharpen-image",
+      "corpusCase": "sharpen-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/083-sharpen-image/result.png",
+          "sha256": "a91287198fb8498e5aeb6b37077234ce1e473f3b5d63fe37107ebb22e8a226ad"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-sharpen-image-single-row",
+      "status": "passed",
+      "tool": "sharpen-image",
+      "corpusCase": "sharpen-image-single-row",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-01.png",
+      "sourceSha256Before": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bcb51948307436af29b0f7357941502633d5260834b1a75c79397595ff7d5606",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/084-sharpen-image/result.png",
+          "sha256": "630fad4d6645a60372e4d1f864c0a848d37611f2c01d8db8f45eb44d5abeba39"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-sharpen-image-single-column",
+      "status": "passed",
+      "tool": "sharpen-image",
+      "corpusCase": "sharpen-image-single-column",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-02.png",
+      "sourceSha256Before": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "01de651de5e8e51191340c216a214ca85a3fc7e853c965cec913294d7b6ba2ca",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/085-sharpen-image/result.png",
+          "sha256": "6b64481070935b4fbf90e31b65b1a2252999f74f7937826a5bdae8a1ff36f2cb"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-sharpen-image-transparent",
+      "status": "passed",
+      "tool": "sharpen-image",
+      "corpusCase": "sharpen-image-transparent",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-03.png",
+      "sourceSha256Before": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "769445dc0bf7c5ebecd24a19672cc7368f6ff45aa5859f8602b7f5c1e703ddc6",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/086-sharpen-image/result.png",
+          "sha256": "c4f392c5f32c262e7903131474d0c5d0e41aa3c56317e2c9a0420aff4d85c0c4"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-sharpen-image-opaque-edge",
+      "status": "passed",
+      "tool": "sharpen-image",
+      "corpusCase": "sharpen-image-opaque-edge",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/spatial-source-04.png",
+      "sourceSha256Before": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "c0168f897b34ee97650cb68f017b447dc35528f4e756f6be4b3f267d377c0e8e",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/087-sharpen-image/result.png",
+          "sha256": "51746e697eb38eb841ea9f5d0be0a6a177ddc89bb0c0107c5fcc6ac1e8713f4b"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-maximum-radius-one-pixel",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-maximum-radius-one-pixel",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 40
+      },
+      "source": "fixtures/spatial-source-05.png",
+      "sourceSha256Before": "a4be0fd79c924bfd8e95580b118534b3fb6116d69b625ac2c8e85d01f1c15591",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "a4be0fd79c924bfd8e95580b118534b3fb6116d69b625ac2c8e85d01f1c15591",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/088-blur-image/result.png",
+          "sha256": "057b90daf94712355a5a570b196fc5b8bf175e797de9a187c738e332ce184fb9"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-hidden-blue-no-bleed",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-hidden-blue-no-bleed",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 1
+      },
+      "source": "fixtures/spatial-source-06.png",
+      "sourceSha256Before": "2bebb4821b77232aaafcc637c21da7f1e70f6799cf38f16a699a02fd4173c888",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "2bebb4821b77232aaafcc637c21da7f1e70f6799cf38f16a699a02fd4173c888",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/089-blur-image/result.png",
+          "sha256": "2368c90ed96c98bf679704125c6ff7d6d6a97e8a39804786f84cad526fcba801"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-half-strength-hidden-blue",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-half-strength-hidden-blue",
+      "options": {
+        "format": "png",
+        "effect_strength": 50,
+        "blur_radius": 1
+      },
+      "source": "fixtures/spatial-source-06.png",
+      "sourceSha256Before": "2bebb4821b77232aaafcc637c21da7f1e70f6799cf38f16a699a02fd4173c888",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "2bebb4821b77232aaafcc637c21da7f1e70f6799cf38f16a699a02fd4173c888",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/090-blur-image/result.png",
+          "sha256": "6c43954def437027bc2ca979dd9ce1596787a1825c30e5bd78fe3ec520a28cb0"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-ring-wrap-full-strength",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-ring-wrap-full-strength",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-07.png",
+      "sourceSha256Before": "2eb59e2a4b1c58f42a8685cd04be22b6061f4f1746220335bf0cad2512430d78",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "2eb59e2a4b1c58f42a8685cd04be22b6061f4f1746220335bf0cad2512430d78",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/091-blur-image/result.png",
+          "sha256": "c21f121efaf6ef7d17f4ddba4a62b54e4d212232cd07987be3ed01751cdcaab5"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-blur-ring-wrap-half-strength",
+      "status": "passed",
+      "tool": "blur-image",
+      "corpusCase": "blur-ring-wrap-half-strength",
+      "options": {
+        "format": "png",
+        "effect_strength": 50,
+        "blur_radius": 2
+      },
+      "source": "fixtures/spatial-source-07.png",
+      "sourceSha256Before": "2eb59e2a4b1c58f42a8685cd04be22b6061f4f1746220335bf0cad2512430d78",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "2eb59e2a4b1c58f42a8685cd04be22b6061f4f1746220335bf0cad2512430d78",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/092-blur-image/result.png",
+          "sha256": "dcd8124aeb78da0587c5ee3d557d52efd92e042901e01763bc8bdb05250f174a"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-block-larger-than-image",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-block-larger-than-image",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "pixel_block_size": 80
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/093-pixel-art-maker/result.png",
+          "sha256": "6d7bb67f5791f442428ad7f940c66353ac1c37c6450b07a9d33e0505623971eb"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-pixel-partial-edge-block-three",
+      "status": "passed",
+      "tool": "pixel-art-maker",
+      "corpusCase": "pixel-partial-edge-block-three",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "pixel_block_size": 3
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/094-pixel-art-maker/result.png",
+          "sha256": "2d0d9854952d160a410a9f653a7ef1f901047af1cf35835e8132e07a5ab9daa7"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-grayscale-image-strength-0",
+      "status": "passed",
+      "tool": "grayscale-image",
+      "corpusCase": "grayscale-image-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/095-grayscale-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-grayscale-image-strength-50",
+      "status": "passed",
+      "tool": "grayscale-image",
+      "corpusCase": "grayscale-image-strength-50",
+      "options": {
+        "format": "png",
+        "effect_strength": 50
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/096-grayscale-image/result.png",
+          "sha256": "093894a22b0204447ac7a8e47df36eba0a11d954214e05ab1d0d7cd070aaeebf"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-invert-image-strength-0",
+      "status": "passed",
+      "tool": "invert-image",
+      "corpusCase": "invert-image-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/097-invert-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-invert-image-strength-50",
+      "status": "passed",
+      "tool": "invert-image",
+      "corpusCase": "invert-image-strength-50",
+      "options": {
+        "format": "png",
+        "effect_strength": 50
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/098-invert-image/result.png",
+          "sha256": "e4641dc6d973574a9782f8f1114ed1b689cf0fbc58f6743d834b46d4312f9fc3"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-threshold-image-strength-0",
+      "status": "passed",
+      "tool": "threshold-image",
+      "corpusCase": "threshold-image-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/099-threshold-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-threshold-image-strength-50",
+      "status": "passed",
+      "tool": "threshold-image",
+      "corpusCase": "threshold-image-strength-50",
+      "options": {
+        "format": "png",
+        "effect_strength": 50
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/100-threshold-image/result.png",
+          "sha256": "8c1d7b233ce21bf647c26280b98af7f6739a54f8019f628e1cad3f12120e4427"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-posterize-image-strength-0",
+      "status": "passed",
+      "tool": "posterize-image",
+      "corpusCase": "posterize-image-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/101-posterize-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-posterize-image-strength-50",
+      "status": "passed",
+      "tool": "posterize-image",
+      "corpusCase": "posterize-image-strength-50",
+      "options": {
+        "format": "png",
+        "effect_strength": 50
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/102-posterize-image/result.png",
+          "sha256": "4c5a90d3dbe4ceae4993c9e6313975ac35918d15fe1c3508d66d8c2cf0c02bdb"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-solarize-image-strength-0",
+      "status": "passed",
+      "tool": "solarize-image",
+      "corpusCase": "solarize-image-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/103-solarize-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "spatial-pixels-solarize-image-strength-50",
+      "status": "passed",
+      "tool": "solarize-image",
+      "corpusCase": "solarize-image-strength-50",
+      "options": {
+        "format": "png",
+        "effect_strength": 50
+      },
+      "source": "fixtures/spatial-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/104-solarize-image/result.png",
+          "sha256": "297a65a7fc7ef95304735013ad012706cfd2bc09d884d190dc4300fc3fc24119"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-sepia-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "sepia-filter",
+      "corpusCase": "sepia-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/105-sepia-filter/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-sepia-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "sepia-filter",
+      "corpusCase": "sepia-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/106-sepia-filter/result.png",
+          "sha256": "0bc1417caaae36c7507806d263ed078cb1e29aec9123457009a5ac379f536e0b"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-sepia-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "sepia-filter",
+      "corpusCase": "sepia-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/107-sepia-filter/result.png",
+          "sha256": "ff195249972d9d115c7ca1d0a810a8965cbf298431082d0f457ee65ef840700f"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-duotone-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "duotone-generator",
+      "corpusCase": "duotone-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "shadow_color": [
+          20,
+          35,
+          70
+        ],
+        "highlight_color": [
+          245,
+          210,
+          145
+        ]
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/108-duotone-generator/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-duotone-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "duotone-generator",
+      "corpusCase": "duotone-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "shadow_color": [
+          20,
+          35,
+          70
+        ],
+        "highlight_color": [
+          245,
+          210,
+          145
+        ]
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/109-duotone-generator/result.png",
+          "sha256": "3d5777eb0f15e242f11aa7670a010c5b806086c0d1920e0161398549e4304f17"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-duotone-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "duotone-generator",
+      "corpusCase": "duotone-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "shadow_color": [
+          20,
+          35,
+          70
+        ],
+        "highlight_color": [
+          245,
+          210,
+          145
+        ]
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/110-duotone-generator/result.png",
+          "sha256": "b8d96ccfbffc78ce896cabe48500b7a931e088b999d6745a91e77a1ab6ac07f3"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-colorize-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "colorize-image",
+      "corpusCase": "colorize-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "tint_color": [
+          120,
+          200,
+          245
+        ]
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/111-colorize-image/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-colorize-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "colorize-image",
+      "corpusCase": "colorize-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "tint_color": [
+          120,
+          200,
+          245
+        ]
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/112-colorize-image/result.png",
+          "sha256": "1e64933cc923c84cdbd795b9261e2e32252333d66f4ccc8e2f6a65308c6d4acb"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-colorize-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "colorize-image",
+      "corpusCase": "colorize-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "tint_color": [
+          120,
+          200,
+          245
+        ]
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/113-colorize-image/result.png",
+          "sha256": "bbef17ebb013b9724971bf7c5599d5f1dfd6a327ce25c35913c81437fef79c63"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-gamma-correction-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "gamma-correction",
+      "corpusCase": "gamma-correction-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "gamma_hundredths": 180
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/114-gamma-correction/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-gamma-correction-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "gamma-correction",
+      "corpusCase": "gamma-correction-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "gamma_hundredths": 180
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/115-gamma-correction/result.png",
+          "sha256": "363a7a47ef9851f8bda17cdae72c476ccd7a37fef89361d213a323bc53ad49c8"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-gamma-correction-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "gamma-correction",
+      "corpusCase": "gamma-correction-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "gamma_hundredths": 180
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/116-gamma-correction/result.png",
+          "sha256": "226206ef27df0714bf5e8af94c7b476bc4c9c826b9beb0b82b45ea293e39c4e2"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-shift-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-shift-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "hue_degrees": 90
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/117-hue-shift/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-shift-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-shift-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "hue_degrees": 90
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/118-hue-shift/result.png",
+          "sha256": "d01ca91ca72bf7be751d93c476bed91e3210c143fc823907d184fe564883cf39"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-shift-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-shift-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "hue_degrees": 90
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 1,
+      "outputs": [
+        {
+          "path": "outputs/119-hue-shift/result.png",
+          "sha256": "1e074cb9527ebafc92467b656de47964d25f8e86ae609c7ecefcd9f3806319b7"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "vignette_size": 60
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/120-vignette-effect/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "vignette_size": 60
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/121-vignette-effect/result.png",
+          "sha256": "25334b1ddaa3c8b5574264f2b711d456165bd0b7f437ed6405311172c7cccd0e"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "vignette_size": 60
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/122-vignette-effect/result.png",
+          "sha256": "c4811a4185a833c53360a8d3cfd37c59e485ace142c7d7ed747853c78a75d093"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-film-grain-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "film-grain",
+      "corpusCase": "film-grain-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "grain_amount": 25,
+        "grain_seed": 1
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/123-film-grain/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-film-grain-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "film-grain",
+      "corpusCase": "film-grain-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "grain_amount": 25,
+        "grain_seed": 1
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/124-film-grain/result.png",
+          "sha256": "6361582e74c3b3935279265b062463048f4e2eb79b9e352f56ee67896bc42b87"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-film-grain-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "film-grain",
+      "corpusCase": "film-grain-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "grain_amount": 25,
+        "grain_seed": 1
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/125-film-grain/result.png",
+          "sha256": "5661bdd583be46b473710e7bdbdee280153cb715183210784c30cb98b41f70d8"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-pencil-sketch-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "photo-to-sketch",
+      "corpusCase": "pencil-sketch-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "sketch_strength": 5
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/126-photo-to-sketch/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-pencil-sketch-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "photo-to-sketch",
+      "corpusCase": "pencil-sketch-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "sketch_strength": 5
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/127-photo-to-sketch/result.png",
+          "sha256": "5195f426fe4aa2d43c833b41731bf80e596260b5f32a21595b0c7b74571a7489"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-pencil-sketch-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "photo-to-sketch",
+      "corpusCase": "pencil-sketch-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "sketch_strength": 5
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/128-photo-to-sketch/result.png",
+          "sha256": "e422c7d61a37f8141ec83268dec182e3d2ee5e23da4b7f4af235d9660cf8adb0"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-image-asymmetric-strength-0",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-image-asymmetric-strength-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 0,
+        "halftone_size": 4
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/129-halftone-generator/result.png",
+          "sha256": "ad316ce6498e601171f9c0332290982a965c64f382526f9fa1b201870f8b34fc"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-image-asymmetric-strength-37",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-image-asymmetric-strength-37",
+      "options": {
+        "format": "png",
+        "effect_strength": 37,
+        "halftone_size": 4
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/130-halftone-generator/result.png",
+          "sha256": "e1a2acca4175246f64e7cff8ec9026d2ed2acea4d91100cb442151076422e6fe"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-image-asymmetric-strength-100",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-image-asymmetric-strength-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "halftone_size": 4
+      },
+      "source": "fixtures/tonal-source-00.png",
+      "sourceSha256Before": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "d06eea8f10648634399e1fd8b6eb1ac8077d9951d200751368e163d54d07286a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/131-halftone-generator/result.png",
+          "sha256": "c7168f973f548a49c5eb086a8297bfc199af7dd2955ab8af582da8bd00c89272"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-gamma-boundary-20",
+      "status": "passed",
+      "tool": "gamma-correction",
+      "corpusCase": "gamma-boundary-20",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "gamma_hundredths": 20
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/132-gamma-correction/result.png",
+          "sha256": "b6320dc8c365e1dd308d6a905f3d28aafe84833dd3cfcc9cc09e6469f02c55cd"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-gamma-boundary-100",
+      "status": "passed",
+      "tool": "gamma-correction",
+      "corpusCase": "gamma-boundary-100",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "gamma_hundredths": 100
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/133-gamma-correction/result.png",
+          "sha256": "e638d6449e7f0138eeca821f81df8fbc55158e6323ed6f797a76717b2fab04c0"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-gamma-boundary-300",
+      "status": "passed",
+      "tool": "gamma-correction",
+      "corpusCase": "gamma-boundary-300",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "gamma_hundredths": 300
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/134-gamma-correction/result.png",
+          "sha256": "d8c3f0764011b80b5d7f8fd83256bd36efc588279b04442b79f1bac00a5dece0"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-sector-shift--180",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-sector-shift--180",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "hue_degrees": -180
+      },
+      "source": "fixtures/tonal-source-02.png",
+      "sourceSha256Before": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/135-hue-shift/result.png",
+          "sha256": "09caea70ae039de3ee577d611cbf7913cc935f41740ef6ebcf154461e57d7076"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-sector-shift-0",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-sector-shift-0",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "hue_degrees": 0
+      },
+      "source": "fixtures/tonal-source-02.png",
+      "sourceSha256Before": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/136-hue-shift/result.png",
+          "sha256": "5937927bbabc82317021dce53752d9585a96c790a307edd55de206fed4a89f58"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-sector-shift-30",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-sector-shift-30",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "hue_degrees": 30
+      },
+      "source": "fixtures/tonal-source-02.png",
+      "sourceSha256Before": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaExact": true,
+      "maximumRgbDifference": 1,
+      "outputs": [
+        {
+          "path": "outputs/137-hue-shift/result.png",
+          "sha256": "907d1d501b8824bf3bde63646d3971b7d80117921da63f593e3a9b766b7b922e"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-sector-shift-60",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-sector-shift-60",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "hue_degrees": 60
+      },
+      "source": "fixtures/tonal-source-02.png",
+      "sourceSha256Before": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/138-hue-shift/result.png",
+          "sha256": "58a4bdf778171b293684f06a6e948ec308a4a30dc0fc4765544dbfe98c8338bf"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-sector-shift-120",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-sector-shift-120",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "hue_degrees": 120
+      },
+      "source": "fixtures/tonal-source-02.png",
+      "sourceSha256Before": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/139-hue-shift/result.png",
+          "sha256": "fc0c0ecaa1a7469bb38ea10eb22eea84e5a19025d97e96d227e4228bd1df6a4d"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-hue-sector-shift-180",
+      "status": "passed",
+      "tool": "hue-shift",
+      "corpusCase": "hue-sector-shift-180",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "hue_degrees": 180
+      },
+      "source": "fixtures/tonal-source-02.png",
+      "sourceSha256Before": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaTolerance": 0,
+      "rgbTolerance": 2,
+      "sourceSha256After": "874e011350c6b89a7bfd868b35287480a4501df6420959faf7c60294bac640be",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/140-hue-shift/result.png",
+          "sha256": "09caea70ae039de3ee577d611cbf7913cc935f41740ef6ebcf154461e57d7076"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-small-center-corners",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-small-center-corners",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "vignette_size": 10
+      },
+      "source": "fixtures/tonal-source-03.png",
+      "sourceSha256Before": "954ae1712d7c8169e781414a4878d46e91ac13a07c9afe7257a06b311af0df3f",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "954ae1712d7c8169e781414a4878d46e91ac13a07c9afe7257a06b311af0df3f",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/141-vignette-effect/result.png",
+          "sha256": "a2c64bb53e751f6fa9ef6a302888d71402fe2918bb71cb1cb4aaff365540b22b"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-neutral",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-neutral",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "vignette_size": 100
+      },
+      "source": "fixtures/tonal-source-03.png",
+      "sourceSha256Before": "954ae1712d7c8169e781414a4878d46e91ac13a07c9afe7257a06b311af0df3f",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "954ae1712d7c8169e781414a4878d46e91ac13a07c9afe7257a06b311af0df3f",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/142-vignette-effect/result.png",
+          "sha256": "b2bbcc3ba5e749aa57d25bd31176d9d6fb14478e6e40d1ae19c73120b599a82b"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-single-row",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-single-row",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "vignette_size": 10
+      },
+      "source": "fixtures/tonal-source-04.png",
+      "sourceSha256Before": "890416a72d1533061a769f99be9dfff64bbc9fd25010d5517a6fd7fd8c21d756",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "890416a72d1533061a769f99be9dfff64bbc9fd25010d5517a6fd7fd8c21d756",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/143-vignette-effect/result.png",
+          "sha256": "f153eea6dbab5b29695576bf298dc4dc41c696ebe6c4566586b1ff9ca4d1d7e5"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-single-column",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-single-column",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "vignette_size": 10
+      },
+      "source": "fixtures/tonal-source-05.png",
+      "sourceSha256Before": "8d66ab5f7fa088d8404bf651d3dbeb2919417af49a97e24e83743da732a96ddb",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "8d66ab5f7fa088d8404bf651d3dbeb2919417af49a97e24e83743da732a96ddb",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/144-vignette-effect/result.png",
+          "sha256": "e2db127a945d067c92026edd95e08ceabe14e3fb641706c742725008995dffff"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-grain-minimum-zero-seed",
+      "status": "passed",
+      "tool": "film-grain",
+      "corpusCase": "grain-minimum-zero-seed",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "grain_amount": 1,
+        "grain_seed": 0
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/145-film-grain/result.png",
+          "sha256": "e638d6449e7f0138eeca821f81df8fbc55158e6323ed6f797a76717b2fab04c0"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-grain-maximum-seed",
+      "status": "passed",
+      "tool": "film-grain",
+      "corpusCase": "grain-maximum-seed",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "grain_amount": 100,
+        "grain_seed": 4294967295
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/146-film-grain/result.png",
+          "sha256": "01e348b08f15a9ed059c9d0918b87cbc3bbed6ce5c73e106f95427145accd234"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-grain-other-seed",
+      "status": "passed",
+      "tool": "film-grain",
+      "corpusCase": "grain-other-seed",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "grain_amount": 100,
+        "grain_seed": 4294967294
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/147-film-grain/result.png",
+          "sha256": "0555b6f133cccf7afbcbc1fa88e83ba0452b9db123b57b6ddb89c2f7a8d48aee"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-sketch-minimum-lines",
+      "status": "passed",
+      "tool": "photo-to-sketch",
+      "corpusCase": "sketch-minimum-lines",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "sketch_strength": 1
+      },
+      "source": "fixtures/tonal-source-06.png",
+      "sourceSha256Before": "437dfad76142f91ca1c48515df0db77a065497701f5061954f314e3d812a0e8a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "437dfad76142f91ca1c48515df0db77a065497701f5061954f314e3d812a0e8a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/148-photo-to-sketch/result.png",
+          "sha256": "06e21f20ab8badfa3937689456000f7858f9d6c0718466941eda690b04970cab"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-sketch-maximum-lines",
+      "status": "passed",
+      "tool": "photo-to-sketch",
+      "corpusCase": "sketch-maximum-lines",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "sketch_strength": 10
+      },
+      "source": "fixtures/tonal-source-06.png",
+      "sourceSha256Before": "437dfad76142f91ca1c48515df0db77a065497701f5061954f314e3d812a0e8a",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "437dfad76142f91ca1c48515df0db77a065497701f5061954f314e3d812a0e8a",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/149-photo-to-sketch/result.png",
+          "sha256": "8988627aa08e3ad22aa1381ab45c8ba4e494d84617e79c24fa83a3137ece9161"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-partial-right-bottom",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-partial-right-bottom",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "halftone_size": 4
+      },
+      "source": "fixtures/tonal-source-07.png",
+      "sourceSha256Before": "9b2ec482b2686492aa5c5661ef4f8c8c534aed5b0a2b47ffb917cd10d96007f5",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "9b2ec482b2686492aa5c5661ef4f8c8c534aed5b0a2b47ffb917cd10d96007f5",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/150-halftone-generator/result.png",
+          "sha256": "1a731884a861094754491b7cec0a2807348d0debde2150511ec751e31d8e229e"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-maximum-larger-than-image",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-maximum-larger-than-image",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "halftone_size": 40
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/151-halftone-generator/result.png",
+          "sha256": "8411d2841277218c8fc7e807f3dfe7d5e7dca136c82ce40b440235ff5f23fb35"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-all-transparent",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-all-transparent",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "halftone_size": 4
+      },
+      "source": "fixtures/tonal-source-08.png",
+      "sourceSha256Before": "0131efa1297e13262a1bf94ff96eb977fed08883d9db7c21b129bead1bbea035",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "0131efa1297e13262a1bf94ff96eb977fed08883d9db7c21b129bead1bbea035",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/152-halftone-generator/result.png",
+          "sha256": "15ba8774d2891a1913ac2e8247aa31ed23825b122c57ed4c964fdcc75e895b20"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-white-center-no-dot",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-white-center-no-dot",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "halftone_size": 4
+      },
+      "source": "fixtures/tonal-source-09.png",
+      "sourceSha256Before": "36e8e15e41c70c03de19b13c0329803dd92e5f2d7afaccfc4b0a7ca0ad5813b3",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "36e8e15e41c70c03de19b13c0329803dd92e5f2d7afaccfc4b0a7ca0ad5813b3",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/153-halftone-generator/result.png",
+          "sha256": "2abbf2463a29ffd958e335e67c618748e9c0f0c699281f5f9e86ca5e5f990fd7"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-black-center-dot",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-black-center-dot",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "halftone_size": 4
+      },
+      "source": "fixtures/tonal-source-10.png",
+      "sourceSha256Before": "dc5687b50f70cb95379bfced5a0eae768dd4382cd6b393ee77d65bbdd6373fbf",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "dc5687b50f70cb95379bfced5a0eae768dd4382cd6b393ee77d65bbdd6373fbf",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/154-halftone-generator/result.png",
+          "sha256": "eb52dccdcd43a07c59b48944e7dfba6061dc8cdbf9b1d201f10da76cb2a858a3"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-vignette-single-pixel-center",
+      "status": "passed",
+      "tool": "vignette-effect",
+      "corpusCase": "vignette-single-pixel-center",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "vignette_size": 10
+      },
+      "source": "fixtures/tonal-source-09.png",
+      "sourceSha256Before": "36e8e15e41c70c03de19b13c0329803dd92e5f2d7afaccfc4b0a7ca0ad5813b3",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "36e8e15e41c70c03de19b13c0329803dd92e5f2d7afaccfc4b0a7ca0ad5813b3",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/155-vignette-effect/result.png",
+          "sha256": "2abbf2463a29ffd958e335e67c618748e9c0f0c699281f5f9e86ca5e5f990fd7"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-duotone-reversed-endpoints",
+      "status": "passed",
+      "tool": "duotone-generator",
+      "corpusCase": "duotone-reversed-endpoints",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "shadow_color": [
+          255,
+          255,
+          255
+        ],
+        "highlight_color": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/156-duotone-generator/result.png",
+          "sha256": "e6cd2bbaa9dc3a607273122b237566b4630e568cea07d9f7d9bd77cb9bc86649"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-colorize-black",
+      "status": "passed",
+      "tool": "colorize-image",
+      "corpusCase": "colorize-black",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "tint_color": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source": "fixtures/tonal-source-01.png",
+      "sourceSha256Before": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "bc4bdddd60844aeade168bf991ffed00ae3afd37784a45366820453f92209ef0",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/157-colorize-image/result.png",
+          "sha256": "45f1b94d11b2e72278617d6af60316bee9dfabe08d03f48bbc85043a12137835"
+        }
+      ]
+    },
+    {
+      "id": "tonal-pixels-halftone-exact-rational-boundary",
+      "status": "passed",
+      "tool": "halftone-generator",
+      "corpusCase": "halftone-exact-rational-boundary",
+      "options": {
+        "format": "png",
+        "effect_strength": 100,
+        "halftone_size": 15
+      },
+      "source": "fixtures/tonal-source-11.png",
+      "sourceSha256Before": "11daa9d7457a28fdc4fc2339ab2d726fed906b6acde43a69eba1fc975f4f58b6",
+      "alphaTolerance": 0,
+      "rgbTolerance": 1,
+      "sourceSha256After": "11daa9d7457a28fdc4fc2339ab2d726fed906b6acde43a69eba1fc975f4f58b6",
+      "alphaExact": true,
+      "maximumRgbDifference": 0,
+      "outputs": [
+        {
+          "path": "outputs/158-halftone-generator/result.png",
+          "sha256": "4e8e0fd4df45f1db891532cd60358f4ad6d9ed6518193b177887a9eab1a381d7"
+        }
+      ]
+    },
+    {
+      "id": "reject-effect-config-0",
+      "status": "passed"
+    },
+    {
+      "id": "reject-effect-config-1",
+      "status": "passed"
+    },
+    {
+      "id": "reject-effect-config-2",
+      "status": "passed"
+    },
+    {
+      "id": "reject-effect-config-3",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-1",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-2",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-3",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-4",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-5",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-6",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-7",
+      "status": "passed"
+    },
+    {
+      "id": "orientation-8",
+      "status": "passed"
+    },
+    {
+      "id": "bmp-top-down",
+      "status": "passed"
+    },
+    {
+      "id": "resize-percent",
+      "status": "passed"
+    },
+    {
+      "id": "batch-zip-collision",
+      "status": "passed"
+    },
+    {
+      "id": "alpha-resample",
+      "status": "passed"
+    },
+    {
+      "id": "lossy-avif",
+      "status": "passed"
+    },
+    {
+      "id": "lossy-webp",
+      "status": "passed"
+    },
+    {
+      "id": "destination-collision",
+      "status": "passed"
+    },
+    {
+      "id": "partial-batch",
+      "status": "passed"
+    },
+    {
+      "id": "reject-truncated.png",
+      "status": "passed"
+    },
+    {
+      "id": "reject-oversized-header.png",
+      "status": "passed"
+    },
+    {
+      "id": "reject-wrong-extension.jpg",
+      "status": "passed"
+    }
+  ],
+  "captures": [
+    {
+      "path": "image-tools-library-light.png",
+      "sha256": "b3f0f353815c24bbc123f4cc6a5ee14445cf03d43e11fe8d1e0ae53544de90e9",
+      "review": "pending"
+    },
+    {
+      "path": "image-tools-library-dark.png",
+      "sha256": "66438b614837cf58e68e75f66052dbdb5dbeb126e4275d4bb4ca564564dd7c81",
+      "review": "pending"
+    }
+  ],
+  "activeCase": "reject-wrong-extension.jpg",
+  "registryCount": 41,
+  "sourcesUnchanged": true,
+  "artifactBytes": 1523879,
+  "seconds": 44.55
+}

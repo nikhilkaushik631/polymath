@@ -20,7 +20,7 @@ pub(super) fn validate(operation: &Operation) -> Result<(), String> {
     {
         return Err("Pixel block size must be between 2 and 80 pixels.".into());
     }
-    Ok(())
+    super::tonal::validate(operation)
 }
 
 pub(super) fn validate_strength(strength: u8) -> Result<(), String> {
@@ -55,7 +55,7 @@ pub(super) fn mix(original: [u8; 4], effect: [u8; 4], strength: u8) -> [u8; 4] {
 }
 
 /// Rec.709 weights applied to encoded sRGB channels; nearest integer, ties up.
-fn luma(pixel: &[u8; 4]) -> u8 {
+pub(super) fn luma(pixel: &[u8; 4]) -> u8 {
     ((2126 * u32::from(pixel[0]) + 7152 * u32::from(pixel[1]) + 722 * u32::from(pixel[2]) + 5000)
         / 10_000) as u8
 }
@@ -96,11 +96,15 @@ pub(super) fn apply_with_strength(
             | Operation::Emboss
             | Operation::Pixelate { .. }
             | Operation::Sharpen
-    ) {
+    ) && !super::tonal::handles(operation)
+    {
         return Err("Choose a supported pixel effect.".into());
     }
     if strength == 0 {
         return Ok(());
+    }
+    if super::tonal::handles(operation) {
+        return super::tonal::apply(image, operation, strength, cancel);
     }
     if matches!(
         operation,

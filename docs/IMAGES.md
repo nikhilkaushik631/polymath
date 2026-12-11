@@ -9,8 +9,8 @@ For agents, `polymath_commands {workspace:"images"}` exposes available engine co
 ## Image tools candidate
 
 The Mac source now adds an **Image tools** mode alongside **Photo editor**, with
-32 task presets grouped into Convert, Transform, Effects and Inspect. The latest
-five effects are source candidates; signed package delivery remains pending. See the
+41 task presets grouped into Convert, Transform, Effects and Inspect. The latest
+effects are source candidates; signed package delivery remains pending. See the
 [contract and verification gates](testing/image-tools-contract.md).
 
 Choose a task, add images, adjust its labeled options, then **Preview changes**
@@ -34,13 +34,23 @@ integration and signed installer acceptance remain separate work.
 
 ## Validation and remaining coverage
 
-The 32-task source passes **42 focused tests** and the offline app check. Its
-64 form/profile cases cover every task in wide light and narrow dark layouts;
-30 new-effect GPU captures were visually reviewed. The independent corpus checks
-52 pixel cases both directly and through PNG export/reopen. Keyboard sliders,
-invalid-option rollback, source preservation and destination collision handling
-are exercised. See the [current receipt](testing/image-spatial-validation.json).
-These component checks do not replace running-app or installer acceptance.
+The current 41-task source passes **54 focused tests**, 82 form/profile cases,
+and 58 reviewed GPU captures. The actual linked Mac candidate passes **181
+running-app cases**, including all 41 task routes and 106 independent spatial/
+tonal PNG exports checked with Pillow. Both actual light/dark dashboard captures
+were reviewed. Typed colors, invalid-option rollback, popup Done/Escape/bounds,
+keyboard sliders, source preservation and destination refusal are covered.
+See the [current receipt](testing/image-tonal-validation.json).
+
+Cargo stopped at the storage reserve after linking. The signature-valid linked
+executable was tested directly; this is not a successful uninterrupted Cargo
+build or signed installer delivery. The current debug path hardlinks that tested
+candidate, and the older debug executable was retired. Native OS input and
+file-picker acceptance remain separate.
+
+The earlier 32-task source passed 42 focused tests, 64 form/profile cases,
+52 independent pixel/export cases and 30 reviewed GPU captures. Its
+[spatial receipt](testing/image-spatial-validation.json) remains snapshot-specific.
 
 The earlier 27-task image batch passed 37 focused tests, including all 27 forms in
 desktop-light and narrow-dark profiles (54 form cases). The effects capture test
@@ -58,7 +68,9 @@ The AVIF 512 MiB decoder-buffer budget is not a total process-memory limit.
 ## Image effects
 
 **Effects** contains Grayscale, Invert, Threshold, Posterize, Solarize, Blur,
-Edge detection, Emboss, Pixelate and Sharpen. All ten expose **Strength (%)**: 0
+Edge detection, Emboss, Pixelate, Sharpen, Sepia, Duotone, Colorize, Gamma,
+Hue shift, Vignette, Film grain, Pencil sketch and Halftone. All 19 expose
+**Strength (%)**: 0
 keeps decoded input pixels, 100 applies the full effect. Intermediate values
 blend through premultiplied alpha. Saving still re-encodes the image.
 
@@ -80,3 +92,20 @@ colors through lossy encoding.
 Adjust labeled controls, then choose **Preview changes** to update Result.
 Original stays available for comparison. Edits do not automatically run or save.
 See the [effect contracts and formulas](testing/image-effects-contract.md).
+
+## Color and artistic effects
+
+Duotone maps dark/light pixels to your two colors. Colorize maps brightness
+from black to one tint. Enter `#RRGGBB` or `RRGGBB`, or open the color swatch;
+Done and Escape close the picker. Incomplete or invalid hex leaves the applied
+color and preview unchanged. Effect details explains the chosen operation.
+
+Gamma runs from 0.20 to 3.00; 1.00 is neutral and higher values brighten midtones.
+Hue shift rotates colors by −180° to 180°. Vignette darkens edges; size 100%
+is neutral. Film grain uses a repeatable integer seed, so the same source and
+settings produce the same noise. Pencil sketch draws dark brightness edges on
+white. Halftone averages alpha-weighted brightness in square cells and draws
+black dots; partial edge cells are handled explicitly.
+
+These effects retain per-pixel alpha. They use encoded 8-bit sRGB, not
+linear-light processing. See the [formulas and bounds](testing/image-tonal-contract.md).

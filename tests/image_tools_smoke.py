@@ -28,7 +28,96 @@ IDS = {
     "image-rotate", "batch-rotate", "image-flip", "image-watermark",
     "image-metadata", "image-dimensions", "remove-metadata",
     "grayscale-image", "invert-image", "threshold-image", "posterize-image", "solarize-image",
+    "blur-image", "edge-detection", "emboss-image", "pixel-art-maker", "sharpen-image",
+    "sepia-filter", "duotone-generator", "colorize-image", "gamma-correction", "hue-shift",
+    "vignette-effect", "film-grain", "photo-to-sketch", "halftone-generator",
 }
+CONVERSIONS = {
+    "jpg-to-png": ("jpg", "png"), "jpg-to-webp": ("jpg", "webp"),
+    "png-to-jpg": ("png", "jpg"), "png-to-webp": ("png", "webp"),
+    "webp-to-jpg": ("webp", "jpg"), "webp-to-png": ("webp", "png"),
+    "bmp-to-png": ("bmp", "png"), "avif-to-jpg": ("avif", "jpg"),
+    "avif-to-png": ("avif", "png"),
+}
+# Corpus operation names are mathematical contracts, not necessarily UI IDs.
+# Map every operation/parameter explicitly; never infer routing from '-to-'.
+CORPUS_OPERATIONS = {
+    "blur-image": ("blur-image", {"radius": "blur_radius"}),
+    "edge-detection": ("edge-detection", {}),
+    "emboss-image": ("emboss-image", {}),
+    "pixel-art-maker": ("pixel-art-maker", {"block_size": "pixel_block_size"}),
+    "sharpen-image": ("sharpen-image", {}),
+    "grayscale-image": ("grayscale-image", {}),
+    "invert-image": ("invert-image", {}),
+    "threshold-image": ("threshold-image", {"cutoff": "threshold_cutoff"}),
+    "posterize-image": ("posterize-image", {"levels": "posterize_levels"}),
+    "solarize-image": ("solarize-image", {"cutoff": "solarize_cutoff"}),
+    "sepia-image": ("sepia-filter", {}),
+    "duotone-image": ("duotone-generator", {"shadows": "shadow_color", "highlights": "highlight_color"}),
+    "colorize-image": ("colorize-image", {"color": "tint_color"}),
+    "gamma-correction": ("gamma-correction", {"hundredths": "gamma_hundredths"}),
+    "hue-shift-image": ("hue-shift", {"degrees": "hue_degrees"}),
+    "vignette-image": ("vignette-effect", {"size": "vignette_size"}),
+    "film-grain-image": ("film-grain", {"amount": "grain_amount", "seed": "grain_seed"}),
+    "pencil-sketch-image": ("photo-to-sketch", {"line_strength": "sketch_strength"}),
+    "halftone-image": ("halftone-generator", {"dot_size": "halftone_size"}),
+}
+CORPUS_COUNTS = {"spatial": 52, "tonal": 54}
+MAX_ARTIFACT_BYTES = 30 * 1024 * 1024
+MAX_CORPUS_PIXELS = 4096
+
+
+def corpus_options(fixture):
+    operation = fixture["operation"]
+    require(operation in CORPUS_OPERATIONS, "Known corpus operation")
+    tool, fields = CORPUS_OPERATIONS[operation]
+    parameters = fixture["parameters"]
+    require(isinstance(parameters, dict) and parameters.keys() <= fields.keys(),
+            "All corpus parameters have explicit configuration mappings")
+    require(type(fixture["strength"]) is int and 0 <= fixture["strength"] <= 100,
+            "Bounded corpus strength")
+    return tool, {"format": "png", "effect_strength": fixture["strength"],
+                  **{fields[key]: value for key, value in parameters.items()}}
+
+
+def load_corpora(fixtures):
+    """Stage tiny original source PNGs; do not derive expected output from app."""
+    corpora = {}
+    for name, count in CORPUS_COUNTS.items():
+        path = ROOT / "docs/testing" / f"image-{name}-fixtures.json"
+        require(path.stat().st_size < 2 * 1024 * 1024, "Corpus JSON budget")
+        corpus = json.loads(path.read_text())
+        require(len(corpus["cases"]) == count, "Exact independent corpus count")
+        require(0 < len(corpus["sources"]) <= 32, "Bounded corpus source count")
+        require(len({case["case"] for case in corpus["cases"]}) == count, "Unique corpus cases")
+        source_files = {}
+        for index, (source_name, source) in enumerate(corpus["sources"].items()):
+            width, height = source["width"], source["height"]
+            require(type(width) is int and type(height) is int and 1 <= width <= 128
+                    and 1 <= height <= 128 and width * height <= MAX_CORPUS_PIXELS,
+                    "Bounded synthetic corpus dimensions")
+            require(len(source["pixels"]) == width * height and all(
+                len(pixel) == 4 and all(type(c) is int and 0 <= c <= 255 for c in pixel)
+                for pixel in source["pixels"]), "Valid synthetic source RGBA")
+            rgba = bytes(c for pixel in source["pixels"] for c in pixel)
+            filename = f"{name}-source-{index:02}.png"
+            target = fixtures / filename
+            target.write_bytes(png(width, height, rgba))
+            with Image.open(target) as decoded:
+                require(decoded.format == "PNG" and decoded.size == (width, height)
+                        and decoded.convert("RGBA").tobytes() == rgba, "Exact synthetic source reopen")
+            source_files[source_name] = filename
+        for case in corpus["cases"]:
+            require(case["source"] in source_files, "Known corpus source")
+            source = corpus["sources"][case["source"]]
+            require(len(case["expected"]) == source["width"] * source["height"] and all(
+                len(pixel) == 4 and all(type(c) is int and 0 <= c <= 255 for c in pixel)
+                for pixel in case["expected"]), "Valid expected corpus RGBA")
+            require(type(case["tolerance"]) is int and 0 <= case["tolerance"] <= 1,
+                    "Bounded independent corpus tolerance")
+            corpus_options(case)
+        corpora[name] = {"data": corpus, "path": path, "sources": source_files}
+    return corpora
 
 
 def main():
@@ -49,6 +138,7 @@ def main():
     effect_fixtures = json.loads(effect_path.read_text())
     (fixtures / "effects.png").write_bytes(png(*effect_fixtures["size"],
         bytes(channel for pixel in effect_fixtures["source"] for channel in pixel)))
+    corpora = load_corpora(fixtures)
     original_hashes = {str(p.relative_to(fixtures)): digest(p) for p in fixtures.rglob("*") if p.is_file()}
     for name in ["app-data", "tmp", "outputs"]:
         (out / name).mkdir(mode=0o700)
@@ -56,6 +146,8 @@ def main():
     started = time.monotonic()
     report = {"status": "running", "scope": __doc__, "binarySha256": digest(binary),
               "scriptSha256": digest(Path(__file__)), "fixtureGenerator": manifest["generator_sha256"], "effectFixturesSha256": digest(effect_path),
+              "independentCorpora": {name: {"sha256": digest(value["path"]), "cases": len(value["data"]["cases"])} for name, value in corpora.items()},
+              "sourceSha256": original_hashes, "artifactLimitBytes": MAX_ARTIFACT_BYTES,
               "pillow": Image.__version__, "cases": [], "captures": []}
     proc = None
     signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError("Bounded test deadline")))
@@ -74,7 +166,12 @@ def main():
             time.sleep(.1)
         candidate.record()
         tools = candidate.call("app.image_tools.list")["tools"]
-        require({tool["id"] for tool in tools} == IDS and len(tools) == 27, "Exact image task registry")
+        require({tool["id"] for tool in tools} == IDS and len(tools) == 41, "Exact image task registry")
+
+        def budget():
+            total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
+            require(total < MAX_ARTIFACT_BYTES, "Artifact budget")
+            return total
 
         def wait():
             until = time.monotonic() + 20
@@ -96,6 +193,11 @@ def main():
                 "watermark": "Polymath", "watermark_size": 12, "watermark_margin": 4,
                 "watermark_position": 4, "watermark_color": [255, 255, 255, 255],
                 "threshold_cutoff": 128, "solarize_cutoff": 128, "posterize_levels": 4,
+                "blur_radius": 6, "pixel_block_size": 12, "effect_strength": 100,
+                "gamma_hundredths": 100, "hue_degrees": 90, "vignette_size": 60,
+                "grain_amount": 25, "grain_seed": 1, "sketch_strength": 5, "halftone_size": 10,
+                "shadow_color": [17, 17, 17], "highlight_color": [255, 216, 77],
+                "tint_color": [40, 117, 138],
                 "quality": 95, "webp_lossless": True, "jpeg_background": [255, 255, 255], "archive": False,
                 **(options or {}),
             })
@@ -116,6 +218,7 @@ def main():
             require(not state.get("notice") and all(row.get("output") and row["status"].startswith("Saved") for row in state["queue"]), "Image export completed")
             files = sorted(case_dir.iterdir())
             require(len(files) == (1 if archive else len(names)), "Published file count")
+            budget()
             return files
 
         def image_check(path, size=None, expected=None, fmt=None, tolerance=2):
@@ -133,8 +236,8 @@ def main():
         for tool in sorted(IDS):
             report["activeCase"] = tool
             source, suffix, options, size = "pattern.png", "png", {"format": "png"}, (3, 2)
-            if "-to-" in tool:
-                src, dst = tool.split("-to-")
+            if tool in CONVERSIONS:
+                src, dst = CONVERSIONS[tool]
                 source = {"jpg": "codec-atlas.jpg", "webp": "codec-atlas.webp", "avif": "codec-atlas.avif", "bmp": "bmp-bottom-up.bmp", "png": "pattern.png"}[src]
                 suffix, options = dst, {"format": dst}
                 size = (48, 32) if src in {"jpg", "webp", "avif"} else (3, 2)
@@ -167,7 +270,7 @@ def main():
                     # Batch filenames sort by source stem: pattern precedes photo.
                     actual_size = size if index == 0 else {"batch-convert": (2, 3), "batch-resize": (2, 4), "batch-crop": (2, 2), "batch-rotate": (3, 2)}[tool]
                     image_check(file, actual_size, fmt={"png": "PNG", "jpg": "JPEG", "webp": "WEBP"}[suffix])
-                if "-to-" in tool:
+                if tool in CONVERSIONS:
                     with Image.open(files[0]) as converted:
                         rgb = converted.convert("RGB")
                         cell_size = 16 if source.startswith("codec-atlas") else 1
@@ -202,6 +305,36 @@ def main():
             image_check(files[0], effect_fixtures["size"], expected, fmt="PNG", tolerance=0)
             report["cases"].append({"id": report["activeCase"], "status": "passed",
                                     "options": fixture["options"], "allRgbaBytesExact": True})
+
+        for corpus_name, entry in corpora.items():
+            corpus = entry["data"]
+            for fixture in corpus["cases"]:
+                case_id = f"{corpus_name}-pixels-{fixture['case']}"
+                report["activeCase"] = case_id
+                source = corpus["sources"][fixture["source"]]
+                filename = entry["sources"][fixture["source"]]
+                source_path = fixtures / filename
+                before = digest(source_path)
+                require(before == original_hashes[filename], "Corpus source unchanged before execution")
+                tool, options = corpus_options(fixture)
+                receipt = {"id": case_id, "status": "running", "tool": tool,
+                           "corpusCase": fixture["case"], "options": options,
+                           "source": str(source_path.relative_to(out)), "sourceSha256Before": before,
+                           "alphaTolerance": 0, "rgbTolerance": fixture["tolerance"] + 1}
+                report["cases"].append(receipt)
+                files = exported(tool, [filename], options=options, preview=True)
+                actual = image_check(files[0], (source["width"], source["height"]), fmt="PNG")
+                expected = bytes(c for pixel in fixture["expected"] for c in pixel)
+                require(len(actual) == len(expected), "Corpus output RGBA length")
+                require(actual[3::4] == expected[3::4], "Corpus output alpha exact")
+                rgb_differences = [abs(a-b) for index, (a, b) in enumerate(zip(actual, expected)) if index % 4 != 3]
+                require(all(delta <= receipt["rgbTolerance"] for delta in rgb_differences),
+                        "Corpus output RGB within independent tolerance plus one codec byte")
+                after = digest(source_path)
+                require(after == before, "Corpus source unchanged after export")
+                receipt.update(status="passed", sourceSha256After=after, alphaExact=True,
+                               maximumRgbDifference=max(rgb_differences, default=0),
+                               outputs=[{"path": str(p.relative_to(out)), "sha256": digest(p)} for p in files])
 
         # Each invalid multi-field update must fail without replacing the valid
         # threshold draft. A subsequent real export proves rollback, not merely
@@ -279,18 +412,23 @@ def main():
             require(not target.exists() and not state["queue"][0].get("output"), "Invalid image refusal")
             report["cases"].append({"id": f"reject-{source}", "status": "passed"})
         require(all(digest(fixtures / name) == sha for name, sha in original_hashes.items()), "All sources unchanged")
-        require(sum(p.stat().st_size for p in out.rglob("*") if p.is_file()) < 30 * 1024 * 1024, "Artifact budget")
+        budget()
         if args.capture:
             candidate.call("app.image_tools.clear")
             candidate.call("app.image_tools.browse")
-            candidate.call("app.theme", {"dark": False})
             candidate.call("app.window.show")
-            target = out / "image-tools-library-light.png"
-            candidate.call("ui.screenshot", {"path": str(target)})
-            require(target.exists(), "Own-frame capture")
-            report["captures"].append({"path": str(target.relative_to(out)), "sha256": digest(target), "review": "pending"})
-        report.update(status="passed", registryCount=len(tools), sourcesUnchanged=True)
+            for dark in [False, True]:
+                candidate.call("app.theme", {"dark": dark})
+                target = out / f"image-tools-library-{'dark' if dark else 'light'}.png"
+                candidate.call("ui.screenshot", {"path": str(target)})
+                require(target.exists(), "Own-frame capture")
+                report["captures"].append({"path": str(target.relative_to(out)), "sha256": digest(target), "review": "pending"})
+        report.update(status="passed", registryCount=len(tools), sourcesUnchanged=True,
+                      artifactBytes=budget())
     except Exception as error:
+        for case in report["cases"]:
+            if case.get("status") == "running":
+                case["status"] = "failed"
         report.update(status="failed", error=f"{type(error).__name__}: {error}")
     finally:
         signal.alarm(0)

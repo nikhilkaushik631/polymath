@@ -38,6 +38,15 @@ enum Kind {
     Emboss,
     Pixelate,
     Sharpen,
+    Sepia,
+    Duotone,
+    Colorize,
+    Gamma,
+    HueShift,
+    Vignette,
+    FilmGrain,
+    PencilSketch,
+    Halftone,
 }
 
 impl Kind {
@@ -54,6 +63,15 @@ impl Kind {
                 | Self::Emboss
                 | Self::Pixelate
                 | Self::Sharpen
+                | Self::Sepia
+                | Self::Duotone
+                | Self::Colorize
+                | Self::Gamma
+                | Self::HueShift
+                | Self::Vignette
+                | Self::FilmGrain
+                | Self::PencilSketch
+                | Self::Halftone
         )
     }
 }
@@ -404,6 +422,96 @@ const PRESETS: &[Preset] = &[
         None,
         true
     ),
+    preset!(
+        "sepia-filter",
+        "Sepia filter",
+        "Effects",
+        "Give the image warm brown tones.",
+        Sepia,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "duotone-generator",
+        "Duotone",
+        "Effects",
+        "Map shadows and highlights to two chosen colors.",
+        Duotone,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "colorize-image",
+        "Colorize image",
+        "Effects",
+        "Map light and dark detail from black to a chosen tint.",
+        Colorize,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "gamma-correction",
+        "Gamma correction",
+        "Effects",
+        "Adjust midtone brightness without moving black and white endpoints.",
+        Gamma,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "hue-shift",
+        "Hue shift",
+        "Effects",
+        "Rotate colors around the hue wheel.",
+        HueShift,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "vignette-effect",
+        "Vignette",
+        "Effects",
+        "Darken the edges around a clear center.",
+        Vignette,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "film-grain",
+        "Film grain",
+        "Effects",
+        "Add repeatable monochrome grain with adjustable intensity.",
+        FilmGrain,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "photo-to-sketch",
+        "Pencil sketch",
+        "Effects",
+        "Turn brightness edges into dark lines on a light background.",
+        PencilSketch,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "halftone-generator",
+        "Halftone",
+        "Effects",
+        "Recreate tone with a grid of black dots.",
+        Halftone,
+        None,
+        None,
+        true
+    ),
 ];
 
 struct Entry {
@@ -492,6 +600,19 @@ pub(crate) struct ImageTools {
     solarize_cutoff: u8,
     blur_radius: u8,
     pixel_block_size: u16,
+    gamma_hundredths: u16,
+    hue_degrees: i16,
+    vignette_size: u8,
+    grain_amount: u8,
+    grain_seed: u32,
+    sketch_strength: u8,
+    halftone_size: u8,
+    shadow_color: [u8; 3],
+    highlight_color: [u8; 3],
+    tint_color: [u8; 3],
+    shadow_hex: String,
+    highlight_hex: String,
+    tint_hex: String,
 }
 
 impl Default for ImageTools {
@@ -535,6 +656,19 @@ impl Default for ImageTools {
             solarize_cutoff: 128,
             blur_radius: 6,
             pixel_block_size: 12,
+            gamma_hundredths: 100,
+            hue_degrees: 90,
+            vignette_size: 60,
+            grain_amount: 25,
+            grain_seed: 1,
+            sketch_strength: 5,
+            halftone_size: 10,
+            shadow_color: [17, 17, 17],
+            highlight_color: [255, 216, 77],
+            tint_color: [40, 117, 138],
+            shadow_hex: "#111111".into(),
+            highlight_hex: "#FFD84D".into(),
+            tint_hex: "#28758A".into(),
         }
     }
 }
@@ -557,7 +691,8 @@ impl ImageTools {
         serde_json::json!({"tool":self.selected.map(|i|PRESETS[i].id),"busy":self.is_busy(),"dirty":self.dirty(),
             "queue":self.queue.iter().map(|e|serde_json::json!({"name":file_name(&e.path),"status":e.status,"output":e.output.as_ref().map(|p|file_name(p))})).collect::<Vec<_>>(),
             "active":self.active,"preview":self.preview.is_some(),"notice":self.notice,
-            "parameters":{"effect_strength":self.options.effect_strength,"blur_radius":self.blur_radius,"pixel_block_size":self.pixel_block_size}})
+            "parameters":{"effect_strength":self.options.effect_strength,"blur_radius":self.blur_radius,"pixel_block_size":self.pixel_block_size,
+"gamma_hundredths":self.gamma_hundredths,"hue_degrees":self.hue_degrees,"vignette_size":self.vignette_size,"grain_amount":self.grain_amount,"grain_seed":self.grain_seed,"sketch_strength":self.sketch_strength,"halftone_size":self.halftone_size,"shadow_color":self.shadow_color,"highlight_color":self.highlight_color,"tint_color":self.tint_color}})
     }
     pub fn tick(&mut self, ctx: &egui::Context) {
         let events: Vec<_> = self
@@ -794,6 +929,33 @@ impl ImageTools {
                 block_size: self.pixel_block_size,
             },
             Kind::Sharpen => core::Operation::Sharpen,
+            Kind::Sepia => core::Operation::Sepia,
+            Kind::Duotone => core::Operation::Duotone {
+                shadows: self.shadow_color,
+                highlights: self.highlight_color,
+            },
+            Kind::Colorize => core::Operation::Colorize {
+                color: self.tint_color,
+            },
+            Kind::Gamma => core::Operation::Gamma {
+                hundredths: self.gamma_hundredths,
+            },
+            Kind::HueShift => core::Operation::HueShift {
+                degrees: self.hue_degrees,
+            },
+            Kind::Vignette => core::Operation::Vignette {
+                size: self.vignette_size,
+            },
+            Kind::FilmGrain => core::Operation::FilmGrain {
+                amount: self.grain_amount,
+                seed: self.grain_seed,
+            },
+            Kind::PencilSketch => core::Operation::PencilSketch {
+                line_strength: self.sketch_strength,
+            },
+            Kind::Halftone => core::Operation::Halftone {
+                dot_size: self.halftone_size,
+            },
         };
         options
     }
@@ -1060,9 +1222,11 @@ impl ImageTools {
                     }
                 });
                 ui.label(
-                    RichText::new(
-                        "Originals stay unchanged. Existing destination files are never replaced.",
-                    )
+                    RichText::new(if compact {
+                        "New copies · originals kept"
+                    } else {
+                        "Originals stay unchanged. Existing destination files are never replaced."
+                    })
                     .size(11.0)
                     .color(colors.muted),
                 );
@@ -1319,41 +1483,64 @@ impl ImageTools {
                     ui.horizontal_wrapped(|ui|{ui.label("Text color and opacity");ui.color_edit_button_srgba_unmultiplied(&mut self.watermark_color);});
                     ui.label("Uses bundled Manrope. Printable ASCII text only; unsupported characters are rejected.");
                 }
-                Kind::Grayscale=>{ui.label("Uses weighted RGB brightness: 21.26% red, 71.52% green and 7.22% blue. Transparency is unchanged.");}
-                Kind::Invert=>{ui.label("Replaces every color channel with 255 minus its value. Transparency is unchanged.");}
+                Kind::Grayscale=>{}
+                Kind::Invert=>{}
                 Kind::Threshold=>{
                     let label=ui.label("Brightness cutoff (0–255)");
                     ui.add(egui::Slider::new(&mut self.threshold_cutoff,0..=255)).labelled_by(label.id);
-                    ui.label("At 100% strength, brightness at or above the cutoff becomes white; lower values become black. Transparency is unchanged. PNG or lossless WebP keeps exact black and white pixels.");
                 }
                 Kind::Posterize=>{
                     let label=ui.label("Levels per channel (2–256)");
                     ui.add(egui::Slider::new(&mut self.posterize_levels,2..=256)).labelled_by(label.id);
-                    ui.label("At 100% strength, each RGB channel uses the nearest evenly spaced level. Fewer levels create flatter colors; 256 leaves colors unchanged. PNG or lossless WebP keeps the exact levels.");
                 }
                 Kind::Solarize=>{
                     let label=ui.label("Channel cutoff (0–255)");
                     ui.add(egui::Slider::new(&mut self.solarize_cutoff,0..=255)).labelled_by(label.id);
-                    ui.label("At 100% strength, each RGB channel at or above the cutoff is inverted independently. A cutoff of zero inverts every channel. Transparency is unchanged.");
                 }
                 Kind::Blur=>{
                     let label=ui.label("Gaussian radius (px)");
                     ui.add(egui::Slider::new(&mut self.blur_radius,1..=40)).labelled_by(label.id);
-                    ui.label("A larger radius softens more detail. Transparent edges soften with the image.");
                 }
-                Kind::EdgeDetection=>{
-                    ui.label("Trace brightness changes with Sobel outlines. Full strength produces light edges on a dark background.");
-                }
-                Kind::Emboss=>{
-                    ui.label("Create a raised-relief effect with neutral-gray shading. Lower Strength blends in the original colors.");
-                }
+                Kind::EdgeDetection=>{}
+                Kind::Emboss=>{}
                 Kind::Pixelate=>{
                     let label=ui.label("Block size (px)");
                     ui.add(egui::Slider::new(&mut self.pixel_block_size,2..=80)).labelled_by(label.id);
-                    ui.label("Each square uses its average color and transparency. Larger blocks make a coarser mosaic.");
                 }
-                Kind::Sharpen=>{
-                    ui.label("Increase edge contrast. Lower Strength keeps the change subtle and reduces harsh edges.");
+                Kind::Sharpen=>{}
+                Kind::Sepia=>{}
+                Kind::Duotone=>{
+                    color_option(ui,"Shadow color","Shadow color (hex)",&mut self.shadow_color,&mut self.shadow_hex);
+                    color_option(ui,"Highlight color","Highlight color (hex)",&mut self.highlight_color,&mut self.highlight_hex);
+                }
+                Kind::Colorize=>{color_option(ui,"Tint color","Tint color (hex)",&mut self.tint_color,&mut self.tint_hex);}
+                Kind::Gamma=>{
+                    let label=ui.label("Gamma");
+                    let mut gamma=f64::from(self.gamma_hundredths)/100.0;
+                    if ui.add(egui::Slider::new(&mut gamma,0.20..=3.00).step_by(0.01).fixed_decimals(2)).labelled_by(label.id).changed() {
+                        self.gamma_hundredths=(gamma*100.0).round() as u16;
+                    }
+                }
+                Kind::HueShift=>{
+                    let label=ui.label("Hue shift (degrees)");
+                    ui.add(egui::Slider::new(&mut self.hue_degrees,-180..=180)).labelled_by(label.id);
+                }
+                Kind::Vignette=>{
+                    let label=ui.label("Vignette size (%)");
+                    ui.add(egui::Slider::new(&mut self.vignette_size,10..=100)).labelled_by(label.id);
+                }
+                Kind::FilmGrain=>{
+                    let label=ui.label("Grain amount (%)");
+                    ui.add(egui::Slider::new(&mut self.grain_amount,1..=100)).labelled_by(label.id);
+                    number(ui,"Grain seed",&mut self.grain_seed,0..=u32::MAX);
+                }
+                Kind::PencilSketch=>{
+                    let label=ui.label("Line strength");
+                    ui.add(egui::Slider::new(&mut self.sketch_strength,1..=10)).labelled_by(label.id);
+                }
+                Kind::Halftone=>{
+                    let label=ui.label("Dot size (px)");
+                    ui.add(egui::Slider::new(&mut self.halftone_size,4..=40)).labelled_by(label.id);
                 }
                 Kind::Metadata=>{ui.label("Shows technical properties and available EXIF / GPS fields. Reports can contain location information.");}
                 Kind::Dimensions=>{ui.label("Shows source and orientation-adjusted dimensions without changing the file.");}
@@ -1367,7 +1554,7 @@ impl ImageTools {
                 ui.add_space(8.0);
                 let label=ui.label("Strength (%)");
                 ui.add(egui::Slider::new(&mut self.options.effect_strength,0..=100)).labelled_by(label.id);
-                ui.label(RichText::new("0% keeps the original pixels; 100% applies the full effect. Preview updates when you choose Preview changes.").size(12.0).color(colors.muted));
+
             }
             if !matches!(preset.kind,Kind::Metadata|Kind::Dimensions) {
                 ui.add_space(8.0);
@@ -1389,6 +1576,33 @@ impl ImageTools {
                 }
                 ui.add_space(8.0);
                 ui.label(RichText::new("New copies · metadata removed").size(12.0).color(colors.muted));
+                if preset.kind.is_effect() {
+                    ui.collapsing("Effect details",|ui|{
+                        ui.label(match preset.kind {
+                            Kind::Grayscale=>"Uses weighted RGB brightness: 21.26% red, 71.52% green and 7.22% blue. Transparency is unchanged.",
+                            Kind::Invert=>"Replaces every color channel with 255 minus its value. Transparency is unchanged.",
+                            Kind::Threshold=>"At 100% strength, brightness at or above the cutoff becomes white; lower values become black. PNG or lossless WebP keeps exact black and white pixels.",
+                            Kind::Posterize=>"At 100% strength, each RGB channel uses its nearest evenly spaced level. Fewer levels create flatter colors; 256 keeps original colors.",
+                            Kind::Solarize=>"At 100% strength, channels at or above the cutoff are inverted. A cutoff of zero inverts every channel. Transparency is unchanged.",
+                            Kind::Blur=>"A larger radius softens more detail. Transparent edges soften with the image.",
+                            Kind::EdgeDetection=>"Trace brightness changes with Sobel outlines. Full strength produces light edges on a dark background.",
+                            Kind::Emboss=>"Create a raised-relief effect with neutral-gray shading. Lower Strength blends in the original colors.",
+                            Kind::Pixelate=>"Each square uses its average color and transparency. Larger blocks make a coarser mosaic.",
+                            Kind::Sharpen=>"Increase edge contrast. Lower Strength keeps the change subtle and reduces harsh edges.",
+                            Kind::Sepia=>"Warm brown tones from a sepia color transform. Lower Strength blends in the original colors.",
+                            Kind::Duotone=>"Map brightness between your shadow and highlight colors. Use a dark shadow and light highlight for natural contrast.",
+                            Kind::Colorize=>"Map grayscale brightness from black to the chosen tint. Dark tints darken the result. This does not restore original colors.",
+                            Kind::Gamma=>"1.00 is neutral. Higher values brighten midtones; lower values darken them.",
+                            Kind::HueShift=>"Rotate hue while retaining saturation and brightness. Zero keeps the original colors.",
+                            Kind::Vignette=>"A larger size keeps a wider center clear; 100 leaves the image unchanged. Strength controls how much the edges darken.",
+                            Kind::FilmGrain=>"Amount controls monochrome grain. The same seed repeats the same pattern, including in exported copies.",
+                            Kind::PencilSketch=>"Higher line strength makes brightness edges darker. This edge sketch does not recreate hand-drawn pencil strokes.",
+                            Kind::Halftone=>"Dot size sets the grid spacing. Darker regions receive larger black dots; the image dimensions stay unchanged.",
+                            _=>"",
+                        });
+                        ui.label("0% Strength keeps the original pixels; 100% applies the full effect. Choose Preview changes to refresh the result.");
+                    });
+                }
                 ui.collapsing("Output details",|ui|{ui.label("Copies use 8-bit output with orientation baked into pixels. EXIF, XMP and ICC blocks are not copied. PNG/WebP retain transparency; JPEG uses the chosen background.");});
                 ui.label(RichText::new("Limits: 32 MiB per source · 16 megapixels (4 for AVIF) · 64 files per queue.").size(11.0).color(colors.muted));
             }
@@ -1590,6 +1804,118 @@ fn preview_image(
         egui::StrokeKind::Inside,
     );
     bounds
+}
+
+fn color_hex(color: [u8; 3]) -> String {
+    format!("#{:02X}{:02X}{:02X}", color[0], color[1], color[2])
+}
+
+fn parse_color_hex(text: &str) -> Option<[u8; 3]> {
+    let digits = text.strip_prefix('#').unwrap_or(text);
+    if digits.len() != 6 || !digits.bytes().all(|value| value.is_ascii_hexdigit()) {
+        return None;
+    }
+    Some([
+        u8::from_str_radix(&digits[0..2], 16).ok()?,
+        u8::from_str_radix(&digits[2..4], 16).ok()?,
+        u8::from_str_radix(&digits[4..6], 16).ok()?,
+    ])
+}
+
+fn color_option(
+    ui: &mut egui::Ui,
+    name: &str,
+    hex_label: &str,
+    color: &mut [u8; 3],
+    draft: &mut String,
+) {
+    let label = ui.label(hex_label);
+    ui.horizontal_wrapped(|ui| {
+        let (rect, swatch) = ui.allocate_exact_size(
+            egui::vec2(
+                38.0_f32.max(ui.spacing().interact_size.y),
+                ui.spacing().interact_size.y,
+            ),
+            egui::Sense::click(),
+        );
+        swatch.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::ColorWell, ui.is_enabled(), hex_label)
+        });
+        let swatch = swatch
+            .labelled_by(label.id)
+            .on_hover_text(format!("Choose {}", name.to_lowercase()));
+        let visuals = ui.style().interact(&swatch);
+        ui.painter().rect_filled(
+            rect,
+            6,
+            egui::Color32::from_rgb(color[0], color[1], color[2]),
+        );
+        ui.painter()
+            .rect_stroke(rect, 6, visuals.fg_stroke, egui::StrokeKind::Inside);
+        let geometry_id = egui::Id::unique(("image-effect-color-popup", name));
+        ui.ctx().data_mut(|data| {
+            data.remove::<egui::Rect>(geometry_id);
+        });
+        let bounds = ui.ctx().content_rect();
+        let picker_width = (bounds.width() - 48.0).clamp(140.0, 220.0);
+        let dark = ui.visuals().dark_mode;
+        let popup = egui::Popup::menu(&swatch)
+            .id(ui.make_persistent_id(("image-effect-color-menu", name)))
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+            .width(picker_width)
+            .frame(ui_kit::modal_frame(dark).inner_margin(egui::Margin::same(10)))
+            .show(|ui| {
+                ui.set_width(picker_width);
+                ui.spacing_mut().slider_width = picker_width;
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(format!("Choose {}", name.to_lowercase())).strong());
+                    if ui.button("Done").clicked() {
+                        ui.close();
+                    }
+                });
+                ui.add_space(6.0);
+                let mut chosen = egui::Color32::from_rgb(color[0], color[1], color[2]);
+                if egui::color_picker::color_picker_color32(
+                    ui,
+                    &mut chosen,
+                    egui::color_picker::Alpha::Opaque,
+                ) {
+                    *color = [chosen.r(), chosen.g(), chosen.b()];
+                    *draft = color_hex(*color);
+                }
+            });
+        if let Some(popup) = popup {
+            ui.ctx()
+                .data_mut(|data| data.insert_temp(geometry_id, popup.response.rect));
+        }
+        let response = ui
+            .add(
+                egui::TextEdit::singleline(draft)
+                    .id_salt(("image-effect-hex", name))
+                    .desired_width(100.0)
+                    .frame(
+                        egui::Frame::new()
+                            .fill(ui_kit::chrome(dark).canvas)
+                            .stroke(egui::Stroke::new(1.0, ui_kit::chrome(dark).line))
+                            .corner_radius(6)
+                            .inner_margin(egui::Margin::symmetric(8, 6)),
+                    )
+                    .char_limit(7)
+                    .hint_text("#RRGGBB"),
+            )
+            .labelled_by(label.id);
+        if response.changed() {
+            if let Some(value) = parse_color_hex(draft) {
+                *color = value;
+            }
+        }
+    });
+    if parse_color_hex(draft).is_none() {
+        ui.colored_label(
+            ui.visuals().error_fg_color,
+            "Use six hex digits, such as #28758A.",
+        );
+    }
 }
 
 fn number(ui: &mut egui::Ui, label: &str, value: &mut u32, range: std::ops::RangeInclusive<u32>) {

@@ -141,6 +141,14 @@ fn card(
         Kind::Emboss => "layers",
         Kind::Pixelate => "grid-3x3",
         Kind::Sharpen => "sparkles",
+        Kind::Sepia | Kind::Colorize => "palette",
+        Kind::Duotone => "blend",
+        Kind::Gamma => "sun",
+        Kind::HueShift => "sliders-horizontal",
+        Kind::Vignette => "circle",
+        Kind::FilmGrain => "sparkles",
+        Kind::PencilSketch => "pencil",
+        Kind::Halftone => "circle-dot",
     };
     crate::icons::paint(ui, badge, icon, 17.0, accent);
     ui.painter().galley(

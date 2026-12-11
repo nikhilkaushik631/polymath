@@ -1,0 +1,716 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_linked_candidate_pass",
+  "imagePresetCount": 41,
+  "effectCount": 19,
+  "newIds": [
+    "sepia-filter",
+    "duotone-generator",
+    "colorize-image",
+    "gamma-correction",
+    "hue-shift",
+    "vignette-effect",
+    "film-grain",
+    "photo-to-sketch",
+    "halftone-generator"
+  ],
+  "acceptance": {
+    "baseline": 202,
+    "inventory": 548,
+    "registeredUtilities": 242,
+    "unchanged": true,
+    "newDmg": false,
+    "newApk": false
+  },
+  "design": {
+    "originalPolymath": true,
+    "referenceScope": "Capabilities and control ranges only; no copied UI/assets/implementation.",
+    "skills": [
+      "frontend-design",
+      "ui-ux-pro-max",
+      "taste-design",
+      "design-taste-frontend",
+      "impeccable",
+      "shadcn"
+    ],
+    "changes": [
+      "19 actual effect cards with typed controls and explicit preview/export",
+      "Controls before expandable explanations; shorter narrow footer",
+      "Framed typed hex fields with atomic valid-color application",
+      "Bounded titled color picker with Done and Escape",
+      "Decimal Gamma display and accessible value, not internal hundredths"
+    ]
+  },
+  "sourceHashes": {
+    "tests/image_tools_component.rs": "f46ae98ac1f5a6939a641b905e60bc92252cf9b48613c40c71bb6b3c2616efe7",
+    "tests/image_tools_component.py": "bfce5ca892900167775ac85c979d48788c0c00a77ccedd6ea9e913470928710a",
+    "src/image_tools.rs": "0cac2df61fc2861ae577467fe6fb9d4568fd27cdc4e6991af0b50384238ac7e7",
+    "src/image_tools_config.rs": "4739956a372192920ff5a2b5e6d3af7309c343057c9a2b8d3b65ec89545f184b",
+    "src/image_tools_presentation.rs": "db7884bd7f533bee36d9b94a0e5609764a4066596ae504048971c4b506b81f72",
+    "src/image_tools_export.rs": "8f31e6988ae00ec56f075d44c19eae2de96bd849ad53e982102148e4a0152af4",
+    "src/image_tools_tests.rs": "fb78ce0a1a83d65fb4b2a64164891967542e5acdd89484577a1561d3663a5dd4",
+    "src/image_tools_core.rs": "f4f69795aca51c9728b19965d80eba08083e504b184d07c9d34a8fd1e695e8e1",
+    "src/image_tools_core/effects.rs": "0f5b10f7165e9bddb25dc855de419038cc9e1f900843ea4ab8fb28fd1ac5cd6a",
+    "src/image_tools_core/spatial.rs": "7c81d0932570b6f5d8df118f48cd2e735f7a25054b6d6f928eac4f58df08b6b8",
+    "src/image_tools_core/tests.rs": "0072b2436394acb8a3bfef2c0547674276cca266c525d1656800c03a0006e1c9",
+    "src/image_tools_core/spatial_tests.rs": "9b4cf1fbfcfbb4b783aae75609cffb9a65c30b4e324760a2f45305a2937109d3",
+    "src/image_tools_core/watermark.rs": "4da16f8ca10c19a19907d391213f012946a4a1361a87be08ed4531f57b4950b5",
+    "src/image_tools_core/tonal.rs": "0490d9df49551240a395943af9a8ac379078574586975d29e7dbce303100064c",
+    "src/image_tools_core/tonal_tests.rs": "e83f40c746bef916f97a3394b17b798263b847bb9519b6c778396651221fd4f9",
+    "tests/image_tonal_oracle.py": "472ab76499a27b0b30c671eae2244e3fb8d7934273d2efca678b8ff22c27e804",
+    "docs/testing/image-tonal-fixtures.json": "45dc21cb6361350e5c3efdff3cd4ad50a3614862353f6e54d789a8d053ec5170",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+    "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+    "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+    "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+    "tests/image_spatial_oracle.py": "c135c6348540a03e8bd027a9d46f1c36941b4a88112097a78e3c05e03f5bd4e4",
+    "docs/testing/image-spatial-fixtures.json": "652a8ba33ac1a08a7e9bb3755fbb20f54ba1c1674b47b7df149ffd8e23a63f47"
+  },
+  "runtimeScriptSha256": "b3ff822407f53e21688de467bbeac3975c308ea9b6e9863616b03f9b97e54fa2",
+  "component": {
+    "artifactRoot": "artifacts/image-tools-component/run-vf1zm9cs",
+    "passed": 54,
+    "ignoredInNormalRun": 4,
+    "captureTestSeparatelyPassed": true,
+    "formProfileCases": 82,
+    "actualEffectCardRoutes": 19,
+    "newIndependentTonalCases": 54,
+    "repeatedSpatialCases": 52,
+    "pngExportReopenCorpusCases": 106,
+    "newPreviewExportCases": 9,
+    "invalidTonalConfigCases": 17,
+    "keyboardControls": true,
+    "hexDraftAndPreviewPreservation": true,
+    "popupDoneEscapeAndBounds": true,
+    "fullHostOrNativeInput": false,
+    "testBinary": {
+      "sha256": "8164cbb7d31fdb97c083d9f91e3a5c2919e2eaaa6d8f61e90681e00560aa5289",
+      "bytes": 122255696,
+      "retired": true
+    },
+    "steps": [
+      {
+        "label": "compile",
+        "log": "compile.log",
+        "exit_code": 0,
+        "elapsed_seconds": 7.07,
+        "log_sha256": "062928b8eff9cec4c81ec63844212745e764e9ffabea0dda7872629921364f0f"
+      },
+      {
+        "label": "tests",
+        "log": "tests.log",
+        "exit_code": 0,
+        "elapsed_seconds": 14.14,
+        "log_sha256": "9f56db7d261f976b2b1231eec5744a875b038b7ce7072e9cb6c9ee0199898532"
+      },
+      {
+        "label": "capture",
+        "log": "capture.log",
+        "exit_code": 0,
+        "elapsed_seconds": 12.13,
+        "log_sha256": "d15a95f1406c8257f9abe2051f8e50d3d9b6bc8d5d1e29eb9a9693d797c17b00"
+      }
+    ]
+  },
+  "visual": {
+    "gpuCaptures": 58,
+    "reviewed": 58,
+    "profiles": [
+      "1100\u00d7780 light",
+      "360\u00d7640 dark"
+    ],
+    "zoom": 1.25,
+    "reviews": [
+      "image-tonal-desktop-review.md",
+      "image-tonal-narrow-review.md"
+    ],
+    "method": "Initial 58 images viewed individually. Final 16 changed images directly reopened; 42 byte-identical images reused with full SHA256 review ledgers.",
+    "captures": [
+      {
+        "file": "desktop-light-sepia-filter-top.png",
+        "profile": "desktop-light",
+        "tool": "sepia-filter",
+        "anchor": "top",
+        "bytes": 96034,
+        "sha256": "ab84109979b49f73c02cb604fecbc5de7846c4918abc7795869b86597bbcb302"
+      },
+      {
+        "file": "desktop-light-sepia-filter-original.png",
+        "profile": "desktop-light",
+        "tool": "sepia-filter",
+        "anchor": "original",
+        "bytes": 99961,
+        "sha256": "0c6a2481a9cce5307f9eaac0b86ff3794828558429da9f729880e80758f500e0"
+      },
+      {
+        "file": "desktop-light-sepia-filter-result.png",
+        "profile": "desktop-light",
+        "tool": "sepia-filter",
+        "anchor": "result",
+        "bytes": 99937,
+        "sha256": "436121dc9f151ab5642fc429da00ff083f916da371d745f83ab11995c325550b"
+      },
+      {
+        "file": "desktop-light-duotone-generator-top.png",
+        "profile": "desktop-light",
+        "tool": "duotone-generator",
+        "anchor": "top",
+        "bytes": 96828,
+        "sha256": "363e132bd9e85e74f93b2295995e4a80ccf6624b5838823f3000a5e6df9c0856"
+      },
+      {
+        "file": "desktop-light-duotone-generator-original.png",
+        "profile": "desktop-light",
+        "tool": "duotone-generator",
+        "anchor": "original",
+        "bytes": 101684,
+        "sha256": "4e43dd626a6a2d25bfa32d71bf4811cba78d03149fa31610b99243a771e1cbf7"
+      },
+      {
+        "file": "desktop-light-duotone-generator-result.png",
+        "profile": "desktop-light",
+        "tool": "duotone-generator",
+        "anchor": "result",
+        "bytes": 100999,
+        "sha256": "efd15693312c04471fff8a1781711480e71990b5f205ae59c260168eaab7f261"
+      },
+      {
+        "file": "desktop-light-duotone-generator-color-picker.png",
+        "profile": "desktop-light",
+        "tool": "duotone-generator",
+        "anchor": "color-picker",
+        "bytes": 138537,
+        "sha256": "376f8b3a7d82567d3755c9419ab7f3984f3f0d8e26116d865aee18853e3496ec"
+      },
+      {
+        "file": "desktop-light-colorize-image-top.png",
+        "profile": "desktop-light",
+        "tool": "colorize-image",
+        "anchor": "top",
+        "bytes": 96189,
+        "sha256": "a2cbce7058b179d183af7b9f2f20c774b1312f662906d1d6ce7346cfa1116629"
+      },
+      {
+        "file": "desktop-light-colorize-image-original.png",
+        "profile": "desktop-light",
+        "tool": "colorize-image",
+        "anchor": "original",
+        "bytes": 108505,
+        "sha256": "03a90826816e36ae2176e54819df296c10baecce2c4465986ab26fb8ee8962e6"
+      },
+      {
+        "file": "desktop-light-colorize-image-result.png",
+        "profile": "desktop-light",
+        "tool": "colorize-image",
+        "anchor": "result",
+        "bytes": 107419,
+        "sha256": "0b0fee8ab9ebe1f72f85f1f637bd42f9c9e633f7247dc4fbb0b3318c0bbfbc73"
+      },
+      {
+        "file": "desktop-light-colorize-image-color-picker.png",
+        "profile": "desktop-light",
+        "tool": "colorize-image",
+        "anchor": "color-picker",
+        "bytes": 135231,
+        "sha256": "13a7499e5f889924b3443de65a3c3a6ab1096bc35f250b1763349ec93f341b70"
+      },
+      {
+        "file": "desktop-light-gamma-correction-top.png",
+        "profile": "desktop-light",
+        "tool": "gamma-correction",
+        "anchor": "top",
+        "bytes": 97988,
+        "sha256": "eb09cccc85e30584fd2620baf37a943832c0503cf8e1cb5bbd2d9f92eebee487"
+      },
+      {
+        "file": "desktop-light-gamma-correction-original.png",
+        "profile": "desktop-light",
+        "tool": "gamma-correction",
+        "anchor": "original",
+        "bytes": 109420,
+        "sha256": "26a1303b56cf144892df5b54501a2c73e6b863d3c70724edb28bbb80fe1f93e6"
+      },
+      {
+        "file": "desktop-light-gamma-correction-result.png",
+        "profile": "desktop-light",
+        "tool": "gamma-correction",
+        "anchor": "result",
+        "bytes": 109145,
+        "sha256": "6e67456d5695810acc76cc25ad1a7aa95464f9da814f96c5fc304f8516bdce3b"
+      },
+      {
+        "file": "desktop-light-hue-shift-top.png",
+        "profile": "desktop-light",
+        "tool": "hue-shift",
+        "anchor": "top",
+        "bytes": 92075,
+        "sha256": "0df009fa048121ff4f55487cc28802ece5da5e29d0fd556dc3943e59c307153e"
+      },
+      {
+        "file": "desktop-light-hue-shift-original.png",
+        "profile": "desktop-light",
+        "tool": "hue-shift",
+        "anchor": "original",
+        "bytes": 103562,
+        "sha256": "3247efdd7bc6bddf5947fee93cd25cb6e40c29448cabb5b39f635b530167922c"
+      },
+      {
+        "file": "desktop-light-hue-shift-result.png",
+        "profile": "desktop-light",
+        "tool": "hue-shift",
+        "anchor": "result",
+        "bytes": 103862,
+        "sha256": "89ca261e9b1ef5a494a24299131d64a1605fd70068ab2be3bfb95e3820ec11cc"
+      },
+      {
+        "file": "desktop-light-vignette-effect-top.png",
+        "profile": "desktop-light",
+        "tool": "vignette-effect",
+        "anchor": "top",
+        "bytes": 123419,
+        "sha256": "17aaba9c4bce259ac3b99a6b35c29c96ce532599a6cc429c69153a3c98e5d3ec"
+      },
+      {
+        "file": "desktop-light-vignette-effect-original.png",
+        "profile": "desktop-light",
+        "tool": "vignette-effect",
+        "anchor": "original",
+        "bytes": 104619,
+        "sha256": "cd2c61f91ba413d542f4a59fa72e8cbb40009d9ec63c8a33564180a5ed3f33dd"
+      },
+      {
+        "file": "desktop-light-vignette-effect-result.png",
+        "profile": "desktop-light",
+        "tool": "vignette-effect",
+        "anchor": "result",
+        "bytes": 134802,
+        "sha256": "af94e5be4d2d11c5e4c0c31ba4d1ec1710bd9870b79e7a819789cf40531c894d"
+      },
+      {
+        "file": "desktop-light-film-grain-top.png",
+        "profile": "desktop-light",
+        "tool": "film-grain",
+        "anchor": "top",
+        "bytes": 245778,
+        "sha256": "a73aaf32bbd0566561d06c281a094f4b3190220502a6374a78a7ada8999c92c0"
+      },
+      {
+        "file": "desktop-light-film-grain-original.png",
+        "profile": "desktop-light",
+        "tool": "film-grain",
+        "anchor": "original",
+        "bytes": 98192,
+        "sha256": "ba91ae9abeffaae2b7b672e48eb83416f10e5ed78ff66b724771c06315db9a3f"
+      },
+      {
+        "file": "desktop-light-film-grain-result.png",
+        "profile": "desktop-light",
+        "tool": "film-grain",
+        "anchor": "result",
+        "bytes": 250351,
+        "sha256": "e98d59aa81349f1a2eeefc9a4ee9f39c5a41ed84c9a37180e024ef34a4f0b684"
+      },
+      {
+        "file": "desktop-light-photo-to-sketch-top.png",
+        "profile": "desktop-light",
+        "tool": "photo-to-sketch",
+        "anchor": "top",
+        "bytes": 104742,
+        "sha256": "56ded41b05f248644535e01a288c7989d1aae7ab2dc5f8fd1ff5db95e1cff63c"
+      },
+      {
+        "file": "desktop-light-photo-to-sketch-original.png",
+        "profile": "desktop-light",
+        "tool": "photo-to-sketch",
+        "anchor": "original",
+        "bytes": 106181,
+        "sha256": "a510bef2f1ed3718415b1c53412f2163fc237382d3edee8c9833af333ac8edce"
+      },
+      {
+        "file": "desktop-light-photo-to-sketch-result.png",
+        "profile": "desktop-light",
+        "tool": "photo-to-sketch",
+        "anchor": "result",
+        "bytes": 116008,
+        "sha256": "88cd9e00c19da7d6dc98c537570e9f2a15a017fad900dd24bf0927a146cd9d15"
+      },
+      {
+        "file": "desktop-light-halftone-generator-top.png",
+        "profile": "desktop-light",
+        "tool": "halftone-generator",
+        "anchor": "top",
+        "bytes": 160651,
+        "sha256": "277e4cf46226bea2a627fb4b1d21ce6586cc40c7645b9e018001a38e05aa1fef"
+      },
+      {
+        "file": "desktop-light-halftone-generator-original.png",
+        "profile": "desktop-light",
+        "tool": "halftone-generator",
+        "anchor": "original",
+        "bytes": 103463,
+        "sha256": "3d2b2c9e854ac08c7606b783e17b3e9bb919888e6b9450b0684d0dec2c46fe17"
+      },
+      {
+        "file": "desktop-light-halftone-generator-result.png",
+        "profile": "desktop-light",
+        "tool": "halftone-generator",
+        "anchor": "result",
+        "bytes": 172254,
+        "sha256": "c50bdba869c88ebd924719f123a7a9e2cd91e34ee01290dd9851c4ef01a81172"
+      },
+      {
+        "file": "narrow-dark-sepia-filter-top.png",
+        "profile": "narrow-dark",
+        "tool": "sepia-filter",
+        "anchor": "top",
+        "bytes": 41590,
+        "sha256": "e72a1a81fb9ba179793cf052e951dfaefaad57840e3c4c9c19da11315fbdf6d7"
+      },
+      {
+        "file": "narrow-dark-sepia-filter-original.png",
+        "profile": "narrow-dark",
+        "tool": "sepia-filter",
+        "anchor": "original",
+        "bytes": 41017,
+        "sha256": "0361c828b071074b4a65629f62c7545c6cb42fb75eecd3fbab97feb5c1091f49"
+      },
+      {
+        "file": "narrow-dark-sepia-filter-result.png",
+        "profile": "narrow-dark",
+        "tool": "sepia-filter",
+        "anchor": "result",
+        "bytes": 41051,
+        "sha256": "48168ae56e5ec37552d92318580743c500f6485f357e761069329bb424b7d744"
+      },
+      {
+        "file": "narrow-dark-duotone-generator-top.png",
+        "profile": "narrow-dark",
+        "tool": "duotone-generator",
+        "anchor": "top",
+        "bytes": 47074,
+        "sha256": "7731f4bfb66d06158c5a69582fda51292744984df04caf5f77f528e97c3dce47"
+      },
+      {
+        "file": "narrow-dark-duotone-generator-original.png",
+        "profile": "narrow-dark",
+        "tool": "duotone-generator",
+        "anchor": "original",
+        "bytes": 41053,
+        "sha256": "5a0e6eb80edbc730a9e49dad3f92b258dc5883a8058d97d8c4b1528ca3b2b927"
+      },
+      {
+        "file": "narrow-dark-duotone-generator-result.png",
+        "profile": "narrow-dark",
+        "tool": "duotone-generator",
+        "anchor": "result",
+        "bytes": 40555,
+        "sha256": "70f8e7fdae6789dcef995ad2a5f2f688e0a4687835a05362204ca8dde49644ca"
+      },
+      {
+        "file": "narrow-dark-duotone-generator-color-picker.png",
+        "profile": "narrow-dark",
+        "tool": "duotone-generator",
+        "anchor": "color-picker",
+        "bytes": 77971,
+        "sha256": "7885323f797ec211e933f777292db4894c7efdfdd587cfd1446b94e818a2e9a7"
+      },
+      {
+        "file": "narrow-dark-colorize-image-top.png",
+        "profile": "narrow-dark",
+        "tool": "colorize-image",
+        "anchor": "top",
+        "bytes": 45930,
+        "sha256": "207de78237e8ac613b2c0aa20aaeb4600b14e20d2326b10caaee042e6241730f"
+      },
+      {
+        "file": "narrow-dark-colorize-image-original.png",
+        "profile": "narrow-dark",
+        "tool": "colorize-image",
+        "anchor": "original",
+        "bytes": 41423,
+        "sha256": "9f05cc616c28a0057b1365edd0fb8d6bfbf3afd4504a546ca5c0c3ccf53f7adc"
+      },
+      {
+        "file": "narrow-dark-colorize-image-result.png",
+        "profile": "narrow-dark",
+        "tool": "colorize-image",
+        "anchor": "result",
+        "bytes": 40560,
+        "sha256": "8bd1714442e8d4896c70b11318dbb67817962ce58b894ceb7331d33c5c4a6553"
+      },
+      {
+        "file": "narrow-dark-colorize-image-color-picker.png",
+        "profile": "narrow-dark",
+        "tool": "colorize-image",
+        "anchor": "color-picker",
+        "bytes": 73927,
+        "sha256": "df5c8019092cb678064ea3c166d8d833353000dde796401b64bba520c3ff8692"
+      },
+      {
+        "file": "narrow-dark-gamma-correction-top.png",
+        "profile": "narrow-dark",
+        "tool": "gamma-correction",
+        "anchor": "top",
+        "bytes": 46224,
+        "sha256": "399f99a196ce7ac45be3a7c46fad03d354fb9810a5ff21f6930414988799f19c"
+      },
+      {
+        "file": "narrow-dark-gamma-correction-original.png",
+        "profile": "narrow-dark",
+        "tool": "gamma-correction",
+        "anchor": "original",
+        "bytes": 41423,
+        "sha256": "9f05cc616c28a0057b1365edd0fb8d6bfbf3afd4504a546ca5c0c3ccf53f7adc"
+      },
+      {
+        "file": "narrow-dark-gamma-correction-result.png",
+        "profile": "narrow-dark",
+        "tool": "gamma-correction",
+        "anchor": "result",
+        "bytes": 41397,
+        "sha256": "abb98819d487af11d283f214e90e6d1497f12319b5a8975519fa212d3d4a9659"
+      },
+      {
+        "file": "narrow-dark-hue-shift-top.png",
+        "profile": "narrow-dark",
+        "tool": "hue-shift",
+        "anchor": "top",
+        "bytes": 42875,
+        "sha256": "7faa5718606fe9d3ff849fa5be3086b0d060b5921598595ffad1c2d27b2a82fb"
+      },
+      {
+        "file": "narrow-dark-hue-shift-original.png",
+        "profile": "narrow-dark",
+        "tool": "hue-shift",
+        "anchor": "original",
+        "bytes": 41424,
+        "sha256": "47e2bf7479d6d2d5d9b4e48406516de576408ac614bcad272196976ad9b97abe"
+      },
+      {
+        "file": "narrow-dark-hue-shift-result.png",
+        "profile": "narrow-dark",
+        "tool": "hue-shift",
+        "anchor": "result",
+        "bytes": 41764,
+        "sha256": "402cf03d9456ffc85e3e129f409fd48224d4dfb513d7fd78e273f17f08adcf8e"
+      },
+      {
+        "file": "narrow-dark-vignette-effect-top.png",
+        "profile": "narrow-dark",
+        "tool": "vignette-effect",
+        "anchor": "top",
+        "bytes": 44274,
+        "sha256": "00e12a586ef47b9fff2fb71df77f07039788c111ff221c3c4443cd8f320c3b62"
+      },
+      {
+        "file": "narrow-dark-vignette-effect-original.png",
+        "profile": "narrow-dark",
+        "tool": "vignette-effect",
+        "anchor": "original",
+        "bytes": 41424,
+        "sha256": "47e2bf7479d6d2d5d9b4e48406516de576408ac614bcad272196976ad9b97abe"
+      },
+      {
+        "file": "narrow-dark-vignette-effect-result.png",
+        "profile": "narrow-dark",
+        "tool": "vignette-effect",
+        "anchor": "result",
+        "bytes": 62229,
+        "sha256": "26563d0d08abf27f00a7fb08bc7bb975b7b6c07fbd8ea6a1012b3d9a217d0a62"
+      },
+      {
+        "file": "narrow-dark-film-grain-top.png",
+        "profile": "narrow-dark",
+        "tool": "film-grain",
+        "anchor": "top",
+        "bytes": 44680,
+        "sha256": "f545a9d0bb717e4821e4ac9dd39926f32af44d8551ce857d64b27a090ddb671d"
+      },
+      {
+        "file": "narrow-dark-film-grain-original.png",
+        "profile": "narrow-dark",
+        "tool": "film-grain",
+        "anchor": "original",
+        "bytes": 41053,
+        "sha256": "5a0e6eb80edbc730a9e49dad3f92b258dc5883a8058d97d8c4b1528ca3b2b927"
+      },
+      {
+        "file": "narrow-dark-film-grain-result.png",
+        "profile": "narrow-dark",
+        "tool": "film-grain",
+        "anchor": "result",
+        "bytes": 148930,
+        "sha256": "a0f97e44b3cb5398e0371638914fe7910e7a9fad9c896521e73077d554ff97b9"
+      },
+      {
+        "file": "narrow-dark-photo-to-sketch-top.png",
+        "profile": "narrow-dark",
+        "tool": "photo-to-sketch",
+        "anchor": "top",
+        "bytes": 43286,
+        "sha256": "d73d45bca242f487aa4b806da450f2a9db5d77b35b786307bcda4032c9501524"
+      },
+      {
+        "file": "narrow-dark-photo-to-sketch-original.png",
+        "profile": "narrow-dark",
+        "tool": "photo-to-sketch",
+        "anchor": "original",
+        "bytes": 41423,
+        "sha256": "9f05cc616c28a0057b1365edd0fb8d6bfbf3afd4504a546ca5c0c3ccf53f7adc"
+      },
+      {
+        "file": "narrow-dark-photo-to-sketch-result.png",
+        "profile": "narrow-dark",
+        "tool": "photo-to-sketch",
+        "anchor": "result",
+        "bytes": 48980,
+        "sha256": "393e0a29be43b126ec5529fd9cda5483f12ae5a4128560d93ecac5914797008b"
+      },
+      {
+        "file": "narrow-dark-halftone-generator-top.png",
+        "profile": "narrow-dark",
+        "tool": "halftone-generator",
+        "anchor": "top",
+        "bytes": 42955,
+        "sha256": "593e0c07a3b7aa987c09ca4a632f8928f28cc0a2b627bcdb34f609caf1ce02ba"
+      },
+      {
+        "file": "narrow-dark-halftone-generator-original.png",
+        "profile": "narrow-dark",
+        "tool": "halftone-generator",
+        "anchor": "original",
+        "bytes": 41424,
+        "sha256": "47e2bf7479d6d2d5d9b4e48406516de576408ac614bcad272196976ad9b97abe"
+      },
+      {
+        "file": "narrow-dark-halftone-generator-result.png",
+        "profile": "narrow-dark",
+        "tool": "halftone-generator",
+        "anchor": "result",
+        "bytes": 92476,
+        "sha256": "0f232be1aecf90ef51cba444f7828dd9dbf498f4b23ed0d3950ee231ad32355f"
+      }
+    ],
+    "runningAppDashboards": [
+      {
+        "path": "image-tools-library-light.png",
+        "sha256": "b3f0f353815c24bbc123f4cc6a5ee14445cf03d43e11fe8d1e0ae53544de90e9",
+        "review": "scoped_pass",
+        "agentReview": "root directly inspected actual image: readable title/search/group controls and first card rows; lower cards not visually inspected",
+        "status": "scoped_pass"
+      },
+      {
+        "path": "image-tools-library-dark.png",
+        "sha256": "66438b614837cf58e68e75f66052dbdb5dbeb126e4275d4bb4ca564564dd7c81",
+        "review": "scoped_pass",
+        "agentReview": "root directly inspected actual image: readable title/search/group controls and first card rows; lower cards not visually inspected",
+        "status": "scoped_pass"
+      }
+    ]
+  },
+  "quick": {
+    "command": "CARGO_INCREMENTAL=0 ./packaging/verify.sh quick",
+    "exitCode": 0,
+    "existingAppWarnings": 145,
+    "log": "artifacts/image-tools-component/run-vf1zm9cs/quick.log",
+    "sha256": "cb9f6e73409580fe9b9e5ef2596853eab5121291bbcca067b50fdd808070a80c"
+  },
+  "build": {
+    "command": [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "--bin",
+      "polymath"
+    ],
+    "cargoStatus": "interrupted_by_3_GiB_storage_reserve",
+    "elapsedSeconds": 41.94,
+    "successfulCargoExit": false,
+    "artifactRoot": "artifacts/image-tonal-build/run-cinasvxr",
+    "logSha256": "2c4cf53ff5c9a8cb55156fb78945bed708721f947b1fcc4dc83335924054adb1",
+    "binary": {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-e1ae6dadc8b49773",
+      "currentDebugHardlink": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+      "sha256": "f8b14c77b3980d53e2e1328b70dc82c52850dd3112463ec99bbe35363a43b23f",
+      "bytes": 1092815304,
+      "strictSignatureVerificationExit": 0
+    },
+    "note": "The linker completed a valid Mach-O before the reserve stop. That exact executable passed all 181 running-app cases. After verifying no open handles, its hardlink replaced the old debug path; the old owned debug executable was retired. No installed app/bundle/DMG replaced."
+  },
+  "runtime": {
+    "receipt": "image-tonal-native-receipt.json",
+    "passedCases": 181,
+    "uniqueCases": 181,
+    "registryTasks": 41,
+    "corpusCases": 106,
+    "seconds": 44.55,
+    "sourceFilesUnchanged": true,
+    "evidenceBytes": 1523879,
+    "scope": "Authenticated loopback bridge drives actual image queue/preview/export; independent Pillow reopens files. No OS input, native picker, release or Android acceptance."
+  },
+  "corpora": {
+    "spatial": {
+      "sha256": "652a8ba33ac1a08a7e9bb3755fbb20f54ba1c1674b47b7df149ffd8e23a63f47",
+      "cases": 52
+    },
+    "tonal": {
+      "sha256": "45dc21cb6361350e5c3efdff3cd4ad50a3614862353f6e54d789a8d053ec5170",
+      "cases": 54
+    }
+  },
+  "failureHistory": [
+    {
+      "run": "run-qsckz2yt",
+      "result": "54 tests passed; initial58 visuals identified oversized colorpicker, plain hexfield appearance and internal Gamma units.",
+      "resolution": "Bounded titled popup, explicit text-field frame, decimal Gamma. Independent oracle refined to rational halftone boundary with one added fixture; prior 53 expected cases unchanged."
+    },
+    {
+      "run": "run-a9t_ffc4",
+      "result": "Compile rejected obsolete ColorButton accessibility variant.",
+      "resolution": "Use current egui::Role::ColorWell."
+    },
+    {
+      "run": "run-vf1zm9cs",
+      "result": "Final 54 tests/capture pass;58 visuals reviewed."
+    },
+    {
+      "run": "run-cinasvxr",
+      "result": "Cargo stopped at storage reserve after linking; not a successful Cargo build.",
+      "resolution": "Signature check and181 actual-app tests validate linked candidate; old debug file retired without rebuilding."
+    }
+  ],
+  "storage": {
+    "oldDebugSha256": "381fec5b31f6a0178518cd9da5e0bf7f9c685dd1ffd6fb60ceef6ba0512e18e9",
+    "retiredBytes": 1090632088,
+    "newDebugSha256": "f8b14c77b3980d53e2e1328b70dc82c52850dd3112463ec99bbe35363a43b23f",
+    "current": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "newLink": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-e1ae6dadc8b49773",
+    "sameInode": true,
+    "freeBefore": 3139952640,
+    "freeAfter": 4232302592,
+    "scope": "Only prior owned debug executable and its normal-target hardlink retired after full runtime pass; current debug path hardlinks verified linked candidate. Engine cache, installed apps, DMGs, APKs, models and documents unchanged.",
+    "captureBytes": 4998228,
+    "componentReserveGiB": 3,
+    "componentArtifactBudgetMiB": 896,
+    "nativeArtifactBudgetMiB": 30,
+    "freeAtReceipt": 4232978432
+  },
+  "limits": [
+    "Accepted202/548 baseline unchanged; full tool rollout incomplete.",
+    "No new DMG/APK or full release securityaudit.",
+    "No native mouse/keyboard/file-picker acceptance from bridge or component tests.",
+    "GIF/SVG/animated input unsupported; watermark ASCII-only.",
+    "Encoded 8-bit sRGB effects are original formulas, not pixel-identical reference implementations.",
+    "Point-effect cancellation may leave private in-memory pixels partly processed; error discards them before output publication.",
+    "Remaining narrow-layout polish: secondary controls require scroll; source filename may truncate; tool identity scrolls offscreen; colorpicker retains native U8 selector."
+  ],
+  "reproduce": [
+    "python3 tests/image_tonal_oracle.py --check",
+    "python3 tests/image_spatial_oracle.py --check",
+    "python3 tests/image_tools_component.py --capture --capture-set tonal",
+    "CARGO_INCREMENTAL=0 ./packaging/verify.sh quick",
+    "python3 tests/image_tools_smoke.py --binary /absolute/verified/candidate --capture"
+  ]
+}

@@ -28,7 +28,9 @@ SOURCES = ["tests/image_tools_component.rs", "tests/image_tools_component.py",
            "src/image_tools_export.rs", "src/image_tools_tests.rs", "src/image_tools_core.rs",
            "src/image_tools_core/effects.rs", "src/image_tools_core/spatial.rs",
            "src/image_tools_core/tests.rs", "src/image_tools_core/spatial_tests.rs",
-           "src/image_tools_core/watermark.rs", "src/ui_kit.rs", "src/workspace.rs",
+           "src/image_tools_core/watermark.rs", "src/image_tools_core/tonal.rs",
+           "src/image_tools_core/tonal_tests.rs", "tests/image_tonal_oracle.py",
+           "docs/testing/image-tonal-fixtures.json", "src/ui_kit.rs", "src/workspace.rs",
            "src/icons.rs", "src/icon_data.rs", "src/home_fonts.rs",
            "tests/image_spatial_oracle.py", "docs/testing/image-spatial-fixtures.json"]
 
@@ -89,6 +91,7 @@ def artifact_size(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", action="store_true", help="Render new effect controls and original/result states in light and narrow dark")
+    parser.add_argument("--capture-set", choices=["spatial", "tonal"], default="spatial", help="Which effects to render")
     parser.add_argument("--output-parent", type=Path, default=ROOT / "artifacts/image-tools-component")
     args = parser.parse_args()
     args.output_parent.mkdir(parents=True, exist_ok=True)
@@ -157,7 +160,7 @@ def main():
         report["binary"] = {"sha256": sha(executable), "bytes": executable.stat().st_size}
         run([str(executable), "image_tools", "--test-threads=1", "--nocapture"], "tests", env, allow_failure=True)
         if args.capture:
-            run([str(executable), "rendered_image_spatial_forms_and_previews", "--ignored", "--test-threads=1", "--nocapture"], "capture", env, allow_failure=True)
+            run([str(executable), f"rendered_image_{args.capture_set}_forms_and_previews", "--ignored", "--test-threads=1", "--nocapture"], "capture", env, allow_failure=True)
         if report["sources"] != {name: sha(ROOT / name) for name in SOURCES}:
             raise RuntimeError("Source changed during the run; evidence is not current")
         report["status"] = "passed_pending_visual_review" if args.capture else "passed"

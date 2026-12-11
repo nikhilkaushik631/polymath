@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-11",
+  "method": "Observed live controls with a synthetic 32×24 canvas PNG; switched shared effect choices, read visible input labels and ranges. No user file supplied. No source implementation or UI copied.",
+  "entryUrl": "https://jellykit.site/tools/gamma-correction/",
+  "observedControls": [
+    {
+      "name": "Sepia",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Duotone",
+      "inputs": [
+        {
+          "type": "color",
+          "min": "",
+          "max": "",
+          "step": "",
+          "value": "#111111",
+          "label": "Shadows"
+        },
+        {
+          "type": "text",
+          "min": "",
+          "max": "",
+          "step": "",
+          "value": "#111111",
+          "label": "Shadows hex value"
+        },
+        {
+          "type": "color",
+          "min": "",
+          "max": "",
+          "step": "",
+          "value": "#ffd84d",
+          "label": "Highlights"
+        },
+        {
+          "type": "text",
+          "min": "",
+          "max": "",
+          "step": "",
+          "value": "#FFD84D",
+          "label": "Highlights hex value"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Colorize",
+      "inputs": [
+        {
+          "type": "color",
+          "min": "",
+          "max": "",
+          "step": "",
+          "value": "#111111",
+          "label": "Color"
+        },
+        {
+          "type": "text",
+          "min": "",
+          "max": "",
+          "step": "",
+          "value": "#111111",
+          "label": "Color hex value"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Vignette",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "10",
+          "max": "100",
+          "step": "1",
+          "value": "60",
+          "label": "Size"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Film grain",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "1",
+          "max": "100",
+          "step": "1",
+          "value": "25",
+          "label": "Grain"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Gamma",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "20",
+          "max": "300",
+          "step": "1",
+          "value": "100",
+          "label": "Gamma ×100"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Hue shift",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "-180",
+          "max": "180",
+          "step": "1",
+          "value": "90",
+          "label": "Hue"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Pencil sketch",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "1",
+          "max": "10",
+          "step": "1",
+          "value": "5",
+          "label": "Line strength"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Halftone dots",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "4",
+          "max": "40",
+          "step": "1",
+          "value": "10",
+          "label": "Dot size"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Brightness & contrast",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "-100",
+          "max": "100",
+          "step": "1",
+          "value": "20",
+          "label": "Contrast"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    },
+    {
+      "name": "Warm / cool",
+      "inputs": [
+        {
+          "type": "range",
+          "min": "-100",
+          "max": "100",
+          "step": "1",
+          "value": "30",
+          "label": "Temperature"
+        },
+        {
+          "type": "range",
+          "min": "0",
+          "max": "100",
+          "step": "1",
+          "value": "100",
+          "label": "Strength"
+        }
+      ]
+    }
+  ],
+  "scope": "Nine new named inventory effects. Brightness/contrast and warm/cool were observed but are not added by this batch. Color values observed after changing shared effect state may be retained selections, not independent defaults.",
+  "productDesign": "Original Polymath native card library, labeled forms and preview/export flow; formulas independently chosen and documented."
+}

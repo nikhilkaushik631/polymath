@@ -23,22 +23,28 @@ are the current priority; this candidate is not yet packaged. See the
 
 ## Image tools dashboard
 
-The Mac source candidate adds **32 image tasks** under **Images → Image tools**.
+The Mac source candidate adds **41 image tasks** under **Images → Image tools**.
 Searchable cards group conversion, resizing/cropping/rotation, effects and inspection.
 Tool pages use compact labeled controls, Original/Result previews, a scrolling
 body and a fixed Preview/Save action bar. Batch tasks save copies to a folder or
 ZIP; the photo editor keeps its separate session.
 
-Five new effects add Gaussian blur, edge detection, emboss, pixelation and
-sharpening. All ten effects have a shared strength control, with keyboard-editable
-sliders and explicit preview before export. The layout and algorithms are original
-Polymath work; the external inventory supplies only the capability checklist.
+The 19 effects cover color adjustment, tonal filters, blur, sharpening, grain,
+vignette, sketch and halftone. Color fields accept typed hex values; a bounded
+picker has a visible Done action. Gamma displays a decimal value. All effects
+share Strength, keyboard-editable controls and explicit preview before export.
+The layout and algorithms are original Polymath work; the external inventory
+supplies only the capability checklist.
 
 See [Images](docs/IMAGES.md) for formats and limits, and the
-[current validation](docs/testing/image-spatial-validation.json) for component,
-pixel and visual evidence. The [earlier 27-task receipt](docs/testing/image-effects-validation.json)
-retains its separate running-app checks. The five new tools have not yet shipped
-in a DMG or APK. The 548-tool acceptance baseline remains unchanged.
+[current validation](docs/testing/image-tonal-validation.json) for component,
+pixel and visual evidence: 54 focused tests, 58 reviewed captures and 181
+running-app cases pass on the signature-verified linked candidate. Cargo stopped
+at the storage reserve after linking; this is not a successful full release
+build. Earlier [spatial](docs/testing/image-spatial-validation.json)
+and [27-task runtime](docs/testing/image-effects-validation.json) receipts retain
+their separate snapshots. Signed DMG delivery remains pending; the 548-tool
+acceptance baseline is unchanged.
 
 ## Native utilities in development
 

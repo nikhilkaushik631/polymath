@@ -14,6 +14,8 @@ use std::{
 mod effects;
 #[path = "image_tools_core/spatial.rs"]
 mod spatial;
+#[path = "image_tools_core/tonal.rs"]
+mod tonal;
 #[path = "image_tools_core/watermark.rs"]
 mod watermark;
 
@@ -137,6 +139,33 @@ pub enum Operation {
     },
     /// Cross-shaped 3×3 sharpening, preserving center alpha.
     Sharpen,
+    Sepia,
+    Duotone {
+        shadows: [u8; 3],
+        highlights: [u8; 3],
+    },
+    Colorize {
+        color: [u8; 3],
+    },
+    Gamma {
+        hundredths: u16,
+    },
+    HueShift {
+        degrees: i16,
+    },
+    Vignette {
+        size: u8,
+    },
+    FilmGrain {
+        amount: u8,
+        seed: u32,
+    },
+    PencilSketch {
+        line_strength: u8,
+    },
+    Halftone {
+        dot_size: u8,
+    },
     Inspect,
     RemoveMetadata,
 }
@@ -545,7 +574,16 @@ fn process_bytes(
         | Operation::EdgeDetection
         | Operation::Emboss
         | Operation::Pixelate { .. }
-        | Operation::Sharpen => effects::apply_with_strength(
+        | Operation::Sharpen
+        | Operation::Sepia
+        | Operation::Duotone { .. }
+        | Operation::Colorize { .. }
+        | Operation::Gamma { .. }
+        | Operation::HueShift { .. }
+        | Operation::Vignette { .. }
+        | Operation::FilmGrain { .. }
+        | Operation::PencilSketch { .. }
+        | Operation::Halftone { .. } => effects::apply_with_strength(
             &mut raster,
             &options.operation,
             options.effect_strength,
@@ -1022,3 +1060,6 @@ mod spatial_tests;
 #[cfg(test)]
 #[path = "image_tools_core/tests.rs"]
 mod tests;
+#[cfg(test)]
+#[path = "image_tools_core/tonal_tests.rs"]
+mod tonal_tests;
