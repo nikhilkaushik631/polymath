@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-11",
+  "status": "Next-batch capability inventory only; exact live controls not established; no implementation or parity acceptance",
+  "scope": {
+    "ids": [
+      "reverse-audio",
+      "remove-silence",
+      "noise-generator"
+    ],
+    "platform_target": "Mac source planning; installed apps, accepted counts and releases unchanged",
+    "design_policy": "Capabilities only. No reference implementation, scripts, styles, assets or interface design copied."
+  },
+  "method": [
+    "Read the existing local catalogue and audio-generators reference inventory, then fetched all three exact public URLs through the web tool.",
+    "Static extraction contained page descriptions and format claims, but each tool body remained a Loading tool placeholder. No live form control was observed.",
+    "Attempted a new isolated Chrome tool tab; the tool reported an already-running profile. The profile/browser was left unchanged.",
+    "Browser Use cloud attempt failed because its authentication token was not configured; no token or settings were changed.",
+    "One Browserbase session-start attempt remained pending and was terminated after a bounded wait. No session identifier was returned; no created session was confirmed or available to target for cleanup. No further browser session was attempted.",
+    "No audio was played, no file was supplied or uploaded, no result was downloaded, and nothing was installed. No application/media/compiler job was run."
+  ],
+  "common": {
+    "published_local_processing_claim": "The pages describe browser-local processing. This audit did not inspect network behavior or verify privacy/security claims.",
+    "published_limits_claim": "The pages advertise no account or daily quota and describe device memory as the practical large-input limit. No numerical processing bound was exposed or verified.",
+    "live_control_observation": "Unavailable: static body did not contain the loaded tool forms.",
+    "prior_inventory_boundary": "The previous five-generator volume/duration observations exclude Noise. Likewise, Normalize controls do not prove Reverse or Remove Silence controls.",
+    "reference_output_equivalence": "No output bytes, signal behavior or rendering were compared."
+  },
+  "tools": [
+    {
+      "id": "reverse-audio",
+      "url": "https://jellykit.site/tools/reverse-audio/",
+      "published_capabilities": {
+        "purpose": "Create backwards audio from a recording.",
+        "input_families": [
+          "audio",
+          "video"
+        ],
+        "workflow": "Choose or drop a file, adjust available options, preview and download.",
+        "typical_browser_formats": [
+          "MP4",
+          "WebM",
+          "MOV",
+          "MP3",
+          "WAV",
+          "M4A",
+          "OGG"
+        ],
+        "format_claim_limit": "Examples depend on browser playback support; not an exhaustive validated codec matrix."
+      },
+      "observed_controls": [],
+      "control_bounds_and_defaults": null,
+      "output_format_observed": null,
+      "uncertainties": [
+        "Full-file versus selected-range reversal and whether range controls exist.",
+        "Available output formats/precision, sample rate, channel behavior and selected-stream controls.",
+        "Preview duration, playback controls and whether preview represents the complete reversed output prefix.",
+        "Numerical input limits, nonfinite PCM handling, cancellation and all-empty-input behavior."
+      ],
+      "original_contract_decisions_needed": [
+        "Define reversal over complete sample frames while preserving channel order, selected sample rate and chosen WAV precision.",
+        "Choose whole-source/range semantics and ensure bounded preview equals the beginning of the fully reversed selection.",
+        "Use bounded file-backed PCM reversal rather than an unbounded whole-audio memory buffer; define staging and duration limits."
+      ]
+    },
+    {
+      "id": "remove-silence",
+      "url": "https://jellykit.site/tools/remove-silence/",
+      "published_capabilities": {
+        "purpose": "Remove long pauses and silent portions at the beginning and end of audio.",
+        "input_families": [
+          "audio",
+          "video"
+        ],
+        "workflow": "Choose or drop a file, adjust available options, preview and download.",
+        "typical_browser_formats": [
+          "MP4",
+          "WebM",
+          "MOV",
+          "MP3",
+          "WAV",
+          "M4A",
+          "OGG"
+        ],
+        "format_claim_limit": "Examples depend on browser playback support; not an exhaustive validated codec matrix."
+      },
+      "observed_controls": [],
+      "control_bounds_and_defaults": null,
+      "output_format_observed": null,
+      "uncertainties": [
+        "Threshold range/default/unit; peak versus RMS detector; detector window and hop.",
+        "Minimum quiet duration, preserved padding, leading/trailing/internal switches and exact threshold comparison.",
+        "Combining channels, handling antiphase audio, clicks at joins, fades and other level changes.",
+        "All-silent output policy, output format/precision, selected-stream/range controls and maximum work limits."
+      ],
+      "original_contract_decisions_needed": [
+        "Define a silence detector and precise sample-clock threshold/run/padding rules before writing expected retained intervals.",
+        "Choose whether any active channel preserves a frame; avoid cancellation caused by averaging antiphase stereo.",
+        "Choose an explicit no-audio-remains result for all-silent input and declare any transition fades rather than silently changing samples."
+      ]
+    },
+    {
+      "id": "noise-generator",
+      "url": "https://jellykit.site/tools/noise-generator/",
+      "published_capabilities": {
+        "noise_families": [
+          "white",
+          "pink",
+          "brown"
+        ],
+        "purpose": "Generate noise for listening or acoustic use.",
+        "workflow": "Enter settings and obtain a result; the static instructions mention copy/download only where supported.",
+        "health_claim_boundary": "No sleep, focus or therapeutic effect was tested or established."
+      },
+      "observed_controls": [],
+      "control_bounds_and_defaults": null,
+      "output_format_observed": null,
+      "uncertainties": [
+        "The actual noise selector, default color, volume range/default, saved duration range/default and Play/Stop controls.",
+        "Export availability/format, sample rate, precision, mono/stereo and whether a seed is exposed.",
+        "PRNG, reproducibility, color filter definitions, low-frequency rolloff, DC correction and warm-up.",
+        "Gain meaning, peak/RMS normalization, clipping, endpoint ramps and preview/full-prefix identity."
+      ],
+      "original_contract_decisions_needed": [
+        "Choose explicit noise generation and deterministic seed semantics without claiming the reference uses them.",
+        "Define color spectra over a declared finite passband, volume normalization, clipping and endpoint envelopes.",
+        "Decide whether to reuse 48 kHz PCM16 mono and existing generator duration/volume limits as original Polymath choices."
+      ]
+    }
+  ],
+  "next_validation_proposal": [
+    "Reverse: independently authored asymmetric interleaved PCM, odd lengths, multiple precisions, channel/order checks, double-reversal identity and full-output preview-prefix equality.",
+    "Silence removal: independently compute retained sample ranges for boundary-level/run-length/padding cases, one-active-channel and antiphase inputs, impulses, leading/trailing/internal silence and all-silent input.",
+    "Noise: several fixed seeds, direct WAV checks, repeat/prefix identity, level/DC/clipping checks and averaged independent spectral-band slopes over the chosen passband; no exact reference noise samples.",
+    "All: preserve source/sentinel hashes, reject invalid settings, support cancellation, no-clobber publication and remove private staging. Bounded evidence and runtime gates must be set before execution."
+  ]
+}
