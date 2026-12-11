@@ -1,5 +1,24 @@
 # Utilities
 
+## Tool workspace layout
+
+The library groups tools into seven task categories, with distinct clickable tiles,
+registry-derived counts and an Explore action. Favorites, recent tools and file
+workspaces remain in the desktop navigation rail. Search and category filters
+preserve in-progress tool drafts.
+
+Wide desktop forms place one title above aligned input and result panes, with
+space beside the resize divider. Short windows keep the header scrollable.
+Import, Copy, Save and reuse controls pair labels with Lucide icons; text-writing
+results use a reading font, while code and structured results stay monospaced.
+Run remains in its fixed footer. Compact layouts retain 48-point touch targets.
+
+The [UI polish verification](testing/utilities-ui-polish-validation.json) records
+87 passing host tests (including all 242 desktop and narrow forms), 28 reviewed
+GPU images, six native dashboard captures, and four native form captures across
+three tools. Five native Run clicks passed in total, including the dashboard
+workflow. The Mac development build passed; no new DMG or APK was delivered.
+
 ## Availability and rollout
 
 The current egui source registers **242 native Rust utilities**. The detailed

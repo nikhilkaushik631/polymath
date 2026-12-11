@@ -30,15 +30,26 @@ pub(super) fn secondary_button(
     mobile: bool,
 ) -> egui::Response {
     let colors = ui_kit::chrome(dark);
+    let text = weighted(ui, label, if mobile { 14.0 } else { 13.0 }, false).color(colors.ink);
+    let icon = match label {
+        "Copy result" | "Copy words" => Some("copy"),
+        "Save result" => Some("file-down"),
+        "Use as input" => Some("rotate-ccw"),
+        "Import text file" => Some("file-input"),
+        _ => None,
+    };
+    let button = if let Some(icon) = icon {
+        egui::Button::image_and_text(crate::icons::image(icon, 14.0, colors.muted), text)
+    } else {
+        egui::Button::new(text)
+    };
     let response = ui.add(
-        egui::Button::new(
-            weighted(ui, label, if mobile { 14.0 } else { 13.0 }, false).color(colors.ink),
-        )
-        .wrap_mode(egui::TextWrapMode::Extend)
-        .fill(colors.surface)
-        .stroke(egui::Stroke::new(1.0, colors.line))
-        .corner_radius(6)
-        .min_size(vec2(0.0, if mobile { 48.0 } else { 36.0 })),
+        button
+            .wrap_mode(egui::TextWrapMode::Extend)
+            .fill(colors.surface)
+            .stroke(egui::Stroke::new(1.0, colors.line))
+            .corner_radius(6)
+            .min_size(vec2(0.0, if mobile { 48.0 } else { 36.0 })),
     );
     input_outline(ui, &response, dark);
     response
@@ -133,10 +144,10 @@ pub(super) fn section_heading(ui: &mut egui::Ui, label: &str, dark: bool) -> egu
     let colors = ui_kit::chrome(dark);
     ui.horizontal(|ui| {
         ui.add(crate::icons::image(
-            if label == "Result" {
-                "file-check"
-            } else {
-                "sliders-horizontal"
+            match label {
+                "Result" => "file-check",
+                "Options" => "sliders-horizontal",
+                _ => "text-cursor-input",
             },
             16.0,
             Workspace::Utilities.accent(dark),
@@ -155,11 +166,8 @@ pub(super) fn input_font(ui: &egui::Ui, tool: &Tool) -> egui::FontId {
     }
 }
 
-pub(super) fn output_font(ui: &egui::Ui, tool: &Tool) -> egui::FontId {
-    if matches!(
-        tool.id,
-        "strip-html-tags" | "caption-formatter" | "hashtag-formatter" | "line-break-formatter"
-    ) {
+pub(super) fn output_font(ui: &egui::Ui, tool: &Tool, output: &Output) -> egui::FontId {
+    if output.extension == "txt" && tool.category == "Text" {
         egui::TextStyle::Body.resolve(ui.style())
     } else {
         egui::TextStyle::Monospace.resolve(ui.style())

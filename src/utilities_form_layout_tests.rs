@@ -499,6 +499,26 @@ fn desktop_result_columns_keep_full_height_inputs_footer_and_drafts_separate() {
                     .rect()
             )
         );
+        let title = harness.get_by_label(core::find(id).unwrap().name).rect();
+        assert!(
+            title.bottom() < body.top(),
+            "Wide tool title belongs above both panes"
+        );
+        if id == "uppercase" {
+            let input = harness
+                .get_by_role_and_label(Role::MultilineTextInput, "Input")
+                .rect();
+            assert!(
+                input.right() <= panel.left() - 12.0,
+                "Input needs breathing room beside the resize divider: {input:?} {panel:?}"
+            );
+            let input_label = harness.get_by_role_and_label(Role::Label, "Input").rect();
+            let result_label = harness.get_by_role_and_label(Role::Label, "Result").rect();
+            assert!(
+                (input_label.top() - result_label.top()).abs() <= 2.0,
+                "Input and Result headings must align below the shared title"
+            );
+        }
         let session = &harness.state().utilities.sessions[id];
         let saved = (
             session.input.clone(),

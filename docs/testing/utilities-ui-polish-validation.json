@@ -1,0 +1,181 @@
+{
+  "recordedAt": "2026-12-11T02:19:24.564653+00:00",
+  "status": "verified_source_ui_candidate_release_pending",
+  "scope": "Shared 242-tool library and forms in native egui; no new utility registrations or delivered installer",
+  "skillsReviewed": [
+    "frontend-design",
+    "ui-ux-pro-max",
+    "taste-design",
+    "design-taste-frontend",
+    "impeccable",
+    "shadcn"
+  ],
+  "design": "Restrained native workbench; existing Inter, Lucide, light/dark colors and125% desktop scale retained. Web-only framework and decorative motion suggestions omitted.",
+  "changes": [
+    "Category title/body/footer with count capsule and Explore affordance; stronger tool tiles and restrained navigation selection.",
+    "Wide/tall desktop title spans both panes; Input and Result align, with16pt field margin beside divider. Short/narrow layouts keep scrolling title.",
+    "Import/Copy/Save/reuse actions include icons; plain-text writing results use proportional font; structured results retain monospace."
+  ],
+  "sourceSha256": {
+    "src/utilities.rs": "a6f12cb3aebe9cef3decd781192e3e5cbf41ddb9e21c4ad9810497293017d83c",
+    "src/utilities_dashboard.rs": "1ddb928c33a01640e026c79e69c8a18a57b52567cbbdfdaf22750a9a5e1fe227",
+    "src/utilities_form_style.rs": "33f874e783e401c6b6c7e3de56d8017d093f3931166152e127880507496b3f95",
+    "src/utilities_form_layout_tests.rs": "8e961aaecc945a8dd2070b6f5b2dcf748f3c6f8cf8e530a21373ec6c77038dcb",
+    "src/utilities_dashboard_tests.rs": "d56d2f784ec03c04e8f656f1f8b93a1cd81af4cdb32f637b21a21e01a04fada9",
+    "Cargo.lock": "927e838b5d6a5fea85db725c1a73c22d3a55960714f60cb1fc794f7fda10b6a4",
+    "DESIGN.md": "4955dbc9099f9c732cb408829b8c042de0951df7dfe45b5a39cb582dde9e2a64"
+  },
+  "quickCheck": {
+    "status": "passed",
+    "log": {
+      "path": "artifacts/utilities-ui-polish-quick.log",
+      "sha256": "30d749f222984c2fa3b812f55ac75431b0fe780308c61747b4d97751d96e3b02"
+    }
+  },
+  "hostTests": {
+    "passed": 87,
+    "failed": 0,
+    "ignored": 2,
+    "seconds": 355.49,
+    "log": {
+      "path": "artifacts/utilities-ui-polish/host-direct.log",
+      "sha256": "ae5662040c854bed835697352b385c6c0f1fbb9cb51e8b24bdb5d61067d141fd"
+    },
+    "executableSha256": "f1f2f7dcfb52cea727caf46ac31fb515f930a8aca731856574206c4829887eb9",
+    "scope": "Includes all242 desktop and all242 narrow-dark form Run/result checks, keyboard order, divider resizing, saved drafts and new heading/margin assertions.",
+    "cargoAttempt": {
+      "path": "artifacts/utilities-ui-polish/host-tests.json",
+      "sha256": "96a8c2100ccbaa1b2eedb976070ea56e990c955c6b14f874962d06807ab56e3a"
+    },
+    "note": "Cargo stopped at3GiB storage reserve after linker produced a complete signed test executable. Direct execution passed; no Cargo test success inferred. Completed executable retired after GPU capture."
+  },
+  "gpu": {
+    "cases": 8,
+    "uniqueReviewedImages": 28,
+    "review": {
+      "path": "artifacts/utilities-ui-polish/gpu-review.json",
+      "sha256": "365a0be546d7a2ec6f6fb06bcc01d0e09c7c9c31898064b3d6606d700d193bbc"
+    },
+    "manifest": {
+      "path": "artifacts/utilities-ui-polish/forms/manifest.json",
+      "sha256": "7c14240cb3be553f264a8a543a639fab570bf15ebba41fbe0de31119f0686d0f"
+    },
+    "log": {
+      "path": "artifacts/utilities-ui-polish/gpu.log",
+      "sha256": "28498ebb902f540e664e5803e56d706eb1ec7e1297d918169c69b4b9a96d7a26"
+    }
+  },
+  "macBuild": {
+    "command": [
+      "cargo",
+      "build",
+      "--config",
+      "profile.dev.package.polymath.debug=0",
+      "--config",
+      "profile.dev.package.polymath.strip=\"symbols\"",
+      "--locked",
+      "--offline",
+      "--bin",
+      "polymath"
+    ],
+    "exit": 0,
+    "seconds": 48.19,
+    "guardStopped": null,
+    "freeBefore": 4957474816,
+    "freeAfter": 4204814336
+  },
+  "binary": {
+    "path": "../../reader/target/debug/polymath",
+    "sha256": "8c496624ffd6b83c072e32720693a27c26242034f1e0804137418c8722e38e78",
+    "bytes": 750411648,
+    "codesignVerify": "passed"
+  },
+  "nativeDashboard": {
+    "report": {
+      "path": "artifacts/utilities-ui-polish/dashboard/run-88i2n9u7/report.json",
+      "sha256": "2ce24eff8a8e35469b27f4bf48cc42331252b26cb8becfef852f5d4339c66150"
+    },
+    "status": "passed",
+    "nativeRunCalls": 1,
+    "apiRunCalls": 0,
+    "reviewedImages": 6,
+    "review": "Independent agent reviewed all6 full-resolution images, primary reviewed overview. No blocking defects; category tiles require more scrolling. Requested narrow geometry constrained to980x682; does not prove compact rail-free layout.",
+    "imageSha256": {
+      "return-preserves-search.png": "6e67949b9264fb71464c5827269f5016be7644e33586fec632f9e10f4dd5bd9d",
+      "category-search.png": "c8d88300b02157ab3e8e04171ad21b4bbd8bde14182e3a7a7f2da1437d9fef52",
+      "narrow-request-light.png": "6302452680d6e98127207b0ec9224823f4a1159c5f8567941459d287a0137e5d",
+      "desktop-light.png": "391d90e1ea8181118c20bdab286de80ae81b3ba9d96d91371b12025a0acca9fd",
+      "narrow-request-dark.png": "0dfc98b8778aa4214d1948877cd85d0dfdb26908a3368178f40f32f3e238c686",
+      "desktop-dark.png": "e5b5f49521d610840df66af3cddf310575a7c05e1c832473ad8d61ed96fe6d25"
+    }
+  },
+  "nativeLightForms": {
+    "report": {
+      "path": "artifacts/utilities-ui-polish/native-forms/run-wxjdd263/report.json",
+      "sha256": "e4874b48606029d7bd0a44f6755a900cdefb570ff481fe97a11e3982a96e489f"
+    },
+    "status": "passed",
+    "nativeRunCalls": 3,
+    "apiRunCalls": 0,
+    "ids": [
+      "uppercase",
+      "percentile-calculator",
+      "thread-splitter"
+    ],
+    "reviewedImages": 3,
+    "review": "Primary reviewed all3 full-resolution native captures: wide header spans panes, headings align, margin visible, fields/results and actions readable. Long sections clipped only at scroll boundaries.",
+    "fixtureEntry": "API populated; native pointer activated Run; outputs compared to independent fixtures.",
+    "imageSha256": {
+      "representative-001.png": "1e4f24aaebc5bf4125c7a44de43dedc6450cff6f1b9e6ba4791f1c277e285318",
+      "representative-003.png": "80b305dd43bec2bf3d2741069d07c0128e8fd19f6b7842db93a882c1b51d935d",
+      "representative-002.png": "e05b17d1928d4a349f43065d4825c840f644a4a4654042fa90c27151ff71f83a"
+    }
+  },
+  "storage": {
+    "freeBytesAtReceipt": 4195065856,
+    "retirements": [
+      {
+        "path": "artifacts/utilities-ui-polish/retired-build-files.json",
+        "sha256": "146ab19df9e64b5d95570fc1916959bf4b466d482725164592b785524688a5ad"
+      },
+      {
+        "path": "artifacts/utilities-ui-polish/retired-dev-clone.json",
+        "sha256": "286f6b84d7cc86559bef6d159b1383c3aea15ff492faf7816658ddf242b63a58"
+      },
+      {
+        "path": "artifacts/utilities-ui-polish/retired-completed-tests.json",
+        "sha256": "9289e30018c8f36c807eb2a9f98c25e0deaad532e1ba2bd82988b9f32eda9c81"
+      }
+    ],
+    "kept": "Shared dependency cache, installed applications/currentDMG/APK, models, documents and source retained.",
+    "release": "Not attempted: current free space is below existing DMG staging gates; no lower reserve or debug-as-release substitution."
+  },
+  "rollout": {
+    "registered": 242,
+    "acceptedBaseline": 202,
+    "inventoryTotal": 548,
+    "promoted": false,
+    "installerUpdated": false,
+    "androidUpdated": false
+  },
+  "limitations": [
+    "No full548 completion, Android/Windows packaging, physical device acceptance, newDMG or final release security audit.",
+    "Form automation does not certify every option combination or native import/export/clipboard interaction.",
+    "GPU forms omit native HTML previews; native representative scope is explicitly limited."
+  ],
+  "nativeDarkForm": {
+    "report": {
+      "path": "artifacts/utilities-ui-polish/native-dark/run-mrimwgj1/report.json",
+      "sha256": "68b2520d5f5492c35cbf5afe7d68299a944364197c0380e1e62c0e406d4edf5a"
+    },
+    "status": "passed",
+    "nativeRunCalls": 1,
+    "apiRunCalls": 0,
+    "id": "thread-splitter",
+    "reviewedImages": 1,
+    "review": "Primary reviewed full-resolution wide dark capture: aligned headings, readable text/actions, pane contrast and fixed footer; no blocking defect.",
+    "imageSha256": {
+      "representative-001.png": "fc00847fd933c28f1795027f3f302578533943cef4f5ebe9f1c55a0f46348d50"
+    }
+  }
+}

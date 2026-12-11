@@ -563,27 +563,20 @@ impl Utilities {
         let count = core::tools()
             .filter(|tool| tool.category == group.name)
             .count();
+        let GroupCardLayout {
+            title,
+            detail,
+            header_height,
+            detail_y,
+            height,
+        } = group_card_layout(ui, group, dark);
         let count_label = ui.painter().layout_no_wrap(
             format!("{count} tools"),
-            FontId::proportional(12.0),
+            library_medium(ui, 11.0),
             colors.muted,
         );
-        let title = ui.painter().layout(
-            group.title.into(),
-            library_heading(ui, 15.0),
-            colors.ink,
-            (width - 98.0 - count_label.size().x).max(1.0),
-        );
-        let detail = ui.painter().layout(
-            group.detail.into(),
-            FontId::proportional(12.0),
-            colors.muted,
-            (width - 28.0).max(1.0),
-        );
-        let header_height = title.size().y.max(30.0);
-        let title_y = 12.0 + (header_height - title.size().y) * 0.5;
-        let detail_y = 12.0 + header_height + 8.0;
-        let height = (detail_y + detail.size().y + 12.0).max(row_height);
+        let title_y = 14.0 + (header_height - title.size().y) * 0.5;
+        let height = height.max(row_height);
         let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
         response.widget_info(|| {
             WidgetInfo::labeled(
@@ -611,8 +604,8 @@ impl Utilities {
             StrokeKind::Inside,
         );
         let badge = Rect::from_min_size(
-            rect.min + vec2(14.0, 12.0 + (header_height - 30.0) * 0.5),
-            vec2(30.0, 30.0),
+            rect.min + vec2(14.0, 14.0 + (header_height - 32.0) * 0.5),
+            vec2(32.0, 32.0),
         );
         ui.painter().rect_filled(
             badge,
@@ -621,22 +614,40 @@ impl Utilities {
         );
         crate::icons::paint(ui, badge, group.icon, 18.0, accent);
         ui.painter()
-            .galley(rect.min + vec2(54.0, title_y), title, colors.ink);
+            .galley(rect.min + vec2(56.0, title_y), title, colors.ink);
         ui.painter()
             .galley(rect.min + vec2(14.0, detail_y), detail, colors.muted);
+        // The footer separates navigation from the description and stops long
+        // category names competing with the count for the same header line.
+        let footer_y = rect.bottom() - 30.0;
+        ui.painter().line_segment(
+            [
+                egui::pos2(rect.left() + 14.0, footer_y - 7.0),
+                egui::pos2(rect.right() - 14.0, footer_y - 7.0),
+            ],
+            Stroke::new(1.0, colors.line),
+        );
+        let count_rect = Rect::from_min_size(
+            egui::pos2(rect.left() + 14.0, footer_y),
+            vec2(count_label.size().x + 14.0, 20.0),
+        );
+        ui.painter().rect_filled(count_rect, 5, colors.hover);
         ui.painter().galley(
-            rect.right_top()
-                + vec2(
-                    -32.0 - count_label.size().x,
-                    12.0 + (header_height - count_label.size().y) * 0.5,
-                ),
+            count_rect.min + vec2(7.0, (20.0 - count_label.size().y) * 0.5),
             count_label,
             colors.muted,
+        );
+        ui.painter().text(
+            egui::pos2(rect.right() - 34.0, footer_y + 10.0),
+            Align2::RIGHT_CENTER,
+            "Explore",
+            library_medium(ui, 11.0),
+            accent,
         );
         crate::icons::paint(
             ui,
             Rect::from_center_size(
-                rect.right_top() + vec2(-18.0, 12.0 + header_height * 0.5),
+                egui::pos2(rect.right() - 21.0, footer_y + 10.0),
                 vec2(14.0, 14.0),
             ),
             "chevron-right",
@@ -653,25 +664,21 @@ impl Utilities {
     }
 }
 
-fn group_card_height(ui: &egui::Ui, group: &Group, dark: bool) -> f32 {
+struct GroupCardLayout {
+    title: std::sync::Arc<egui::Galley>,
+    detail: std::sync::Arc<egui::Galley>,
+    header_height: f32,
+    detail_y: f32,
+    height: f32,
+}
+
+fn group_card_layout(ui: &egui::Ui, group: &Group, dark: bool) -> GroupCardLayout {
     let colors = ui_kit::chrome(dark);
-    let count = core::tools()
-        .filter(|tool| tool.category == group.name)
-        .count();
-    let count_width = ui
-        .painter()
-        .layout_no_wrap(
-            format!("{count} tools"),
-            FontId::proportional(12.0),
-            colors.muted,
-        )
-        .size()
-        .x;
-    let heading = ui.painter().layout(
+    let title = ui.painter().layout(
         group.title.into(),
         library_heading(ui, 15.0),
         colors.ink,
-        (ui.available_width() - 98.0 - count_width).max(1.0),
+        (ui.available_width() - 70.0).max(1.0),
     );
     let detail = ui.painter().layout(
         group.detail.into(),
@@ -679,7 +686,20 @@ fn group_card_height(ui: &egui::Ui, group: &Group, dark: bool) -> f32 {
         colors.muted,
         (ui.available_width() - 28.0).max(1.0),
     );
-    12.0 + heading.size().y.max(30.0) + 8.0 + detail.size().y + 12.0
+    let header_height = title.size().y.max(32.0);
+    let detail_y = 14.0 + header_height + 8.0;
+    let height = detail_y + detail.size().y + 48.0;
+    GroupCardLayout {
+        title,
+        detail,
+        header_height,
+        detail_y,
+        height,
+    }
+}
+
+fn group_card_height(ui: &egui::Ui, group: &Group, dark: bool) -> f32 {
+    group_card_layout(ui, group, dark).height
 }
 
 /// Task symbols make neighboring operations distinguishable without introducing
@@ -758,13 +778,28 @@ fn nav_row(
         .widget_info(|| WidgetInfo::selected(WidgetType::Button, ui.is_enabled(), selected, label));
     let pressed = response.is_pointer_button_down_on();
     if selected || response.hovered() || response.has_focus() || pressed {
-        ui.painter().rect_filled(rect, 7, colors.hover);
+        ui.painter().rect_filled(
+            rect,
+            7,
+            if selected {
+                colors
+                    .surface
+                    .lerp_to_gamma(Workspace::Utilities.accent(dark), 0.10)
+            } else {
+                colors.hover
+            },
+        );
     }
     if selected || pressed {
         ui.painter().rect_stroke(
             rect,
             7,
-            Stroke::new(1.0, Workspace::Utilities.accent(dark)),
+            Stroke::new(
+                1.0,
+                Workspace::Utilities
+                    .accent(dark)
+                    .lerp_to_gamma(colors.surface, 0.50),
+            ),
             StrokeKind::Inside,
         );
     }
@@ -783,7 +818,11 @@ fn nav_row(
         rect.left_center() + vec2(39.0, 0.0),
         Align2::LEFT_CENTER,
         label,
-        FontId::proportional(13.0),
+        if selected {
+            library_medium(ui, 13.0)
+        } else {
+            FontId::proportional(13.0)
+        },
         colors.ink,
     );
     if let Some(count) = count {
@@ -837,9 +876,9 @@ fn tool_card_layout(ui: &egui::Ui, tool: &Tool, dark: bool) -> ToolCardLayout {
     let width = ui.available_width();
     let name = ui.painter().layout(
         tool.name.into(),
-        library_medium(ui, 15.0),
+        library_heading(ui, 14.0),
         colors.ink,
-        (width - 84.0).max(1.0),
+        (width - 98.0).max(1.0),
     );
     let detail = ui.painter().layout(
         tool.description
@@ -918,9 +957,16 @@ fn tool_row(
     );
     ui.painter()
         .galley(rect.min + vec2(52.0, detail_y), detail, colors.muted);
+    let launch_rect =
+        Rect::from_center_size(rect.right_top() + vec2(-25.0, 26.0), vec2(24.0, 24.0));
+    ui.painter().rect_filled(
+        launch_rect,
+        6,
+        if active { colors.surface } else { colors.hover },
+    );
     crate::icons::paint(
         ui,
-        Rect::from_center_size(rect.right_top() + vec2(-20.0, 28.0), vec2(14.0, 14.0)),
+        launch_rect,
         "chevron-right",
         14.0,
         if active { accent } else { colors.muted },

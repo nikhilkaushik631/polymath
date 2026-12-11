@@ -777,6 +777,45 @@ impl Utilities {
         self.library_ui(ui, dark, mobile);
     }
 
+    fn tool_header_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool, mobile: bool) {
+        let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
+        let busy = self.job.is_some();
+        let mut reset = false;
+        ui.horizontal_wrapped(|ui| {
+            if form_style::header_button(ui, "All utilities", dark, mobile, true).clicked() {
+                self.back();
+            }
+            if form_style::header_button(
+                ui,
+                if favorite {
+                    "Remove favorite"
+                } else {
+                    "Add favorite"
+                },
+                dark,
+                mobile,
+                true,
+            )
+            .clicked()
+            {
+                if favorite {
+                    self.preferences.favorites.retain(|id| id != tool.id);
+                } else {
+                    self.preferences.favorites.push(tool.id.into());
+                }
+                self.preferences_changed = true;
+            }
+            reset = form_style::header_button(ui, "Reset tool", dark, mobile, !busy).clicked();
+        });
+        ui.add_space(8.0);
+        form_style::tool_heading(ui, tool, dark);
+        ui.add_space(8.0);
+        ui.separator();
+        if reset && let Some(session) = self.sessions.get_mut(tool.id) {
+            session.confirm_clear = true;
+        }
+    }
+
     fn tool_ui(
         &mut self,
         ui: &mut egui::Ui,
@@ -813,7 +852,14 @@ impl Utilities {
         let mut open_contrast = false;
         let mut secure_copy = None;
         let mut open_scalar_inspector = false;
-        let margin = if compact { 16 } else { 0 };
+        // A single desktop title spans both panes, keeping Input and Result aligned.
+        // Short/narrow windows retain the scrolling header so controls stay reachable.
+        let wide_header =
+            !compact && !mobile && ui.available_width() >= 760.0 && ui.available_height() >= 480.0;
+        if wide_header {
+            self.tool_header_ui(ui, tool, dark, mobile);
+            ui.add_space(8.0);
+        }
         let available = ui.available_rect_before_wrap();
         let footer_height = if mobile { 82.0 } else { 62.0 };
         let split = (available.bottom() - footer_height).max(available.top());
@@ -904,29 +950,21 @@ impl Utilities {
             data.insert_temp(egui::Id::unique(("utility-form-clip", tool.id)), ui.available_rect_before_wrap().intersect(ui.clip_rect()));
         });
         egui::ScrollArea::vertical().id_salt(("utility-form", tool.id)).auto_shrink([false, false]).show(ui, |ui| {
-            egui::Frame::new().inner_margin(margin).show(ui, |ui| {
+            egui::Frame::new().inner_margin(egui::Margin {
+                left: if compact { 16 } else { 0 },
+                right: 16,
+                top: if wide_header { 16 } else if compact { 16 } else { 0 },
+                bottom: 16,
+            }).show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
-                let mut reset = false;
-                ui.horizontal_wrapped(|ui| {
-                    if form_style::header_button(ui, "All utilities", dark, mobile, true).clicked() { self.back(); }
-                    if form_style::header_button(ui, if favorite { "Remove favorite" } else { "Add favorite" }, dark, mobile, true).clicked() {
-                        if favorite { self.preferences.favorites.retain(|id| id != tool.id); }
-                        else { self.preferences.favorites.push(tool.id.into()); }
-                        self.preferences_changed = true;
-                    }
-                    reset = form_style::header_button(ui, "Reset tool", dark, mobile, !busy).clicked();
-                });
-                ui.add_space(8.0);
-                form_style::tool_heading(ui, tool, dark);
-                ui.add_space(4.0);
-                ui.separator();
-                ui.add_space(4.0);
+                if !wide_header {
+                    self.tool_header_ui(ui, tool, dark, mobile);
+                    ui.add_space(8.0);
+                }
                 let Some(session) = self.sessions.get_mut(tool.id) else { return };
-                if reset { session.confirm_clear = true; }
                 ui.add_enabled_ui(!busy, |ui| {
                     if !tool.input_label.is_empty() {
-                        let label = ui.label(form_style::weighted(ui,tool.input_label,13.0,true).color(colors.ink));
+                        let label = form_style::section_heading(ui, tool.input_label, dark);
                         let input_id = ui.make_persistent_id((tool.id, "input"));
                         let input_preview_id = ui.make_persistent_id((tool.id, "input-preview"));
                         let reveal_input = ui.input(|input| [input_id, input_preview_id].iter().any(|id|
@@ -1511,7 +1549,7 @@ fn standard_result_ui(
                         output_id, egui::accesskit::Action::ScrollIntoView));
                     let output_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(if output.text.lines().count() > 8 { 160.0 } else { 100.0 }).max_height(340.0).show(ui, |ui| {
                         let response = ui.add(egui::TextEdit::multiline(&mut text).id(output_id)
-                            .font(form_style::output_font(ui, tool)).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
+                            .font(form_style::output_font(ui, tool, output)).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                             .labelled_by(result_label.id);
                         input_outline(ui, &response, dark);
                     });

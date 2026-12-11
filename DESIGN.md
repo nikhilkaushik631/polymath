@@ -164,8 +164,8 @@ clickable. Individual tools use separate bordered tiles with an icon badge,
 name, short description and trailing chevron, rather than bare text links.
 Wide tool directories use two columns above 660 points of content width, with
 equal-height cards per row measured from wrapped text. Narrow directories use
-one natural-height column. Category cards align the icon, title and count in one measured header, with
-the description beneath it. On narrow overview screens, omit the duplicate category
+one natural-height column. Category cards give the icon and title one measured header, followed by the
+description and a compact count/Explore footer. Counts never squeeze long titles. On narrow overview screens, omit the duplicate category
 shortcut row; the category tiles are the navigation. Provide visible hover, pressed and keyboard-focus
 states and an accessible button name. Search and filter controls retain visible outlines in both themes. Their
 names are Text & writing, Structured data, Code & web, Math & conversions,
@@ -187,6 +187,9 @@ existing PDF Tools, Images, Video and Compress workspaces; they are not duplicat
 utility implementations or additional items in the 242-tool count.
 
 The selected tool has a compact icon/title header and a short description.
+On wide, tall desktop windows, that header spans both panes so Input and Result
+begin on the same baseline. Short and narrow windows keep the header in the
+scrolling form. Leave 16 points between input fields and the result divider.
 Use real semibold titles and medium action labels from the installed host fonts,
 white/raised-neutral input surfaces, and simple spacing between option groups.
 Avoid wrapping the entire options form in another bordered panel.
@@ -206,7 +209,9 @@ only when there is enough width, and align editors below wrapped labels.
 Bound multiline options to 180 points and retain their complete values.
 Calculator and business JSON results may show up to 12 labelled scalar summary
 rows before the exact selectable output. Keep Copy and Save attached to the
-result; summaries never replace or reformat exported values. Use a raised neutral
+result, with small Lucide icons on file and result actions; summaries never
+replace or reformat exported values. Plain-text writing results use the reading
+font, while structured and code output remains monospaced. Use a raised neutral
 result pane with direct controls and a bordered editor, without an outer card
 around the editor. Empty results remain a compact instruction. Stable result
 control IDs survive transient copy notices.
