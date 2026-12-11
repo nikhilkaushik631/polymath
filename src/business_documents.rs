@@ -1,6 +1,6 @@
 //! Original native document workbench. No file is written without a system picker.
 use crate::{Workspace, business_document_render, ui_kit};
-use egui::{RichText, vec2};
+use egui::RichText;
 use polymath_local_tools::documents::*;
 use std::{io::Read, sync::mpsc};
 
@@ -37,6 +37,7 @@ pub(crate) struct BusinessDocuments {
     error: Option<String>,
     writer_request: Option<wordcraft_doc::Document>,
     review_only: bool,
+    preview: crate::business_document_preview::DocumentPreview,
 }
 
 impl BusinessDocuments {
@@ -61,7 +62,7 @@ impl BusinessDocuments {
     }
 
     pub fn is_busy(&self) -> bool {
-        self.job.is_some()
+        self.job.is_some() || self.preview.is_busy()
     }
 
     pub fn take_writer_request(&mut self) -> Option<wordcraft_doc::Document> {
@@ -108,6 +109,7 @@ impl BusinessDocuments {
     }
 
     pub fn tick(&mut self, ctx: &egui::Context) {
+        self.preview.tick(ctx);
         let Some(job) = &self.job else { return };
         let event = match job.receiver.try_recv() {
             Ok(event) => event,
@@ -168,35 +170,18 @@ impl BusinessDocuments {
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool) -> bool {
-        let mut leave = false;
-        let colors = ui_kit::chrome(dark);
-        ui.horizontal_wrapped(|ui| {
-            if ui.button("All utilities").clicked() {
-                leave = true;
-            }
-            if self.selected.is_some() && ui.button("Document types").clicked() {
-                self.selected = None;
-            }
-            if ui
-                .add_enabled(!self.is_busy(), egui::Button::new("Open draft"))
-                .clicked()
-            {
-                self.open(ui.ctx(), frame);
-            }
-        });
-        ui.add_space(8.0);
-        ui.label(
-            RichText::new(
-                self.selected
-                    .map_or("Business documents", |kind| kind.title()),
-            )
-            .size(22.0)
-            .strong(),
-        );
-        ui.label(
-            RichText::new("Create locally. Keep editable drafts and export separate copies.")
-                .color(colors.muted),
-        );
+        let accent = Workspace::Utilities.accent(dark);
+        ui.visuals_mut().selection.bg_fill = accent.gamma_multiply(0.18);
+        ui.visuals_mut().selection.stroke = egui::Stroke::new(1.0, accent);
+        let actions =
+            crate::business_document_chrome::header(ui, self.selected, self.is_busy(), dark);
+        let leave = actions.back;
+        if actions.types {
+            self.selected = None;
+        }
+        if actions.open {
+            self.open(ui.ctx(), frame);
+        }
         ui.add_space(8.0);
         if let Some(error) = &self.error {
             ui.colored_label(ui.visuals().error_fg_color, error);
@@ -227,47 +212,13 @@ impl BusinessDocuments {
             egui::ScrollArea::vertical()
                 .id_salt("business-types")
                 .show(ui, |ui| {
-                    for group in [
-                        "Sales",
-                        "Payments & corrections",
-                        "Purchasing & delivery",
-                        "Time & expenses",
-                    ] {
-                        let kinds: Vec<_> = DocumentKind::ALL
+                    let selected = crate::business_document_chrome::library(ui, dark, |kind| {
+                        self.drafts
                             .iter()
-                            .copied()
-                            .filter(|k| k.group() == group)
-                            .collect();
-                        if kinds.is_empty() {
-                            continue;
-                        }
-                        ui.add_space(16.0);
-                        ui.label(RichText::new(group).size(16.0).strong());
-                        ui.add_space(4.0);
-                        for kind in kinds {
-                            let dirty = self
-                                .drafts
-                                .iter()
-                                .any(|s| s.draft.kind() == kind && s.dirty);
-                            let label = format!(
-                                "{}{}\n{}",
-                                kind.title(),
-                                if dirty { "  • Unsaved draft" } else { "" },
-                                purpose(kind)
-                            );
-                            if ui
-                                .add(
-                                    egui::Button::new(label)
-                                        .wrap()
-                                        .min_size(vec2(ui.available_width(), 66.0))
-                                        .fill(colors.surface)
-                                        .stroke(egui::Stroke::new(1.0, colors.line)),
-                                )
-                                .clicked()
-                            {
-                                self.select(kind);
-                            }
-                        }
+                            .any(|s| s.draft.kind() == kind && s.dirty)
+                    });
+                    if let Some(kind) = selected {
+                        self.select(kind);
                     }
                 });
         }
@@ -328,18 +279,7 @@ impl BusinessDocuments {
 }
 
 fn purpose(kind: DocumentKind) -> &'static str {
-    match kind {
-        DocumentKind::Invoice => "Itemized charges, discounts and tax",
-        DocumentKind::Receipt => "Record a payment and its reference",
-        DocumentKind::Quote => "Propose prices with a validity date",
-        DocumentKind::Bill => "A compact customer bill",
-        DocumentKind::ExpenseReport => "Dated expenses and reimbursement",
-        DocumentKind::PackingSlip => "Shipment contents without prices",
-        DocumentKind::InvoiceHours => "Minutes worked at an hourly rate",
-        DocumentKind::PurchaseOrder => "Order items from a supplier",
-        DocumentKind::ProformaInvoice => "A preliminary statement of value",
-        DocumentKind::CreditNote => "Credit items against an original invoice",
-    }
+    crate::business_document_chrome::purpose(kind)
 }
 
 #[derive(Clone, Copy)]
@@ -421,36 +361,39 @@ impl BusinessDocuments {
                             .auto_shrink([false, false])
                             .show(&mut columns[0], |ui| {
                                 ui.add_enabled_ui(!busy, |ui| {
+                                    crate::business_document_chrome::apply_field_style(ui, dark);
                                     changed = draft_fields(ui, &mut session.draft);
                                 });
                             });
                         if changed || session.review.is_none() {
                             session.review = Some(session.draft.validate());
                         }
-                        egui::ScrollArea::vertical()
-                            .id_salt("business-review")
-                            .auto_shrink([false, false])
-                            .show(&mut columns[1], |ui| {
-                                review_ui(ui, session.review.as_ref(), dark);
-                            });
+                        show_review(&mut columns[1], &mut self.preview, session, busy, dark);
                     });
                 } else {
-                    egui::ScrollArea::vertical()
-                        .id_salt("business-stacked")
-                        .auto_shrink([false, false])
-                        .show(ui, |ui| {
-                            if !self.review_only {
-                                ui.add_enabled_ui(!busy, |ui| {
-                                    changed = draft_fields(ui, &mut session.draft);
-                                });
-                            }
-                            if changed || session.review.is_none() {
-                                session.review = Some(session.draft.validate());
-                            }
-                            if self.review_only {
-                                review_ui(ui, session.review.as_ref(), dark);
-                            }
-                        });
+                    if self.review_only {
+                        if session.review.is_none() {
+                            session.review = Some(session.draft.validate());
+                        }
+                        show_review(ui, &mut self.preview, session, busy, dark);
+                    } else {
+                        egui::ScrollArea::vertical()
+                            .id_salt("business-stacked")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                if !self.review_only {
+                                    ui.add_enabled_ui(!busy, |ui| {
+                                        crate::business_document_chrome::apply_field_style(
+                                            ui, dark,
+                                        );
+                                        changed = draft_fields(ui, &mut session.draft);
+                                    });
+                                }
+                                if changed || session.review.is_none() {
+                                    session.review = Some(session.draft.validate());
+                                }
+                            });
+                    }
                 }
             });
         // A widget may retain its changed response during a repeated layout
@@ -849,8 +792,23 @@ fn rows<T: Default>(
     changed
 }
 
+fn show_review(
+    ui: &mut egui::Ui,
+    preview: &mut crate::business_document_preview::DocumentPreview,
+    session: &DraftSession,
+    busy: bool,
+    dark: bool,
+) {
+    ui.label(RichText::new("Document review").font(crate::home_fonts::heading(16.0)));
+    if preview.show(ui, &session.draft, busy, dark) {
+        egui::ScrollArea::vertical()
+            .id_salt("business-review-details")
+            .auto_shrink([false, false])
+            .show(ui, |ui| review_ui(ui, session.review.as_ref(), dark));
+    }
+}
+
 fn review_ui(ui: &mut egui::Ui, review: Option<&Result<ValidatedDocument, String>>, dark: bool) {
-    ui.label(RichText::new("Document review").size(16.0).strong());
     ui.label(
         RichText::new("Content and totals · PDF pagination is applied on export")
             .small()

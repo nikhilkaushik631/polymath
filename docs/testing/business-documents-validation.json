@@ -265,5 +265,7 @@
     "Customs-specific proforma and complete reference option parity",
     "Signed release build, DMG and final security audit",
     "Android integration"
-  ]
+  ],
+  "latest_followup": "business-document-preview-validation.json",
+  "historical_scope": "Initial 3b1ca77 batch; see latest_followup for current UI, PDF preview and Writer lifecycle evidence."
 }

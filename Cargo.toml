@@ -30,6 +30,7 @@ egui = "0.37"
 egui_extras = { version = "0.37", default-features = false, features = ["svg"] }
 pdfcraft-ui-egui = { path = "../reader/crates/ui-egui" }
 pdfcraft-engine = { path = "../reader/crates/engine" }
+pdfcraft-render = { path = "../reader/crates/render" }
 wordcraft-ui-egui = { path = "../writer/crates/ui-egui" }
 gridcraft-ui-egui = { path = "../sheets/crates/ui-egui" }
 deckcraft-ui-egui = { path = "../slides/crates/ui-egui" }

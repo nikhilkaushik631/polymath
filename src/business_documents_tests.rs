@@ -1,7 +1,7 @@
 //! Real-component tests. Accessibility actions here are headless egui actions,
 //! not native macOS input or proof of the installed application's behavior.
 use super::*;
-use egui::accesskit::Role;
+use egui::{accesskit::Role, vec2};
 use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
@@ -89,6 +89,168 @@ fn click(harness: &mut Harness<'_, Fixture>, label: &str) {
     visible(harness, Role::Button, label);
     harness.get_by_role_and_label(Role::Button, label).click();
     harness.run_steps(4);
+}
+
+fn finish_preview(harness: &mut Harness<'_, Fixture>) {
+    let started = std::time::Instant::now();
+    while harness.state().documents.is_busy() {
+        assert!(started.elapsed().as_secs() < 15, "preview deadline");
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        harness.run_steps(2);
+    }
+    harness.run_steps(4);
+}
+
+#[test]
+fn business_component_pdf_preview_fits_and_invalidates_after_edit() {
+    for (width, height, dark) in [(1100.0, 780.0, false), (420.0, 760.0, true)] {
+        let mut harness = fixture(width, height, dark, Some(invoice()));
+        if width < 820.0 {
+            harness.get_by_label("Review").click();
+            harness.run_steps(4);
+        }
+        click(&mut harness, "Generate preview");
+        finish_preview(&mut harness);
+        assert!(harness.query_by_label("Page 1 of 1").is_some());
+        let image = harness.get_by_label("Generated PDF page 1 of 1");
+        assert!(harness.ctx.content_rect().contains_rect(image.rect()));
+        let footer_top = harness
+            .get_by_role_and_label(Role::Button, "Save draft")
+            .rect()
+            .top();
+        assert!(
+            image.rect().bottom() < footer_top,
+            "page must fit above footer"
+        );
+        let aspect = image.rect().width() / image.rect().height();
+        assert!((aspect - 595.28 / 841.89).abs() < 0.002);
+        if width < 820.0 {
+            harness.get_by_label("Edit").click();
+            harness.run_steps(4);
+        }
+        replace_reference(&mut harness, "CHANGED-AFTER-PREVIEW");
+        if width < 820.0 {
+            harness.get_by_label("Review").click();
+            harness.run_steps(4);
+        }
+        assert!(
+            harness
+                .query_by_label("Generated PDF page 1 of 1")
+                .is_none()
+        );
+        visible(&mut harness, Role::Button, "Generate preview");
+    }
+}
+
+#[test]
+fn business_component_pdf_preview_navigates_pages_and_scrolls_at_fit_width() {
+    let mut draft = invoice();
+    if let Body::Commercial(body) = &mut draft.body {
+        let item = body.items[0].clone();
+        body.items = (1..=35)
+            .map(|n| {
+                let mut item = item.clone();
+                item.id = n.to_string();
+                item.description = format!("Ordered item {n}");
+                item
+            })
+            .collect();
+    }
+    let bytes = business_document_render::pdf_bytes(&draft.validate().unwrap()).unwrap();
+    let count = pdfcraft_render::PageRenderer::new(std::sync::Arc::new(bytes), Default::default())
+        .page_count();
+    assert!(count > 1);
+    let mut harness = fixture(1100.0, 780.0, false, Some(draft));
+    click(&mut harness, "Generate preview");
+    finish_preview(&mut harness);
+    click(&mut harness, "Next page");
+    finish_preview(&mut harness);
+    assert!(
+        harness
+            .query_by_label(&format!("Page 2 of {count}"))
+            .is_some()
+    );
+    click(&mut harness, "Previous page");
+    finish_preview(&mut harness);
+    harness.get_by_label("Fit width").click();
+    harness.run_steps(4);
+    let label = format!("Generated PDF page 1 of {count}");
+    let before = harness.get_by_label(&label).rect();
+    let footer_top = harness
+        .get_by_role_and_label(Role::Button, "Export PDF")
+        .rect()
+        .top();
+    assert!(
+        before.bottom() > footer_top + 100.0,
+        "fit-width page must extend beyond the available preview height"
+    );
+    let pointer = before.intersect(harness.ctx.content_rect()).center();
+    harness.input_mut().events.extend([
+        egui::Event::PointerMoved(pointer),
+        egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: vec2(0.0, -180.0),
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Unknown,
+            modifiers: egui::Modifiers::NONE,
+        },
+    ]);
+    harness.run_steps(8);
+    assert!(
+        harness.get_by_label(&label).rect().top() < before.top() - 40.0,
+        "wheel must scroll the page"
+    );
+    click(&mut harness, "Next page");
+    finish_preview(&mut harness);
+    assert!(
+        harness
+            .get_by_label(&format!("Generated PDF page 2 of {count}"))
+            .rect()
+            .top()
+            >= before.top() - 1.0,
+        "new page must start at the top, not inherit the previous page's scroll offset"
+    );
+    click(&mut harness, "Previous page");
+    finish_preview(&mut harness);
+    assert!(harness.get_by_label(&label).rect().top() >= before.top() - 1.0);
+    visible(&mut harness, Role::Button, "Export PDF");
+    harness.get_by_label("Fit page").click();
+    harness.run_steps(4);
+    assert!(
+        harness
+            .ctx
+            .content_rect()
+            .contains_rect(harness.get_by_label(&label).rect())
+    );
+}
+
+#[test]
+fn business_component_document_library_cards_are_actionable_and_preserve_drafts() {
+    for (width, dark) in [(1100.0, false), (420.0, true)] {
+        let mut harness = fixture(width, 780.0, dark, None);
+        for kind in DocumentKind::ALL {
+            click(&mut harness, kind.title());
+            assert_eq!(harness.state().documents.selected, Some(kind));
+            click(&mut harness, "Document types");
+        }
+        click(&mut harness, "Invoice");
+        replace_reference(&mut harness, "MY-DRAFT");
+        click(&mut harness, "Document types");
+        click(&mut harness, "Invoice");
+        assert_eq!(
+            harness
+                .state()
+                .documents
+                .drafts
+                .iter()
+                .find(|s| s.draft.kind() == DocumentKind::Invoice)
+                .unwrap()
+                .draft
+                .header
+                .number,
+            "MY-DRAFT"
+        );
+    }
 }
 
 fn footer_geometry(harness: &Harness<'_, Fixture>) -> serde_json::Value {
@@ -564,7 +726,7 @@ fn business_component_all_document_types_have_bounded_fields_and_actions() {
 }
 
 #[test]
-#[ignore = "Explicit bounded four-image GPU review; no native window or file dialogs"]
+#[ignore = "Explicit bounded component GPU review; no native window or file dialogs"]
 fn business_component_capture_four_profiles() {
     use std::{path::PathBuf, time::Instant};
     let out = PathBuf::from(
@@ -594,6 +756,11 @@ fn business_component_capture_four_profiles() {
         if review {
             assert!(harness.query_by_label("Document review").is_some());
         }
+        if width >= 820.0 || review {
+            click(&mut harness, "Generate preview");
+            finish_preview(&mut harness);
+            assert!(harness.query_by_label("Page 1 of 1").is_some());
+        }
         let image = harness.render().expect("GPU render");
         let name = format!("{profile}.png");
         let path = out.join(&name);
@@ -602,6 +769,23 @@ fn business_component_capture_four_profiles() {
         total += bytes;
         assert!(total <= 8 * 1024 * 1024, "8 MiB image budget");
         captures.push(serde_json::json!({"file":name,"bytes":bytes,"requested_size":[width,height],"content_rect":format!("{:?}",harness.ctx.content_rect()),"pixels_per_point":harness.ctx.pixels_per_point(),"dark":dark,"review_only":review,"footer_geometry":footer_geometry(&harness),"review":"pending"}));
+    }
+    for (name, width, dark) in [
+        ("library-light.png", 1100.0, false),
+        ("library-narrow-dark.png", 420.0, true),
+    ] {
+        let mut harness = fixture(width, 780.0, dark, None);
+        let path = out.join(name);
+        harness
+            .render()
+            .expect("library GPU render")
+            .save(&path)
+            .unwrap();
+        let bytes = std::fs::metadata(&path).unwrap().len();
+        total += bytes;
+        assert!(total <= 8 * 1024 * 1024, "8 MiB image budget");
+        captures
+            .push(serde_json::json!({"file":name,"bytes":bytes,"dark":dark,"review":"pending"}));
     }
     std::fs::write(out.join("manifest.json"), serde_json::to_vec_pretty(&serde_json::json!({"status":"rendered_pending_review","scope":"Actual Business Documents component in an egui GPU harness at125%; no host navigation, installed app, system file dialogs, PDF pagination or package acceptance.","captures":captures,"bytes":total})).unwrap()).unwrap();
 }

@@ -178,11 +178,16 @@ do not turn document creation into a generic JSON input/output form. Preserve a
 separate draft per type, stable row identities, visible focus, and undo after a
 row is removed. Document names remain searchable from the tool library.
 
-Use a compact header, a scrolling field area, and persistent Save draft, Open
-in Writer and Export PDF actions. At sufficient width, place the content review
-beside the fields. Narrow layouts use persistent Edit/Review controls so a long
-item list cannot bury the review. Label that review honestly: PDF pagination is
-applied on export. Printed pages use an original restrained A4 layout with Inter,
+Use a compact icon/title header, quiet navigation, outlined draft import and
+persistent Save draft, Open in Writer and Export PDF actions. Document choices
+use grouped, keyboard-accessible launchers with distinct task icons, real host
+font weights, descriptions and actual unsaved status. Fields use neutral outlined
+surfaces and visible focus. At sufficient width, place review beside the fields.
+Narrow layouts use persistent Edit/Review controls so a long item list cannot bury
+the review. Page preview renders the generated PDF on a neutral backdrop. Provide
+Fit page, scrollable Fit width, page navigation and a separate selectable Details
+view. Invalidate a preview after edits; generate it explicitly, never on every
+keystroke. Cache only the current PDF/page. Printed pages use an original restrained A4 layout with Inter,
 teal headings, repeating table headers and aligned financial totals. Prices never
 appear in a generated packing-slip schema. No sample customer or financial data
 should appear as decoration or automatically populated content.

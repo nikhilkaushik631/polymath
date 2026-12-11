@@ -23,7 +23,7 @@ TARGET = (ROOT / "../../reader/target/debug").resolve()
 RESERVE = 3 * 1024 ** 3
 MAX_LOG = 16 * 1024 ** 2
 MAX_ARTIFACTS = 896 * 1024 ** 2
-SOURCES = ["tests/business_documents_component.rs", "src/business_documents.rs",
+SOURCES = ["tests/business_documents_component.rs", "src/business_documents.rs", "src/business_document_preview.rs", "src/business_document_chrome.rs", "tests/business_documents_writer.rs",
            "src/business_documents_tests.rs", "src/business_document_render.rs",
            "src/ui_kit.rs", "src/workspace.rs", "src/icons.rs", "src/icon_data.rs",
            "src/home_fonts.rs", "crates/local-tools/src/documents.rs",
@@ -80,7 +80,7 @@ def artifact_size(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--capture", action="store_true", help="Render at most four actual-component PNGs")
+    parser.add_argument("--capture", action="store_true", help="Render six actual-component PNGs")
     parser.add_argument("--pdf", action="store_true", help="Export eleven bounded synthetic PDF fixtures")
     parser.add_argument("--core-rlib", type=Path)
     parser.add_argument("--output-parent", type=Path, default=ROOT / "artifacts/business-documents-component")
@@ -121,7 +121,7 @@ def main():
         if report["free_before"] < RESERVE + 512 * 1024 ** 2:
             raise RuntimeError("Need 3 GiB reserve plus 512 MiB bounded link headroom")
         crates = ["egui", "eframe", "egui_extras", "egui_kittest", "egui_shadcn", "craft", "polymath_mobile_ui",
-                  "wordcraft_doc", "wordcraft_engine", "lightcraft_engine", "rfd", "pollster"]
+                  "wordcraft_doc", "wordcraft_engine", "wordcraft_ui_egui", "pdfcraft_render", "lightcraft_engine", "rfd", "pollster"]
         libraries = {name: latest(name) for name in crates}
         libraries["polymath_local_tools"] = args.core_rlib.resolve() if args.core_rlib else latest("polymath_local_tools")
         for name in ("serde", "serde_json"):

@@ -20,9 +20,17 @@ customer details, document numbers or dates. Item rows can be added, reordered
 and removed. **Undo last edit** restores the previous change, including removal.
 The app's unsaved-work guard includes these drafts.
 
-Wide windows show fields beside a content review. In narrower windows, **Edit**
-and **Review** remain available in the action bar. Review shows validated content
-and exact totals; it is not a page-accurate preview of the exported PDF.
+Wide windows show fields beside **Document review**. In narrower windows,
+**Edit** and **Review** remain available in the action bar. **Generate preview**
+renders the actual generated PDF locally, one A4 page at a time. Use **Fit page**
+to inspect the whole sheet, **Fit width** and scrolling to read it, and Previous /
+Next page for longer documents. Editing invalidates the preview; generate it again
+to see the change. **Details** shows selectable content and exact totals.
+
+Preview keeps only the current PDF and page image in memory, writes no temporary
+document, and permits one background operation at a time. It supports 1–64 pages,
+PDFs up to 32 MiB, and a page raster up to 8 MiB. These are output/cache limits,
+not a guarantee of total process memory. The preview does not run PDF scripts.
 
 ## Save and export
 

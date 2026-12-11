@@ -43,7 +43,9 @@ delivered DMG or APK. The 548-tool acceptance baseline remains unchanged.
 
 The Mac source also adds an original **Business documents** workspace with ten
 document types, editable item rows, preserved drafts, exact decimal totals,
-Writer handoff and strict PDF export. It is a separate workflow candidate, not
+Writer handoff, actual PDF page preview and strict PDF export. The original
+grouped chooser and workbench support light/dark themes and narrow windows.
+It is a separate workflow candidate, not
 ten newly accepted tools or a delivered installer. See the [guide](docs/BUSINESS_DOCUMENTS.md)
 and [validation status](docs/testing/business-documents-validation.md).
 

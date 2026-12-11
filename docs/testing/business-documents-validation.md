@@ -4,6 +4,37 @@ Date: 2026-12-11. Mac source candidate; no installed app, DMG, APK or Windows
 package was replaced. The 242-tool registry and accepted 202/548 baseline remain
 unchanged. Ten document types share one original native workbench.
 
+## Original UI and PDF preview follow-up
+
+The follow-up replaces the document chooser with original grouped task cards,
+real host font weights, task icons, visible focus and draft status. Document
+headers and fields now share Utilities' native controls and neutral surfaces.
+Page preview rasterizes the generated PDF with the existing Reader renderer;
+Fit page, scrollable Fit width, page navigation and selectable Details share
+the review pane. Editing or switching drafts discards stale preview content.
+Only the current PDF/page is cached, with one background operation, a 64-page
+limit, a 32 MiB PDF cap and an 8 MiB raster cap. No preview file is written.
+
+The focused follow-up passed **23 tests**, including preview aspect/containment,
+invalidation after editing, late-result rejection, multi-page navigation and
+mouse-wheel scrolling. Actual Writer lifecycle tests cover all ten handoffs,
+existing dirty documents, independent undo/redo, selections and its host-close
+boundary. These tests exercise real components and public Writer APIs; they do
+not establish full Polymath navigation or native file-panel acceptance.
+Six light/dark wide/narrow GPU captures cover the workbench and document chooser.
+The earlier PDF content checks below remain applicable: the PDF generation
+adapter and arithmetic fixtures did not change in this follow-up.
+See [follow-up receipt](business-document-preview-validation.json) for source,
+artifact hashes and limitations. Earlier failures are retained: one new test
+had a Rust borrow error; a subsequent assertion compared the fit-width page
+against the full window height instead of the smaller review viewport. Corrected
+tests retain actual wheel movement and footer-containment assertions.
+Read-only code review also caught fit-width scroll positions carrying into a
+new page. Installing a rendered page now resets that scroll offset once; the
+navigation regression scrolls first and then verifies the next page starts at
+the top. Final captures are byte-identical to the six individually reviewed
+images from the preceding run.
+
 ## Core and independent arithmetic
 
 - `python3 tests/business_documents_decimal.py --check`: passed, 49 fixtures
@@ -23,7 +54,7 @@ and retains the application's date checks. The failed run is not counted as a
 pass. Fixture SHA-256:
 `620adc42e07778ec68d0666a5c6cd4125aa9c011c86486ed39eee9429c81c106`.
 
-## Component and PDF checks
+## Initial component and PDF checks
 
 The focused component harness imports the actual workbench, renderer, theme,
 workspace colors and fonts from source. It avoids linking the entire application
@@ -78,11 +109,10 @@ Final whole-workspace quick verification passed with approximately 5.2 GiB free.
 
 - Native system Open/Save dialogs, cancellation, overwrite confirmation and
   interrupted durable writes.
-- Actual Writer handoff while an unrelated document has unsaved edits and undo
-  history; source inspection indicates safe new-document insertion.
+- Full-host Writer button/workspace handoff while another document has unsaved
+  edits; the actual Writer lifecycle boundary now passes focused preservation tests.
 - PDF reopen/print and full pagination review, including long Unicode fields.
 - Full application dashboard search/navigation, keyboard flow and close guards.
-- Page-accurate preview: the current pane is explicitly a content review.
 - Additional reference options, including customs-specific proforma fields;
   no full reference feature-parity claim.
 - Signed release build, DMG verification and final security audit. Android work

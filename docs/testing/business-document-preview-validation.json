@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-11",
+  "base_commit": "3b1ca77",
+  "status": "source_candidate_verified_components_not_packaged",
+  "scope": "Original Polymath Business Documents UI and actual generated-PDF preview; not a redesign claim for every tool or a delivered DMG.",
+  "accepted_baseline": "202/548 unchanged",
+  "registered_utilities": 242,
+  "document_types": 10,
+  "skills": [
+    "frontend-design",
+    "ui-ux-pro-max",
+    "taste-design",
+    "design-taste-frontend",
+    "impeccable",
+    "shadcn"
+  ],
+  "design_application": "Existing native Inter/Lucide/egui-shadcn conventions take precedence over web-specific framework or marketing guidance. No reference UI, branding or assets copied.",
+  "component": {
+    "artifact_path": "artifacts/business-documents-component/run-rp140v64",
+    "passed": 23,
+    "ignored": 2,
+    "capture_test": "explicitly run and passed",
+    "pdf_evidence_test": "not rerun; PDF generation adapter unchanged",
+    "binary": {
+      "sha256": "b264fde5648467301464e87ab38481c925a66bfdb1f8910e535e5be2a2bca4d9",
+      "bytes": 425707904
+    },
+    "binary_retired": "Own completed test executable removed; dependency cache and app untouched",
+    "sources": {
+      "tests/business_documents_component.rs": "cd567a0f157eb8d4016a396710edc7f8ea8ab7418322b04fbc0b687c18a30cfc",
+      "src/business_documents.rs": "5240bba38550a809c30a98f59a0558aabcec84f12f5002fbea48b88a696372c6",
+      "src/business_document_preview.rs": "85f4e04cedca81475f9b2025d3d7a3d14fb7e7cd97f6d863e3f54bcb3955edd1",
+      "src/business_document_chrome.rs": "64bb63f5972c92431cbd559762641e01044d09511e000c66b16fe66de014b142",
+      "tests/business_documents_writer.rs": "180c1ab37881d42cd36d49fe0fd5e5581b648aaaf3618d9a1bbaff538f658d28",
+      "src/business_documents_tests.rs": "6b6352950c444dda2f97ea8c50d2d1a6c42ab4a9503f36328780516b54da4152",
+      "src/business_document_render.rs": "3a945b8261a4e5b615d3345c6caf44cf3ce129b67413cb3f86096361b4df7743",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+      "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+      "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+      "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+      "crates/local-tools/src/documents.rs": "59cd2ebae2bca39b03b7b4b5ef315506959d89370703792a6252ae30f5df14bd",
+      "tests/fixtures/business_documents.json": "620adc42e07778ec68d0666a5c6cd4125aa9c011c86486ed39eee9429c81c106",
+      "tests/business_documents_component.py": "778be11cf33c95da55b5b7dac84a9709ff1c0bcd50a9eee0bcecd4c162c93d89"
+    },
+    "libraries": {
+      "egui": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-49d5ccd23c2881f5.rlib",
+        "sha256": "31d0cc625707a209fbde64cb1442e5447a489f7d2f1ccaeccd8c6fc87fff417b"
+      },
+      "eframe": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libeframe-0e6e5a082dbb02b6.rlib",
+        "sha256": "be863a70b203baac303e250ce09dbbc51427c0e39ac824b7cea21ad37886731e"
+      },
+      "egui_extras": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui_extras-dba67c79f6f297bd.rlib",
+        "sha256": "d501137e8b3c2d8e7d20806ea1ce1d23501863d9dc72422e055e3d412c884cbf"
+      },
+      "egui_kittest": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui_kittest-c2d443e221ea8648.rlib",
+        "sha256": "92136ada25f16984854003f208d74cffecb31e16d16d639a2ab59b89aa5944b1"
+      },
+      "egui_shadcn": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui_shadcn-4cab71fd4db85bb9.rlib",
+        "sha256": "309aa519adc13d2f99ba922993716dc59d8759d027a36ef64cb0c7fa84fe7481"
+      },
+      "craft": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft-ef95d1c0894b175e.rlib",
+        "sha256": "68350703cdf79f547d43dc0f73b24c7a1196ed9e7bc4241a61861d2344ba9b52"
+      },
+      "polymath_mobile_ui": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_mobile_ui-6ce1ad370848c8ea.rlib",
+        "sha256": "be8bd40e5c2b532438b40099368c50d08da7ccd5706868d64d6bd8903576e41d"
+      },
+      "wordcraft_doc": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_doc-9311138129c732fc.rlib",
+        "sha256": "0a871469f74f81fdc7e49307447d2d40ea4ed6837ed50a2b907181c212fa61a6"
+      },
+      "wordcraft_engine": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_engine-a00a3d955602c9d5.rlib",
+        "sha256": "f5098d995cf0eb8ee1b76853cab7df496e9e69d634af5947251fe65cdf475783"
+      },
+      "wordcraft_ui_egui": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_ui_egui-56ed744fa1cd1ffa.rlib",
+        "sha256": "223c74fd9d15d92bee7fec4dead7bfbe9c1544dd9b7539c551983cb62cadd620"
+      },
+      "pdfcraft_render": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_render-3524faa268a41f9e.rlib",
+        "sha256": "c762a75973148989c24b053532634e9c43bcc90f4bca06490043af7055150d21"
+      },
+      "lightcraft_engine": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_engine-8940c3dced7295e6.rlib",
+        "sha256": "48803c20a34df3964bf1a5b1ca0f7ac90aee2807df0a1fdab2739b7416632d38"
+      },
+      "rfd": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/librfd-de482f5a9b3a117f.rlib",
+        "sha256": "e4cef6126eaa5458873db9104ee3908a8539093615b38ddc7fd6725e6ac626b9"
+      },
+      "pollster": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpollster-7afd051646475b53.rlib",
+        "sha256": "0f7addfdb23f2b43aaee270aa7c7476801c8f3b738ee6ee23b81b6c8dd808867"
+      },
+      "polymath_local_tools": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_local_tools-2a7fbad7fb23ad31.rlib",
+        "sha256": "ab56666840f6bad8a877461dcf4e69f60dda16e3b4411587eb73e3794f1d864f"
+      },
+      "serde": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libserde-178a0615389a55e3.rlib",
+        "sha256": "2e023581b949348922817c2c76ed9b0646a0bf9e9033cd0d386c2c0746f138c7"
+      },
+      "serde_json": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libserde_json-e892698fa77b8601.rlib",
+        "sha256": "604f68ab9de2049d5c93cd1c9a9abbed12a1fe5db7c030e297dfa4e943ad9e88"
+      }
+    }
+  },
+  "visual_review": {
+    "scope": "Six actual component renders at125%, root and independent agent review. Final images exactly match individually reviewed preceding run. Not full host/native window acceptance.",
+    "reviewed_base": "artifacts/business-documents-component/run-5c8kfanz",
+    "images": [
+      {
+        "file": "captures/library-light.png",
+        "sha256": "ac9ea724c81810a5d1be08593a558b5633367a9b0ec41f66296a57fa31aade91",
+        "identical_to_reviewed": true
+      },
+      {
+        "file": "captures/library-narrow-dark.png",
+        "sha256": "7439153eaf02cc66545de15c616cc15886ff11c990361c4b47d36af882ff8a1b",
+        "identical_to_reviewed": true
+      },
+      {
+        "file": "captures/narrow-dark-review.png",
+        "sha256": "827872d08f27ceb5ff52806ab5c4b21006756a88c1185e42497625867c770b15",
+        "identical_to_reviewed": true
+      },
+      {
+        "file": "captures/narrow-light-edit.png",
+        "sha256": "0c86548bec3e4e964d996776a5cb7788b10317b0a9573d7fc097df20e2ee94ad",
+        "identical_to_reviewed": true
+      },
+      {
+        "file": "captures/wide-dark.png",
+        "sha256": "3788f2d7833cf76f959c5150e59ba7899ce63fcba936a9dd823935a67fd0669c",
+        "identical_to_reviewed": true
+      },
+      {
+        "file": "captures/wide-light.png",
+        "sha256": "c4fbe71f37c786634de50ed760cdcd5cf02cc2791290926e9a8abeb6bc069b62",
+        "identical_to_reviewed": true
+      }
+    ]
+  },
+  "covered": [
+    "Ten grouped launcher actions and draft preservation",
+    "Actual PDF A4 aspect and footer containment",
+    "Stale preview invalidation after edits and late result rejection",
+    "Multi-page Previous/Next, Fit width mouse-wheel scrolling, reset to top on a new rendered page",
+    "Real Writer lifecycle for all ten generated document kinds, independent undo/redo, selection, dirty state and host-close refusal"
+  ],
+  "preview_bounds": {
+    "pdf_bytes": 33554432,
+    "raster_bytes": 8388608,
+    "pages": 64,
+    "workers": 1,
+    "cache": "one current PDF and one page texture",
+    "temporary_document_files": 0,
+    "limitations": "These bounds do not cap the entire process RSS; in-process PDF creation/parser/raster work has no wall-clock cancellation watchdog."
+  },
+  "failures_retained": [
+    {
+      "path": "artifacts/business-documents-component/run-0bkknh7g",
+      "failure": "New regression borrowed harness context while its input was mutably borrowed; fixed test code."
+    },
+    {
+      "path": "artifacts/business-documents-component/run-jvqkxhpt",
+      "failure": "Test compared fit-width image height to whole window rather than available preview region; corrected geometry assertion without removing actual wheel movement checks."
+    }
+  ],
+  "quick_check": {
+    "status": "passed",
+    "command": "./packaging/verify.sh quick",
+    "log": "artifacts/business-documents-component/run-rp140v64/quick-final.log",
+    "sha256": "adc6a941c06619458a320bc0f2981433eabccff0d237500b053aad96194afd3c",
+    "notes": "Formatting, whitespace and locked offline host check; existing145 app warnings remain."
+  },
+  "storage": {
+    "failed_test_executable_retired": {
+      "path": "artifacts/business-documents-component/run-jvqkxhpt/component-tests",
+      "sha256": "cf45dc3273a1cf0b9b98e5576b4affc0f6f0c16b77411fe4e55f4c6c4c213fb6",
+      "bytes": 425707920,
+      "reason": "Completed failed focused test executable retired; logs and images retained.",
+      "free_after": 4973268992
+    },
+    "successful_executables": "Auto-retired by bounded test harness; current apps/shared dependency cache preserved",
+    "free_bytes": 5547761664
+  },
+  "remaining": [
+    "Full host search/navigation/Writer button and unsaved close checks",
+    "Native draft/PDF file panels including cancellation and overwrite",
+    "Reader reopen/print and exhaustive long Unicode pagination",
+    "Customs-specific proforma and full reference option parity",
+    "Signed release build, DMG, final security audit",
+    "Android integration",
+    "Remaining tool inventory rollout"
+  ],
+  "nonbehavioral_followup": {
+    "changes": [
+      "Use egui Role directly instead of its deprecated WidgetType alias",
+      "Move test-only vec2 import into test module",
+      "Update capture CLI help from four to six PNGs"
+    ],
+    "verification": "Formatting and final offline quick check; rendered/runtime behavior covered by the recorded 23-test snapshot."
+  },
+  "final_source_sha256": {
+    "Cargo.toml": "0046d7ec3f463b8fe6dbb13c1d1442da0f87101128940d52b5e74b299d32c47c",
+    "Cargo.lock": "01a42d1bf67e58a24d345626f2bb4cf9aa9c18732c0adfec6a699938f2ceaa7e",
+    "src/main.rs": "2e26a7b4ea3fd788bea8894e3d8896e8ac91e0f2f41e4604f4a0346d4788b5f7",
+    "src/business_documents.rs": "a81b42ebf5935f6e1b3d555c6276c4343728b036fb8d32d5644d8403106f812e",
+    "src/business_document_chrome.rs": "777f512e2419d96cc577abb2b57caa98edc753bd19fc7fec978dd46d8e8443f3",
+    "src/business_document_preview.rs": "85f4e04cedca81475f9b2025d3d7a3d14fb7e7cd97f6d863e3f54bcb3955edd1",
+    "src/business_documents_tests.rs": "07e7a7dc09a025c1e9d937a3eb068ec59eef7ec2e0f793fac954a5f5026d728e",
+    "tests/business_documents_component.py": "cc18887fd90bb4d2c4aec87c1930457e6d431bf4be5dc749caeaf4d93f3e6ad5",
+    "tests/business_documents_writer.rs": "180c1ab37881d42cd36d49fe0fd5e5581b648aaaf3618d9a1bbaff538f658d28"
+  }
+}
