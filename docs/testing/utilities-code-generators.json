@@ -1,0 +1,966 @@
+{
+  "schemaVersion": 1,
+  "description": "Independent synthetic payload goldens and known retail check-digit examples; SVG/PNG decoding is a separate test.",
+  "cases": [
+    {
+      "name": "https link",
+      "id": "qr-generator",
+      "input": "https://example.org/docs?x=1&y=2",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "https://example.org/docs?x=1&y=2"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "plain text exact spaces",
+      "id": "qr-generator",
+      "input": "  Polymath\nlocal  ",
+      "parameters": {
+        "mode": "Text"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "  Polymath\nlocal  "
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "unicode text",
+      "id": "qr-generator",
+      "input": "नमस्ते 世界 café 🌍",
+      "parameters": {
+        "mode": "Text"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "नमस्ते 世界 café 🌍"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "error correction L",
+      "id": "qr-generator",
+      "input": "HELLO WORLD",
+      "parameters": {
+        "mode": "Text",
+        "ecc": "L"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "HELLO WORLD"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "error correction M",
+      "id": "qr-generator",
+      "input": "HELLO WORLD",
+      "parameters": {
+        "mode": "Text",
+        "ecc": "M"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "HELLO WORLD"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "error correction Q",
+      "id": "qr-generator",
+      "input": "HELLO WORLD",
+      "parameters": {
+        "mode": "Text",
+        "ecc": "Q"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "HELLO WORLD"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "error correction H",
+      "id": "qr-generator",
+      "input": "HELLO WORLD",
+      "parameters": {
+        "mode": "Text",
+        "ecc": "H"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "HELLO WORLD"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "rounded text",
+      "id": "qr-generator",
+      "input": "Polymath rounded",
+      "parameters": {
+        "mode": "Text",
+        "shape": "Rounded"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Polymath rounded"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "colored text",
+      "id": "qr-generator",
+      "input": "Navy code",
+      "parameters": {
+        "mode": "Text",
+        "foreground": "#002244",
+        "background": "#fff8ee"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Navy code"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "minimum scale",
+      "id": "qr-generator",
+      "input": "Small code",
+      "parameters": {
+        "mode": "Text",
+        "scale": "4"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Small code"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "maximum scale",
+      "id": "qr-generator",
+      "input": "Large code",
+      "parameters": {
+        "mode": "Text",
+        "scale": "40"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Large code"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "large quiet zone",
+      "id": "qr-generator",
+      "input": "Margin code",
+      "parameters": {
+        "mode": "Text",
+        "quiet_zone": "10"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Margin code"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "no quiet zone",
+      "id": "qr-generator",
+      "input": "Edge code",
+      "parameters": {
+        "mode": "Text",
+        "quiet_zone": "0"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Edge code"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "wifi secured",
+      "id": "wifi-qr",
+      "input": "Studio WiFi",
+      "parameters": {
+        "password": "sample pass"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "WIFI:T:WPA;S:Studio WiFi;P:sample pass;;"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "wifi open",
+      "id": "wifi-qr",
+      "input": "Guest",
+      "parameters": {
+        "auth": "Open",
+        "password": "must-not-be-encoded"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "WIFI:T:nopass;S:Guest;;"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "wifi wep hidden",
+      "id": "wifi-qr",
+      "input": "Legacy",
+      "parameters": {
+        "auth": "WEP",
+        "password": "0123456789",
+        "hidden": "Yes"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "WIFI:T:WEP;S:Legacy;P:0123456789;H:true;;"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "wifi escaped delimiters",
+      "id": "wifi-qr",
+      "input": "Cafe;A:B,C\\D\"",
+      "parameters": {
+        "password": "p;:,.\\\""
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "WIFI:T:WPA;S:Cafe\\;A\\:B\\,C\\\\D\\\";P:p\\;\\:\\,.\\\\\\\";;"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "wifi route text override",
+      "id": "wifi-qr",
+      "input": "Preset can switch",
+      "parameters": {
+        "mode": "Text"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Preset can switch"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "general wifi",
+      "id": "qr-generator",
+      "input": "Guest",
+      "parameters": {
+        "mode": "WiFi",
+        "auth": "Open"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "WIFI:T:nopass;S:Guest;;"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "email blank optional fields",
+      "id": "qr-generator",
+      "input": "reader@example.org",
+      "parameters": {
+        "mode": "Email"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "mailto:reader@example.org"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "email escaping",
+      "id": "qr-generator",
+      "input": "reader@example.org",
+      "parameters": {
+        "mode": "Email",
+        "subject": "A & B",
+        "message": "Line 1\nLine 2 ✓"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "mailto:reader@example.org?subject=A%20%26%20B&body=Line%201%0D%0ALine%202%20%E2%9C%93"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "telephone",
+      "id": "qr-generator",
+      "input": "+1-202-555-0123",
+      "parameters": {
+        "mode": "Phone"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "tel:+1-202-555-0123"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "sms",
+      "id": "qr-generator",
+      "input": "+12025550123",
+      "parameters": {
+        "mode": "SMS",
+        "message": "Meet at 10:30\nBring tea"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "sms:+12025550123?body=Meet%20at%2010%3A30%0ABring%20tea"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "location",
+      "id": "qr-generator",
+      "input": "17.385",
+      "parameters": {
+        "mode": "Location",
+        "longitude": "78.4867"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "geo:17.385,78.4867"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "location bounds",
+      "id": "qr-generator",
+      "input": "-90",
+      "parameters": {
+        "mode": "Location",
+        "longitude": "180"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "geo:-90,180"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "simple vcard",
+      "id": "vcard-qr",
+      "input": "Ada",
+      "parameters": {
+        "last_name": "Lovelace"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Lovelace;Ada;;;\r\nFN:Ada Lovelace\r\nEND:VCARD\r\n"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "vcard all fields",
+      "id": "vcard-qr",
+      "input": "Ada",
+      "parameters": {
+        "last_name": "Lovelace",
+        "organization": "Example Labs",
+        "title": "Engineer",
+        "phone": "+12025550123",
+        "email": "ada@example.org",
+        "website": "https://example.org"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Lovelace;Ada;;;\r\nFN:Ada Lovelace\r\nORG:Example Labs\r\nTITLE:Engineer\r\nTEL:+12025550123\r\nEMAIL:ada@example.org\r\nURL:https://example.org\r\nEND:VCARD\r\n"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "vcard escaped fields",
+      "id": "vcard-qr",
+      "input": "A,B",
+      "parameters": {
+        "last_name": "C;D",
+        "organization": "Line1\nLine2\\End"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:C\\;D;A\\,B;;;\r\nFN:A\\,B C\\;D\r\nORG:Line1\\nLine2\\\\End\r\nEND:VCARD\r\n"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "vcard route override",
+      "id": "vcard-qr",
+      "input": "Preset override",
+      "parameters": {
+        "mode": "Text"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Preset override"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code128 mixed",
+      "id": "barcode-generator",
+      "input": "Polymath-123",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Polymath-123"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code128 numeric",
+      "id": "barcode-generator",
+      "input": "0123456789012345",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "0123456789012345"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code39 uppercase",
+      "id": "barcode-generator",
+      "input": "ABC-123",
+      "parameters": {
+        "format": "Code39"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "ABC-123"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code39 extended supported chars",
+      "id": "barcode-generator",
+      "input": "ABC 123.$/+%-",
+      "parameters": {
+        "format": "Code39"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "ABC 123.$/+%-"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "ean13 calculate",
+      "id": "ean-barcode",
+      "input": "400638133393",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "4006381333931"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "ean13 validate",
+      "id": "ean-barcode",
+      "input": "4006381333931",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "4006381333931"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "upca calculate",
+      "id": "upc-barcode",
+      "input": "03600029145",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "036000291452"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "upca validate",
+      "id": "upc-barcode",
+      "input": "036000291452",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "036000291452"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "ean8 calculate",
+      "id": "barcode-generator",
+      "input": "9638507",
+      "parameters": {
+        "format": "EAN8"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "96385074"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "ean8 validate",
+      "id": "barcode-generator",
+      "input": "96385074",
+      "parameters": {
+        "format": "EAN8"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "96385074"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "ean route override",
+      "id": "ean-barcode",
+      "input": "ABC123",
+      "parameters": {
+        "format": "Code128"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "ABC123"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "barcode minimum dimensions",
+      "id": "barcode-generator",
+      "input": "12345",
+      "parameters": {
+        "bar_width": "1",
+        "bar_height": "40",
+        "show_text": "No"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "12345"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "barcode maximum dimensions",
+      "id": "barcode-generator",
+      "input": "Polymath",
+      "parameters": {
+        "bar_width": "6",
+        "bar_height": "240"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "Polymath"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "barcode colors",
+      "id": "barcode-generator",
+      "input": "2468013579",
+      "parameters": {
+        "foreground": "#123456",
+        "background": "#ffffff"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "2468013579"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code39 lowercase normalization",
+      "id": "barcode-generator",
+      "input": "abc-123",
+      "parameters": {
+        "format": "Code39"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "ABC-123"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "wifi ssid boundary spaces",
+      "id": "wifi-qr",
+      "input": "  Guest  ",
+      "parameters": {
+        "auth": "Open"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "WIFI:T:nopass;S:  Guest  ;;"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "sms optional message empty",
+      "id": "qr-generator",
+      "input": "+12025550123",
+      "parameters": {
+        "mode": "SMS"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "sms:+12025550123"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "upc preset override",
+      "id": "upc-barcode",
+      "input": "ABC123",
+      "parameters": {
+        "format": "Code128"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "ABC123"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "vcard utf8 fold boundary",
+      "id": "vcard-qr",
+      "input": "",
+      "parameters": {
+        "last_name": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:界界界界界界界界界界界界界界界界界界界界界界界界\r\n 界界界界界界;;;;\r\nFN:界界界界界界界界界界界界界界界界界界界界界界界界\r\n 界界界界界界\r\nEND:VCARD\r\n"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code128 ascii control switches",
+      "id": "barcode-generator",
+      "input": "A\u0001a",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "A\u0001a"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code128 escaped XML label",
+      "id": "barcode-generator",
+      "input": "<A&B>\"",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "<A&B>\""
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "ean13 narrow label",
+      "id": "ean-barcode",
+      "input": "400638133393",
+      "parameters": {
+        "bar_width": "1"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "4006381333931"
+        }
+      },
+      "extension": "json"
+    },
+    {
+      "name": "code128 long wide label",
+      "id": "barcode-generator",
+      "input": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "parameters": {
+        "bar_width": "1"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/payload": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+        }
+      },
+      "extension": "json"
+    }
+  ],
+  "invalidCases": [
+    {
+      "name": "empty qr",
+      "id": "qr-generator",
+      "input": "",
+      "parameters": {
+        "mode": "Text"
+      }
+    },
+    {
+      "name": "oversize qr",
+      "id": "qr-generator",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "parameters": {
+        "mode": "Text",
+        "ecc": "H"
+      }
+    },
+    {
+      "name": "invalid scale",
+      "id": "qr-generator",
+      "input": "https://example.org",
+      "parameters": {
+        "scale": "0"
+      }
+    },
+    {
+      "name": "invalid margin",
+      "id": "qr-generator",
+      "input": "https://example.org",
+      "parameters": {
+        "quiet_zone": "11"
+      }
+    },
+    {
+      "name": "invalid color",
+      "id": "qr-generator",
+      "input": "https://example.org",
+      "parameters": {
+        "foreground": "url(example)"
+      }
+    },
+    {
+      "name": "invalid choice",
+      "id": "qr-generator",
+      "input": "https://example.org",
+      "parameters": {
+        "ecc": "Z"
+      }
+    },
+    {
+      "name": "missing password",
+      "id": "wifi-qr",
+      "input": "Private",
+      "parameters": {}
+    },
+    {
+      "name": "empty ssid",
+      "id": "wifi-qr",
+      "input": "",
+      "parameters": {
+        "auth": "Open"
+      }
+    },
+    {
+      "name": "invalid latitude",
+      "id": "qr-generator",
+      "input": "91",
+      "parameters": {
+        "mode": "Location"
+      }
+    },
+    {
+      "name": "invalid longitude",
+      "id": "qr-generator",
+      "input": "0",
+      "parameters": {
+        "mode": "Location",
+        "longitude": "-181"
+      }
+    },
+    {
+      "name": "nonfinite latitude",
+      "id": "qr-generator",
+      "input": "NaN",
+      "parameters": {
+        "mode": "Location"
+      }
+    },
+    {
+      "name": "invalid phone",
+      "id": "qr-generator",
+      "input": "123:456",
+      "parameters": {
+        "mode": "Phone"
+      }
+    },
+    {
+      "name": "email injection",
+      "id": "qr-generator",
+      "input": "a@example.org\r\nBcc:x@y.org",
+      "parameters": {
+        "mode": "Email"
+      }
+    },
+    {
+      "name": "ean wrong checksum",
+      "id": "ean-barcode",
+      "input": "4006381333932",
+      "parameters": {}
+    },
+    {
+      "name": "upc wrong checksum",
+      "id": "upc-barcode",
+      "input": "036000291453",
+      "parameters": {}
+    },
+    {
+      "name": "ean wrong length",
+      "id": "ean-barcode",
+      "input": "12345",
+      "parameters": {}
+    },
+    {
+      "name": "retail non digits",
+      "id": "upc-barcode",
+      "input": "0360002914a",
+      "parameters": {}
+    },
+    {
+      "name": "code39 bad character",
+      "id": "barcode-generator",
+      "input": "ABC@123",
+      "parameters": {
+        "format": "Code39"
+      }
+    },
+    {
+      "name": "code128 non ascii",
+      "id": "barcode-generator",
+      "input": "世界",
+      "parameters": {}
+    },
+    {
+      "name": "invalid bar width",
+      "id": "barcode-generator",
+      "input": "ABC",
+      "parameters": {
+        "bar_width": "7"
+      }
+    },
+    {
+      "name": "invalid bar height",
+      "id": "barcode-generator",
+      "input": "ABC",
+      "parameters": {
+        "bar_height": "0"
+      }
+    },
+    {
+      "name": "unknown option",
+      "id": "barcode-generator",
+      "input": "ABC",
+      "parameters": {
+        "unexpected": "yes"
+      }
+    }
+  ]
+}

@@ -1158,3 +1158,6 @@ mod social;
 
 #[path = "utilities_reference_host_tests.rs"]
 mod reference_host;
+
+#[path = "utilities_codes_host_tests.rs"]
+mod codes_host;

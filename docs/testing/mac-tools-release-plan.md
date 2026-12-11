@@ -7,14 +7,18 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **246 Utilities**,
-including **48 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **252 Utilities**,
+including **54 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
 No registration or headless pass alone promotes a tool to packaged acceptance.
 
-The [Developer reference receipt](developer-references-validation.json) records
+The QR/barcode batch adds six source routes with eight QR modes and five barcode
+formats; [contract](code-generators-contract.md). The current fixture corpus has
+22 sets, 605 positive cases and 252 IDs. Final package acceptance remains pending.
+
+The preceding [Developer reference receipt](developer-references-validation.json) records
 246 IDs and 553 passing runtime cases on the signed development app, 231 core
 unit tests, 20 integration tests and 16 focused host tests. Four native
 query/search/copy/save/reopen workflows passed; light/dark forms were reviewed.
@@ -22,7 +26,7 @@ These are scoped development checks, not final installer acceptance.
 
 The earlier [Social and shared UI receipt](utilities-social-validation.json)
 records 209 core unit tests, 15 integration tests and 86 host UI tests, including
-242-form execution sweeps in desktop and narrow layouts. The catalogue contains
+242-form execution sweeps in desktop and narrow layouts. That snapshot contained
 20 fixture sets, 513 positive cases and 242 IDs. GPU inspection found a collapsed
 thread-post preview; the fix passed three focused checks and a reviewed 12-case
 GPU rerun. The Mac debug candidate built successfully and passed all 513 runtime
@@ -120,7 +124,7 @@ on the final release candidate. No new installer is available from this plan.
    backs, unequal-count policies, invalid/bounded input, cancellation, unchanged
    sources and saved-output reopening. Review its light/dark native UI and actual
    file-picker/save behavior. Record fixtures, binary hashes and limitations.
-2. Retain current 242-tool source/core/UI evidence and historical build evidence, the scoped PDF refinement
+2. Retain current 252-tool source/core/UI evidence and historical build evidence, the scoped PDF refinement
    receipt and historical receipts/failures without changing their source scope.
    Complete Design input workflows and validate HTML source-first preview,
    embedded packages, saved edits, local assets, slide fit, document scrolling,

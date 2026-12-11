@@ -6,6 +6,8 @@ process, and synthetic UTF-8 files in one private run directory. Never reads or
 writes the clipboard in the original text-tool modes. Explicit reference-tool
 modes also edit a native query and check row Copy with a complete RAM-only
 pasteboard snapshot/restoration; observed different or later updates are kept.
+Generator modes verify native Generate/Copy and PNG/SVG save/cancel, with bounded
+image validation and synthetic payload expectations. They never run tools by API.
 Identical first updates cannot be attributed through pasteboard APIs alone.
 AppKit panel structure is checked before keyboard input;
 an unfamiliar/localized panel fails explicitly rather than guessing coordinates.
@@ -24,10 +26,13 @@ import re
 import signal
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
+import zlib
 
 from native_ui_helper import Native
 from utilities_native import ROOT, HELPERS, digest, executable
@@ -43,6 +48,114 @@ REFERENCE_CASES = {
     "mime-lookup": {"query": "image/png", "parameters": {},
                     "key": "media_type", "value": "image/png", "copy_label": "Copy type", "copy": "image/png"},
 }
+
+# Independent payload expectations; these cases never call app.utilities.run.
+CODE_CASES = {
+    "qr-generator": {"input": "Polymath café 🧩", "parameters": {"mode": "Text"},
+                     "payload": "Polymath café 🧩", "kind": "qr", "symbology": "QR"},
+    "wifi-qr": {"input": "Lab;Guest", "parameters": {"password": "synthetic:pass", "hidden": "Yes"},
+                "payload": r"WIFI:T:WPA;S:Lab\;Guest;P:synthetic\:pass;H:true;;", "kind": "qr", "symbology": "QR"},
+    "vcard-qr": {"input": "Ada", "parameters": {"last_name": "Lovelace", "email": "ada@example.com"},
+                 "payload": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Lovelace;Ada;;;\r\nFN:Ada Lovelace\r\nEMAIL:ada@example.com\r\nEND:VCARD\r\n",
+                 "kind": "qr", "symbology": "QR"},
+    "barcode-generator": {"input": '<A&B>"', "parameters": {}, "payload": '<A&B>"',
+                          "kind": "barcode", "symbology": "Code128"},
+    "ean-barcode": {"input": "400638133393", "parameters": {"bar_width": "1"},
+                    "payload": "4006381333931", "kind": "barcode", "symbology": "EAN13"},
+    "upc-barcode": {"input": "03600029145", "parameters": {}, "payload": "036000291452",
+                    "kind": "barcode", "symbology": "UPCA"},
+}
+
+
+def validate_code_png(data, artifact, bar_height=110):
+    """Check bounded RGBA PNG CRCs and exact code-region pixels against its matrix.
+
+    Matrix correctness itself requires the separate independent decoder. Barcode
+    label typography is outside this pixel comparison; QR covers the full image.
+    """
+    if len(data) > 8 * 1024**2 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise AssertionError("Invalid or oversized generated PNG")
+    position, chunks, compressed = 8, [], bytearray()
+    width, height = artifact["width"], artifact["height"]
+    if not (0 < width <= 1024 and 0 < height <= 1024):
+        raise AssertionError("Synthetic PNG exceeded the 1024-pixel fixture budget")
+    while position < len(data):
+        if position + 12 > len(data):
+            raise AssertionError("Truncated PNG chunk")
+        length, = struct.unpack_from(">I", data, position)
+        end = position + 12 + length
+        if end > len(data):
+            raise AssertionError("Truncated PNG chunk body")
+        kind = data[position + 4:position + 8]
+        body = data[position + 8:end - 4]
+        crc, = struct.unpack_from(">I", data, end - 4)
+        if zlib.crc32(kind + body) & 0xffffffff != crc:
+            raise AssertionError("PNG chunk CRC mismatch")
+        chunks.append(kind)
+        if kind == b"IHDR" and body != struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0):
+            raise AssertionError("PNG dimensions/encoding differ from the generated image")
+        if kind == b"IDAT":
+            compressed.extend(body)
+        if kind == b"IEND" and (length or end != len(data)):
+            raise AssertionError("Malformed PNG end or trailing bytes")
+        position = end
+    if not chunks or chunks[0] != b"IHDR" or chunks[-1] != b"IEND" or chunks.count(b"IHDR") != 1:
+        raise AssertionError("Missing or duplicate PNG structural chunks")
+    expected_length = height * (width * 4 + 1)
+    inflater = zlib.decompressobj()
+    raw = inflater.decompress(compressed, expected_length + 1)
+    if len(raw) != expected_length or not inflater.eof or inflater.unused_data or inflater.unconsumed_tail:
+        raise AssertionError("PNG decompressed size or stream is invalid")
+    foreground = bytes.fromhex(artifact["foreground"].lstrip("#")) + b"\xff"
+    background = bytes.fromhex(artifact["background"].lstrip("#")) + b"\xff"
+    stride, previous, compared = width * 4, bytearray(width * 4), 0
+    for y in range(height):
+        start = y * (stride + 1)
+        method, row = raw[start], bytearray(raw[start + 1:start + 1 + stride])
+        if method not in range(5):
+            raise AssertionError("Unsupported PNG filter")
+        for i in range(stride):
+            left, above, corner = row[i - 4] if i >= 4 else 0, previous[i], previous[i - 4] if i >= 4 else 0
+            prediction = left + above - corner
+            distances = [abs(prediction - value) for value in (left, above, corner)]
+            paeth = (left, above, corner)[distances.index(min(distances))]
+            row[i] = (row[i] + (0, left, above, (left + above) // 2, paeth)[method]) & 255
+        for x in range(width):
+            if row[x * 4 + 3] != 255:
+                raise AssertionError("PNG contains unexpected transparent pixels")
+            if artifact["kind"] == "barcode" and y >= artifact["offsetY"] + bar_height:
+                continue  # Guards/outlined labels have separate decoder and visual checks.
+            mx = (x - artifact["offsetX"]) // artifact["moduleSize"]
+            my = (y - artifact["offsetY"]) // artifact["moduleSize"] if artifact["kind"] == "qr" else 0
+            inside = y >= artifact["offsetY"] and 0 <= my < len(artifact["rows"])
+            dark = inside and 0 <= mx < len(artifact["rows"][my]) and artifact["rows"][my][mx] == "1"
+            if row[x * 4:x * 4 + 4] != (foreground if dark else background):
+                raise AssertionError(f"PNG code-region pixels differ at ({x}, {y})")
+            compared += 1
+        previous = row
+    return {"width": width, "height": height, "exactPixelsCompared": compared,
+            "scope": "entire QR image" if artifact["kind"] == "qr" else "barcode bars and quiet zones above label region"}
+
+
+def validate_code_svg(data, artifact):
+    if len(data) > 4 * 1024**2 or b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
+        raise AssertionError("Oversized SVG or unexpected XML declarations")
+    root = ET.fromstring(data)
+    if root.tag != "{http://www.w3.org/2000/svg}svg":
+        raise AssertionError("Export is not a standalone SVG")
+    for key in ("width", "height"):
+        if float(root.attrib.get(key, "0").removesuffix("px")) != artifact[key]:
+            raise AssertionError("SVG dimensions differ from the generated image")
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] not in {"svg", "defs", "g", "path", "rect", "circle", "title", "desc"}:
+            raise AssertionError("SVG contains unexpected elements or unoutlined text")
+        for key, value in node.attrib.items():
+            local_key = key.rsplit("}", 1)[-1].lower()
+            if local_key.startswith("on") or local_key in {"href", "style"} or "url(" in value.lower():
+                raise AssertionError("SVG contains external resources or active content")
+    if not any(node.tag.endswith(("}path", "}rect", "}circle")) for node in root.iter()):
+        raise AssertionError("SVG has no image geometry")
+    return {"width": artifact["width"], "height": artifact["height"], "standaloneOutlinedSvg": True}
 
 
 class Accessibility:
@@ -228,10 +341,11 @@ class Accessibility:
         return {"ownedPID": self.pid, "focusedElementStatus": status, "nodes": records}
 
 
-def control_boxes(rows, matches, label):
+def control_boxes(rows, matches, label, exact=False):
     """Restrict phrase matches to complete words in their recognized row."""
     pattern = r"(?<!\w)" + r"\s+".join(map(re.escape, label.split())) + r"(?!\w)"
-    allowed = [row for row in rows if re.search(pattern, row["text"], re.IGNORECASE)]
+    allowed = [row for row in rows if (row["text"].strip().casefold() == label.casefold()
+               if exact else re.search(pattern, row["text"], re.IGNORECASE))]
     return [box for box in matches if any(
         row["x"] - .002 <= box["x"] + box["width"] / 2 <= row["x"] + row["width"] + .002
         and row["y"] - .002 <= box["y"] + box["height"] / 2 <= row["y"] + row["height"] + .002
@@ -264,7 +378,7 @@ def main():
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--helper", type=Path, default=HELPERS / "mobile-native-helper")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/utilities-files-native")
-    parser.add_argument("--tool", choices=("uppercase", "strip-html-tags", "markdown-link-extractor", *REFERENCE_CASES), default="uppercase")
+    parser.add_argument("--tool", choices=("uppercase", "strip-html-tags", "markdown-link-extractor", *REFERENCE_CASES, *CODE_CASES), default="uppercase")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("Native AppKit file-panel acceptance requires macOS")
@@ -278,6 +392,7 @@ def main():
     initial_draft = "Keep this synthetic draft café"
     expected_json = None
     reference = REFERENCE_CASES.get(args.tool)
+    code_case = CODE_CASES.get(args.tool)
     clipboard_guard = None
     extension = "txt"
     if args.tool == "strip-html-tags":
@@ -305,9 +420,11 @@ def main():
               "limitations": ["Requires existing Accessibility, native event and capture permissions; none are requested.",
                               "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
                               "Android URI grants, document providers, lifecycle and touch input are not tested.",
-                              ("Reference Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone."
-                               if reference else "No clipboard content is read or written; only synthetic files are opened."),
-                              "Reference parameters are API seeded; native query editing is tested, not every filter option."]}
+                              ("Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone."
+                               if reference or code_case else "No clipboard content is read or written; only synthetic files are opened."),
+                              "Code fixtures and options are API seeded; Generate, Copy and Save use native input. Reference query editing is native; not every option is tested."]}
+    if code_case:
+        report["limitations"].append("PNG code pixels are compared with the observed generated matrix, not a second encoder. Independent decoding and visual label checks remain separate. SVG is structurally validated; serialized export bytes differ from source because labels are outlined.")
     process, accessibility, panel_active = None, None, False
 
     def call(method, params=None):
@@ -369,17 +486,31 @@ def main():
         report["checks"].append({"name": name, "status": "passed"})
         print(f"PASS: {name}", flush=True)
 
-    def main_control(label):
+    code_scroll_anchor = None
+
+    def main_control(label, exact=False):
+        nonlocal code_scroll_anchor
         if panel_active:
             raise AssertionError("Main-window control requested while a native panel is active")
         native.raise_window()
-        native.shot("main-control-start")
+        _, start_rows = native.shot("main-control-start")
         bounds = native.window["bounds"]
-        native.event("scroll", bounds["X"] + bounds["Width"] * .97,
-                     bounds["Y"] + bounds["Height"] * .65, 0, 1800, "", "pixel")
+        scroll_point = (bounds["X"] + bounds["Width"] * .97,
+                        bounds["Y"] + bounds["Height"] * .65)
+        if code_case:
+            headings = [row for row in start_rows if row["text"].strip().casefold() == "code preview"]
+            if len(headings) == 1:
+                code_scroll_anchor = (dict(bounds), control_point(native.window, headings[0]))
+                report["codeScrollAnchor"] = {"label": "Code preview", "bounds": dict(bounds),
+                                              "point": code_scroll_anchor[1]}
+            if code_scroll_anchor is None or code_scroll_anchor[0] != bounds:
+                raise AssertionError("Code result scrolling requires a visible heading or unchanged owned viewport")
+            # Anchor inside the observed result viewport, not its outer padding.
+            scroll_point = code_scroll_anchor[1]
+        native.event("scroll", *scroll_point, 0, 1800, "", "pixel")
         for attempt in range(8):
             path, rows = native.shot("main-control-locate")
-            matches = control_boxes(rows, json.loads(native.call("ocr-phrase", str(path), label)), label)
+            matches = control_boxes(rows, json.loads(native.call("ocr-phrase", str(path), label)), label, exact)
             if len(matches) == 1:
                 before, box = native.window, matches[0]
                 # Scroll animation can outlast the first captured frame. Wait
@@ -389,7 +520,7 @@ def main():
                     if time.monotonic() >= settling_deadline:
                         raise AssertionError("Control stabilization exceeded 10 seconds; no click posted")
                     fresh_path, fresh_rows = native.shot("main-control-confirm")
-                    fresh_matches = control_boxes(fresh_rows, json.loads(native.call("ocr-phrase", str(fresh_path), label)), label)
+                    fresh_matches = control_boxes(fresh_rows, json.loads(native.call("ocr-phrase", str(fresh_path), label)), label, exact)
                     if len(fresh_matches) != 1:
                         raise AssertionError(f"Control is no longer uniquely visible: {label}; no click posted")
                     if time.monotonic() >= settling_deadline:
@@ -416,9 +547,9 @@ def main():
                 return
             if len(matches) > 1:
                 raise AssertionError(f"Ambiguous visible control: {label}")
-            bounds = native.window["bounds"]
-            native.event("scroll", bounds["X"] + bounds["Width"] * .97,
-                         bounds["Y"] + bounds["Height"] * .65, 0, -300, "", "pixel")
+            if native.window["bounds"] != bounds:
+                raise AssertionError("Owned viewport changed before scrolling; no input posted")
+            native.event("scroll", *scroll_point, 0, -300, "", "pixel")
         raise AssertionError(f"Native control was not reachable: {label}")
 
     def panel_event(kind, *values):
@@ -467,7 +598,7 @@ def main():
             time.sleep(.15)
         raise AssertionError("Import showed neither a recognized replacement confirmation nor an owned Open panel")
 
-    def choose_path(path, action):
+    def choose_path(path, action, filename=None):
         if not accessibility.panel(action):
             raise AssertionError("Expected native file panel before path entry")
         panel_event("keymod", 5, "cmd+shift")  # Command-Shift-G
@@ -484,7 +615,7 @@ def main():
             # The Save panel's default filename is deliberately kept. Both its
             # destination folder and filename must be visible before accepting.
             wait(lambda: accessibility.panel_contains("Save", path.name), "synthetic destination folder")
-            wait(lambda: accessibility.panel_contains("Save", destination.name), "expected export filename")
+            wait(lambda: accessibility.panel_contains("Save", filename or destination.name), "expected export filename")
         if not accessibility.panel(action):
             raise AssertionError("Native file panel disappeared before explicit acceptance")
         panel_event("keymod", 36, "")
@@ -524,6 +655,65 @@ def main():
         native.shot("imported-result")
         mark("native-import-and-run")
 
+    def run_code_checks():
+        nonlocal panel_active, clipboard_guard
+        parameters = ({"scale": "4", "shape": "Square"} if code_case["kind"] == "qr" else {})
+        parameters.update(code_case["parameters"])
+        call("app.utilities.open", {"id": args.tool, "input": code_case["input"], "parameters": parameters})
+        main_control("Generate code", exact=True)
+        generated = wait(finished, "native generated code")
+        artifact = json.loads(generated["output"])
+        for key in ("payload", "kind", "symbology"):
+            if artifact.get(key) != code_case[key]:
+                raise AssertionError(f"Generated code differs from independent {key} expectation")
+        if artifact.get("tool") != args.tool or artifact.get("schemaVersion") != 1:
+            raise AssertionError("Unexpected generated artifact identity")
+        artifact_path = output / "generated-artifact.json"
+        artifact_path.write_text(generated["output"], encoding="utf-8")
+        report["generatedArtifact"] = {"path": str(artifact_path), "sha256": digest(artifact_path)}
+        mark("native-generate-code-independent-payload")
+        native.shot("generated-code")
+        main_control("Encoded content")
+        from native_clipboard_guard import ClipboardGuard
+        clipboard_guard = ClipboardGuard(code_case["payload"])
+        clipboard_guard.ready()
+        main_control("Copy content")
+        report["clipboardCheck"] = clipboard_guard.finish()
+        mark("native-code-copy-exact-content-and-clipboard-restoration")
+
+        before = call("app.utilities.inspect")
+        main_control("Save PNG")
+        panel_active = True
+        wait(lambda: accessibility.panel("Save"), "owned PNG Save panel for cancellation")
+        panel_event("keymod", 53, "")
+        after = complete_panel()
+        for key in ("selected", "output", "extension", "error", "unsaved"):
+            if after.get(key) != before.get(key):
+                raise AssertionError(f"Cancelling code export changed {key}")
+        if any((output / f"{args.tool}.{suffix}").exists() for suffix in ("png", "svg")):
+            raise AssertionError("Cancelled export unexpectedly wrote an image in the destination")
+        mark("native-code-save-cancel-preserves-result-and-state")
+
+        for extension, label in (("png", "Save PNG"), ("svg", "Save SVG")):
+            target = output / f"{args.tool}.{extension}"
+            if target.exists():
+                raise AssertionError("Synthetic code destination must not already exist")
+            main_control(label)
+            panel_active = True
+            wait(lambda: accessibility.panel("Save"), "owned code image Save panel")
+            choose_path(output, "Save", target.name)
+            saved = complete_panel()
+            if saved.get("output") != generated["output"]:
+                raise AssertionError("Saving a code image changed the generated result")
+            if not target.is_file() or target.is_symlink() or target.stat().st_size > 8 * 1024**2:
+                raise AssertionError("Missing, linked or oversized generated image")
+            data = target.read_bytes()
+            validation = validate_code_png(data, artifact) if extension == "png" else validate_code_svg(data, artifact)
+            report.setdefault("codeExports", []).append({"format": extension, "path": str(target),
+                "sha256": digest(target), "bytes": len(data), **validation})
+            mark(f"native-code-save-{extension}-integrity")
+        native.shot("code-export-completed")
+
 
     env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "LANG", "LC_CTYPE") if key in os.environ}
     env.update(POLYMATH_NO_PREFS="1", PDFCRAFT_SYSTEM_FONTS="0", POLYMATH_DATA_DIR=str(output / "app-data"))
@@ -540,7 +730,9 @@ def main():
         if stat.S_IMODE(endpoint.stat().st_mode) != 0o600:
             raise AssertionError("Discovery file is not private")
         accessibility = Accessibility(process.pid)
-        if reference:
+        if code_case:
+            run_code_checks()
+        elif reference:
             # A unique seeded query locates the actual edit control without
             # guessing a coordinate from its label. Only subsequent typing is
             # used to supply the tested query; no API mutation follows it.
@@ -567,29 +759,30 @@ def main():
         else:
             run_text_import_checks()
 
-        if destination.exists():
-            raise AssertionError("Synthetic export destination must not already exist")
-        main_control("Save result")
-        panel_active = True
-        wait(lambda: accessibility.panel("Save"), "owned native Save sheet")
-        choose_path(output, "Save")
-        complete_panel()
-        if not destination.is_file() or destination.read_bytes() != expected:
-            raise AssertionError("Exported bytes differ from the complete result")
-        mark("native-export-exact-utf8")
+        if not code_case:
+            if destination.exists():
+                raise AssertionError("Synthetic export destination must not already exist")
+            main_control("Save result")
+            panel_active = True
+            wait(lambda: accessibility.panel("Save"), "owned native Save sheet")
+            choose_path(output, "Save")
+            complete_panel()
+            if not destination.is_file() or destination.read_bytes() != expected:
+                raise AssertionError("Exported bytes differ from the complete result")
+            mark("native-export-exact-utf8")
 
-        # Reopen through an injective byte encoding; JSON is output, not input.
-        call("app.utilities.open", {"id": "base64", "input": "", "parameters": {}})
-        open_import()
-        choose_path(destination, "Open")
-        complete_panel()
-        main_control("Run tool")
-        if wait(finished, "reopened result")["output"].encode("ascii") != base64.b64encode(expected):
-            raise AssertionError("Reopened export differs from its original result")
-        if source.read_bytes() != source_bytes:
-            raise AssertionError("Import altered the source fixture")
-        mark("native-reopen-integrity-and-source-unchanged")
-        native.shot("reopened-result")
+            # Reopen through an injective byte encoding; JSON is output, not input.
+            call("app.utilities.open", {"id": "base64", "input": "", "parameters": {}})
+            open_import()
+            choose_path(destination, "Open")
+            complete_panel()
+            main_control("Run tool")
+            if wait(finished, "reopened result")["output"].encode("ascii") != base64.b64encode(expected):
+                raise AssertionError("Reopened export differs from its original result")
+            if source.read_bytes() != source_bytes:
+                raise AssertionError("Import altered the source fixture")
+            mark("native-reopen-integrity-and-source-unchanged")
+            native.shot("reopened-result")
         report["status"] = "passed"
     except Exception as error:
         report.update(status="failed", error=str(error), nativePanelActive=panel_active)

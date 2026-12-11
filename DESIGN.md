@@ -391,3 +391,5 @@ form, Android rendering or physical touch behavior. See the
 The ten newest forms on the 198-tool candidate were also checked at 320×640 in
 both themes. The resulting minimum-height fix keeps long results readable in
 long forms. See the [latest-form receipt](docs/testing/utilities-198-native-receipt.json).
+
+Code generators use a contextual content selector, labeled inputs and a separate Appearance and size group. Keep a stable preview beside desktop controls; stack and scroll the panes in narrow layouts. Provide explicit Generate, Save PNG and Save SVG actions. Collapse encoded content until requested, especially WiFi credentials. Preview fitting must preserve the export dimensions and quiet zone. Clear stale images on input changes while retaining hidden mode drafts.

@@ -702,6 +702,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "barcoders"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a3826fb6e98ec72c0c0db8c9a40af4932d16793021027469857e84c1b50a1e8f"
+
+[[package]]
 name = "base16ct"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10174,6 +10180,7 @@ name = "polymath-local-tools"
 version = "0.1.0"
 dependencies = [
  "aes-gcm",
+ "barcoders",
  "base64 0.22.1",
  "craft-sniff 0.1.0",
  "csv",
@@ -10181,6 +10188,7 @@ dependencies = [
  "hmac 0.12.1",
  "html5ever",
  "pulldown-cmark",
+ "qrcodegen",
  "quick-xml 0.38.4",
  "regex",
  "roxmltree 0.20.0",
@@ -10514,6 +10522,12 @@ checksum = "7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001"
 dependencies = [
  "bytemuck",
 ]
+
+[[package]]
+name = "qrcodegen"
+version = "1.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4339fc7a1021c9c1621d87f5e3505f2805c8c105420ba2f2a4df86814590c142"
 
 [[package]]
 name = "quick-error"

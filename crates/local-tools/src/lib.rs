@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 mod business;
 mod business_metrics;
+mod code_generators;
 mod data;
 mod design_generators;
 mod developer;
@@ -27,6 +28,7 @@ mod text_codecs;
 mod text_extra;
 mod xml;
 
+pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
 pub use developer_references::{MAX_MIME_PREFIX_BYTES, inspect_mime_bytes};
 
 pub type Parameters = BTreeMap<String, String>;
@@ -123,6 +125,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(markdown_links::TOOLS)
         .chain(social::TOOLS)
         .chain(developer_references::TOOLS)
+        .chain(code_generators::TOOLS)
 }
 
 pub fn find(id: &str) -> Option<&'static Tool> {
@@ -196,6 +199,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         social::run(id, input, params)
     } else if html_text::TOOLS.iter().any(|t| t.id == id) {
         html_text::run(id, input, params)
+    } else if code_generators::TOOLS.iter().any(|t| t.id == id) {
+        code_generators::run(id, input, params)
     } else if developer_references::TOOLS.iter().any(|t| t.id == id) {
         developer_references::run(id, input, params)
     } else {

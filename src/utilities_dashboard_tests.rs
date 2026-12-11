@@ -93,44 +93,89 @@ fn dashboard_categories_are_real_and_launch_the_selected_tool() {
 #[test]
 fn dashboard_desktop_uses_one_navigation_and_keeps_categories_near_search() {
     for dark in [false, true] {
-        let harness = fixture(1100.0, 780.0, false, dark);
-        assert!(harness.query_by_label("Favorites only").is_none());
-        assert!(harness.query_by_label("Recent tools").is_none());
-        assert!(harness.query_by_label("Work with files").is_none());
-        for label in [
-            "Favorites",
-            "Recently used",
-            "PDF Tools",
-            "Images",
-            "Video",
-            "Compress",
-        ] {
+        for zoom in [1.0, 1.25] {
+            let mut harness = fixture(1100.0, 780.0, false, dark);
+            harness.ctx.set_zoom_factor(zoom);
+            harness.run_steps(1);
+            harness.set_size(vec2(1100.0, 780.0));
+            harness.run_steps(3);
+            assert!(harness.query_by_label("Favorites only").is_none());
+            assert!(harness.query_by_label("Recent tools").is_none());
+            assert!(harness.query_by_label("Work with files").is_none());
+            for label in [
+                "Favorites",
+                "Recently used",
+                "PDF Tools",
+                "Images",
+                if cfg!(target_os = "android") {
+                    "Video"
+                } else {
+                    "Media tools"
+                },
+                "Compress",
+            ] {
+                assert!(
+                    harness
+                        .query_by_role_and_label(Role::Button, label)
+                        .is_some(),
+                    "Missing navigation button: {label}"
+                );
+            }
+            let title = harness.get_by_label("Tool library").rect();
+            let search = harness
+                .get_by_role_and_label(Role::TextInput, "Search tools")
+                .rect();
             assert!(
-                harness
-                    .query_by_role_and_label(Role::Button, label)
-                    .is_some()
+                search.left() > title.right(),
+                "Wide search belongs beside the title"
             );
+            assert!(harness.ctx.content_rect().contains_rect(search));
+            let text = harness
+                .get_by_role_and_label(Role::Button, "Browse Text")
+                .rect();
+            let data = harness
+                .get_by_role_and_label(Role::Button, "Browse Data")
+                .rect();
+            let category_heading = harness.get_by_label("Browse categories").rect();
+            // The first viewport includes the document launcher as well as categories.
+            // Measure adjacency to that real content, not an obsolete absolute y offset.
+            #[cfg(not(target_os = "android"))]
+            {
+                let documents = harness
+                    .get_by_role_and_label(
+                        Role::Button,
+                        "Business documents\nInvoices, quotes, receipts and shipping documents",
+                    )
+                    .rect();
+                assert!(
+                    documents.top() >= search.bottom(),
+                    "Document launcher must follow search: {documents:?}, {search:?}"
+                );
+                assert!(
+                    documents.bottom() <= category_heading.top(),
+                    "Categories must follow the document launcher: {documents:?}, {category_heading:?}"
+                );
+                assert!(harness.ctx.content_rect().contains_rect(documents));
+            }
+            let gap = text.top() - category_heading.bottom();
+            assert!(
+                gap >= 0.0 && gap <= category_heading.height() * 1.5,
+                "Category cards must sit directly beneath their heading: gap={gap}, heading={category_heading:?}, card={text:?}"
+            );
+            assert!(
+                harness.ctx.content_rect().contains_rect(text),
+                "First Text category card must be fully visible without scrolling: {text:?}"
+            );
+            assert!(
+                harness.ctx.content_rect().contains_rect(data),
+                "First Data category card must be fully visible without scrolling: {data:?}"
+            );
+            assert!(
+                (text.top() - data.top()).abs() < 0.5,
+                "First category row must align"
+            );
+            assert!((text.height() - data.height()).abs() < 0.5);
         }
-        let title = harness.get_by_label("Tool library").rect();
-        let search = harness
-            .get_by_role_and_label(Role::TextInput, "Search tools")
-            .rect();
-        assert!(
-            search.left() > title.right(),
-            "Wide search belongs beside the title"
-        );
-        assert!(harness.ctx.content_rect().contains_rect(search));
-        let text = harness
-            .get_by_role_and_label(Role::Button, "Browse Text")
-            .rect();
-        let data = harness
-            .get_by_role_and_label(Role::Button, "Browse Data")
-            .rect();
-        assert!(
-            text.top() < 200.0,
-            "The library should begin with useful categories"
-        );
-        assert!((text.height() - data.height()).abs() < 0.5);
     }
 }
 

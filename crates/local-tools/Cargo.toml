@@ -27,3 +27,5 @@ pulldown-cmark = { version = "=0.13.6", default-features = false }
 twitter-text = "=0.3.1"
 twitter_text_config = "=0.3.1"
 craft-sniff = { path = "../../../framework/craft-libs/crates/sniff" }
+qrcodegen = "=1.8.0"
+barcoders = { version = "=2.0.0", default-features = false }

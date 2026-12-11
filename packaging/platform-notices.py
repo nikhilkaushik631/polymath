@@ -117,6 +117,43 @@ gif_destination = destination / 'gif-dependencies'
 gif_destination.mkdir(parents=True, exist_ok=True)
 (gif_destination / 'manifest.json').write_text(json.dumps({'packages': gif_notices}, indent=2) + '\n')
 
+# QR/barcode encoders are dependency-free with the selected feature sets.
+# Copy notices from their exact locked versions, not the newest cached checkout.
+code_notices = []
+for name in ('qrcodegen', 'barcoders'):
+    packages = [p for p in locked['package'] if p['name'] == name]
+    if len(packages) != 1:
+        raise SystemExit(f'Missing or ambiguous code encoder: {name}')
+    package = packages[0]
+    if package.get('dependencies') or package.get('source') != 'registry+https://github.com/rust-lang/crates.io-index':
+        raise SystemExit(f'Review changed code encoder dependencies: {name}')
+    sources = sorted(registry.glob(f"*/{name}-{package['version']}"))
+    if not sources:
+        raise SystemExit(f'Missing cached code encoder license: {name}')
+    licenses = [(p.name, p.read_bytes()) for p in sources[0].glob('LICENSE*') if p.is_file()]
+    if not licenses and name == 'qrcodegen':
+        # This crate publishes its complete MIT notice in the source header.
+        with (sources[0] / 'src/lib.rs').open('rb') as stream:
+            header = stream.read(4096)
+        end = header.find(b'*/')
+        if not header.startswith(b'/*') or end < 0 or b'Permission is hereby granted' not in header[:end]:
+            raise SystemExit('Review changed qrcodegen source-header license.')
+        licenses = [('LICENSE-source-header.txt', header[:end + 2] + b'\n')]
+    if not licenses:
+        raise SystemExit(f'Missing code encoder license: {name}')
+    records = []
+    for filename, data in licenses:
+        if len(data) > 128 * 1024:
+            raise SystemExit(f'Code encoder license exceeds review bound: {name}')
+        target = destination / 'code-encoders' / f"{name}-{package['version']}" / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        records.append({'file': str(target.relative_to(destination)), 'sha256': hashlib.sha256(data).hexdigest()})
+    code_notices.append({'name': name, 'version': package['version'],
+                         'source': package['source'], 'packageChecksum': package['checksum'],
+                         'licenses': records})
+(destination / 'code-encoders' / 'manifest.json').write_text(json.dumps({'packages': code_notices}, indent=2) + '\n')
+
 if args.target == "windows":
     # Print integrations use several pinned revisions. Copy the licenses from
     # exactly those checkouts rather than whichever revision was cached last.

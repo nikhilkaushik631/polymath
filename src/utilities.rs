@@ -31,6 +31,12 @@ mod reference;
 #[path = "utilities_mime_file.rs"]
 mod mime_file;
 
+#[path = "utilities_code_export.rs"]
+mod code_export;
+
+#[path = "utilities_codes.rs"]
+mod codes;
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Preferences {
@@ -50,6 +56,7 @@ struct Session {
     confirm_clear: bool,
     confirm_import: bool,
     reference: reference::State,
+    codes: codes::State,
     pending_mime_file: Option<std::path::PathBuf>,
 }
 
@@ -70,6 +77,7 @@ impl Session {
         self.note = None;
         self.unsaved = true;
         self.reference = reference::State::default();
+        self.codes = codes::State::default();
         self.pending_mime_file = None;
     }
 }
@@ -794,6 +802,50 @@ impl Utilities {
         }
     }
 
+    fn export_code(
+        &mut self,
+        ctx: &egui::Context,
+        frame: &eframe::Frame,
+        id: &'static str,
+        format: codes::Export,
+    ) {
+        let Some(output) = self
+            .sessions
+            .get(id)
+            .and_then(|session| session.output.clone())
+        else {
+            return;
+        };
+        #[cfg(target_os = "android")]
+        {
+            let _ = frame;
+            self.spawn(ctx, id, move || {
+                let bytes = format.bytes(&output.text)?;
+                android_export_bytes(id, format.extension(), format.mime(), &bytes)
+            });
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let dialog = rfd::AsyncFileDialog::new()
+                .set_parent(frame)
+                .set_title("Save generated code")
+                .set_file_name(format!("{id}.{}", format.extension()))
+                .add_filter("Code image", &[format.extension()]);
+            self.spawn(ctx, id, move || {
+                let Some(file) = pollster::block_on(dialog.save_file()) else {
+                    return Ok(None);
+                };
+                let bytes = format.bytes(&output.text)?;
+                let path = file
+                    .path()
+                    .to_str()
+                    .ok_or("Choose a destination with a Unicode filename.")?;
+                lightcraft_engine::export::write_file(path, &bytes)?;
+                Ok(Some(Event::Saved))
+            });
+        }
+    }
+
     pub fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool, mobile: bool) {
         self.design_preview_visible = false;
         self.design_canvas = None;
@@ -966,6 +1018,7 @@ impl Utilities {
         let mut inspect_mime_file = false;
         let mut dropped_mime_file = None;
         let mut export = false;
+        let mut code_export = None;
         let mut open_contrast = false;
         let mut secure_copy = None;
         let mut open_scalar_inspector = false;
@@ -999,7 +1052,7 @@ impl Utilities {
         let side_result = !compact
             && !mobile
             && body_rect.width() >= 760.0
-            && has_output
+            && (has_output || codes::supports(tool.id))
             && !reference::supports(tool.id);
         // Independently clipped form/result regions cannot cover the persistent footer.
         ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
@@ -1023,21 +1076,24 @@ impl Utilities {
                 data.insert_temp(egui::Id::unique(("utility-result-panel",tool.id)),panel.response.rect);
                 if design_generator(tool.id){data.insert_temp(egui::Id::unique(("utility-design-panel",tool.id)),panel.response.rect);}
             });
-        } else if design_generator(tool.id) {
+        } else if design_generator(tool.id) || codes::supports(tool.id) {
             let available = ui.available_height().max(0.0);
             let has_output = self.sessions.get(tool.id).is_some_and(|session| session.output.is_some());
             // Empty/stale results need only a notice, not a reserved native canvas.
             // Keep separate size memory so editing never overwrites a user's
             // chosen result-pane height. Compact and desktop sizes are independent.
             let panel = if has_output {
-                let max_height = (available - 160.0).max(60.0);
-                let min_height: f32 = if compact && tool.id == "css-button-generator" && self.design_view == DesignView::Preview {
+                // Code content selectors and the primary editor must remain visible
+                // above a generated preview, including at 125% display scale.
+                let code_form = codes::supports(tool.id);
+                let max_height = (available - if code_form { 360.0 } else { 160.0 }).max(60.0);
+                let min_height: f32 = if code_form { 160.0 } else if compact && tool.id == "css-button-generator" && self.design_view == DesignView::Preview {
                     320.0 // wrapped action rows, contrast feedback and a usable preview
                 } else if compact { 220.0 } else { 160.0 };
                 let min_height = min_height.min(max_height);
                 egui::Panel::bottom(("utilities-design-result", tool.id, compact))
                     .resizable(true)
-                    .default_size((available * 0.55).clamp(min_height, max_height))
+                    .default_size((available * if code_form { 0.40 } else { 0.55 }).clamp(min_height, max_height))
                     .min_size(min_height)
                     .max_size(max_height)
             } else {
@@ -1084,16 +1140,25 @@ impl Utilities {
                 }
                 let Some(session) = self.sessions.get_mut(tool.id) else { return };
                 ui.add_enabled_ui(!busy, |ui| {
+                    if codes::supports(tool.id) {
+                        if let Some(field) = tool.fields.iter().find(|field| field.key == codes::selector(tool.id)) {
+                            tool_option_ui(ui, tool, field, session, mobile, 0.0);
+                            ui.add_space(8.0);
+                        }
+                    }
                     if !tool.input_label.is_empty() {
+                        let input_label = codes::input_label(tool, &session.parameters);
+                        let input_hint = codes::input_hint(tool, &session.parameters);
+                        let single_line = if codes::supports(tool.id) { !codes::multiline(tool.id, &session.parameters) } else { form_style::single_line_input(tool) };
                         let label = if reference::supports(tool.id) {
                             ui.label(form_style::weighted(ui,tool.input_label,12.0,true).color(colors.muted))
-                        } else { form_style::section_heading(ui, tool.input_label, dark) };
+                        } else { form_style::section_heading(ui, input_label, dark) };
                         let input_id = ui.make_persistent_id((tool.id, "input"));
                         let input_preview_id = ui.make_persistent_id((tool.id, "input-preview"));
                         let reveal_input = ui.input(|input| [input_id, input_preview_id].iter().any(|id|
                             input.has_accesskit_action_request(*id, egui::accesskit::Action::ScrollIntoView)));
                         let input_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "input-scroll")).max_height(220.0);
-                        let input_scroll = if reference::supports(tool.id) {input_scroll.min_scrolled_height(0.0)} else {input_scroll};
+                        let input_scroll = if reference::supports(tool.id) || codes::supports(tool.id) {input_scroll.min_scrolled_height(0.0)} else {input_scroll};
                         let input_scroll = input_scroll.show(ui, |ui| {
                             if session.input.len() > PREVIEW_BYTES {
                                 let mut excerpt = preview(&session.input);
@@ -1105,16 +1170,16 @@ impl Utilities {
                                 let previous = session.input.clone();
                                 let limit = input_editor_limit(tool.id);
                                 let mut buffer = BoundedText { text: &mut session.input, limit, rejected: false };
-                                let response = if form_style::single_line_input(tool) {
+                                let response = if single_line {
                                     ui.add_sized([ui.available_width(), if mobile { 48.0 } else { 36.0 }],
                                         egui::TextEdit::singleline(&mut buffer)
-                                            .id(input_id).hint_text(tool.input_hint)
+                                            .id(input_id).hint_text(input_hint)
                                             .font(form_style::input_font(ui,tool)).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                                 } else {
                                     ui.add(egui::TextEdit::multiline(&mut buffer)
-                                        .id(input_id).hint_text(tool.input_hint)
+                                        .id(input_id).hint_text(input_hint)
                                         .font(form_style::input_font(ui,tool))
-                                        .desired_rows(form_style::input_rows(tool, mobile))
+                                        .desired_rows(if codes::supports(tool.id) { 4 } else { form_style::input_rows(tool, mobile) })
                                         .desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                                 };
                                 input_outline(ui, &response, dark);
@@ -1137,7 +1202,7 @@ impl Utilities {
                             ui.scroll_to_rect_animation(input_scroll.inner_rect, Some(egui::Align::Center), egui::style::ScrollAnimation::none());
                         }
                         form_style::input_swatch(ui, tool, &session.input, dark);
-                        if !reference::supports(tool.id) && (!design_generator(tool.id) || matches!(tool.id, "mesh-gradient-generator" | "css-blob-generator")) {
+                        if !reference::supports(tool.id) && !codes::supports(tool.id) && (!design_generator(tool.id) || matches!(tool.id, "mesh-gradient-generator" | "css-blob-generator")) {
                         ui.horizontal_wrapped(|ui| {
                             if form_style::secondary_button(ui, "Import text file", dark, mobile).clicked() {
                                 if session.unsaved { session.confirm_import = true; }
@@ -1178,10 +1243,12 @@ impl Utilities {
                             }
                         });
                     }
-                    let fields: Vec<_> = tool.fields.iter().filter(|field| {
+                    let mut fields: Vec<_> = tool.fields.iter().filter(|field| {
                         design_field_visible(tool.id, field.key, &session.parameters)
                             && form_style::field_visible(tool, field.key, &session.parameters)
+                            && codes::field_visible(tool.id, field.key, &session.parameters)
                     }).collect();
+                    if codes::supports(tool.id) { fields.sort_by_key(|field| codes::appearance_field(field.key)); }
                     if !fields.is_empty() {
                         if reference::supports(tool.id) && ui.available_width() >= 600.0 {
                             ui.add_space(4.0);
@@ -1192,7 +1259,7 @@ impl Utilities {
                             });
                         } else {
                         ui.add_space(if reference::supports(tool.id) { 4.0 } else { 16.0 });
-                        if !reference::supports(tool.id) {
+                        if !reference::supports(tool.id) && !codes::supports(tool.id) {
                         form_style::section_heading(ui, "Options", dark);
                         ui.add_space(4.0);
                         }
@@ -1200,7 +1267,7 @@ impl Utilities {
                             let mut index = 0;
                             while index < fields.len() {
                                 let field = fields[index];
-                                if let Some(group) = design_field_group(tool.id, field.key) {
+                                if let Some(group) = design_field_group(tool.id, field.key).or_else(|| codes::field_group(tool.id, field.key)) {
                                     ui.add_space(4.0);
                                     if index>0 {ui.separator();}
                                     ui.label(form_style::weighted(ui,group,12.0,true).color(colors.muted));
@@ -1210,7 +1277,7 @@ impl Utilities {
                                         && matches!(field.kind,FieldKind::Number) && matches!(fields[index+1].kind,FieldKind::Number)))
                                     && !matches!(field.kind, FieldKind::Multiline)
                                     && !matches!(fields[index + 1].kind, FieldKind::Multiline)
-                                    && design_field_group(tool.id, fields[index + 1].key).is_none();
+                                    && design_field_group(tool.id, fields[index + 1].key).or_else(|| codes::field_group(tool.id, fields[index + 1].key)).is_none();
                                 if pair {
                                     let width = (ui.available_width() - ui.spacing().item_spacing.x) * 0.5;
                                     let label_height = [form_style::field_label(tool, field, &session.parameters), form_style::field_label(tool, fields[index + 1], &session.parameters)].iter().map(|label| {
@@ -1251,7 +1318,7 @@ impl Utilities {
                     if error.len() > PREVIEW_BYTES { ui.label("Error message shortened to keep the interface responsive."); }
                 }
                 if let Some(note) = &session.note { ui.label(RichText::new(note).color(colors.muted)); }
-                if !design_generator(tool.id) && !side_result {
+                if !design_generator(tool.id) && !codes::supports(tool.id) && !side_result {
                     ui.add_space(if reference::supports(tool.id) { 4.0 } else { 16.0 });
                     (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy);
                 }
@@ -1263,7 +1330,15 @@ impl Utilities {
         if let Some(rect)=result_region {
             ui.scope_builder(egui::UiBuilder::new().id_salt(("utility-result-content",tool.id,side_result)).max_rect(rect),|ui|{
                 ui.set_clip_rect(ui.clip_rect().intersect(rect));
-                if design_generator(tool.id) {
+                if codes::supports(tool.id) {
+                    if let Some(session) = self.sessions.get_mut(tool.id) {
+                        egui::ScrollArea::vertical().id_salt(("code-result",tool.id)).auto_shrink([false,false]).show(ui, |ui| {
+                            let action = session.codes.show(ui,session.output.as_ref().map(|output|output.text.as_str()),dark,mobile,busy,rect.height()-150.0);
+                            code_export = action.export;
+                            if let Some(text) = action.copy { secure_copy = Some((text,false)); }
+                        });
+                    }
+                } else if design_generator(tool.id) {
                     (export,open_contrast)=self.design_result_ui(ui,tool,dark,busy,mobile);
                 } else if let Some(session)=self.sessions.get_mut(tool.id) {
                     egui::ScrollArea::vertical().id_salt(("utility-result-side-scroll",tool.id)).auto_shrink([false,false]).show(ui,|ui|{
@@ -1373,6 +1448,9 @@ impl Utilities {
         }
         if export {
             self.export(ui.ctx(), frame, tool.id);
+        }
+        if let Some(format) = code_export {
+            self.export_code(ui.ctx(), frame, tool.id, format);
         }
         if open_contrast && let Err(error) = self.select("contrast-checker") {
             if let Some(session) = self.sessions.get_mut(tool.id) {
@@ -1488,19 +1566,23 @@ fn tool_option_ui(
             scroll.inner.changed()
         }
         FieldKind::Text | FieldKind::Number | FieldKind::Secret => {
-            let response = ui.add_sized(
-                [ui.available_width(), if mobile { 48.0 } else { 36.0 }],
-                egui::TextEdit::singleline(&mut buffer)
-                    .id_salt((tool.id, field.key))
-                    .password(matches!(field.kind, FieldKind::Secret))
-                    .margin(vec2(10.0, 8.0))
-                    .background_color(ui_kit::chrome(ui.visuals().dark_mode).surface)
-                    .desired_width(ui.available_width()),
-            );
-            input_outline(ui, &response, ui.visuals().dark_mode);
-            let changed = response.changed();
-            response.labelled_by(label.id);
-            changed
+            if codes::supports(tool.id) && matches!(field.key, "foreground" | "background") {
+                codes::color_control(ui, tool.id, field, label.id, &mut buffer, mobile)
+            } else {
+                let response = ui.add_sized(
+                    [ui.available_width(), if mobile { 48.0 } else { 36.0 }],
+                    egui::TextEdit::singleline(&mut buffer)
+                        .id_salt((tool.id, field.key))
+                        .password(matches!(field.kind, FieldKind::Secret))
+                        .margin(vec2(10.0, 8.0))
+                        .background_color(ui_kit::chrome(ui.visuals().dark_mode).surface)
+                        .desired_width(ui.available_width()),
+                );
+                input_outline(ui, &response, ui.visuals().dark_mode);
+                let changed = response.changed();
+                response.labelled_by(label.id);
+                changed
+            }
         }
     };
     if buffer.rejected {
@@ -1768,6 +1850,8 @@ fn standard_result_ui(
 fn run_label(id: &str) -> &'static str {
     if reference::supports(id) {
         "Search references"
+    } else if codes::supports(id) {
+        "Generate code"
     } else {
         "Run tool"
     }
@@ -1775,6 +1859,7 @@ fn run_label(id: &str) -> &'static str {
 
 fn sensitive_tool(tool: &Tool) -> bool {
     tool.category == "Security"
+        || codes::supports(tool.id)
         || matches!(
             tool.id,
             "curl-generator" | "fetch-generator" | "axios-generator" | "httpie-generator"
@@ -1967,22 +2052,32 @@ fn android_import() -> Result<Option<Event>, String> {
 
 #[cfg(target_os = "android")]
 fn android_export(id: &str, output: &Output) -> Result<Option<Event>, String> {
+    let mime = match output.extension {
+        "json" => "application/json",
+        "csv" => "text/csv",
+        "html" => "text/html",
+        "svg" => "image/svg+xml",
+        _ => "text/plain",
+    };
+    android_export_bytes(id, output.extension, mime, output.text.as_bytes())
+}
+
+#[cfg(target_os = "android")]
+fn android_export_bytes(
+    id: &str,
+    extension: &str,
+    mime: &str,
+    bytes: &[u8],
+) -> Result<Option<Event>, String> {
     let root = polymath_android_platform::files_dir().ok_or("Android storage is unavailable")?;
     let mut random = [0_u8; 8];
     getrandom::fill(&mut random).map_err(|error| error.to_string())?;
     let suffix: String = random.iter().map(|byte| format!("{byte:02x}")).collect();
     let directory = root.join("utility-exports").join(suffix);
     std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
-    let path = directory.join(format!("{id}.{}", output.extension));
+    let path = directory.join(format!("{id}.{extension}"));
     let result = (|| {
-        std::fs::write(&path, output.text.as_bytes()).map_err(|error| error.to_string())?;
-        let mime = match output.extension {
-            "json" => "application/json",
-            "csv" => "text/csv",
-            "html" => "text/html",
-            "svg" => "image/svg+xml",
-            _ => "text/plain",
-        };
+        std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
         let reply = polymath_android_platform::request(
             "export",
             serde_json::json!({

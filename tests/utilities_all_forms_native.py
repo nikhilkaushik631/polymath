@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check native Run buttons for all 246 Utilities, or an explicit subset.
+"""Check native Run buttons for all 252 Utilities, or an explicit subset.
 
 Inputs/options are supplied through the owned candidate's API; execution uses
 only a real native pointer click on the visible primary Run/Search button. This does not
@@ -31,7 +31,9 @@ from utilities_catalogue_smoke import (
 )
 
 HELPERS = ROOT / "artifacts/mobile-shell-native"
-SAFE_REPRESENTATIVES = {
+CODE_GENERATORS = {"qr-generator", "wifi-qr", "vcard-qr", "barcode-generator", "ean-barcode", "upc-barcode"}
+
+SAFE_REPRESENTATIVES = {*CODE_GENERATORS,
     "uppercase", "json-formatter", "percentile-calculator",
     "url-parser", "date-calculator", "xml-formatter",
     "conversion-rate", "revenue-calculator", "binary-converter",
@@ -446,7 +448,8 @@ def main():
             require(state.get("selected") == tool_id and state.get("running") is False
                     and state.get("output") is None and state.get("error") is None,
                     "Fresh form was not prepared without execution")
-            detail.update(native.click_run("Search references" if tool_id in {"ascii-table", "http-status", "http-headers-reference", "mime-lookup"} else "Run tool"))
+            label = "Generate code" if tool_id in CODE_GENERATORS else "Search references" if tool_id in {"ascii-table", "http-status", "http-headers-reference", "mime-lookup"} else "Run tool"
+            detail.update(native.click_run(label))
             report["nativeRunCalls"] += 1
             native.phase = "await-run-result"
             while True:

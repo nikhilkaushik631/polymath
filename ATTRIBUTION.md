@@ -176,3 +176,11 @@ dtoa 1.0.11 (MIT OR Apache-2.0), dtoa-short 0.3.5 (MPL-2.0), and cookie 0.18.3
 Cargo.lock; these published crates are available from crates.io under the same
 package names and versions. No private source deck, seed asset, Folio desktop
 shell or Folio client-specific executable script is included.
+
+### Native QR and barcode encoders
+
+The offline generators use qrcodegen 1.8.0 by Project Nayuki (MIT) and
+barcoders 2.0.0 by Andrew Buntine and the barcoders Developers (MIT OR Apache-2.0), with optional renderer dependencies
+disabled. Exact crate checksums are pinned in Cargo.lock. The original Polymath
+forms, payload handling and SVG export adapter use these encoders; packaging
+copies their notices under `licenses/code-encoders/` with a checksum manifest.

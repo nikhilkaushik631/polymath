@@ -14,6 +14,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-markup-tools.json"),
         include_str!("../docs/testing/utilities-social-tools.json"),
         include_str!("../docs/testing/utilities-developer-references.json"),
+        include_str!("../docs/testing/utilities-code-generators.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -47,7 +48,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        246,
+        252,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -90,6 +91,12 @@ fn check_fixture_result(
         let actual: serde_json::Value = serde_json::from_str(output)
             .unwrap_or_else(|error| panic!("{id}: invalid result JSON: {error}"));
         assert_eq!(&actual, json, "{id}: result JSON differs from the fixture");
+    }
+    if kind == Some("json_fields") {
+        let actual: serde_json::Value = serde_json::from_str(output).expect("structured result");
+        for (pointer, value) in expected["fields"].as_object().expect("expected fields") {
+            assert_eq!(actual.pointer(pointer), Some(value), "{id}: {pointer}");
+        }
     }
 }
 
@@ -153,6 +160,22 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             "Run must keep the chosen tool"
         );
         check_fixture_result(&id, &case, &state, output);
+        if codes::supports(&id) {
+            for label in ["Save PNG", "Save SVG"] {
+                visible_control(&mut harness, Role::Button, label);
+                assert!(
+                    !harness
+                        .get_by_role_and_label(Role::Button, label)
+                        .accesskit_node()
+                        .is_disabled()
+                );
+            }
+            assert!(
+                code_export::Artifact::parse(output).is_ok(),
+                "{id}: valid bounded image result"
+            );
+            continue;
+        }
         if design_generator(&id) {
             let label = if id == "palette-generator" {
                 "JSON"

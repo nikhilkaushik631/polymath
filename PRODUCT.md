@@ -19,7 +19,7 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings **242 registered native Rust operations** into the shared app.
+Utilities brings **252 registered native Rust operations** into the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
 design, security and privacy, and business arithmetic. Its tool-library overview
 has readable category cards, brief summaries and registry-derived counts. A
@@ -37,7 +37,34 @@ switching tools, with confirmation before reset or replacement. Only favorites
 and recent tool IDs enter preferences; inputs, outputs and secrets do not.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**. Forty-four additional Utilities are registered source candidates.
+(202/548)**. Fifty-four additional Utilities are registered source candidates.
+The current fixture corpus contains **22 catalogues, 605 positive cases and
+252 IDs**; registration and fixture coverage do not establish packaged acceptance.
+
+Six [QR and barcode generators](docs/CODE_GENERATORS.md) live under Utilities →
+Design. Eight QR modes encode links, text, WiFi, email, phone, SMS, contacts and
+coordinates. Five linear formats cover Code 128, Code 39, EAN-13, UPC-A and EAN-8.
+Users choose size, colors and applicable correction, margin or label options,
+then explicitly generate a preview, copy the encoded content, or save PNG/SVG.
+Editing clears stale results; standalone SVGs outline barcode labels. All
+processing stays local. Check digits validate number structure, not GS1 assignment
+or retail print certification. QR scanning is a separate outstanding tool.
+The [generator validation record](docs/testing/code-generators-validation.json)
+separates core fixtures, independent image decoding, UI checks and release gates.
+
+The preceding four [Developer references](docs/DEVELOPER_REFERENCES.md) provide
+searchable ASCII, HTTP status, HTTP header and MIME tables, individual entry Copy
+and complete JSON export. Selected-file MIME inspection reads at most 64 KiB and
+distinguishes content evidence from filename hints. Their
+[246-tool verification record](docs/testing/developer-references-validation.json)
+belongs to that earlier development candidate.
+
+### Earlier Utilities verification snapshots
+
+The following counts and checks describe their recorded batches, not the current
+252-tool registry or a newly delivered installer. Later source changes require
+their own validation.
+
 The preceding four-helper batch provides calendar age, English currency wording with Indian
 grouping, clock/duration arithmetic and supplied-rate tax. Their [core/UI/GPU checks and Mac debug build](docs/testing/utilities-236-integration-receipt.json) passed; native/export/package validation remains pending. Currency wording has a prominent wrapped phrase and a **Copy words** action alongside complete JSON export.
 The preceding two Text candidates extract CommonMark links/images/reference definitions
@@ -53,14 +80,14 @@ passed eight scoped import/cancel/export/reopen checks on that 238-tool binary.
 File integrity passed, but the harness disabled system fonts and showed a missing
 emoji glyph; this is not complete Unicode visual acceptance. Broader native
 editing, packaging and audit remain separate gates.
-The newest four Text candidates format captions, protect line breaks, clean
+The preceding four Text candidates format captions, protect line breaks, clean
 hashtags and split numbered threads. Caption Formatter and Line Break Formatter
 share the same formatting engine. Hashtags expose case, sorting and maximum
 count; thread results expose complete per-post text and actual budget counts.
 Threads/Bluesky composer limits are not a guarantee of publishing-API validity.
 The [social contracts](docs/testing/social-tools-contract.md) and
 [70 positive/14 negative fixtures](docs/testing/utilities-social-tools.json) passed
-in the latest core run: **209 unit and 15 integration tests**, including 19 Social
+in that batch's core run: **209 unit and 15 integration tests**, including 19 Social
 unit tests. The host suite passed **86 tests, two ignored**, including every
 242-tool desktop/narrow form. Three final focused workflow/visibility checks passed
 using the recovered linked test executable after a Cargo storage-guard interruption;
@@ -68,7 +95,7 @@ this was not a successful Cargo run. They cover short/long post visibility at
 960/360-point widths and exact Copy. The [final GPU review](docs/testing/utilities-242-final-render-review.json)
 covers 12 cases across six tools in light/narrow-dark: 38 retained images, 36
 byte-identical to prior reviewed frames and two corrected thread images reviewed
-individually. Post text is visible and the singular count is corrected. The corpus has
+individually. Post text is visible and the singular count is corrected. That corpus had
 **20 catalogues, 513 positive cases and 242 IDs**. Quick verification and the Mac
 development build passed (SHA-256 `d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38`),
 as did all 513 runtime fixtures. Scoped native checks passed six Run clicks:

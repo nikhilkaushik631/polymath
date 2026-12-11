@@ -33,7 +33,7 @@ pub(super) fn secondary_button(
     let text = weighted(ui, label, if mobile { 14.0 } else { 12.0 }, false).color(colors.ink);
     let icon = match label {
         "Copy result" | "Copy words" => Some("copy"),
-        "Save result" => Some("file-down"),
+        "Save result" | "Save PNG" | "Save SVG" => Some("file-down"),
         "Use as input" => Some("rotate-ccw"),
         "Import text file" => Some("file-input"),
         _ => None,
@@ -94,9 +94,12 @@ pub(super) fn header_button(
 
 pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
     let colors = ui_kit::chrome(dark);
-    if reference::supports(tool.id) {
+    if reference::supports(tool.id) || codes::supports(tool.id) {
         ui.add(egui::Label::new(weighted(ui, tool.name, 18.0, true).color(colors.ink)).wrap())
             .on_hover_text(tool.description);
+        if codes::supports(tool.id) && ui.available_width() < 500.0 {
+            return;
+        }
         let summary = tool
             .description
             .split_once(". ")

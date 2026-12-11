@@ -1,0 +1,2786 @@
+{
+  "date": "2026-12-11",
+  "status": "passed_signed_candidate_core_ui_native_exports_and_decoder",
+  "tools": [
+    "qr-generator",
+    "wifi-qr",
+    "vcard-qr",
+    "barcode-generator",
+    "ean-barcode",
+    "upc-barcode"
+  ],
+  "registry": {
+    "sourceUtilities": 252,
+    "positiveCases": 605,
+    "catalogues": 22,
+    "acceptedInventoryBaseline": 202,
+    "inventoryTotal": 548,
+    "baselinePromoted": false
+  },
+  "core": {
+    "unitTestsPassed": 242,
+    "integrationTestsPassed": 23,
+    "newPositiveCases": 52,
+    "newNegativeCases": 22,
+    "verification": {
+      "path": "artifacts/code-generators-verification/core-3.json",
+      "sha256": "9ce7285fb575f6cc5312d2bf2d2ff2dce8176ba105d4805d329844d4c9b09784",
+      "result": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath-local-tools"
+        ],
+        "freeBefore": 6431948800,
+        "status": "passed",
+        "exit": 0,
+        "seconds": 22.41,
+        "freeAfter": 6431088640,
+        "logSha256": "b06e61782efdbf60b9464c7d0f11e474ff5384ff998825e433340640f4ce7cc3"
+      }
+    }
+  },
+  "decode": {
+    "scope": "Actual shared native PNG and outlined SVG exporters; independent ZXing-C++3.2.2 decoding and ECC, dimensions, color assertions. 52 synthetic cases, two formats each.",
+    "report": {
+      "path": "artifacts/code-generators-decode/run-t0fvoyjd/report.json",
+      "sha256": "5134c165ae955c4b01bcfa44e4dad6b44125dbc521131cd5572a3974a222a637",
+      "result": {
+        "status": "passed",
+        "steps": [
+          {
+            "name": "compile",
+            "exitCode": 0,
+            "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "export",
+            "exitCode": 0,
+            "logSha256": "76621f0b9b9f95e273683fd39fe096c3895afa3de0d94b638926b533b2253fa3"
+          }
+        ],
+        "checks": [
+          {
+            "case": 0,
+            "name": "https link",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "54feaded2b33856600563c703b6698cc8ad195813b54b75cb75fae3883ef8ff0"
+          },
+          {
+            "case": 0,
+            "name": "https link",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "3400e30873c4e58ee70939726d8baa9bd4420dc67bdd029eb3cf3a6a9257ac55"
+          },
+          {
+            "case": 1,
+            "name": "plain text exact spaces",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "edf0a6fc6df70d4ef83a268e73f6bd4a5a77d30f22a9c538df865532d57c9391"
+          },
+          {
+            "case": 1,
+            "name": "plain text exact spaces",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "f900c528982b94b5c3e2791b67c1a26c8772875b7e56bcefdfbd8bac4bd6e1eb"
+          },
+          {
+            "case": 2,
+            "name": "unicode text",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "d1e81d06d7b9180e355936e63e47299a2560d391a99296e0bfbbcb292f527305"
+          },
+          {
+            "case": 2,
+            "name": "unicode text",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "780c8f48f5d2e8ffe45e6a7d1df1a64c2c95c80da138d0fb6980d99c7b86d381"
+          },
+          {
+            "case": 3,
+            "name": "error correction L",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "L",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "390c741f28044e4c3e52fee7ef70ba6977efc8e3b72677ecf7267614bf2647af"
+          },
+          {
+            "case": 3,
+            "name": "error correction L",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "L",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "6bf79feef990ce794a8a3480f533f51ccd0e53a63d8615e38e1e774e3b57784a"
+          },
+          {
+            "case": 4,
+            "name": "error correction M",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "f64e7611f125a16512f806459161dec6ccd85c40f6f3529f169b77d84dbfcbca"
+          },
+          {
+            "case": 4,
+            "name": "error correction M",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "5918605fa60403deb969933b30235151eba474172a24e9b7768154204a5d1f80"
+          },
+          {
+            "case": 5,
+            "name": "error correction Q",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "Q",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "6528e32bae6763860968e8ac6b9dd999b9f014e2bfed79cc3e5ac385200185a5"
+          },
+          {
+            "case": 5,
+            "name": "error correction Q",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "Q",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "37c7507e91fc642bbb8762c1c8de4711cc342b14c70cadc86896b9422f9255fe"
+          },
+          {
+            "case": 6,
+            "name": "error correction H",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "H",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "a2ad9552a92cdea698f78419e0041adfe7c92be97531d6a262128774c708672b"
+          },
+          {
+            "case": 6,
+            "name": "error correction H",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "H",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "e1e7c24c44dd08df2736c885abb6be108432f1d662f2213bf65bf5f62f77bcd2"
+          },
+          {
+            "case": 7,
+            "name": "rounded text",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "f5f53dc0f0e92487cd7f33f16b2ea0ab5ade6dcb23c8686e2d5ca7f751317612"
+          },
+          {
+            "case": 7,
+            "name": "rounded text",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "b9aa1955fe9ea91a0513f2192fa31bdb9989af5d3d36b48edd35920b40d937b8"
+          },
+          {
+            "case": 8,
+            "name": "colored text",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "b5a6fa3a520f218615a223a923961d6d43937b0c60c1c9dd0c032477a79be5c5"
+          },
+          {
+            "case": 8,
+            "name": "colored text",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "72df9b3a269e8b6cc63523dcfd83a100537bcba3f244099c03daa7217bf7f07a"
+          },
+          {
+            "case": 9,
+            "name": "minimum scale",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "743aa589894032647541b3d6569f0538520c68b11efc701fc9cbde3f1fdfe8be"
+          },
+          {
+            "case": 9,
+            "name": "minimum scale",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "4a0f65aced8d7c9305d7f2ca71024d5642ec0b79e663e8d729770b1662365877"
+          },
+          {
+            "case": 10,
+            "name": "maximum scale",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "c49d489a1ea3c61d894fd22f3d2c8c6b74d50dd3ef7fdb656bd03b29b9cbf598"
+          },
+          {
+            "case": 10,
+            "name": "maximum scale",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "eb0d6e0b0c05216584b9b6ff6580209ac35b4e486a3deb0258d80268787876be"
+          },
+          {
+            "case": 11,
+            "name": "large quiet zone",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "566ddf7fbd6ef321752f5a2f6c7f2117448df7fbc58edba0a547e2c1d6b836f1"
+          },
+          {
+            "case": 11,
+            "name": "large quiet zone",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "995f36c9966e76b7b08eea56a6d2334865e2c71796c736b73067c49f5d5bc2f1"
+          },
+          {
+            "case": 12,
+            "name": "no quiet zone",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 32,
+            "imageSha256": "60a64d93ea23e854105eaaf223d1cb60b3900476cb8a91148e0d2927ad873a2c"
+          },
+          {
+            "case": 12,
+            "name": "no quiet zone",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 32,
+            "imageSha256": "856325dcb3a8fead8a426182511c4d669f52d98fadc47c00f64b30a94c00b625"
+          },
+          {
+            "case": 13,
+            "name": "wifi secured",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "04ebcadb12be607552a8fd71d16a8f9bebd39838bf705aa7ff6c9170c2c295fa"
+          },
+          {
+            "case": 13,
+            "name": "wifi secured",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "54d014888f7b4f77ed041b70dc3e0ef060e811dc0b4f8a5775eedb43f26befb8"
+          },
+          {
+            "case": 14,
+            "name": "wifi open",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "c27776d8bf4a963896459c736442069d027b2eb523058b41c524b6c8c5d430a2"
+          },
+          {
+            "case": 14,
+            "name": "wifi open",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "fb6ebaf920f844526fe8211f7299db1adb223b0b01063ee3b1f88634585ab93b"
+          },
+          {
+            "case": 15,
+            "name": "wifi wep hidden",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "be7b1372ccf7c5f40707b5516cefa23c30faf5eeb4cbb709365b6588711c3dcf"
+          },
+          {
+            "case": 15,
+            "name": "wifi wep hidden",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "188faf2c2378081316028c85a186d047166854fd36839e2a4828fe3e181dc022"
+          },
+          {
+            "case": 16,
+            "name": "wifi escaped delimiters",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "bb6a0008229a8551b283c1387e93909d1789d11f69e112f0a147a081adf96509"
+          },
+          {
+            "case": 16,
+            "name": "wifi escaped delimiters",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "20fe5add53c5cfdc2a5ee5adfe5d08a2bf31d2043bf942fc4bc7aa20f2a6266a"
+          },
+          {
+            "case": 17,
+            "name": "wifi route text override",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "d11c647d86c750df5328437a05c1b9233c9ef8fa28a52688915f92178703ea2f"
+          },
+          {
+            "case": 17,
+            "name": "wifi route text override",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "a8ea2fe1d996f9e9ed59e6861be88985ecafc57f087921c5263bcb7eb24d9b53"
+          },
+          {
+            "case": 18,
+            "name": "general wifi",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "c27776d8bf4a963896459c736442069d027b2eb523058b41c524b6c8c5d430a2"
+          },
+          {
+            "case": 18,
+            "name": "general wifi",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "fb6ebaf920f844526fe8211f7299db1adb223b0b01063ee3b1f88634585ab93b"
+          },
+          {
+            "case": 19,
+            "name": "email blank optional fields",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "3b15fe97a185746c2afe913b582dffe591549700efe8a285a9c94a70bff7823e"
+          },
+          {
+            "case": 19,
+            "name": "email blank optional fields",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "3b85ea87ce73a4ded9d07f54fa02485ded7657632e7432f798e98d9a6a0bd19c"
+          },
+          {
+            "case": 20,
+            "name": "email escaping",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "ddd7774f066c88bcfb017635c2d79e706b5c8e5df87ec6b7d0eecd04fbc92837"
+          },
+          {
+            "case": 20,
+            "name": "email escaping",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "339150e6565cef527698504508c9bfb4c5ae287af6e3c51fc575ed35a5f04cc5"
+          },
+          {
+            "case": 21,
+            "name": "telephone",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "715ae5bcc08c6a09cd1c571507554f6781f2bead36e0662a0a597ebf46ece0cb"
+          },
+          {
+            "case": 21,
+            "name": "telephone",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "6ef3ca9001158d157b63e6cff42da77a5a6de8793629898feea749626e23e52c"
+          },
+          {
+            "case": 22,
+            "name": "sms",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "910aa132c049513207a88ffb1a4d41d7e5cb85081a9213f975c9e71f0fc9c518"
+          },
+          {
+            "case": 22,
+            "name": "sms",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "cb6d1b908d20302a8be46f3afdb7a8a6f956b221b54abff6985ad638ab701eb3"
+          },
+          {
+            "case": 23,
+            "name": "location",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "60a401d8a0a25f50192f08296e5052ed9f5b6a4570134692cc4a7f25472619bd"
+          },
+          {
+            "case": 23,
+            "name": "location",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "da1e2c1eda37cc46719f99c393f93e6437498d075b8374164d8356e053416016"
+          },
+          {
+            "case": 24,
+            "name": "location bounds",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "edb9201a455edad49fe483cd5fea81127a70e8416802f26829e2d4815a9c74af"
+          },
+          {
+            "case": 24,
+            "name": "location bounds",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "6504d26375f0674c88896ea9233baa14e514536ec7f29f4872e070c93a1f9123"
+          },
+          {
+            "case": 25,
+            "name": "simple vcard",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "ef5b05112ba7093cf8b6ef72567a2c53cb672ed17ab2b58fbc10bfa74af31bab"
+          },
+          {
+            "case": 25,
+            "name": "simple vcard",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "fb3d6e03e8b0cd8f94cf451e9c8278a14bca6dc33738a5d71fdd1faa2dc4ba03"
+          },
+          {
+            "case": 26,
+            "name": "vcard all fields",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "f939bd3453bb2b8a424b4d7b87bf05dbae8db582290f41d344ef77eb13d8d4d8"
+          },
+          {
+            "case": 26,
+            "name": "vcard all fields",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "9d34b47c5076a5ee1bbed2b7d6872389496461204d1fc9ecfe28d3d360525d2c"
+          },
+          {
+            "case": 27,
+            "name": "vcard escaped fields",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "522f760c4cb78f74bf85303d536c798180732c0feafa9eddc4d06d19a2bc3d39"
+          },
+          {
+            "case": 27,
+            "name": "vcard escaped fields",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "e4dc2209b7775eb6c5beddd0583b45b9992b862304099d650503671757cc48ae"
+          },
+          {
+            "case": 28,
+            "name": "vcard route override",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "54719a2cd37685c8285314c9053140f51d3e8a61f8a715d49b5ba4127954e29e"
+          },
+          {
+            "case": 28,
+            "name": "vcard route override",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "64273ba6eb540216b7eca03c518b3cb797b666ca9a81a3b38d79bb7d9460082b"
+          },
+          {
+            "case": 29,
+            "name": "code128 mixed",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "ad3112162f8b1ab3cbcf5c300d51ba3201a3618a56ac7d533ac0797056ec7318"
+          },
+          {
+            "case": 29,
+            "name": "code128 mixed",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "bcfc52db5825773fab699b55e6eb66c6581930f8df6aed07b28ab8165b6ada7d"
+          },
+          {
+            "case": 30,
+            "name": "code128 numeric",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "c49adcfbe9251c1facd3b0033ee6a594360a47df72c21c860b1f588b97d48d1f"
+          },
+          {
+            "case": 30,
+            "name": "code128 numeric",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "143d20c1c41ea2ea78da968c2cba4c83a23397b4dbc01ad1c7adf4eefafa18eb"
+          },
+          {
+            "case": 31,
+            "name": "code39 uppercase",
+            "format": "Code 39",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "477886acdcd552fb1df2d49d6b23e1c24e52642bc28f3f4e0beff6c6ef06b1ef"
+          },
+          {
+            "case": 31,
+            "name": "code39 uppercase",
+            "format": "Code 39",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "fc2f7c2b300c3f521d9918f193fcad9ddbaadf3edc17b251bed328e2dca36899"
+          },
+          {
+            "case": 32,
+            "name": "code39 extended supported chars",
+            "format": "Code 39",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "4ab224301966711b879514f1465afa4c764202f592e4f17e39d98df4917d3244"
+          },
+          {
+            "case": 32,
+            "name": "code39 extended supported chars",
+            "format": "Code 39",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "8176973b4b719dd56140e3e7b1887ec0b917c64a7314bdd893f5696b9a384822"
+          },
+          {
+            "case": 33,
+            "name": "ean13 calculate",
+            "format": "EAN-13",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "d2ddfbc6fccc37938e516bfb6b4c8758e28f9435eb567774300792da05705f02"
+          },
+          {
+            "case": 33,
+            "name": "ean13 calculate",
+            "format": "EAN-13",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "df4f686010ccb17de51e0e8c2eaedd5acf78e72b4b1b0234807ba7434bac3a22"
+          },
+          {
+            "case": 34,
+            "name": "ean13 validate",
+            "format": "EAN-13",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "d2ddfbc6fccc37938e516bfb6b4c8758e28f9435eb567774300792da05705f02"
+          },
+          {
+            "case": 34,
+            "name": "ean13 validate",
+            "format": "EAN-13",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "df4f686010ccb17de51e0e8c2eaedd5acf78e72b4b1b0234807ba7434bac3a22"
+          },
+          {
+            "case": 35,
+            "name": "upca calculate",
+            "format": "EAN-13",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "288c83656e7ba77e5186e08c4b78d56cecc00ee46ca4fddddef39dd4ec73f4cb"
+          },
+          {
+            "case": 35,
+            "name": "upca calculate",
+            "format": "EAN-13",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "a3619c3f09e4234294c41c1b55fdc7a1cabd8fc0439f5d97c11b914fca569b35"
+          },
+          {
+            "case": 36,
+            "name": "upca validate",
+            "format": "EAN-13",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "288c83656e7ba77e5186e08c4b78d56cecc00ee46ca4fddddef39dd4ec73f4cb"
+          },
+          {
+            "case": 36,
+            "name": "upca validate",
+            "format": "EAN-13",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "a3619c3f09e4234294c41c1b55fdc7a1cabd8fc0439f5d97c11b914fca569b35"
+          },
+          {
+            "case": 37,
+            "name": "ean8 calculate",
+            "format": "EAN-8",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "c948d39de13f7911742e61641d0ba0750a4c1fdc123be188e6205ebd024fc71b"
+          },
+          {
+            "case": 37,
+            "name": "ean8 calculate",
+            "format": "EAN-8",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "afa2df3efb603ae977d032bda166cb5c5e00deb87be2491a3e3887309e0da1a3"
+          },
+          {
+            "case": 38,
+            "name": "ean8 validate",
+            "format": "EAN-8",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "c948d39de13f7911742e61641d0ba0750a4c1fdc123be188e6205ebd024fc71b"
+          },
+          {
+            "case": 38,
+            "name": "ean8 validate",
+            "format": "EAN-8",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "afa2df3efb603ae977d032bda166cb5c5e00deb87be2491a3e3887309e0da1a3"
+          },
+          {
+            "case": 39,
+            "name": "ean route override",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "0b2bd6f5881afc8685529f0ecceebba6ebbb46d7b449cf669b01bd251b7c7f0a"
+          },
+          {
+            "case": 39,
+            "name": "ean route override",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "9295a3db84e0dd3f3daa6fc0bc5ecc8b718f5612e6c2b09a495696d322710796"
+          },
+          {
+            "case": 40,
+            "name": "barcode minimum dimensions",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "b43b5c4493cf7f0542233e0dc6a9a3979eb43a1b7056916edf7701c36a707be9"
+          },
+          {
+            "case": 40,
+            "name": "barcode minimum dimensions",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "a0e0b783335c70a186095d1f898685208ea1f93cea997f27ad9ab317a51d0926"
+          },
+          {
+            "case": 41,
+            "name": "barcode maximum dimensions",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "32df22a30f1439cb6db68fe64783e6f2447b418b7767da0f5420e9f522966452"
+          },
+          {
+            "case": 41,
+            "name": "barcode maximum dimensions",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "69b59c90d807498451470a9d9db940b5d8aa0edfd0e4f02470d64f96a2e8245e"
+          },
+          {
+            "case": 42,
+            "name": "barcode colors",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "c23e15eb66225a109b8fdfab77ce3d2f97a1acc63fb5ed331405990d703e683e"
+          },
+          {
+            "case": 42,
+            "name": "barcode colors",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "25f12dba8426688b9248e837c59c9b0d29b679837546c14b73cefd557c372df8"
+          },
+          {
+            "case": 43,
+            "name": "code39 lowercase normalization",
+            "format": "Code 39",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "477886acdcd552fb1df2d49d6b23e1c24e52642bc28f3f4e0beff6c6ef06b1ef"
+          },
+          {
+            "case": 43,
+            "name": "code39 lowercase normalization",
+            "format": "Code 39",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "fc2f7c2b300c3f521d9918f193fcad9ddbaadf3edc17b251bed328e2dca36899"
+          },
+          {
+            "case": 44,
+            "name": "wifi ssid boundary spaces",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "7aabab21ff45fc98393365169574c473a4fb690ea9e230db7294be980472e285"
+          },
+          {
+            "case": 44,
+            "name": "wifi ssid boundary spaces",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "46e44d0bbfd3a749b890b1f0700e7869d25114621783a76279c8cd2c29173746"
+          },
+          {
+            "case": 45,
+            "name": "sms optional message empty",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "001e590978fe2cad92fb60dd6540d978dd28bc1d11c82e616242d663627538b2"
+          },
+          {
+            "case": 45,
+            "name": "sms optional message empty",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "8dc314531299d2a92c53cbe36a108dcd0bda1d4a58735ad64ee944e6340e491b"
+          },
+          {
+            "case": 46,
+            "name": "upc preset override",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "0b2bd6f5881afc8685529f0ecceebba6ebbb46d7b449cf669b01bd251b7c7f0a"
+          },
+          {
+            "case": 46,
+            "name": "upc preset override",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "9295a3db84e0dd3f3daa6fc0bc5ecc8b718f5612e6c2b09a495696d322710796"
+          },
+          {
+            "case": 47,
+            "name": "vcard utf8 fold boundary",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "e562ae48057a9e650c86994af2248f673a88c7a40731d8d015b47cc87edbd8bc"
+          },
+          {
+            "case": 47,
+            "name": "vcard utf8 fold boundary",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "M",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "eb18084646ad26f42ac3783000f6ee33a6b4b2a9abf1576f6a1deb8c28a5ff8c"
+          },
+          {
+            "case": 48,
+            "name": "code128 ascii control switches",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "92619f35cc6fcf83dde3cdedf23cc8c00357213b38f4ef805844b97589281c98"
+          },
+          {
+            "case": 48,
+            "name": "code128 ascii control switches",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "78ac62153b4d2ef1a24022a19beb787cf9effed309317faccd45ecc78ff263f2"
+          },
+          {
+            "case": 49,
+            "name": "code128 escaped XML label",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "9129d7f8f3ddfb9a4efff377a02bb444e6dce7b2c4ba461e8fc90d428d939d74"
+          },
+          {
+            "case": 49,
+            "name": "code128 escaped XML label",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "0a2dfb632a75968ff170c968a08c2b7dde222fdcef8646d0e8bf74d818ee6e45"
+          },
+          {
+            "case": 50,
+            "name": "ean13 narrow label",
+            "format": "EAN-13",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "bd94321e8ce8136e5785f29dde7676a41ace7816e2e5edcd0854993698147373"
+          },
+          {
+            "case": 50,
+            "name": "ean13 narrow label",
+            "format": "EAN-13",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "b3a578e5dcb199496a3f4270edeaaae90cd7e14e18d003f9c254f4b3dcdd7daf"
+          },
+          {
+            "case": 51,
+            "name": "code128 long wide label",
+            "format": "Code 128",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "3e5a5d662e77c901905ff9c47c145147adcf102e562763daec63e9eb801d7d23"
+          },
+          {
+            "case": 51,
+            "name": "code128 long wide label",
+            "format": "Code 128",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "7f16ba11ab5f34d2a2787a6826ff2716920fad65a8ba75f22080d989bc2c9d85"
+          }
+        ],
+        "freeBefore": 4559843328,
+        "decoder": {
+          "name": "zxing-cpp",
+          "version": "3.2.2",
+          "binarySha256": "b1e625cf2cc1bb9e0ebe62d7ee1646fe2b4c9575b4c566f6eb1421a4202e3646"
+        },
+        "sourceHashes": {
+          "tests/code_generators_exports.rs": "f3a4e51d2ccdb28835d1c448e63faf8024aac98bab02b37e3eceac3d8829f054",
+          "tests/code_generators_decode.py": "10f8cbe3274672f24c32bea99f791dc9b3f6d5cddd5f27fbda36f94907e719a4",
+          "src/utilities_code_export.rs": "d6ea71ceaf739eae5524884b7d88effb53dbbe506f534c478a865ce7bebb75a7",
+          "docs/testing/utilities-code-generators.json": "92ad0ec0ad621da35749be9bbb52ca1fae23b95f5170de282a21824e7803f84b",
+          "crates/local-tools/src/business.rs": "d97d26cc2659be69e8cdc6908b03155fe20ad80557d93361f9828dcf73452870",
+          "crates/local-tools/src/business_metrics.rs": "4593e7b0491c0b6894c931b7633dbb641914f14dcfbc6e5f2e2359bc02867d16",
+          "crates/local-tools/src/code_generators.rs": "31abcd003747a82ea8e2f9d5c152ff3514646c9abb15713eb762d004137b7587",
+          "crates/local-tools/src/data.rs": "49b785c002a28e85fb854cfdbd9cec51ed52cdf90591d987257853316f672f20",
+          "crates/local-tools/src/design_generators.rs": "ff34739bd5d8307d8e050fa47c2a2f6ebf4f49a3c005bf5873877989924e7bfb",
+          "crates/local-tools/src/developer.rs": "3b307aef0131c25b4acb11beb065c60f16132320fb9954a86ac16b696be2d3f8",
+          "crates/local-tools/src/developer_references.rs": "a8fa32719039c9308eb4010fd163f6de24a9c7575e939869c99fc1c2b7378728",
+          "crates/local-tools/src/documents.rs": "59cd2ebae2bca39b03b7b4b5ef315506959d89370703792a6252ae30f5df14bd",
+          "crates/local-tools/src/everyday_helpers.rs": "0a733d064c1151a2d9c9e716dc83c4375fcd4303d979d6c8b56c546a44cb1a98",
+          "crates/local-tools/src/everyday_numbers.rs": "98fcf7a9daed0d99e8b4c6fc676d24fda367bea9d0aadb78e47f2401b2b7da51",
+          "crates/local-tools/src/financial_math.rs": "8bbbfb22e8b2311b2a3c58c7af259c94fae69c1cf7bc97c97621c53b6d92dff4",
+          "crates/local-tools/src/html_text.rs": "61b741c9e16b9e282cb0fac205ee1ae09b9d2f56a3b51a8c8132250f5781ca8f",
+          "crates/local-tools/src/lib.rs": "17380b736e203bdc802b61231a2187b4787281153068e1b2ff9e12194dafce8b",
+          "crates/local-tools/src/markdown_links.rs": "6709772eed364b83e7febf253f8f83342ae441a7b314ea7ecf5d4673822a11d3",
+          "crates/local-tools/src/mock_data.rs": "d0d19c02f7fec21500d56d73194db56429adf9a85af4c06e4f659b36e7730362",
+          "crates/local-tools/src/network_extra.rs": "8722bb544ebb514bd675e39dddc09069287c550f78edd030f1c21ce8dae99e48",
+          "crates/local-tools/src/network_random.rs": "4953361ee95eda2443beb313c76b038f91a0c36ab345d6b81e1549b818a55810",
+          "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+          "crates/local-tools/src/request_tools.rs": "571c82c634b7cf277ee537140cfcf887ba0b10457e6f59e7d680d89ef4c38be2",
+          "crates/local-tools/src/security.rs": "687c563490ccc32624f6b445460628b601cc089895145d89fb6f6d6b64469ab1",
+          "crates/local-tools/src/social.rs": "d6f7757ab6123ac79e0ad66ae8da9409d68b3fbcdf94c9be5abc34b25a4684d5",
+          "crates/local-tools/src/statistics.rs": "3c944ef0259e180f8c72810140d7c5cd72ab94933515ce97496ea03f43559597",
+          "crates/local-tools/src/text.rs": "e92e4f0064a09ae8f8b0813198690fbc76a8af4e98b718aeccd4315695e0802c",
+          "crates/local-tools/src/text_codecs.rs": "458d83a6417b50dc02630ca1abe2172cb22b0c18b4971dc041eaf2831b0a0bc8",
+          "crates/local-tools/src/text_extra.rs": "4081cd4126a7f19a214599fbaa4036ee54ba4e3a5f7f49050f3f4bf4f4332332",
+          "crates/local-tools/src/xml.rs": "c27f54e52adeb486e496b5e9abb8bee953e036670ab3fcdcee597e3725a500b6"
+        },
+        "dependencies": {
+          "polymath_local_tools": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_local_tools-60a2c3818ec24679.rlib",
+            "sha256": "9bfd41c8543d3e3fda0e029071b0fc2302fcdd778818fd9285bdeca6f04e54c4"
+          },
+          "serde_json": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libserde_json-cdb1e24cae6c35e2.rlib",
+            "sha256": "15d40e56c513595519a92aca9fdd4a3196960d20aa59f5d15d3df1bf30c6817d"
+          },
+          "resvg": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libresvg-ddca612399697f33.rlib",
+            "sha256": "7df8ffc5b95a493f037639585731ccc303890ba8177476ce3f6ff0e5e301ce81"
+          },
+          "image": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-4cb9b3a1cd23cbf5.rlib",
+            "sha256": "596f576475df23a7c4a120b6c5b4ae173aa8b5d2c8ae2c9a05b870696ca0bfa8"
+          },
+          "roxmltree": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libroxmltree-f557af53b273ade2.rlib",
+            "sha256": "520a92b84796b6cb7c588f19fc4896561a0fa88db90d7ab2139345e345b63264"
+          }
+        },
+        "retiredTestExecutable": {
+          "bytes": 24241424,
+          "sha256": "a21ae0c1bb9d6627f3ade06eb5c3681020dae0fe262d34b293cb2ff67761cfbd"
+        },
+        "seconds": 7.05,
+        "freeAfter": 4540166144
+      }
+    }
+  },
+  "maximumExport": {
+    "payload": "7089 numeric digits, Model2 version40, correctionL, scale40, quietzone10",
+    "dimensions": [
+      7880,
+      7880
+    ],
+    "report": {
+      "path": "artifacts/code-generators-decode/run-4ztt_6f3/report.json",
+      "sha256": "2930b73c08fd27d8fd970416c5ff92783920662fc255150e24f4a11df835c7e5",
+      "result": {
+        "status": "passed",
+        "steps": [
+          {
+            "name": "compile",
+            "exitCode": 0,
+            "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "export",
+            "exitCode": 0,
+            "logSha256": "b2d85fc3a0a9d94eb0c26fa0b543ee4bb7b72ccdedde2afc2315acfca82d42ab"
+          }
+        ],
+        "checks": [
+          {
+            "case": 0,
+            "name": "version40 maximum numeric and export dimensions",
+            "format": "QR Code",
+            "export": "png",
+            "status": "passed",
+            "correctionLevel": "L",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "69a158c086f17cf8d1ba1509978bb8c24a83cdd309697966ce6de760886b3f7e"
+          },
+          {
+            "case": 0,
+            "name": "version40 maximum numeric and export dimensions",
+            "format": "QR Code",
+            "export": "svg",
+            "status": "passed",
+            "correctionLevel": "L",
+            "externalScanMarginPixels": 0,
+            "imageSha256": "134d393f470a44f9985f872e49a16e2825be3ac4387b62878900f7ac32d77d27"
+          }
+        ],
+        "freeBefore": 5292519424,
+        "decoder": {
+          "name": "zxing-cpp",
+          "version": "3.2.2",
+          "binarySha256": "b1e625cf2cc1bb9e0ebe62d7ee1646fe2b4c9575b4c566f6eb1421a4202e3646"
+        },
+        "sourceHashes": {
+          "tests/code_generators_exports.rs": "f3a4e51d2ccdb28835d1c448e63faf8024aac98bab02b37e3eceac3d8829f054",
+          "tests/code_generators_decode.py": "10f8cbe3274672f24c32bea99f791dc9b3f6d5cddd5f27fbda36f94907e719a4",
+          "src/utilities_code_export.rs": "d6ea71ceaf739eae5524884b7d88effb53dbbe506f534c478a865ce7bebb75a7",
+          "docs/testing/code-generators-stress.json": "466fbb5fde5f23a8454ff07844e8abb19d1850ff6eda3afffb661fbfc87d40de",
+          "crates/local-tools/src/business.rs": "d97d26cc2659be69e8cdc6908b03155fe20ad80557d93361f9828dcf73452870",
+          "crates/local-tools/src/business_metrics.rs": "4593e7b0491c0b6894c931b7633dbb641914f14dcfbc6e5f2e2359bc02867d16",
+          "crates/local-tools/src/code_generators.rs": "31abcd003747a82ea8e2f9d5c152ff3514646c9abb15713eb762d004137b7587",
+          "crates/local-tools/src/data.rs": "49b785c002a28e85fb854cfdbd9cec51ed52cdf90591d987257853316f672f20",
+          "crates/local-tools/src/design_generators.rs": "ff34739bd5d8307d8e050fa47c2a2f6ebf4f49a3c005bf5873877989924e7bfb",
+          "crates/local-tools/src/developer.rs": "3b307aef0131c25b4acb11beb065c60f16132320fb9954a86ac16b696be2d3f8",
+          "crates/local-tools/src/developer_references.rs": "a8fa32719039c9308eb4010fd163f6de24a9c7575e939869c99fc1c2b7378728",
+          "crates/local-tools/src/documents.rs": "59cd2ebae2bca39b03b7b4b5ef315506959d89370703792a6252ae30f5df14bd",
+          "crates/local-tools/src/everyday_helpers.rs": "0a733d064c1151a2d9c9e716dc83c4375fcd4303d979d6c8b56c546a44cb1a98",
+          "crates/local-tools/src/everyday_numbers.rs": "98fcf7a9daed0d99e8b4c6fc676d24fda367bea9d0aadb78e47f2401b2b7da51",
+          "crates/local-tools/src/financial_math.rs": "8bbbfb22e8b2311b2a3c58c7af259c94fae69c1cf7bc97c97621c53b6d92dff4",
+          "crates/local-tools/src/html_text.rs": "61b741c9e16b9e282cb0fac205ee1ae09b9d2f56a3b51a8c8132250f5781ca8f",
+          "crates/local-tools/src/lib.rs": "17380b736e203bdc802b61231a2187b4787281153068e1b2ff9e12194dafce8b",
+          "crates/local-tools/src/markdown_links.rs": "6709772eed364b83e7febf253f8f83342ae441a7b314ea7ecf5d4673822a11d3",
+          "crates/local-tools/src/mock_data.rs": "d0d19c02f7fec21500d56d73194db56429adf9a85af4c06e4f659b36e7730362",
+          "crates/local-tools/src/network_extra.rs": "8722bb544ebb514bd675e39dddc09069287c550f78edd030f1c21ce8dae99e48",
+          "crates/local-tools/src/network_random.rs": "4953361ee95eda2443beb313c76b038f91a0c36ab345d6b81e1549b818a55810",
+          "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+          "crates/local-tools/src/request_tools.rs": "571c82c634b7cf277ee537140cfcf887ba0b10457e6f59e7d680d89ef4c38be2",
+          "crates/local-tools/src/security.rs": "687c563490ccc32624f6b445460628b601cc089895145d89fb6f6d6b64469ab1",
+          "crates/local-tools/src/social.rs": "d6f7757ab6123ac79e0ad66ae8da9409d68b3fbcdf94c9be5abc34b25a4684d5",
+          "crates/local-tools/src/statistics.rs": "3c944ef0259e180f8c72810140d7c5cd72ab94933515ce97496ea03f43559597",
+          "crates/local-tools/src/text.rs": "e92e4f0064a09ae8f8b0813198690fbc76a8af4e98b718aeccd4315695e0802c",
+          "crates/local-tools/src/text_codecs.rs": "458d83a6417b50dc02630ca1abe2172cb22b0c18b4971dc041eaf2831b0a0bc8",
+          "crates/local-tools/src/text_extra.rs": "4081cd4126a7f19a214599fbaa4036ee54ba4e3a5f7f49050f3f4bf4f4332332",
+          "crates/local-tools/src/xml.rs": "c27f54e52adeb486e496b5e9abb8bee953e036670ab3fcdcee597e3725a500b6"
+        },
+        "dependencies": {
+          "polymath_local_tools": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_local_tools-60a2c3818ec24679.rlib",
+            "sha256": "9bfd41c8543d3e3fda0e029071b0fc2302fcdd778818fd9285bdeca6f04e54c4"
+          },
+          "serde_json": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libserde_json-cdb1e24cae6c35e2.rlib",
+            "sha256": "15d40e56c513595519a92aca9fdd4a3196960d20aa59f5d15d3df1bf30c6817d"
+          },
+          "resvg": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libresvg-ddca612399697f33.rlib",
+            "sha256": "7df8ffc5b95a493f037639585731ccc303890ba8177476ce3f6ff0e5e301ce81"
+          },
+          "image": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-4cb9b3a1cd23cbf5.rlib",
+            "sha256": "596f576475df23a7c4a120b6c5b4ae173aa8b5d2c8ae2c9a05b870696ca0bfa8"
+          },
+          "roxmltree": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libroxmltree-f557af53b273ade2.rlib",
+            "sha256": "520a92b84796b6cb7c588f19fc4896561a0fa88db90d7ab2139345e345b63264"
+          }
+        },
+        "retiredTestExecutable": {
+          "bytes": 24241424,
+          "sha256": "a21ae0c1bb9d6627f3ade06eb5c3681020dae0fe262d34b293cb2ff67761cfbd"
+        },
+        "seconds": 15.39,
+        "freeAfter": 5284241408
+      }
+    }
+  },
+  "quick": {
+    "path": "artifacts/code-generators-verification/quick-2.json",
+    "sha256": "8a4dbbf2df792ebc7c24946d4fc152e5cc100a8892a9cd21f38463318afe2057",
+    "result": {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "freeBefore": 5170343936,
+      "status": "passed",
+      "exit": 0,
+      "seconds": 58.04,
+      "freeAfter": 5168013312,
+      "logSha256": "46237b707fe5d85b2c042887f0754d55bc2b2beb82c8e3d12c90e76c16adee16"
+    }
+  },
+  "clippy": {
+    "report": {
+      "path": "artifacts/code-generators-verification/lint-1.json",
+      "sha256": "e77585f55de10c6f5d041fea86c8afac0dfe98d2ecb4f609478b177d71ce7f54",
+      "result": {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath-local-tools",
+          "--all-targets"
+        ],
+        "freeBefore": 5282525184,
+        "status": "passed",
+        "exit": 0,
+        "seconds": 7.13,
+        "freeAfter": 5280231424,
+        "logSha256": "1ac8b7d6c49eccb9ebd73e53db58a06587ee1b66b9ff6a4d4109eb101e9ba55e"
+      }
+    },
+    "limitation": "Four existing warnings outside the code-generators implementation remain."
+  },
+  "initialHost": {
+    "path": "artifacts/code-generators-verification/host-1.json",
+    "sha256": "97779e34bf5922e81748fc53051ef7abaddabe9fe73eb79eba817a26376cf9b9",
+    "result": {
+      "command": [
+        "env",
+        "RUSTC_WRAPPER=/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-references-verification/host-rustc-wrapper.py",
+        "cargo",
+        "test",
+        "--config",
+        "profile.test.package.polymath.debug=0",
+        "--config",
+        "profile.test.package.polymath.strip=\"symbols\"",
+        "--locked",
+        "--offline",
+        "--lib",
+        "codes_",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "freeBefore": 6400032768,
+      "status": "passed",
+      "exit": 0,
+      "seconds": 103.27,
+      "freeAfter": 4568743936,
+      "logSha256": "7ca13e0bb683eb442a5c107d001e8bbc87e8161a421cf7392d75166a59c171f5"
+    }
+  },
+  "initialVisualReview": {
+    "path": "artifacts/code-generators-verification/visual-initial.json",
+    "sha256": "d029924388d73d01a8549f5a67a4400cbaceb197494a22c3e2e1ad0e2157a7b3",
+    "result": {
+      "status": "refinement_required",
+      "scope": "28 fullform captures desktoplight/narrowdark125%; desktopreview passed, narrowprimaryinput initiallyclipped",
+      "finding": "Narrow preview took too much height; primary editor clipped. Adjusted pane allocation and header, added containment regression.",
+      "captures": [
+        {
+          "path": "artifacts/code-generators-verification/captures-1/barcode-generator-desktop-light.png",
+          "sha256": "a5ba3427aacfe3df6cf67777ec6d914872534026c0203651d4c5520346e1e23a"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/barcode-generator-narrow-dark.png",
+          "sha256": "780daa7a31855896b4d8e58251fae0221420d1082058f46f79135ad084d32586"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/ean-barcode-desktop-light.png",
+          "sha256": "0710023a716fbd80d1a885399398c6ae3957cbd6a7921a1e4050ae6964134a7e"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/ean-barcode-narrow-dark.png",
+          "sha256": "4c9e1a4f12e4e051b460dd7c66fb9ee88f4254e0c51d82c4616ed938c011a020"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-generator-desktop-light.png",
+          "sha256": "998bea763d3b9d89bba98b9292aeebf01c847526c687f6b714c4394ae97e1511"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-generator-narrow-dark.png",
+          "sha256": "a71bb570db023e020b8381c433ab571f2ea5dbefb45fa5c962d465b9adbc57ce"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Contact-desktop-light.png",
+          "sha256": "1f66ad0f610f83590ec15d6532f3137a3a640d34dd0c91e1bb2a343332b1cae3"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Contact-narrow-dark.png",
+          "sha256": "f35903bdf26b95890cee3b185c374baa9eb1579032df6825ea9a0f1a5353f7f9"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Email-desktop-light.png",
+          "sha256": "7412b0a78ddba635285ec6af18767df94e17181cc2dfd09317edace40c4f0df4"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Email-narrow-dark.png",
+          "sha256": "dfcdfdb6065ce2cc8eefb6da03fd5298c31e34ccc12b1f78900c46ff7c1322a6"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Link-desktop-light.png",
+          "sha256": "998bea763d3b9d89bba98b9292aeebf01c847526c687f6b714c4394ae97e1511"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Link-narrow-dark.png",
+          "sha256": "a71bb570db023e020b8381c433ab571f2ea5dbefb45fa5c962d465b9adbc57ce"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Location-desktop-light.png",
+          "sha256": "02a4da35111b58e0119cd32ef86abcef8200d76f578e1a2d4d4edf8932f5fc33"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Location-narrow-dark.png",
+          "sha256": "2870823573195b983f5265452221ba7ba7cb9964c8e330e8161fac8cc776a2d6"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Phone-desktop-light.png",
+          "sha256": "4835bd6504ca5d9f27bc6b3e1937ffd8ed7b475ff38f21a91bf07b78451abbb9"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Phone-narrow-dark.png",
+          "sha256": "ed786416a411a5be5194208755aa8829459aaedcb019f369a79b34c5441b2744"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-SMS-desktop-light.png",
+          "sha256": "b7953c18f6e611470f2359a7ab3fb83acab845c546887113566dd560a36a082c"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-SMS-narrow-dark.png",
+          "sha256": "bd118e6f15d1dc425e390c72128f0908531d1e1ceb322bae2233955e788d4e45"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Text-desktop-light.png",
+          "sha256": "99ed8b7906cc9c284d32d19e86ef66fceeb331f8035d796fe086d220e4d954dd"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-Text-narrow-dark.png",
+          "sha256": "c7d2ee3a26f9f728a56360099ec357c2b57fcb42867e7dfcba147a76fd0cda52"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-WiFi-desktop-light.png",
+          "sha256": "527ec2d8fb435428d53f3ccf716bf8f0304c9d0f3f8c0f189d7ecc069d15ec31"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/qr-mode-WiFi-narrow-dark.png",
+          "sha256": "680d69ad9a40de057b26effa28ad68c43c8654c77730ec37ce4d8d6105250ea5"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/upc-barcode-desktop-light.png",
+          "sha256": "bcad6c29a2f9b0164536c7ca1f7b0f68ee8a6426ef2535b122fe51aa228f6530"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/upc-barcode-narrow-dark.png",
+          "sha256": "16d70ed7220035af71e90200db962e7bba0310bca124a9e8169432e787854a41"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/vcard-qr-desktop-light.png",
+          "sha256": "d5ce45ae38c51959acdc54f93eeb9f9022daf9b118203e36d38f166f807e10c0"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/vcard-qr-narrow-dark.png",
+          "sha256": "24b7964f0ddea09a158633704de2e222ed4dcd3dec1ca3352b57147d19a09124"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/wifi-qr-desktop-light.png",
+          "sha256": "14784d0756ee53d2520527e6a7eb82bd388f728aa746032c35ba2f3d497d1179"
+        },
+        {
+          "path": "artifacts/code-generators-verification/captures-1/wifi-qr-narrow-dark.png",
+          "sha256": "89b8b95e22601ed7a8614aeda2b1597a4973abb069a4a841e9e454a59f70059f"
+        }
+      ]
+    }
+  },
+  "licenses": {
+    "path": "artifacts/code-generators-verification/notices/code-encoders/manifest.json",
+    "sha256": "054a8778cc422650b76a390f804495f384e74ca50944ee12639e4a227a9bc9cc",
+    "result": {
+      "packages": [
+        {
+          "name": "qrcodegen",
+          "version": "1.8.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "packageChecksum": "4339fc7a1021c9c1621d87f5e3505f2805c8c105420ba2f2a4df86814590c142",
+          "licenses": [
+            {
+              "file": "code-encoders/qrcodegen-1.8.0/LICENSE-source-header.txt",
+              "sha256": "29dd69709492b2f774fc322f0c18835d26a481fb02cd225beff64e32675d5e76"
+            }
+          ]
+        },
+        {
+          "name": "barcoders",
+          "version": "2.0.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "packageChecksum": "a3826fb6e98ec72c0c0db8c9a40af4932d16793021027469857e84c1b50a1e8f",
+          "licenses": [
+            {
+              "file": "code-encoders/barcoders-2.0.0/LICENSE-APACHE",
+              "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+            },
+            {
+              "file": "code-encoders/barcoders-2.0.0/LICENSE-MIT",
+              "sha256": "864d04471921511b3a46041d83a604692ac0fbd8791fba7794664435aa9d009a"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retainedFailures": [
+    {
+      "step": "Initial phone fixture mismatch; preserve RFC visual separators, remove spaces only",
+      "report": "artifacts/code-generators-verification/core-1.json"
+    },
+    {
+      "step": "Independent export exposed encoder DEL token mismatch; adapter fixed, payload preserved",
+      "report": "artifacts/code-generators-decode/run-kz5rmi5_/report.json"
+    },
+    {
+      "step": "Verifier refused concurrent compilation; no compile started",
+      "report": "artifacts/code-generators-decode/run-q_oyvkc9/report.json"
+    },
+    {
+      "step": "Broad UI run found stale dashboard navigation label",
+      "report": "artifacts/code-generators-verification/host-2.json"
+    },
+    {
+      "step": "Focused rerun exposed obsolete pre-document-launcher y threshold; replaced with structural geometry checks",
+      "report": "artifacts/code-generators-verification/host-3.json"
+    },
+    {
+      "step": "Native driver matched Generate code in instructional prose; exact-row selector added and checked against captured OCR",
+      "report": "artifacts/code-generators-verification/native/run-cv9xur9y/report.json"
+    },
+    {
+      "step": "Native driver scrolled outside result viewport; anchor now derives from observed Code preview heading and stable window bounds",
+      "report": "artifacts/code-generators-verification/native/run-4b5aiohh/report.json"
+    }
+  ],
+  "limitations": [
+    "Current Mac egui development verification; no new optimized release DMG, APK, Windows or GPUI delivery.",
+    "No physical camera/phone/print or GS1 retail certification; digital decoder acceptance is recorded separately.",
+    "Zero-margin fixture requires explicitly recorded external scan padding; guidance is shown in the UI.",
+    "Final-candidate security audit remains pending.",
+    "The 202/548 baseline is unchanged; source registration and scoped checks do not prove the complete inventory.",
+    "Native generator fixtures/options are API seeded; real Generate, Copy, Save/cancel and result scrolling are checked, not every field edited through native input.",
+    "The native file harness disables system fonts and renders the synthetic QR emoji as a missing glyph; exact Unicode payload bytes are checked separately."
+  ],
+  "productionSourceSha256": {
+    "Cargo.lock": "cd0ad343077118492b8d4677339dc26b5e8a68bb8172efd4ff8e19506d5398b0",
+    "crates/local-tools/Cargo.toml": "fe6f4af5aef4d68a92e413dd6ca3cad384cc538b37186bce1af005eb9f3087b5",
+    "crates/local-tools/src/lib.rs": "17380b736e203bdc802b61231a2187b4787281153068e1b2ff9e12194dafce8b",
+    "crates/local-tools/src/code_generators.rs": "31abcd003747a82ea8e2f9d5c152ff3514646c9abb15713eb762d004137b7587",
+    "src/utilities.rs": "572acb91a9ab86595bde0c19acd26a0e9b8f69f86c3ae84b1a16bb66a789fe31",
+    "src/utilities_codes.rs": "4e2af29721606541a7c67b306d71f2b616a10a225cfb11d729115aef1985d27a",
+    "src/utilities_code_export.rs": "d6ea71ceaf739eae5524884b7d88effb53dbbe506f534c478a865ce7bebb75a7",
+    "src/utilities_codes_host_tests.rs": "83dfb39eacffa81ed25d1073014a56e25ed8f662af5d33be3a5b211a92fdd5fb",
+    "src/utilities_form_style.rs": "2ca9fd45a98e1a11ecdc731c2131513e9438f667c39206c0c9432d131bedd75e",
+    "src/utilities_forms_tests.rs": "7ecd25c3e66e30a9a519226feb366119a9efdba36689e86387c5cb446596d0ff",
+    "src/utilities_forms_visual_tests.rs": "482ddbded4877b1882d88be3ba9e29bb9b66d0f791e4a0b0af7eb1fe5af3c854",
+    "src/utilities_tests.rs": "fa3bd6d7bff1abcac6207488bb5f084d8a5a87411fe6a9b798216df3e9a8f0d1",
+    "packaging/platform-notices.py": "71ffb42646871fb32e630ba82b963f128e9e3405885792b8167220926e92c28c",
+    "docs/testing/utilities-code-generators.json": "bf485b9574454cded82310b6894de621666652590f3bf55f2061d13ba85b91af",
+    "src/utilities_dashboard_tests.rs": "1f31113d7b0746dc5c04a1167166101103baebeb6867d2dcab43890bbcd675e2"
+  },
+  "storage": {
+    "freeBytesAtReceipt": 6124433408,
+    "cleanupReceipts": [
+      "artifacts/code-generators-verification/retire-core-tests.json",
+      "artifacts/code-generators-verification/retire-host-1.json",
+      "artifacts/code-generators-verification/retire-old-debug-app.json",
+      {
+        "path": "artifacts/code-generators-verification/retire-host-2.json",
+        "sha256": "4108bf592a57bad6cd68c337bb637380bb7de21d50f8f94f2ac3e576b571e16a",
+        "result": {
+          "reason": "Completed host-2 tests and captures-2; retain shared dependency libraries",
+          "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-5017161fdaded4ac",
+          "bytes": 753352000,
+          "sha256": "206ccbd8a9f16af213dc5e1ec48e253ce3f368091a1c84f098319d14fd6abc3e"
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/retire-host-3.json",
+        "sha256": "f5da9b8228c1e4d0205761a68f5101a48704691b310483337da96cb2576ea58c",
+        "result": {
+          "reason": "Completed host-3 and dashboard captures; preserve dependency libraries",
+          "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-5017161fdaded4ac",
+          "bytes": 753353216,
+          "sha256": "7bcb1eb91410310dc9080ea8909e2618ed1447157c3c61a73a3109300dcdace5"
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/retire-host-4.json",
+        "sha256": "7b1c43948843a5d223711249f44e3b2f54081bedbf2aefe2541bfdc2a55f7c1f",
+        "result": {
+          "reason": "Focused dashboard regression passed; preserve shared dependencies",
+          "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-5017161fdaded4ac",
+          "bytes": 753764992,
+          "sha256": "735389ad1ab1e4c9e43ca303f0740a275a6ab74016d2a4cd017355a4a2b2c843"
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/retire-old-candidate.json",
+        "sha256": "49248fc9484224f979ad89c71662436a1753024b3918e25a9c30849cf7414094",
+        "result": {
+          "reason": "Successful new app build; replace stale owned development bundle without retaining duplicate models",
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+          "candidateBinarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4",
+          "logicalBytes": 1539895629,
+          "freeBefore": 4369637376,
+          "freeAfter": 5200195584
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/retire-debug-executable.json",
+        "sha256": "c2a18a6e2ba9f6257241323fe72ef5f68fcfa54bb37648749ab28dae6605c015",
+        "result": {
+          "reason": "Signed bundle is verified and independently copied; retire duplicate debug executable, preserving dependency cache",
+          "sha256": "bd7ced48d446e0b5f0ef46a6953d71b5718efa2b047f8891e71bf6fd8a738b38",
+          "paths": [
+            "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+            "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-98cfb788e54b623e"
+          ],
+          "logicalBytesEach": 753945136,
+          "freeBefore": 4325994496,
+          "freeAfter": 5078900736,
+          "fileInodesRemoved": 2
+        }
+      }
+    ],
+    "retainedCurrentBatchBytes": 32064941,
+    "retainedDecoderEvidenceBytes": 19694268,
+    "scope": "Only the current signed development app is retained; completed app-test executables, the prior candidate and duplicate debug executable were retired. Installed apps, DMG, APK, models and shared dependency libraries were preserved."
+  },
+  "host": {
+    "suite": {
+      "path": "artifacts/code-generators-verification/host-2.json",
+      "sha256": "d40f5bd08564210262d0eb5724cced36479ce65a52093a14aac594e647c45b9e",
+      "result": {
+        "command": [
+          "env",
+          "RUSTC_WRAPPER=/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-references-verification/host-rustc-wrapper.py",
+          "cargo",
+          "test",
+          "--config",
+          "profile.test.package.polymath.debug=0",
+          "--config",
+          "profile.test.package.polymath.strip=\"symbols\"",
+          "--locked",
+          "--offline",
+          "--lib",
+          "utilities::",
+          "--",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "freeBefore": 6293008384,
+        "status": "failed",
+        "exit": 101,
+        "seconds": 483.05,
+        "freeAfter": 5520343040,
+        "logSha256": "1ca69a2c4d139257fce8d0babe639c3ef113da6eee1b71eaab242dec4e98c249"
+      }
+    },
+    "passedInBroadRun": 104,
+    "ignoredInBroadRun": 4,
+    "failure": "Existing dashboard test expected Video instead of Media tools, then an obsolete absolute vertical threshold before the Business documents launcher",
+    "correctedFocusedRerun": {
+      "path": "artifacts/code-generators-verification/host-4.json",
+      "sha256": "6f3926ae97ff38e07b9781189e23ca9a37f53391a5013a7a994f0bfb7530da35",
+      "result": {
+        "command": [
+          "env",
+          "RUSTC_WRAPPER=/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-references-verification/host-rustc-wrapper.py",
+          "cargo",
+          "test",
+          "--config",
+          "profile.test.package.polymath.debug=0",
+          "--config",
+          "profile.test.package.polymath.strip=\"symbols\"",
+          "--locked",
+          "--offline",
+          "--lib",
+          "utilities::ui_tests::dashboard::dashboard_desktop_uses_one_navigation_and_keeps_categories_near_search",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "freeBefore": 5176156160,
+        "status": "passed",
+        "exit": 0,
+        "seconds": 88.44,
+        "freeAfter": 4416454656,
+        "logSha256": "01cede149a9824ff5de44ab5b3ba7b55af39ffcff663f55cf765934a07c1a4ca"
+      }
+    },
+    "scope": "Both 252-tool desktop/narrow form sweeps and seven new code UI tests passed in the broad run. The corrected dashboard test passed separately at 100% and 125% in both themes. This is not a single all-passing broad run."
+  },
+  "visual": {
+    "path": "artifacts/code-generators-verification/visual-final.json",
+    "sha256": "e5169b41d56b09d59f9d5305abaee4d95bf9bff396dd2401797fb4500e7e0d62",
+    "result": {
+      "status": "passed",
+      "imagesReviewed": 28,
+      "scope": "All six tool routes and all eight QR modes in desktop light and narrow dark at125percent; actual egui GPU rendering, not native file panels",
+      "checks": [
+        "Primary input fully visible in every narrow layout including multiline Text",
+        "Preview fitted with quiet zone; export actions and Generate visible",
+        "Desktop section alignment and color swatch/hex controls",
+        "WiFi password masked; long option lists scroll independently"
+      ],
+      "files": {
+        "barcode-generator-desktop-light.png": "f9afbef4f8c290e4f32139088fae8b5ce4273ca13e5b7133be06716324ba0eb6",
+        "barcode-generator-narrow-dark.png": "cf789a1b4a8fa785c6b4890726585b0c51000cafc6b7f91c593bdaf1aea0c10a",
+        "ean-barcode-desktop-light.png": "82cc873e9a4f1b3772b5cd39ead53703144949d4a0616e389dec8a67cf828703",
+        "ean-barcode-narrow-dark.png": "4de4a4f92bf9cf9887541c910cd9c229e6be4593488b1c0927d48137d0d49a9d",
+        "qr-generator-desktop-light.png": "ff22af08f51e03522dab7a9f9f4ba30a70df46aec4e1b84d8a5b3b5d86a61df8",
+        "qr-generator-narrow-dark.png": "70da3346ea1a43a48c5199f2e7c188607ba5e483d7d86a3b5fe9798c74e36c7b",
+        "qr-mode-Contact-desktop-light.png": "1f66ad0f610f83590ec15d6532f3137a3a640d34dd0c91e1bb2a343332b1cae3",
+        "qr-mode-Contact-narrow-dark.png": "d060de064200b973fdca41869527874edd3444536c4859e619521159d33e5a51",
+        "qr-mode-Email-desktop-light.png": "7412b0a78ddba635285ec6af18767df94e17181cc2dfd09317edace40c4f0df4",
+        "qr-mode-Email-narrow-dark.png": "c0f95175a669d18bf91d15b8553e68b427b364674cc1befc20c4835f5aa099a8",
+        "qr-mode-Link-desktop-light.png": "ff22af08f51e03522dab7a9f9f4ba30a70df46aec4e1b84d8a5b3b5d86a61df8",
+        "qr-mode-Link-narrow-dark.png": "70da3346ea1a43a48c5199f2e7c188607ba5e483d7d86a3b5fe9798c74e36c7b",
+        "qr-mode-Location-desktop-light.png": "7565f6d625982ac8aafbf483c51636a72efe8c2b3a14d1cc1070f32985a50e00",
+        "qr-mode-Location-narrow-dark.png": "5cb752e58310e264f8d755b65673576b999e0d06c60918aa079144611fa10547",
+        "qr-mode-Phone-desktop-light.png": "69c7a71a3d593d32def82417fd79d799b35c966094dd4e9ac547e5fa01bb4a6b",
+        "qr-mode-Phone-narrow-dark.png": "357b1656f95ad8475049965aac22a16aa1ff3b23ba9c9c3f33b2e61b8a9c690e",
+        "qr-mode-SMS-desktop-light.png": "8b3a85c9029ce48caddf9aae7b3983178b2bff7965169d6d5fc7f66344ef859a",
+        "qr-mode-SMS-narrow-dark.png": "630a32da3389001f55d26ddc42f5c88aacb245e5210c83e25596dc4f2fa8495b",
+        "qr-mode-Text-desktop-light.png": "20f772a5e9901a62949b9ecba706d9d669689d0951012f772a775586c209123c",
+        "qr-mode-Text-narrow-dark.png": "a17788a7dca259e00b4366ecb960c3a2fcea9d46a1cc46867d955f49aaaf0bea",
+        "qr-mode-WiFi-desktop-light.png": "527ec2d8fb435428d53f3ccf716bf8f0304c9d0f3f8c0f189d7ecc069d15ec31",
+        "qr-mode-WiFi-narrow-dark.png": "7d4bf2b1f3ae89f5cb298ad594c4ef303d498687753b45c2828490263f19f472",
+        "upc-barcode-desktop-light.png": "857dd339666b8f0a5efb3f1a14f0da36e9953f1a8163327c5915760b98ee7af4",
+        "upc-barcode-narrow-dark.png": "29e5c558942f5d6dd07ddcfa12fdb3aacac3c583c3bc5fab46500210acff0f3f",
+        "vcard-qr-desktop-light.png": "d5ce45ae38c51959acdc54f93eeb9f9022daf9b118203e36d38f166f807e10c0",
+        "vcard-qr-narrow-dark.png": "10b7db1e3a35cbf6628cd83b58ec6d50552f8d9ef7ffd7fd2070d60ee3a2e7db",
+        "wifi-qr-desktop-light.png": "14784d0756ee53d2520527e6a7eb82bd388f728aa746032c35ba2f3d497d1179",
+        "wifi-qr-narrow-dark.png": "e65c3008526b7c6bea9e2db8eea7840c5b165ea14a0ae1e48049642b063dfc6a"
+      }
+    }
+  },
+  "dashboardVisual": {
+    "path": "artifacts/code-generators-verification/dashboard-visual-final.json",
+    "sha256": "0bf3bdf934c23537b051efd59d4554b392811d0aba1b2c71ba5e3d6eff22614f",
+    "result": {
+      "status": "passed",
+      "imagesReviewed": 16,
+      "scope": "Existing dashboard and seven categories in desktop light and narrow dark; no production dashboard change in this batch",
+      "checks": [
+        "Search precedes Business documents launcher and compact category grid",
+        "All seven desktop category cards visible; Text/Data align",
+        "Narrow navigation and lists wrap without horizontal clipping",
+        "Narrow category snapshots intentionally scroll first tool into view"
+      ],
+      "files": {
+        "desktop-light-Business.png": "28006b01e8a73bde8dff55ef786abffd9ea6f084e2ecf14ca42b3964a55209aa",
+        "desktop-light-Calculators.png": "39f998ada4a1f16fe4ff7b779dad9b40471a23606d4caab104529db0c783b6e9",
+        "desktop-light-Data.png": "190c49494c2ddb7a6af01cecca08848825bbf9dcf6f9e9038eda83d88b338aa9",
+        "desktop-light-Design.png": "10cbacbeca35d222502826d9d3c8e6f1672080b0c8d011d1b09905363c5d4836",
+        "desktop-light-Developer.png": "25a3e80af9cb4ee07c9e71e317436924e5cfe7ce5461dfb237b2d47bd90a66b7",
+        "desktop-light-Security.png": "8566a70c417bd9277b441cc65b2cb490d15c006d9c98af20662af19cca2fb204",
+        "desktop-light-Text.png": "a30c8efb84cf9ce25df16210fcf13ed656a47220ddb16320f84140d677558cc8",
+        "desktop-light-overview.png": "80bcbb668075d9c235fed21c084e4d68382e52e2d1ae59f17810dcc77451797e",
+        "narrow-dark-Business.png": "e2bac7611ceda7e6ef101be666c25da939d474999dff2b7042b3286d6ff00a2e",
+        "narrow-dark-Calculators.png": "52b0bb9431ca43ddd35955e9c730eb73de6b9d69900db750cd9715adfb856137",
+        "narrow-dark-Data.png": "5edd4d171d49fac86f85ce5c5c4ff8fa2b15bbbb62b9101eb848321b58c1b237",
+        "narrow-dark-Design.png": "117d584796f74fd161e6baa87c466959a1f60ef0a862419b451268e47db5cbba",
+        "narrow-dark-Developer.png": "82f330a3b135abdcf00a6e935d813dc91b694a575b456b34e6e77bf4d08d53ac",
+        "narrow-dark-Security.png": "e300225b264c91099176ab40abfcfe45173f8bdfc148a0196ee35026a4008390",
+        "narrow-dark-Text.png": "3428ba8f2fa4210ad22fa1b8b8200310f084136a6ccb9dc3b4735ee19a502031",
+        "narrow-dark-overview.png": "ca03780f64347482cbba8c9da28ab6d667ad6018ebc58a6e9dd20eb5cb56eddf"
+      }
+    }
+  },
+  "fixtureMetadata": {
+    "path": "artifacts/code-generators-verification/fixture-metadata.json",
+    "sha256": "3b67452b9879bce29221049f9c32cde304132d8804fb1b31b42e7ef4e7bc628a",
+    "result": {
+      "change": "Add required catalogue schemaVersion metadata; all case/rejection values unchanged",
+      "beforeSha256": "92ad0ec0ad621da35749be9bbb52ca1fae23b95f5170de282a21824e7803f84b",
+      "afterSha256": "bf485b9574454cded82310b6894de621666652590f3bf55f2061d13ba85b91af"
+    }
+  },
+  "build": {
+    "path": "artifacts/code-generators-verification/app-1.json",
+    "sha256": "d8163eaafb449a924b153d3d6e1f2bab3bb78fb38ad28de8ea0da0f1c82e365e",
+    "result": {
+      "command": [
+        "cargo",
+        "+1.95.0",
+        "rustc",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath",
+        "--",
+        "-C",
+        "strip=symbols",
+        "-C",
+        "linker=/Users/nikhilkaushik/.rustup/toolchains/1.95.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-lld",
+        "-C",
+        "linker-flavor=ld64.lld",
+        "-C",
+        "link-arg=--threads=1",
+        "-C",
+        "link-arg=--read-workers=0",
+        "-C",
+        "link-arg=-syslibroot",
+        "-C",
+        "link-arg=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+      ],
+      "freeBefore": 5167824896,
+      "status": "passed",
+      "exit": 0,
+      "seconds": 68.69,
+      "freeAfter": 4370726912,
+      "logSha256": "971e0dc87e453205a8d956b33781c64f9d501d1c9b9d1a557d56086cbdca77a2"
+    }
+  },
+  "bundle": {
+    "path": "artifacts/media-large-bundle/run-jjv8xsi7/report.json",
+    "sha256": "6f7888bdddc9ea619f1e43112616bb46ca46162521fe6b22e1d0539ee5d93d54",
+    "result": {
+      "status": "passed_signed_development_candidate",
+      "candidate": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+      "profile": "unoptimized Mac development candidate; not a release DMG",
+      "freeBefore": 5200166912,
+      "inputBinarySha256": "bd7ced48d446e0b5f0ef46a6953d71b5718efa2b047f8891e71bf6fd8a738b38",
+      "scriptSha256": "a27303f74312b966d31e6ce12e9b0453122d266e60f8a2d2bd75f48e6cfe2cb1",
+      "exitCode": 0,
+      "sourceBinaryUnchanged": true,
+      "candidateBinarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+      "logicalBytes": 1540876043,
+      "seconds": 24.98,
+      "freeAfter": 4368187392
+    }
+  },
+  "bundleNotices": {
+    "path": "artifacts/code-generators-verification/bundle-notices.json",
+    "sha256": "0845bba144aacb1bfd4495d6bc998fd339179bffd88b9fd66d8598a89ed0f447",
+    "result": {
+      "status": "passed",
+      "files": [
+        {
+          "path": "dist/Polymath.app/Contents/Resources/licenses/code-encoders/manifest.json",
+          "sha256": "054a8778cc422650b76a390f804495f384e74ca50944ee12639e4a227a9bc9cc"
+        },
+        {
+          "path": "dist/Polymath.app/Contents/Resources/licenses/code-encoders/qrcodegen-1.8.0/LICENSE-source-header.txt",
+          "sha256": "29dd69709492b2f774fc322f0c18835d26a481fb02cd225beff64e32675d5e76"
+        },
+        {
+          "path": "dist/Polymath.app/Contents/Resources/licenses/code-encoders/barcoders-2.0.0/LICENSE-APACHE",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        },
+        {
+          "path": "dist/Polymath.app/Contents/Resources/licenses/code-encoders/barcoders-2.0.0/LICENSE-MIT",
+          "sha256": "864d04471921511b3a46041d83a604692ac0fbd8791fba7794664435aa9d009a"
+        }
+      ]
+    }
+  },
+  "runtime": {
+    "path": "artifacts/code-generators-verification/runtime/run-im39r6g0/report.json",
+    "sha256": "09c62f9720b5eb46d33bcd4eff2f6e31390182d9fd5cafa5e3b6c2b88eb95dc8",
+    "result": {
+      "status": "passed",
+      "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+      "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+      "binarySha256After": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+      "harnessSha256": "565b622796da78ebab6d7855ef4e2de8c71439304ea387623066041129440baf",
+      "expectedCases": 605,
+      "expectedTools": 252,
+      "passedCases": 605,
+      "passedUniqueTools": 252,
+      "catalogues": [
+        {
+          "path": "docs/testing/utilities-text-security.json",
+          "sha256": "4d09fb0a922bfc260a097f134934c2c05fa36b8ef792d11a270112f7a4ead047",
+          "cases": 73
+        },
+        {
+          "path": "docs/testing/utilities-data.json",
+          "sha256": "6285e1a2aa6648d5afd1a18226072c1c79e4e4d8e1ceb067ae5f4f1ae6cc049c",
+          "cases": 30
+        },
+        {
+          "path": "docs/testing/utilities-numbers.json",
+          "sha256": "50e921c41264083919b4da809490c1a0848eb55e74bfd3875b1caffdef0de9db",
+          "cases": 48
+        },
+        {
+          "path": "docs/testing/utilities-developer.json",
+          "sha256": "673697965e25de33484abc5132885b8d4572197be3e3e6269bbb13405bb754bb",
+          "cases": 12
+        },
+        {
+          "path": "docs/testing/utilities-network-random.json",
+          "sha256": "64d98bc35ccc7b8f749b0aa2b5d9564aad25bea3390389fefbe3cc68213c427f",
+          "cases": 8
+        },
+        {
+          "path": "docs/testing/utilities-statistics.json",
+          "sha256": "2af9006d5a1ac595e704d740609add4c990678e6d4fbd3bce4f7f6d0e60be3ee",
+          "cases": 5
+        },
+        {
+          "path": "docs/testing/utilities-business.json",
+          "sha256": "01d9e346dccca7683d50a44bf00d5077902a3c4db2db4fa794823b21ffa929cf",
+          "cases": 10
+        },
+        {
+          "path": "docs/testing/utilities-mock-data.json",
+          "sha256": "765d90487c452ad9c006253e2bf39e5c3093c59ea10a3225e002d74068fabf47",
+          "cases": 5
+        },
+        {
+          "path": "docs/testing/utilities-text-extra.json",
+          "sha256": "954fc8604a34ce526175f798273349acd12b23a6a0450e61f875a318df874dc7",
+          "cases": 9
+        },
+        {
+          "path": "docs/testing/utilities-xml.json",
+          "sha256": "f602126385fb8c38a44a95bfc26c5a1f50f9d8b4cb79f5d554202a0bac52db02",
+          "cases": 6
+        },
+        {
+          "path": "docs/testing/utilities-network-extra.json",
+          "sha256": "7e5f93b9a29f57fc8d1e8c769d8befe80ae4ea9e8189312db2a37d75c1b2bb01",
+          "cases": 9
+        },
+        {
+          "path": "docs/testing/utilities-everyday-numbers.json",
+          "sha256": "5b69a99f65d8a3bcdd6e1f51cdf41b453a4543ab16434772abd9395ab0840085",
+          "cases": 8
+        },
+        {
+          "path": "docs/testing/utilities-design-generators.json",
+          "sha256": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954",
+          "cases": 27
+        },
+        {
+          "path": "docs/testing/utilities-text-codecs.json",
+          "sha256": "14426fadb07e1b5c03c8f164fe73294ba4c3557c7e1cb376e94f71af2f86ddf1",
+          "cases": 25
+        },
+        {
+          "path": "docs/testing/utilities-business-metrics.json",
+          "sha256": "a2d75dabf148e80f38bef2b82ea6383f281023681d306d373c5a98e71a0d5469",
+          "cases": 25
+        },
+        {
+          "path": "docs/testing/utilities-financial-math.json",
+          "sha256": "1ab94ddde6673f8e786b5228cd5e983427272b65acb99844f9b3b7792aacb785",
+          "cases": 37
+        },
+        {
+          "path": "docs/testing/utilities-request-tools.json",
+          "sha256": "acb85528875977b3dd3de23603938eb527000a05a3eb17ceffa30071265a984a",
+          "cases": 27
+        },
+        {
+          "path": "docs/testing/utilities-everyday-helpers.json",
+          "sha256": "6f59a0908036250e9b55664ea180645f2bd7ace02ff0cf33b7c32e5b4def7742",
+          "cases": 39
+        },
+        {
+          "path": "docs/testing/utilities-markup-tools.json",
+          "sha256": "935254a1c28ffb1a4b9f91a4331fee2ccc4ccde7dd835e34bed8d1a3b780e271",
+          "cases": 40
+        },
+        {
+          "path": "docs/testing/utilities-social-tools.json",
+          "sha256": "c9fbb058f01f5a770007bfe06b0d4b15e1501afd0348c819ad0880b8ed3140eb",
+          "cases": 70
+        },
+        {
+          "path": "docs/testing/utilities-developer-references.json",
+          "sha256": "aa5d060a81aa15eb274747694c42cb7155cd1fffd299a55b13e4339be0c85393",
+          "cases": 40
+        },
+        {
+          "path": "docs/testing/utilities-code-generators.json",
+          "sha256": "bf485b9574454cded82310b6894de621666652590f3bf55f2061d13ba85b91af",
+          "cases": 52
+        }
+      ],
+      "durationSeconds": 69.931,
+      "limitations": [
+        "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+        "No Android/Windows acceptance or security-audit clearance.",
+        "Synthetic local fixture inputs; no clipboard or external-network tool actions."
+      ],
+      "passedByCatalogue": {
+        "text-security": 73,
+        "data": 30,
+        "numbers": 48,
+        "developer": 12,
+        "network-random": 8,
+        "statistics": 5,
+        "business": 10,
+        "mock-data": 5,
+        "text-extra": 9,
+        "xml": 6,
+        "network-extra": 9,
+        "everyday-numbers": 8,
+        "design-generators": 27,
+        "text-codecs": 25,
+        "business-metrics": 25,
+        "financial-math": 37,
+        "request-tools": 27,
+        "everyday-helpers": 39,
+        "markup-tools": 40,
+        "social-tools": 70,
+        "developer-references": 40,
+        "code-generators": 52
+      }
+    }
+  },
+  "mediaRecheck": {
+    "path": "artifacts/media-large-native/run-2j8i8clh/report.json",
+    "sha256": "1dae67c07d624d65cfb35d27f90788c91999e446517902bfbf53e736d3e146fa",
+    "result": {
+      "status": "passed",
+      "scope": "Check large local media in an owned Mac candidate through its private bridge.\n\nOriginal sparse fixtures cross 512 MiB with <1 MiB allocated each. The MP4 also\ncrosses 4 GiB to check 64-bit file offsets. No OS input,\nwindow activation, user files or audible playback. Records sampled RSS, not an\nOS-enforced memory limit. Codec sample accuracy is covered by component tests.\n",
+      "checks": [
+        {
+          "file": "large-audio.wav",
+          "method": "app.open",
+          "duration": 2801.664,
+          "seekSeconds": 2800.664,
+          "status": "passed"
+        },
+        {
+          "file": "large-audio.wav",
+          "method": "app.preview",
+          "duration": 2801.664,
+          "seekSeconds": 2800.664,
+          "status": "passed"
+        },
+        {
+          "file": "large-video.mp4",
+          "method": "app.open",
+          "duration": 0.523,
+          "seekSeconds": 0.2615,
+          "status": "passed"
+        },
+        {
+          "file": "large-video.mp4",
+          "method": "app.preview",
+          "duration": 0.523,
+          "seekSeconds": 0.2615,
+          "status": "passed"
+        }
+      ],
+      "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+      "scriptSha256": "7b68398679284a381d60cc938e33c40e870e300444ea506f79e91f20b9daa698",
+      "freeBefore": 4337106944,
+      "peakSampledRssBytes": 291241984,
+      "fixtures": {
+        "large-audio.wav": {
+          "bytes": 537919488,
+          "allocatedBytes": 20480,
+          "mtimeNs": 1797010298883216309,
+          "headTailSha256": "817fc0dc7de5afdde7af9af0d1cb7cae99707ff12989019f7dba6bcd3fcad3b2"
+        },
+        "large-video.mp4": {
+          "bytes": 5368709120,
+          "allocatedBytes": 8192,
+          "mtimeNs": 1797010298882879684,
+          "headTailSha256": "7445f9fbad95eaedb88d068029c310965c6ff8dd326751cf3232a5498e3ffb8d"
+        }
+      },
+      "fixturesRetired": true,
+      "seconds": 3.19,
+      "freeAfter": 4335308800
+    }
+  },
+  "nativeFiles": {
+    "scope": "Six native Generate, Copy, Save cancellation, PNG Save and SVG Save workflows; 30 checks. Inputs/options are API seeded.",
+    "reports": [
+      {
+        "path": "artifacts/code-generators-verification/native/run-_dan05en/report.json",
+        "sha256": "6386e40c9144fef5f9fc6374fda40b58ceaa7c74497518463c924896b977e920",
+        "result": {
+          "status": "passed",
+          "tool": "vcard-qr",
+          "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+          "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+          "checks": [
+            {
+              "name": "native-generate-code-independent-payload",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-copy-exact-content-and-clipboard-restoration",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-cancel-preserves-result-and-state",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-png-integrity",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-svg-integrity",
+              "status": "passed"
+            }
+          ],
+          "generatedArtifact": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-_dan05en/generated-artifact.json",
+            "sha256": "f0166bdf9972e918822c1e57d068dc41f20af056cec409e53e745283dda02678"
+          },
+          "codeExports": [
+            {
+              "format": "png",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-_dan05en/vcard-qr.png",
+              "sha256": "492e6a0248f1330c9928f8a899297310b0f8d80deafba8a4c6d5a5f7cf47bd78",
+              "bytes": 5266,
+              "width": 196,
+              "height": 196,
+              "exactPixelsCompared": 38416,
+              "scope": "entire QR image"
+            },
+            {
+              "format": "svg",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-_dan05en/vcard-qr.svg",
+              "sha256": "36a3e55a0aac4ac7afdd175a64d862ab9e0e1e3752c1a599492ea295008bb5a1",
+              "bytes": 38939,
+              "width": 196,
+              "height": 196,
+              "standaloneOutlinedSvg": true
+            }
+          ],
+          "limitations": [
+            "Requires existing Accessibility, native event and capture permissions; none are requested.",
+            "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
+            "Android URI grants, document providers, lifecycle and touch input are not tested.",
+            "Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone.",
+            "Code fixtures and options are API seeded; Generate, Copy and Save use native input. Reference query editing is native; not every option is tested.",
+            "PNG code pixels are compared with the observed generated matrix, not a second encoder. Independent decoding and visual label checks remain separate. SVG is structurally validated; serialized export bytes differ from source because labels are outlined."
+          ]
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/native/run-dkojhlvx/report.json",
+        "sha256": "5987d2fada81d371693ab3eff1370902bb2d1672ca2a1ff2d40d9e423e37e5e8",
+        "result": {
+          "status": "passed",
+          "tool": "ean-barcode",
+          "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+          "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+          "checks": [
+            {
+              "name": "native-generate-code-independent-payload",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-copy-exact-content-and-clipboard-restoration",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-cancel-preserves-result-and-state",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-png-integrity",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-svg-integrity",
+              "status": "passed"
+            }
+          ],
+          "generatedArtifact": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-dkojhlvx/generated-artifact.json",
+            "sha256": "abd616975c080d588f8e4ace6a0995513365f4bb9f1cad9bd2a7b13e628f383e"
+          },
+          "codeExports": [
+            {
+              "format": "png",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-dkojhlvx/ean-barcode.png",
+              "sha256": "bd94321e8ce8136e5785f29dde7676a41ace7816e2e5edcd0854993698147373",
+              "bytes": 2321,
+              "width": 117,
+              "height": 148,
+              "exactPixelsCompared": 13806,
+              "scope": "barcode bars and quiet zones above label region"
+            },
+            {
+              "format": "svg",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-dkojhlvx/ean-barcode.svg",
+              "sha256": "92967b50f5d964aed1a0eb29902d10bda0cdc327415a022a275be1faddc7143c",
+              "bytes": 17215,
+              "width": 117,
+              "height": 148,
+              "standaloneOutlinedSvg": true
+            }
+          ],
+          "limitations": [
+            "Requires existing Accessibility, native event and capture permissions; none are requested.",
+            "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
+            "Android URI grants, document providers, lifecycle and touch input are not tested.",
+            "Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone.",
+            "Code fixtures and options are API seeded; Generate, Copy and Save use native input. Reference query editing is native; not every option is tested.",
+            "PNG code pixels are compared with the observed generated matrix, not a second encoder. Independent decoding and visual label checks remain separate. SVG is structurally validated; serialized export bytes differ from source because labels are outlined."
+          ]
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/native/run-qn2la4wi/report.json",
+        "sha256": "f14a4c8ba3fa79c5aaf75efe6aa011e2a05e77427bd9d33bf64fc1640e372c79",
+        "result": {
+          "status": "passed",
+          "tool": "qr-generator",
+          "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+          "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+          "checks": [
+            {
+              "name": "native-generate-code-independent-payload",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-copy-exact-content-and-clipboard-restoration",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-cancel-preserves-result-and-state",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-png-integrity",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-svg-integrity",
+              "status": "passed"
+            }
+          ],
+          "generatedArtifact": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-qn2la4wi/generated-artifact.json",
+            "sha256": "fca6ba9786030addaf5231cf6c120891da086f1d46002a0b868963b3d41a1c0b"
+          },
+          "codeExports": [
+            {
+              "format": "png",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-qn2la4wi/qr-generator.png",
+              "sha256": "7d6bcd331df449199980397b51e2f351518e66e8b29b97a9d69c291d11658a04",
+              "bytes": 2036,
+              "width": 132,
+              "height": 132,
+              "exactPixelsCompared": 17424,
+              "scope": "entire QR image"
+            },
+            {
+              "format": "svg",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-qn2la4wi/qr-generator.svg",
+              "sha256": "a063bed073902e6b471dc89a67509638781393b779a18d167c00b357116b721a",
+              "bytes": 13942,
+              "width": 132,
+              "height": 132,
+              "standaloneOutlinedSvg": true
+            }
+          ],
+          "limitations": [
+            "Requires existing Accessibility, native event and capture permissions; none are requested.",
+            "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
+            "Android URI grants, document providers, lifecycle and touch input are not tested.",
+            "Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone.",
+            "Code fixtures and options are API seeded; Generate, Copy and Save use native input. Reference query editing is native; not every option is tested.",
+            "PNG code pixels are compared with the observed generated matrix, not a second encoder. Independent decoding and visual label checks remain separate. SVG is structurally validated; serialized export bytes differ from source because labels are outlined."
+          ]
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/native/run-u2_lktj_/report.json",
+        "sha256": "55c1c4950def6bfd2c1181592488d9ec59b483dd70d6e476efa63b71b2d1eb62",
+        "result": {
+          "status": "passed",
+          "tool": "upc-barcode",
+          "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+          "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+          "checks": [
+            {
+              "name": "native-generate-code-independent-payload",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-copy-exact-content-and-clipboard-restoration",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-cancel-preserves-result-and-state",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-png-integrity",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-svg-integrity",
+              "status": "passed"
+            }
+          ],
+          "generatedArtifact": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-u2_lktj_/generated-artifact.json",
+            "sha256": "31aac1616527d5fcb864f49b15ab6521821cecd73ed95bd06bfebd243e832c99"
+          },
+          "codeExports": [
+            {
+              "format": "png",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-u2_lktj_/upc-barcode.png",
+              "sha256": "288c83656e7ba77e5186e08c4b78d56cecc00ee46ca4fddddef39dd4ec73f4cb",
+              "bytes": 6299,
+              "width": 351,
+              "height": 148,
+              "exactPixelsCompared": 41418,
+              "scope": "barcode bars and quiet zones above label region"
+            },
+            {
+              "format": "svg",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-u2_lktj_/upc-barcode.svg",
+              "sha256": "7d49eb25622d316bf1b01de9f275fd4fbb4c56143de47052565001ca6e3fe3ef",
+              "bytes": 15198,
+              "width": 351,
+              "height": 148,
+              "standaloneOutlinedSvg": true
+            }
+          ],
+          "limitations": [
+            "Requires existing Accessibility, native event and capture permissions; none are requested.",
+            "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
+            "Android URI grants, document providers, lifecycle and touch input are not tested.",
+            "Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone.",
+            "Code fixtures and options are API seeded; Generate, Copy and Save use native input. Reference query editing is native; not every option is tested.",
+            "PNG code pixels are compared with the observed generated matrix, not a second encoder. Independent decoding and visual label checks remain separate. SVG is structurally validated; serialized export bytes differ from source because labels are outlined."
+          ]
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/native/run-u_p8nudw/report.json",
+        "sha256": "789c113d6158bbf68740877573bf4f7631193db521b0050e60245471b38c9580",
+        "result": {
+          "status": "passed",
+          "tool": "wifi-qr",
+          "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+          "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+          "checks": [
+            {
+              "name": "native-generate-code-independent-payload",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-copy-exact-content-and-clipboard-restoration",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-cancel-preserves-result-and-state",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-png-integrity",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-svg-integrity",
+              "status": "passed"
+            }
+          ],
+          "generatedArtifact": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-u_p8nudw/generated-artifact.json",
+            "sha256": "d0a1b00ab5f2f184e1d5b06fa3e0b9db613a48192c7ca5138e377b5dc8b3f906"
+          },
+          "codeExports": [
+            {
+              "format": "png",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-u_p8nudw/wifi-qr.png",
+              "sha256": "e6f6abdd1aae3f9077aa4e6641b77f45644673292095b9c42f51ea677185af10",
+              "bytes": 3496,
+              "width": 164,
+              "height": 164,
+              "exactPixelsCompared": 26896,
+              "scope": "entire QR image"
+            },
+            {
+              "format": "svg",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-u_p8nudw/wifi-qr.svg",
+              "sha256": "82256d1047887e162b544d24825063499a63d10c85eb79d353a44d1931927348",
+              "bytes": 24475,
+              "width": 164,
+              "height": 164,
+              "standaloneOutlinedSvg": true
+            }
+          ],
+          "limitations": [
+            "Requires existing Accessibility, native event and capture permissions; none are requested.",
+            "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
+            "Android URI grants, document providers, lifecycle and touch input are not tested.",
+            "Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone.",
+            "Code fixtures and options are API seeded; Generate, Copy and Save use native input. Reference query editing is native; not every option is tested.",
+            "PNG code pixels are compared with the observed generated matrix, not a second encoder. Independent decoding and visual label checks remain separate. SVG is structurally validated; serialized export bytes differ from source because labels are outlined."
+          ]
+        }
+      },
+      {
+        "path": "artifacts/code-generators-verification/native/run-wwyvekvo/report.json",
+        "sha256": "9701fae19e7d49a0764a47ced5a1093be351e56bf6ba3f6a97277513a810514b",
+        "result": {
+          "status": "passed",
+          "tool": "barcode-generator",
+          "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+          "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+          "checks": [
+            {
+              "name": "native-generate-code-independent-payload",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-copy-exact-content-and-clipboard-restoration",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-cancel-preserves-result-and-state",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-png-integrity",
+              "status": "passed"
+            },
+            {
+              "name": "native-code-save-svg-integrity",
+              "status": "passed"
+            }
+          ],
+          "generatedArtifact": {
+            "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-wwyvekvo/generated-artifact.json",
+            "sha256": "9629e557b3c4ef743564e91eed9ee125fd1cb40ecbfb01ab360b1a7c2c7c06c0"
+          },
+          "codeExports": [
+            {
+              "format": "png",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-wwyvekvo/barcode-generator.png",
+              "sha256": "9129d7f8f3ddfb9a4efff377a02bb444e6dce7b2c4ba461e8fc90d428d939d74",
+              "bytes": 3699,
+              "width": 369,
+              "height": 148,
+              "exactPixelsCompared": 43542,
+              "scope": "barcode bars and quiet zones above label region"
+            },
+            {
+              "format": "svg",
+              "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification/native/run-wwyvekvo/barcode-generator.svg",
+              "sha256": "7c2d7900fad95877e251882fe100e375e11abfa4e2d72a81858f9aad3986c86c",
+              "bytes": 8429,
+              "width": 369,
+              "height": 148,
+              "standaloneOutlinedSvg": true
+            }
+          ],
+          "limitations": [
+            "Requires existing Accessibility, native event and capture permissions; none are requested.",
+            "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
+            "Android URI grants, document providers, lifecycle and touch input are not tested.",
+            "Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone.",
+            "Code fixtures and options are API seeded; Generate, Copy and Save use native input. Reference query editing is native; not every option is tested.",
+            "PNG code pixels are compared with the observed generated matrix, not a second encoder. Independent decoding and visual label checks remain separate. SVG is structurally validated; serialized export bytes differ from source because labels are outlined."
+          ]
+        }
+      }
+    ]
+  },
+  "nativeSavedFileDecoding": {
+    "path": "artifacts/code-generators-verification/native-decoded/report.json",
+    "sha256": "57fabe89d18596a46e9e2dfe8a8ad8ab74666719ad44b1c32e2423c2301c5298",
+    "result": {
+      "status": "passed",
+      "checks": [
+        {
+          "tool": "vcard-qr",
+          "export": "png",
+          "status": "passed",
+          "nativeReportSha256": "6386e40c9144fef5f9fc6374fda40b58ceaa7c74497518463c924896b977e920",
+          "imageSha256": "492e6a0248f1330c9928f8a899297310b0f8d80deafba8a4c6d5a5f7cf47bd78",
+          "decodedFormat": "QR Code"
+        },
+        {
+          "tool": "vcard-qr",
+          "export": "svg",
+          "status": "passed",
+          "nativeReportSha256": "6386e40c9144fef5f9fc6374fda40b58ceaa7c74497518463c924896b977e920",
+          "imageSha256": "35e59e8a5217664312515bddab2e1b1f1e627b809a704d1ec77fbb9fb0ebc74a",
+          "decodedFormat": "QR Code"
+        },
+        {
+          "tool": "ean-barcode",
+          "export": "png",
+          "status": "passed",
+          "nativeReportSha256": "5987d2fada81d371693ab3eff1370902bb2d1672ca2a1ff2d40d9e423e37e5e8",
+          "imageSha256": "bd94321e8ce8136e5785f29dde7676a41ace7816e2e5edcd0854993698147373",
+          "decodedFormat": "EAN-13"
+        },
+        {
+          "tool": "ean-barcode",
+          "export": "svg",
+          "status": "passed",
+          "nativeReportSha256": "5987d2fada81d371693ab3eff1370902bb2d1672ca2a1ff2d40d9e423e37e5e8",
+          "imageSha256": "279747a03d70f2be6d8b366271001ae2906801cbe7f92aaa138179a793ca47fe",
+          "decodedFormat": "EAN-13"
+        },
+        {
+          "tool": "qr-generator",
+          "export": "png",
+          "status": "passed",
+          "nativeReportSha256": "f14a4c8ba3fa79c5aaf75efe6aa011e2a05e77427bd9d33bf64fc1640e372c79",
+          "imageSha256": "7d6bcd331df449199980397b51e2f351518e66e8b29b97a9d69c291d11658a04",
+          "decodedFormat": "QR Code"
+        },
+        {
+          "tool": "qr-generator",
+          "export": "svg",
+          "status": "passed",
+          "nativeReportSha256": "f14a4c8ba3fa79c5aaf75efe6aa011e2a05e77427bd9d33bf64fc1640e372c79",
+          "imageSha256": "f348154fb06abcf6aca77142ff42f0023c0ff0c061764245b006ed75bf3e56aa",
+          "decodedFormat": "QR Code"
+        },
+        {
+          "tool": "upc-barcode",
+          "export": "png",
+          "status": "passed",
+          "nativeReportSha256": "55c1c4950def6bfd2c1181592488d9ec59b483dd70d6e476efa63b71b2d1eb62",
+          "imageSha256": "288c83656e7ba77e5186e08c4b78d56cecc00ee46ca4fddddef39dd4ec73f4cb",
+          "decodedFormat": "EAN-13"
+        },
+        {
+          "tool": "upc-barcode",
+          "export": "svg",
+          "status": "passed",
+          "nativeReportSha256": "55c1c4950def6bfd2c1181592488d9ec59b483dd70d6e476efa63b71b2d1eb62",
+          "imageSha256": "171fa7e15d88a872ddcabbb6289cf731e44681cfa5860c440ca222edde0ce611",
+          "decodedFormat": "EAN-13"
+        },
+        {
+          "tool": "wifi-qr",
+          "export": "png",
+          "status": "passed",
+          "nativeReportSha256": "789c113d6158bbf68740877573bf4f7631193db521b0050e60245471b38c9580",
+          "imageSha256": "e6f6abdd1aae3f9077aa4e6641b77f45644673292095b9c42f51ea677185af10",
+          "decodedFormat": "QR Code"
+        },
+        {
+          "tool": "wifi-qr",
+          "export": "svg",
+          "status": "passed",
+          "nativeReportSha256": "789c113d6158bbf68740877573bf4f7631193db521b0050e60245471b38c9580",
+          "imageSha256": "221e3df5d551b1d7b416e1a58635e1aa3eccedcdab43cd053a8691d3c8f1aef7",
+          "decodedFormat": "QR Code"
+        },
+        {
+          "tool": "barcode-generator",
+          "export": "png",
+          "status": "passed",
+          "nativeReportSha256": "9701fae19e7d49a0764a47ced5a1093be351e56bf6ba3f6a97277513a810514b",
+          "imageSha256": "9129d7f8f3ddfb9a4efff377a02bb444e6dce7b2c4ba461e8fc90d428d939d74",
+          "decodedFormat": "Code 128"
+        },
+        {
+          "tool": "barcode-generator",
+          "export": "svg",
+          "status": "passed",
+          "nativeReportSha256": "9701fae19e7d49a0764a47ced5a1093be351e56bf6ba3f6a97277513a810514b",
+          "imageSha256": "443b872dc4e3f089a368a6a9cf27f0be2e60b6f092de07aa767617a3a1f8369a",
+          "decodedFormat": "Code 128"
+        }
+      ],
+      "decoderSha256": "b1e625cf2cc1bb9e0ebe62d7ee1646fe2b4c9575b4c566f6eb1421a4202e3646",
+      "renderer": "/opt/homebrew/bin/rsvg-convert",
+      "rendererSha256": "ae406fb78378dd6ac6beccb5a5b61a6fd3582033eb5e01ffd5a15356c917d45d",
+      "scope": "PNG saved by native panels; SVG saved by native panels rendered independently with librsvg; ZXing decoded bytes versus synthetic goldens",
+      "candidateBinarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d"
+    }
+  },
+  "nativeVisual": {
+    "path": "artifacts/code-generators-verification/native-visual-final.json",
+    "sha256": "5d288b9441907df1bc73ed35cb5c802852c80cbb2d637baa6226d1bcd33a0096",
+    "result": {
+      "status": "passed",
+      "imagesReviewed": 12,
+      "scope": "Each successful native generator before and after export in the light theme; screenshots are unmodified.",
+      "checks": [
+        "Full code and quiet zone remain visible; export and Generate actions stay reachable",
+        "Input and preview columns align; longer fields/details scroll independently",
+        "WiFi password remains masked; barcode labels remain within image bounds"
+      ],
+      "limitations": [
+        "The synthetic QR emoji is missing with system fonts disabled in this harness; exact payload exports and Copy are verified separately.",
+        "The EAN width-1 label pixelates when its preview is enlarged; output bounds and scanning pass."
+      ],
+      "files": [
+        {
+          "path": "artifacts/code-generators-verification/native/run-_dan05en/generated-code.png",
+          "sha256": "521eb1e943683ad9aca08b4295a2c92d0ef48719e7abc0e5c4403445b853859a",
+          "tool": "vcard-qr"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-_dan05en/code-export-completed.png",
+          "sha256": "c8854ed02804fbea117513d8696a8df3bbf561a773684fce7f9889853fd75976",
+          "tool": "vcard-qr"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-dkojhlvx/generated-code.png",
+          "sha256": "8f2a1a5b7b189893345ededf2bf0eb5302799b081fe32b6eda75d1e34c22070e",
+          "tool": "ean-barcode"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-dkojhlvx/code-export-completed.png",
+          "sha256": "e41d19e57ef918fdc8e04ce2ed4f71e3967be49598a744888a87e36f5f65e9a7",
+          "tool": "ean-barcode"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-qn2la4wi/generated-code.png",
+          "sha256": "e0bb8ec9a90585d4af0fccc6f4ec536be8679198a331b20d76646886cb53c082",
+          "tool": "qr-generator"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-qn2la4wi/code-export-completed.png",
+          "sha256": "0e27d9cdc257dd4c8b2db481581d02b4b6ad348763c41862ae7f7b28e0d81b10",
+          "tool": "qr-generator"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-u2_lktj_/generated-code.png",
+          "sha256": "97607d92904c0a36fcff30414214a301a93ea7f0c36c9e160562101adbdc1463",
+          "tool": "upc-barcode"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-u2_lktj_/code-export-completed.png",
+          "sha256": "9302162c1bd4dc0b4fcb2ab4a54001298a7a3a222f2692b9cec4fc098385a53a",
+          "tool": "upc-barcode"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-u_p8nudw/generated-code.png",
+          "sha256": "351ac20dd755cbc798eef698e0aa8972a4db7dc2b11f581ccd5e515128eec917",
+          "tool": "wifi-qr"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-u_p8nudw/code-export-completed.png",
+          "sha256": "257b075fca4c408212d924fcd8398b674da4959070df1d9b629208f0d8cf107c",
+          "tool": "wifi-qr"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-wwyvekvo/generated-code.png",
+          "sha256": "8473364c24b6fe436589c09ec10cc680d11ef6bc40dab0d1c8c87705a0ce68aa",
+          "tool": "barcode-generator"
+        },
+        {
+          "path": "artifacts/code-generators-verification/native/run-wwyvekvo/code-export-completed.png",
+          "sha256": "22f16581e02bd3b55f4f06c539167151947cc73ecbbd6fe22f159173d7a8acf1",
+          "tool": "barcode-generator"
+        }
+      ]
+    }
+  },
+  "verificationHarnesses": {
+    "tests/code_generators_native_decode.py": "bd802f657a1e08e0b565a752a144a4605e98b8a36b24e9c43a9b8e2019f3b34c",
+    "tests/utilities_files_native.py": "c3eb7a1583e8577efbdf81303d5515848e5886bbb4b4b6eaf2aee831a4c50652",
+    "tests/utilities_all_forms_native.py": "68f092a8dc2fb6b3f366e358781fc5feaae983089a8349b9fb040430438794d1",
+    "tests/code_generators_decode.py": "10f8cbe3274672f24c32bea99f791dc9b3f6d5cddd5f27fbda36f94907e719a4",
+    "tests/code_generators_exports.rs": "f3a4e51d2ccdb28835d1c448e63faf8024aac98bab02b37e3eceac3d8829f054"
+  },
+  "nativeDark": {
+    "path": "artifacts/code-generators-verification/native-dark/run-bk34l9l5/report.json",
+    "sha256": "870b9e4815e8ce8c5d4ea91dbec48b12b335963170c85b757f2cfee5888a6a76",
+    "result": {
+      "status": "passed",
+      "theme": "dark",
+      "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+      "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+      "binarySha256After": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+      "harnessSha256": "68f092a8dc2fb6b3f366e358781fc5feaae983089a8349b9fb040430438794d1",
+      "systemFontsEnabled": false,
+      "expectedForms": 6,
+      "registeredTools": 252,
+      "apiRunCalls": 0,
+      "nativeRunCalls": 6,
+      "passedForms": 6,
+      "failedForms": 0,
+      "notRunForms": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 928
+      },
+      "durationSeconds": 36.287,
+      "limitations": [
+        "One positive fixture per tool; inputs/options are populated by API, not edited natively.",
+        "Native scrolling and clicking prove Run reachability and fixture output, not every field or option.",
+        "One desktop viewport/theme per run; no Android, Windows, keyboard or screen-reader acceptance.",
+        "No clipboard, file picker, installed application, external network or security-audit acceptance.",
+        "A few retained screenshots require review; no claim of visual review for every form."
+      ],
+      "checks": [
+        {
+          "id": "qr-generator",
+          "status": "passed",
+          "expectationMatched": true,
+          "nativeRunReachable": true,
+          "resetVerified": true,
+          "runTargetRoute": "stable-ocr"
+        },
+        {
+          "id": "wifi-qr",
+          "status": "passed",
+          "expectationMatched": true,
+          "nativeRunReachable": true,
+          "resetVerified": true,
+          "runTargetRoute": "stable-ocr"
+        },
+        {
+          "id": "vcard-qr",
+          "status": "passed",
+          "expectationMatched": true,
+          "nativeRunReachable": true,
+          "resetVerified": true,
+          "runTargetRoute": "stable-ocr"
+        },
+        {
+          "id": "barcode-generator",
+          "status": "passed",
+          "expectationMatched": true,
+          "nativeRunReachable": true,
+          "resetVerified": true,
+          "runTargetRoute": "stable-ocr"
+        },
+        {
+          "id": "ean-barcode",
+          "status": "passed",
+          "expectationMatched": true,
+          "nativeRunReachable": true,
+          "resetVerified": true,
+          "runTargetRoute": "stable-ocr"
+        },
+        {
+          "id": "upc-barcode",
+          "status": "passed",
+          "expectationMatched": true,
+          "nativeRunReachable": true,
+          "resetVerified": true,
+          "runTargetRoute": "stable-ocr"
+        }
+      ]
+    }
+  },
+  "nativeDarkVisual": {
+    "path": "artifacts/code-generators-verification/native-dark-visual.json",
+    "sha256": "da40db2946c2c0123ecac21b151b01e68ee0c826b0e5159140e6b4fc82c35ff8",
+    "result": {
+      "status": "passed",
+      "imagesReviewed": 6,
+      "scope": "Six native dark-theme generation states; dark Save dialogs and export interactions were not exercised.",
+      "checks": [
+        "Full symbols and quiet zones, readable barcode labels, aligned controls and visible Generate/Save actions",
+        "No horizontal overflow, symbol cropping or footer overlap; lower options/details scroll independently",
+        "WiFi password remains masked; color swatches and hex fields remain consistent"
+      ],
+      "files": {
+        "artifacts/code-generators-verification/native-dark/run-bk34l9l5/representative-001.png": "912c2a869dd472942806783ecd3f549991169886c77e240b3933675920d073a6",
+        "artifacts/code-generators-verification/native-dark/run-bk34l9l5/representative-002.png": "fac4cdb26964b4510c23cfb96c4e3a9faf72f612cd4e1abc599359a1527e06eb",
+        "artifacts/code-generators-verification/native-dark/run-bk34l9l5/representative-003.png": "58d7a60c50b38e1bfc9f4b8466e75fbbf8ac374ecebc79cad75cc8d0c04a78b7",
+        "artifacts/code-generators-verification/native-dark/run-bk34l9l5/representative-004.png": "7d12ab9402aeb9cf32e51fb2a8aefed5a57bc931979fcfc08552a635edca98af",
+        "artifacts/code-generators-verification/native-dark/run-bk34l9l5/representative-005.png": "dfb95885d23646f751960c8f7ff9e74569aef84c57b4a05e9813f376a6725c94",
+        "artifacts/code-generators-verification/native-dark/run-bk34l9l5/representative-006.png": "506bbbd077d8a737ca2b05e3b2a58c499df5ef91fe03add02594cc09e68fcc5e"
+      }
+    }
+  }
+}

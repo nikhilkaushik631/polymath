@@ -1,0 +1,263 @@
+{
+  "observedDate": "2026-12-11",
+  "method": "Live rendered DOM and accessibility controls in an isolated browser context; eight QR modes selected, barcode formats selected and retail check digits exercised. Only synthetic example values used. No reference implementation or styling copied.",
+  "scope": [
+    "qr-generator",
+    "wifi-qr",
+    "vcard-qr",
+    "barcode-generator",
+    "ean-barcode",
+    "upc-barcode"
+  ],
+  "referencePages": [
+    {
+      "id": "qr-generator",
+      "url": "https://jellykit.site/tools/qr-generator/",
+      "initialMode": "Link"
+    },
+    {
+      "id": "wifi-qr",
+      "url": "https://jellykit.site/tools/wifi-qr/",
+      "initialMode": "Wi-Fi"
+    },
+    {
+      "id": "vcard-qr",
+      "url": "https://jellykit.site/tools/vcard-qr/",
+      "initialMode": "Contact"
+    },
+    {
+      "id": "barcode-generator",
+      "url": "https://jellykit.site/tools/barcode-generator/",
+      "initialMode": "Code 128"
+    },
+    {
+      "id": "ean-barcode",
+      "url": "https://jellykit.site/tools/ean-barcode/",
+      "initialMode": "EAN-13"
+    },
+    {
+      "id": "upc-barcode",
+      "url": "https://jellykit.site/tools/upc-barcode/",
+      "initialMode": "UPC-A"
+    }
+  ],
+  "observedQr": {
+    "sharedModesOnAllThreeRoutes": [
+      "Link",
+      "Text",
+      "Wi-Fi",
+      "Email",
+      "Phone",
+      "SMS",
+      "Contact",
+      "Location"
+    ],
+    "fieldsByMode": {
+      "Link": [
+        "URL"
+      ],
+      "Text": [
+        "Text"
+      ],
+      "Wi-Fi": [
+        "Network name (SSID)",
+        "Password",
+        "Security: WPA / WEP / Open",
+        "Hidden network"
+      ],
+      "Email": [
+        "To",
+        "Subject",
+        "Message"
+      ],
+      "Phone": [
+        "Phone number"
+      ],
+      "SMS": [
+        "Phone number",
+        "Message"
+      ],
+      "Contact": [
+        "First name",
+        "Last name",
+        "Organization",
+        "Job title",
+        "Phone",
+        "Email",
+        "Website"
+      ],
+      "Location": [
+        "Latitude",
+        "Longitude"
+      ]
+    },
+    "errorCorrection": {
+      "choices": [
+        "L",
+        "M",
+        "Q",
+        "H"
+      ],
+      "default": "M"
+    },
+    "quietZoneModules": {
+      "min": 0,
+      "max": 10,
+      "default": 4
+    },
+    "pngPixelsPerModule": {
+      "min": 4,
+      "max": 40,
+      "default": 16,
+      "visibleLabel": "Computed total PNG width in pixels"
+    },
+    "roundDotsDefault": false,
+    "foregroundDefault": "#111111",
+    "backgroundDefault": "#ffffff",
+    "colorHexInput": true,
+    "advertisedLowContrastWarning": true,
+    "actions": [
+      "Copy content",
+      "SVG",
+      "PNG"
+    ],
+    "status": [
+      "version",
+      "module dimensions",
+      "payload byte count"
+    ],
+    "previewUpdatesOnEdit": true
+  },
+  "observedBarcodes": {
+    "sharedFormatsOnAllThreeRoutes": [
+      "Code 128",
+      "EAN-13",
+      "UPC-A",
+      "EAN-8",
+      "Code 39"
+    ],
+    "moduleWidthPixels": {
+      "min": 1,
+      "max": 6,
+      "default": 3
+    },
+    "barHeightPixels": {
+      "min": 40,
+      "max": 240,
+      "default": 110
+    },
+    "showTextDefault": true,
+    "foregroundDefault": "#111111",
+    "backgroundDefault": "#ffffff",
+    "colorHexInput": true,
+    "marginControlObserved": false,
+    "actions": [
+      "SVG",
+      "PNG"
+    ],
+    "behaviorChecks": [
+      {
+        "format": "EAN-13",
+        "input": "400638133393",
+        "observedEncodedText": "4006381333931"
+      },
+      {
+        "format": "EAN-13",
+        "input": "4006381333931",
+        "observed": "Accepted supplied valid check digit"
+      },
+      {
+        "format": "EAN-13",
+        "input": "4006381333932",
+        "observed": "Rejected; expected check digit 1"
+      },
+      {
+        "format": "UPC-A",
+        "input": "03600029145",
+        "observedEncodedText": "036000291452"
+      },
+      {
+        "format": "UPC-A",
+        "input": "036000291453",
+        "observed": "Rejected; expected check digit 2"
+      },
+      {
+        "format": "Code 39",
+        "input": "abc-123",
+        "observedEncodedText": "ABC-123"
+      }
+    ]
+  },
+  "technicalSources": [
+    {
+      "url": "https://www.qrcode.com/en/howto/code.html",
+      "authority": "DENSO WAVE",
+      "use": "Four-module quiet-zone requirement; module/pixel relationship"
+    },
+    {
+      "url": "https://github.com/zxing/zxing/wiki/Barcode-Contents",
+      "authority": "ZXing",
+      "use": "Wi-Fi convention and recognized QR payload formats; delimiter escaping"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2426",
+      "authority": "RFC Editor",
+      "use": "vCard 3.0 structure, escaped text and CRLF folding; superseded by RFC6350"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc6068",
+      "authority": "RFC Editor",
+      "use": "mailto URI escaping"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5724",
+      "authority": "RFC Editor",
+      "use": "SMS URI body escaping"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5870",
+      "authority": "RFC Editor",
+      "use": "geo URI latitude and longitude"
+    },
+    {
+      "url": "https://www.gs1uk.org/knowledge-hub/standards/what-is-a-check-digit",
+      "authority": "GS1 UK",
+      "use": "Alternating weighted modulo-10 retail check digit"
+    },
+    {
+      "url": "https://gs1.se/en/guides/how-to-guides/size-guide/",
+      "authority": "GS1 Sweden",
+      "use": "EAN-13 11/7, UPC-A 9/9 and EAN-8 7/7 quiet zones"
+    }
+  ],
+  "dependencyRecommendations": [
+    {
+      "crate": "qrcodegen",
+      "version": "1.8.0",
+      "license": "MIT",
+      "url": "https://docs.rs/qrcodegen/1.8.0/qrcodegen/",
+      "project": "https://www.nayuki.io/page/qr-code-generator-library",
+      "reason": "Standard-library-only Rust; Model2 versions1–40, four ECC levels, explicit ECC/ECI and raw module access",
+      "localCacheAtInitialResearch": false,
+      "licenseVerification": "Verified complete MIT notice embedded in qrcodegen1.8.0 src/lib.rs header; retain notice in distribution"
+    },
+    {
+      "crate": "barcoders",
+      "version": "2.0.0",
+      "url": "https://docs.rs/barcoders/2.0.0/barcoders/",
+      "reason": "Rust binary module encoders for all five requested symbologies; disable optional image/generator features and render using existing app image stack",
+      "localCacheAtInitialResearch": false,
+      "licenseVerification": "Verified Cargo.toml of downloaded2.0.0 crate; retain MIT/Apache license files in distribution notices",
+      "license": "MIT OR Apache-2.0",
+      "copyright": "Andrew Buntine and Barcoders Developers"
+    }
+  ],
+  "limitations": [
+    "Research records functional controls, not visual layout to copy.",
+    "SVG/PNG buttons were observed; reference downloads were not retained or decoded.",
+    "Low-contrast warning was advertised; threshold and every round-dot styling edge were not independently verified.",
+    "Browser emitted a script-fetch404 yet hydrated the functional controls; direct Python HTTP fetch received403, so live DOM was used.",
+    "No QR camera/phone scan, retail print verification or application acceptance is implied by this research.",
+    "QR scanner remains a separate outstanding inventory item; six generator routes do not cover it."
+  ]
+}

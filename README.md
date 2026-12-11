@@ -102,26 +102,33 @@ It is a separate workflow candidate, not
 ten newly accepted tools or a delivered installer. See the [guide](docs/BUSINESS_DOCUMENTS.md)
 and [validation status](docs/testing/business-documents-validation.md).
 
-Four new [Developer references](docs/DEVELOPER_REFERENCES.md) add searchable ASCII,
+Six [QR and barcode generators](docs/CODE_GENERATORS.md) add eight QR content modes,
+five linear barcode formats, dedicated image previews and SVG/PNG exports in
+Utilities → Design. The signed Mac development candidate passed all 605
+runtime cases, six native Generate/Copy/Save workflows and independent scans of
+all 12 saved PNG/SVG files. See [verification](docs/testing/code-generators-validation.json)
+for UI review and remaining installer/platform checks.
+
+Four preceding [Developer references](docs/DEVELOPER_REFERENCES.md) add searchable ASCII,
 HTTP status, HTTP header and MIME tables with original native entry/detail views.
 MIME file inspection reads at most 64 KiB and separates content evidence from
 filename hints. Bundled reference data covers 128 ASCII values, 64 status codes,
 264 headers and 2,757 media types. These are source candidates, with verification
 tracked separately from installed-app and DMG delivery.
 
-The current egui source registers **246 local Rust utilities** across text,
+The current egui source registers **252 local Rust utilities** across text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **302 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **296 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-48 source candidates have not been promoted to packaged acceptance.
+54 source candidates have not been promoted to packaged acceptance.
 
 The dashboard groups tools into seven categories with distinct, keyboard-accessible
 tiles. Wide layouts place search beside the title and keep Favorites, Recently
 used and file/media destinations in one navigation rail. Narrow layouts retain
 inline navigation. Search keeps its focus and text when the layout changes.
-Tool pages use labeled inputs, flat option groups and an always-visible **Run tool**
-footer. Completed results sit beside inputs when space permits, with independent
+Tool pages use labeled inputs, flat option groups and an always-visible action
+footer: **Run tool**, **Search references** or **Generate code**, as appropriate. Completed results sit beside inputs when space permits, with independent
 scrolling; narrow layouts stack them. Copy and Save stay with the result, and
 **Use as input** appears only for compatible modes. Drafts survive navigation.
 
@@ -134,10 +141,10 @@ URLs and remote mentions, and SMS uses GSM-7 or UTF-16 counts. Threads and Blues
 use composer grapheme budgets, not full publishing validation. Processing stays
 local, with bounded input, output and parser work. See the [contracts](docs/testing/social-tools-contract.md).
 
-The newest Developer tools add searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
+The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **21 catalogues, 553 positive cases and 246 IDs**.
-The current signed Mac development app at `dist/Polymath.app` includes these references
+The current corpus contains **22 catalogues, 605 positive cases and 252 IDs**.
+The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and
 16 focused app tests passed. [Candidate verification](docs/testing/developer-references-validation.json)
