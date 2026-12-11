@@ -12,6 +12,8 @@ use std::{
 
 #[path = "image_tools_core/effects.rs"]
 mod effects;
+#[path = "image_tools_core/spatial.rs"]
+mod spatial;
 #[path = "image_tools_core/watermark.rs"]
 mod watermark;
 
@@ -121,6 +123,20 @@ pub enum Operation {
     Solarize {
         cutoff: u8,
     },
+    /// Separable Gaussian, radius 1–40, sigma=max(radius/3, 0.5), clamped edges.
+    Blur {
+        radius: u8,
+    },
+    /// Sobel magnitude / 4 on encoded-sRGB luma, preserving center alpha.
+    EdgeDetection,
+    /// Neutral-gray directional relief from a zero-sum 3×3 luma kernel.
+    Emboss,
+    /// Top-left anchored, alpha-weighted block averages, block size 2–80.
+    Pixelate {
+        block_size: u16,
+    },
+    /// Cross-shaped 3×3 sharpening, preserving center alpha.
+    Sharpen,
     Inspect,
     RemoveMetadata,
 }
@@ -133,6 +149,8 @@ pub struct Options {
     pub webp_lossless: bool,
     pub convert_resize: Option<ResizeSpec>,
     pub flip: Option<Flip>,
+    /// 0–100 premultiplied blend for pixel effects; unrelated operations ignore it.
+    pub effect_strength: u8,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -144,6 +162,7 @@ impl Default for Options {
             webp_lossless: true,
             convert_resize: None,
             flip: None,
+            effect_strength: 100,
         }
     }
 }
@@ -302,6 +321,7 @@ fn process_bytes(
     }
     // Validate effect parameters before any decoder work or pixel mutation.
     effects::validate(&options.operation)?;
+    effects::validate_strength(options.effect_strength)?;
     // Validate requested allocation bounds before decoding the input.
     match &options.operation {
         Operation::Resize { width, height, .. } | Operation::Crop { width, height, .. } => {
@@ -520,7 +540,17 @@ fn process_bytes(
         | Operation::Invert
         | Operation::Threshold { .. }
         | Operation::Posterize { .. }
-        | Operation::Solarize { .. } => effects::apply(&mut raster, &options.operation, cancel)?,
+        | Operation::Solarize { .. }
+        | Operation::Blur { .. }
+        | Operation::EdgeDetection
+        | Operation::Emboss
+        | Operation::Pixelate { .. }
+        | Operation::Sharpen => effects::apply_with_strength(
+            &mut raster,
+            &options.operation,
+            options.effect_strength,
+            cancel,
+        )?,
         Operation::Convert | Operation::Inspect | Operation::RemoveMetadata => {}
     }
     if matches!(options.operation, Operation::Convert)
@@ -986,6 +1016,9 @@ pub fn publish_staged_new(
         .map_err(|e| format!("Cannot publish a new archive (nothing was replaced): {e}"))
 }
 
+#[cfg(test)]
+#[path = "image_tools_core/spatial_tests.rs"]
+mod spatial_tests;
 #[cfg(test)]
 #[path = "image_tools_core/tests.rs"]
 mod tests;

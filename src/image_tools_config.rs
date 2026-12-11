@@ -33,6 +33,9 @@ struct Configuration {
     threshold_cutoff: Option<u8>,
     posterize_levels: Option<u16>,
     solarize_cutoff: Option<u8>,
+    blur_radius: Option<u8>,
+    pixel_block_size: Option<u16>,
+    effect_strength: Option<u8>,
 }
 impl ImageTools {
     pub fn configure(&mut self, value: serde_json::Value) -> Result<(), String> {
@@ -81,6 +84,15 @@ impl ImageTools {
         }
         if c.posterize_levels.is_some_and(|v| !(2..=256).contains(&v)) {
             return Err("posterize_levels must be between 2 and 256.".into());
+        }
+        if c.blur_radius.is_some_and(|v| !(1..=40).contains(&v)) {
+            return Err("blur_radius must be between 1 and 40 pixels.".into());
+        }
+        if c.pixel_block_size.is_some_and(|v| !(2..=80).contains(&v)) {
+            return Err("pixel_block_size must be between 2 and 80 pixels.".into());
+        }
+        if c.effect_strength.is_some_and(|v| v > 100) {
+            return Err("effect_strength must be between 0 and 100 percent.".into());
         }
         if c.quality.is_some_and(|v| !(1..=100).contains(&v)) {
             return Err("quality must be between 1 and 100.".into());
@@ -132,8 +144,13 @@ impl ImageTools {
             archive,
             threshold_cutoff,
             posterize_levels,
-            solarize_cutoff
+            solarize_cutoff,
+            blur_radius,
+            pixel_block_size
         );
+        if let Some(value) = c.effect_strength {
+            self.options.effect_strength = value;
+        }
         if let Some(format) = format {
             self.options.format = format;
         }

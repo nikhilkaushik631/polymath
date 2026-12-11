@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-11",
+  "method": "Public page text plus live controls in a local managed browser using a synthetic32x24 PNG. No reference implementation code or artwork copied; browser closed after inspection.",
+  "observed_url": "https://jellykit.site/tools/blur-image/",
+  "tools": [
+    {
+      "id": "blur-image",
+      "page": "https://jellykit.site/tools/blur-image/",
+      "controls": {
+        "radius": {
+          "min": 1,
+          "max": 40,
+          "step": 1,
+          "default": 6
+        },
+        "strength": {
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        }
+      }
+    },
+    {
+      "id": "edge-detection",
+      "page": "https://jellykit.site/tools/edge-detection/",
+      "advertised_operation": "Sobel outlines",
+      "controls": {
+        "strength": {
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        }
+      }
+    },
+    {
+      "id": "emboss-image",
+      "page": "https://jellykit.site/tools/emboss-image/",
+      "controls": {
+        "strength": {
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        }
+      }
+    },
+    {
+      "id": "pixel-art-maker",
+      "page": "https://jellykit.site/tools/pixel-art-maker/",
+      "controls": {
+        "block_size": {
+          "min": 2,
+          "max": 80,
+          "step": 1,
+          "default": 12
+        },
+        "strength": {
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        }
+      }
+    },
+    {
+      "id": "sharpen-image",
+      "page": "https://jellykit.site/tools/sharpen-image/",
+      "controls": {
+        "strength": {
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        }
+      }
+    }
+  ],
+  "limits": "Observed controls establish a capability target, not pixel-equivalence or all advertised browser-format coverage. Polymath uses independently specified algorithms and its own native design."
+}

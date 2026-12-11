@@ -16,20 +16,23 @@ This tracker covers **548 distinct tool IDs** from the existing
 [source baseline](research/jellykit/source-baseline.json). It is updated from the
 current egui source, not a list of delivered installer/APK capabilities.
 
-The current Images workspace work adds **27 image-task presets** in a separate
-native library, covering conversion, transformations, five pixel effects and inspection. They are
-Mac debug candidates with focused tests and scoped running-app validation, not
-additions to the accepted count. See the [latest image validation record](testing/image-effects-validation.json):
-37 image tests, 54 form/profile cases, 30 reviewed effect captures and 61 running-app
-checks passed on the signed linked candidate. Cargo stopped at the disk reserve
-before creating its usual output copy; packaging remains pending.
-The five new effects have separate [contracts and pixel fixtures](testing/image-effects-contract.md).
-Their exact IDs, individual reference contracts and remaining gaps are tracked
-in [Image tools contracts](testing/image-tools-contract.md). They use the existing
-image codecs and preserve photo-editor sessions rather than duplicating the
-editor as text utilities. GIF/SVG input and non-ASCII watermark text remain
-outside the implemented scope; broader parity and final package acceptance are
-not established.
+The current Images workspace adds **32 image-task presets** in a separate native
+library: conversion, transformations, ten effects and inspection. The latest five
+are Gaussian blur, edge detection, emboss, pixelation and sharpening; all ten
+effects share a strength control. Original Polymath controls, typography and
+Original/Result previews follow the existing workspace design, not the reference UI.
+
+The current source passes 42 focused tests, 64 form/profile cases, 52 independent
+pixel and PNG export/reopen cases, 30 reviewed GPU captures and the offline app
+check. These are source candidates, not additions to the accepted count. See the
+[current image validation](testing/image-spatial-validation.json),
+[spatial formulas and limits](testing/image-spatial-contract.md), and
+[earlier 27-task native receipt](testing/image-effects-validation.json).
+The earlier receipt covers 37 image tests, 54 form/profile cases, 30 reviewed
+captures and 61 running-app checks; it does not verify this newer source.
+[Image tools contracts](testing/image-tools-contract.md) retain reference-specific
+gaps. GIF/SVG input, non-ASCII watermark text, Android provider integration and
+final signed installer acceptance remain outside this batch.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
 The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **44 additional tools are registered in source (242 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
@@ -686,9 +689,9 @@ in this pass.
 | Batch Crop to Ratio<br>`batch-crop` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Crop and sync/batch export exist; batch aspect presets, padding/framing and per-image composition need a dedicated guided workflow. |
 | Batch Resize<br>`batch-resize` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
 | Batch Rotate<br>`batch-rotate` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
-| Black & White Threshold<br>`threshold-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Black & White Threshold<br>`threshold-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Blur & Redact<br>`image-redact` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Local masking/effects are reusable; irreversible redaction/pixelation and safe flattened output are not established. Do not equate reversible photo edits with privacy redaction. |
-| Blur Image<br>`blur-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| Blur Image<br>`blur-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | BMP to PNG<br>`bmp-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | Browser Mockup<br>`browser-mockup` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Circle Crop<br>`circle-crop` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
@@ -697,14 +700,14 @@ in this pass.
 | Colorize Image<br>`colorize-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
 | Contact Sheet<br>`contact-sheet` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/contact_sheet.rs); Captioned contact-sheet PDF export exists; add image-output if reference inventory requires raster download. |
 | Duotone Effect<br>`duotone-generator` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
-| Edge Detection<br>`edge-detection` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Emboss Effect<br>`emboss-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Edge Detection<br>`edge-detection` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
+| Emboss Effect<br>`emboss-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Favicon Generator<br>`favicon-generator` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Film Grain<br>`film-grain` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
 | Gamma Correction<br>`gamma-correction` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
 | GIF Maker<br>`gif-maker` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | GIF to PNG<br>`gif-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/codecs/src/lib.rs); Still-image decoder/export may read GIF; animated frame selection/preservation and actual import path not verified. |
-| Grayscale Image<br>`grayscale-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
+| Grayscale Image<br>`grayscale-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Green Screen Remover<br>`green-screen-remover` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
 | Halftone Generator<br>`halftone-generator` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Hue Shift<br>`hue-shift` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
@@ -727,7 +730,7 @@ in this pass.
 | Image to ICO<br>`image-to-ico` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Image Viewer<br>`image-viewer` | Images / Reader | existing capability / unverified | [Mapped source](../src/image_view.rs); Fit/zoom/pan/fullscreen and reader tabs exist; verify sequential keyboard browsing matches target workflow. |
 | Image Watermark<br>`image-watermark` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
-| Invert Colors<br>`invert-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
+| Invert Colors<br>`invert-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | JPG to PNG<br>`jpg-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | JPG to WebP<br>`jpg-to-webp` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | Laptop Mockup<br>`laptop-mockup` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
@@ -739,11 +742,11 @@ in this pass.
 | Photo Editor<br>`photo-editor` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Non-destructive crop/develop/local adjustments exist; generic annotation and freely layered photo composition are not established. |
 | Photo to Pencil Sketch<br>`photo-to-sketch` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Pixelate<br>`image-pixelate` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Local masking/effects are reusable; irreversible redaction/pixelation and safe flattened output are not established. Do not equate reversible photo edits with privacy redaction. |
-| Pixelate Image<br>`pixel-art-maker` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Pixelate Image<br>`pixel-art-maker` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Placeholder Image Generator<br>`placeholder-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | PNG to JPG<br>`png-to-jpg` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | PNG to WebP<br>`png-to-webp` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
-| Posterize Image<br>`posterize-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Posterize Image<br>`posterize-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Remove Metadata<br>`remove-metadata` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Export metadata policy exists, but byte-preserving EXIF/GPS removal without re-encoding is not established. |
 | Remove Solid Background<br>`remove-background` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
 | Remove White Background<br>`remove-white-background` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
@@ -751,9 +754,9 @@ in this pass.
 | Rounded Corners<br>`rounded-corners` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Screenshot Studio<br>`screenshot-studio` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Sepia Filter<br>`sepia-filter` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Curves/color grading/local effects/lens blur provide related primitives; exact named whole-image filter and export semantics need a dedicated implementation/verification. |
-| Sharpen Image<br>`sharpen-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/develop.rs); Develop treatment/presets/effects cover core operation; map named presets carefully rather than promise matching aesthetics. |
+| Sharpen Image<br>`sharpen-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Signature Extractor<br>`signature-extractor` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/masks.rs); Masks and alpha-capable formats are related primitives; dedicated transparency extraction/white-threshold/chroma-key and spill handling not established. Optional AI masks are not equivalent. |
-| Solarize<br>`solarize-image` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Solarize<br>`solarize-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Sprite Sheet Generator<br>`sprite-sheet-generator` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Stitch Images (Side by Side)<br>`screenshot-stitch-horizontal` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/contact_sheet.rs); Contact sheets/panorama are adjacent primitives, not fixed edge-to-edge raster stitching. New composition utility required. |
 | Stitch Screenshots (Vertical)<br>`screenshot-stitch-vertical` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/contact_sheet.rs); Contact sheets/panorama are adjacent primitives, not fixed edge-to-edge raster stitching. New composition utility required. |

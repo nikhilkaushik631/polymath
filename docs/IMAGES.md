@@ -9,8 +9,8 @@ For agents, `polymath_commands {workspace:"images"}` exposes available engine co
 ## Image tools candidate
 
 The Mac source now adds an **Image tools** mode alongside **Photo editor**, with
-27 task presets grouped into Convert, Transform, Effects and Inspect. This is a Mac debug
-candidate; signed package delivery remains pending. See the
+32 task presets grouped into Convert, Transform, Effects and Inspect. The latest
+five effects are source candidates; signed package delivery remains pending. See the
 [contract and verification gates](testing/image-tools-contract.md).
 
 Choose a task, add images, adjust its labeled options, then **Preview changes**
@@ -34,11 +34,19 @@ integration and signed installer acceptance remain separate work.
 
 ## Validation and remaining coverage
 
-The expanded image batch passed 37 focused tests, including all 27 forms in
+The 32-task source passes **42 focused tests** and the offline app check. Its
+64 form/profile cases cover every task in wide light and narrow dark layouts;
+30 new-effect GPU captures were visually reviewed. The independent corpus checks
+52 pixel cases both directly and through PNG export/reopen. Keyboard sliders,
+invalid-option rollback, source preservation and destination collision handling
+are exercised. See the [current receipt](testing/image-spatial-validation.json).
+These component checks do not replace running-app or installer acceptance.
+
+The earlier 27-task image batch passed 37 focused tests, including all 27 forms in
 desktop-light and narrow-dark profiles (54 form cases). The effects capture test
 produced 30 reviewed images. Running-app checks passed 61 cases, including all
 27 tasks, 11 independent RGBA goldens and four invalid-setting rollback cases.
-The [latest validation record](testing/image-effects-validation.json) identifies
+The [historical validation record](testing/image-effects-validation.json) identifies
 the signed linked executable and the storage-stopped Cargo build. Earlier
 22-tool receipts remain historical evidence, including 26 earlier form captures.
 
@@ -49,7 +57,19 @@ The AVIF 512 MiB decoder-buffer budget is not a total process-memory limit.
 
 ## Image effects
 
-**Effects** contains Grayscale, Invert, Threshold, Posterize and Solarize.
+**Effects** contains Grayscale, Invert, Threshold, Posterize, Solarize, Blur,
+Edge detection, Emboss, Pixelate and Sharpen. All ten expose **Strength (%)**: 0
+keeps decoded input pixels, 100 applies the full effect. Intermediate values
+blend through premultiplied alpha. Saving still re-encodes the image.
+
+Blur uses a Gaussian radius of 1–40 pixels (default 6). Pixelate uses square
+blocks of 2–80 pixels (default 12), including partial blocks at image edges.
+Edges uses Sobel outlines, Emboss creates gray relief, and Sharpen emphasizes
+local contrast. Blur and pixelation also filter alpha; the other three retain
+center alpha. Maximum-radius blur can be slow on large images; Cancel remains
+available. See the [spatial effect contract](testing/image-spatial-contract.md)
+and [current verification](testing/image-spatial-validation.json).
+
 Grayscale uses weighted encoded-sRGB brightness. Threshold turns that brightness
 into black/white at an inclusive cutoff (0–255). Solarize inverts individual
 channels at or above its cutoff. Posterize uses 2–256 levels per channel; 256

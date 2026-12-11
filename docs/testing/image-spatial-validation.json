@@ -1,0 +1,460 @@
+{
+  "date": "2026-12-11",
+  "status": "source_component_and_visual_pass",
+  "imagePresetCount": 32,
+  "effectsCount": 10,
+  "newIds": [
+    "blur-image",
+    "edge-detection",
+    "emboss-image",
+    "pixel-art-maker",
+    "sharpen-image"
+  ],
+  "acceptedBaseline": {
+    "accepted": 202,
+    "inventory": 548,
+    "utilitiesRegistered": 242,
+    "unchanged": true
+  },
+  "scope": "Actual native Rust image sources in a bounded cached-rustc component harness; no full host link, installed-app, native OS input, DMG or Android acceptance.",
+  "design": {
+    "original": true,
+    "referenceUse": "Capability and control-range inventory only; no copied UI, code, assets or product branding.",
+    "skills": [
+      "frontend-design",
+      "ui-ux-pro-max",
+      "taste-design",
+      "design-taste-frontend",
+      "impeccable",
+      "shadcn"
+    ],
+    "implementation": "Polymath native library cards, grouped options, Original/Result/Compare, keyboard sliders, explicit preview and fixed new-copy export actions.",
+    "reviewFixes": [
+      "Left-align wrapped desktop help instead of column justification.",
+      "Place compact view dimensions above the preview, clear of the fixed footer."
+    ]
+  },
+  "artifactRoot": "artifacts/image-tools-component/run-uo3w94dk",
+  "sourceHashes": {
+    "tests/image_tools_component.rs": "f46ae98ac1f5a6939a641b905e60bc92252cf9b48613c40c71bb6b3c2616efe7",
+    "tests/image_tools_component.py": "801355f439300a1d18435e73fa56a88e0009e886d62ec336161e2806f42b737b",
+    "src/image_tools.rs": "8eea900fbd99bf3420b67ea1aa513a56e74b31236ab83ef2ff32901c389398c4",
+    "src/image_tools_config.rs": "213b8112b7bc86d7db717f48665e1c6633e7a94ea7f87f05383d9042e5e4917b",
+    "src/image_tools_presentation.rs": "5d4abea449f415d659bc87a3efdbac2581f59d5c9fbfbe862bbca1a9c0da9f4f",
+    "src/image_tools_export.rs": "8f31e6988ae00ec56f075d44c19eae2de96bd849ad53e982102148e4a0152af4",
+    "src/image_tools_tests.rs": "38619adba0c5418c0d56e8cc722f61559cb042ffda5b0541abf9471b096dd2bf",
+    "src/image_tools_core.rs": "d328f2a6f8a057cc50f6fe0599afb5fb19071e5428bd8c14ccf40e1c7a3457f6",
+    "src/image_tools_core/effects.rs": "440df8bc6acf0cf33b0c98a0c49f044b16329260cd8526f83f8e31d297cd75a5",
+    "src/image_tools_core/spatial.rs": "7c81d0932570b6f5d8df118f48cd2e735f7a25054b6d6f928eac4f58df08b6b8",
+    "src/image_tools_core/tests.rs": "0072b2436394acb8a3bfef2c0547674276cca266c525d1656800c03a0006e1c9",
+    "src/image_tools_core/spatial_tests.rs": "9b4cf1fbfcfbb4b783aae75609cffb9a65c30b4e324760a2f45305a2937109d3",
+    "src/image_tools_core/watermark.rs": "4da16f8ca10c19a19907d391213f012946a4a1361a87be08ed4531f57b4950b5",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+    "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+    "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+    "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+    "tests/image_spatial_oracle.py": "c135c6348540a03e8bd027a9d46f1c36941b4a88112097a78e3c05e03f5bd4e4",
+    "docs/testing/image-spatial-fixtures.json": "652a8ba33ac1a08a7e9bb3755fbb20f54ba1c1674b47b7df149ffd8e23a63f47"
+  },
+  "binary": {
+    "sha256": "2fc74fb245c5988257afd18b15608a017a417ff6a5f8741f7b47d97fe871f331",
+    "bytes": 121678496,
+    "retired": true
+  },
+  "checks": {
+    "oracle": {
+      "command": "python3 tests/image_spatial_oracle.py --check",
+      "cases": 52,
+      "sha256": "652a8ba33ac1a08a7e9bb3755fbb20f54ba1c1674b47b7df149ffd8e23a63f47"
+    },
+    "component": {
+      "passed": 42,
+      "ignoredInNormalRun": 3,
+      "separatelyPassedCaptureTests": 1,
+      "formProfileCases": 64,
+      "profiles": [
+        "1100×780 light",
+        "360×640 dark"
+      ],
+      "scale": "125% in GPU captures",
+      "goldenDirectCases": 52,
+      "goldenPngExportReopenCases": 52,
+      "newEffectPreviewExportCases": 5,
+      "invalidUiRollbackCases": 6,
+      "keyboardSliders": [
+        "Gaussian radius (px)",
+        "Block size (px)",
+        "Strength (%)"
+      ],
+      "sourcesUnchanged": true,
+      "destinationCollisionsRefused": true
+    },
+    "quick": {
+      "command": "CARGO_INCREMENTAL=0 ./packaging/verify.sh quick",
+      "exitCode": 0,
+      "log": "artifacts/image-tools-component/run-uo3w94dk/quick.log",
+      "logSha256": "0f36c4996923384dd7e1f5dd9adfe4bd1b3ecc22cf90a9aaaebdc8ca644e183d",
+      "existingAppWarnings": 145
+    },
+    "visual": {
+      "captures": 30,
+      "reviewed": 30,
+      "result": "pass within captured scope; nonblocking narrow-layout polish remains documented",
+      "reviews": [
+        "image-spatial-desktop-review.md",
+        "image-spatial-narrow-review.md"
+      ],
+      "capturesDetail": [
+        {
+          "anchor": "top",
+          "bytes": 168827,
+          "file": "desktop-light-blur-image-top.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "blur-image",
+          "sha256": "a5b56ee67afa084a2dae80ec78ef0915c5a40384258c1a0ae03c74369bf10b35",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 122833,
+          "file": "desktop-light-blur-image-original.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "blur-image",
+          "sha256": "bec6d2270cfe3fc80b3079930186fd6f1bfdfc764cda9d585663bb005283002c",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 174342,
+          "file": "desktop-light-blur-image-result.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "blur-image",
+          "sha256": "d9cdd9a49fcd5835eb4dc3a2d26436b07cf50c7015042d0e19685035950030d0",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 139644,
+          "file": "desktop-light-edge-detection-top.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "edge-detection",
+          "sha256": "8623bce89747b6183ee591ac5311e0cb680ae0c7178d8dc0eef1a424cf42e3e7",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 132218,
+          "file": "desktop-light-edge-detection-original.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "edge-detection",
+          "sha256": "87d1bfa3583c47c165bc1f994242120d970f73dda73cd96b9d9403e2a5c06199",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 142506,
+          "file": "desktop-light-edge-detection-result.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "edge-detection",
+          "sha256": "a4a07b43b1e6edb4f284744bf5d6bed6084b77af8089e6de6513b6166ec05b53",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 138975,
+          "file": "desktop-light-emboss-image-top.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "emboss-image",
+          "sha256": "ac35055f9ad020c2250dad15312908a926ae6038e6918f7fa6925056104da57d",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 130155,
+          "file": "desktop-light-emboss-image-original.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "emboss-image",
+          "sha256": "3040c813ffc5c53efb0d941108f741e19f902565dc2618d13b9e01a6fbebb555",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 141914,
+          "file": "desktop-light-emboss-image-result.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "emboss-image",
+          "sha256": "0c745ef29303e5620430271916cbbc7736c24c8c5c6e7f0a1ed116ddd73256dc",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 118141,
+          "file": "desktop-light-pixel-art-maker-top.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "pixel-art-maker",
+          "sha256": "aa4d1526f44d9ffcee701a233b01feef5a1c1de07b42c5edc1f5f867c2a7c5b1",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 125284,
+          "file": "desktop-light-pixel-art-maker-original.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "pixel-art-maker",
+          "sha256": "7faa52b32ee3a00db594af6a873d17dfcef3218d50b3391f90e5b4923fe72333",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 122935,
+          "file": "desktop-light-pixel-art-maker-result.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "pixel-art-maker",
+          "sha256": "63277943d6382ed2fccc554d04387bd71999129e10d2dfa7aedab3f945f45422",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 135843,
+          "file": "desktop-light-sharpen-image-top.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "sharpen-image",
+          "sha256": "abde06df9b62a61cf8ab4101493ec670da723914c076fe6b76420680baad5752",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 129063,
+          "file": "desktop-light-sharpen-image-original.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "sharpen-image",
+          "sha256": "9dff28c465b3382e40abef9b8c5bab900eb0161b1713ed3fbee89063aa9b1207",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 138754,
+          "file": "desktop-light-sharpen-image-result.png",
+          "human_review": "pending",
+          "profile": "desktop-light",
+          "tool": "sharpen-image",
+          "sha256": "27e1f86cbd9c8b7c90bf297f3a0daafce7331868dae1266017751fa1730d3a16",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 47768,
+          "file": "narrow-dark-blur-image-top.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "blur-image",
+          "sha256": "2b902bed074edd57b92d614c957ad2583673e3d9336b4b4fdbab470b39543a3e",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 50859,
+          "file": "narrow-dark-blur-image-original.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "blur-image",
+          "sha256": "39eb67757fb3bb0d6d4a77be5b7951c208e613ce9f3ec3bca88868ac820a93e4",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 88918,
+          "file": "narrow-dark-blur-image-result.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "blur-image",
+          "sha256": "205fa4a61ea5e8941e49961bafe82eee54f0c8269c3b4dfa3e5778d7a48f76d6",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 61594,
+          "file": "narrow-dark-edge-detection-top.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "edge-detection",
+          "sha256": "0db16d5b7f183ed4c3a536dd989bc3b8f4bd7fbf7e28ca19fcf4a9ed01a1dfba",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 50801,
+          "file": "narrow-dark-edge-detection-original.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "edge-detection",
+          "sha256": "93d7c8815b57d46f3e793c518e48368889c31dc0c5c2757dcb2f0d212d23c42b",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 58392,
+          "file": "narrow-dark-edge-detection-result.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "edge-detection",
+          "sha256": "35e7d47d763fd35058059e8fc7f34fa01e982714cc1806e5576dafb143e5c090",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 59554,
+          "file": "narrow-dark-emboss-image-top.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "emboss-image",
+          "sha256": "0d36c9c91809d75f1c119925fb9de661f2892b6f2b6cf3c42bd749cf48e94565",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 50801,
+          "file": "narrow-dark-emboss-image-original.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "emboss-image",
+          "sha256": "93d7c8815b57d46f3e793c518e48368889c31dc0c5c2757dcb2f0d212d23c42b",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 59576,
+          "file": "narrow-dark-emboss-image-result.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "emboss-image",
+          "sha256": "0d7525009e8a600fb8ea069ee398d60d6ebeb87565a1d5fcc8d516205182c61a",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 49469,
+          "file": "narrow-dark-pixel-art-maker-top.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "pixel-art-maker",
+          "sha256": "79a5cd0e8336a15f1b353ddca81c7c245e9b6aed706fe6cf0b47d640167e32e1",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 50859,
+          "file": "narrow-dark-pixel-art-maker-original.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "pixel-art-maker",
+          "sha256": "39eb67757fb3bb0d6d4a77be5b7951c208e613ce9f3ec3bca88868ac820a93e4",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 48726,
+          "file": "narrow-dark-pixel-art-maker-result.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "pixel-art-maker",
+          "sha256": "1eb8d146863fbc5a634ecc2a6b2e28328a9bc8ce7a55d3362d8c45bc8760d8bf",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "top",
+          "bytes": 58308,
+          "file": "narrow-dark-sharpen-image-top.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "sharpen-image",
+          "sha256": "187da28b9cfef8d2beb83569c472aad93e0851c6b6bfef2ef53a6fb94b51ebdb",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "original",
+          "bytes": 50801,
+          "file": "narrow-dark-sharpen-image-original.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "sharpen-image",
+          "sha256": "93d7c8815b57d46f3e793c518e48368889c31dc0c5c2757dcb2f0d212d23c42b",
+          "agentVisualReview": "passed"
+        },
+        {
+          "anchor": "result",
+          "bytes": 58221,
+          "file": "narrow-dark-sharpen-image-result.png",
+          "human_review": "pending",
+          "profile": "narrow-dark",
+          "tool": "sharpen-image",
+          "sha256": "9126755ae08c13f3edee40b95a5fe733c3796eede985a45c65be87a4a36f56c5",
+          "agentVisualReview": "passed"
+        }
+      ]
+    }
+  },
+  "failureHistory": [
+    {
+      "run": "run-u7ya7g9c",
+      "finding": "Harness lacked rustix and selected resvg without text feature.",
+      "resolution": "Include rustix and choose feature-qualified cached resvg."
+    },
+    {
+      "run": "run-h0vkhj_2",
+      "finding": "Cached rustix lacked fs feature.",
+      "resolution": "Require fs-enabled cached rustix."
+    },
+    {
+      "run": "run-gudh6qkp",
+      "finding": "Independent raw and PNG goldens exposed hidden RGB retained by transparent convolution centers at partial strength.",
+      "resolution": "Apply shared premultiplied mixer at transparent centers; add explicit endpoint regression. Own failed binary hash/open-handle checked and removed; logs retained."
+    },
+    {
+      "run": "run-15udvhhs",
+      "finding": "All42 tests passed; UI review found stretched help and metadata clipping.",
+      "resolution": "Corrected shared desktop layout and metadata placement; final run-uo3w94dk recaptured and re-reviewed."
+    }
+  ],
+  "storage": {
+    "guardReserveGiB": 3,
+    "artifactBudgetMiB": 896,
+    "captureBudgetMiB": 16,
+    "finalCaptureBytes": 2906081,
+    "freeBeforeFinalRun": 6506237952,
+    "freeAfterFinalRun": 6501527552,
+    "freeAtReceipt": 6493794304,
+    "successfulTestExecutableRemoved": true,
+    "oldFailedTestExecutableRemoved": true,
+    "noAppModelSharedCacheDeleted": true
+  },
+  "limits": [
+    "Not a newly built or installed Mac app, DMG, APK or Windows package.",
+    "No increase to the202/548 accepted baseline or claim of complete reference parity.",
+    "Native input/file-picker/host-navigation acceptance pending.",
+    "GIF/SVG and animated input unsupported by these image presets; ASCII-only watermark text.",
+    "Maximum-radius16MP Gaussian is bounded in memory but costly; no speed benchmark or total-process-memory guarantee.",
+    "Cancellation checked between rows/blocks/256-pixel convolution sections; decoder and buffer initialization phases remain noninterruptible.",
+    "Final packaged-release security audit pending."
+  ],
+  "reproduce": [
+    "python3 tests/image_spatial_oracle.py --check",
+    "python3 tests/image_tools_component.py --capture",
+    "CARGO_INCREMENTAL=0 ./packaging/verify.sh quick"
+  ]
+}

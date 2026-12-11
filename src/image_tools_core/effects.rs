@@ -1,6 +1,6 @@
-//! Original deterministic pixel rules for Polymath's five basic image effects.
+//! Original deterministic pixel rules and strength blending for image effects.
 //! Arithmetic acts on decoded 8-bit encoded sRGB, not linear-light luminance.
-//! Alpha, including fully transparent pixels, is never modified by an effect.
+//! Point effects preserve alpha; spatial effects define their alpha explicitly.
 use super::{Operation, Rgba8, cancelled, dimensions};
 use std::sync::atomic::AtomicBool;
 
@@ -10,7 +10,48 @@ pub(super) fn validate(operation: &Operation) -> Result<(), String> {
     {
         return Err("Posterize levels must be between 2 and 256 per color channel.".into());
     }
+    if let Operation::Blur { radius } = operation
+        && !(1..=40).contains(radius)
+    {
+        return Err("Blur radius must be between 1 and 40 pixels.".into());
+    }
+    if let Operation::Pixelate { block_size } = operation
+        && !(2..=80).contains(block_size)
+    {
+        return Err("Pixel block size must be between 2 and 80 pixels.".into());
+    }
     Ok(())
+}
+
+pub(super) fn validate_strength(strength: u8) -> Result<(), String> {
+    if strength > 100 {
+        return Err("Effect strength must be between 0 and 100 percent.".into());
+    }
+    Ok(())
+}
+
+/// Blend straight RGBA through integer premultiplied channels. Full-strength
+/// endpoints remain exact, including hidden RGB in the original point effects.
+pub(super) fn mix(original: [u8; 4], effect: [u8; 4], strength: u8) -> [u8; 4] {
+    if strength == 0 {
+        return original;
+    }
+    if strength == 100 {
+        return effect;
+    }
+    let a = u32::from(original[3]) * u32::from(100 - strength);
+    let b = u32::from(effect[3]) * u32::from(strength);
+    let total = a + b;
+    let alpha = (total + 50) / 100;
+    if alpha == 0 {
+        return [0; 4];
+    }
+    let mut out = [0, 0, 0, alpha as u8];
+    for c in 0..3 {
+        out[c] =
+            ((u32::from(original[c]) * a + u32::from(effect[c]) * b + total / 2) / total) as u8;
+    }
+    out
 }
 
 /// Rec.709 weights applied to encoded sRGB channels; nearest integer, ties up.
@@ -19,12 +60,23 @@ fn luma(pixel: &[u8; 4]) -> u8 {
         / 10_000) as u8
 }
 
+#[cfg(test)]
 pub(super) fn apply(
     image: &mut Rgba8,
     operation: &Operation,
     cancel: &AtomicBool,
 ) -> Result<(), String> {
+    apply_with_strength(image, operation, 100, cancel)
+}
+
+pub(super) fn apply_with_strength(
+    image: &mut Rgba8,
+    operation: &Operation,
+    strength: u8,
+    cancel: &AtomicBool,
+) -> Result<(), String> {
     validate(operation)?;
+    validate_strength(strength)?;
     cancelled(cancel)?;
     let width = u32::try_from(image.width).map_err(|_| "Image width exceeds the tool limit.")?;
     let height = u32::try_from(image.height).map_err(|_| "Image height exceeds the tool limit.")?;
@@ -39,12 +91,32 @@ pub(super) fn apply(
             | Operation::Threshold { .. }
             | Operation::Posterize { .. }
             | Operation::Solarize { .. }
+            | Operation::Blur { .. }
+            | Operation::EdgeDetection
+            | Operation::Emboss
+            | Operation::Pixelate { .. }
+            | Operation::Sharpen
     ) {
         return Err("Choose a supported pixel effect.".into());
+    }
+    if strength == 0 {
+        return Ok(());
+    }
+    if matches!(
+        operation,
+        Operation::Blur { .. }
+            | Operation::EdgeDetection
+            | Operation::Emboss
+            | Operation::Pixelate { .. }
+            | Operation::Sharpen
+    ) {
+        *image = super::spatial::apply(image, operation, strength, cancel)?;
+        return Ok(());
     }
     for row in image.data.chunks_mut(image.width) {
         cancelled(cancel)?;
         for pixel in row {
+            let original = *pixel;
             match operation {
                 Operation::Grayscale => {
                     let value = luma(pixel);
@@ -77,6 +149,7 @@ pub(super) fn apply(
                 }
                 _ => return Err("Choose a supported pixel effect.".into()),
             }
+            *pixel = mix(original, *pixel, strength);
         }
     }
     cancelled(cancel)

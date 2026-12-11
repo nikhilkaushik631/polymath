@@ -23,21 +23,22 @@ are the current priority; this candidate is not yet packaged. See the
 
 ## Image tools dashboard
 
-The Mac source candidate adds **27 image tasks** under **Images → Image tools**.
+The Mac source candidate adds **32 image tasks** under **Images → Image tools**.
 Searchable cards group conversion, resizing/cropping/rotation, effects and inspection.
 Tool pages use compact labeled controls, Original/Result previews, a scrolling
 body and a fixed Preview/Save action bar. Batch tasks save copies to a folder or
 ZIP; the photo editor keeps its separate session.
 
-See [Images](docs/IMAGES.md) for supported formats and limits, and the
-[latest validation record](docs/testing/image-effects-validation.json) for 37 focused
-image tests, 30 reviewed effect captures and 61 running-app export checks. The
-linked image-effects candidate passed signature verification; its historical
-build stopped at the storage reserve before creating the normal output copy.
-The later shared-UI app build succeeded, as recorded in the
-[layout validation](docs/testing/utilities-layout-validation.json); the earlier
-image receipt remains unchanged. These are debug candidates, not a newly
-delivered DMG or APK. The 548-tool acceptance baseline remains unchanged.
+Five new effects add Gaussian blur, edge detection, emboss, pixelation and
+sharpening. All ten effects have a shared strength control, with keyboard-editable
+sliders and explicit preview before export. The layout and algorithms are original
+Polymath work; the external inventory supplies only the capability checklist.
+
+See [Images](docs/IMAGES.md) for formats and limits, and the
+[current validation](docs/testing/image-spatial-validation.json) for component,
+pixel and visual evidence. The [earlier 27-task receipt](docs/testing/image-effects-validation.json)
+retains its separate running-app checks. The five new tools have not yet shipped
+in a DMG or APK. The 548-tool acceptance baseline remains unchanged.
 
 ## Native utilities in development
 

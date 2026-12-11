@@ -33,6 +33,29 @@ enum Kind {
     Threshold,
     Posterize,
     Solarize,
+    Blur,
+    EdgeDetection,
+    Emboss,
+    Pixelate,
+    Sharpen,
+}
+
+impl Kind {
+    fn is_effect(self) -> bool {
+        matches!(
+            self,
+            Self::Grayscale
+                | Self::Invert
+                | Self::Threshold
+                | Self::Posterize
+                | Self::Solarize
+                | Self::Blur
+                | Self::EdgeDetection
+                | Self::Emboss
+                | Self::Pixelate
+                | Self::Sharpen
+        )
+    }
 }
 
 struct Preset {
@@ -331,6 +354,56 @@ const PRESETS: &[Preset] = &[
         None,
         true
     ),
+    preset!(
+        "blur-image",
+        "Blur image",
+        "Effects",
+        "Soften the whole image with an adjustable Gaussian blur.",
+        Blur,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "edge-detection",
+        "Edge detection",
+        "Effects",
+        "Trace brightness changes as light outlines on a dark background.",
+        EdgeDetection,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "emboss-image",
+        "Emboss image",
+        "Effects",
+        "Create a raised-relief effect with neutral-gray shading.",
+        Emboss,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "pixel-art-maker",
+        "Pixelate image",
+        "Effects",
+        "Make square color blocks across the whole image.",
+        Pixelate,
+        None,
+        None,
+        true
+    ),
+    preset!(
+        "sharpen-image",
+        "Sharpen image",
+        "Effects",
+        "Increase edge contrast with adjustable strength.",
+        Sharpen,
+        None,
+        None,
+        true
+    ),
 ];
 
 struct Entry {
@@ -417,6 +490,8 @@ pub(crate) struct ImageTools {
     threshold_cutoff: u8,
     posterize_levels: u16,
     solarize_cutoff: u8,
+    blur_radius: u8,
+    pixel_block_size: u16,
 }
 
 impl Default for ImageTools {
@@ -458,6 +533,8 @@ impl Default for ImageTools {
             threshold_cutoff: 128,
             posterize_levels: 4,
             solarize_cutoff: 128,
+            blur_radius: 6,
+            pixel_block_size: 12,
         }
     }
 }
@@ -479,7 +556,8 @@ impl ImageTools {
     pub fn inspect(&self) -> serde_json::Value {
         serde_json::json!({"tool":self.selected.map(|i|PRESETS[i].id),"busy":self.is_busy(),"dirty":self.dirty(),
             "queue":self.queue.iter().map(|e|serde_json::json!({"name":file_name(&e.path),"status":e.status,"output":e.output.as_ref().map(|p|file_name(p))})).collect::<Vec<_>>(),
-            "active":self.active,"preview":self.preview.is_some(),"notice":self.notice})
+            "active":self.active,"preview":self.preview.is_some(),"notice":self.notice,
+            "parameters":{"effect_strength":self.options.effect_strength,"blur_radius":self.blur_radius,"pixel_block_size":self.pixel_block_size}})
     }
     pub fn tick(&mut self, ctx: &egui::Context) {
         let events: Vec<_> = self
@@ -707,6 +785,15 @@ impl ImageTools {
             Kind::Solarize => core::Operation::Solarize {
                 cutoff: self.solarize_cutoff,
             },
+            Kind::Blur => core::Operation::Blur {
+                radius: self.blur_radius,
+            },
+            Kind::EdgeDetection => core::Operation::EdgeDetection,
+            Kind::Emboss => core::Operation::Emboss,
+            Kind::Pixelate => core::Operation::Pixelate {
+                block_size: self.pixel_block_size,
+            },
+            Kind::Sharpen => core::Operation::Sharpen,
         };
         options
     }
@@ -1036,10 +1123,16 @@ impl ImageTools {
             let inspect_only=matches!(preset.kind,Kind::Metadata|Kind::Dimensions);
             if !compact && ui.available_width()>=840.0 {
                 ui.columns(2,|columns|{
-                    if inspect_only {self.information_ui(&mut columns[0],preset,dark);}
-                    else {columns[0].add_enabled_ui(!self.is_busy(),|ui|self.options_ui(ui,preset,dark));}
+                    columns[0].with_layout(egui::Layout::top_down(egui::Align::LEFT), |ui| {
+                        ui.set_min_width(ui.available_width());
+                        if inspect_only {self.information_ui(ui,preset,dark);}
+                        else {ui.add_enabled_ui(!self.is_busy(),|ui|self.options_ui(ui,preset,dark));}
+                    });
                     if before!=self.option_key(){self.invalidate();}
-                    self.preview_ui(&mut columns[1],preset,dark);
+                    columns[1].with_layout(egui::Layout::top_down(egui::Align::LEFT), |ui| {
+                        ui.set_min_width(ui.available_width());
+                        self.preview_ui(ui,preset,dark);
+                    });
                 });
             }else{
                 if !inspect_only {ui.add_enabled_ui(!self.is_busy(),|ui|self.options_ui(ui,preset,dark));}
@@ -1074,6 +1167,29 @@ impl ImageTools {
                 });
                 ui.add_space(8.0);
             }
+            // Keep dimensions with the view selector, before the tall preview.
+            // Long help text and metadata use natural left alignment in columns.
+            let dimensions = if preview.after.is_some() && self.preview_view == PreviewView::Result
+            {
+                format!("Result · {} × {} pixels", preview.width, preview.height)
+            } else if preview.after.is_some() && self.preview_view == PreviewView::Compare {
+                format!(
+                    "{} · {} × {} → {} × {} pixels",
+                    preview.metadata.format,
+                    preview.metadata.oriented_width,
+                    preview.metadata.oriented_height,
+                    preview.width,
+                    preview.height
+                )
+            } else {
+                format!(
+                    "{} · {} × {} pixels",
+                    preview.metadata.format,
+                    preview.metadata.oriented_width,
+                    preview.metadata.oriented_height
+                )
+            };
+            ui.label(RichText::new(dimensions).size(12.0).color(colors.muted));
             if crop_mode && self.preview_view != PreviewView::Result {
                 let bounds = preview_image(ui, "Original preview", &preview.before, dark);
                 if !busy {
@@ -1125,18 +1241,6 @@ impl ImageTools {
                 }
             } else {
                 preview_image(ui, "Original preview", &preview.before, dark);
-            }
-            ui.label(format!(
-                "{} · {} × {} pixels",
-                preview.metadata.format,
-                preview.metadata.oriented_width,
-                preview.metadata.oriented_height
-            ));
-            if preview.after.is_some() {
-                ui.label(format!(
-                    "Result: {} × {} pixels",
-                    preview.width, preview.height
-                ));
             }
             if !preview.warnings.is_empty() {
                 ui.collapsing("Processing notes", |ui| {
@@ -1220,17 +1324,36 @@ impl ImageTools {
                 Kind::Threshold=>{
                     let label=ui.label("Brightness cutoff (0–255)");
                     ui.add(egui::Slider::new(&mut self.threshold_cutoff,0..=255)).labelled_by(label.id);
-                    ui.label("Weighted brightness at or above the cutoff becomes white; lower values become black. Transparency is unchanged. PNG or lossless WebP keeps exact black and white pixels.");
+                    ui.label("At 100% strength, brightness at or above the cutoff becomes white; lower values become black. Transparency is unchanged. PNG or lossless WebP keeps exact black and white pixels.");
                 }
                 Kind::Posterize=>{
                     let label=ui.label("Levels per channel (2–256)");
                     ui.add(egui::Slider::new(&mut self.posterize_levels,2..=256)).labelled_by(label.id);
-                    ui.label("Each RGB channel uses the nearest evenly spaced level. Fewer levels create flatter colors; 256 leaves colors unchanged. PNG or lossless WebP keeps the exact levels.");
+                    ui.label("At 100% strength, each RGB channel uses the nearest evenly spaced level. Fewer levels create flatter colors; 256 leaves colors unchanged. PNG or lossless WebP keeps the exact levels.");
                 }
                 Kind::Solarize=>{
                     let label=ui.label("Channel cutoff (0–255)");
                     ui.add(egui::Slider::new(&mut self.solarize_cutoff,0..=255)).labelled_by(label.id);
-                    ui.label("Each RGB channel at or above the cutoff is inverted independently. Zero inverts every channel. Transparency is unchanged.");
+                    ui.label("At 100% strength, each RGB channel at or above the cutoff is inverted independently. A cutoff of zero inverts every channel. Transparency is unchanged.");
+                }
+                Kind::Blur=>{
+                    let label=ui.label("Gaussian radius (px)");
+                    ui.add(egui::Slider::new(&mut self.blur_radius,1..=40)).labelled_by(label.id);
+                    ui.label("A larger radius softens more detail. Transparent edges soften with the image.");
+                }
+                Kind::EdgeDetection=>{
+                    ui.label("Trace brightness changes with Sobel outlines. Full strength produces light edges on a dark background.");
+                }
+                Kind::Emboss=>{
+                    ui.label("Create a raised-relief effect with neutral-gray shading. Lower Strength blends in the original colors.");
+                }
+                Kind::Pixelate=>{
+                    let label=ui.label("Block size (px)");
+                    ui.add(egui::Slider::new(&mut self.pixel_block_size,2..=80)).labelled_by(label.id);
+                    ui.label("Each square uses its average color and transparency. Larger blocks make a coarser mosaic.");
+                }
+                Kind::Sharpen=>{
+                    ui.label("Increase edge contrast. Lower Strength keeps the change subtle and reduces harsh edges.");
                 }
                 Kind::Metadata=>{ui.label("Shows technical properties and available EXIF / GPS fields. Reports can contain location information.");}
                 Kind::Dimensions=>{ui.label("Shows source and orientation-adjusted dimensions without changing the file.");}
@@ -1239,6 +1362,12 @@ impl ImageTools {
                     ui.checkbox(&mut self.convert_resize,"Resize while converting");
                     if self.convert_resize {number(ui,"Maximum width (px)",&mut self.width,1..=16000);number(ui,"Maximum height (px)",&mut self.height,1..=16000);ui.checkbox(&mut self.fit,"Keep aspect ratio");}
                 }
+            }
+            if preset.kind.is_effect() {
+                ui.add_space(8.0);
+                let label=ui.label("Strength (%)");
+                ui.add(egui::Slider::new(&mut self.options.effect_strength,0..=100)).labelled_by(label.id);
+                ui.label(RichText::new("0% keeps the original pixels; 100% applies the full effect. Preview updates when you choose Preview changes.").size(12.0).color(colors.muted));
             }
             if !matches!(preset.kind,Kind::Metadata|Kind::Dimensions) {
                 ui.add_space(8.0);

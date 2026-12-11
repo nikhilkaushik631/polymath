@@ -64,6 +64,29 @@ impl Files {
         image.save(&path).unwrap();
         path
     }
+    fn spatial_source(&self) -> PathBuf {
+        let path = self.0.join("synthetic-spatial-alpha.png");
+        let mut image = image::RgbaImage::new(128, 96);
+        for (x, y, pixel) in image.enumerate_pixels_mut() {
+            let color = if x.abs_diff(64).pow(2) + y.abs_diff(48).pow(2) < 25 * 25 {
+                [236, 156, 48]
+            } else if (x / 16 + y / 16) % 2 == 0 {
+                [34, 117, 138]
+            } else {
+                [222, 230, 234]
+            };
+            let alpha = if x < 8 {
+                0
+            } else if x < 24 {
+                128
+            } else {
+                255
+            };
+            *pixel = image::Rgba([color[0], color[1], color[2], alpha]);
+        }
+        image.save(&path).unwrap();
+        path
+    }
 }
 impl Drop for Files {
     fn drop(&mut self) {
@@ -72,9 +95,9 @@ impl Drop for Files {
 }
 
 #[test]
-fn all_twenty_seven_image_forms_keep_actions_reachable_and_preserve_sources() {
+fn all_thirty_two_image_forms_keep_actions_reachable_and_preserve_sources() {
     let ids: std::collections::BTreeSet<_> = PRESETS.iter().map(|p| p.id).collect();
-    assert_eq!(ids.len(), 27);
+    assert_eq!(ids.len(), 32);
     for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
         let mut h = fixture(width, height, dark);
         for preset in PRESETS {
@@ -360,6 +383,11 @@ fn effect_catalogue_launches_named_cards_and_maps_each_operation_without_exporti
         ("threshold-image", "Threshold image"),
         ("posterize-image", "Posterize image"),
         ("solarize-image", "Solarize image"),
+        ("blur-image", "Blur image"),
+        ("edge-detection", "Edge detection"),
+        ("emboss-image", "Emboss image"),
+        ("pixel-art-maker", "Pixelate image"),
+        ("sharpen-image", "Sharpen image"),
     ] {
         h.get_by_role_and_label(Role::Button, name).scroll_to_me();
         h.run_steps(4);
@@ -373,6 +401,11 @@ fn effect_catalogue_launches_named_cards_and_maps_each_operation_without_exporti
             ("threshold-image", core::Operation::Threshold { cutoff: 128 })
             | ("solarize-image", core::Operation::Solarize { cutoff: 128 }) => true,
             ("posterize-image", core::Operation::Posterize { levels: 4 }) => true,
+            ("blur-image", core::Operation::Blur { radius: 6 })
+            | ("edge-detection", core::Operation::EdgeDetection)
+            | ("emboss-image", core::Operation::Emboss)
+            | ("pixel-art-maker", core::Operation::Pixelate { block_size: 12 })
+            | ("sharpen-image", core::Operation::Sharpen) => true,
             _ => false,
         });
         assert!(!h.state().tools.is_busy());
@@ -383,6 +416,136 @@ fn effect_catalogue_launches_named_cards_and_maps_each_operation_without_exporti
         h.get_by_role_and_label(Role::Button, "All image tools")
             .click();
         h.run_steps(3);
+    }
+}
+
+#[test]
+fn spatial_effect_controls_are_keyboard_editable_and_invalid_configuration_is_atomic() {
+    let files = Files::new();
+    let mut h = fixture(360.0, 640.0, true);
+    h.state_mut().tools.select("blur-image").unwrap();
+    h.state_mut()
+        .tools
+        .add_paths(vec![files.spatial_source()])
+        .unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"effect_strength":50,"blur_radius":6,"pixel_block_size":12}))
+        .unwrap();
+    let ctx = h.ctx.clone();
+    h.state_mut().tools.start_preview(&ctx).unwrap();
+    finish(&mut h);
+    let before_options = h.state().tools.option_key();
+    let before_result = h
+        .state()
+        .tools
+        .preview
+        .as_ref()
+        .unwrap()
+        .after
+        .as_ref()
+        .unwrap()
+        .id();
+    for invalid in [
+        serde_json::json!({"effect_strength":101,"width":17}),
+        serde_json::json!({"effect_strength":-1}),
+        serde_json::json!({"blur_radius":0,"effect_strength":12}),
+        serde_json::json!({"blur_radius":41}),
+        serde_json::json!({"pixel_block_size":1,"blur_radius":2}),
+        serde_json::json!({"pixel_block_size":81}),
+    ] {
+        assert!(h.state_mut().tools.configure(invalid).is_err());
+        assert_eq!(h.state().tools.option_key(), before_options);
+        assert_eq!(
+            h.state()
+                .tools
+                .preview
+                .as_ref()
+                .unwrap()
+                .after
+                .as_ref()
+                .unwrap()
+                .id(),
+            before_result
+        );
+    }
+    for (label, before) in [("Gaussian radius (px)", 6), ("Strength (%)", 50)] {
+        h.get_by_role_and_label(Role::Slider, label).scroll_to_me();
+        h.run_steps(4);
+        let slider = h.get_by_role_and_label(Role::Slider, label);
+        assert!(h.ctx.content_rect().contains_rect(slider.rect()));
+        slider.focus();
+        h.run_steps(2);
+        h.key_press(egui::Key::ArrowRight);
+        h.run_steps(3);
+        let actual = if label.starts_with("Gaussian") {
+            h.state().tools.blur_radius
+        } else {
+            h.state().tools.options.effect_strength
+        };
+        assert!(actual > before);
+        assert!(h.state().tools.preview.as_ref().unwrap().after.is_none());
+        assert!(!h.state().tools.is_busy());
+    }
+    h.state_mut().tools.select("pixel-art-maker").unwrap();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Slider, "Block size (px)")
+        .scroll_to_me();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Slider, "Block size (px)")
+        .focus();
+    h.run_steps(2);
+    h.key_press(egui::Key::ArrowRight);
+    h.run_steps(3);
+    assert!(h.state().tools.pixel_block_size > 12);
+    assert!(h.state().tools.options.effect_strength > 50);
+}
+
+#[test]
+fn spatial_effects_preview_export_reopen_and_keep_sources_unchanged() {
+    let files = Files::new();
+    let source = files.spatial_source();
+    let original = std::fs::read(&source).unwrap();
+    for id in [
+        "blur-image",
+        "edge-detection",
+        "emboss-image",
+        "pixel-art-maker",
+        "sharpen-image",
+    ] {
+        let mut h = fixture(1100.0, 780.0, false);
+        h.state_mut().tools.select(id).unwrap();
+        h.state_mut().tools.add_paths(vec![source.clone()]).unwrap();
+        let ctx = h.ctx.clone();
+        h.state_mut().tools.start_preview(&ctx).unwrap();
+        finish(&mut h);
+        assert!(
+            h.state().tools.preview.as_ref().unwrap().after.is_some(),
+            "{id}"
+        );
+        let output = files.0.join(format!("{id}.png"));
+        h.state_mut()
+            .tools
+            .start_export(output.clone(), &ctx)
+            .unwrap();
+        finish(&mut h);
+        let pixels = image::open(&output).unwrap().to_rgba8();
+        assert_eq!(pixels.dimensions(), (128, 96));
+        let before = image::load_from_memory(&original).unwrap().to_rgba8();
+        assert_ne!(pixels, before, "{id} must perform its image operation");
+        assert_eq!(std::fs::read(&source).unwrap(), original);
+        let exported = std::fs::read(&output).unwrap();
+        h.state_mut()
+            .tools
+            .start_export(output.clone(), &ctx)
+            .unwrap();
+        finish(&mut h);
+        assert_ne!(
+            h.state().tools.queue[0].status,
+            "Saved",
+            "existing destination must be refused"
+        );
+        assert_eq!(std::fs::read(output).unwrap(), exported);
     }
 }
 
@@ -549,6 +712,18 @@ fn rendered_image_effect_forms_and_previews() {
     ]);
 }
 
+#[test]
+#[ignore = "GPU evidence: root runs serially with bounded synthetic files"]
+fn rendered_image_spatial_forms_and_previews() {
+    capture_tools(&[
+        "blur-image",
+        "edge-detection",
+        "emboss-image",
+        "pixel-art-maker",
+        "sharpen-image",
+    ]);
+}
+
 fn capture_tools(ids: &[&str]) {
     let output = std::env::var_os("POLYMATH_IMAGE_TOOLS_CAPTURE_DIR")
         .map(PathBuf::from)
@@ -556,7 +731,11 @@ fn capture_tools(ids: &[&str]) {
     assert!(!output.exists(), "Use a new evidence directory");
     std::fs::create_dir_all(&output).unwrap();
     let files = Files::new();
-    let source = files.source("synthetic-alpha.png");
+    let source = if ids.contains(&"blur-image") {
+        files.spatial_source()
+    } else {
+        files.source("synthetic-alpha.png")
+    };
     let mut rows = Vec::new();
     let mut total = 0u64;
     for (profile, width, height, dark) in [

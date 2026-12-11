@@ -136,6 +136,11 @@ fn card(
         Kind::Grayscale | Kind::Threshold => "contrast",
         Kind::Invert | Kind::Solarize => "blend",
         Kind::Posterize => "layers",
+        Kind::Blur => "droplet",
+        Kind::EdgeDetection => "scan",
+        Kind::Emboss => "layers",
+        Kind::Pixelate => "grid-3x3",
+        Kind::Sharpen => "sparkles",
     };
     crate::icons::paint(ui, badge, icon, 17.0, accent);
     ui.painter().galley(
