@@ -102,6 +102,19 @@ It is a separate workflow candidate, not
 ten newly accepted tools or a delivered installer. See the [guide](docs/BUSINESS_DOCUMENTS.md)
 and [validation status](docs/testing/business-documents-validation.md).
 
+The [QR scanner](docs/QR_SCANNER.md) source candidate adds image import, explicit
+image paste, multiple-code results and an opt-in Mac camera view under Utilities
+→ Design. Results preserve original bytes and offer explicit Copy/Open actions.
+The signed Mac development candidate passed all **620 runtime cases across 253
+tools and 23 catalogues**. Native image import, exact Copy with clipboard
+restoration, picker cancellation and blank-image handling passed, alongside
+component UI checks, bundled synthetic camera tests and the final source check.
+The same candidate passed four native large-media checks using synthetic
+513 MiB WAV and 5 GiB MP4 sparse fixtures. Physical-camera acceptance and DMG
+delivery remain separate pending gates;
+the accepted inventory baseline stays **202/548**. See the
+[scanner validation record](docs/testing/qr-scanner-validation.json).
+
 Six [QR and barcode generators](docs/CODE_GENERATORS.md) add eight QR content modes,
 five linear barcode formats, dedicated image previews and SVG/PNG exports in
 Utilities → Design. The signed Mac development candidate passed all 605
@@ -116,12 +129,12 @@ filename hints. Bundled reference data covers 128 ASCII values, 64 status codes,
 264 headers and 2,757 media types. These are source candidates, with verification
 tracked separately from installed-app and DMG delivery.
 
-The current egui source registers **252 local Rust utilities** across text,
+The current egui source registers **253 local Rust utilities** across text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **296 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **295 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-54 source candidates have not been promoted to packaged acceptance.
+55 source candidates have not been promoted to packaged acceptance.
 
 The dashboard groups tools into seven categories with distinct, keyboard-accessible
 tiles. Wide layouts place search beside the title and keep Favorites, Recently
@@ -143,7 +156,7 @@ local, with bounded input, output and parser work. See the [contracts](docs/test
 
 The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **22 catalogues, 605 positive cases and 252 IDs**.
+The current corpus contains **23 catalogues, 620 positive cases and 253 IDs**.
 The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and

@@ -16,7 +16,7 @@ path = "src/main.rs"
 
 [workspace]
 members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools"]
-exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config"]
+exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs"]
 
 [dependencies]
 craft-gif = { path = "../framework/craft-libs/crates/gif", features = ["frames"] }

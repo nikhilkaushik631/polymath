@@ -74,6 +74,7 @@ mod pdf_tools_dashboard;
 #[cfg(test)]
 mod pdf_watermark_layout_tests;
 mod platform_paths;
+mod qr_camera;
 mod reader_memory;
 mod reader_tabs;
 mod services;
@@ -584,6 +585,9 @@ impl Polymath {
         };
         if self.active == w {
             return;
+        }
+        if self.active == Workspace::Utilities {
+            self.utilities.suspend();
         }
         if self.active == Workspace::Video {
             self.video_editor.stop_preview();
@@ -1448,7 +1452,19 @@ impl eframe::App for Polymath {
         } else {
             std::mem::take(&mut raw.dropped_files)
         };
-        if self.active == Workspace::Utilities && self.utilities.mime_file_target_active() {
+        if self.active == Workspace::Utilities && self.utilities.scanner_target_active() {
+            if !host_drops.is_empty()
+                && let Err(error) = self.utilities.accept_scan_files(
+                    ctx,
+                    host_drops
+                        .iter()
+                        .map(|file| file.path().to_path_buf())
+                        .collect(),
+                )
+            {
+                self.notice = Some(error);
+            }
+        } else if self.active == Workspace::Utilities && self.utilities.mime_file_target_active() {
             let result = match host_drops.as_slice() {
                 [] => Ok(()),
                 [file] => self

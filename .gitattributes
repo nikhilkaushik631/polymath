@@ -8,3 +8,6 @@ crates/pocket-voice/LICENSE* -whitespace
 assets/fonts/literata/OFL.txt -whitespace
 # IANA response snapshots retain exact bytes for provenance checksums.
 crates/local-tools/data/developer-references/*.xml -whitespace -text
+# QR decoder notices and README retain upstream bytes recorded in UPSTREAM.json.
+vendor/quircs/LICENSE -whitespace -text
+vendor/quircs/README.md -whitespace -text

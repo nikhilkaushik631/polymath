@@ -1161,3 +1161,6 @@ mod reference_host;
 
 #[path = "utilities_codes_host_tests.rs"]
 mod codes_host;
+
+#[path = "utilities_scanner_tests.rs"]
+mod scanner_host;

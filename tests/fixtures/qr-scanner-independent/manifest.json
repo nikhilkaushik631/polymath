@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Independent scanner fixtures; original synthetic payloads, no Polymath encoder",
+  "encoder": {
+    "name": "zxing-cpp",
+    "version": "3.2.2",
+    "license": "Apache-2.0",
+    "binarySha256": "160de4e2336647e1d75b6146b7ea391f7a763cace7e9fef6f167c199c4355dfa",
+    "api": "create_barcode + write_barcode_to_image(scale=4)",
+    "source": "https://pypi.org/project/zxing-cpp/3.2.2/"
+  },
+  "containerWriter": {
+    "name": "Pillow",
+    "version": "12.1.1"
+  },
+  "generator": {
+    "path": "tests/qr_scanner_independent_fixtures.py",
+    "sha256": "337343889c5a66db3c81f49b7c168eeff98b13ca24776f201eed02a1c9bed618"
+  },
+  "expectedPayloadPolicy": "Literal source inputs; never inferred from Polymath or decoder output",
+  "eciPolicy": "writerRequestedEci records explicit independent writer options; raw bytes are authoritative",
+  "orderPolicy": "Compare payload multisets, not detector order",
+  "limits": {
+    "maxEdge": 1024,
+    "maxTotalBytes": 1048576
+  },
+  "limitations": [
+    "ZXing self-check validates fixtures, not Polymath scanner acceptance.",
+    "Camera, native input, permissions, large images and adversarial fuzzing are not exercised.",
+    "Mirrored/inverted expected payloads remain fixed if an implementation cannot decode them."
+  ],
+  "cases": [
+    {
+      "file": "ascii.png",
+      "sha256": "16c1a14bda5f5e4389320792762a4667897f4eb188cc6a3b2cb96f103570133f",
+      "bytes": 550,
+      "width": 132,
+      "height": 132,
+      "format": "PNG",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "rotated-90.png",
+      "sha256": "945763213e17bdf1c13a3d5ade2f59c8be07c1c7c0a08fb4be45fa6b9097bf1e",
+      "bytes": 548,
+      "width": 132,
+      "height": 132,
+      "format": "PNG",
+      "transform": "counterclockwise 90 degrees",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "rotated-180.png",
+      "sha256": "379771723fc715a98e2de93861fea3ac1bf8b99b8ba5bd5f45735fd78f2efebc",
+      "bytes": 554,
+      "width": 132,
+      "height": 132,
+      "format": "PNG",
+      "transform": "counterclockwise 180 degrees",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "rotated-270.png",
+      "sha256": "5f5493517e3a48cda7c381986703129c42e18938a2d22b67b495b857bde20be7",
+      "bytes": 550,
+      "width": 132,
+      "height": 132,
+      "format": "PNG",
+      "transform": "counterclockwise 270 degrees",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "mirrored.png",
+      "sha256": "3bd816b2841395e0f724c2cfb4f3c1b200b1a6b9ce1a45ca2408d60382727cca",
+      "bytes": 553,
+      "width": 132,
+      "height": 132,
+      "format": "PNG",
+      "transform": "horizontal mirror",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "inverted.png",
+      "sha256": "048baaa4c3d085a4a3192e323815541376ede57de852c3db750bcbcb7898121c",
+      "bytes": 518,
+      "width": 132,
+      "height": 132,
+      "format": "PNG",
+      "transform": "invert luminance",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "utf8-eci26.png",
+      "sha256": "05160d48c008feb14842f834cc421d33b2297d83819292c182f8b069c048d978",
+      "bytes": 698,
+      "width": 148,
+      "height": 148,
+      "format": "PNG",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "4KSo4KSu4KS44KWN4KSk4KWHIOS4lueVjCBjYWbDqSDwn4yN"
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "नमस्ते 世界 café 🌍"
+      ],
+      "writerRequestedEci": 26
+    },
+    {
+      "file": "binary-invalid-utf8-eci26.png",
+      "sha256": "478d7e0eb1054cfee0138588afa14aeb008072a036bcfa9e80ef22179f9eb4ec",
+      "bytes": 409,
+      "width": 116,
+      "height": 116,
+      "format": "PNG",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "AP+AQQoA"
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        null
+      ],
+      "writerRequestedEci": 26
+    },
+    {
+      "file": "multiple.png",
+      "sha256": "ff151283dea268b0810bc1b37fd042a494bf53e49bc28de6730b4fdfb61c0d0b",
+      "bytes": 1123,
+      "width": 312,
+      "height": 180,
+      "format": "PNG",
+      "transform": "two distinct codes on white canvas; expected payload order is irrelevant",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI=",
+        "4KSo4KSu4KS44KWN4KSk4KWHIOS4lueVjCBjYWbDqSDwn4yN"
+      ],
+      "expectedCount": 2,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR",
+        "नमस्ते 世界 café 🌍"
+      ]
+    },
+    {
+      "file": "blank.png",
+      "sha256": "c83aefe17ef2cb1f712a277e359bbc6045728bca01db485e496261cdbf048673",
+      "bytes": 122,
+      "width": 64,
+      "height": 64,
+      "format": "PNG",
+      "transform": "none",
+      "expectedStatus": "no-code",
+      "expectedPayloadBase64": [],
+      "expectedCount": 0,
+      "zxingFixtureSelfCheck": "passed"
+    },
+    {
+      "file": "ascii-jpeg.jpg",
+      "sha256": "b8e92eefa1858714427decfafd30a8359e62f0ca0761204ad3f96e63c4b51928",
+      "bytes": 6304,
+      "width": 132,
+      "height": 132,
+      "format": "JPEG",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "ascii-webp.webp",
+      "sha256": "e2ae24641a79b33e4a345a56ceec6fb9ee9cea3d57b3d9c473d59a916a198088",
+      "bytes": 166,
+      "width": 132,
+      "height": 132,
+      "format": "WEBP",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "ascii-bmp.bmp",
+      "sha256": "8a7abe710117390f438076ca03ff50b0fb60ff7024ab411d913cdd7d9c45dca1",
+      "bytes": 52326,
+      "width": 132,
+      "height": 132,
+      "format": "BMP",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "ascii-gif.gif",
+      "sha256": "bbdd304e5cb9acecf77d2bf5dde0d70af06410a1f6770ea53bac7ea32197ef1f",
+      "bytes": 1147,
+      "width": 132,
+      "height": 132,
+      "format": "GIF",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "ascii-tiff.tif",
+      "sha256": "fe67932b79c534dda0f110dd3515f5de9d872395553d3a8f2678315d1a6ba320",
+      "bytes": 2074,
+      "width": 132,
+      "height": 132,
+      "format": "TIFF",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "ascii-avif.avif",
+      "sha256": "9d493f6e10912e9770801f4608f79cc081c8f858be180a68d198765589c0c43c",
+      "bytes": 557,
+      "width": 132,
+      "height": 132,
+      "format": "AVIF",
+      "transform": "none",
+      "expectedStatus": "decoded",
+      "expectedPayloadBase64": [
+        "UG9seW1hdGggaW5kZXBlbmRlbnQgUVI="
+      ],
+      "expectedCount": 1,
+      "zxingFixtureSelfCheck": "passed",
+      "expectedText": [
+        "Polymath independent QR"
+      ]
+    },
+    {
+      "file": "truncated.png",
+      "sha256": "97618095ae21a5875779004943c427b3b5bc43d3ddc99efea346f8321b153933",
+      "bytes": 20,
+      "expectedStatus": "error",
+      "expectedPayloadBase64": [],
+      "transform": "first 20 bytes of independently encoded ascii.png"
+    }
+  ]
+}

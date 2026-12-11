@@ -17,6 +17,11 @@ struct Case {
 fn all_catalogues_cover_exactly_the_registered_tools() {
     let catalogues = [
         (
+            "qr-scanner",
+            include_str!("../../../docs/testing/utilities-qr-scanner.json"),
+            true,
+        ),
+        (
             "code-generators",
             include_str!("../../../docs/testing/utilities-code-generators.json"),
             true,
@@ -158,7 +163,7 @@ fn all_catalogues_cover_exactly_the_registered_tools() {
     );
     assert_eq!(
         registered_ids.len(),
-        252,
+        253,
         "update acceptance coverage when shipping another batch"
     );
     let documented_ids: BTreeSet<_> = owners.into_keys().collect();

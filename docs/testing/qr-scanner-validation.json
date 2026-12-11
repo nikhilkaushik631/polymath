@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "status": "signed-candidate-runtime-and-native-checks-passed",
+  "scope": "Mac development candidate verified for runtime cases, focused native scanner inputs and final source check; installed-app delivery, DMG and physical-camera acceptance pending",
+  "registry": {
+    "tools": 253,
+    "catalogues": 23,
+    "positiveCases": 620,
+    "acceptedInventoryBaseline": 202,
+    "inventoryTotal": 548
+  },
+  "core": {
+    "unitPassed": 244,
+    "integrationPassed": 32,
+    "log": "artifacts/qr-scanner-verification/core-tests.log",
+    "independentImageCases": 16,
+    "nativeAvifCase": {
+      "status": "passed",
+      "scope": "Host adapter regression; not native AVIF file-picker acceptance",
+      "test": "utilities::ui_tests::scanner_host::scanner_avif_adapter_and_preview_keep_bounds_and_aspect_ratio",
+      "log": "artifacts/qr-scanner-verification/host-polish-direct.log"
+    },
+    "finalScannerTests": 9,
+    "finalScannerLog": "artifacts/qr-scanner-verification/scanner-final.log"
+  },
+  "vendor": {
+    "rawPayloadAndThresholdTestsPassed": 7,
+    "log": "artifacts/qr-scanner-verification/vendor-final.log"
+  },
+  "cameraHelper": {
+    "syntheticSmoke": "passed",
+    "receipt": "artifacts/qr-scanner-verification/camera-helper.json",
+    "physicalCameraActivated": false,
+    "latestWatchdogChangeRetest": "passed",
+    "rustProtocolAndSyntheticLifecycleTestsPassed": 4,
+    "bundledSyntheticSmoke": {
+      "status": "passed",
+      "receipt": "artifacts/qr-scanner-verification/bundled-camera-helper.json",
+      "helperSha256": "d126c95ba4c122ccbb79332c49e72184d812567389717c6705efb0219bbbbb0d",
+      "physicalCameraActivated": false,
+      "checks": [
+        "bounded status/JPEG packet framing",
+        "parent EOF terminates helper",
+        "no-argument launch refuses capture"
+      ]
+    }
+  },
+  "host": {
+    "precedingUtilitiesTestsPassed": 115,
+    "finalScannerTestsPassed": 11,
+    "note": "Linked test executables ran directly after Cargo was interrupted at the storage reserve. This is not a successful Cargo test build. The broad 115-test run preceded the payload preview correction; 11 focused scanner tests passed afterward.",
+    "logs": [
+      "artifacts/qr-scanner-verification/host-utilities.log",
+      "artifacts/qr-scanner-verification/host-polish-direct.log"
+    ],
+    "quickCheck": {
+      "status": "passed",
+      "log": "artifacts/qr-scanner-verification/quick-final.log",
+      "note": "Final source check completed; existing compiler warnings remain."
+    },
+    "runtime": {
+      "status": "passed",
+      "receipt": "artifacts/qr-scanner-verification/runtime/run-hmzmfm7d/report.json",
+      "binarySha256": "f62232cf342dc98db713982b5ac00d3d45d18af72d55f5602521a061cc6575aa",
+      "passedCases": 620,
+      "passedUniqueTools": 253,
+      "catalogues": 23,
+      "durationSeconds": 74.71,
+      "scope": "Positive host-dispatch fixtures; separate from native input and visual acceptance"
+    }
+  },
+  "visual": {
+    "firstPass": {
+      "captures": 20,
+      "reviewed": 20,
+      "finding": "Long binary preview was unbounded; corrected with a 144-point inner scroll area and a focused regression."
+    },
+    "finalPass": {
+      "status": "passed",
+      "captures": 20,
+      "reviewed": 20,
+      "receipt": "artifacts/qr-scanner-verification/visual-02/review.json",
+      "scope": "Synthetic GPU component states at 125% scale; actual camera and native image paste remain separate."
+    }
+  },
+  "nativeInputs": {
+    "status": "passed",
+    "receipt": "artifacts/qr-scanner-verification/native/run-8zpkd2ag/report.json",
+    "binarySha256": "f62232cf342dc98db713982b5ac00d3d45d18af72d55f5602521a061cc6575aa",
+    "checks": [
+      "native-open-image-and-independent-payload",
+      "native-copy-exact-content-and-clipboard-restoration",
+      "native-open-cancel-preserves-history",
+      "native-blank-image-no-code-preserves-earlier-result"
+    ],
+    "clipboardCheck": {
+      "matchesSynthetic": true,
+      "restored": true
+    },
+    "physicalCameraActivated": false,
+    "scope": "Native PNG Open images picker, literal decoded payload, Copy, cancellation and blank-image result"
+  },
+  "signedCandidate": {
+    "status": "passed",
+    "app": "dist/Polymath.app",
+    "version": "0.9.3",
+    "build": "71",
+    "binarySha256": "f62232cf342dc98db713982b5ac00d3d45d18af72d55f5602521a061cc6575aa",
+    "strictDeepSignature": "passed",
+    "receipt": "artifacts/qr-scanner-verification/bundle-receipt.json",
+    "installedAppDelivery": "pending",
+    "largeMediaRegression": {
+      "status": "passed",
+      "receipt": "artifacts/media-large-native/run-teynlnri/report.json",
+      "checksPassed": 4,
+      "scope": "Same signed candidate; synthetic sparse 513 MiB WAV and 5 GiB MP4, separate from scanner acceptance"
+    }
+  },
+  "dmg": "pending",
+  "limitations": [
+    "Real camera permissions/capture not exercised.",
+    "Native image drag, image paste, external-link opening and non-PNG picker formats were not exercised.",
+    "No Windows or Android scanner acceptance.",
+    "HTTP(S)-only explicit Open; mailto/tel opening is intentionally omitted.",
+    "FNC1, structured append and Hanzi QR modes remain unsupported."
+  ],
+  "updatedDate": "2026-12-12",
+  "storage": {
+    "receipt": "artifacts/qr-scanner-verification/duplicate-app-cleanup.json",
+    "removedLogicalBytes": 1509123712,
+    "freeBeforeBytes": 5018320896,
+    "freeAfterBytes": 5773873152,
+    "scope": "Two completed unsigned app executables retired; signed bundle, shared dependency cache, installed apps and delivered DMG/APK retained."
+  },
+  "securityReview": {
+    "mode": "scoped source guidance review",
+    "skill": "security-audit",
+    "confirmedFindings": 0,
+    "scope": [
+      "QR scanner core and vendor decoder changes",
+      "native image import, copy and explicit HTTP(S) open",
+      "camera helper protocol and lifecycle",
+      "camera and decoder packaging notices/signature"
+    ],
+    "candidateSha256": "f62232cf342dc98db713982b5ac00d3d45d18af72d55f5602521a061cc6575aa",
+    "limitations": [
+      "Not the full requested release audit.",
+      "No new sandboxed adversarial runtime, fuzzing or dependency-advisory scan.",
+      "Physical camera permissions and device capture untested.",
+      "Local signature is not Developer ID notarization.",
+      "Other application subsystems, DMG and APK outside this review."
+    ]
+  }
+}

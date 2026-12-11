@@ -191,9 +191,72 @@
     "visualRequested": false,
     "binarySha256": "0dceac036a4670a692093dcccbcb570d3b64c3f25acc5f9ec2dae5422f6b0f59"
   },
+  "previousCandidateRechecks": [
+    {
+      "path": "artifacts/media-large-native/run-2j8i8clh/report.json",
+      "sha256": "1dae67c07d624d65cfb35d27f90788c91999e446517902bfbf53e736d3e146fa",
+      "result": {
+        "status": "passed",
+        "scope": "Check large local media in an owned Mac candidate through its private bridge.\n\nOriginal sparse fixtures cross 512 MiB with <1 MiB allocated each. The MP4 also\ncrosses 4 GiB to check 64-bit file offsets. No OS input,\nwindow activation, user files or audible playback. Records sampled RSS, not an\nOS-enforced memory limit. Codec sample accuracy is covered by component tests.\n",
+        "checks": [
+          {
+            "file": "large-audio.wav",
+            "method": "app.open",
+            "duration": 2801.664,
+            "seekSeconds": 2800.664,
+            "status": "passed"
+          },
+          {
+            "file": "large-audio.wav",
+            "method": "app.preview",
+            "duration": 2801.664,
+            "seekSeconds": 2800.664,
+            "status": "passed"
+          },
+          {
+            "file": "large-video.mp4",
+            "method": "app.open",
+            "duration": 0.523,
+            "seekSeconds": 0.2615,
+            "status": "passed"
+          },
+          {
+            "file": "large-video.mp4",
+            "method": "app.preview",
+            "duration": 0.523,
+            "seekSeconds": 0.2615,
+            "status": "passed"
+          }
+        ],
+        "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+        "scriptSha256": "7b68398679284a381d60cc938e33c40e870e300444ea506f79e91f20b9daa698",
+        "freeBefore": 4337106944,
+        "peakSampledRssBytes": 291241984,
+        "fixtures": {
+          "large-audio.wav": {
+            "bytes": 537919488,
+            "allocatedBytes": 20480,
+            "mtimeNs": 1797010298883216309,
+            "headTailSha256": "817fc0dc7de5afdde7af9af0d1cb7cae99707ff12989019f7dba6bcd3fcad3b2"
+          },
+          "large-video.mp4": {
+            "bytes": 5368709120,
+            "allocatedBytes": 8192,
+            "mtimeNs": 1797010298882879684,
+            "headTailSha256": "7445f9fbad95eaedb88d068029c310965c6ff8dd326751cf3232a5498e3ffb8d"
+          }
+        },
+        "fixturesRetired": true,
+        "seconds": 3.19,
+        "freeAfter": 4335308800
+      },
+      "candidate": "dist/Polymath.app",
+      "scope": "Current252-tool signed Mac development candidate; installed app and release DMG not replaced"
+    }
+  ],
   "latestCandidateRecheck": {
-    "path": "artifacts/media-large-native/run-2j8i8clh/report.json",
-    "sha256": "1dae67c07d624d65cfb35d27f90788c91999e446517902bfbf53e736d3e146fa",
+    "path": "artifacts/media-large-native/run-teynlnri/report.json",
+    "sha256": "cee48c748461877e237a4a32ecb454adf584ce09f01d0fe784529ec5b94f3e60",
     "result": {
       "status": "passed",
       "scope": "Check large local media in an owned Mac candidate through its private bridge.\n\nOriginal sparse fixtures cross 512 MiB with <1 MiB allocated each. The MP4 also\ncrosses 4 GiB to check 64-bit file offsets. No OS input,\nwindow activation, user files or audible playback. Records sampled RSS, not an\nOS-enforced memory limit. Codec sample accuracy is covered by component tests.\n",
@@ -227,29 +290,27 @@
           "status": "passed"
         }
       ],
-      "binarySha256": "9facf12c24f6d8a27551c3f9f303d535ea79f190f1891c313602e5610ffe1e4d",
+      "binarySha256": "f62232cf342dc98db713982b5ac00d3d45d18af72d55f5602521a061cc6575aa",
       "scriptSha256": "7b68398679284a381d60cc938e33c40e870e300444ea506f79e91f20b9daa698",
-      "freeBefore": 4337106944,
-      "peakSampledRssBytes": 291241984,
+      "freeBefore": 5026258944,
+      "peakSampledRssBytes": 281624576,
       "fixtures": {
         "large-audio.wav": {
           "bytes": 537919488,
           "allocatedBytes": 20480,
-          "mtimeNs": 1797010298883216309,
+          "mtimeNs": 1797017660626255496,
           "headTailSha256": "817fc0dc7de5afdde7af9af0d1cb7cae99707ff12989019f7dba6bcd3fcad3b2"
         },
         "large-video.mp4": {
           "bytes": 5368709120,
           "allocatedBytes": 8192,
-          "mtimeNs": 1797010298882879684,
+          "mtimeNs": 1797017660625996622,
           "headTailSha256": "7445f9fbad95eaedb88d068029c310965c6ff8dd326751cf3232a5498e3ffb8d"
         }
       },
       "fixturesRetired": true,
-      "seconds": 3.19,
-      "freeAfter": 4335308800
-    },
-    "candidate": "dist/Polymath.app",
-    "scope": "Current252-tool signed Mac development candidate; installed app and release DMG not replaced"
+      "seconds": 3.54,
+      "freeAfter": 5025353728
+    }
   }
 }

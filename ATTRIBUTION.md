@@ -184,3 +184,17 @@ barcoders 2.0.0 by Andrew Buntine and the barcoders Developers (MIT OR Apache-2.
 disabled. Exact crate checksums are pinned in Cargo.lock. The original Polymath
 forms, payload handling and SVG export adapter use these encoders; packaging
 copies their notices under `licenses/code-encoders/` with a checksum manifest.
+
+
+### Local QR scanning
+
+QR scanning uses a local fork of quircs 0.10.3 (preserved ISC-form license; upstream Cargo metadata says MIT), derived from Daniel Beer's
+quirc and Friedel Ziegelmayer's Rust port. `vendor/quircs/UPSTREAM.json` records
+the original crate checksum and source hashes; `PATCHES.md` describes the ECI,
+malformed-data and safe-indexing changes. Packaging retains its license and
+provenance under `licenses/quircs/`. Text decoding uses the existing encoding_rs
+0.8.42 dependency (Apache-2.0 OR MIT OR BSD-3-Clause); image decoding reuses the
+existing image and Lightcraft codec dependencies. Independent test images are
+original synthetic fixtures generated with ZXing-C++ 3.2.2; that test encoder is
+not bundled in Polymath. The camera helper is original Polymath code using macOS
+AVFoundation and keeps transient frames local.

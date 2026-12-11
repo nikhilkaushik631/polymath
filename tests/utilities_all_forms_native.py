@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check native Run buttons for all 252 Utilities, or an explicit subset.
+"""Check native Run buttons for generic Utilities, or an explicit subset.
 
 Inputs/options are supplied through the owned candidate's API; execution uses
 only a real native pointer click on the visible primary Run/Search button. This does not
@@ -334,10 +334,13 @@ def main():
                     if (record["catalogue"], record["index"]) in explicit),
                 "Fixture override is outside the requested tool subset")
         records = [record for record in records if record["case"]["id"] in requested]
+    dedicated = [record["case"]["id"] for record in records if record["case"]["id"] == "qr-scanner"]
+    require(not (args.tool and dedicated), "QR scanner requires dedicated image input checks, not the generic Run-button driver")
+    records = [record for record in records if record["case"]["id"] != "qr-scanner"]
     if args.validate_only:
         print(json.dumps({"status": "fixtures-validated-only", "uniqueForms": len(records),
                           "catalogues": len(catalogues), "registeredTools": EXPECTED_TOOLS,
-                          "fullCatalogue": len(records) == EXPECTED_TOOLS, "nativeInputTested": False}))
+                          "fullCatalogue": len(records) == EXPECTED_TOOLS, "dedicatedWorkflowsExcluded": dedicated, "nativeInputTested": False}))
         return 0
     if sys.platform != "darwin" or args.binary is None:
         parser.error("Requires macOS and an explicit existing candidate binary")

@@ -19,6 +19,7 @@ mod mock_data;
 mod network_extra;
 mod network_random;
 mod numbers;
+mod qr_scanner;
 mod request_tools;
 mod security;
 mod social;
@@ -30,6 +31,11 @@ mod xml;
 
 pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
 pub use developer_references::{MAX_MIME_PREFIX_BYTES, inspect_mime_bytes};
+pub use qr_scanner::{
+    MAX_SCAN_BYTES, MAX_SCAN_CODES, MAX_SCAN_EDGE, MAX_SCAN_PIXELS, SCAN_PREVIEW_EDGE,
+    ScanDiagnostic, ScanImage, ScanPoint, ScanResult, ScanSegment, ScannedCode, scan_gray,
+    scan_image_bytes, scan_rgba,
+};
 
 pub type Parameters = BTreeMap<String, String>;
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
@@ -126,6 +132,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(social::TOOLS)
         .chain(developer_references::TOOLS)
         .chain(code_generators::TOOLS)
+        .chain(qr_scanner::TOOLS)
 }
 
 pub fn find(id: &str) -> Option<&'static Tool> {
@@ -199,6 +206,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         social::run(id, input, params)
     } else if html_text::TOOLS.iter().any(|t| t.id == id) {
         html_text::run(id, input, params)
+    } else if qr_scanner::TOOLS.iter().any(|t| t.id == id) {
+        qr_scanner::run(id, input, params)
     } else if code_generators::TOOLS.iter().any(|t| t.id == id) {
         code_generators::run(id, input, params)
     } else if developer_references::TOOLS.iter().any(|t| t.id == id) {

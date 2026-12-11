@@ -19,7 +19,7 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings **252 registered native Rust operations** into the shared app.
+Utilities brings **253 registered native Rust operations** into the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
 design, security and privacy, and business arithmetic. Its tool-library overview
 has readable category cards, brief summaries and registry-derived counts. A
@@ -37,9 +37,9 @@ switching tools, with confirmation before reset or replacement. Only favorites
 and recent tool IDs enter preferences; inputs, outputs and secrets do not.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**. Fifty-four additional Utilities are registered source candidates.
-The current fixture corpus contains **22 catalogues, 605 positive cases and
-252 IDs**; registration and fixture coverage do not establish packaged acceptance.
+(202/548)**. Fifty-five additional Utilities are registered source candidates.
+The current fixture corpus contains **23 catalogues, 620 positive cases and
+253 IDs**; registration and fixture coverage do not establish packaged acceptance.
 
 Six [QR and barcode generators](docs/CODE_GENERATORS.md) live under Utilities →
 Design. Eight QR modes encode links, text, WiFi, email, phone, SMS, contacts and
@@ -48,7 +48,7 @@ Users choose size, colors and applicable correction, margin or label options,
 then explicitly generate a preview, copy the encoded content, or save PNG/SVG.
 Editing clears stale results; standalone SVGs outline barcode labels. All
 processing stays local. Check digits validate number structure, not GS1 assignment
-or retail print certification. QR scanning is a separate outstanding tool.
+or retail print certification. QR scanning now has a separate [source workflow](docs/QR_SCANNER.md); its native and package acceptance is in progress.
 The [generator validation record](docs/testing/code-generators-validation.json)
 separates core fixtures, independent image decoding, UI checks and release gates.
 
@@ -62,7 +62,7 @@ belongs to that earlier development candidate.
 ### Earlier Utilities verification snapshots
 
 The following counts and checks describe their recorded batches, not the current
-252-tool registry or a newly delivered installer. Later source changes require
+253-tool registry or a newly delivered installer. Later source changes require
 their own validation.
 
 The preceding four-helper batch provides calendar age, English currency wording with Indian

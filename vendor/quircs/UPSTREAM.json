@@ -1,0 +1,17 @@
+{
+  "upstreamVersion": "0.10.3",
+  "crateSha256": "d71dee9e56835add6f9c26227e6c690b19eda9414f5affc666c3ec833ba140dc",
+  "upstreamFiles": {
+    ".cargo_vcs_info.json": "09f2f69ed3aa9e9afb2e505ebe0a6da720a8a4cd84b05f3ed2b74cd0d0f61b33",
+    "Cargo.toml": "0eb2f9fc7cc2c2930811178efad5936472cfeb6c3023367488181f59fda3ced9",
+    "Cargo.toml.orig": "9974514ab055055c2065fa97885528d82376351fe0a22913e772c2d1a9e6fc71",
+    "LICENSE": "166760d656f6bfc29dfc76a7f763e529bde0ed22dde2b20cf6b6c4b14a138a9a",
+    "README.md": "c715cf57dd787a48e07681b7837e1ec7f10d19e10ecf9998c3e0ca15b4171062",
+    "src/decode.rs": "e58046411cfbe930ef5bd1ed1bddf21916f1d0e6aabf564636a97edc30ee3c78",
+    "src/error.rs": "eb9aace82900bfafcfc93b1b2735b02d0f7510195c400366fe4689267ccdfe16",
+    "src/identify.rs": "73ac567aa9aaf41cdce7bd38d05552e7a13bc447db28509292d84e32fd01ab3e",
+    "src/lib.rs": "692c4c713ee6636daf602a519a85a8d550e3587ce9dbe7da976a37dd419da045",
+    "src/quirc.rs": "da66fbdc045aee211095f610e2e33c19ddc5cc1ac192530f87a75cd51fd146dd",
+    "src/version_db.rs": "11f9803ea2facbf7c8e27bce0c0567ac99bdfd0dc0eafa50c79c6e045d97c105"
+  }
+}

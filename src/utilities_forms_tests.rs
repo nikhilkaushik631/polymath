@@ -15,6 +15,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-social-tools.json"),
         include_str!("../docs/testing/utilities-developer-references.json"),
         include_str!("../docs/testing/utilities-code-generators.json"),
+        include_str!("../docs/testing/utilities-qr-scanner.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -48,7 +49,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        252,
+        253,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -136,10 +137,17 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             )
             .expect("bounded fixture");
         harness.run_steps(4);
-        visible_control(&mut harness, Role::Button, run_label(&id));
-        harness
-            .get_by_role_and_label(Role::Button, run_label(&id))
-            .click();
+        if id == "qr-scanner" {
+            // Scanner's actual native inputs have dedicated worker/UI tests.
+            // Exercise its automation result presentation without a fake Run button.
+            let ctx = harness.ctx.clone();
+            harness.state_mut().utilities.start(&ctx);
+        } else {
+            visible_control(&mut harness, Role::Button, run_label(&id));
+            harness
+                .get_by_role_and_label(Role::Button, run_label(&id))
+                .click();
+        }
         harness.run_steps(1);
         finish_job(&mut harness);
         let state = harness.state().utilities.inspect();
@@ -160,6 +168,16 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             "Run must keep the chosen tool"
         );
         check_fixture_result(&id, &case, &state, output);
+        if id == "qr-scanner" {
+            visible_control(&mut harness, Role::Button, "Copy content");
+            assert!(
+                !harness
+                    .get_by_role_and_label(Role::Button, "Copy content")
+                    .accesskit_node()
+                    .is_disabled()
+            );
+            continue;
+        }
         if codes::supports(&id) {
             for label in ["Save PNG", "Save SVG"] {
                 visible_control(&mut harness, Role::Button, label);

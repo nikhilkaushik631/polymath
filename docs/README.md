@@ -15,7 +15,7 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations; four new integrations in source with validation pending |
-| Utilities | [Utilities](UTILITIES.md) | 252 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| Utilities | [Utilities](UTILITIES.md) | 253 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
 | QR and barcodes | [Code generators](CODE_GENERATORS.md) | Eight QR payload modes, five linear formats, native previews and SVG/PNG export |
 | Developer references | [Reference desk](DEVELOPER_REFERENCES.md) | Offline ASCII, HTTP status/header and MIME lookup; bounded file-type inspection |
 | Business documents | [Business documents](BUSINESS_DOCUMENTS.md) | Ten desktop document workflow candidates; editable drafts, decimal calculations, Writer/PDF export and pending acceptance |
@@ -46,3 +46,5 @@ For coding tools, start with [CODEX.md](../CODEX.md) or the [shared Claude/Codex
 - [JellyKit inventory and gap plan](research/jellykit/README.md): all 548 tools, local/offline findings, per-tool Polymath source mapping and proposed Mac/Android rollout; research only.
 
 - [PDF batch native receipt](testing/pdf-tools-batch-native-receipt.json): scoped Mac dialog, scrolling, date, extraction and lossless-export checks.
+
+- [QR scanner](QR_SCANNER.md): local image and explicit camera scanning, bounds and verification scope.

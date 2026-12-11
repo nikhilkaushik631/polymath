@@ -31,7 +31,7 @@ projects["winit"] = root.parent / "framework/winit"
 projects["craft-libs"] = root.parent / "framework/craft-libs"
 projects["craft-libs-legacy"] = root.parent / "framework/craft-libs-legacy"
 projects["egui"] = root.parent / "framework/egui"
-projects.update({name: root / "vendor" / name for name in ("rfd", "arboard", "egui-shadcn", "egui_dock", "twitter_text_config")})
+projects.update({name: root / "vendor" / name for name in ("rfd", "arboard", "egui-shadcn", "egui_dock", "twitter_text_config", "quircs")})
 # These embedded assets have their own notices; framework root licenses alone
 # do not cover the bundled fonts or Adobe CMap compatibility data.
 required_assets = {
@@ -41,6 +41,7 @@ required_assets = {
         "docs/testing/developer-reference-sources.json",
     ],
     "twitter_text_config": ["LICENSE", "UPSTREAM.json"],
+    "quircs": ["LICENSE", "UPSTREAM.json", "PATCHES.md", ".cargo_vcs_info.json"],
     "egui": [
         "crates/epaint_default_fonts/fonts/UFL.txt",
         "crates/epaint_default_fonts/fonts/OFL.txt",

@@ -1,14 +1,14 @@
 # Mac tools release plan
 
-Status: **release planned; source/UI progress updated 11 December 2026**. Target **0.9.3/build 71**, Mac app and DMG
+Status: **release planned; source/UI progress updated 12 December 2026**. Target **0.9.3/build 71**, Mac app and DMG
 first. No new signed release build, installer, audit clearance or Android
 acceptance is recorded here. The installed apps and existing deliveries remain unchanged.
 
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **252 Utilities**,
-including **54 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **253 Utilities**,
+including **55 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
@@ -16,7 +16,15 @@ No registration or headless pass alone promotes a tool to packaged acceptance.
 
 The QR/barcode batch adds six source routes with eight QR modes and five barcode
 formats; [contract](code-generators-contract.md). The current fixture corpus has
-22 sets, 605 positive cases and 252 IDs. Final package acceptance remains pending.
+23 sets, 620 positive cases and 253 IDs. Final package acceptance remains pending.
+
+The [QR scanner candidate receipt](qr-scanner-validation.json) records all 620
+passing runtime cases on the signed development bundle, native PNG import, exact
+Copy, picker cancellation and blank-image history checks. Twenty final light/dark
+component captures were reviewed. The same candidate passed the 513 MiB WAV and
+5 GiB MP4 opening/seek/resume regression. A scoped source security review found no
+confirmed boundary violation; physical-camera, full release audit and DMG checks
+remain pending.
 
 The preceding [Developer reference receipt](developer-references-validation.json) records
 246 IDs and 553 passing runtime cases on the signed development app, 231 core
@@ -124,7 +132,7 @@ on the final release candidate. No new installer is available from this plan.
    backs, unequal-count policies, invalid/bounded input, cancellation, unchanged
    sources and saved-output reopening. Review its light/dark native UI and actual
    file-picker/save behavior. Record fixtures, binary hashes and limitations.
-2. Retain current 252-tool source/core/UI evidence and historical build evidence, the scoped PDF refinement
+2. Retain current source/core/UI evidence and the preceding 252-tool candidate receipt and historical build evidence, the scoped PDF refinement
    receipt and historical receipts/failures without changing their source scope.
    Complete Design input workflows and validate HTML source-first preview,
    embedded packages, saved edits, local assets, slide fit, document scrolling,
@@ -185,6 +193,23 @@ new-tool acceptance remain explicit additional gates. Recheck the signing
 identity before use; its fingerprint above is the local preflight identity.
 
 ## Storage controls
+
+For incremental Mac app or host-test builds, opt into the checked-in wrapper:
+
+```sh
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 \
+RUSTC_WRAPPER="$PWD/packaging/host-rustc-wrapper.py" \
+cargo test --locked --offline --lib scanner -- --nocapture
+```
+
+The wrapper changes only the Mac Polymath executable or app test executable:
+strip symbols, use the active toolchain's LLD with one linker thread and no read
+workers, and resolve the installed macOS SDK. It leaves dependency libraries and
+other targets alone. Keep a separate 3 GiB disk reserve monitor; stripping does
+not eliminate linker temporary files. The QR scanner pass recovered working
+linked executables after unstripped builds reached the reserve, then returned to
+the earlier stripped build recipe. Interrupted Cargo runs are recorded as such.
+
 
 The [11 December storage review](mac-release-storage-plan.md) found no release
 cache and only small obsolete test artifacts; its recorded debug/cache sizes

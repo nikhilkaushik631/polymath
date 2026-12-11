@@ -18,6 +18,7 @@ suite=Path(__file__).resolve().parent.parent
 lock=tomllib.loads((suite/'Cargo.lock').read_text())
 registry=Path(os.environ.get('CARGO_HOME',str(Path.home()/'.cargo')))/'registry/src'
 required={
+ 'encoding_rs':['LICENSE-APACHE','LICENSE-MIT','LICENSE-WHATWG','COPYRIGHT'],
  'wry':['LICENSE-MIT','LICENSE-APACHE'],
  'cssparser':['LICENSE'],
  'cssparser-macros':['LICENSE'],

@@ -37,6 +37,9 @@ mod code_export;
 #[path = "utilities_codes.rs"]
 mod codes;
 
+#[path = "utilities_scanner.rs"]
+mod scanner;
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Preferences {
@@ -57,6 +60,7 @@ struct Session {
     confirm_import: bool,
     reference: reference::State,
     codes: codes::State,
+    scanner: scanner::State,
     pending_mime_file: Option<std::path::PathBuf>,
 }
 
@@ -174,7 +178,11 @@ impl Utilities {
         if self.business_documents.has_unsaved_work() {
             return true;
         }
-        self.job.is_some() || self.sessions.values().any(|session| session.unsaved)
+        self.job.is_some()
+            || self
+                .sessions
+                .values()
+                .any(|session| session.unsaved || session.scanner.has_work())
     }
 
     pub fn is_busy(&self) -> bool {
@@ -182,10 +190,18 @@ impl Utilities {
         if self.business_documents.is_busy() {
             return true;
         }
-        self.job.is_some()
+        self.job.is_some() || self.sessions.values().any(|session| session.scanner.busy())
+    }
+
+    /// Stop camera capture immediately when the host leaves Utilities.
+    pub(crate) fn suspend(&mut self) {
+        for session in self.sessions.values_mut() {
+            session.scanner.stop_camera();
+        }
     }
 
     pub fn back(&mut self) -> bool {
+        self.suspend();
         self.design_preview_visible = false;
         self.design_canvas = None;
         #[cfg(not(target_os = "android"))]
@@ -212,8 +228,10 @@ impl Utilities {
         if !self.sessions.contains_key(tool.id) {
             if self.sessions.len() >= MAX_SESSIONS {
                 let removable = self.sessions.iter().find_map(|(&id, session)| {
-                    (!session.unsaved && self.job.as_ref().is_none_or(|job| job.tool != id))
-                        .then_some(id)
+                    (!session.unsaved
+                        && !session.scanner.has_work()
+                        && self.job.as_ref().is_none_or(|job| job.tool != id))
+                    .then_some(id)
                 });
                 if let Some(id) = removable {
                     self.sessions.remove(id);
@@ -224,6 +242,7 @@ impl Utilities {
             self.sessions.insert(tool.id, Self::new_session(tool));
         }
         if self.selected != Some(tool.id) {
+            self.suspend();
             self.design_cache = None;
             self.design_preview_visible = false;
             self.design_canvas = None;
@@ -318,6 +337,10 @@ impl Utilities {
         if !input_within_limits(tool.id, input.len(), &merged) {
             return Err(input_limit_message(tool.id).into());
         }
+        if tool.id == "qr-scanner" {
+            session.scanner.stop_camera();
+            session.scanner.cancel();
+        }
         session.input = input;
         session.parameters = merged;
         session.changed();
@@ -362,6 +385,7 @@ impl Utilities {
             "error": session.and_then(|s| s.error.as_ref()),
             "unsaved": self.has_unsaved_work(),
             "design_preview": design
+            ,"scanner": session.filter(|_| self.selected == Some("qr-scanner")).map(|session| session.scanner.inspect())
         })
     }
 
@@ -641,6 +665,9 @@ impl Utilities {
         let Some(session) = self.sessions.get(id) else {
             return;
         };
+        if id == "qr-scanner" && (session.input.is_empty() || session.scanner.busy()) {
+            return;
+        }
         let input = session.input.clone();
         let parameters = session.parameters.clone();
         self.spawn(ctx, id, move || {
@@ -651,6 +678,9 @@ impl Utilities {
     }
 
     pub fn tick(&mut self, ctx: &egui::Context) {
+        for session in self.sessions.values_mut() {
+            session.scanner.tick(ctx);
+        }
         #[cfg(not(target_os = "android"))]
         self.business_documents.tick(ctx);
         let Some(job) = &self.job else { return };
@@ -669,6 +699,11 @@ impl Utilities {
         {
             match result {
                 Ok(Some(Event::Output(output))) => {
+                    if id == "qr-scanner" {
+                        if let Ok(result) = serde_json::from_str::<core::ScanResult>(&output.text) {
+                            session.scanner.automation_result(result);
+                        }
+                    }
                     session.output = Some(output);
                     session.unsaved = true;
                 }
@@ -728,6 +763,28 @@ impl Utilities {
     /// Existing query/result work is retained until its inline replacement action.
     pub(crate) fn mime_file_target_active(&self) -> bool {
         self.selected == Some("mime-lookup")
+    }
+
+    pub(crate) fn scanner_target_active(&self) -> bool {
+        self.selected == Some("qr-scanner")
+    }
+
+    pub(crate) fn accept_scan_files(
+        &mut self,
+        ctx: &egui::Context,
+        paths: Vec<std::path::PathBuf>,
+    ) -> Result<(), String> {
+        if !self.scanner_target_active() {
+            return Err("Open QR Scanner before scanning images.".into());
+        }
+        if self.job.is_some() {
+            return Err("Wait for the current operation to finish.".into());
+        }
+        self.sessions
+            .get_mut("qr-scanner")
+            .ok_or("Open QR Scanner first.")?
+            .scanner
+            .scan_files(ctx, paths)
     }
 
     pub(crate) fn accept_mime_file(
@@ -935,6 +992,83 @@ impl Utilities {
         self.library_ui(ui, dark, mobile);
     }
 
+    fn scanner_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some("qr-scanner") {
+            return;
+        }
+        ui.add_space(8.0);
+        let Some(session) = self.sessions.get_mut("qr-scanner") else {
+            return;
+        };
+        if session.confirm_clear {
+            session.scanner.stop_camera();
+            ui.label("Clear the scanned images and decoded results? Copy anything you need first.");
+            let mut clear = false;
+            ui.horizontal_wrapped(|ui| {
+                if form_style::secondary_button(ui, "Keep results", dark, mobile).clicked() {
+                    session.confirm_clear = false;
+                }
+                clear = form_style::secondary_button(ui, "Clear results", dark, mobile).clicked();
+            });
+            if clear {
+                *session = Self::new_session(tool);
+            }
+        }
+        if let Some(error) = &session.error {
+            ui.colored_label(ui.visuals().error_fg_color, preview(error));
+        }
+        if let Some(note) = &session.note {
+            ui.label(note);
+        }
+        let actions = ui
+            .add_enabled_ui(self.job.is_none(), |ui| {
+                session.scanner.show(ui, dark, mobile)
+            })
+            .inner;
+        for action in actions {
+            match action {
+                scanner::Action::Copy(text) => self.spawn(ui.ctx(), "qr-scanner", move || {
+                    #[cfg(not(test))]
+                    clipboard::copy_sensitive(text)?;
+                    #[cfg(test)]
+                    let _ = text;
+                    Ok(Some(Event::Copied(false)))
+                }),
+                scanner::Action::OpenLink(url) => self.spawn(ui.ctx(), "qr-scanner", move || {
+                    #[cfg(not(test))]
+                    open::that(url).map_err(|error| format!("Could not open the link: {error}"))?;
+                    #[cfg(test)]
+                    let _ = url;
+                    Ok(None)
+                }),
+                other => {
+                    let Some(session) = self.sessions.get_mut("qr-scanner") else {
+                        continue;
+                    };
+                    match other {
+                        scanner::Action::OpenFiles => session.scanner.choose_files(ui.ctx(), frame),
+                        scanner::Action::Paste => session.scanner.paste(ui.ctx()),
+                        scanner::Action::PastePixels(image) => {
+                            session.scanner.paste_pixels(ui.ctx(), image)
+                        }
+                        scanner::Action::StartCamera => session.scanner.start_camera(),
+                        scanner::Action::StopCamera => session.scanner.stop_camera(),
+                        scanner::Action::Cancel => session.scanner.cancel(),
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
     fn tool_header_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool, mobile: bool) {
         let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
         let busy = self.job.is_some();
@@ -1011,6 +1145,10 @@ impl Utilities {
         };
         let busy = self.job.is_some();
         let mut run = false;
+        if tool.id == "qr-scanner" {
+            self.scanner_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
         if reference::supports(tool.id) && !mobile {
             ui.spacing_mut().item_spacing.y = 4.0;
         }

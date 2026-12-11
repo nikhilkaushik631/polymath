@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-11",
+  "toolId": "qr-scanner",
+  "purpose": "Capability and provenance research for an original local native implementation; no reference code or UI copied",
+  "acceptedBaseline": 202,
+  "inventoryTotal": 548,
+  "baselinePromoted": false,
+  "browserMethod": {
+    "tool": "chrome_devtools",
+    "isolatedContext": "polymath-qr-scanner-contract",
+    "background": true,
+    "foregroundActivated": false,
+    "realCameraAccessed": false,
+    "realClipboardAccessed": false,
+    "decodedLinksOpened": false,
+    "nativePickerExercised": false,
+    "inputs": "Synthetic QR images from the existing generator verification exports, in-memory image conversions, synthetic file/paste events",
+    "camera": "getUserMedia replaced in the isolated page with canvas captureStream and an injected NotAllowedError; no OS camera request",
+    "clipboard": "writeText intercepted in the isolated page; exact vCard argument observed, no system clipboard mutation",
+    "remoteBrowserAttempt": "Browserbase start did not return a session ID; pending tool cell terminated before using background DevTools"
+  },
+  "sources": [
+    {
+      "url": "https://jellykit.site/tools/qr-scanner/",
+      "kind": "hydrated reference controls and synthetic behavior",
+      "evidence": {
+        "fileInput": {"accept": "image/*", "multiple": true},
+        "controls": ["Choose files", "Use camera", "Stop camera", "Copy", "Open for supported URIs"],
+        "advertisedInputs": ["drop image", "file picker", "Command-V image paste", "camera"],
+        "verifiedHandlers": ["multi-file change", "synthetic image paste", "exact vCard Copy argument", "mocked camera start/stop/denial"],
+        "successfulFormats": ["PNG", "JPEG", "WebP", "BMP", "static GIF", "AVIF"],
+        "rejectedFixtures": ["TIFF LZW", "SVG containing an embedded PNG QR", "malformed PNG"],
+        "unknownFormats": ["HEIC", "animated GIF", "animated WebP", "APNG", "other browser-specific formats"],
+        "classifications": ["Link", "Text", "Wi-Fi network with SSID", "Contact card", "Email", "Phone number", "Location"],
+        "openSchemesObserved": ["https", "mailto", "tel"],
+        "openAbsentFor": ["sms", "geo", "WiFi", "vCard", "plain text"],
+        "openAnchor": {"target": "_blank", "rel": "noopener noreferrer"},
+        "downloadControlObserved": false,
+        "history": "Latest expanded card plus older payload rows with individual Copy; immediately repeated payload suppressed; nonconsecutive duplicates retained",
+        "historyLimit": "not established",
+        "multiCodeImage": "One synthetic image containing two valid distinct QR codes yielded only one result",
+        "cameraRequest": {"video": {"facingMode": "environment"}, "audio": false},
+        "cameraPreview": {"muted": true, "playsInline": true, "accessibleLabel": "Camera preview"},
+        "cameraStopObserved": "Synthetic video track readyState became ended and file input returned",
+        "cameraControlsNotObserved": ["device chooser", "torch", "zoom", "manual shutter"],
+        "errorBehaviors": ["blank image reports no code and sharper/larger guidance", "invalid image reports unreadable", "camera denial reports blocked/unavailable with file fallback", "prior results remain after errors"]
+      }
+    },
+    {
+      "url": "https://docs.rs/crate/quircs/0.10.3",
+      "kind": "decoder crate metadata",
+      "version": "0.10.3",
+      "license": "MIT",
+      "sourceSizeBytesApprox": 141300,
+      "normalDependencies": ["num-derive ^0.4.0", "num-traits ^0.2.11", "thiserror ^2.0"],
+      "productionRole": "candidate QR detection and decoding library, no native SDK decoder requirement"
+    },
+    {
+      "url": "https://github.com/dignifiedquire/quircs/blob/master/Cargo.toml",
+      "kind": "upstream manifest inspected at version 0.10.3",
+      "msrv": "1.68",
+      "edition": "2018",
+      "license": "MIT"
+    },
+    {
+      "url": "https://docs.rs/quircs/0.10.3/quircs/struct.Data.html",
+      "kind": "decoded metadata API",
+      "fields": ["version", "ecc_level", "mask", "data_type", "payload bytes", "eci"]
+    },
+    {
+      "url": "https://docs.rs/rqrr/latest/rqrr/",
+      "kind": "alternative decoder considered, not selected",
+      "observedVersion": "0.11.0",
+      "reasonNotPreferred": "quircs has fewer uncached normal dependencies and an explicitly byte-oriented result"
+    }
+  ],
+  "localSources": [
+    {"path": "docs/research/jellykit/catalogue.json", "role": "548-ID inventory; qr-scanner primary category Utilities"},
+    {"path": "src/utilities_mime_file.rs", "role": "bounded selected-file reading and FIFO/regular-file guards"},
+    {"path": "src/image_view.rs", "role": "worker decode/orientation example; thumbnail path is not sufficient without review"},
+    {"path": "src/image_tools_core.rs", "role": "explicit image formats, pixel bounds and AVIF bounded decoder example"},
+    {"path": "../lightcraft/crates/codecs/src/lib.rs", "role": "DecodeOptions, full decode, orientation metadata and thumbnail behavior"},
+    {"path": "../lightcraft/crates/codecs/src/sniff.rs", "role": "image formats and feature-specific decoding availability"},
+    {"path": "Cargo.toml", "role": "existing image, arboard image-data, resvg and platform dependencies"},
+    {"path": "src/utilities_codes.rs", "role": "existing original code preview and exact payload Copy controls"},
+    {"path": "~/.cargo/registry/src/*/quircs-0.10.3/src/identify.rs", "role": "identify boundary and exact image length assertion after allocation"},
+    {"path": "~/.cargo/registry/src/*/quircs-0.10.3/src/quirc.rs", "role": "dimension multiplication, Code corners, Data fields and ECI/ECC enums"},
+    {"path": "artifacts/code-generators-decode/run-t0fvoyjd/exports/", "role": "existing synthetic images only; no user documents or camera images"}
+  ],
+  "independentFixturePlan": "qr-scanner-contract.md#independent-fixture-and-acceptance-plan",
+  "limitations": [
+    "This is research, not scanner implementation or acceptance evidence.",
+    "Reference tests used programmatic handlers rather than native OS input.",
+    "Camera behavior was mocked; actual hardware/permission/live decode remains unverified.",
+    "No external decoded destination was opened; URI behavior was inspected only.",
+    "Multiple codes per image and structured metadata export are proposed native extensions.",
+    "Image decoder success is fixture-specific; image/* does not guarantee every format.",
+    "Android/Windows integration and release packaging remain separate gates."
+  ]
+}
