@@ -2,6 +2,13 @@
 
 ## Scope and status
 
+The new [Business documents workspace](BUSINESS_DOCUMENTS.md) has ten source
+document types with shared native editing, separate drafts, exact decimal
+calculation and a Writer/PDF adapter. It does **not** add ten accepted IDs or
+change the 242 registered Utilities. Core checks cover 49 independent Decimal
+cases; [workflow validation](testing/business-documents-validation.md) tracks
+component, export and remaining native/release gates separately.
+
 This tracker covers **548 distinct tool IDs** from the existing
 [reference inventory](research/jellykit/catalogue.json), with its
 [source baseline](research/jellykit/source-baseline.json). It is updated from the

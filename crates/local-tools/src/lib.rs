@@ -7,6 +7,7 @@ mod business_metrics;
 mod data;
 mod design_generators;
 mod developer;
+pub mod documents;
 mod everyday_helpers;
 mod everyday_numbers;
 mod financial_math;

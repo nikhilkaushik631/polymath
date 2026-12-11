@@ -15,7 +15,8 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations; four new integrations in source with validation pending |
-| Utilities | [Utilities](UTILITIES.md) | 198 native tools; options, bounds, core tests and scoped macOS native receipts for 188/198-tool candidates; package/platform gates remain |
+| Utilities | [Utilities](UTILITIES.md) | 242 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| Business documents | [Business documents](BUSINESS_DOCUMENTS.md) | Ten desktop document workflow candidates; editable drafts, decimal calculations, Writer/PDF export and pending acceptance |
 | Tool rollout | [Implementation and test tracker](TOOLS_PROGRESS.md) | All 548 tools, workspace placement, progress and executable test examples |
 | Build storage | [Build storage](BUILD_STORAGE.md) | Current internal Mac cache, disk limits and retained inactive SSD cache |
 | OCR | [Local OCR](OCR.md) | On-demand English OCR and model choices for this Mac |

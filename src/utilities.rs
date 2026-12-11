@@ -115,6 +115,10 @@ impl DesignCache {
 
 #[derive(Default)]
 pub(crate) struct Utilities {
+    #[cfg(not(target_os = "android"))]
+    business_documents: crate::business_documents::BusinessDocuments,
+    #[cfg(not(target_os = "android"))]
+    business_documents_visible: bool,
     pub preferences: Preferences,
     preferences_changed: bool,
     query: String,
@@ -148,17 +152,41 @@ impl Utilities {
     }
 
     pub fn has_unsaved_work(&self) -> bool {
+        #[cfg(not(target_os = "android"))]
+        if self.business_documents.has_unsaved_work() {
+            return true;
+        }
         self.job.is_some() || self.sessions.values().any(|session| session.unsaved)
     }
 
     pub fn is_busy(&self) -> bool {
+        #[cfg(not(target_os = "android"))]
+        if self.business_documents.is_busy() {
+            return true;
+        }
         self.job.is_some()
     }
 
     pub fn back(&mut self) -> bool {
         self.design_preview_visible = false;
         self.design_canvas = None;
+        #[cfg(not(target_os = "android"))]
+        if std::mem::take(&mut self.business_documents_visible) {
+            return true;
+        }
         self.selected.take().is_some()
+    }
+
+    #[cfg(not(target_os = "android"))]
+    pub fn take_business_document(&mut self) -> Option<wordcraft_doc::Document> {
+        self.business_documents.take_writer_request()
+    }
+
+    #[cfg(not(target_os = "android"))]
+    fn open_business_documents(&mut self) {
+        self.back();
+        self.selected = None;
+        self.business_documents_visible = true;
     }
 
     pub fn select(&mut self, id: &str) -> Result<(), String> {
@@ -183,6 +211,10 @@ impl Utilities {
             self.design_canvas = None;
         }
         self.selected = Some(tool.id);
+        #[cfg(not(target_os = "android"))]
+        {
+            self.business_documents_visible = false;
+        }
         self.preferences.recent.retain(|id| id != tool.id);
         self.preferences.recent.insert(0, tool.id.into());
         self.preferences.recent.truncate(12);
@@ -601,6 +633,8 @@ impl Utilities {
     }
 
     pub fn tick(&mut self, ctx: &egui::Context) {
+        #[cfg(not(target_os = "android"))]
+        self.business_documents.tick(ctx);
         let Some(job) = &self.job else { return };
         let result = match job.receiver.try_recv() {
             Ok(result) => result,
@@ -746,6 +780,13 @@ impl Utilities {
                 }
                 let compact = mobile || ui.available_width() < 720.0;
                 if compact {
+                    #[cfg(not(target_os = "android"))]
+                    if self.business_documents_visible {
+                        if self.business_documents.show(ui, frame, dark) {
+                            self.back();
+                        }
+                        return;
+                    }
                     if self.selected.is_some() {
                         self.tool_ui(ui, frame, dark, mobile, true);
                     } else {
@@ -763,6 +804,13 @@ impl Utilities {
                                 .fill(colors.canvas),
                         )
                         .show_inside(ui, |ui| {
+                            #[cfg(not(target_os = "android"))]
+                            if self.business_documents_visible {
+                                if self.business_documents.show(ui, frame, dark) {
+                                    self.back();
+                                }
+                                return;
+                            }
                             if self.selected.is_some() {
                                 self.tool_ui(ui, frame, dark, false, false);
                             } else {

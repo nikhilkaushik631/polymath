@@ -1,0 +1,5435 @@
+{
+  "version": 1,
+  "oracle": "Python decimal.Decimal / ROUND_HALF_UP",
+  "scope": "Core arithmetic and validation only; not UI/PDF or full tool acceptance.",
+  "policy": {
+    "money_decimals": 2,
+    "quantity_decimals": 3,
+    "rounding": "round lines, discount, and tax separately; half up",
+    "tax_basis": "subtotal minus discount plus shipping only when taxable",
+    "expense_balance": "expenses minus advance; negative means amount to return",
+    "max_rows": 200,
+    "max_draft_bytes": 262144,
+    "max_money_cents": 1000000000000,
+    "max_quantity_milli": 1000000000
+  },
+  "cases": [
+    {
+      "id": "invoice-planning-vector",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 0,
+        "taxable_cents": 7248,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 7248
+      }
+    },
+    {
+      "id": "invoice-discount-tax-nontaxable-shipping",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "10",
+              "tax_percent": "18",
+              "shipping": "5.00",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 725,
+        "taxable_cents": 6523,
+        "tax_cents": 1174,
+        "shipping_cents": 500,
+        "total_cents": 8197
+      }
+    },
+    {
+      "id": "invoice-discount-tax-taxable-shipping",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "10",
+              "tax_percent": "18",
+              "shipping": "5.00",
+              "shipping_taxable": true
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 725,
+        "taxable_cents": 7023,
+        "tax_cents": 1264,
+        "shipping_cents": 500,
+        "total_cents": 8287
+      }
+    },
+    {
+      "id": "line-half-cent-rounds-up",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "0.5",
+                "unit_price": "0.01"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1
+        ],
+        "subtotal_cents": 1,
+        "discount_cents": 0,
+        "taxable_cents": 1,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 1
+      }
+    },
+    {
+      "id": "line-below-half-cent-rounds-down",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "0.499",
+                "unit_price": "0.01"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          0
+        ],
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "taxable_cents": 0,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      }
+    },
+    {
+      "id": "round-lines-before-sum",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "0",
+                "description": "Item 0",
+                "quantity": "0.5",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "1",
+                "description": "Item 1",
+                "quantity": "0.5",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "2",
+                "description": "Item 2",
+                "quantity": "0.5",
+                "unit_price": "0.01"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1,
+          1,
+          1
+        ],
+        "subtotal_cents": 3,
+        "discount_cents": 0,
+        "taxable_cents": 3,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 3
+      }
+    },
+    {
+      "id": "discount-and-tax-half-cent-ties",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "1",
+                "unit_price": "0.05"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "10",
+              "tax_percent": "12.50",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          5
+        ],
+        "subtotal_cents": 5,
+        "discount_cents": 1,
+        "taxable_cents": 4,
+        "tax_cents": 1,
+        "shipping_cents": 0,
+        "total_cents": 5
+      }
+    },
+    {
+      "id": "full-discount-taxable-shipping",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "100",
+              "tax_percent": "18",
+              "shipping": "10.00",
+              "shipping_taxable": true
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 7248,
+        "taxable_cents": 1000,
+        "tax_cents": 180,
+        "shipping_cents": 1000,
+        "total_cents": 1180
+      }
+    },
+    {
+      "id": "full-discount-no-shipping",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "100",
+              "tax_percent": "100",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 7248,
+        "taxable_cents": 0,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      }
+    },
+    {
+      "id": "zero-priced-item",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "5",
+                "unit_price": "0"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          0
+        ],
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "taxable_cents": 0,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      }
+    },
+    {
+      "id": "receipt-distinct-document",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "receipt",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 0,
+        "taxable_cents": 7248,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 7248
+      }
+    },
+    {
+      "id": "quote-distinct-document",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "quote",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 0,
+        "taxable_cents": 7248,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 7248
+      }
+    },
+    {
+      "id": "bill-distinct-document",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "bill",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 0,
+        "taxable_cents": 7248,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 7248
+      }
+    },
+    {
+      "id": "purchase_order-distinct-document",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "purchase_order",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 0,
+        "taxable_cents": 7248,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 7248
+      }
+    },
+    {
+      "id": "proforma-distinct-document",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "proforma",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 0,
+        "taxable_cents": 7248,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 7248
+      }
+    },
+    {
+      "id": "credit-note-partial-item",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "credit_note",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "0.5",
+                "unit_price": "19.99"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1000
+        ],
+        "subtotal_cents": 1000,
+        "discount_cents": 0,
+        "taxable_cents": 1000,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 1000
+      }
+    },
+    {
+      "id": "time-planning-vector",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "hours",
+          "data": {
+            "currency": "USD",
+            "due": "2026-12-31",
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "items": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "description": "Design",
+                "minutes": "90",
+                "rate": "80.00"
+              },
+              {
+                "id": "b",
+                "date": "2026-12-01",
+                "description": "Review",
+                "minutes": "45",
+                "rate": "125.00"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          12000,
+          9375
+        ],
+        "subtotal_cents": 21375,
+        "discount_cents": 0,
+        "taxable_cents": 21375,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 21375
+      }
+    },
+    {
+      "id": "time-half-cent-rounds-up",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "hours",
+          "data": {
+            "currency": "USD",
+            "due": "2026-12-31",
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "items": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "description": "One minute",
+                "minutes": "1",
+                "rate": "0.30"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1
+        ],
+        "subtotal_cents": 1,
+        "discount_cents": 0,
+        "taxable_cents": 1,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 1
+      }
+    },
+    {
+      "id": "time-below-half-cent-rounds-down",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "hours",
+          "data": {
+            "currency": "USD",
+            "due": "2026-12-31",
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "items": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "description": "Two minutes",
+                "minutes": "2",
+                "rate": "0.10"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          0
+        ],
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "taxable_cents": 0,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      }
+    },
+    {
+      "id": "expenses-planning-vector",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "expenses",
+          "data": {
+            "currency": "USD",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-31",
+            "advance": "5.00",
+            "items": [
+              {
+                "id": "0",
+                "date": "2026-12-01",
+                "description": "Expense 0",
+                "category": "Travel",
+                "amount": "12.34"
+              },
+              {
+                "id": "1",
+                "date": "2026-12-01",
+                "description": "Expense 1",
+                "category": "Travel",
+                "amount": "9.99"
+              },
+              {
+                "id": "2",
+                "date": "2026-12-01",
+                "description": "Expense 2",
+                "category": "Travel",
+                "amount": "0.01"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1234,
+          999,
+          1
+        ],
+        "subtotal_cents": 2234,
+        "advance_cents": 500,
+        "balance_cents": 1734
+      }
+    },
+    {
+      "id": "expenses-advance-to-return",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "expenses",
+          "data": {
+            "currency": "USD",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-31",
+            "advance": "10.00",
+            "items": [
+              {
+                "id": "0",
+                "date": "2026-12-01",
+                "description": "Expense 0",
+                "category": "Travel",
+                "amount": "5.00"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          500
+        ],
+        "subtotal_cents": 500,
+        "advance_cents": 1000,
+        "balance_cents": -500
+      }
+    },
+    {
+      "id": "expenses-advance-equals-expenses",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "expenses",
+          "data": {
+            "currency": "USD",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-31",
+            "advance": "5.00",
+            "items": [
+              {
+                "id": "0",
+                "date": "2026-12-01",
+                "description": "Expense 0",
+                "category": "Travel",
+                "amount": "5.00"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          500
+        ],
+        "subtotal_cents": 500,
+        "advance_cents": 500,
+        "balance_cents": 0
+      }
+    },
+    {
+      "id": "packing-slip-no-money",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "packing_slip",
+          "data": {
+            "shipment_reference": "SHIP-001",
+            "order_reference": "ORDER-001",
+            "items": [
+              {
+                "id": "a",
+                "sku": "SKU-001",
+                "description": "Sample boxes",
+                "quantity": "3"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "line_count": 1,
+        "has_money": false
+      }
+    },
+    {
+      "id": "unicode-and-markup-as-text",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Élodie & Co. <Studio>",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Révision — café & \"quotes\"",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          4998,
+          2250
+        ],
+        "subtotal_cents": 7248,
+        "discount_cents": 0,
+        "taxable_cents": 7248,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 7248
+      }
+    },
+    {
+      "id": "maximum-row-count",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "0",
+                "description": "Item 0",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "1",
+                "description": "Item 1",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "2",
+                "description": "Item 2",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "3",
+                "description": "Item 3",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "4",
+                "description": "Item 4",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "5",
+                "description": "Item 5",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "6",
+                "description": "Item 6",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "7",
+                "description": "Item 7",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "8",
+                "description": "Item 8",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "9",
+                "description": "Item 9",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "10",
+                "description": "Item 10",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "11",
+                "description": "Item 11",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "12",
+                "description": "Item 12",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "13",
+                "description": "Item 13",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "14",
+                "description": "Item 14",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "15",
+                "description": "Item 15",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "16",
+                "description": "Item 16",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "17",
+                "description": "Item 17",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "18",
+                "description": "Item 18",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "19",
+                "description": "Item 19",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "20",
+                "description": "Item 20",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "21",
+                "description": "Item 21",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "22",
+                "description": "Item 22",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "23",
+                "description": "Item 23",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "24",
+                "description": "Item 24",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "25",
+                "description": "Item 25",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "26",
+                "description": "Item 26",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "27",
+                "description": "Item 27",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "28",
+                "description": "Item 28",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "29",
+                "description": "Item 29",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "30",
+                "description": "Item 30",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "31",
+                "description": "Item 31",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "32",
+                "description": "Item 32",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "33",
+                "description": "Item 33",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "34",
+                "description": "Item 34",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "35",
+                "description": "Item 35",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "36",
+                "description": "Item 36",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "37",
+                "description": "Item 37",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "38",
+                "description": "Item 38",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "39",
+                "description": "Item 39",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "40",
+                "description": "Item 40",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "41",
+                "description": "Item 41",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "42",
+                "description": "Item 42",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "43",
+                "description": "Item 43",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "44",
+                "description": "Item 44",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "45",
+                "description": "Item 45",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "46",
+                "description": "Item 46",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "47",
+                "description": "Item 47",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "48",
+                "description": "Item 48",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "49",
+                "description": "Item 49",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "50",
+                "description": "Item 50",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "51",
+                "description": "Item 51",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "52",
+                "description": "Item 52",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "53",
+                "description": "Item 53",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "54",
+                "description": "Item 54",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "55",
+                "description": "Item 55",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "56",
+                "description": "Item 56",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "57",
+                "description": "Item 57",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "58",
+                "description": "Item 58",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "59",
+                "description": "Item 59",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "60",
+                "description": "Item 60",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "61",
+                "description": "Item 61",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "62",
+                "description": "Item 62",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "63",
+                "description": "Item 63",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "64",
+                "description": "Item 64",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "65",
+                "description": "Item 65",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "66",
+                "description": "Item 66",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "67",
+                "description": "Item 67",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "68",
+                "description": "Item 68",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "69",
+                "description": "Item 69",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "70",
+                "description": "Item 70",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "71",
+                "description": "Item 71",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "72",
+                "description": "Item 72",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "73",
+                "description": "Item 73",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "74",
+                "description": "Item 74",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "75",
+                "description": "Item 75",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "76",
+                "description": "Item 76",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "77",
+                "description": "Item 77",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "78",
+                "description": "Item 78",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "79",
+                "description": "Item 79",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "80",
+                "description": "Item 80",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "81",
+                "description": "Item 81",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "82",
+                "description": "Item 82",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "83",
+                "description": "Item 83",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "84",
+                "description": "Item 84",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "85",
+                "description": "Item 85",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "86",
+                "description": "Item 86",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "87",
+                "description": "Item 87",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "88",
+                "description": "Item 88",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "89",
+                "description": "Item 89",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "90",
+                "description": "Item 90",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "91",
+                "description": "Item 91",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "92",
+                "description": "Item 92",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "93",
+                "description": "Item 93",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "94",
+                "description": "Item 94",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "95",
+                "description": "Item 95",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "96",
+                "description": "Item 96",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "97",
+                "description": "Item 97",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "98",
+                "description": "Item 98",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "99",
+                "description": "Item 99",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "100",
+                "description": "Item 100",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "101",
+                "description": "Item 101",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "102",
+                "description": "Item 102",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "103",
+                "description": "Item 103",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "104",
+                "description": "Item 104",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "105",
+                "description": "Item 105",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "106",
+                "description": "Item 106",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "107",
+                "description": "Item 107",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "108",
+                "description": "Item 108",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "109",
+                "description": "Item 109",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "110",
+                "description": "Item 110",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "111",
+                "description": "Item 111",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "112",
+                "description": "Item 112",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "113",
+                "description": "Item 113",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "114",
+                "description": "Item 114",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "115",
+                "description": "Item 115",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "116",
+                "description": "Item 116",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "117",
+                "description": "Item 117",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "118",
+                "description": "Item 118",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "119",
+                "description": "Item 119",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "120",
+                "description": "Item 120",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "121",
+                "description": "Item 121",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "122",
+                "description": "Item 122",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "123",
+                "description": "Item 123",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "124",
+                "description": "Item 124",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "125",
+                "description": "Item 125",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "126",
+                "description": "Item 126",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "127",
+                "description": "Item 127",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "128",
+                "description": "Item 128",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "129",
+                "description": "Item 129",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "130",
+                "description": "Item 130",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "131",
+                "description": "Item 131",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "132",
+                "description": "Item 132",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "133",
+                "description": "Item 133",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "134",
+                "description": "Item 134",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "135",
+                "description": "Item 135",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "136",
+                "description": "Item 136",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "137",
+                "description": "Item 137",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "138",
+                "description": "Item 138",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "139",
+                "description": "Item 139",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "140",
+                "description": "Item 140",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "141",
+                "description": "Item 141",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "142",
+                "description": "Item 142",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "143",
+                "description": "Item 143",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "144",
+                "description": "Item 144",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "145",
+                "description": "Item 145",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "146",
+                "description": "Item 146",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "147",
+                "description": "Item 147",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "148",
+                "description": "Item 148",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "149",
+                "description": "Item 149",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "150",
+                "description": "Item 150",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "151",
+                "description": "Item 151",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "152",
+                "description": "Item 152",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "153",
+                "description": "Item 153",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "154",
+                "description": "Item 154",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "155",
+                "description": "Item 155",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "156",
+                "description": "Item 156",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "157",
+                "description": "Item 157",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "158",
+                "description": "Item 158",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "159",
+                "description": "Item 159",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "160",
+                "description": "Item 160",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "161",
+                "description": "Item 161",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "162",
+                "description": "Item 162",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "163",
+                "description": "Item 163",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "164",
+                "description": "Item 164",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "165",
+                "description": "Item 165",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "166",
+                "description": "Item 166",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "167",
+                "description": "Item 167",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "168",
+                "description": "Item 168",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "169",
+                "description": "Item 169",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "170",
+                "description": "Item 170",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "171",
+                "description": "Item 171",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "172",
+                "description": "Item 172",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "173",
+                "description": "Item 173",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "174",
+                "description": "Item 174",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "175",
+                "description": "Item 175",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "176",
+                "description": "Item 176",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "177",
+                "description": "Item 177",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "178",
+                "description": "Item 178",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "179",
+                "description": "Item 179",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "180",
+                "description": "Item 180",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "181",
+                "description": "Item 181",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "182",
+                "description": "Item 182",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "183",
+                "description": "Item 183",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "184",
+                "description": "Item 184",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "185",
+                "description": "Item 185",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "186",
+                "description": "Item 186",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "187",
+                "description": "Item 187",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "188",
+                "description": "Item 188",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "189",
+                "description": "Item 189",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "190",
+                "description": "Item 190",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "191",
+                "description": "Item 191",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "192",
+                "description": "Item 192",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "193",
+                "description": "Item 193",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "194",
+                "description": "Item 194",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "195",
+                "description": "Item 195",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "196",
+                "description": "Item 196",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "197",
+                "description": "Item 197",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "198",
+                "description": "Item 198",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "199",
+                "description": "Item 199",
+                "quantity": "1",
+                "unit_price": "0.01"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "subtotal_cents": 200,
+        "discount_cents": 0,
+        "taxable_cents": 200,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 200
+      }
+    },
+    {
+      "id": "maximum-unit-price",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "1",
+                "unit_price": "10000000000.00"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1000000000000
+        ],
+        "subtotal_cents": 1000000000000,
+        "discount_cents": 0,
+        "taxable_cents": 1000000000000,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 1000000000000
+      }
+    },
+    {
+      "id": "maximum-quantity-and-line-result",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "1000000",
+                "unit_price": "10000.00"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected": {
+        "line_cents": [
+          1000000000000
+        ],
+        "subtotal_cents": 1000000000000,
+        "discount_cents": 0,
+        "taxable_cents": 1000000000000,
+        "tax_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 1000000000000
+      }
+    },
+    {
+      "id": "one-over-row-limit",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "0",
+                "description": "Item 0",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "1",
+                "description": "Item 1",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "2",
+                "description": "Item 2",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "3",
+                "description": "Item 3",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "4",
+                "description": "Item 4",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "5",
+                "description": "Item 5",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "6",
+                "description": "Item 6",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "7",
+                "description": "Item 7",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "8",
+                "description": "Item 8",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "9",
+                "description": "Item 9",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "10",
+                "description": "Item 10",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "11",
+                "description": "Item 11",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "12",
+                "description": "Item 12",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "13",
+                "description": "Item 13",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "14",
+                "description": "Item 14",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "15",
+                "description": "Item 15",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "16",
+                "description": "Item 16",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "17",
+                "description": "Item 17",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "18",
+                "description": "Item 18",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "19",
+                "description": "Item 19",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "20",
+                "description": "Item 20",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "21",
+                "description": "Item 21",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "22",
+                "description": "Item 22",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "23",
+                "description": "Item 23",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "24",
+                "description": "Item 24",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "25",
+                "description": "Item 25",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "26",
+                "description": "Item 26",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "27",
+                "description": "Item 27",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "28",
+                "description": "Item 28",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "29",
+                "description": "Item 29",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "30",
+                "description": "Item 30",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "31",
+                "description": "Item 31",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "32",
+                "description": "Item 32",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "33",
+                "description": "Item 33",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "34",
+                "description": "Item 34",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "35",
+                "description": "Item 35",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "36",
+                "description": "Item 36",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "37",
+                "description": "Item 37",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "38",
+                "description": "Item 38",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "39",
+                "description": "Item 39",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "40",
+                "description": "Item 40",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "41",
+                "description": "Item 41",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "42",
+                "description": "Item 42",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "43",
+                "description": "Item 43",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "44",
+                "description": "Item 44",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "45",
+                "description": "Item 45",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "46",
+                "description": "Item 46",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "47",
+                "description": "Item 47",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "48",
+                "description": "Item 48",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "49",
+                "description": "Item 49",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "50",
+                "description": "Item 50",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "51",
+                "description": "Item 51",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "52",
+                "description": "Item 52",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "53",
+                "description": "Item 53",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "54",
+                "description": "Item 54",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "55",
+                "description": "Item 55",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "56",
+                "description": "Item 56",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "57",
+                "description": "Item 57",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "58",
+                "description": "Item 58",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "59",
+                "description": "Item 59",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "60",
+                "description": "Item 60",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "61",
+                "description": "Item 61",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "62",
+                "description": "Item 62",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "63",
+                "description": "Item 63",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "64",
+                "description": "Item 64",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "65",
+                "description": "Item 65",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "66",
+                "description": "Item 66",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "67",
+                "description": "Item 67",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "68",
+                "description": "Item 68",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "69",
+                "description": "Item 69",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "70",
+                "description": "Item 70",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "71",
+                "description": "Item 71",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "72",
+                "description": "Item 72",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "73",
+                "description": "Item 73",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "74",
+                "description": "Item 74",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "75",
+                "description": "Item 75",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "76",
+                "description": "Item 76",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "77",
+                "description": "Item 77",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "78",
+                "description": "Item 78",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "79",
+                "description": "Item 79",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "80",
+                "description": "Item 80",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "81",
+                "description": "Item 81",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "82",
+                "description": "Item 82",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "83",
+                "description": "Item 83",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "84",
+                "description": "Item 84",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "85",
+                "description": "Item 85",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "86",
+                "description": "Item 86",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "87",
+                "description": "Item 87",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "88",
+                "description": "Item 88",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "89",
+                "description": "Item 89",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "90",
+                "description": "Item 90",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "91",
+                "description": "Item 91",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "92",
+                "description": "Item 92",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "93",
+                "description": "Item 93",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "94",
+                "description": "Item 94",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "95",
+                "description": "Item 95",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "96",
+                "description": "Item 96",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "97",
+                "description": "Item 97",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "98",
+                "description": "Item 98",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "99",
+                "description": "Item 99",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "100",
+                "description": "Item 100",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "101",
+                "description": "Item 101",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "102",
+                "description": "Item 102",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "103",
+                "description": "Item 103",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "104",
+                "description": "Item 104",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "105",
+                "description": "Item 105",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "106",
+                "description": "Item 106",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "107",
+                "description": "Item 107",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "108",
+                "description": "Item 108",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "109",
+                "description": "Item 109",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "110",
+                "description": "Item 110",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "111",
+                "description": "Item 111",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "112",
+                "description": "Item 112",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "113",
+                "description": "Item 113",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "114",
+                "description": "Item 114",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "115",
+                "description": "Item 115",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "116",
+                "description": "Item 116",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "117",
+                "description": "Item 117",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "118",
+                "description": "Item 118",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "119",
+                "description": "Item 119",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "120",
+                "description": "Item 120",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "121",
+                "description": "Item 121",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "122",
+                "description": "Item 122",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "123",
+                "description": "Item 123",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "124",
+                "description": "Item 124",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "125",
+                "description": "Item 125",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "126",
+                "description": "Item 126",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "127",
+                "description": "Item 127",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "128",
+                "description": "Item 128",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "129",
+                "description": "Item 129",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "130",
+                "description": "Item 130",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "131",
+                "description": "Item 131",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "132",
+                "description": "Item 132",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "133",
+                "description": "Item 133",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "134",
+                "description": "Item 134",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "135",
+                "description": "Item 135",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "136",
+                "description": "Item 136",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "137",
+                "description": "Item 137",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "138",
+                "description": "Item 138",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "139",
+                "description": "Item 139",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "140",
+                "description": "Item 140",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "141",
+                "description": "Item 141",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "142",
+                "description": "Item 142",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "143",
+                "description": "Item 143",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "144",
+                "description": "Item 144",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "145",
+                "description": "Item 145",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "146",
+                "description": "Item 146",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "147",
+                "description": "Item 147",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "148",
+                "description": "Item 148",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "149",
+                "description": "Item 149",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "150",
+                "description": "Item 150",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "151",
+                "description": "Item 151",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "152",
+                "description": "Item 152",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "153",
+                "description": "Item 153",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "154",
+                "description": "Item 154",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "155",
+                "description": "Item 155",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "156",
+                "description": "Item 156",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "157",
+                "description": "Item 157",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "158",
+                "description": "Item 158",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "159",
+                "description": "Item 159",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "160",
+                "description": "Item 160",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "161",
+                "description": "Item 161",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "162",
+                "description": "Item 162",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "163",
+                "description": "Item 163",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "164",
+                "description": "Item 164",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "165",
+                "description": "Item 165",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "166",
+                "description": "Item 166",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "167",
+                "description": "Item 167",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "168",
+                "description": "Item 168",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "169",
+                "description": "Item 169",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "170",
+                "description": "Item 170",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "171",
+                "description": "Item 171",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "172",
+                "description": "Item 172",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "173",
+                "description": "Item 173",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "174",
+                "description": "Item 174",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "175",
+                "description": "Item 175",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "176",
+                "description": "Item 176",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "177",
+                "description": "Item 177",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "178",
+                "description": "Item 178",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "179",
+                "description": "Item 179",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "180",
+                "description": "Item 180",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "181",
+                "description": "Item 181",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "182",
+                "description": "Item 182",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "183",
+                "description": "Item 183",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "184",
+                "description": "Item 184",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "185",
+                "description": "Item 185",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "186",
+                "description": "Item 186",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "187",
+                "description": "Item 187",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "188",
+                "description": "Item 188",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "189",
+                "description": "Item 189",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "190",
+                "description": "Item 190",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "191",
+                "description": "Item 191",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "192",
+                "description": "Item 192",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "193",
+                "description": "Item 193",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "194",
+                "description": "Item 194",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "195",
+                "description": "Item 195",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "196",
+                "description": "Item 196",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "197",
+                "description": "Item 197",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "198",
+                "description": "Item 198",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "199",
+                "description": "Item 199",
+                "quantity": "1",
+                "unit_price": "0.01"
+              },
+              {
+                "id": "200",
+                "description": "Item 200",
+                "quantity": "1",
+                "unit_price": "0.01"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "At most 200 rows."
+    },
+    {
+      "id": "line-exceeds-money-bound",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "1000000",
+                "unit_price": "10000000000.00"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "The line result exceeds the explicit 1e12-cent money limit."
+    },
+    {
+      "id": "subtotal-exceeds-money-bound",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "0",
+                "description": "Item 0",
+                "quantity": "1",
+                "unit_price": "10000000000.00"
+              },
+              {
+                "id": "1",
+                "description": "Item 1",
+                "quantity": "1",
+                "unit_price": "10000000000.00"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "The subtotal exceeds the explicit 1e12-cent money limit."
+    },
+    {
+      "id": "empty-items",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "At least one item is required."
+    },
+    {
+      "id": "duplicate-row-id",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "same",
+                "description": "Item same",
+                "quantity": "1",
+                "unit_price": "1"
+              },
+              {
+                "id": "same",
+                "description": "Item same",
+                "quantity": "1",
+                "unit_price": "2"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Row IDs must be unique."
+    },
+    {
+      "id": "negative-money",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "-0.01"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Decimal syntax, precision or bound must be rejected."
+    },
+    {
+      "id": "signed-money",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "+1.00"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Decimal syntax, precision or bound must be rejected."
+    },
+    {
+      "id": "exponent-money",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "1e2"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Decimal syntax, precision or bound must be rejected."
+    },
+    {
+      "id": "money-too-many-decimals",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "1.001"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Decimal syntax, precision or bound must be rejected."
+    },
+    {
+      "id": "money-one-over-limit",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "10000000000.01"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Decimal syntax, precision or bound must be rejected."
+    },
+    {
+      "id": "quantity-too-many-decimals",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "1.0001",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Decimal syntax, precision or bound must be rejected."
+    },
+    {
+      "id": "quantity-one-over-limit",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "1000000.001",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Decimal syntax, precision or bound must be rejected."
+    },
+    {
+      "id": "discount-above-subtotal",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "100.01",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Discount percentage cannot exceed 100."
+    },
+    {
+      "id": "invalid-currency-label",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "US",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Currency label must have three uppercase ASCII letters."
+    },
+    {
+      "id": "invalid-gregorian-date",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-02-29",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "invoice",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "2026 is not a leap year."
+    },
+    {
+      "id": "quote-validity-before-issue",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "quote",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-11-30",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Quote validity must not precede issue."
+    },
+    {
+      "id": "credit-note-needs-original",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "credit_note",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-01",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Credit notes identify the original invoice."
+    },
+    {
+      "id": "receipt-payment-after-issue",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "commercial",
+          "data": {
+            "kind": "receipt",
+            "currency": "USD",
+            "items": [
+              {
+                "id": "a",
+                "description": "Item a",
+                "quantity": "2.5",
+                "unit_price": "19.99"
+              },
+              {
+                "id": "b",
+                "description": "Item b",
+                "quantity": "3",
+                "unit_price": "7.50"
+              }
+            ],
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "due": "2026-12-31",
+            "valid_until": "2026-12-31",
+            "delivery_date": "2026-12-15",
+            "delivery_address": "3 Delivery Street",
+            "payment_date": "2026-12-02",
+            "payment_method": "Bank transfer",
+            "payment_reference": "PAY-001",
+            "paid": "72.48",
+            "original_reference": "INV-001",
+            "reason": "Return of the credited items"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "A receipt cannot document a future payment."
+    },
+    {
+      "id": "minutes-must-be-integer",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "hours",
+          "data": {
+            "currency": "USD",
+            "due": "2026-12-31",
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "items": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "description": "Design",
+                "minutes": "1.5",
+                "rate": "80.00"
+              },
+              {
+                "id": "b",
+                "date": "2026-12-01",
+                "description": "Review",
+                "minutes": "45",
+                "rate": "125.00"
+              }
+            ]
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Enter whole minutes."
+    },
+    {
+      "id": "time-entry-after-issue",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "hours",
+          "data": {
+            "currency": "USD",
+            "due": "2026-12-31",
+            "adjustments": {
+              "discount_percent": "0",
+              "tax_percent": "0",
+              "shipping": "0",
+              "shipping_taxable": false
+            },
+            "items": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "description": "Design",
+                "minutes": "90",
+                "rate": "80.00"
+              },
+              {
+                "id": "b",
+                "date": "2026-12-02",
+                "description": "Review",
+                "minutes": "45",
+                "rate": "125.00"
+              }
+            ]
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "A time invoice cannot include a future time entry."
+    },
+    {
+      "id": "expense-outside-report-period",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "expenses",
+          "data": {
+            "currency": "USD",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-31",
+            "advance": "5.00",
+            "items": [
+              {
+                "id": "0",
+                "date": "2027-01-01",
+                "description": "Expense 0",
+                "category": "Travel",
+                "amount": "12.34"
+              },
+              {
+                "id": "1",
+                "date": "2026-12-01",
+                "description": "Expense 1",
+                "category": "Travel",
+                "amount": "9.99"
+              },
+              {
+                "id": "2",
+                "date": "2026-12-01",
+                "description": "Expense 2",
+                "category": "Travel",
+                "amount": "0.01"
+              }
+            ]
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "Expense date must be in the report period."
+    },
+    {
+      "id": "packing-slip-rejects-hidden-money",
+      "draft": {
+        "header": {
+          "number": "TEST-001",
+          "issued": "2026-12-01",
+          "from": {
+            "name": "Example Studio",
+            "address": "1 Example Lane"
+          },
+          "to": {
+            "name": "Sample Customer",
+            "address": "2 Sample Road"
+          },
+          "notes": "Synthetic verification document."
+        },
+        "body": {
+          "type": "packing_slip",
+          "data": {
+            "shipment_reference": "SHIP-001",
+            "order_reference": "ORDER-001",
+            "items": [
+              {
+                "id": "a",
+                "sku": "SKU-001",
+                "description": "Sample boxes",
+                "quantity": "3"
+              }
+            ],
+            "currency": "USD"
+          }
+        }
+      },
+      "expected_error": true,
+      "reason": "The packing draft schema rejects money fields."
+    }
+  ]
+}

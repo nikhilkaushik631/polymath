@@ -169,6 +169,24 @@ Explain the 8-bit sRGB/export metadata policy once near the controls; avoid
 repeating a paragraph in every queue row. These desktop source candidates do not
 advertise Android provider support or a newly delivered installer.
 
+### Business document workbench
+
+Business documents are an original native task workspace within Utilities.
+Group the ten document types into Sales, Payments & corrections, Purchasing &
+delivery, and Time & expenses. Use real labeled controls and editable item rows;
+do not turn document creation into a generic JSON input/output form. Preserve a
+separate draft per type, stable row identities, visible focus, and undo after a
+row is removed. Document names remain searchable from the tool library.
+
+Use a compact header, a scrolling field area, and persistent Save draft, Open
+in Writer and Export PDF actions. At sufficient width, place the content review
+beside the fields. Narrow layouts use persistent Edit/Review controls so a long
+item list cannot bury the review. Label that review honestly: PDF pagination is
+applied on export. Printed pages use an original restrained A4 layout with Inter,
+teal headings, repeating table headers and aligned financial totals. Prices never
+appear in a generated packing-slip schema. No sample customer or financial data
+should appear as decoration or automatically populated content.
+
 ### General tool library
 
 The current egui source exposes **242 registered utilities** through a native tool

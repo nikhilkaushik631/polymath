@@ -17,6 +17,10 @@ mod archive_view;
 mod audio;
 mod audiobook;
 mod automation;
+#[cfg(not(target_os = "android"))]
+mod business_document_render;
+#[cfg(not(target_os = "android"))]
+mod business_documents;
 mod clipboard_history;
 mod compress_engine;
 mod compress_view;
@@ -2027,6 +2031,13 @@ impl eframe::App for Polymath {
                 Workspace::Utilities => {
                     self.utilities
                         .show(ui, frame, self.dark, self.mobile.enabled);
+                    #[cfg(not(target_os = "android"))]
+                    if let Some(document) = self.utilities.take_business_document() {
+                        self.writer.session.add_document(document);
+                        self.writer.session.dirty = true;
+                        self.writer.logic(ui.ctx());
+                        self.activate(Workspace::Writer, ui.ctx());
+                    }
                     if let Some(workspace) = self.utilities.take_workspace_request() {
                         self.activate(workspace, ui.ctx());
                         #[cfg(not(target_os = "android"))]

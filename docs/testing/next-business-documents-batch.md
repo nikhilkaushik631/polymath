@@ -1,6 +1,6 @@
 # Next Business batch: document workflows
 
-Status: **integration plan only; no tools registered or implemented by this task.** All ten remaining primary-category Business IDs require a document workflow. An `Output { text, extension }` calculator or JSON report would not complete the advertised job. No empty `business_extra.rs` or misleading executable-fixture catalogue was created. Current implementation and acceptance counts are unchanged.
+Status: **source implementation underway; acceptance pending.** The original plan below now has a bounded typed model, independent Decimal fixtures, a native document workbench and a Writer/PDF adapter. See [Business documents](../BUSINESS_DOCUMENTS.md) and [current validation](business-documents-validation.md). No generic utility IDs were registered and acceptance counts remain unchanged. The full workflow gates below still apply; source presence does not establish reference feature parity or packaged delivery.
 
 ## Evidence and exact IDs
 

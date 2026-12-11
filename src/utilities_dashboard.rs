@@ -108,6 +108,10 @@ impl Utilities {
 
     pub(super) fn navigation_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
         let colors = ui_kit::chrome(dark);
+        #[cfg(not(target_os = "android"))]
+        let browsing = !self.business_documents_visible;
+        #[cfg(target_os = "android")]
+        let browsing = true;
         ui.spacing_mut().item_spacing.y = 2.0;
         egui::ScrollArea::vertical()
             .id_salt("tool-library-navigation")
@@ -125,7 +129,8 @@ impl Utilities {
                     "Overview",
                     "layout-grid",
                     None,
-                    self.selected.is_none()
+                    browsing
+                        && self.selected.is_none()
                         && self.category.is_empty()
                         && !self.favorites_only
                         && !self.recent_only,
@@ -140,7 +145,7 @@ impl Utilities {
                     "Favorites",
                     "star",
                     Some(self.preferences.favorites.len()),
-                    self.selected.is_none() && self.favorites_only,
+                    browsing && self.selected.is_none() && self.favorites_only,
                     dark,
                 )
                 .clicked()
@@ -153,7 +158,7 @@ impl Utilities {
                     "Recently used",
                     "clock",
                     Some(self.preferences.recent.len()),
-                    self.selected.is_none() && self.recent_only,
+                    browsing && self.selected.is_none() && self.recent_only,
                     dark,
                 )
                 .clicked()
@@ -178,11 +183,13 @@ impl Utilities {
                         group.name,
                         group.icon,
                         Some(count),
-                        self.selected
-                            .and_then(core::find)
-                            .map_or(self.category == group.name, |tool| {
-                                tool.category == group.name
-                            }),
+                        browsing
+                            && self
+                                .selected
+                                .and_then(core::find)
+                                .map_or(self.category == group.name, |tool| {
+                                    tool.category == group.name
+                                }),
                         dark,
                     )
                     .clicked()
@@ -193,6 +200,19 @@ impl Utilities {
                 ui.add_space(10.0);
                 ui.separator();
                 ui.add_space(8.0);
+                #[cfg(not(target_os = "android"))]
+                if nav_row(
+                    ui,
+                    "Documents",
+                    "file-text",
+                    None,
+                    self.business_documents_visible,
+                    dark,
+                )
+                .clicked()
+                {
+                    self.open_business_documents();
+                }
                 ui.label(
                     RichText::new("Files & media")
                         .small()
@@ -310,6 +330,28 @@ impl Utilities {
                             ui.colored_label(ui.visuals().error_fg_color, notice);
                         }
                         ui.add_space(if narrow { 16.0 } else { 20.0 });
+                        #[cfg(not(target_os = "android"))]
+                        if (self.category.is_empty() || self.category == "Business") && !self.favorites_only && !self.recent_only {
+                            if self.query.trim().is_empty() {
+                            if ui.add(egui::Button::image_and_text(
+                                crate::icons::image("file-text", 20.0, Workspace::Utilities.accent(dark)),
+                                "Business documents\nInvoices, quotes, receipts and shipping documents",
+                            ).wrap().fill(colors.surface).stroke(Stroke::new(1.0, colors.line)).min_size(vec2(ui.available_width(), 64.0))).clicked() {
+                                self.open_business_documents();
+                            }
+                            ui.add_space(16.0);
+                            } else {
+                                for kind in crate::business_documents::BusinessDocuments::search_matches(&self.query) {
+                                    if ui.add(egui::Button::image_and_text(
+                                        crate::icons::image("file-text", 20.0, Workspace::Utilities.accent(dark)),
+                                        format!("{} · Business documents", kind.title()),
+                                    ).wrap().fill(colors.surface).stroke(Stroke::new(1.0, colors.line)).min_size(vec2(ui.available_width(), 48.0))).clicked() {
+                                        self.open_business_documents();
+                                        self.business_documents.select(kind);
+                                    }
+                                }
+                            }
+                        }
                         if overview {
                             let drafts: Vec<_> = self
                                 .sessions
@@ -406,6 +448,16 @@ impl Utilities {
                             }
                         } else {
                             let tools = self.filtered_tools();
+                            #[cfg(not(target_os = "android"))]
+                            if tools.is_empty()
+                                && !self.query.trim().is_empty()
+                                && (self.category.is_empty() || self.category == "Business")
+                                && !self.favorites_only && !self.recent_only
+                                && !crate::business_documents::BusinessDocuments::search_matches(&self.query).is_empty()
+                            {
+                                // The document workflow matches are already shown above.
+                                return;
+                            }
                             let title = if self.favorites_only {
                                 "Favorites"
                             } else if self.recent_only {

@@ -1,0 +1,269 @@
+{
+  "date": "2026-12-11",
+  "status": "source_candidate_checked_not_packaged",
+  "base_commit": "5273372",
+  "accepted_baseline": "202/548 unchanged",
+  "registered_utilities": 242,
+  "business_document_types": 10,
+  "core": {
+    "full_suite": {
+      "unit_passed": 219,
+      "integration_passed": 15
+    },
+    "final_policy_followup": {
+      "document_tests_passed": 10,
+      "independent_cases": 49
+    },
+    "oracle": {
+      "positive": 27,
+      "rejected": 22,
+      "sha256": "620adc42e07778ec68d0666a5c6cd4125aa9c011c86486ed39eee9429c81c106"
+    },
+    "initial_failure": "Positive receipt/time fixtures had dates after issue date; corrected fixtures and added future-date rejections without weakening validation."
+  },
+  "host_quick": "passed after final changes",
+  "component": {
+    "artifact_path": "artifacts/business-documents-component/run-ntqtwg4y",
+    "test_passed": 15,
+    "ignored_in_standard_run": 2,
+    "explicit_capture_and_pdf_tests": "passed separately",
+    "sources_match": true,
+    "binary": {
+      "sha256": "a89a437b88e283f183a49ef42072de71f589ace2e265b894ccb51d8bb2ca065c",
+      "bytes": 169941136
+    },
+    "binary_retired": true,
+    "reviewed_captures": 4,
+    "scope": "Actual components at125% in headless egui/GPU harness, not OS input or installed full host",
+    "fixed_failures": [
+      "Body columns overlapped fixed footer and intercepted pointer Undo",
+      "Nested action group overflowed narrow footer",
+      "Field IDs changed when the status message disappeared, losing focus/history",
+      "Text state required per-document and per-loaded-file namespaces"
+    ],
+    "initial_harness_failures": [
+      "Missing cached extern and API rename",
+      "Ambiguous Invoice capture label matched header and review"
+    ],
+    "new_regressions": [
+      "Complete undo/redo stack and caret stay with document type",
+      "Newly loaded file cannot resurrect previous text through Undo"
+    ],
+    "test_refinement": "egui undo includes cursor/selection snapshots; assert exact stack preservation and bounded keyboard undo through two arrow moves, never another draft text.",
+    "visual_review": {
+      "scope": "Actual component light/dark wide/narrow at125%; not full host or native file dialogs",
+      "images": [
+        {
+          "path": "captures/narrow-dark-review.png",
+          "sha256": "68e3ec769ae0f1cc3631f16593d4c00511a219971829942874a9bb90e3e142fc",
+          "identical_to_reviewed": true
+        },
+        {
+          "path": "captures/narrow-light-edit.png",
+          "sha256": "9d9c3707d2096ea7e25a8626aabaf43f67aa7c1b08a78b66b7db9c2ac0c0a5df",
+          "identical_to_reviewed": true
+        },
+        {
+          "path": "captures/wide-dark.png",
+          "sha256": "549469b91a768d3a615c67ebbbd20c517ff8a5630e1993ae306ca99e4cd01874",
+          "identical_to_reviewed": true
+        },
+        {
+          "path": "captures/wide-light.png",
+          "sha256": "d13a2a3bd49c22d3f735328420d6a2243944ff2e595c71f6a57aedc9173f5d86",
+          "identical_to_reviewed": true
+        }
+      ]
+    }
+  },
+  "pdf": {
+    "status": "passed",
+    "scope": "Synthetic PDF content/A4 geometry/table-header checks; not visual or native save/reopen acceptance",
+    "fixture_sha256": "620adc42e07778ec68d0666a5c6cd4125aa9c011c86486ed39eee9429c81c106",
+    "pdfs": [
+      {
+        "file": "invoice-generator.pdf",
+        "case": "invoice-planning-vector",
+        "status": "passed",
+        "sha256": "cc7c16cb193b4d78c790582f78f285c965baab9dd876d27437c0b3b6603109cd",
+        "pages": 1,
+        "bytes": 27453
+      },
+      {
+        "file": "receipt-generator.pdf",
+        "case": "receipt-distinct-document",
+        "status": "passed",
+        "sha256": "313fd20b7a87be1026fc6f4d21140befcfa8e0b3cc246d7776ba9a22902a341a",
+        "pages": 1,
+        "bytes": 28487
+      },
+      {
+        "file": "quote-generator.pdf",
+        "case": "quote-distinct-document",
+        "status": "passed",
+        "sha256": "8b6cdeed59aedf7f50072cfb304e8d987413f337150d3fa2183e450cb15954bf",
+        "pages": 1,
+        "bytes": 27789
+      },
+      {
+        "file": "bill-generator.pdf",
+        "case": "bill-distinct-document",
+        "status": "passed",
+        "sha256": "d0bb91e844ebdc67d8adb6bd84b8fef6401a1babf888b3a2780a89344f8e04c9",
+        "pages": 1,
+        "bytes": 27580
+      },
+      {
+        "file": "purchase-order.pdf",
+        "case": "purchase_order-distinct-document",
+        "status": "passed",
+        "sha256": "d8a7d28b98ec26c070a273b0723e918ae6bed9d3e7d965a31438359b1058f255",
+        "pages": 1,
+        "bytes": 27838
+      },
+      {
+        "file": "proforma-invoice.pdf",
+        "case": "proforma-distinct-document",
+        "status": "passed",
+        "sha256": "ebaf217a4f7d11bf70007ba29f3345da978345830aebb6ceabdf4954c84cfb3f",
+        "pages": 1,
+        "bytes": 27791
+      },
+      {
+        "file": "credit-note.pdf",
+        "case": "credit-note-partial-item",
+        "status": "passed",
+        "sha256": "cbbba251b72cd27b6812f20791a4ad18aedfa20109205015ee6ce3f7dab45650",
+        "pages": 1,
+        "bytes": 26637
+      },
+      {
+        "file": "invoice-hours.pdf",
+        "case": "time-planning-vector",
+        "status": "passed",
+        "sha256": "5b0df35a3b406559399d883583053adba741ea4250755a9e3aed4cb3a928a7dd",
+        "pages": 1,
+        "bytes": 28607
+      },
+      {
+        "file": "expense-report.pdf",
+        "case": "expenses-planning-vector",
+        "status": "passed",
+        "sha256": "859e15543c5d828519a7027c444601988b2df02aa4929ceda6e89142c5b1baa1",
+        "pages": 1,
+        "bytes": 26917
+      },
+      {
+        "file": "packing-slip.pdf",
+        "case": "packing-slip-no-money",
+        "status": "passed",
+        "sha256": "929b3acb9490b36d96ed77958986a987aadc372c90e528db402382e90b9af054",
+        "pages": 1,
+        "bytes": 24414
+      },
+      {
+        "file": "invoice-200-rows.pdf",
+        "case": "200 synthetic ordered rows at 1.00 each",
+        "status": "passed",
+        "sha256": "441e222aeb4816cb4c2b1f44795c70946f5eb56d18ef1a624e1c5064e8f506b3",
+        "pages": 13,
+        "bytes": 149337
+      }
+    ]
+  },
+  "pdf_visual": {
+    "scope": "Short invoice, first/last of13pageinvoice; not exhaustivepaginationreview",
+    "pages": [
+      {
+        "path": "pdf-review/invoice-generator-page-1.png",
+        "sha256": "dac70152a45f9c7de864713b3bd6895c15be3ea205fccf9e701ae952754ad34c",
+        "identical_to_reviewed": true
+      },
+      {
+        "path": "pdf-review/invoice-200-rows-page-1.png",
+        "sha256": "7676a75a006eab62adb8c0d507c257588475fa8743872f86043904d77f2af9cb",
+        "identical_to_reviewed": true
+      },
+      {
+        "path": "pdf-review/invoice-200-rows-page-13.png",
+        "sha256": "8a965bbe8295e206f6d11eb5caaa892c798c2a47c6c76e2bdeb7018990b483d0",
+        "identical_to_reviewed": true
+      }
+    ]
+  },
+  "storage": {
+    "previous_retirement": {
+      "free_before": 5105385472,
+      "retired": [
+        {
+          "path": "artifacts/business-documents-component/run-0oankgwe/component-tests",
+          "bytes": 169775520,
+          "sha256": "aa7fab2339bdc6ca41cc9f414e00cb98171808673063a735208c7ecba42eb6ff",
+          "reason": "Completed superseded focused test executable; source, failure logs, images, PDFs and dependency cache preserved."
+        },
+        {
+          "path": "artifacts/business-documents-component/run-gyp590lp/component-tests",
+          "bytes": 169773664,
+          "sha256": "c5c5c6330b0bd32417eab30e42de38c1e72daa59af29d2c61c5aa1a073ca86c5",
+          "reason": "Completed superseded focused test executable; source, failure logs, images, PDFs and dependency cache preserved."
+        },
+        {
+          "path": "artifacts/business-documents-component/run-oyxpdtlt/component-tests",
+          "bytes": 169774672,
+          "sha256": "e424c03237f9924ef59077abc96235782c88acd43a4ad88b1ae4a2dd0fd8dd9c",
+          "reason": "Completed superseded focused test executable; source, failure logs, images, PDFs and dependency cache preserved."
+        }
+      ],
+      "free_after": 5614690304
+    },
+    "final_retirement": {
+      "retired": [
+        {
+          "path": "artifacts/business-documents-component/run-i70us2_6/component-tests",
+          "sha256": "408097d05c2e63e2d2c217a30e704954f1087d949b4064eb30be774abb25a63b",
+          "bytes": 169858224
+        },
+        {
+          "path": "artifacts/business-documents-component/run-gpjgfvn3/component-tests",
+          "sha256": "43a0919668b433c972998928cbe3c750cf54d4c61a5179855746282b5de0d370",
+          "bytes": 169858288
+        }
+      ],
+      "reclaimed_bytes": 339716512,
+      "free_after": 5612052480
+    },
+    "total_reclaimed_bytes": 849040368,
+    "free_after_final_check": 5619924992
+  },
+  "source_sha256": {
+    "src/main.rs": "b9cfe3c11f2ce50a1b83c096dbe86148f23782ad08056bd28975735aba6bd3ac",
+    "src/utilities.rs": "d473eb53fcf4f6b9319b8a2773dcf382503024b055dc35d0fb09975f79d402fe",
+    "src/utilities_dashboard.rs": "a2645ad4ce0abdcd5d39dbc14e5101539a6f39778be5792d18784f86641c38d9",
+    "src/business_documents.rs": "38b9465cf575d899e4d69efc20ca49e89a531244d5f160dfcf4603da06a130c8",
+    "src/business_document_render.rs": "3a945b8261a4e5b615d3345c6caf44cf3ce129b67413cb3f86096361b4df7743",
+    "crates/local-tools/src/documents.rs": "59cd2ebae2bca39b03b7b4b5ef315506959d89370703792a6252ae30f5df14bd",
+    "crates/local-tools/src/lib.rs": "798ae6fb064da7d56418122f44166f7fb171b876a3e3127d2fb47514fba8d3d6",
+    "src/business_documents_tests.rs": "f932c133a3776e24db35cab12cf4cb0aeb10fee20a4d779da1b176d122439a9c",
+    "tests/business_documents_component.rs": "0a3207956a6e3e3a3a3b562878a9b842c3506ae5f38a1162fb68c4c6d75c2b91",
+    "tests/business_documents_component.py": "9ed2d5955ced3f66e7c5c7100719bb3277eb062a693265ed91475955567463c5",
+    "tests/business_documents_decimal.py": "d0f3de1de039e4cd9007e714e1fdf50ccc73697a5bdcac5b2850d48c94a48142",
+    "tests/business_documents_pdf.py": "a6105bbc4bd7c5dff3eae5550b7335baddc6c695dc57aca36a997e48082524f0",
+    "tests/fixtures/business_documents.json": "620adc42e07778ec68d0666a5c6cd4125aa9c011c86486ed39eee9429c81c106"
+  },
+  "logs": {
+    "artifacts/business-documents-component/run-ntqtwg4y/coordinator-logs/polymath-business-core-policy-tests.log": "c01de6793c81eba810fc31245c962b019c01b2cbcf629b7799739f4129e66d68",
+    "artifacts/business-documents-component/run-ntqtwg4y/coordinator-logs/polymath-business-quick-final.log": "fdad0084a861abcb050bf0ce02d229fc4ee150aadd6024d908eeac03ea9b158d",
+    "artifacts/business-documents-component/run-ntqtwg4y/coordinator-logs/polymath-business-core-tests-final.log": "973d820c2b172f76624af27874b0e321596e0fb0abbad6bfd42c41ac3c681956",
+    "artifacts/business-documents-component/run-ntqtwg4y/coordinator-logs/polymath-business-core-tests.log": "5c3110af38cbac4e9d04cdef7123231c0abba04093878d0d682aa68d4c142c52"
+  },
+  "remaining": [
+    "Native Open/Save panels and cancellation/overwrite",
+    "Full host search/navigation and unsaved close guards",
+    "Writer handoff preserving live unsaved documents and undo",
+    "Reader PDF reopen/print and exhaustive long Unicode pagination",
+    "Page-accurate preview",
+    "Customs-specific proforma and complete reference option parity",
+    "Signed release build, DMG and final security audit",
+    "Android integration"
+  ]
+}
