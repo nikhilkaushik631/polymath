@@ -17,6 +17,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-code-generators.json"),
         include_str!("../docs/testing/utilities-qr-scanner.json"),
         include_str!("../docs/testing/utilities-developer-workflows.json"),
+        include_str!("../docs/testing/utilities-developer-ids-time.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -50,7 +51,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        256,
+        259,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -99,6 +100,24 @@ fn check_fixture_result(
         for (pointer, value) in expected["fields"].as_object().expect("expected fields") {
             assert_eq!(actual.pointer(pointer), Some(value), "{id}: {pointer}");
         }
+    }
+    if kind == Some("identifier_batch") {
+        let actual: serde_json::Value = serde_json::from_str(output).expect("identifier batch");
+        assert_eq!(actual["mode"], expected["fields"]["mode"]);
+        assert_eq!(
+            actual["ids"].as_array().unwrap().len() as u64,
+            expected["fields"]["count"].as_u64().unwrap()
+        );
+        assert_eq!(
+            actual["text"].as_str().unwrap(),
+            actual["ids"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap())
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
     }
 }
 
@@ -169,6 +188,24 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             "Run must keep the chosen tool"
         );
         check_fixture_result(&id, &case, &state, output);
+        if ids_time::supports(&id) {
+            let labels: &[&str] = match id.as_str() {
+                "nanoid-generator" => &["Copy all IDs", "Save IDs"],
+                "timestamp-converter" => &["Copy Unix seconds", "Copy ISO 8601 (UTC)"],
+                _ => &["Copy regex literal"],
+            };
+            for label in labels {
+                visible_control(&mut harness, Role::Button, label);
+                assert!(
+                    !harness
+                        .get_by_role_and_label(Role::Button, label)
+                        .accesskit_node()
+                        .is_disabled(),
+                    "{id}: {label}"
+                );
+            }
+            continue;
+        }
         if matches!(
             id.as_str(),
             "git-commands" | "gitignore-generator" | "cron-helper"

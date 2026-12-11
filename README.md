@@ -138,19 +138,26 @@ filename hints. Bundled reference data covers 128 ASCII values, 64 status codes,
 264 headers and 2,757 media types. These are source candidates, with verification
 tracked separately from installed-app and DMG delivery.
 
-The current egui source registers **256 local Rust utilities** across text,
+Three new [identifier, regex and timestamp workspaces](docs/DEVELOPER_IDS_TIME.md)
+add Nano IDs/UUIDs, 16 regex presets with a JavaScript tester, and exact
+nanosecond/timezone conversion. The signed Mac development candidate passed all
+820 runtime fixtures, 266 core unit tests and nine focused UI tests. The real
+regex worker timeout and recovery also passed. Native file-picker checks and
+release delivery remain pending; see the [verification record](docs/testing/developer-ids-time-validation.json).
+
+The current egui source registers **259 local Rust utilities** across text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **292 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **289 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-58 source candidates have not been promoted to packaged acceptance.
+61 source candidates have not been promoted to packaged acceptance.
 
 The dashboard groups tools into seven categories with distinct, keyboard-accessible
 tiles. Wide layouts place search beside the title and keep Favorites, Recently
 used and file/media destinations in one navigation rail. Narrow layouts retain
 inline navigation. Search keeps its focus and text when the layout changes.
-Tool pages use labeled inputs, flat option groups and an always-visible action
-footer: **Run tool**, **Search references** or **Generate code**, as appropriate. Completed results sit beside inputs when space permits, with independent
+Tool pages use labeled inputs, flat option groups and explicit actions such as
+**Run tool**, **Search references** or **Generate code**, as appropriate. Shared forms keep an action footer; dedicated workspaces place actions beside their inputs or results. Completed results sit beside inputs when space permits, with independent
 scrolling; narrow layouts stack them. Copy and Save stay with the result, and
 **Use as input** appears only for compatible modes. Drafts survive navigation.
 
@@ -165,7 +172,7 @@ local, with bounded input, output and parser work. See the [contracts](docs/test
 
 The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **24 catalogues, 695 positive cases and 256 IDs**.
+The current corpus contains **25 catalogues, 820 positive cases and 259 IDs**.
 The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and
@@ -269,8 +276,8 @@ The installed egui release is **Polymath 0.8.6 (build 64)**. The two installed a
 | Polymath (egui) | `open /Applications/Polymath.app` | Shared header/file tabs, redesigned Settings, fitted presentation fullscreen, Android files and EPUB controls |
 | Polymath GPUI | `open "/Applications/Polymath GPUI.app"` | Separate [GPUI migration](docs/GPUI_MIGRATION.md); full parity is unfinished |
 
-The former preview bundles were moved into Applications. The new verified candidate is
-`dist/Polymath-verify.app`; the current installer is `../../installers/Polymath.dmg`
+The former preview bundles were moved into Applications. The signed development candidate is
+`dist/Polymath.app`; the older release-verification bundle was retired. The current installer is `../../installers/Polymath.dmg`
 (912,484,544 bytes). `~/Desktop/Polymath Installers` links to the installer folder.
 Save work and quit before replacing either installed app. The candidate is locally
 signed, not Apple-notarized.

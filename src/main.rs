@@ -85,6 +85,8 @@ mod theme_button;
 mod ui_kit;
 mod utilities;
 mod utilities_design_preview;
+#[cfg(not(target_os = "android"))]
+mod utilities_regex_worker;
 mod video_editor;
 mod video_pipeline;
 mod video_preview;
@@ -2511,6 +2513,13 @@ pub fn run_android(android: android_activity::AndroidApp) -> Result<(), String> 
 
 #[cfg(not(target_os = "android"))]
 pub fn run_desktop() -> eframe::Result {
+    // Private data-only subprocess; handle before initializing AppKit or any UI.
+    if std::env::args().nth(1).as_deref() == Some("--utility-regex-worker") {
+        if std::env::args().count() == 2 {
+            utilities_regex_worker::serve();
+        }
+        return Ok(());
+    }
     #[cfg(target_os = "macos")]
     macos_window::configure_window_policy();
     let mut mobile_preview = false;

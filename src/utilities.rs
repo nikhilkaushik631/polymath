@@ -43,6 +43,9 @@ mod scanner;
 #[path = "utilities_developer.rs"]
 mod developer;
 
+#[path = "utilities_ids_time.rs"]
+mod ids_time;
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Preferences {
@@ -65,6 +68,7 @@ struct Session {
     codes: codes::State,
     scanner: scanner::State,
     developer: developer::State,
+    ids_time: ids_time::State,
     pending_mime_file: Option<std::path::PathBuf>,
 }
 
@@ -74,7 +78,9 @@ impl Session {
             || tool.fields.iter().any(|field| {
                 self.parameters.get(field.key).is_some_and(|value| {
                     value
-                        != if tool.id == "cron-helper" && field.key == "timezone" {
+                        != if matches!(tool.id, "cron-helper" | "timestamp-converter")
+                            && field.key == "timezone"
+                        {
                             ""
                         } else {
                             field.default
@@ -310,7 +316,7 @@ impl Utilities {
                 .collect(),
             ..Default::default()
         };
-        if tool.id == "cron-helper" {
+        if matches!(tool.id, "cron-helper" | "timestamp-converter") {
             session.parameters.insert("timezone".into(), String::new());
         }
         session
@@ -365,6 +371,7 @@ impl Utilities {
         session.input = input;
         session.parameters = merged;
         session.changed();
+        session.ids_time.invalidate();
         self.design_cache = None;
         self.design_preview_visible = false;
         self.design_canvas = None;
@@ -689,15 +696,53 @@ impl Utilities {
         if id == "qr-scanner" && (session.input.is_empty() || session.scanner.busy()) {
             return;
         }
-        let input = session.input.clone();
-        let mut parameters = session.parameters.clone();
+        let request = ids_time::Request {
+            input: session.input.clone(),
+            parameters: session.parameters.clone(),
+        };
+        self.start_request(ctx, id, request);
+    }
+
+    fn start_request(
+        &mut self,
+        ctx: &egui::Context,
+        id: &'static str,
+        mut request: ids_time::Request,
+    ) {
+        if self.job.is_some() {
+            return;
+        }
+        if ids_time::supports(id)
+            && let Some(session) = self.sessions.get_mut(id)
+        {
+            session.ids_time.begin_request(&request);
+        }
         self.spawn(ctx, id, move || {
             let context = if id == "cron-helper" {
-                developer::prepare_cron(&mut parameters)
+                developer::prepare_cron(&mut request.parameters)
+            } else if ids_time::supports(id) {
+                ids_time::prepare_request(id, &mut request)
             } else {
                 String::new()
             };
-            let mut output = core::run(id, &input, &parameters)?;
+            let mut output = if id == "regex-library" {
+                #[cfg(all(not(target_os = "android"), not(test)))]
+                {
+                    crate::utilities_regex_worker::run(&request.input, &request.parameters)?
+                }
+                #[cfg(test)]
+                {
+                    core::run(id, &request.input, &request.parameters)?
+                }
+                #[cfg(all(target_os = "android", not(test)))]
+                {
+                    return Err(
+                        "Regex testing requires the desktop edition's isolated worker.".into(),
+                    );
+                }
+            } else {
+                core::run(id, &request.input, &request.parameters)?
+            };
             if !context.is_empty() {
                 let mut result: serde_json::Value =
                     serde_json::from_str(&output.text).map_err(|error| error.to_string())?;
@@ -731,6 +776,9 @@ impl Utilities {
         {
             match result {
                 Ok(Some(Event::Output(output))) => {
+                    if ids_time::supports(id) {
+                        session.ids_time.accept_output(&output);
+                    }
                     if id == "qr-scanner" {
                         if let Ok(result) = serde_json::from_str::<core::ScanResult>(&output.text) {
                             session.scanner.automation_result(result);
@@ -743,6 +791,7 @@ impl Utilities {
                     if fits_input(id, session, &text) {
                         session.input = text;
                         session.changed();
+                        session.ids_time.input_changed();
                         session.note =
                             Some("Imported locally. The source file is unchanged.".into());
                     } else {
@@ -865,6 +914,16 @@ impl Utilities {
         let Some(output) = self.sessions.get(id).and_then(|s| s.output.clone()) else {
             return;
         };
+        self.export_output(ctx, frame, id, output);
+    }
+
+    fn export_output(
+        &mut self,
+        ctx: &egui::Context,
+        frame: &eframe::Frame,
+        id: &'static str,
+        output: Output,
+    ) {
         #[cfg(target_os = "android")]
         {
             let _ = frame;
@@ -1183,6 +1242,114 @@ impl Utilities {
         }
     }
 
+    fn ids_time_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some(tool.id) {
+            return;
+        }
+        let busy = self.job.is_some();
+        let Some(session) = self.sessions.get_mut(tool.id) else {
+            return;
+        };
+        let mut import_confirmed = false;
+        let actions = egui::ScrollArea::vertical()
+            .id_salt((tool.id, "ids-time-workspace"))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if session.confirm_clear {
+                    ui.label("Restore this tool's defaults and clear its result?");
+                    ui.horizontal_wrapped(|ui| {
+                        if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() {
+                            session.confirm_clear = false;
+                        }
+                        if ui
+                            .add_enabled_ui(!busy, |ui| {
+                                form_style::secondary_button(ui, "Clear tool", dark, mobile)
+                            })
+                            .inner
+                            .clicked()
+                        {
+                            Self::clear_session(session, tool);
+                        }
+                    });
+                }
+                if session.confirm_import {
+                    ui.label("Choose a file to replace this tool's current input?");
+                    ui.horizontal_wrapped(|ui| {
+                        if form_style::secondary_button(ui, "Keep current input", dark, mobile)
+                            .clicked()
+                        {
+                            session.confirm_import = false;
+                        }
+                        if ui
+                            .add_enabled_ui(!busy, |ui| {
+                                form_style::secondary_button(
+                                    ui,
+                                    "Choose replacement file",
+                                    dark,
+                                    mobile,
+                                )
+                            })
+                            .inner
+                            .clicked()
+                        {
+                            session.confirm_import = false;
+                            import_confirmed = true;
+                        }
+                    });
+                }
+                ui.add_space(8.0);
+                let actions = ui
+                    .add_enabled_ui(!busy, |ui| ids_time::show(ui, tool, session, dark, mobile))
+                    .inner;
+                if let Some(note) = &session.note {
+                    ui.label(note);
+                }
+                if busy {
+                    ui.label("Working locally…");
+                }
+                ui.add_space(12.0);
+                actions
+            })
+            .inner;
+        if actions.import {
+            if session.unsaved {
+                session.confirm_import = true;
+            } else {
+                import_confirmed = true;
+            }
+        }
+        if import_confirmed {
+            self.import(ui.ctx(), frame, tool.id);
+        }
+        if let Some(request) = actions.run {
+            self.start_request(ui.ctx(), tool.id, request);
+        }
+        if let Some(output) = actions.save {
+            self.export_output(ui.ctx(), frame, tool.id, output);
+        }
+        if let Some(text) = actions.copy {
+            #[cfg(test)]
+            ui.ctx().data_mut(|data| {
+                data.insert_temp(egui::Id::unique("ids-time-exact-copy"), text.clone())
+            });
+            self.spawn(ui.ctx(), tool.id, move || {
+                #[cfg(not(test))]
+                clipboard::copy_sensitive(text)?;
+                #[cfg(test)]
+                let _ = text;
+                Ok(Some(Event::Copied(false)))
+            });
+        }
+    }
+
     fn tool_header_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool, mobile: bool) {
         let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
         let busy = self.job.is_some();
@@ -1265,6 +1432,10 @@ impl Utilities {
         }
         if developer::supports(tool.id) {
             self.developer_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
+        if ids_time::supports(tool.id) {
+            self.ids_time_ui(ui, frame, tool, dark, mobile);
             return;
         }
         if reference::supports(tool.id) && !mobile {
@@ -1943,6 +2114,10 @@ fn design_generator(id: &str) -> bool {
 fn initial_input(tool: &Tool) -> &'static str {
     if tool.id == "cron-helper" {
         "0 9 * * 1-5"
+    } else if tool.id == "timestamp-converter" {
+        "now"
+    } else if tool.id == "regex-library" {
+        "Contact team@example.test or support@example.test"
     } else if design_generator(tool.id) {
         tool.input_hint
     } else {
@@ -2106,7 +2281,13 @@ fn standard_result_ui(
 }
 
 fn run_label(id: &str) -> &'static str {
-    if id == "git-commands" {
+    if id == "nanoid-generator" {
+        "Generate IDs"
+    } else if id == "regex-library" {
+        "Test pattern"
+    } else if id == "timestamp-converter" {
+        "Convert timestamp"
+    } else if id == "git-commands" {
         "Find commands"
     } else if id == "gitignore-generator" {
         "Generate .gitignore"

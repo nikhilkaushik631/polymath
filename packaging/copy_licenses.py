@@ -21,6 +21,7 @@ required={
  'iana-time-zone':['LICENSE-MIT','LICENSE-APACHE'],
  'jiff':['COPYING','UNLICENSE','LICENSE-MIT'],
  'jiff-tzdb':['COPYING','UNLICENSE','LICENSE-MIT'],
+ 'regress':['LICENSE-MIT','LICENSE-APACHE'],
  'encoding_rs':['LICENSE-APACHE','LICENSE-MIT','LICENSE-WHATWG','COPYRIGHT'],
  'wry':['LICENSE-MIT','LICENSE-APACHE'],
  'cssparser':['LICENSE'],
@@ -44,6 +45,33 @@ for name,files in required.items():
         source=sources[0]/relative
         target=out/'bundled-dependencies'/f'{name}-{version}'/relative
         target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
+
+# The published Boa workspace crates omit their root license text. Retain the
+# exact revision-pinned MIT alternative with lockfile and cached-VCS provenance.
+boa_root = suite / 'packaging/licenses/boa'
+boa_manifest = json.loads((boa_root / 'provenance.json').read_text())
+boa_notice = (boa_root / 'LICENSE-MIT').read_bytes()
+if (len(boa_notice) != boa_manifest['bytes']
+        or hashlib.sha256(boa_notice).hexdigest() != boa_manifest['sha256']):
+    raise SystemExit('Boa notice content differs from its pinned provenance.')
+locked_boa = {p['name']: p for p in lock['package'] if p['name'].startswith('boa_')}
+if set(locked_boa) != {p['name'] for p in boa_manifest['packages']}:
+    raise SystemExit('Boa package set changed; review notice provenance.')
+for recorded in boa_manifest['packages']:
+    package = locked_boa[recorded['name']]
+    if any(package[key] != recorded[key] for key in ('version', 'checksum')):
+        raise SystemExit('Boa lockfile changed; refresh revision-pinned notices.')
+    sources = list(registry.glob(f"*/{package['name']}-{package['version']}"))
+    if len(sources) != 1:
+        raise SystemExit('Boa cached notice provenance is unavailable.')
+    vcs = json.loads((sources[0] / '.cargo_vcs_info.json').read_text())
+    if (vcs['git']['sha1'] != boa_manifest['upstreamRevision']
+            or vcs['path_in_vcs'] != recorded['pathInRepository']):
+        raise SystemExit('Boa cached revision differs from pinned notice provenance.')
+    target = out / 'bundled-dependencies' / f"{package['name']}-{package['version']}"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / 'LICENSE-MIT').write_bytes(boa_notice)
+shutil.copyfile(boa_root / 'provenance.json', out / 'boa-notice-provenance.json')
 
 # Enabling eframe/system_fonts adds an on-demand system-font provider. Collect
 # the locked registry closure of its non-epaint dependencies conservatively:

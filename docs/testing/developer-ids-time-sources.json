@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-12",
+  "status": "hydrated-reference-observed-native-contract-proposed",
+  "inventoryBaseline": {
+    "registeredUtilities": 256,
+    "acceptedInventory": 202,
+    "referenceInventory": 548
+  },
+  "method": {
+    "localFirst": [
+      "docs/research/jellykit/catalogue.json",
+      "artifacts/developer-workflows-verification/next-developer-batch.md",
+      "Cargo.lock",
+      "crates/local-tools/src/security.rs"
+    ],
+    "browserContext": "polymath-ids-time-research",
+    "pages": [
+      12,
+      13,
+      14
+    ],
+    "isolation": "New background isolated-context pages; no native focus activation, real clipboard, downloaded file or repository mutation.",
+    "observations": "DOM accessibility controls and synthetic input interactions only; no application source copied.",
+    "copyExport": "Page-local clipboard write stub and captured/prevented download-anchor click. Only synthetic generated output inspected.",
+    "cleanup": "Research pages 12, 13 and 14 closed. Additional isolated about:blank oracle page 15 was opened for 12 synthetic regex literal-serialization cases and then closed. Existing unrelated page 11 untouched."
+  },
+  "sources": [
+    {
+      "url": "https://jellykit.site/tools/nanoid-generator/",
+      "kind": "hydrated functional reference",
+      "scope": "Generator modes, controls, inspector, synthetic bounds and intercepted copy/export"
+    },
+    {
+      "url": "https://jellykit.site/tools/regex-library/",
+      "kind": "hydrated functional reference",
+      "scope": "All 16 patterns, flags, replace/test/import/copy/clear, captures and display limit"
+    },
+    {
+      "url": "https://jellykit.site/tools/timestamp-converter/",
+      "kind": "hydrated functional reference",
+      "scope": "Forward/reverse input, units, dates, relative text, zones and copy controls"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9562.html",
+      "kind": "standard",
+      "scope": "UUID layouts, variants, versions, Nil and Max; independent native interpretation"
+    },
+    {
+      "url": "https://github.com/ai/nanoid",
+      "kind": "upstream documentation",
+      "scope": "URL-safe 64-symbol alphabet, cryptographic randomness and uniformity"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp",
+      "kind": "language reference",
+      "scope": "ECMAScript regex semantics"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse",
+      "kind": "language reference",
+      "scope": "Date-only UTC versus unzoned local datetime; implementation-specific date strings"
+    }
+  ],
+  "tools": {
+    "nanoid-generator": {
+      "defaults": {
+        "mode": "Nano ID",
+        "length": 21,
+        "count": 10,
+        "uppercase": false,
+        "hyphens": true,
+        "braces": false
+      },
+      "modes": [
+        "UUID v4",
+        "UUID v7",
+        "Nano ID"
+      ],
+      "declaredBounds": {
+        "length": [
+          4,
+          64
+        ],
+        "count": [
+          1,
+          10000
+        ]
+      },
+      "observedControls": [
+        "Version radios",
+        "Nano length number field",
+        "Count number field",
+        "Uppercase UUID switch",
+        "Hyphens UUID switch",
+        "Braces UUID switch",
+        "Regenerate",
+        "Readonly generated ID textarea",
+        "Copy all",
+        "Export",
+        "Independent UUID inspection input"
+      ],
+      "actions": {
+        "optionsRegenerate": true,
+        "copy": "Newline-joined IDs, no final LF",
+        "export": {
+          "nano": "nanoids.txt",
+          "v7": "uuids-v7.txt",
+          "content": "All three observed exports contain newline-joined IDs plus one final LF; Copy has no final LF.",
+          "v4": "uuids-v4.txt"
+        }
+      },
+      "boundsExperiments": [
+        {
+          "field": "length",
+          "input": "3",
+          "actualLength": 3
+        },
+        {
+          "field": "length",
+          "input": "65",
+          "actualLength": 65
+        },
+        {
+          "field": "length",
+          "input": "4.5",
+          "actualLength": 4
+        },
+        {
+          "field": "count",
+          "input": "0",
+          "actualCount": 1
+        },
+        {
+          "field": "count",
+          "input": "10001",
+          "actualCount": 10000
+        },
+        {
+          "field": "count",
+          "input": "2.5",
+          "actualCount": 2
+        }
+      ],
+      "inspection": {
+        "fields": [
+          "validity",
+          "version",
+          "variant",
+          "timestamp UTC/local for v1 and v7"
+        ],
+        "accepts": [
+          "Canonical hyphenated UUID",
+          "Outer whitespace",
+          "Uppercase hex",
+          "Braces around canonical UUID"
+        ],
+        "rejects": [
+          "32 compact hex digits",
+          "Malformed hex/hyphens"
+        ],
+        "observations": [
+          {
+            "input": "01890f3e-7c00-7000-8000-000000000000",
+            "timestamp": "2023-07-01T02:18:20.544Z",
+            "version": 7
+          },
+          {
+            "input": "550e8400-e29b-11d4-a716-446655440000",
+            "timestamp": "2001-01-04T23:43:07.540Z",
+            "version": 1
+          },
+          {
+            "input": "1ec9414c-232a-6b00-b3c8-9f6bdeced846",
+            "version": 6,
+            "timestamp": null
+          },
+          {
+            "input": "00000000-0000-0000-0000-000000000000",
+            "referenceVersion": "Nil UUID",
+            "referenceVariant": "nil"
+          },
+          {
+            "input": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+            "referenceVersion": "v15",
+            "referenceVariant": "Reserved"
+          },
+          {
+            "input": "550e8400-e29b-01d4-a716-446655440000",
+            "referenceVersion": "Nil UUID",
+            "knownIncorrect": true
+          }
+        ]
+      },
+      "gaps": [
+        "Marketing advertises custom alphabets, but none exists among hydrated controls.",
+        "Cryptographic RNG claim observed; implementation/RNG distribution not audited.",
+        "All UUID formatting switches were observed; their full combination matrix remains for native tests."
+      ]
+    },
+    "regex-library": {
+      "defaults": {
+        "pattern": "([\\w.]+)@([\\w.]+\\.\\w+)",
+        "flags": "g",
+        "replace": false,
+        "replacement": "<$1 at $2>",
+        "testTextCharacters": 145,
+        "libraryExpanded": true,
+        "cheatsheetExpanded": false
+      },
+      "flags": [
+        "g",
+        "i",
+        "m",
+        "s",
+        "u",
+        "y"
+      ],
+      "dialect": "Browser ECMAScript RegExp; error text reveals internal d capture-index flag.",
+      "controls": [
+        "Pattern input",
+        "Six flag buttons",
+        "Copy regex literal",
+        "Replace toggle",
+        "Replacement text",
+        "Test textarea",
+        "Open file",
+        "Clear text",
+        "Replacement result and Copy result",
+        "Match list and captures",
+        "Pattern library disclosure and 16 presets",
+        "Cheatsheet disclosure"
+      ],
+      "patterns": [
+        {
+          "name": "Email address",
+          "literal": "/[\\w.+-]+@[\\w-]+\\.[\\w.-]+/g",
+          "id": "email",
+          "pattern": "[\\w.+-]+@[\\w-]+\\.[\\w.-]+",
+          "flags": "g"
+        },
+        {
+          "name": "URL",
+          "literal": "/https?:\\/\\/[^\\s/$.?#].[^\\s]*/gi",
+          "id": "url",
+          "pattern": "https?:\\/\\/[^\\s/$.?#].[^\\s]*",
+          "flags": "gi"
+        },
+        {
+          "name": "Phone (international)",
+          "literal": "/\\+?\\d{1,3}[\\s.-]?\\(?\\d{2,4}\\)?[\\s.-]?\\d{3,4}[\\s.-]?\\d{3,4}/g",
+          "id": "phone",
+          "pattern": "\\+?\\d{1,3}[\\s.-]?\\(?\\d{2,4}\\)?[\\s.-]?\\d{3,4}[\\s.-]?\\d{3,4}",
+          "flags": "g"
+        },
+        {
+          "name": "ISO date (YYYY-MM-DD)",
+          "literal": "/\\b(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])\\b/g",
+          "id": "iso-date",
+          "pattern": "\\b(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])\\b",
+          "flags": "g"
+        },
+        {
+          "name": "Time (24h HH:MM)",
+          "literal": "/\\b([01]\\d|2[0-3]):([0-5]\\d)\\b/g",
+          "id": "time24",
+          "pattern": "\\b([01]\\d|2[0-3]):([0-5]\\d)\\b",
+          "flags": "g"
+        },
+        {
+          "name": "IPv4 address",
+          "literal": "/\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b/g",
+          "id": "ipv4",
+          "pattern": "\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b",
+          "flags": "g"
+        },
+        {
+          "name": "Hex color",
+          "literal": "/#(?:[0-9a-fA-F]{3}){1,2}\\b/g",
+          "id": "hex-color",
+          "pattern": "#(?:[0-9a-fA-F]{3}){1,2}\\b",
+          "flags": "g"
+        },
+        {
+          "name": "UUID",
+          "literal": "/\\b[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\b/gi",
+          "id": "uuid",
+          "pattern": "\\b[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\b",
+          "flags": "gi"
+        },
+        {
+          "name": "Slug",
+          "literal": "/^[a-z0-9]+(?:-[a-z0-9]+)*$/gm",
+          "id": "slug",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "flags": "gm"
+        },
+        {
+          "name": "Strong password",
+          "literal": "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{12,}$/gm",
+          "id": "strong-password",
+          "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{12,}$",
+          "flags": "gm"
+        },
+        {
+          "name": "Hashtag",
+          "literal": "/(?<![\\w#])#[\\p{L}\\p{N}_]+/gu",
+          "id": "hashtag",
+          "pattern": "(?<![\\w#])#[\\p{L}\\p{N}_]+",
+          "flags": "gu"
+        },
+        {
+          "name": "Duplicate words",
+          "literal": "/\\b(\\w+)\\s+\\1\\b/gi",
+          "id": "duplicate-words",
+          "pattern": "\\b(\\w+)\\s+\\1\\b",
+          "flags": "gi"
+        },
+        {
+          "name": "Trailing whitespace",
+          "literal": "/[ \\t]+$/gm",
+          "id": "trailing-whitespace",
+          "pattern": "[ \\t]+$",
+          "flags": "gm"
+        },
+        {
+          "name": "HTML tag",
+          "literal": "/<\\/?([a-z][a-z0-9]*)\\b[^>]*>/gi",
+          "id": "html-tag",
+          "pattern": "<\\/?([a-z][a-z0-9]*)\\b[^>]*>",
+          "flags": "gi"
+        },
+        {
+          "name": "Semantic version",
+          "literal": "/\\bv?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-([\\w.-]+))?\\b/g",
+          "id": "semver",
+          "pattern": "\\bv?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-([\\w.-]+))?\\b",
+          "flags": "g"
+        },
+        {
+          "name": "Credit card (digits)",
+          "literal": "/\\b(?:\\d[ -]?){13,16}\\b/g",
+          "id": "credit-card",
+          "pattern": "\\b(?:\\d[ -]?){13,16}\\b",
+          "flags": "g"
+        }
+      ],
+      "behaviors": {
+        "librarySelection": "Replaces pattern, flags and test example; turns Replace off.",
+        "clear": "Clears test text only.",
+        "fileImport": "No accept filter; synthetic .bin application/octet-stream containing UTF-8 text imported.",
+        "copyLiteral": "Blind slash wrapper: a/b with gi copied as /a/b/gi; native should serialize a valid literal.",
+        "offsets": "Zero-based UTF-16 code units; ranges end-exclusive; numbered/named capture display.",
+        "emptyPattern": "Zero matches and Enter a pattern status.",
+        "invalidPattern": "Visible syntax error and zero matches.",
+        "zeroLength": "Displayed as empty at equal start/end positions; iteration progresses.",
+        "matchLimit": "6000 trivial matches displayed as 5000+."
+      },
+      "cheatsheetTopics": [
+        "dot",
+        "digit/word/space classes and complements",
+        "positive/negative character sets",
+        "quantifiers and lazy variants",
+        "anchors",
+        "word boundary",
+        "numbered/named/noncapturing groups",
+        "positive/negative lookahead/lookbehind",
+        "numbered/named replacement references"
+      ],
+      "gaps": [
+        "No search/category/filter control observed.",
+        "No regex download action observed; replacement Copy is present.",
+        "Hard input/file-size and execution-time bounds not established; catastrophic patterns intentionally not run.",
+        "Reference-only Rust regex would omit lookarounds, backreferences and exact UTF-16 behavior."
+      ]
+    },
+    "timestamp-converter": {
+      "defaults": {
+        "unit": "Auto",
+        "input": "Current Unix seconds at load, then stable until edited/Now",
+        "displayZones": [
+          "Local IANA zone",
+          "UTC",
+          "America/Los_Angeles",
+          "America/New_York",
+          "Europe/London",
+          "Europe/Berlin"
+        ],
+        "reverseZone": "Local IANA zone",
+        "reverseStepSeconds": 1
+      },
+      "units": [
+        "Auto",
+        "Seconds",
+        "Milliseconds",
+        "Microseconds",
+        "Nanoseconds"
+      ],
+      "autoAbsoluteThresholds": {
+        "milliseconds": "100000000000",
+        "microseconds": "100000000000000",
+        "nanoseconds": "100000000000000000"
+      },
+      "outputs": [
+        "Unix seconds",
+        "Unix milliseconds",
+        "ISO 8601 (UTC)",
+        "Local time",
+        "RFC 2822",
+        "Relative",
+        "Day of year · ISO week"
+      ],
+      "actions": [
+        "Copy each forward result",
+        "Now sets current seconds",
+        "Live current Unix clock",
+        "Add/remove timezone cards in order",
+        "Reverse date/time and zone",
+        "Copy each reverse seconds/ms/ISO result"
+      ],
+      "observedZoneCount": 418,
+      "zoneDuplicates": "Add is enabled for an existing zone, but duplicate ignored; ordered existing rows retained.",
+      "examples": [
+        {
+          "input": "1.5",
+          "unit": "Auto",
+          "seconds": "1",
+          "milliseconds": "1500",
+          "iso": "1970-01-01T00:00:01.500Z"
+        },
+        {
+          "input": "-0.5",
+          "unit": "Auto",
+          "seconds": "-1",
+          "milliseconds": "-500",
+          "iso": "1969-12-31T23:59:59.500Z"
+        },
+        {
+          "input": "1700000000000000001",
+          "unit": "Auto",
+          "iso": "2023-11-14T22:13:20.000Z",
+          "lostNanoseconds": true
+        },
+        {
+          "input": "2024-02-30",
+          "iso": "2024-03-01T00:00:00.000Z",
+          "invalidDateNormalized": true
+        },
+        {
+          "input": "+1",
+          "iso": "2000-12-31T18:30:00.000Z",
+          "ambiguousDateFallback": true
+        },
+        {
+          "input": "1e3",
+          "error": true
+        }
+      ],
+      "parse": "Trimmed numeric signed decimal or browser date parsing; NOW is case-insensitive. Date-only is UTC, unzoned datetime uses browser-local zone.",
+      "calendar": "Day-of-year and ISO week are local-zone calendar fields, not UTC-only.",
+      "relativeSamples": [
+        {
+          "seconds": 0,
+          "text": "now"
+        },
+        {
+          "seconds": 1,
+          "text": "in 1 second"
+        },
+        {
+          "seconds": -1,
+          "text": "1 second ago"
+        },
+        {
+          "seconds": 59,
+          "text": "in 59 seconds"
+        },
+        {
+          "seconds": 60,
+          "text": "in 1 minute"
+        },
+        {
+          "seconds": 89,
+          "text": "in 1 minute"
+        },
+        {
+          "seconds": 90,
+          "text": "in 2 minutes"
+        },
+        {
+          "seconds": 3599,
+          "text": "in 60 minutes"
+        },
+        {
+          "seconds": 3600,
+          "text": "in 1 hour"
+        },
+        {
+          "seconds": 5400,
+          "text": "in 2 hours"
+        },
+        {
+          "seconds": 86399,
+          "text": "in 24 hours"
+        },
+        {
+          "seconds": 86400,
+          "text": "tomorrow"
+        },
+        {
+          "seconds": 604800,
+          "text": "next week"
+        },
+        {
+          "seconds": 2592000,
+          "text": "next month"
+        },
+        {
+          "seconds": 31536000,
+          "text": "next year"
+        }
+      ],
+      "reverseDST": [
+        {
+          "zone": "America/New_York",
+          "input": "2026-03-08T02:30:00",
+          "referenceISO": "2026-03-08T06:30:00.000Z",
+          "note": "Nonexistent requested wall time silently maps to 01:30, not 02:30."
+        },
+        {
+          "zone": "America/New_York",
+          "input": "2026-11-01T01:30:00",
+          "referenceISO": "2026-11-01T05:30:00.000Z",
+          "note": "Chooses earlier occurrence without a choice."
+        }
+      ],
+      "gaps": [
+        "Reference precision limited to milliseconds; native should keep nanoseconds.",
+        "No explicit DST resolution control observed.",
+        "No clock pause, batch conversion or download control observed.",
+        "Absolute date limits, maximal timezone count and all legacy browser Date.parse formats not exhaustively tested."
+      ]
+    }
+  },
+  "independentRegexOracle": {
+    "engine": "Chrome 158.0.0.0 ECMAScript RegExp",
+    "originalSyntheticCases": 58,
+    "embeddedIn": "docs/testing/developer-ids-time-goldens.py",
+    "notReferenceOutput": true,
+    "additionalScope": "Twelve slash/backslash/class/line-terminator serialization cases requested after the first independent URL fixture exposed a Boa source-escaping defect; existing expectations unchanged."
+  }
+}

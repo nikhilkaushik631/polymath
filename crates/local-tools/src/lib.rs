@@ -8,6 +8,7 @@ mod code_generators;
 mod data;
 mod design_generators;
 mod developer;
+mod developer_ids_time;
 mod developer_references;
 mod developer_workflows;
 pub mod documents;
@@ -31,6 +32,9 @@ mod text_extra;
 mod xml;
 
 pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
+pub use developer_ids_time::{
+    RegexLibraryEntry, UuidInspection, inspect_uuid, regex_library, timestamp_convert,
+};
 pub use developer_references::{MAX_MIME_PREFIX_BYTES, inspect_mime_bytes};
 pub use developer_workflows::{
     GitignoreTemplate, cron_current_utc, gitignore_templates, supported_timezone_ids,
@@ -137,6 +141,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(social::TOOLS)
         .chain(developer_references::TOOLS)
         .chain(developer_workflows::TOOLS)
+        .chain(developer_ids_time::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -216,6 +221,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         qr_scanner::run(id, input, params)
     } else if code_generators::TOOLS.iter().any(|t| t.id == id) {
         code_generators::run(id, input, params)
+    } else if developer_ids_time::TOOLS.iter().any(|t| t.id == id) {
+        developer_ids_time::run(id, input, params)
     } else if developer_workflows::TOOLS.iter().any(|t| t.id == id) {
         developer_workflows::run(id, input, params)
     } else if developer_references::TOOLS.iter().any(|t| t.id == id) {

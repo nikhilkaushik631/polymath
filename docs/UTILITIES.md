@@ -42,8 +42,8 @@ tracks core checks, first-result visibility, scoped native actions and release g
 
 ## Availability and rollout
 
-The current egui source registers **256 native Rust utilities**. The detailed
-catalogue below records the 198-tool acceptance baseline; 58 additional
+The current egui source registers **259 native Rust utilities**. The detailed
+catalogue below records the 198-tool acceptance baseline; 61 additional
 source candidates are listed separately below, as of 11 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
@@ -54,7 +54,7 @@ sensitive-copy metadata and whole-host save/reopen checks also passed. Native Ut
 The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 256 source tool IDs match the 548-item reference inventory: **292 IDs remain outside
+All 259 source tool IDs match the 548-item reference inventory: **289 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
@@ -66,14 +66,14 @@ The following tables describe the **198-tool baseline**, before the 58 candidate
 | --- | ---: |
 | Text | 65 |
 | Data | 29 |
-| Developer | 22 |
+| Developer | 19 |
 | Calculators | 43 |
 | Design | 14 |
 | Security | 15 |
 | Business | 10 |
 | **Total** | **198** |
 
-The inventory IDs outside the **current 256-tool source registry**, grouped by
+The inventory IDs outside the **current 259-tool source registry**, grouped by
 their original primary category, are:
 
 | Category | Not in this registry |
@@ -81,7 +81,7 @@ their original primary category, are:
 | Business | 10 |
 | Data | 4 |
 | Design | 11 |
-| Developer | 22 |
+| Developer | 19 |
 | Files | 12 |
 | Images | 86 |
 | Media | 40 |
@@ -90,9 +90,17 @@ their original primary category, are:
 | Social | 13 |
 | Text | 8 |
 | Utilities | 16 |
-| **Total** | **292** |
+| **Total** | **289** |
 
-### Additional source candidates (58)
+### Additional source candidates (61)
+
+Three new [identifier, regex and timestamp workspaces](DEVELOPER_IDS_TIME.md)
+cover Nano IDs/UUIDs, a full JavaScript regex tester with 16 patterns, and exact
+time conversion with timezone comparison. The signed development app passed
+all 820 runtime fixtures and focused core/UI checks; [verification](testing/developer-ids-time-validation.json)
+keeps native file actions and release acceptance separate. Installed apps and
+deliveries remain unchanged.
+
 
 These use the existing Utilities workspace; no new installer or completed count
 is claimed. Design previews use local generated content and CSS. Text codecs
@@ -100,6 +108,7 @@ and Business calculators use bounded Rust operations without a runtime download.
 
 | Group | Tools | Current evidence |
 | --- | --- | --- |
+| Developer (3) | Nano ID & UUID Generator, Regex Pattern Library, Timestamp Converter | Dedicated native workspaces, [guide](DEVELOPER_IDS_TIME.md), [125 positive/46 rejection cases](testing/utilities-developer-ids-time.json). Component and platform verification remain separate. |
 | Design (8) | Palette, CSS blob, CSS pattern, mesh gradient, CSS button, glassmorphism, neumorphism, neo-brutalism | Registered in the 212-tool debug candidate. Preview construction tests passed; native visual/interaction acceptance remains incomplete. [Options and limits](testing/next-design-tools-batch.md). |
 | Developer (6) | ASCII codes, UTF-8 binary, UTF-8 octal, UTF-16 Unicode escapes, Morse code, ROT13 | Registered in the 212-tool debug candidate; all 25 codec host cases passed. Native/package acceptance remains pending. [Encoding contracts and limits](testing/next-local-tools-batch.md). |
 | Business (7) | Conversion rate, CTR, freelance rate, hourly/annual pay, revenue, ROAS, ROI | Registered in source; eight focused core tests cover 25 shared fixtures. The 219-tool host/form suites passed; native/package acceptance remains pending. [Fixtures](testing/utilities-business-metrics.json); contracts below. |
@@ -113,7 +122,7 @@ and Business calculators use bounded Rust operations without a runtime download.
 | Text (4) | Caption Formatter; Line Break Formatter; Hashtag Formatter; Thread Splitter | Registered source candidates; [70 positive/14 negative fixtures](testing/utilities-social-tools.json) and 19 Social unit tests passed within the 209-unit/15-integration core run. Host checks passed 86 tests with two ignored, including all 242 desktop/narrow forms. Three final focused workflow/visibility checks passed using the recovered test executable after a Cargo storage-guard interruption, not a Cargo pass. [Final GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images; the thread preview and singular post count are corrected. Mac development build/quick check, all 513 runtime fixtures and six scoped native Run clicks passed. Release/DMG/audit and broader native editing/file-panel acceptance remain pending. [Contracts](testing/social-tools-contract.md); [batch evidence](testing/utilities-social-validation.json). Caption/line-break share one engine; thread modes have explicit counting limits rather than blanket publishing compatibility. |
 | Developer (3) | Git Command Reference, Gitignore Generator, Cron Expression Helper | Dedicated source workflows: 38 commands, 20 templates, five/six-field cron with bundled IANA zones. [Guide](DEVELOPER_WORKFLOWS.md), [contract](testing/developer-workflow-contract.md) and [75 positive/27 rejection fixtures](testing/utilities-developer-workflows.json). [Signed-candidate runtime and scoped native checks](testing/developer-workflows-validation.json) passed; final DMG acceptance pending. |
 
-Current source fixtures comprise **24 catalogues, 695 positive cases and 256 IDs**.
+Current source fixtures comprise **25 catalogues, 820 positive cases and 259 IDs**.
 The four new social-text forms retain local import, explicit Run and complete result
 copy/save. Thread results expose per-post copy and counts; Threads/Bluesky modes
 follow composer graphemes, while X, Mastodon and SMS use their declared weighted
@@ -312,8 +321,8 @@ Earlier font-failure receipts remain available. The [219-tool Mac debug build](t
 and quick verification passed; native acceptance and package delivery remain
 pending.
 
-Current source group totals are Text 71, Data 29, Developer 41, Calculators 54,
-Design 29, Security 15 and Business 17: **256**. The acceptance baseline remains
+Current source group totals are Text 71, Data 29, Developer 44, Calculators 54,
+Design 29, Security 15 and Business 17: **259**. The acceptance baseline remains
 198 Utilities plus four separately validated PDF Tools operations (**202/548**).
 The 296 IDs outside Utilities include those PDF workflows; this is not a count
 of tasks with no implementation anywhere in Polymath.
@@ -432,8 +441,9 @@ share a 64-segment path limit.
 
 - **Text:** Unicode-aware operations follow each tool's description. Sentence
   counts and sentence/title casing are mechanical estimates. Slugs do not
-  transliterate. Regex tools use Rust regex syntax, without lookaround or
-  backreferences.
+  transliterate. Text-category regex tools use Rust regex syntax, without
+  lookaround or backreferences. The separate [Regex Pattern Library](DEVELOPER_IDS_TIME.md)
+  uses JavaScript semantics in a bounded desktop worker.
 - **Unicode presentation:** Styled output changes Unicode characters, not fonts;
   rendering and screen-reader pronunciation vary. Supported-style decoding covers
   mathematical forms, circled letters/digits 0–20 and fullwidth forms. NFKC is

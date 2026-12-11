@@ -7,8 +7,8 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **256 Utilities**,
-including **58 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **259 Utilities**,
+including **61 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
@@ -16,8 +16,15 @@ No registration or headless pass alone promotes a tool to packaged acceptance.
 
 The QR/barcode batch adds six source routes with eight QR modes and five barcode
 formats; [contract](code-generators-contract.md). The current fixture corpus has
-24 sets, 695 positive cases and 256 IDs, including the Git/Cron workflow batch.
+25 sets, 820 positive cases and 259 IDs, including identifier, regex and time candidates.
 Final package acceptance remains pending.
+
+The [identifier/time receipt](developer-ids-time-validation.json) records 266
+core unit tests, nine focused UI tests, seven shared-state regressions, 52
+reviewed visual states and all 820 runtime fixtures on the signed development
+candidate. A pathological regex was stopped by the three-second worker deadline;
+cleanup and a subsequent successful operation passed. Native file-picker checks
+and release acceptance remain pending.
 
 The [Developer workflow receipt](developer-workflows-validation.json) records
 253 core unit and 34 integration tests, 12 final Developer UI tests, seven reset
@@ -219,6 +226,12 @@ not eliminate linker temporary files. The QR scanner pass recovered working
 linked executables after unstripped builds reached the reserve, then returned to
 the earlier stripped build recipe. Interrupted Cargo runs are recorded as such.
 
+The identifier/time batch reclaimed about 3 GiB using APFS filesystem compression
+of generated `.rlib`/`.rmeta` files. Every replacement retained its path, mode,
+mtime and SHA-256 content; no cache entry was deleted. The local receipt is
+`artifacts/developer-ids-time-verification/generated-cache-compression.json`.
+Compression required a verified temporary copy and was performed with no compiler
+running. Its measured saving is specific to this cache and filesystem.
 
 The [11 December storage review](mac-release-storage-plan.md) found no release
 cache and only small obsolete test artifacts; its recorded debug/cache sizes

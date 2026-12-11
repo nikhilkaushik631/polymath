@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "signed-candidate-runtime-verified-native-pending",
+  "scope": "Mac development candidate; no installed-app, DMG, Android or Windows acceptance.",
+  "registry": {
+    "registeredUtilities": 259,
+    "catalogues": 25,
+    "positiveCases": 820,
+    "acceptedInventoryBaseline": 202,
+    "inventoryTotal": 548
+  },
+  "fixtures": {
+    "path": "docs/testing/utilities-developer-ids-time.json",
+    "sha256": "834146eb92e5cae1426cf032f3fa036d85c791f97ec489cdf273d237820cc266",
+    "positiveCases": 125,
+    "rejectionCases": 46,
+    "generator": "docs/testing/developer-ids-time-goldens.py",
+    "independence": "Python integer/calendar calculations, literal expectations and independent Chromium regex observations; random IDs checked structurally."
+  },
+  "core": {
+    "status": "passed",
+    "unitPassed": 266,
+    "integrationTestsPassed": 3,
+    "receipt": "artifacts/developer-ids-time-verification/core-friendly-errors.json",
+    "scope": "All local-tools unit tests; independent identifier/time125positive+46rejection fixtures; full registry coverage. Earlier39everyday goldens also passed before final error-text-only correction."
+  },
+  "host": {
+    "status": "passed",
+    "focusedPassed": 9,
+    "ignoredCaptureTest": 1,
+    "receipt": "artifacts/developer-ids-time-verification/host-polished.json",
+    "sharedStatePassed": 7,
+    "sharedStateReceipt": "artifacts/developer-ids-time-verification/final-shared-state.json",
+    "workerLifecyclePassed": 3,
+    "workerLifecycleReceipt": "artifacts/developer-ids-time-verification/final-worker-unit.json",
+    "sharedForms": {
+      "passed": 4,
+      "ignored": 1,
+      "formsPerProfile": 259,
+      "profiles": [
+        "desktop-light",
+        "narrow-dark"
+      ],
+      "receipt": "artifacts/developer-ids-time-verification/shared-forms.json",
+      "scope": "Before final scoped checkbox outline and regex error-message polish; final focused UI tests cover changed controls."
+    },
+    "quickCheck": "artifacts/developer-ids-time-verification/quick-final.json",
+    "sourceHashes": {
+      "src/utilities_ids_time.rs": "ebff983779c41fcae4ebc78065cadffdcff3c221718f623c1e0df868e01199cc",
+      "src/utilities_ids_time_tests.rs": "654ea4e49a904a4359edbff148734dd70c929c655fb2aba165c086a1bcc44962",
+      "src/utilities.rs": "9b0b912952add26cfdac96c70ce31bd3549d526f3599fc9120a3b80e12fc0747",
+      "src/utilities_regex_worker.rs": "70c2211854f60b92b4649e8e1d6bd559b3cc1c921ca4ca017c07458e77a26fdd",
+      "src/main.rs": "e3ff5e2f4455f530d37c6bb4272fd2ea8db41bf01f3321b72eef4155b82693ad",
+      "crates/local-tools/src/developer_ids_time.rs": "a7ae8ade3ac80dcd504a90415c45588b8577fcb8378b343bb045920631e5f84f",
+      "docs/testing/utilities-developer-ids-time.json": "834146eb92e5cae1426cf032f3fa036d85c791f97ec489cdf273d237820cc266"
+    }
+  },
+  "visual": {
+    "status": "passed-scoped-review",
+    "uniqueStates": 52,
+    "finalTargetedCaptures": 12,
+    "retainedUnaffectedStates": 40,
+    "receipt": "artifacts/developer-ids-time-verification/visual-review-summary.json",
+    "scope": "Original native component UI at125% in four desktop/narrow light/dark profiles; not OS-input or screen-reader acceptance."
+  },
+  "runtime": {
+    "status": "passed",
+    "passedCases": 820,
+    "uniqueTools": 259,
+    "catalogues": 25,
+    "receipt": "artifacts/developer-ids-time-verification/runtime/run-hf0nbajt/report.json",
+    "sha256": "8e37bf3895fcc3ba6fd78e4ea126b349e2acf2ab009666f9b8f4c334c4e29fa7"
+  },
+  "regexIsolation": {
+    "status": "passed",
+    "receipt": "artifacts/developer-ids-time-verification/regex-runtime/run-b5y6igvs/report.json",
+    "malformedError": true,
+    "realEngineParentTimeoutSeconds": 3.148,
+    "subsequentRecovery": true,
+    "ownedChildrenReaped": true,
+    "limitation": "Deadline/process isolation, not an OS memory quota or sandbox."
+  },
+  "nativeInputs": {
+    "status": "pending-Mac-idle-availability",
+    "harness": "tests/developer_ids_time_native.py",
+    "scope": "Planned native Generate/Copy/Save/cancel/reopen, regex edits/import and forward/reverse date actions; not yet run."
+  },
+  "signedCandidate": {
+    "status": "signed-and-strictly-verified",
+    "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+    "version": "0.9.3",
+    "build": "71",
+    "sha256": "8e37bf3895fcc3ba6fd78e4ea126b349e2acf2ab009666f9b8f4c334c4e29fa7",
+    "localSigningNotNotarization": true,
+    "freeAfterBytes": 4645617664
+  },
+  "dmg": "pending",
+  "priorAttempts": {
+    "storageInterrupted": [
+      "artifacts/developer-ids-time-verification/host-tests.json",
+      "artifacts/developer-ids-time-verification/host-retry.json",
+      "artifacts/developer-ids-time-verification/host-corrected.json",
+      "artifacts/developer-ids-time-verification/host-checkbox.json"
+    ],
+    "failedLayout": [
+      "artifacts/developer-ids-time-verification/host-direct.json",
+      "artifacts/developer-ids-time-verification/host-corrected-direct.json",
+      "artifacts/developer-ids-time-verification/host-compressed-cache.json",
+      "artifacts/developer-ids-time-verification/visual-before-fix.json"
+    ],
+    "note": "Interrupted Cargo runs remain failures even when their completed executable was separately tested. All failure evidence retained."
+  },
+  "corrections": [
+    "Serialize JavaScript regex literals without double-escaping existing escapes.",
+    "Keep explicit timezone offset colons and reject ignored civil offsets, bracket annotations and leap seconds.",
+    "Remove zero-width centered checkbox allocations and wrap flag widgets directly.",
+    "Add visible light/dark checkbox outlines and useful error messages without engine stack traces."
+  ],
+  "storage": {
+    "reserveBytes": 3221225472,
+    "freeAfterBytes": 5377839104,
+    "compressionReceipt": "artifacts/developer-ids-time-verification/generated-cache-compression.json",
+    "compressionScope": "157 generated rlib/rmeta files compressed losslessly; SHA-256, mode, mtime and paths preserved. Measured roughly 3 GiB reclaimed; no cache entry removed.",
+    "cleanupReceipts": [
+      "artifacts/developer-ids-time-verification/storage-recovery.json",
+      "artifacts/developer-ids-time-verification/completed-tests-retired.json",
+      "artifacts/developer-ids-time-verification/unsigned-app-retired.json"
+    ],
+    "retained": "Signed candidate, shared engine/dependency cache, installed apps, delivered DMG/APK and voice/model runtimes."
+  },
+  "limitations": [
+    "Custom Nano alphabets are not implemented; hydrated reference had no corresponding control.",
+    "Regex Android worker execution remains unsupported; Mac first.",
+    "No Windows/Android/native-picker/installer acceptance for this batch yet.",
+    "Final release security audit remains pending.",
+    "Source registration and fixture coverage do not promote the 202/548 accepted baseline."
+  ]
+}

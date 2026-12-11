@@ -2,8 +2,17 @@
 
 ## Scope and status
 
-The current source adds three [Developer workflows](DEVELOPER_WORKFLOWS.md):
-Git command reference, Gitignore generator and Cron helper. The registry now has
+The current source adds [identifier, regex and timestamp workspaces](DEVELOPER_IDS_TIME.md).
+The registry has **259 IDs**, with **820 positive cases in 25 catalogues**.
+The signed development candidate passed all 820 runtime cases, 266 core unit
+tests, nine focused UI tests, seven shared-state regressions and scoped review
+of 52 visual states. Actual regex timeout, child cleanup and recovery passed.
+See the [verification record](testing/developer-ids-time-validation.json).
+Native file-picker checks and release installer delivery remain pending. The
+accepted baseline stays **202/548**.
+
+The preceding source batch added three [Developer workflows](DEVELOPER_WORKFLOWS.md):
+Git command reference, Gitignore generator and Cron helper. That registry had
 **256 IDs**, with **695 positive cases in 24 catalogues**. All 695 cases passed
 on the signed development candidate, together with focused native editing, copy,
 save and reopen checks. See the [verification record](testing/developer-workflows-validation.json);
@@ -139,7 +148,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **58 additional tools are registered in source (256 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner and three Git/Cron workflows.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **61 additional tools are registered in source (259 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows and three identifier/regex/time tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -233,13 +242,13 @@ establishes complete cross-platform parity or a delivered installer/APK.
 | implemented, core + scoped Mac passed; acceptance incomplete | 10 | Core tests and one documented Mac case per tool passed, with narrow light/dark form review and outer scrolling; see the [latest-form receipt](testing/utilities-198-native-receipt.json). |
 | implemented, core passed; acceptance incomplete | 188 | Core checks passed. The [earlier representative Mac receipt](testing/utilities-native-receipt.json) and [file-panel receipt](testing/utilities-files-native-receipt.json) cover selected workflows, not all 188 forms. |
 | implemented, focused + scoped Mac passed; acceptance incomplete | 4 | PDF Tools batch: extraction subsets, geometry, fixed date, lossless WebP. Combined-app compilation, 123 focused tests and a full scoped Mac native sequence passed; [broader acceptance and packages remain pending](testing/pdf-tools-batch-validation.md). |
-| implemented source; acceptance pending | 58 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner plus three Git/Cron workflows; registered source, with validation recorded per batch, excluded from the completed baseline. |
+| implemented source; acceptance pending | 61 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner plus three Git/Cron workflows and three identifier/regex/time tools; registered source, with validation recorded per batch, excluded from the completed baseline. |
 | existing capability / unverified | 180 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 108 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 105 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 58 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 41, Calculators 54, Design 29, Security 15 and Business 17 (256 total).
+All 198 baseline IDs and 61 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 44, Calculators 54, Design 29, Security 15 and Business 17 (259 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -345,15 +354,15 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **256 Utilities source registrations**, including 58 candidates.
-It does not increase the completed 202/548 baseline. The 292 IDs outside Utilities
+This table counts the **259 Utilities source registrations**, including 61 candidates.
+It does not increase the completed 202/548 baseline. The 289 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
 | --- | ---: | ---: | ---: | --- |
 | Text | 61 | 53 | 8 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
-| Developer | 91 | 69 | 22 | Utilities / Reader |
+| Developer | 91 | 72 | 19 | Utilities / Reader |
 | Utilities | 79 | 63 | 16 | Utilities |
 | Design | 33 | 22 | 11 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
@@ -363,7 +372,7 @@ include the four validated PDF tools and other existing editor capabilities.
 | Files | 12 | 0 | 12 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **256** | **292** | |
+| **Total** | **548** | **259** | **289** | |
 
 ## Per-tool ledger
 
@@ -528,12 +537,12 @@ in this pass.
 | Mock Data Generator<br>`mock-data-generator` | Utilities | planned | No standalone Mock Data Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Mock JSON Generator<br>`mock-json` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/mock_data.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Morse Code Translator<br>`morse-code` | Utilities | implemented source; acceptance pending | Registered in the 212-tool debug candidate; core/shared UI checks and all 25 codec host cases passed. [Contracts and limits](testing/next-local-tools-batch.md); native/package acceptance pending. |
-| Nano ID Generator<br>`nanoid-generator` | Utilities | planned | No standalone Nano ID Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Nano ID Generator<br>`nanoid-generator` | Utilities | source candidate | [Native workflow](DEVELOPER_IDS_TIME.md) and [behavior contract](testing/developer-ids-time-contract.md); core, UI and platform evidence tracked separately. |
 | Query String Builder<br>`query-string-builder` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Query String Parser<br>`query-string-parser` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Regex Escape<br>`regex-escape` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Regex Match Extractor<br>`regex-match-extractor` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| Regex Patterns<br>`regex-library` | Utilities | planned | No standalone Regex Patterns workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Regex Patterns<br>`regex-library` | Utilities | source candidate | [Native workflow](DEVELOPER_IDS_TIME.md) and [behavior contract](testing/developer-ids-time-contract.md); core, UI and platform evidence tracked separately. |
 | Regex Splitter<br>`regex-splitter` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Regex Tester<br>`regex-tester` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | ROT13<br>`rot13` | Utilities | implemented source; acceptance pending | Registered in the 212-tool debug candidate; core/shared UI checks and all 25 codec host cases passed. [Contracts and limits](testing/next-local-tools-batch.md); native/package acceptance pending. |
@@ -549,7 +558,7 @@ in this pass.
 | Text ⇄ Binary<br>`binary-converter` | Utilities | implemented source; acceptance pending | Registered in the 212-tool debug candidate; core/shared UI checks and all 25 codec host cases passed. [Contracts and limits](testing/next-local-tools-batch.md); native/package acceptance pending. |
 | Text ⇄ Octal<br>`octal-converter` | Utilities | implemented source; acceptance pending | Registered in the 212-tool debug candidate; core/shared UI checks and all 25 codec host cases passed. [Contracts and limits](testing/next-local-tools-batch.md); native/package acceptance pending. |
 | Text ⇄ Unicode Code Points<br>`code-point-converter` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| Timestamp Converter<br>`timestamp-converter` | Utilities | planned | No standalone Timestamp Converter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Timestamp Converter<br>`timestamp-converter` | Utilities | source candidate | [Native workflow](DEVELOPER_IDS_TIME.md) and [behavior contract](testing/developer-ids-time-contract.md); core, UI and platform evidence tracked separately. |
 | Unicode Character Inspector<br>`unicode-inspector` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Unicode Escape Converter<br>`unicode-converter` | Utilities | implemented source; acceptance pending | Registered in the 212-tool debug candidate; core/shared UI checks and all 25 codec host cases passed. [Contracts and limits](testing/next-local-tools-batch.md); native/package acceptance pending. |
 | URL Cleaner<br>`url-cleaner` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |

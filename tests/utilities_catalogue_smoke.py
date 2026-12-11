@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 695 shared positive cases / 256 Utilities IDs in one Mac candidate.
+"""Exercise all 820 shared positive cases / 259 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -30,10 +30,10 @@ CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time",
 )
-EXPECTED_CASES = 695
-EXPECTED_TOOLS = 256
+EXPECTED_CASES = 820
+EXPECTED_TOOLS = 259
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -118,6 +118,7 @@ def expectation(case, catalogue):
             shapes = {
                 "exact": {"text", "extension"}, "json": {"value"},
                 "json_fields": {"fields"}, "random_lines": {"count", "length", "alphabet"},
+                "identifier_batch": {"fields"},
                 "encoded_lines": {"count", "bytes", "encoding"}, "uuid": {"count"},
                 "aes_envelope": {"plaintext", "decoded_bytes"}, "one_of": {"values"},
             }
@@ -125,7 +126,7 @@ def expectation(case, catalogue):
             require(not set(value) - shapes[kind] - {"type", "kind"}, "Unsupported nested expectation")
             required = shapes[kind] - ({"extension"} if kind == "exact" else set())
             require(required <= set(value), "Missing nested assertion")
-            extension = extension or value.get("extension") or ("json" if kind in ("json", "json_fields") else "txt")
+            extension = extension or value.get("extension") or ("json" if kind in ("json", "json_fields", "identifier_batch") else "txt")
             checks.append((kind, value))
     for key, kind in (("expectedEquals", "exact"), ("expectedJson", "json_value"),
                       ("expectedFields", "fields"), ("expectedContains", "contains"),
@@ -225,6 +226,30 @@ def check_output(record, state, roundtrip):
             require(type(actual.get("total")) is int and actual["total"] == sum(rolls), "Dice total mismatch")
         elif kind == "one_of":
             require(text in expected["values"], "Output not among documented alternatives")
+        elif kind == "identifier_batch":
+            actual = strict_json(text)
+            spec = expected["fields"]
+            ids = actual.get("ids")
+            require(isinstance(ids, list) and len(ids) == spec["count"], "Identifier count mismatch")
+            require(actual.get("mode") == spec["mode"], "Identifier mode mismatch")
+            require(all(isinstance(item, str) for item in ids), "Identifier must be text")
+            require(actual.get("text") == "\n".join(ids), "Identifier Copy text mismatch")
+            for item in ids:
+                if spec["mode"] == "Nano ID":
+                    require(len(item) == spec["length"] and re.fullmatch(r"[A-Za-z0-9_-]+", item), "Nano ID shape mismatch")
+                    continue
+                braces = spec.get("braces", False)
+                require(item.startswith("{") == braces and item.endswith("}") == braces, "UUID braces mismatch")
+                raw = item[1:-1] if braces else item
+                hyphens = spec.get("hyphens", True)
+                pattern = r"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}" if hyphens else r"[0-9A-Fa-f]{32}"
+                require(re.fullmatch(pattern, raw), "UUID shape mismatch")
+                require(raw == (raw.upper() if spec.get("uppercase", False) else raw.lower()), "UUID case mismatch")
+                encoded = bytes.fromhex(raw.replace("-", ""))
+                version = 7 if spec["mode"] == "UUID v7" else 4
+                require(encoded[6] >> 4 == version and encoded[8] & 0xc0 == 0x80, "UUID version/variant mismatch")
+                if version == 7:
+                    require(str(int.from_bytes(encoded[:6], "big")) == spec["unixMilliseconds"], "UUID timestamp mismatch")
         elif kind == "random_lines":
             for line in lines(text, expected["count"]):
                 require(len(line) == expected["length"] and all(c in expected["alphabet"] for c in line), "Random output structure mismatch")

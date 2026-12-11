@@ -10183,6 +10183,7 @@ dependencies = [
  "aes-gcm",
  "barcoders",
  "base64 0.22.1",
+ "boa_engine",
  "craft-sniff 0.1.0",
  "csv",
  "encoding_rs",

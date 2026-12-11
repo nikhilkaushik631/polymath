@@ -278,7 +278,7 @@ should appear as decoration or automatically populated content.
 
 ### General tool library
 
-The current egui source exposes **242 registered utilities** through a native tool
+The current egui source exposes **259 registered utilities** through a native tool
 library. On desktop, use a **212-point navigation rail** for Overview, Favorites,
 Recently used and the seven categories. The main area shows either the overview,
 a filtered category/search directory, or the selected tool form; avoid a second
@@ -310,7 +310,7 @@ all whitespace-separated tokens against tool names, IDs, descriptions and
 categories, ignoring case. Keep category, favorites and recent filters visible,
 with Clear filters and an explanatory empty state. Files & media links open the
 existing PDF Tools, Images, Video and Compress workspaces; they are not duplicate
-utility implementations or additional items in the 242-tool count.
+utility implementations or additional items in the 259-tool count.
 
 The selected tool has a compact icon/title header and a short description.
 On wide, tall desktop windows, that header spans both panes so Input and Result
@@ -378,7 +378,7 @@ unsaved work. Persist only favorites and recent IDs, never text, results,
 credentials or secret options.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**; the additional 48 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
+(202/548)**; the additional 61 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
 [Utilities](docs/UTILITIES.md) for current evidence; installer, APK and physical-device
 acceptance remain separate.
 
