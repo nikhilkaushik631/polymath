@@ -1,5 +1,16 @@
 # Polymath asset attribution
 
+## Developer reference data
+
+The local Developer reference tools include IANA protocol registry facts under
+CC0 and extension associations from the MIT-licensed `mime-db` dataset at commit
+`ba120a7f71bc8ab7d5299e88c0049063239029a7`. Original explanatory text and examples
+are maintained separately from those registries. The [source manifest](docs/testing/developer-reference-sources.json)
+records retrieval URLs, versions, transformations and hashes. Candidate packages
+include that provenance and the unmodified `LICENSE-mime-db` text. File signature
+inspection uses the existing MIT OR Apache-2.0 `craft-sniff` engine; a recognized
+signature does not validate or decode a complete file.
+
 ## Animation codec
 
 The GIF tools use `craft-gif` from the local Storytold craft-libs checkout,

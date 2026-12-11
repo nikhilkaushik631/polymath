@@ -210,6 +210,8 @@ reading actions. Validate 320, 360, 390 and 412 point portrait widths.
 
 ## Utilities workspace
 
+Developer references use compact query/filter controls above full-width, structured entries. Keep the first matching entry and its primary Copy action visible at desktop scale. Place Entries/JSON alongside full-result Copy/Save in one wrapping toolbar; details use aligned labels, selectable values and compact trailing Copy controls. Narrow layouts stack fields and scroll in one outer region. Distinguish file-content evidence, confidence and filename hints; never present a prefix signature as whole-file validation.
+
 ### Original Polymath direction
 
 Treat external tool catalogues as capability inventories only. The Utilities
@@ -376,7 +378,7 @@ unsaved work. Persist only favorites and recent IDs, never text, results,
 credentials or secret options.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**; the additional 44 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
+(202/548)**; the additional 48 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
 [Utilities](docs/UTILITIES.md) for current evidence; installer, APK and physical-device
 acceptance remain separate.
 

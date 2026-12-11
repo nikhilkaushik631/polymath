@@ -15,7 +15,8 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations; four new integrations in source with validation pending |
-| Utilities | [Utilities](UTILITIES.md) | 242 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| Utilities | [Utilities](UTILITIES.md) | 246 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| Developer references | [Reference desk](DEVELOPER_REFERENCES.md) | Offline ASCII, HTTP status/header and MIME lookup; bounded file-type inspection |
 | Business documents | [Business documents](BUSINESS_DOCUMENTS.md) | Ten desktop document workflow candidates; editable drafts, decimal calculations, Writer/PDF export and pending acceptance |
 | Tool rollout | [Implementation and test tracker](TOOLS_PROGRESS.md) | All 548 tools, workspace placement, progress and executable test examples |
 | Build storage | [Build storage](BUILD_STORAGE.md) | Current internal Mac cache, disk limits and retained inactive SSD cache |
@@ -26,7 +27,7 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Images | [Images](IMAGES.md) | Local photo library and non-destructive edits |
 | Media | [Media](MEDIA.md) | Local audio/video player, supported codecs and open-source options |
 | Video editor | [Video editor](VIDEO_EDITOR.md) | Trim and arrange clips, manage audio, compress and export an MP4 |
-| Media tools | [Media tools](MEDIA_TOOLS.md) | Seven desktop tool candidates: trim, remove sound, extract, join, adjust volume and inspect; separate from the timeline |
+| Media tools | [Media tools](MEDIA_TOOLS.md) | 36 desktop source candidates for audio/video transforms, inspection and frame extraction; separate from the timeline |
 | Compress | [Compress](COMPRESSION.md) | Batch PDF, Office, image, audio and video compression |
 | Whiteboard | [Whiteboard](WHITEBOARD.md) | Draw, handwrite, arrange shapes and notes, place images, and export SVG |
 | Voice | [Voice](VOICE.md) | Dictation, Indian-language choices, PDF narration |

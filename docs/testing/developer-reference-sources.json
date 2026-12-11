@@ -1,0 +1,202 @@
+{
+  "retrievedDate": "2026-12-11",
+  "sources": [
+    {
+      "url": "https://www.iana.org/assignments/http-status-codes/http-status-codes.xml",
+      "path": "crates/local-tools/data/developer-references/http-status-codes.xml",
+      "bytes": 13278,
+      "sha256": "f7a65ccffd2e1ba7019971ff674eb0f8418640d076c422fc909be78e4e2c42df"
+    },
+    {
+      "url": "https://www.iana.org/assignments/http-fields/http-fields.xml",
+      "path": "crates/local-tools/data/developer-references/http-fields.xml",
+      "bytes": 66527,
+      "sha256": "a279742590892cdb58177f7928d57f2577d3a3b898cd86eb0b26aa9c4f5ec096"
+    },
+    {
+      "url": "https://www.iana.org/assignments/media-types/media-types.xml",
+      "path": "crates/local-tools/data/developer-references/media-types.xml",
+      "bytes": 622251,
+      "sha256": "ab248eb0ff9d77c672faaeac3e9d360b38082d3927a844f6eba7bfd711ae0d88"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jshttp/mime-db/ba120a7f71bc8ab7d5299e88c0049063239029a7/db.json",
+      "path": "crates/local-tools/data/developer-references/mime-db.json",
+      "bytes": 209696,
+      "sha256": "63217b4e2a6816c23a8c025b953b3f78993cc85c7253e395a07de3200f659d42"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jshttp/mime-db/ba120a7f71bc8ab7d5299e88c0049063239029a7/LICENSE",
+      "path": "crates/local-tools/data/developer-references/LICENSE-mime-db",
+      "bytes": 1172,
+      "sha256": "cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b"
+    }
+  ],
+  "registryUpdated": {
+    "http-status-codes": "2026-12-08",
+    "http-fields": "2026-11-02",
+    "media-types": "2026-12-10"
+  },
+  "mimeDbCommit": "ba120a7f71bc8ab7d5299e88c0049063239029a7",
+  "counts": {
+    "httpStatuses": 64,
+    "httpHeaders": 264,
+    "mediaTypes": 2757,
+    "commonHeaderDescriptions": 59,
+    "commonMimeDescriptions": 88
+  },
+  "normalization": "Full IANA registry facts, excluding all unassigned status rows; normalized MIME union with pinned mime-db extension associations and one confirmed .py convention. No reference-site implementation or design copied. IANA spelling is retained; consumers compare media types case-insensitively. Historical mime-db source attribution does not imply current IANA membership.",
+  "licensing": {
+    "iana": "CC0-1.0, https://www.iana.org/help/licensing-terms",
+    "mimeDb": "MIT; retain LICENSE-mime-db in app distribution",
+    "supplements": "Original Polymath descriptions/examples, MIT OR Apache-2.0"
+  },
+  "normalized": [
+    {
+      "path": "crates/local-tools/data/developer-references/README.md",
+      "bytes": 2376,
+      "sha256": "9caaa7b88ed2ffbb74e97e7b1a84084b8799383147b151bbf527d67e6fe37c9a"
+    },
+    {
+      "path": "crates/local-tools/data/developer-references/http-headers.json",
+      "bytes": 92369,
+      "sha256": "3f73bf40bb6dfabf9ec40a0843b42cb5a6786dd33ad1afdd88d841cbeb3f96ba"
+    },
+    {
+      "path": "crates/local-tools/data/developer-references/http-status.json",
+      "bytes": 19604,
+      "sha256": "cfcdfd9c83f75823e88de199a5bc75bd568d1a8261a7dae095b45703599a65b4"
+    },
+    {
+      "path": "crates/local-tools/data/developer-references/mime-types.json",
+      "bytes": 778283,
+      "sha256": "dee6a927b9b2aaad4998d58c19b7a078f3ea8707974e797fc77f56facab1ab46"
+    },
+    {
+      "path": "crates/local-tools/data/developer-references/normalize.py",
+      "bytes": 4915,
+      "sha256": "e71195b0e5a3ba04c0e7102133a9c89c41b322df21c0f60968c3ba383286a75e"
+    },
+    {
+      "path": "crates/local-tools/data/developer-references/supplements.json",
+      "bytes": 22649,
+      "sha256": "c09c5687e50317952d16802c4df9dde7b5872369c25832bc37ec5ade77d96b21"
+    }
+  ],
+  "additionalFactSources": [
+    {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.0/Lib/mimetypes.py",
+      "fact": ".py maps to text/x-python; no source code copied"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc20.html",
+      "fact": "Standard seven-bit ASCII code assignments"
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/",
+      "fact": "Idempotency-Key remains a proposed HTTP field in draft-09 at observation"
+    }
+  ],
+  "observedReferenceControls": {
+    "date": "2026-12-11",
+    "method": "Rendered DOM in isolated Chrome context; synthetic browser File/DataTransfer probes; clipboard intercepted only within owned page context, restored after probes. No reference source code copied.",
+    "ascii-table": {
+      "url": "https://jellykit.site/tools/ascii-table/",
+      "entries": 128,
+      "filters": [
+        "All",
+        "Control",
+        "Letters",
+        "Symbols",
+        "Digits"
+      ],
+      "search": "Character, number, name; explicit hex observed; prefixed binary/octal not observed",
+      "copy": "Printable character, including literal space; no control-row copy observed"
+    },
+    "http-status": {
+      "url": "https://jellykit.site/tools/http-status/",
+      "entries": 60,
+      "filters": [
+        "All",
+        "1xx",
+        "2xx",
+        "3xx",
+        "4xx",
+        "5xx"
+      ],
+      "entryFields": [
+        "code",
+        "phrase",
+        "description"
+      ]
+    },
+    "http-headers-reference": {
+      "url": "https://jellykit.site/tools/http-headers-reference/",
+      "entries": 59,
+      "filters": [
+        "All",
+        "Request",
+        "Caching",
+        "General",
+        "Response",
+        "Representation",
+        "Security",
+        "CORS",
+        "Proxy"
+      ],
+      "copy": "Complete Name: example-value"
+    },
+    "mime-lookup": {
+      "url": "https://jellykit.site/tools/mime-lookup/",
+      "extensionRows": 105,
+      "search": "extension, MIME type or description",
+      "copy": "MIME type",
+      "fileDrop": true,
+      "contentProbeRecognized": [
+        "PNG",
+        "JPEG",
+        "GIF",
+        "WebP",
+        "PDF",
+        "JSON",
+        "XML",
+        "SVG",
+        "HTML",
+        "WAV",
+        "FLAC",
+        "Ogg",
+        "MP3 via ID3",
+        "TIFF",
+        "BMP",
+        "WOFF",
+        "WOFF2",
+        "MP4/isom",
+        "AVIF"
+      ],
+      "contentProbeUnrecognized": [
+        "gzip header",
+        "WASM header"
+      ],
+      "zipFamily": "minimal DOCX and EPUB package markers, renamed .bin, both reported application/zip",
+      "mismatch": "Browser MIME hint sometimes replaced detected MIME despite accurate content label; this ambiguity must not be copied.",
+      "unknown": [
+        "size ceiling",
+        "complete signature support",
+        "read budget",
+        "library identity",
+        "unobserved download behavior"
+      ]
+    }
+  },
+  "validation": {
+    "offlineNormalizationReproducible": true,
+    "rawSourceHashesMatched": true,
+    "normalizedIdentifiersUnique": true,
+    "totalDataBytes": 1833120,
+    "note": "Data integrity checks, not application execution or UI acceptance.",
+    "mimeCaseInsensitiveUnique": true,
+    "mimeMixedCaseOfficialSpellingsRetained": 223,
+    "mimeDbExtensionAssociationsAllRetained": true,
+    "mimeSourceLabelsDistinguishCurrentIana": true
+  }
+}

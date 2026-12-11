@@ -1448,21 +1448,36 @@ impl eframe::App for Polymath {
         } else {
             std::mem::take(&mut raw.dropped_files)
         };
-        for f in host_drops {
-            if let Some(path) = f.path().to_str() {
-                let result = if self.active == Workspace::Images && self.image_tools_are_visible() {
-                    self.add_image_tool_paths(vec![path.into()])
-                } else if self.active == Workspace::Video && self.media_tools_are_visible() {
-                    self.add_media_tool_paths(vec![path.into()])
-                } else if self.active == Workspace::Compress {
-                    self.compressor.add(std::path::PathBuf::from(path))
-                } else if self.active == Workspace::Whiteboard {
-                    self.whiteboard.add_image_path(std::path::Path::new(path))
-                } else {
-                    self.open(path, ctx).map(|_| ())
-                };
-                if let Err(error) = result {
-                    self.notice = Some(error);
+        if self.active == Workspace::Utilities && self.utilities.mime_file_target_active() {
+            let result = match host_drops.as_slice() {
+                [] => Ok(()),
+                [file] => self
+                    .utilities
+                    .accept_mime_file(ctx, file.path().to_path_buf()),
+                _ => Err("Drop one file at a time to inspect its content type.".into()),
+            };
+            if let Err(error) = result {
+                self.notice = Some(error);
+            }
+        } else {
+            for f in host_drops {
+                if let Some(path) = f.path().to_str() {
+                    let result = if self.active == Workspace::Images
+                        && self.image_tools_are_visible()
+                    {
+                        self.add_image_tool_paths(vec![path.into()])
+                    } else if self.active == Workspace::Video && self.media_tools_are_visible() {
+                        self.add_media_tool_paths(vec![path.into()])
+                    } else if self.active == Workspace::Compress {
+                        self.compressor.add(std::path::PathBuf::from(path))
+                    } else if self.active == Workspace::Whiteboard {
+                        self.whiteboard.add_image_path(std::path::Path::new(path))
+                    } else {
+                        self.open(path, ctx).map(|_| ())
+                    };
+                    if let Err(error) = result {
+                        self.notice = Some(error);
+                    }
                 }
             }
         }
@@ -3068,6 +3083,61 @@ mod tests {
                     .is_none()
             );
         }
+    }
+
+    #[test]
+    fn reference_mime_drop_routes_to_inspection_and_multiple_files_are_atomic() {
+        #[derive(Debug)]
+        struct HeaderOnlyDrop(std::path::PathBuf);
+        impl egui::DroppedFile for HeaderOnlyDrop {
+            fn path(&self) -> &std::path::Path {
+                &self.0
+            }
+            fn bytes(&self) -> Result<Vec<u8>, String> {
+                panic!("MIME inspection must not request whole dropped-file bytes")
+            }
+        }
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx);
+        app.activate(Workspace::Utilities, &ctx);
+        app.utilities.select("mime-lookup").unwrap();
+        let mut raw = egui::RawInput::default();
+        raw.dropped_files = vec![
+            std::sync::Arc::new(HeaderOnlyDrop("/synthetic/a.pdf".into())),
+            std::sync::Arc::new(HeaderOnlyDrop("/synthetic/b.pdf".into())),
+        ];
+        eframe::App::raw_input_hook(&mut app, &ctx, &mut raw);
+        assert!(raw.dropped_files.is_empty());
+        assert!(!app.utilities.is_busy());
+        assert!(app.notice.as_deref().unwrap().contains("one file"));
+        assert!(app.reader.active.is_none());
+        assert_eq!(app.active, Workspace::Utilities);
+
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!(
+            "polymath-reference-drop-{}-{stamp}.txt",
+            std::process::id()
+        ));
+        std::fs::write(&path, b"%PDF-1.7\n").unwrap();
+        raw.dropped_files = vec![std::sync::Arc::new(HeaderOnlyDrop(path.clone()))];
+        eframe::App::raw_input_hook(&mut app, &ctx, &mut raw);
+        let start = std::time::Instant::now();
+        while app.utilities.is_busy() {
+            app.utilities.tick(&ctx);
+            assert!(start.elapsed() < std::time::Duration::from_secs(5));
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        std::fs::remove_file(path).unwrap();
+        let state = app.utilities.inspect();
+        assert!(state["error"].is_null(), "{state}");
+        let result: serde_json::Value =
+            serde_json::from_str(state["output"].as_str().unwrap()).unwrap();
+        assert_eq!(result["detection"]["mediaType"], "application/pdf");
+        assert!(app.reader.active.is_none());
+        assert_eq!(app.active, Workspace::Utilities);
     }
 
     #[test]

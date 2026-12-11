@@ -7,14 +7,20 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **242 Utilities**,
-including **44 additional source candidates**, plus 41 separately tracked image
-tasks, seven Media tool candidates and ten Business Documents source types. See the current
+198 Utilities and four PDF operations. Current source registers **246 Utilities**,
+including **48 additional source candidates**, plus 41 separately tracked image
+tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
 No registration or headless pass alone promotes a tool to packaged acceptance.
 
-The latest [Social and shared UI receipt](utilities-social-validation.json)
+The [Developer reference receipt](developer-references-validation.json) records
+246 IDs and 553 passing runtime cases on the signed development app, 231 core
+unit tests, 20 integration tests and 16 focused host tests. Four native
+query/search/copy/save/reopen workflows passed; light/dark forms were reviewed.
+These are scoped development checks, not final installer acceptance.
+
+The earlier [Social and shared UI receipt](utilities-social-validation.json)
 records 209 core unit tests, 15 integration tests and 86 host UI tests, including
 242-form execution sweeps in desktop and narrow layouts. The catalogue contains
 20 fixture sets, 513 positive cases and 242 IDs. GPU inspection found a collapsed

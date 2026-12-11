@@ -13,6 +13,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-everyday-helpers.json"),
         include_str!("../docs/testing/utilities-markup-tools.json"),
         include_str!("../docs/testing/utilities-social-tools.json"),
+        include_str!("../docs/testing/utilities-developer-references.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -46,7 +47,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        242,
+        246,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -128,9 +129,9 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             )
             .expect("bounded fixture");
         harness.run_steps(4);
-        visible_control(&mut harness, Role::Button, "Run tool");
+        visible_control(&mut harness, Role::Button, run_label(&id));
         harness
-            .get_by_role_and_label(Role::Button, "Run tool")
+            .get_by_role_and_label(Role::Button, run_label(&id))
             .click();
         harness.run_steps(1);
         finish_job(&mut harness);
@@ -159,6 +160,11 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
                 "Code"
             };
             harness.get_by_label(label).click();
+            harness.run_steps(3);
+        }
+        if reference::supports(&id) {
+            visible_control(&mut harness, Role::Button, "JSON");
+            harness.get_by_role_and_label(Role::Button, "JSON").click();
             harness.run_steps(3);
         }
         harness

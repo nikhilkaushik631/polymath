@@ -35,10 +35,15 @@ GPU images, six native dashboard captures, and four native form captures across
 three tools. Five native Run clicks passed in total, including the dashboard
 workflow. The Mac development build passed; no new DMG or APK was delivered.
 
+The four [Developer reference tools](DEVELOPER_REFERENCES.md) use a compact full-width
+query/filter/results layout. The signed 0.9.3/build71 development candidate passed
+all 553 runtime cases across 246 Utilities. Their [verification record](testing/developer-references-validation.json)
+tracks core checks, first-result visibility, scoped native actions and release gates.
+
 ## Availability and rollout
 
-The current egui source registers **242 native Rust utilities**. The detailed
-catalogue below records the 198-tool acceptance baseline; 44 additional
+The current egui source registers **246 native Rust utilities**. The detailed
+catalogue below records the 198-tool acceptance baseline; 48 additional
 source candidates are listed separately below, as of 11 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
@@ -49,13 +54,13 @@ sensitive-copy metadata and whole-host save/reopen checks also passed. Native Ut
 The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 242 source tool IDs match the 548-item reference inventory: **306 IDs remain outside
+All 246 source tool IDs match the 548-item reference inventory: **302 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
 before it counts in this catalogue.
 
-The following tables describe the **198-tool baseline**, before the 44 candidates.
+The following tables describe the **198-tool baseline**, before the 48 candidates.
 
 | Registry group | Baseline implementations |
 | --- | ---: |
@@ -68,7 +73,7 @@ The following tables describe the **198-tool baseline**, before the 44 candidate
 | Business | 10 |
 | **Total** | **198** |
 
-The inventory IDs outside the **current 242-tool source registry**, grouped by
+The inventory IDs outside the **current 246-tool source registry**, grouped by
 their original primary category, are:
 
 | Category | Not in this registry |
@@ -76,7 +81,7 @@ their original primary category, are:
 | Business | 10 |
 | Data | 4 |
 | Design | 11 |
-| Developer | 29 |
+| Developer | 25 |
 | Files | 12 |
 | Images | 86 |
 | Media | 40 |
@@ -85,9 +90,9 @@ their original primary category, are:
 | Social | 13 |
 | Text | 8 |
 | Utilities | 23 |
-| **Total** | **306** |
+| **Total** | **302** |
 
-### Additional source candidates (44)
+### Additional source candidates (48)
 
 These use the existing Utilities workspace; no new installer or completed count
 is claimed. Design previews use local generated content and CSS. Text codecs
@@ -102,9 +107,10 @@ and Business calculators use bounded Rust operations without a runtime download.
 | Developer (6) | cURL, fetch, Axios, HTTPie generators; GitHub URL parser; URL cleaner | Registered; [232-tool core suite](testing/utilities-232-core-receipt.json) passed. Generated snippets are text only; [headless form checks](testing/utilities-232-ui-receipt.json) passed; native/package acceptance pending. [Fields, quoting and limits](testing/next-request-tools-batch.md). |
 | Calculators (4) | Calendar age, amount in words, clock/duration arithmetic, supplied-rate tax | Registered source candidates; [integrated core/UI/GPU and Mac debug checks](testing/utilities-236-integration-receipt.json) passed. Native export/reopen and package validation remain pending. [Contracts and bounds](testing/next-everyday-helpers-batch.md); [39 fixtures](testing/utilities-everyday-helpers.json). |
 | Text (2) | Markdown Link Extractor; HTML to plain text (`strip-html-tags`) | Registered source candidates. Final locked, offline core run: 190 unit and 11 integration tests passed, including [40 positive goldens and nine rejection cases](testing/utilities-markup-tools.json). Final focused host checks passed 78 tests; four GPU cases/12 reviewed images and all 443 runtime cases across 238 IDs passed. Two native Run clicks passed with API-populated fixtures; both captures reviewed. A later [scoped native file follow-up](testing/utilities-markup-files-validation.json) passed eight checks, with a system-font-disabled emoji rendering limitation. Broader native editing, packaging and audit remain pending; [original validation record](testing/utilities-markup-validation.json). |
+| Developer (4) | ASCII Table, HTTP Status Codes, HTTP Headers Reference, MIME Type Lookup | Native structured references with independent query/byte-signature checks. MIME inspection reads a bounded prefix and never trusts filename hints as content detection. [User guide](DEVELOPER_REFERENCES.md); [contract and evidence scope](testing/developer-reference-contract.md). |
 | Text (4) | Caption Formatter; Line Break Formatter; Hashtag Formatter; Thread Splitter | Registered source candidates; [70 positive/14 negative fixtures](testing/utilities-social-tools.json) and 19 Social unit tests passed within the 209-unit/15-integration core run. Host checks passed 86 tests with two ignored, including all 242 desktop/narrow forms. Three final focused workflow/visibility checks passed using the recovered test executable after a Cargo storage-guard interruption, not a Cargo pass. [Final GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images; the thread preview and singular post count are corrected. Mac development build/quick check, all 513 runtime fixtures and six scoped native Run clicks passed. Release/DMG/audit and broader native editing/file-panel acceptance remain pending. [Contracts](testing/social-tools-contract.md); [batch evidence](testing/utilities-social-validation.json). Caption/line-break share one engine; thread modes have explicit counting limits rather than blanket publishing compatibility. |
 
-Current source fixtures comprise **20 catalogues, 513 positive cases and 242 IDs**.
+Current source fixtures comprise **21 catalogues, 553 positive cases and 246 IDs**.
 The four new social-text forms retain local import, explicit Run and complete result
 copy/save. Thread results expose per-post copy and counts; Threads/Bluesky modes
 follow composer graphemes, while X, Mastodon and SMS use their declared weighted

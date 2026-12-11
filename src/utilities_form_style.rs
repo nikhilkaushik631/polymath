@@ -94,6 +94,16 @@ pub(super) fn header_button(
 
 pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
     let colors = ui_kit::chrome(dark);
+    if reference::supports(tool.id) {
+        ui.add(egui::Label::new(weighted(ui, tool.name, 18.0, true).color(colors.ink)).wrap())
+            .on_hover_text(tool.description);
+        let summary = tool
+            .description
+            .split_once(". ")
+            .map_or(tool.description, |(first, _)| first);
+        ui.add(egui::Label::new(RichText::new(summary).size(12.0).color(colors.muted)).wrap());
+        return;
+    }
     let (category, icon) = match tool.category {
         "Text" => ("Text & writing", "type"),
         "Data" => ("Structured data", "rows-3"),
@@ -177,6 +187,9 @@ pub(super) fn output_font(ui: &egui::Ui, tool: &Tool, output: &Output) -> egui::
 pub(super) fn single_line_input(tool: &Tool) -> bool {
     if tool.input_label.is_empty() {
         return false;
+    }
+    if reference::supports(tool.id) {
+        return true;
     }
     match tool.category {
         "Calculators" => !matches!(

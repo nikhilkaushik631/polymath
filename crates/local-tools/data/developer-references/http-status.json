@@ -1,0 +1,643 @@
+[
+  {
+    "code": 100,
+    "phrase": "Continue",
+    "description": "Interim permission to continue sending the request body.",
+    "usage": "Expect: 100-continue handshake.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.2.1"
+    ]
+  },
+  {
+    "code": 101,
+    "phrase": "Switching Protocols",
+    "description": "The connection is changing to an agreed protocol.",
+    "usage": "Protocol upgrade negotiation.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.2.2"
+    ]
+  },
+  {
+    "code": 102,
+    "phrase": "Processing",
+    "description": "An interim WebDAV processing acknowledgement.",
+    "usage": "Legacy long-running WebDAV operations.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2518.html"
+    ]
+  },
+  {
+    "code": 103,
+    "phrase": "Early Hints",
+    "description": "Interim metadata arrives ahead of the final response.",
+    "usage": "Start speculative resource loading.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8297.html"
+    ]
+  },
+  {
+    "code": 104,
+    "phrase": "Upload Resumption Supported (TEMPORARY - registered 2024-11-13, extension registered 2026-12-08, expires 2027-11-13)",
+    "description": "The server advertises resumable-upload support.",
+    "usage": "Temporary registration; check the linked draft and expiry.",
+    "status": "temporary",
+    "references": [
+      "https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload-05/"
+    ]
+  },
+  {
+    "code": 200,
+    "phrase": "OK",
+    "description": "Successful request.",
+    "usage": "Read the representation appropriate to the method.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1"
+    ]
+  },
+  {
+    "code": 201,
+    "phrase": "Created",
+    "description": "One or more resources were created.",
+    "usage": "Check Location for the primary new resource.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2"
+    ]
+  },
+  {
+    "code": 202,
+    "phrase": "Accepted",
+    "description": "Processing was accepted but may still be incomplete.",
+    "usage": "Asynchronous job submission.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3"
+    ]
+  },
+  {
+    "code": 203,
+    "phrase": "Non-Authoritative Information",
+    "description": "An intermediary transformed the origin response.",
+    "usage": "Proxy-modified successful representations.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.4"
+    ]
+  },
+  {
+    "code": 204,
+    "phrase": "No Content",
+    "description": "Successful completion without response content.",
+    "usage": "Updates requiring no returned representation.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5"
+    ]
+  },
+  {
+    "code": 205,
+    "phrase": "Reset Content",
+    "description": "Successful completion asks the client to reset its view.",
+    "usage": "Reset an input form after submission.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.6"
+    ]
+  },
+  {
+    "code": 206,
+    "phrase": "Partial Content",
+    "description": "The response supplies selected representation ranges.",
+    "usage": "Resumable downloads and byte-range requests.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.7"
+    ]
+  },
+  {
+    "code": 207,
+    "phrase": "Multi-Status",
+    "description": "A WebDAV body reports several individual outcomes.",
+    "usage": "Inspect each contained resource status.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "code": 208,
+    "phrase": "Already Reported",
+    "description": "A WebDAV binding was already enumerated.",
+    "usage": "Avoid repeating members in a multistatus body.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc5842.html"
+    ]
+  },
+  {
+    "code": 226,
+    "phrase": "IM Used",
+    "description": "Instance manipulations produced the returned representation.",
+    "usage": "Delta transfer with negotiated manipulations.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3229.html"
+    ]
+  },
+  {
+    "code": 300,
+    "phrase": "Multiple Choices",
+    "description": "Several alternative representations are available.",
+    "usage": "Choose among the supplied alternatives.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.1"
+    ]
+  },
+  {
+    "code": 301,
+    "phrase": "Moved Permanently",
+    "description": "The resource has a permanent replacement URI.",
+    "usage": "Update stored links; POST may become GET.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2"
+    ]
+  },
+  {
+    "code": 302,
+    "phrase": "Found",
+    "description": "A different URI temporarily serves the resource.",
+    "usage": "Follow Location; POST may become GET.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.3"
+    ]
+  },
+  {
+    "code": 303,
+    "phrase": "See Other",
+    "description": "The result is retrieved from another resource.",
+    "usage": "Follow with GET or HEAD after a submission.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.4"
+    ]
+  },
+  {
+    "code": 304,
+    "phrase": "Not Modified",
+    "description": "A conditional retrieval can reuse a cached representation.",
+    "usage": "Cache revalidation without representation content.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5"
+    ]
+  },
+  {
+    "code": 305,
+    "phrase": "Use Proxy",
+    "description": "Historical proxy-selection redirect, now deprecated.",
+    "usage": "Do not use for new implementations.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.6"
+    ]
+  },
+  {
+    "code": 306,
+    "phrase": "(Unused)",
+    "description": "Reserved, unused status code.",
+    "usage": "No current general-purpose semantics.",
+    "status": "unused",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.7"
+    ]
+  },
+  {
+    "code": 307,
+    "phrase": "Temporary Redirect",
+    "description": "Temporary redirect retaining the request method.",
+    "usage": "Repeat at Location without changing method or body.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.8"
+    ]
+  },
+  {
+    "code": 308,
+    "phrase": "Permanent Redirect",
+    "description": "Permanent redirect retaining the request method.",
+    "usage": "Use the replacement URI with the same method.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.9"
+    ]
+  },
+  {
+    "code": 400,
+    "phrase": "Bad Request",
+    "description": "The server rejects an invalid request.",
+    "usage": "Inspect request syntax and framing.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.1"
+    ]
+  },
+  {
+    "code": 401,
+    "phrase": "Unauthorized",
+    "description": "Valid authentication credentials are required.",
+    "usage": "Inspect the WWW-Authenticate challenge.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.2"
+    ]
+  },
+  {
+    "code": 402,
+    "phrase": "Payment Required",
+    "description": "Reserved for future payment-related use.",
+    "usage": "Application-specific meanings are not standardized.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.3"
+    ]
+  },
+  {
+    "code": 403,
+    "phrase": "Forbidden",
+    "description": "The server declines to fulfill the request.",
+    "usage": "Check access policy; authentication is not implied.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4"
+    ]
+  },
+  {
+    "code": 404,
+    "phrase": "Not Found",
+    "description": "No representation is available or the server conceals it.",
+    "usage": "Check the target URI and access policy.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.5"
+    ]
+  },
+  {
+    "code": 405,
+    "phrase": "Method Not Allowed",
+    "description": "The target does not support this request method.",
+    "usage": "Inspect Allow for supported methods.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.6"
+    ]
+  },
+  {
+    "code": 406,
+    "phrase": "Not Acceptable",
+    "description": "No acceptable representation matches negotiation preferences.",
+    "usage": "Review Accept and related preferences.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.7"
+    ]
+  },
+  {
+    "code": 407,
+    "phrase": "Proxy Authentication Required",
+    "description": "The proxy requires authentication.",
+    "usage": "Inspect Proxy-Authenticate.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.8"
+    ]
+  },
+  {
+    "code": 408,
+    "phrase": "Request Timeout",
+    "description": "The complete request did not arrive in time.",
+    "usage": "Retry only with appropriate request-safety checks.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.9"
+    ]
+  },
+  {
+    "code": 409,
+    "phrase": "Conflict",
+    "description": "The requested change conflicts with current resource state.",
+    "usage": "Resolve the reported state conflict.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10"
+    ]
+  },
+  {
+    "code": 410,
+    "phrase": "Gone",
+    "description": "Access is no longer available and is likely permanently removed.",
+    "usage": "Remove obsolete links where appropriate.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.11"
+    ]
+  },
+  {
+    "code": 411,
+    "phrase": "Length Required",
+    "description": "A defined request content length is required.",
+    "usage": "Provide an accurate Content-Length.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.12"
+    ]
+  },
+  {
+    "code": 412,
+    "phrase": "Precondition Failed",
+    "description": "A supplied precondition evaluated false.",
+    "usage": "Reconcile stale validators before updating.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.13"
+    ]
+  },
+  {
+    "code": 413,
+    "phrase": "Content Too Large",
+    "description": "The server rejects the request content size.",
+    "usage": "Reduce content or check Retry-After when supplied.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.14"
+    ]
+  },
+  {
+    "code": 414,
+    "phrase": "URI Too Long",
+    "description": "The target URI is too long for this server.",
+    "usage": "Shorten the URI or redesign request parameters.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.15"
+    ]
+  },
+  {
+    "code": 415,
+    "phrase": "Unsupported Media Type",
+    "description": "The request representation format is unsupported.",
+    "usage": "Review Content-Type, Content-Encoding and actual bytes.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.16"
+    ]
+  },
+  {
+    "code": 416,
+    "phrase": "Range Not Satisfiable",
+    "description": "The requested ranges cannot be satisfied.",
+    "usage": "Check resource length and range boundaries.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.17"
+    ]
+  },
+  {
+    "code": 417,
+    "phrase": "Expectation Failed",
+    "description": "The server cannot meet the stated expectation.",
+    "usage": "Review the Expect field.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.18"
+    ]
+  },
+  {
+    "code": 418,
+    "phrase": "(Unused)",
+    "description": "Reserved as unused in the current HTTP registry.",
+    "usage": "Historically known as I'm a teapot; not a general HTTP status.",
+    "status": "unused",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.19"
+    ]
+  },
+  {
+    "code": 421,
+    "phrase": "Misdirected Request",
+    "description": "The server cannot provide an authoritative answer for this target.",
+    "usage": "Retry through an appropriate connection.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.20"
+    ]
+  },
+  {
+    "code": 422,
+    "phrase": "Unprocessable Content",
+    "description": "The content is understood but its instructions cannot be processed.",
+    "usage": "Correct semantic validation failures.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.21"
+    ]
+  },
+  {
+    "code": 423,
+    "phrase": "Locked",
+    "description": "A WebDAV resource is locked.",
+    "usage": "Obtain or satisfy the relevant lock token.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "code": 424,
+    "phrase": "Failed Dependency",
+    "description": "A dependent WebDAV action failed.",
+    "usage": "Resolve the failed prerequisite operation.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "code": 425,
+    "phrase": "Too Early",
+    "description": "The server refuses potentially replayed early data.",
+    "usage": "Retry after the TLS handshake completes.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8470.html"
+    ]
+  },
+  {
+    "code": 426,
+    "phrase": "Upgrade Required",
+    "description": "The request requires a protocol upgrade.",
+    "usage": "Inspect the Upgrade field.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.22"
+    ]
+  },
+  {
+    "code": 428,
+    "phrase": "Precondition Required",
+    "description": "The server requires a conditional request.",
+    "usage": "Supply a suitable validator to prevent lost updates.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6585.html"
+    ]
+  },
+  {
+    "code": 429,
+    "phrase": "Too Many Requests",
+    "description": "The requester exceeded an allowed rate.",
+    "usage": "Observe Retry-After and reduce request frequency.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6585.html"
+    ]
+  },
+  {
+    "code": 431,
+    "phrase": "Request Header Fields Too Large",
+    "description": "The request headers exceed accepted limits.",
+    "usage": "Reduce individual fields or total header size.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6585.html"
+    ]
+  },
+  {
+    "code": 451,
+    "phrase": "Unavailable For Legal Reasons",
+    "description": "A legal demand prevents access.",
+    "usage": "Inspect the response explanation and blocking-entity link.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7725.html"
+    ]
+  },
+  {
+    "code": 500,
+    "phrase": "Internal Server Error",
+    "description": "An unexpected server condition prevented completion.",
+    "usage": "Inspect server diagnostics using a correlation identifier.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.1"
+    ]
+  },
+  {
+    "code": 501,
+    "phrase": "Not Implemented",
+    "description": "Required server functionality is unavailable.",
+    "usage": "Check method or feature support.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.2"
+    ]
+  },
+  {
+    "code": 502,
+    "phrase": "Bad Gateway",
+    "description": "A gateway received an invalid upstream response.",
+    "usage": "Inspect the upstream service and intermediary.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.3"
+    ]
+  },
+  {
+    "code": 503,
+    "phrase": "Service Unavailable",
+    "description": "The service is temporarily unable to handle requests.",
+    "usage": "Respect Retry-After where supplied.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4"
+    ]
+  },
+  {
+    "code": 504,
+    "phrase": "Gateway Timeout",
+    "description": "A gateway's upstream response timed out.",
+    "usage": "Inspect upstream latency and timeout settings.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.5"
+    ]
+  },
+  {
+    "code": 505,
+    "phrase": "HTTP Version Not Supported",
+    "description": "The server does not support this HTTP major version.",
+    "usage": "Use a supported protocol version.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.6"
+    ]
+  },
+  {
+    "code": 506,
+    "phrase": "Variant Also Negotiates",
+    "description": "A negotiated variant is itself configured to negotiate.",
+    "usage": "Correct the variant-selection configuration.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2295.html"
+    ]
+  },
+  {
+    "code": 507,
+    "phrase": "Insufficient Storage",
+    "description": "A WebDAV operation cannot allocate required storage.",
+    "usage": "Free server storage before retrying.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "code": 508,
+    "phrase": "Loop Detected",
+    "description": "WebDAV processing encountered an infinite loop.",
+    "usage": "Correct cyclic resource bindings.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc5842.html"
+    ]
+  },
+  {
+    "code": 510,
+    "phrase": "Not Extended (OBSOLETED)",
+    "description": "An obsolete extension-framework status.",
+    "usage": "Do not introduce this status in new implementations.",
+    "status": "obsolete",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2774.html",
+      "https://datatracker.ietf.org/doc/status-change-http-experiments-to-historic"
+    ]
+  },
+  {
+    "code": 511,
+    "phrase": "Network Authentication Required",
+    "description": "Network access requires authentication.",
+    "usage": "Authenticate to the network through its intended portal.",
+    "status": "assigned",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6585.html"
+    ]
+  }
+]

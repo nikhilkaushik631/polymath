@@ -1,0 +1,779 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent Developer reference examples. Fields derived from ASCII arithmetic, RFC status phrases and registered names, not from Rust outputs. Source/semantic data are verified separately.",
+  "cases": [
+    {
+      "id": "ascii-table",
+      "input": "0",
+      "parameters": {
+        "query_kind": "Decimal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 0,
+          "/rows/0/hex": "0x00",
+          "/rows/0/octal": "000",
+          "/rows/0/binary": "00000000",
+          "/rows/0/value": "\u0000"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "32",
+      "parameters": {
+        "query_kind": "Decimal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 32,
+          "/rows/0/hex": "0x20",
+          "/rows/0/octal": "040",
+          "/rows/0/binary": "00100000",
+          "/rows/0/value": " "
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "127",
+      "parameters": {
+        "query_kind": "Decimal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 127,
+          "/rows/0/hex": "0x7F",
+          "/rows/0/octal": "177",
+          "/rows/0/binary": "01111111",
+          "/rows/0/value": ""
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "65",
+      "parameters": {
+        "query_kind": "Decimal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 65,
+          "/rows/0/hex": "0x41",
+          "/rows/0/octal": "101",
+          "/rows/0/binary": "01000001",
+          "/rows/0/value": "A"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "41",
+      "parameters": {
+        "query_kind": "Hexadecimal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 65,
+          "/rows/0/hex": "0x41",
+          "/rows/0/octal": "101",
+          "/rows/0/binary": "01000001",
+          "/rows/0/value": "A"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "7F",
+      "parameters": {
+        "query_kind": "Hexadecimal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 127,
+          "/rows/0/hex": "0x7F",
+          "/rows/0/octal": "177",
+          "/rows/0/binary": "01111111",
+          "/rows/0/value": ""
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "101",
+      "parameters": {
+        "query_kind": "Octal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 65,
+          "/rows/0/hex": "0x41",
+          "/rows/0/octal": "101",
+          "/rows/0/binary": "01000001",
+          "/rows/0/value": "A"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "177",
+      "parameters": {
+        "query_kind": "Octal"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 127,
+          "/rows/0/hex": "0x7F",
+          "/rows/0/octal": "177",
+          "/rows/0/binary": "01111111",
+          "/rows/0/value": ""
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "01000001",
+      "parameters": {
+        "query_kind": "Binary"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 65,
+          "/rows/0/hex": "0x41",
+          "/rows/0/octal": "101",
+          "/rows/0/binary": "01000001",
+          "/rows/0/value": "A"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "01111111",
+      "parameters": {
+        "query_kind": "Binary"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 127,
+          "/rows/0/hex": "0x7F",
+          "/rows/0/octal": "177",
+          "/rows/0/binary": "01111111",
+          "/rows/0/value": ""
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "A",
+      "parameters": {
+        "query_kind": "Character"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 65,
+          "/rows/0/hex": "0x41",
+          "/rows/0/octal": "101",
+          "/rows/0/binary": "01000001",
+          "/rows/0/value": "A"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "a",
+      "parameters": {
+        "query_kind": "Character"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 97,
+          "/rows/0/hex": "0x61",
+          "/rows/0/octal": "141",
+          "/rows/0/binary": "01100001",
+          "/rows/0/value": "a"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": " ",
+      "parameters": {
+        "query_kind": "Character"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 32,
+          "/rows/0/hex": "0x20",
+          "/rows/0/octal": "040",
+          "/rows/0/binary": "00100000",
+          "/rows/0/value": " "
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "\n",
+      "parameters": {
+        "query_kind": "Character"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/total": 128,
+          "/rows/0/decimal": 10,
+          "/rows/0/hex": "0x0A",
+          "/rows/0/octal": "012",
+          "/rows/0/binary": "00001010",
+          "/rows/0/value": "\n"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "",
+      "parameters": {
+        "group": "All"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 128,
+          "/total": 128
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "",
+      "parameters": {
+        "group": "Control"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 33,
+          "/total": 128
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "",
+      "parameters": {
+        "group": "Printable"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 95,
+          "/total": 128
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "",
+      "parameters": {
+        "group": "Letters"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 52,
+          "/total": 128
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "",
+      "parameters": {
+        "group": "Digits"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 10,
+          "/total": 128
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "ascii-table",
+      "input": "thiscannotmatchascii",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "200",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/code": 200,
+          "/rows/0/name": "OK"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "206",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/code": 206,
+          "/rows/0/name": "Partial Content"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "301",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/code": 301,
+          "/rows/0/name": "Moved Permanently"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "404",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/code": 404,
+          "/rows/0/name": "Not Found"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "418",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/code": 418,
+          "/rows/0/name": "(Unused)"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "511",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/code": 511,
+          "/rows/0/name": "Network Authentication Required"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "404",
+      "parameters": {
+        "class": "2xx"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-status",
+      "input": "not-a-real-status",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-headers-reference",
+      "input": "Content-Type",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/name": "Content-Type"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-headers-reference",
+      "input": "content-type",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/name": "Content-Type"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-headers-reference",
+      "input": "ETag",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/name": "ETag"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-headers-reference",
+      "input": "Authorization",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/name": "Authorization"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "http-headers-reference",
+      "input": "Never-Registered-Polymath-QA",
+      "parameters": {},
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "application/json",
+      "parameters": {
+        "mode": "Media type"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/media_type": "application/json"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "IMAGE/PNG",
+      "parameters": {
+        "mode": "Media type"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/media_type": "image/png"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "text/plain; charset=utf-8",
+      "parameters": {
+        "mode": "Content-Type"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/media_type": "text/plain"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "application/json; charset=\"UTF-8\"",
+      "parameters": {
+        "mode": "Content-Type"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/media_type": "application/json"
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "image/png",
+      "parameters": {
+        "mode": "Media type",
+        "family": "audio"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "mime-lookup",
+      "input": ".polymath-qa-unknown-extension",
+      "parameters": {
+        "mode": "Extension"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      },
+      "expectedExtension": "json"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "application/x-polymath-qa-unregistered",
+      "parameters": {
+        "mode": "Media type"
+      },
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      },
+      "expectedExtension": "json"
+    }
+  ],
+  "invalidCases": [
+    {
+      "id": "ascii-table",
+      "input": "128",
+      "parameters": {
+        "query_kind": "Decimal"
+      },
+      "expectedErrorContains": "ASCII"
+    },
+    {
+      "id": "ascii-table",
+      "input": "-1",
+      "parameters": {
+        "query_kind": "Decimal"
+      },
+      "expectedErrorContains": "ASCII"
+    },
+    {
+      "id": "ascii-table",
+      "input": "80",
+      "parameters": {
+        "query_kind": "Hexadecimal"
+      },
+      "expectedErrorContains": "ASCII"
+    },
+    {
+      "id": "ascii-table",
+      "input": "200",
+      "parameters": {
+        "query_kind": "Octal"
+      },
+      "expectedErrorContains": "ASCII"
+    },
+    {
+      "id": "ascii-table",
+      "input": "10000000",
+      "parameters": {
+        "query_kind": "Binary"
+      },
+      "expectedErrorContains": "ASCII"
+    },
+    {
+      "id": "ascii-table",
+      "input": "é",
+      "parameters": {
+        "query_kind": "Character"
+      },
+      "expectedErrorContains": "ASCII"
+    },
+    {
+      "id": "ascii-table",
+      "input": "ab",
+      "parameters": {
+        "query_kind": "Character"
+      },
+      "expectedErrorContains": "ASCII"
+    },
+    {
+      "id": "ascii-table",
+      "input": "",
+      "parameters": {
+        "group": "Nope"
+      },
+      "expectedErrorContains": "Choose"
+    },
+    {
+      "id": "http-status",
+      "input": "",
+      "parameters": {
+        "class": "6xx"
+      },
+      "expectedErrorContains": "Choose"
+    },
+    {
+      "id": "http-headers-reference",
+      "input": "",
+      "parameters": {
+        "direction": "Sideways"
+      },
+      "expectedErrorContains": "Choose"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "",
+      "parameters": {
+        "family": "other"
+      },
+      "expectedErrorContains": "Choose"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "text",
+      "parameters": {
+        "mode": "Media type"
+      },
+      "expectedErrorContains": "media type"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "image/",
+      "parameters": {
+        "mode": "Media type"
+      },
+      "expectedErrorContains": "media type"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "/png",
+      "parameters": {
+        "mode": "Media type"
+      },
+      "expectedErrorContains": "media type"
+    },
+    {
+      "id": "mime-lookup",
+      "input": "text/plain; charset=utf-8",
+      "parameters": {
+        "mode": "Media type"
+      },
+      "expectedErrorContains": "media type"
+    }
+  ]
+}

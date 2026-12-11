@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check native Run buttons for all 242 Utilities, or an explicit subset.
+"""Check native Run buttons for all 246 Utilities, or an explicit subset.
 
 Inputs/options are supplied through the owned candidate's API; execution uses
-only a real native pointer click on the visible Run tool button. This does not
+only a real native pointer click on the visible primary Run/Search button. This does not
 test native field editing, all options, keyboard access, or Android. No builds,
 clipboard actions, installed-app control, permission changes, or external network.
 Screenshots are bounded: one overwritten working PNG plus a few retained images.
@@ -38,6 +38,7 @@ SAFE_REPRESENTATIVES = {
     "bold-text-generator", "fancy-text-generator",
     "markdown-link-extractor", "strip-html-tags",
     "caption-formatter", "hashtag-formatter", "line-break-formatter", "thread-splitter",
+    "ascii-table", "http-status", "http-headers-reference", "mime-lookup",
 }
 MAX_RETAINED_BYTES = 64 * 1024 * 1024
 MAX_CAPTURE_BYTES = 16 * 1024 * 1024
@@ -210,7 +211,7 @@ class FormNative(Native):
     def run_boxes(self):
         bounds = self.window["bounds"]
         width, height = bounds["Width"], bounds["Height"]
-        return [box for box in exact_control_boxes(self.ocr, "Run tool")
+        return [box for box in exact_control_boxes(self.ocr, getattr(self, "run_label", "Run tool"))
                 if box["x"] * width > 270
                 and (1 - box["y"] - box["height"]) * height >= 115
                 and (1 - box["y"]) * height <= height - 45]
@@ -236,7 +237,8 @@ class FormNative(Native):
                 "Run capture aspect/scale mismatch")
         return tuple(bounds[key] for key in ("X", "Y", "Width", "Height")) + scale
 
-    def click_run(self):
+    def click_run(self, label="Run tool"):
+        self.run_label = label
         self.phase = "find-run"
         self.raise_window()
         # Opening a fresh form normally starts at the top. Inspect it first;
@@ -247,7 +249,7 @@ class FormNative(Native):
             bounds = dict(self.window["bounds"])
             visible = self.run_boxes()
             require(len(visible) <= 1, "Run tool target is ambiguous")
-            ax = inspect_button(self.process.pid, self.window_title, "Run tool",
+            ax = inspect_button(self.process.pid, self.window_title, self.run_label,
                                 timeout=max(.1, min(2.0, self.remaining())))
             self.diagnose(operation="run-geometry", status=ax.get("status"),
                           matches=len(ax.get("matches", [])), visited=ax.get("visited"),
@@ -255,7 +257,7 @@ class FormNative(Native):
                           scrollStep=scrolls, bounds=bounds,
                           anchors={label: [round((1-box["y"])*bounds["Height"], 1)
                                            for box in exact_control_boxes(self.ocr, label)]
-                                   for label in ("All utilities", "Method", "Run tool", "Reset tool")})
+                                   for label in ("All utilities", "Method", self.run_label, "Reset tool")})
             matches = ax.get("matches", [])
             require(ax.get("status") not in {"ambiguous", "ambiguous_window"} and len(matches) <= 1,
                     "Accessible Run tool is ambiguous; OCR fallback forbidden")
@@ -268,7 +270,7 @@ class FormNative(Native):
                         and rect["x"]+rect["width"] <= bounds["X"]+bounds["Width"]
                         and rect["y"]+rect["height"] <= bounds["Y"]+bounds["Height"]-20):
                     # Probe again without raising: reject a changed window or control.
-                    again = inspect_button(self.process.pid, self.window_title, "Run tool",
+                    again = inspect_button(self.process.pid, self.window_title, self.run_label,
                                            timeout=max(.1, min(2.0, self.remaining())))
                     require(again.get("status") == "matched" and len(again.get("matches", [])) == 1
                             and again["matches"][0].get("enabled") is True
@@ -301,7 +303,7 @@ class FormNative(Native):
                 self.phase = "click-run"
                 self.event("click", point["x"], point["y"])
                 return {"scrollSteps": scrolls, "runPoint": [round(point["x"],1), round(point["y"],1)],
-                        "runTargetRoute": route}
+                        "runTargetRoute": route, "runLabel": self.run_label}
             if scrolls < 14:
                 self.scroll(-320)
         raise CheckFailure("Run tool was not reachable by native form scrolling")
@@ -444,7 +446,7 @@ def main():
             require(state.get("selected") == tool_id and state.get("running") is False
                     and state.get("output") is None and state.get("error") is None,
                     "Fresh form was not prepared without execution")
-            detail.update(native.click_run())
+            detail.update(native.click_run("Search references" if tool_id in {"ascii-table", "http-status", "http-headers-reference", "mime-lookup"} else "Run tool"))
             report["nativeRunCalls"] += 1
             native.phase = "await-run-result"
             while True:

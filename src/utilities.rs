@@ -25,6 +25,12 @@ mod form_style;
 #[path = "utilities_reuse.rs"]
 mod reuse;
 
+#[path = "utilities_reference.rs"]
+mod reference;
+
+#[path = "utilities_mime_file.rs"]
+mod mime_file;
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Preferences {
@@ -43,6 +49,8 @@ struct Session {
     unsaved: bool,
     confirm_clear: bool,
     confirm_import: bool,
+    reference: reference::State,
+    pending_mime_file: Option<std::path::PathBuf>,
 }
 
 impl Session {
@@ -61,6 +69,8 @@ impl Session {
         self.error = None;
         self.note = None;
         self.unsaved = true;
+        self.reference = reference::State::default();
+        self.pending_mime_file = None;
     }
 }
 
@@ -706,6 +716,54 @@ impl Utilities {
         }
     }
 
+    /// A dropped file belongs to this tool only while its reference form is active.
+    /// Existing query/result work is retained until its inline replacement action.
+    pub(crate) fn mime_file_target_active(&self) -> bool {
+        self.selected == Some("mime-lookup")
+    }
+
+    pub(crate) fn accept_mime_file(
+        &mut self,
+        ctx: &egui::Context,
+        path: std::path::PathBuf,
+    ) -> Result<(), String> {
+        if self.selected != Some("mime-lookup") {
+            return Err("Open MIME Type Lookup before inspecting a file.".into());
+        }
+        if self.is_busy() {
+            return Err("Wait for the current operation before inspecting another file.".into());
+        }
+        let session = self
+            .sessions
+            .get_mut("mime-lookup")
+            .ok_or("Open MIME Type Lookup first.")?;
+        if session.unsaved && session.output.is_some() {
+            session.pending_mime_file = Some(path);
+        } else {
+            self.spawn(ctx, "mime-lookup", move || {
+                mime_file::read_mime_file(&path)
+                    .map(Event::Output)
+                    .map(Some)
+            });
+        }
+        Ok(())
+    }
+
+    #[cfg(not(target_os = "android"))]
+    fn choose_mime_file(&mut self, ctx: &egui::Context, frame: &eframe::Frame) {
+        let dialog = rfd::AsyncFileDialog::new()
+            .set_parent(frame)
+            .set_title("Inspect file type");
+        self.spawn(ctx, "mime-lookup", move || {
+            let Some(file) = pollster::block_on(dialog.pick_file()) else {
+                return Ok(None);
+            };
+            mime_file::read_mime_file(file.path())
+                .map(Event::Output)
+                .map(Some)
+        });
+    }
+
     fn export(&mut self, ctx: &egui::Context, frame: &eframe::Frame, id: &'static str) {
         let Some(output) = self.sessions.get(id).and_then(|s| s.output.clone()) else {
             return;
@@ -901,7 +959,12 @@ impl Utilities {
         };
         let busy = self.job.is_some();
         let mut run = false;
+        if reference::supports(tool.id) && !mobile {
+            ui.spacing_mut().item_spacing.y = 4.0;
+        }
         let mut import = false;
+        let mut inspect_mime_file = false;
+        let mut dropped_mime_file = None;
         let mut export = false;
         let mut open_contrast = false;
         let mut secure_copy = None;
@@ -933,7 +996,11 @@ impl Utilities {
             .sessions
             .get(tool.id)
             .is_some_and(|session| session.output.is_some());
-        let side_result = !compact && !mobile && body_rect.width() >= 760.0 && has_output;
+        let side_result = !compact
+            && !mobile
+            && body_rect.width() >= 760.0
+            && has_output
+            && !reference::supports(tool.id);
         // Independently clipped form/result regions cannot cover the persistent footer.
         ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
         ui.set_clip_rect(ui.clip_rect().intersect(body_rect));
@@ -1007,7 +1074,7 @@ impl Utilities {
             egui::Frame::new().inner_margin(egui::Margin {
                 left: if compact { 16 } else { 0 },
                 right: 16,
-                top: if wide_header { 16 } else if compact { 16 } else { 0 },
+                top: if reference::supports(tool.id) { 4 } else if wide_header { 16 } else if compact { 16 } else { 0 },
                 bottom: 16,
             }).show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -1018,12 +1085,16 @@ impl Utilities {
                 let Some(session) = self.sessions.get_mut(tool.id) else { return };
                 ui.add_enabled_ui(!busy, |ui| {
                     if !tool.input_label.is_empty() {
-                        let label = form_style::section_heading(ui, tool.input_label, dark);
+                        let label = if reference::supports(tool.id) {
+                            ui.label(form_style::weighted(ui,tool.input_label,12.0,true).color(colors.muted))
+                        } else { form_style::section_heading(ui, tool.input_label, dark) };
                         let input_id = ui.make_persistent_id((tool.id, "input"));
                         let input_preview_id = ui.make_persistent_id((tool.id, "input-preview"));
                         let reveal_input = ui.input(|input| [input_id, input_preview_id].iter().any(|id|
                             input.has_accesskit_action_request(*id, egui::accesskit::Action::ScrollIntoView)));
-                        let input_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "input-scroll")).max_height(220.0).show(ui, |ui| {
+                        let input_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "input-scroll")).max_height(220.0);
+                        let input_scroll = if reference::supports(tool.id) {input_scroll.min_scrolled_height(0.0)} else {input_scroll};
+                        let input_scroll = input_scroll.show(ui, |ui| {
                             if session.input.len() > PREVIEW_BYTES {
                                 let mut excerpt = preview(&session.input);
                                 ui.add(egui::TextEdit::multiline(&mut excerpt).id(input_preview_id)
@@ -1066,7 +1137,7 @@ impl Utilities {
                             ui.scroll_to_rect_animation(input_scroll.inner_rect, Some(egui::Align::Center), egui::style::ScrollAnimation::none());
                         }
                         form_style::input_swatch(ui, tool, &session.input, dark);
-                        if !design_generator(tool.id) || matches!(tool.id, "mesh-gradient-generator" | "css-blob-generator") {
+                        if !reference::supports(tool.id) && (!design_generator(tool.id) || matches!(tool.id, "mesh-gradient-generator" | "css-blob-generator")) {
                         ui.horizontal_wrapped(|ui| {
                             if form_style::secondary_button(ui, "Import text file", dark, mobile).clicked() {
                                 if session.unsaved { session.confirm_import = true; }
@@ -1076,13 +1147,34 @@ impl Utilities {
                         });
                         }
                     }
+                    #[cfg(not(target_os = "android"))]
+                    if tool.id == "mime-lookup" {
+                        ui.add_space(8.0);
+                        ui.horizontal_wrapped(|ui| {
+                            if form_style::secondary_button(ui,"Inspect a file",dark,mobile).clicked() {
+                                if session.unsaved && session.output.is_some() { session.confirm_import = true; }
+                                else { inspect_mime_file = true; }
+                            }
+                            ui.add(egui::Label::new(RichText::new("Or drop one file here. Content checks read a small prefix locally.").small().color(colors.muted)).wrap());
+                        });
+                    }
                     if session.confirm_import {
-                        ui.label("Replace this tool's current input and result with a file? Options will be kept.");
+                        ui.label(if tool.id=="mime-lookup" {"Inspect a file in place of this result? Your query and filters will be kept."}else{"Replace this tool's current input and result with a file? Options will be kept."});
                         ui.horizontal_wrapped(|ui| {
                             if form_style::secondary_button(ui, "Keep current input", dark, mobile).clicked() { session.confirm_import = false; }
                             if form_style::secondary_button(ui, "Choose replacement file", dark, mobile).clicked() {
                                 session.confirm_import = false;
-                                import = true;
+                                if tool.id=="mime-lookup" { inspect_mime_file = true; } else { import = true; }
+                            }
+                        });
+                    }
+                    if let Some(path)=session.pending_mime_file.clone() {
+                        ui.add_space(8.0);
+                        ui.add(egui::Label::new(format!("Inspect {} in place of this result?",path.file_name().unwrap_or_default().to_string_lossy())).wrap());
+                        ui.horizontal_wrapped(|ui| {
+                            if form_style::secondary_button(ui,"Keep current result",dark,mobile).clicked() { session.pending_mime_file=None; }
+                            if form_style::secondary_button(ui,"Inspect dropped file",dark,mobile).clicked() {
+                                dropped_mime_file=session.pending_mime_file.take();
                             }
                         });
                     }
@@ -1091,9 +1183,19 @@ impl Utilities {
                             && form_style::field_visible(tool, field.key, &session.parameters)
                     }).collect();
                     if !fields.is_empty() {
-                        ui.add_space(16.0);
+                        if reference::supports(tool.id) && ui.available_width() >= 600.0 {
+                            ui.add_space(4.0);
+                            ui.columns(fields.len(), |columns| {
+                                for (column, field) in columns.iter_mut().zip(fields.iter()) {
+                                    tool_option_ui(column, tool, field, session, mobile, 0.0);
+                                }
+                            });
+                        } else {
+                        ui.add_space(if reference::supports(tool.id) { 4.0 } else { 16.0 });
+                        if !reference::supports(tool.id) {
                         form_style::section_heading(ui, "Options", dark);
                         ui.add_space(4.0);
+                        }
                         egui::Frame::new().inner_margin(egui::Margin::symmetric(0,4)).show(ui, |ui| {
                             let mut index = 0;
                             while index < fields.len() {
@@ -1126,6 +1228,7 @@ impl Utilities {
                                 ui.add_space(4.0);
                             }
                         });
+                        }
                     }
                     if session.confirm_clear {
                         ui.label(if design_generator(tool.id) { "Restore the sample input and default options, and clear this result?" } else { "Clear this tool's input, options and result?" });
@@ -1134,7 +1237,7 @@ impl Utilities {
                             if form_style::secondary_button(ui, if design_generator(tool.id) { "Restore defaults" } else { "Clear tool" }, dark, mobile).clicked() { *session = Self::new_session(tool); }
                         });
                     }
-                    ui.add_space(12.0);
+                    ui.add_space(if reference::supports(tool.id) { 4.0 } else { 12.0 });
                     if tool.id == "unicode-converter" {
                         open_scalar_inspector = form_style::secondary_button(ui, "Open Unicode scalar inspector", dark, mobile)
                             .on_hover_text("Inspect U+ code points. This tool's input and result, and any existing inspector work, are kept.")
@@ -1149,7 +1252,7 @@ impl Utilities {
                 }
                 if let Some(note) = &session.note { ui.label(RichText::new(note).color(colors.muted)); }
                 if !design_generator(tool.id) && !side_result {
-                    ui.add_space(16.0);
+                    ui.add_space(if reference::supports(tool.id) { 4.0 } else { 16.0 });
                     (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy);
                 }
                 ui.add_space(12.0);
@@ -1185,8 +1288,12 @@ impl Utilities {
                     ui.horizontal(|ui| {
                         ui.add_enabled_ui(!busy, |ui| {
                             ui.scope(|ui| {
-                                ui.set_max_width(128.0);
-                                run = action_button(ui, "Run tool", dark, mobile).clicked();
+                                ui.set_max_width(if reference::supports(tool.id) {
+                                    160.0
+                                } else {
+                                    128.0
+                                });
+                                run = action_button(ui, run_label(tool.id), dark, mobile).clicked();
                             });
                         });
                         ui.label(
@@ -1250,6 +1357,19 @@ impl Utilities {
         }
         if import {
             self.import(ui.ctx(), frame, tool.id);
+        }
+        #[cfg(not(target_os = "android"))]
+        if inspect_mime_file {
+            self.choose_mime_file(ui.ctx(), frame);
+        }
+        #[cfg(target_os = "android")]
+        let _ = inspect_mime_file;
+        if let Some(path) = dropped_mime_file {
+            self.spawn(ui.ctx(), "mime-lookup", move || {
+                mime_file::read_mime_file(&path)
+                    .map(Event::Output)
+                    .map(Some)
+            });
         }
         if export {
             self.export(ui.ctx(), frame, tool.id);
@@ -1563,8 +1683,10 @@ fn standard_result_ui(
     ui.scope_builder(egui::UiBuilder::new().id(egui::Id::unique(("utility-standard-result", tool.id))), |ui| {
     egui::Frame::new().inner_margin(0).show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                let result_label = form_style::section_heading(ui, "Result", dark);
-                ui.add_space(8.0);
+                let result_label = if reference::supports(tool.id) {
+                    ui.label(form_style::weighted(ui,"Result",12.0,true).color(colors.muted))
+                } else {form_style::section_heading(ui, "Result", dark)};
+                ui.add_space(if reference::supports(tool.id) { 2.0 } else { 8.0 });
                 if let Some(index) = form_style::thread_overview(ui, tool, session.output.as_ref(), dark, mobile, busy) {
                     session.note = Some(format!("Post {index} copied."));
                 }
@@ -1594,9 +1716,24 @@ fn standard_result_ui(
                             if !tool.input_label.is_empty() && can_reuse_input {
                                 use_input = form_style::secondary_button(ui, "Use as input", dark, mobile).clicked();
                             }
+                            if reference::supports(tool.id) {
+                                ui.add_space(8.0);
+                                let style = reference::Style {ink:colors.ink,muted:colors.muted,line:colors.line,surface:colors.surface,accent:Workspace::Utilities.accent(dark),mobile};
+                                session.reference.view_buttons(ui,style);
+                            }
                         });
                     });
                     ui.add_space(8.0);
+                    if reference::supports(tool.id) {
+                        let style = reference::Style {ink:colors.ink,muted:colors.muted,line:colors.line,surface:colors.surface,accent:Workspace::Utilities.accent(dark),mobile};
+                        if !session.reference.raw {
+                            if let Some(text)=session.reference.show(ui,tool.id,&output.text,style,busy) {
+                                ui.ctx().copy_text(text);
+                                session.note=Some("Reference value copied.".into());
+                            }
+                            return;
+                        }
+                    }
                     let mut text = preview(&output.text);
                     let output_id = ui.make_persistent_id((tool.id, "output"));
                     let reveal_output = ui.input(|input| input.has_accesskit_action_request(
@@ -1621,11 +1758,19 @@ fn standard_result_ui(
                     }
                     if use_input { session.input = output.text.clone(); session.changed(); }
                 } else {
-                    ui.add(egui::Label::new(RichText::new("Run the tool to see a selectable result here.").size(12.0).color(colors.muted)).wrap());
+                    ui.add(egui::Label::new(RichText::new(if reference::supports(tool.id) {"Search the local reference to see matching entries. Leave the query empty to browse all entries."}else{"Run the tool to see a selectable result here."}).size(12.0).color(colors.muted)).wrap());
                 }
                 });
     });
     (export, secure_copy)
+}
+
+fn run_label(id: &str) -> &'static str {
+    if reference::supports(id) {
+        "Search references"
+    } else {
+        "Run tool"
+    }
 }
 
 fn sensitive_tool(tool: &Tool) -> bool {
@@ -1637,6 +1782,9 @@ fn sensitive_tool(tool: &Tool) -> bool {
 }
 
 fn input_within_limits(id: &str, input_bytes: usize, parameters: &Parameters) -> bool {
+    if reference::supports(id) && input_bytes > 4096 {
+        return false;
+    }
     if everyday_helper(id)
         && (input_bytes > 1024 || parameters.values().any(|value| value.len() > 128))
     {
@@ -1676,7 +1824,9 @@ fn input_limit(id: &str) -> usize {
 }
 
 fn input_limit_message(id: &str) -> &'static str {
-    if design_generator(id) {
+    if reference::supports(id) {
+        "Reference queries must fit within 4 KiB."
+    } else if design_generator(id) {
         "Design input and options must fit within 4 KiB."
     } else if text_codec(id) {
         "Text codecs accept up to 64 KiB of input and 64 bytes per option."
@@ -1694,7 +1844,7 @@ fn input_limit_message(id: &str) -> &'static str {
 }
 
 fn input_editor_limit(id: &str) -> usize {
-    if matches!(id, "mesh-gradient-generator" | "css-blob-generator") {
+    if reference::supports(id) || matches!(id, "mesh-gradient-generator" | "css-blob-generator") {
         4096
     } else if design_generator(id) {
         64

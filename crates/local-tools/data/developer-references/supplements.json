@@ -1,0 +1,824 @@
+{
+  "httpStatus": {
+    "100": [
+      "Interim permission to continue sending the request body.",
+      "Expect: 100-continue handshake."
+    ],
+    "101": [
+      "The connection is changing to an agreed protocol.",
+      "Protocol upgrade negotiation."
+    ],
+    "102": [
+      "An interim WebDAV processing acknowledgement.",
+      "Legacy long-running WebDAV operations."
+    ],
+    "103": [
+      "Interim metadata arrives ahead of the final response.",
+      "Start speculative resource loading."
+    ],
+    "104": [
+      "The server advertises resumable-upload support.",
+      "Temporary registration; check the linked draft and expiry."
+    ],
+    "200": [
+      "Successful request.",
+      "Read the representation appropriate to the method."
+    ],
+    "201": [
+      "One or more resources were created.",
+      "Check Location for the primary new resource."
+    ],
+    "202": [
+      "Processing was accepted but may still be incomplete.",
+      "Asynchronous job submission."
+    ],
+    "203": [
+      "An intermediary transformed the origin response.",
+      "Proxy-modified successful representations."
+    ],
+    "204": [
+      "Successful completion without response content.",
+      "Updates requiring no returned representation."
+    ],
+    "205": [
+      "Successful completion asks the client to reset its view.",
+      "Reset an input form after submission."
+    ],
+    "206": [
+      "The response supplies selected representation ranges.",
+      "Resumable downloads and byte-range requests."
+    ],
+    "207": [
+      "A WebDAV body reports several individual outcomes.",
+      "Inspect each contained resource status."
+    ],
+    "208": [
+      "A WebDAV binding was already enumerated.",
+      "Avoid repeating members in a multistatus body."
+    ],
+    "226": [
+      "Instance manipulations produced the returned representation.",
+      "Delta transfer with negotiated manipulations."
+    ],
+    "300": [
+      "Several alternative representations are available.",
+      "Choose among the supplied alternatives."
+    ],
+    "301": [
+      "The resource has a permanent replacement URI.",
+      "Update stored links; POST may become GET."
+    ],
+    "302": [
+      "A different URI temporarily serves the resource.",
+      "Follow Location; POST may become GET."
+    ],
+    "303": [
+      "The result is retrieved from another resource.",
+      "Follow with GET or HEAD after a submission."
+    ],
+    "304": [
+      "A conditional retrieval can reuse a cached representation.",
+      "Cache revalidation without representation content."
+    ],
+    "305": [
+      "Historical proxy-selection redirect, now deprecated.",
+      "Do not use for new implementations."
+    ],
+    "306": [
+      "Reserved, unused status code.",
+      "No current general-purpose semantics."
+    ],
+    "307": [
+      "Temporary redirect retaining the request method.",
+      "Repeat at Location without changing method or body."
+    ],
+    "308": [
+      "Permanent redirect retaining the request method.",
+      "Use the replacement URI with the same method."
+    ],
+    "400": [
+      "The server rejects an invalid request.",
+      "Inspect request syntax and framing."
+    ],
+    "401": [
+      "Valid authentication credentials are required.",
+      "Inspect the WWW-Authenticate challenge."
+    ],
+    "402": [
+      "Reserved for future payment-related use.",
+      "Application-specific meanings are not standardized."
+    ],
+    "403": [
+      "The server declines to fulfill the request.",
+      "Check access policy; authentication is not implied."
+    ],
+    "404": [
+      "No representation is available or the server conceals it.",
+      "Check the target URI and access policy."
+    ],
+    "405": [
+      "The target does not support this request method.",
+      "Inspect Allow for supported methods."
+    ],
+    "406": [
+      "No acceptable representation matches negotiation preferences.",
+      "Review Accept and related preferences."
+    ],
+    "407": [
+      "The proxy requires authentication.",
+      "Inspect Proxy-Authenticate."
+    ],
+    "408": [
+      "The complete request did not arrive in time.",
+      "Retry only with appropriate request-safety checks."
+    ],
+    "409": [
+      "The requested change conflicts with current resource state.",
+      "Resolve the reported state conflict."
+    ],
+    "410": [
+      "Access is no longer available and is likely permanently removed.",
+      "Remove obsolete links where appropriate."
+    ],
+    "411": [
+      "A defined request content length is required.",
+      "Provide an accurate Content-Length."
+    ],
+    "412": [
+      "A supplied precondition evaluated false.",
+      "Reconcile stale validators before updating."
+    ],
+    "413": [
+      "The server rejects the request content size.",
+      "Reduce content or check Retry-After when supplied."
+    ],
+    "414": [
+      "The target URI is too long for this server.",
+      "Shorten the URI or redesign request parameters."
+    ],
+    "415": [
+      "The request representation format is unsupported.",
+      "Review Content-Type, Content-Encoding and actual bytes."
+    ],
+    "416": [
+      "The requested ranges cannot be satisfied.",
+      "Check resource length and range boundaries."
+    ],
+    "417": [
+      "The server cannot meet the stated expectation.",
+      "Review the Expect field."
+    ],
+    "418": [
+      "Reserved as unused in the current HTTP registry.",
+      "Historically known as I'm a teapot; not a general HTTP status."
+    ],
+    "421": [
+      "The server cannot provide an authoritative answer for this target.",
+      "Retry through an appropriate connection."
+    ],
+    "422": [
+      "The content is understood but its instructions cannot be processed.",
+      "Correct semantic validation failures."
+    ],
+    "423": [
+      "A WebDAV resource is locked.",
+      "Obtain or satisfy the relevant lock token."
+    ],
+    "424": [
+      "A dependent WebDAV action failed.",
+      "Resolve the failed prerequisite operation."
+    ],
+    "425": [
+      "The server refuses potentially replayed early data.",
+      "Retry after the TLS handshake completes."
+    ],
+    "426": [
+      "The request requires a protocol upgrade.",
+      "Inspect the Upgrade field."
+    ],
+    "428": [
+      "The server requires a conditional request.",
+      "Supply a suitable validator to prevent lost updates."
+    ],
+    "429": [
+      "The requester exceeded an allowed rate.",
+      "Observe Retry-After and reduce request frequency."
+    ],
+    "431": [
+      "The request headers exceed accepted limits.",
+      "Reduce individual fields or total header size."
+    ],
+    "451": [
+      "A legal demand prevents access.",
+      "Inspect the response explanation and blocking-entity link."
+    ],
+    "500": [
+      "An unexpected server condition prevented completion.",
+      "Inspect server diagnostics using a correlation identifier."
+    ],
+    "501": [
+      "Required server functionality is unavailable.",
+      "Check method or feature support."
+    ],
+    "502": [
+      "A gateway received an invalid upstream response.",
+      "Inspect the upstream service and intermediary."
+    ],
+    "503": [
+      "The service is temporarily unable to handle requests.",
+      "Respect Retry-After where supplied."
+    ],
+    "504": [
+      "A gateway's upstream response timed out.",
+      "Inspect upstream latency and timeout settings."
+    ],
+    "505": [
+      "The server does not support this HTTP major version.",
+      "Use a supported protocol version."
+    ],
+    "506": [
+      "A negotiated variant is itself configured to negotiate.",
+      "Correct the variant-selection configuration."
+    ],
+    "507": [
+      "A WebDAV operation cannot allocate required storage.",
+      "Free server storage before retrying."
+    ],
+    "508": [
+      "WebDAV processing encountered an infinite loop.",
+      "Correct cyclic resource bindings."
+    ],
+    "510": [
+      "An obsolete extension-framework status.",
+      "Do not introduce this status in new implementations."
+    ],
+    "511": [
+      "Network access requires authentication.",
+      "Authenticate to the network through its intended portal."
+    ]
+  },
+  "headers": [
+    [
+      "Accept",
+      "Request",
+      "Request",
+      "Preferred representation media types.",
+      "application/json",
+      ""
+    ],
+    [
+      "Accept-Encoding",
+      "Request",
+      "Request",
+      "Acceptable content codings.",
+      "gzip, br",
+      ""
+    ],
+    [
+      "Accept-Language",
+      "Request",
+      "Request",
+      "Preferred languages for the response.",
+      "en;q=0.9, hi;q=0.7",
+      ""
+    ],
+    [
+      "Authorization",
+      "Request",
+      "Request",
+      "Credentials for the origin server.",
+      "Bearer <access-token>",
+      ""
+    ],
+    [
+      "Cache-Control",
+      "Both",
+      "Caching",
+      "Directives governing storage and reuse by caches.",
+      "private, max-age=120",
+      ""
+    ],
+    [
+      "Connection",
+      "Both",
+      "General",
+      "Hop-specific options for HTTP/1 connections.",
+      "close",
+      ""
+    ],
+    [
+      "Content-Disposition",
+      "Response",
+      "Response",
+      "Presentation mode and suggested download filename.",
+      "attachment; filename=\"notes.txt\"",
+      ""
+    ],
+    [
+      "Content-Encoding",
+      "Both",
+      "Representation",
+      "Content codings applied to representation bytes.",
+      "gzip",
+      ""
+    ],
+    [
+      "Content-Length",
+      "Both",
+      "Representation",
+      "Representation or message content length in octets.",
+      "512",
+      ""
+    ],
+    [
+      "Content-Security-Policy",
+      "Response",
+      "Security",
+      "Browser restrictions on resource loading and other behavior.",
+      "default-src 'self'; object-src 'none'",
+      ""
+    ],
+    [
+      "Content-Type",
+      "Both",
+      "Representation",
+      "Declared media type of the representation.",
+      "text/plain; charset=utf-8",
+      ""
+    ],
+    [
+      "Cookie",
+      "Request",
+      "Request",
+      "Applicable stored cookies sent to the server.",
+      "theme=light",
+      ""
+    ],
+    [
+      "Cross-Origin-Embedder-Policy",
+      "Response",
+      "Security",
+      "Controls cross-origin resource embedding requirements.",
+      "require-corp",
+      ""
+    ],
+    [
+      "Cross-Origin-Opener-Policy",
+      "Response",
+      "Security",
+      "Controls isolation between top-level browsing contexts.",
+      "same-origin",
+      ""
+    ],
+    [
+      "Cross-Origin-Resource-Policy",
+      "Response",
+      "Security",
+      "Limits which origins may load the resource.",
+      "same-origin",
+      ""
+    ],
+    [
+      "Access-Control-Allow-Origin",
+      "Response",
+      "CORS",
+      "Origin permitted to access a CORS response.",
+      "https://client.example",
+      ""
+    ],
+    [
+      "Access-Control-Allow-Methods",
+      "Response",
+      "CORS",
+      "Permitted methods for a preflighted request.",
+      "GET, PUT",
+      ""
+    ],
+    [
+      "Access-Control-Allow-Headers",
+      "Response",
+      "CORS",
+      "Permitted request fields after CORS preflight.",
+      "Content-Type",
+      ""
+    ],
+    [
+      "Access-Control-Allow-Credentials",
+      "Response",
+      "CORS",
+      "Allows a credentialed CORS response to be shared.",
+      "true",
+      ""
+    ],
+    [
+      "Access-Control-Expose-Headers",
+      "Response",
+      "CORS",
+      "Additional response fields exposed to calling scripts.",
+      "ETag",
+      ""
+    ],
+    [
+      "Access-Control-Max-Age",
+      "Response",
+      "CORS",
+      "Lifetime of cached preflight permission, in seconds.",
+      "300",
+      ""
+    ],
+    [
+      "Origin",
+      "Request",
+      "Request",
+      "Serialized origin responsible for the request.",
+      "https://client.example",
+      ""
+    ],
+    [
+      "ETag",
+      "Response",
+      "Caching",
+      "Opaque representation validator.",
+      "\"revision-7\"",
+      ""
+    ],
+    [
+      "If-None-Match",
+      "Request",
+      "Caching",
+      "Condition using the absence of matching entity tags.",
+      "\"revision-7\"",
+      ""
+    ],
+    [
+      "If-Modified-Since",
+      "Request",
+      "Caching",
+      "Conditional retrieval using a modification timestamp.",
+      "Thu, 01 Jan 2026 00:00:00 GMT",
+      ""
+    ],
+    [
+      "Last-Modified",
+      "Response",
+      "Caching",
+      "Origin's last-modification timestamp for the representation.",
+      "Thu, 01 Jan 2026 00:00:00 GMT",
+      ""
+    ],
+    [
+      "Expires",
+      "Response",
+      "Caching",
+      "Timestamp after which a response becomes stale.",
+      "Thu, 01 Jan 2026 00:05:00 GMT",
+      ""
+    ],
+    [
+      "Age",
+      "Response",
+      "Caching",
+      "Estimated response age in seconds.",
+      "15",
+      ""
+    ],
+    [
+      "Vary",
+      "Response",
+      "Caching",
+      "Request fields used when choosing a representation.",
+      "Accept-Language",
+      ""
+    ],
+    [
+      "Host",
+      "Request",
+      "Request",
+      "Target host and optional port in HTTP/1.",
+      "files.example:8080",
+      ""
+    ],
+    [
+      "Location",
+      "Response",
+      "Response",
+      "URI identified by the response semantics.",
+      "/documents/7",
+      ""
+    ],
+    [
+      "Referer",
+      "Request",
+      "Request",
+      "Originating document URI, subject to referrer policy.",
+      "https://client.example/start",
+      ""
+    ],
+    [
+      "Referrer-Policy",
+      "Response",
+      "Security",
+      "Policy limiting referrer information on later requests.",
+      "no-referrer",
+      ""
+    ],
+    [
+      "Retry-After",
+      "Response",
+      "Response",
+      "Requested delay before a follow-up request.",
+      "30",
+      ""
+    ],
+    [
+      "Range",
+      "Request",
+      "Request",
+      "Requested subsets of a representation.",
+      "bytes=128-255",
+      ""
+    ],
+    [
+      "Content-Range",
+      "Both",
+      "Representation",
+      "Position and total size associated with partial content.",
+      "bytes 128-255/1024",
+      ""
+    ],
+    [
+      "Accept-Ranges",
+      "Response",
+      "Response",
+      "Range units the server supports.",
+      "bytes",
+      ""
+    ],
+    [
+      "Server",
+      "Response",
+      "Response",
+      "Origin server product information.",
+      "ExampleServer/1.0",
+      ""
+    ],
+    [
+      "Set-Cookie",
+      "Response",
+      "Response",
+      "Instructs the client to store a cookie.",
+      "theme=light; Path=/; Secure; SameSite=Lax",
+      ""
+    ],
+    [
+      "Strict-Transport-Security",
+      "Response",
+      "Security",
+      "Instructs browsers to require HTTPS for this host.",
+      "max-age=86400",
+      ""
+    ],
+    [
+      "Transfer-Encoding",
+      "Both",
+      "General",
+      "HTTP/1 transfer codings used for message framing.",
+      "chunked",
+      ""
+    ],
+    [
+      "User-Agent",
+      "Request",
+      "Request",
+      "Client product identifiers.",
+      "PolymathExample/1.0",
+      ""
+    ],
+    [
+      "WWW-Authenticate",
+      "Response",
+      "Response",
+      "Authentication challenges offered by the origin.",
+      "Basic realm=\"documents\"",
+      ""
+    ],
+    [
+      "X-Content-Type-Options",
+      "Response",
+      "Security",
+      "Disables browser MIME-type guessing in applicable contexts.",
+      "nosniff",
+      ""
+    ],
+    [
+      "X-Frame-Options",
+      "Response",
+      "Security",
+      "Legacy framing restrictions for browser documents.",
+      "SAMEORIGIN",
+      ""
+    ],
+    [
+      "Permissions-Policy",
+      "Response",
+      "Security",
+      "Controls access to browser capabilities by origins.",
+      "microphone=(), camera=()",
+      ""
+    ],
+    [
+      "X-Forwarded-For",
+      "Request",
+      "Proxy",
+      "Conventional proxy chain of client addresses; trust only configured proxies.",
+      "192.0.2.10, 198.51.100.20",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For"
+    ],
+    [
+      "X-Forwarded-Proto",
+      "Request",
+      "Proxy",
+      "Conventional original request scheme recorded by a proxy.",
+      "https",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Proto"
+    ],
+    [
+      "Forwarded",
+      "Request",
+      "Proxy",
+      "Standard proxy-provided information about earlier request hops.",
+      "for=192.0.2.10;proto=https",
+      ""
+    ],
+    [
+      "X-Request-Id",
+      "Both",
+      "Proxy",
+      "Application-defined request correlation identifier.",
+      "request-0007",
+      "https://www.iana.org/assignments/http-fields/http-fields.xhtml"
+    ],
+    [
+      "Idempotency-Key",
+      "Request",
+      "Request",
+      "Proposed identifier for retry deduplication; server policy determines behavior.",
+      "\"operation-0007\"",
+      "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+    ],
+    [
+      "Link",
+      "Response",
+      "Response",
+      "Typed relationships to other resources.",
+      "</next>; rel=\"next\"",
+      ""
+    ],
+    [
+      "Content-Language",
+      "Both",
+      "Representation",
+      "Languages intended for the representation audience.",
+      "en, hi",
+      ""
+    ],
+    [
+      "Date",
+      "Both",
+      "General",
+      "Approximate message origination time.",
+      "Thu, 01 Jan 2026 00:00:00 GMT",
+      ""
+    ],
+    [
+      "Upgrade",
+      "Both",
+      "General",
+      "Proposed or selected protocol transition.",
+      "websocket",
+      ""
+    ],
+    [
+      "Sec-Fetch-Site",
+      "Request",
+      "Request",
+      "Browser-reported relationship between initiating and target sites.",
+      "same-site",
+      ""
+    ],
+    [
+      "Sec-Fetch-Mode",
+      "Request",
+      "Request",
+      "Browser fetch mode for the request.",
+      "navigate",
+      ""
+    ],
+    [
+      "Alt-Svc",
+      "Response",
+      "Response",
+      "Alternative service endpoints for the origin.",
+      "h3=\":443\"; ma=3600",
+      ""
+    ],
+    [
+      "Server-Timing",
+      "Response",
+      "Response",
+      "Named server performance measurements for client inspection.",
+      "render;dur=12",
+      ""
+    ]
+  ],
+  "mimeDescriptions": {
+    "text/html": "HTML markup",
+    "text/css": "Cascading style sheet",
+    "text/javascript": "JavaScript program",
+    "application/javascript": "JavaScript program (legacy type)",
+    "video/mp2t": "MPEG transport stream; .ts also occurs in source-code filenames",
+    "application/json": "JSON data",
+    "application/ld+json": "Linked-data JSON",
+    "application/geo+json": "Geographic JSON data",
+    "application/xml": "XML document",
+    "text/xml": "XML document",
+    "text/plain": "Unformatted text",
+    "text/csv": "Comma-separated tabular data",
+    "text/tab-separated-values": "Tab-separated tabular data",
+    "text/markdown": "Markdown source",
+    "application/yaml": "YAML data",
+    "application/toml": "TOML configuration",
+    "text/calendar": "Calendar interchange data",
+    "text/vcard": "Contact interchange data",
+    "application/rtf": "Rich-text document",
+    "application/pdf": "Portable document",
+    "application/zip": "ZIP container",
+    "application/gzip": "Gzip-compressed data",
+    "application/x-tar": "Tar archive",
+    "application/x-7z-compressed": "7-Zip archive",
+    "application/vnd.rar": "RAR archive",
+    "application/x-bzip2": "Bzip2-compressed data",
+    "application/x-xz": "XZ-compressed data",
+    "application/wasm": "WebAssembly module",
+    "application/octet-stream": "Unspecified binary data",
+    "application/x-apple-diskimage": "Apple disk-image container",
+    "application/vnd.android.package-archive": "Android application package",
+    "application/java-archive": "Java archive",
+    "application/msword": "Legacy Word document",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "Word document package",
+    "application/vnd.ms-excel": "Legacy Excel workbook",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "Excel workbook package",
+    "application/vnd.ms-powerpoint": "Legacy PowerPoint deck",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "PowerPoint presentation package",
+    "application/vnd.oasis.opendocument.text": "OpenDocument text package",
+    "application/vnd.oasis.opendocument.spreadsheet": "OpenDocument workbook package",
+    "application/vnd.oasis.opendocument.presentation": "OpenDocument presentation package",
+    "application/epub+zip": "EPUB book package",
+    "image/png": "Portable Network Graphics image",
+    "image/jpeg": "JPEG image",
+    "image/gif": "GIF image or animation",
+    "image/webp": "WebP image",
+    "image/avif": "AV1 image-file format",
+    "image/heic": "HEVC image container",
+    "image/heif": "High-efficiency image container",
+    "image/svg+xml": "SVG vector graphics",
+    "image/vnd.microsoft.icon": "Icon image container",
+    "image/bmp": "Bitmap image",
+    "image/tiff": "Tagged image file",
+    "image/vnd.adobe.photoshop": "Photoshop document",
+    "audio/mpeg": "MPEG audio, including MP3",
+    "audio/wav": "Waveform audio",
+    "audio/x-wav": "Waveform audio (common alias)",
+    "audio/ogg": "Ogg audio container",
+    "audio/opus": "Opus audio",
+    "audio/flac": "Lossless FLAC audio",
+    "audio/aac": "Advanced Audio Coding audio",
+    "audio/mp4": "MPEG-4 audio container",
+    "audio/webm": "WebM audio container",
+    "audio/midi": "MIDI performance data",
+    "video/mp4": "MPEG-4 video container",
+    "video/webm": "WebM video container",
+    "video/quicktime": "QuickTime movie container",
+    "video/x-matroska": "Matroska video container",
+    "video/x-msvideo": "AVI video container",
+    "video/ogg": "Ogg video container",
+    "video/mpeg": "MPEG video",
+    "video/3gpp": "3GPP media container",
+    "font/ttf": "TrueType font",
+    "font/otf": "OpenType font",
+    "font/woff": "Web Open Font Format",
+    "font/woff2": "Web Open Font Format version 2",
+    "application/vnd.ms-fontobject": "Embedded OpenType font",
+    "application/manifest+json": "Web application manifest",
+    "application/sql": "SQL statements",
+    "application/x-sh": "Shell program",
+    "text/x-python": "Python program",
+    "application/x-httpd-php": "PHP program",
+    "application/rss+xml": "RSS syndication feed",
+    "application/atom+xml": "Atom syndication feed",
+    "application/gpx+xml": "GPS exchange document",
+    "application/vnd.google-earth.kml+xml": "Keyhole geographic markup",
+    "application/postscript": "PostScript page description",
+    "application/x-shockwave-flash": "Legacy Flash content"
+  }
+}

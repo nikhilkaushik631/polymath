@@ -474,7 +474,7 @@ fn exercise(
         fields.push(json!({"key":field.key,"label":label,"status":if visibility["fully_visible"]==true {"fully_visible"}else{"partially_visible_tall_editor"},"visibility":visibility,"view_index":row["views"].as_array().ok_or("Missing views")?.len()-1}));
     }
     row["fields"] = json!(fields);
-    let run_rect = visible_control(harness, Role::Button, "Run tool");
+    let run_rect = visible_control(harness, Role::Button, run_label(&id));
     row["run_control"] = checked_visibility(
         run_rect,
         region_clip(harness, &id, "utility-footer-clip")?,
@@ -482,7 +482,7 @@ fn exercise(
     )?;
     capture(evidence, harness, row, "run-action", true)?;
     harness
-        .get_by_role_and_label(Role::Button, "Run tool")
+        .get_by_role_and_label(Role::Button, run_label(&id))
         .click();
     harness.run_steps(1);
     finish_job(harness);
@@ -521,6 +521,11 @@ fn exercise(
         row["overview_scope"] = json!(
             "Overview heading and currently visible rows; long summaries may continue below this capture."
         );
+    }
+    if reference::supports(&id) {
+        visible_control(harness, Role::Button, "JSON");
+        harness.get_by_role_and_label(Role::Button, "JSON").click();
+        harness.run_steps(3);
     }
     harness
         .get_by_role_and_label(Role::MultilineTextInput, "Result")
@@ -614,7 +619,7 @@ fn geometry_checks_reject_footer_occlusion_and_label_partial_editors() {
 
 /// Run explicitly with --ignored --exact and --test-threads=1. Set a NEW absolute
 /// POLYMATH_FORMS_VISUAL_DIR; optionally comma-separated POLYMATH_FORMS_VISUAL_IDS
-/// (1–128 unique registered IDs). Omit IDs for all 242. Never writes baselines.
+/// (1–128 unique registered IDs). Omit IDs for all 246. Never writes baselines.
 #[test]
 #[ignore = "Explicit GPU evidence capture; needs fresh output directory and serialized runner"]
 fn rendered_registered_forms_desktop_light_and_narrow_dark() {
@@ -655,7 +660,7 @@ fn rendered_registered_forms_desktop_light_and_narrow_dark() {
         image_bytes: 0,
         previous_image: None,
         manifest: json!({
-            "schema_version":1,"status":"in_progress","registered_ids":242,"selected_ids":ids,
+            "schema_version":1,"status":"in_progress","registered_ids":246,"selected_ids":ids,
             "expected_cases":ids.len()*2,"image_budget_bytes":IMAGE_BUDGET,"total_budget_bytes":RUN_BUDGET,
             "deadline_seconds":TIME_LIMIT.as_secs(),"maximum_views_per_case":MAX_VIEWS,
             "image_storage":"Each anchor is rendered; consecutive retained frames with identical dimensions and every RGBA byte reuse one PNG. Only one prior frame is cached, and secret result pixels are never retained.",

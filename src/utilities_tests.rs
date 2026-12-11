@@ -1155,3 +1155,6 @@ mod markup;
 
 #[path = "utilities_social_tests.rs"]
 mod social;
+
+#[path = "utilities_reference_host_tests.rs"]
+mod reference_host;

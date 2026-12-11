@@ -7,6 +7,7 @@ mod business_metrics;
 mod data;
 mod design_generators;
 mod developer;
+mod developer_references;
 pub mod documents;
 mod everyday_helpers;
 mod everyday_numbers;
@@ -25,6 +26,8 @@ mod text;
 mod text_codecs;
 mod text_extra;
 mod xml;
+
+pub use developer_references::{MAX_MIME_PREFIX_BYTES, inspect_mime_bytes};
 
 pub type Parameters = BTreeMap<String, String>;
 pub const MAX_INPUT_BYTES: usize = 1024 * 1024;
@@ -119,6 +122,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(html_text::TOOLS)
         .chain(markdown_links::TOOLS)
         .chain(social::TOOLS)
+        .chain(developer_references::TOOLS)
 }
 
 pub fn find(id: &str) -> Option<&'static Tool> {
@@ -192,6 +196,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         social::run(id, input, params)
     } else if html_text::TOOLS.iter().any(|t| t.id == id) {
         html_text::run(id, input, params)
+    } else if developer_references::TOOLS.iter().any(|t| t.id == id) {
+        developer_references::run(id, input, params)
     } else {
         security::run(id, input, params)
     }?;

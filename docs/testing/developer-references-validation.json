@@ -1,0 +1,563 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_mac_development_candidate_checks_passed",
+  "tools": [
+    "ascii-table",
+    "http-status",
+    "http-headers-reference",
+    "mime-lookup"
+  ],
+  "registry": {
+    "sourceUtilities": 246,
+    "positiveCases": 553,
+    "catalogues": 21,
+    "acceptedInventoryBaseline": 202,
+    "inventoryTotal": 548,
+    "baselinePromoted": false
+  },
+  "data": {
+    "statusEntries": 64,
+    "headerEntries": 264,
+    "mediaTypes": 2757,
+    "fileReadLimitBytes": 65536,
+    "manifest": "developer-reference-sources.json",
+    "offlineVerification": {
+      "path": "artifacts/developer-references-verification/data.json",
+      "sha256": "15001f33ad265163707fa7ec3bc5b7b798323ec4f960500619077abe44faee79",
+      "result": {
+        "status": "passed",
+        "httpStatuses": 64,
+        "registeredHeaders": 260,
+        "supplementalHeaders": [
+          "idempotency-key",
+          "x-forwarded-for",
+          "x-forwarded-proto",
+          "x-request-id"
+        ],
+        "mediaTypes": 2757,
+        "ianaMediaTypes": 2393,
+        "checks": [
+          "provenance sizes and hashes",
+          "complete IANA status phrases",
+          "all official header names/statuses plus explicit conventions",
+          "complete MIME union and extension preservation",
+          "valid unique media-type names",
+          "byte-identical offline regeneration"
+        ]
+      }
+    }
+  },
+  "core": {
+    "unitTestsPassed": 231,
+    "integrationTestsPassed": 20,
+    "newPositiveFixtures": 40,
+    "newNegativeFixtures": 15,
+    "verification": {
+      "path": "artifacts/developer-references-verification/core-3.json",
+      "sha256": "4a7640bab7eb79144e36d9bc40a1269310f96fce307d8fe34b754d867fc2b92e",
+      "result": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath-local-tools"
+        ],
+        "freeBefore": 4772933632,
+        "status": "passed",
+        "exit": 0,
+        "seconds": 22.7,
+        "freeAfter": 4769611776,
+        "logSha256": "27040de24510e12dd3c17590492d452cd09544c25b3f30bb105e4d2e4e22ad36"
+      }
+    }
+  },
+  "host": {
+    "passed": 16,
+    "ignoredCaptureTests": 1,
+    "verification": {
+      "path": "artifacts/developer-references-verification/host-3.json",
+      "sha256": "95bddf64cdc54f4e2ede8ebcef2d59072ef43283228f2de79890148adb4e955f",
+      "result": {
+        "command": [
+          "env",
+          "RUSTC_WRAPPER=/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-references-verification/host-rustc-wrapper.py",
+          "cargo",
+          "test",
+          "--config",
+          "profile.test.package.polymath.debug=0",
+          "--config",
+          "profile.test.package.polymath.strip=\"symbols\"",
+          "--locked",
+          "--offline",
+          "--lib",
+          "reference_",
+          "--",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "freeBefore": 4727189504,
+        "status": "passed",
+        "exit": 0,
+        "seconds": 98.02,
+        "freeAfter": 3981410304,
+        "logSha256": "27a4f4d89c310d138a5474eac1d203668a5ca386105f9e2eea0d5516d3ae0524",
+        "retiredTestBinary": {
+          "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-ec78f9713b2e8ac9",
+          "bytes": 752320704,
+          "sha256": "f4056757e056a181ef2a804bca0ab6c43b6aff946a365cf7a0022f203d99f59c"
+        },
+        "freeAfterRetirement": 4733743104
+      }
+    },
+    "includes": [
+      "Native form first-result Copy visible at 125% without scroll",
+      "Unsaved-result replacement cancel",
+      "Busy/cancelled picker preserves state",
+      "Dropped-file routing and atomic multiple-drop refusal",
+      "Exact Copy, JSON toggle, pagination keyboard and viewport bounds"
+    ]
+  },
+  "component": {
+    "passed": 14,
+    "captureCount": 11,
+    "report": "artifacts/developer-references-component/run-jdadr36u/report.json",
+    "review": {
+      "path": "artifacts/developer-references-verification/visual-final.json",
+      "sha256": "0baf9e4397df459192cd5999e6358aa47aae8a725ade7b34c28fedf9c3b0ef9d",
+      "result": {
+        "status": "reviewed_pass",
+        "scope": "Actual result component, 125% Inter; four tools in desktop light/narrow dark and MIME empty/invalid/conflict states. Not full native forms or system dialogs.",
+        "findings": [
+          "Readable hierarchy and semantic summaries",
+          "Aligned fields and compact trailing Copy actions",
+          "Long text wraps inside narrow viewport; outer scroll exposes lower fields",
+          "Content evidence and filename mismatch remain separate",
+          "Recovery messages and JSON alternative are visible"
+        ],
+        "captures": [
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/ascii-table-desktop-light.png",
+            "sha256": "ef0b37fa750aff3afdba7612c9494971e75616fcd2011d5fe864a313cf14d99d"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/ascii-table-narrow-dark.png",
+            "sha256": "8bfccc46775b62332f22dafbc9122694284261dc5f4afdb40d2dd3bcd0a53e0e"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/http-headers-reference-desktop-light.png",
+            "sha256": "6b3e5ef422701d287280298276e02c66b1cd59585c9479a5ba607de6f06c0898"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/http-headers-reference-narrow-dark.png",
+            "sha256": "10efa261ac324eb9b6d34c05c6c5ec06e0d5d21cfec39ed5a324b507f00e9d7f"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/http-status-desktop-light.png",
+            "sha256": "aa90f3af106d72f9e3ac5d3aae8286ca3bf9b41a4e7306c0dd1d5641d21a0bc2"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/http-status-narrow-dark.png",
+            "sha256": "3370a2143aecf9a589a2d7287c343546b5ba6ad6dfa5290dee4f5625a229b24b"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/mime-lookup-desktop-light.png",
+            "sha256": "463958df7dab2ca62966333cc36dd13494df9a2d8a6d76bb6f4b88a7ce752a67"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/mime-lookup-empty-narrow-dark.png",
+            "sha256": "ea173f38f46c7e3d5da791ef1ad295775bd68bfd99866a2b3e113cc78c9bd5f8"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/mime-lookup-file-conflict-narrow-dark.png",
+            "sha256": "0cf10d82a719e6d40c7446df1646df6211922a5c8cc0108ba224e3c8e0b73472"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/mime-lookup-invalid-result-narrow-dark.png",
+            "sha256": "fd1b9608fea79efabc1bd83f89a912042fcfac0bfe80a225908af0847fa12b96"
+          },
+          {
+            "path": "artifacts/developer-references-component/run-jdadr36u/captures/mime-lookup-narrow-dark.png",
+            "sha256": "f6a5eff7872a25b0ee38e74aafa372f27066c565b13d14a4c3a233e3bd0730c8"
+          }
+        ]
+      }
+    },
+    "scope": "Actual result leaf/file reader. Rendered before later full-form spacing and MIME Content-Type parameter fix; final host suite covers unchanged leaf behaviors."
+  },
+  "quick": {
+    "path": "artifacts/developer-references-verification/quick-2.json",
+    "sha256": "4cbdb3087677d4914dd1f436afa30bfb95cbf1fb4e8f2fc085c8f80446335947",
+    "result": {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "freeBefore": 4733571072,
+      "status": "passed",
+      "exit": 0,
+      "seconds": 61.48,
+      "freeAfter": 4732411904,
+      "logSha256": "1bcfaa1e2429cc965c797d23dd9576ee9593d2213f77ac70fbbbc26f981a10e9"
+    }
+  },
+  "clippy": {
+    "verification": {
+      "path": "artifacts/developer-references-verification/lint-2.json",
+      "sha256": "9e87d852764ab40f45b5d40f6ee1a39e1a470d63d03d9eefbb9ce02fde68d05c",
+      "result": {
+        "command": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath-local-tools",
+          "--all-targets"
+        ],
+        "freeBefore": 4758097920,
+        "status": "passed",
+        "exit": 0,
+        "seconds": 6.57,
+        "freeAfter": 4755128320,
+        "logSha256": "efd13996f523bba3b42b9795cef599b7d86c7b892749896c27c7355d5418f6b8"
+      }
+    },
+    "remainingWarnings": "Four pre-existing local-tools warnings outside this change; strict initial -D warnings failed, new reference lint fixed."
+  },
+  "build": {
+    "path": "artifacts/developer-references-verification/app-3.json",
+    "sha256": "8ff64f317c88b7cc2d3eef36743a39b6407d24f9107bd0d8b9c7e3fc522c003b",
+    "result": {
+      "command": [
+        "cargo",
+        "+1.95.0",
+        "rustc",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath",
+        "--",
+        "-C",
+        "strip=symbols",
+        "-C",
+        "linker=/Users/nikhilkaushik/.rustup/toolchains/1.95.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-lld",
+        "-C",
+        "linker-flavor=ld64.lld",
+        "-C",
+        "link-arg=--threads=1",
+        "-C",
+        "link-arg=--read-workers=0",
+        "-C",
+        "link-arg=-syslibroot",
+        "-C",
+        "link-arg=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+      ],
+      "freeBefore": 6238212096,
+      "status": "passed",
+      "exit": 0,
+      "seconds": 52.8,
+      "freeAfter": 5483327488,
+      "logSha256": "0fefea29578d11c47e0ed84ab5f59299ea4bf5925e6ccbb86e14372b58afc81e"
+    }
+  },
+  "bundle": {
+    "status": "passed_signed_development_candidate",
+    "candidate": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+    "profile": "unoptimized Mac development candidate; not a release DMG",
+    "freeBefore": 5482987520,
+    "inputBinarySha256": "96b6b0e2cedf2e9d7cb95c7ddaffa0216139153bda68da5865ac40c2d75d9d03",
+    "scriptSha256": "a27303f74312b966d31e6ce12e9b0453122d266e60f8a2d2bd75f48e6cfe2cb1",
+    "exitCode": 0,
+    "sourceBinaryUnchanged": true,
+    "candidateBinarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4",
+    "logicalBytes": 1539895629,
+    "seconds": 25.53,
+    "freeAfter": 4651753472
+  },
+  "runtime": {
+    "status": "passed",
+    "passedCases": 553,
+    "uniqueTools": 246,
+    "binarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4",
+    "report": "artifacts/utilities-catalogue-smoke/run-pred3swu/report.json",
+    "reportSha256": "d53eb275e1916e62c1bcd7d5164a80ea3f4b9c41abcc48a21b0e758a694a90e5"
+  },
+  "native": [
+    {
+      "tool": "ascii-table",
+      "status": "passed",
+      "checks": [
+        {
+          "name": "native-reference-query-edit-and-search",
+          "status": "passed"
+        },
+        {
+          "name": "native-reference-row-copy-and-complete-clipboard-restoration",
+          "status": "passed"
+        },
+        {
+          "name": "native-export-exact-utf8",
+          "status": "passed"
+        },
+        {
+          "name": "replacement-confirmation",
+          "status": "passed",
+          "scope": "Both confirmation controls observed before explicit click"
+        },
+        {
+          "name": "native-reopen-integrity-and-source-unchanged",
+          "status": "passed"
+        }
+      ],
+      "clipboardCheck": {
+        "matchesSynthetic": true,
+        "restored": true
+      },
+      "report": "artifacts/utilities-files-native/run-nio2sq1e/report.json",
+      "reportSha256": "2b3d662a32a8d5e152e582b375d335ad2919548ddec2e3e2f8c98842869dddfb",
+      "binarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4"
+    },
+    {
+      "tool": "http-status",
+      "status": "passed",
+      "checks": [
+        {
+          "name": "native-reference-query-edit-and-search",
+          "status": "passed"
+        },
+        {
+          "name": "native-reference-row-copy-and-complete-clipboard-restoration",
+          "status": "passed"
+        },
+        {
+          "name": "native-export-exact-utf8",
+          "status": "passed"
+        },
+        {
+          "name": "replacement-confirmation",
+          "status": "passed",
+          "scope": "Both confirmation controls observed before explicit click"
+        },
+        {
+          "name": "native-reopen-integrity-and-source-unchanged",
+          "status": "passed"
+        }
+      ],
+      "clipboardCheck": {
+        "matchesSynthetic": true,
+        "restored": true
+      },
+      "report": "artifacts/utilities-files-native/run-gx_hj1r4/report.json",
+      "reportSha256": "e76a6929b1a4d90606b17e71093508ccb93ab59db06fa368c662c3252c2f2e3e",
+      "binarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4"
+    },
+    {
+      "tool": "http-headers-reference",
+      "status": "passed",
+      "checks": [
+        {
+          "name": "native-reference-query-edit-and-search",
+          "status": "passed"
+        },
+        {
+          "name": "native-reference-row-copy-and-complete-clipboard-restoration",
+          "status": "passed"
+        },
+        {
+          "name": "native-export-exact-utf8",
+          "status": "passed"
+        },
+        {
+          "name": "replacement-confirmation",
+          "status": "passed",
+          "scope": "Both confirmation controls observed before explicit click"
+        },
+        {
+          "name": "native-reopen-integrity-and-source-unchanged",
+          "status": "passed"
+        }
+      ],
+      "clipboardCheck": {
+        "matchesSynthetic": true,
+        "restored": true
+      },
+      "report": "artifacts/utilities-files-native/run-la5fg72_/report.json",
+      "reportSha256": "5dc665abce531aea22b09ca433dcb4e27b019596c97f9e784e7196a104cbcee2",
+      "binarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4"
+    },
+    {
+      "tool": "mime-lookup",
+      "status": "passed",
+      "checks": [
+        {
+          "name": "native-reference-query-edit-and-search",
+          "status": "passed"
+        },
+        {
+          "name": "native-reference-row-copy-and-complete-clipboard-restoration",
+          "status": "passed"
+        },
+        {
+          "name": "native-export-exact-utf8",
+          "status": "passed"
+        },
+        {
+          "name": "replacement-confirmation",
+          "status": "passed",
+          "scope": "Both confirmation controls observed before explicit click"
+        },
+        {
+          "name": "native-reopen-integrity-and-source-unchanged",
+          "status": "passed"
+        }
+      ],
+      "clipboardCheck": {
+        "matchesSynthetic": true,
+        "restored": true
+      },
+      "report": "artifacts/utilities-files-native/run-rubw7n05/report.json",
+      "reportSha256": "f6d6ea105c9ab39a46dadde2acc1143479f6eef5931ecc07ad42a024c198ca62",
+      "binarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4"
+    }
+  ],
+  "retainedFailures": [
+    {
+      "step": "lint-1",
+      "receipt": "artifacts/developer-references-verification/lint-1.json"
+    },
+    {
+      "step": "host-2",
+      "receipt": "artifacts/developer-references-verification/host-2.json"
+    },
+    {
+      "step": "host-2-recovered",
+      "receipt": "artifacts/developer-references-verification/host-2-recovered.json"
+    },
+    {
+      "step": "app-2",
+      "receipt": "artifacts/developer-references-verification/app-2.json"
+    },
+    {
+      "step": "component harness setup",
+      "receipt": "artifacts/developer-references-component/run-kxbpe879/report.json"
+    },
+    {
+      "step": "component harness setup",
+      "receipt": "artifacts/developer-references-component/run-kryvsl3b/report.json"
+    },
+    {
+      "step": "component harness setup",
+      "receipt": "artifacts/developer-references-component/run-refat4zo/report.json"
+    },
+    {
+      "step": "Native seed OCR split a word; locator seed changed to plain words, behavioral expectations unchanged",
+      "receipt": "artifacts/utilities-files-native/run-fqrux8y5/report.json"
+    }
+  ],
+  "limitations": [
+    "No new optimized release/DMG/APK/Windows delivery or post-release security audit claim.",
+    "Native query/filter combinations and file inspection cannot establish whole-file validation.",
+    "The 512 MB opening restriction was removed for audio/video in the preceding change; PDF limits are separate.",
+    "Baseline remains 202/548; registrations and scoped tests are not all-feature acceptance.",
+    "Native light workflows cover typed query, Search, row Copy, JSON Save and exact-byte reopen; dropdowns were populated by API, not every native option exercised.",
+    "MIME Inspect a file system-picker acceptance remains pending; bounded reads, drop routing and unsaved/cancel states passed component and host tests."
+  ],
+  "productionSourceSha256": {
+    "Cargo.lock": "f7f7b0e5a2dcd68544ab590f27edfde8c90499f4deec09e2519f299fd853cccb",
+    "crates/local-tools/Cargo.toml": "8bdae91052de7c1a2d16ff0ac99716ff8eae095ad8151078a5d91163fabb08d7",
+    "crates/local-tools/data/developer-references/LICENSE-mime-db": "cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b",
+    "crates/local-tools/data/developer-references/README.md": "9caaa7b88ed2ffbb74e97e7b1a84084b8799383147b151bbf527d67e6fe37c9a",
+    "crates/local-tools/data/developer-references/http-fields.xml": "a279742590892cdb58177f7928d57f2577d3a3b898cd86eb0b26aa9c4f5ec096",
+    "crates/local-tools/data/developer-references/http-headers.json": "3f73bf40bb6dfabf9ec40a0843b42cb5a6786dd33ad1afdd88d841cbeb3f96ba",
+    "crates/local-tools/data/developer-references/http-status-codes.xml": "f7a65ccffd2e1ba7019971ff674eb0f8418640d076c422fc909be78e4e2c42df",
+    "crates/local-tools/data/developer-references/http-status.json": "cfcdfd9c83f75823e88de199a5bc75bd568d1a8261a7dae095b45703599a65b4",
+    "crates/local-tools/data/developer-references/media-types.xml": "ab248eb0ff9d77c672faaeac3e9d360b38082d3927a844f6eba7bfd711ae0d88",
+    "crates/local-tools/data/developer-references/mime-db.json": "63217b4e2a6816c23a8c025b953b3f78993cc85c7253e395a07de3200f659d42",
+    "crates/local-tools/data/developer-references/mime-types.json": "dee6a927b9b2aaad4998d58c19b7a078f3ea8707974e797fc77f56facab1ab46",
+    "crates/local-tools/data/developer-references/normalize.py": "e71195b0e5a3ba04c0e7102133a9c89c41b322df21c0f60968c3ba383286a75e",
+    "crates/local-tools/data/developer-references/supplements.json": "c09c5687e50317952d16802c4df9dde7b5872369c25832bc37ec5ade77d96b21",
+    "crates/local-tools/src/developer_references.rs": "a8fa32719039c9308eb4010fd163f6de24a9c7575e939869c99fc1c2b7378728",
+    "crates/local-tools/src/lib.rs": "40cdd834ff42e9f94d44749c8efd0f93feddeead8639c848fbfd5a0c70b047ef",
+    "crates/local-tools/tests/catalogue_coverage.rs": "efcfe26771e906757f3688a6c7bac3d63a5b3f3a87d15a9b41a966b4dc703e12",
+    "crates/local-tools/tests/developer_references_catalogue.rs": "350096a7c6553ca447f80cba98639f1d8de352ad26363e646e5effd224256c0b",
+    "crates/local-tools/tests/everyday_helpers_catalogue.rs": "fdaa8afcb210fd366114e301a30464496c65d75e410797ec5e64adf439096f88",
+    "src/main.rs": "6ae20f876da110cf65a8fd8db9c0609e50712b427b7002779165bd2692484061",
+    "src/utilities.rs": "bc25582b4cc0bc2aee29f9eb2e8953710b525f4b91e871600655cb2713e5c35e",
+    "src/utilities_form_style.rs": "5e36d46ef35d4ced974973ede02322475fbbf0aee1b970d0062964b1deffceeb",
+    "src/utilities_forms_tests.rs": "8e6243f040f31dbe281ed43c21765c10dda45e21ca33c67f681dc78b547e4c39",
+    "src/utilities_forms_visual_tests.rs": "07cb7ee8e097c63403549675e38cd1c319cb1e714f494841744ad4cd783f9c71",
+    "src/utilities_mime_file.rs": "6676920a5e2f4215ad6668c0f3fbb930fea4060e62dc3941e38c2fee4c49a1b4",
+    "src/utilities_reference.rs": "60caff8d6a9c74ee795851b60d4d21d8600c2a23be4522af7358365dbb922e4c",
+    "src/utilities_reference_host_tests.rs": "5b009f2d9f65ef8a96716816f60155023a60bc0c924ed0dd82e0ee6ba25e95b0",
+    "src/utilities_tests.rs": "90625b8378de34178da883f2980a4bb6dba30c0b90a9ce4a7d9aa645187f5ad0"
+  },
+  "nativeDark": {
+    "status": "passed",
+    "passedForms": 4,
+    "report": "artifacts/utilities-all-forms-native/run-ufirzohk/report.json",
+    "reportSha256": "3e6be8dc3f2385d8aec17bb55176879e7a4361978e2cc263efab4a1c4eca51af",
+    "binarySha256": "1d33babf761964cc84ebc596d88e8467ca0f2997b967e77120097126aba696d4",
+    "limitations": [
+      "One positive fixture per tool; inputs/options are populated by API, not edited natively.",
+      "Native scrolling and clicking prove Run reachability and fixture output, not every field or option.",
+      "One desktop viewport/theme per run; no Android, Windows, keyboard or screen-reader acceptance.",
+      "No clipboard, file picker, installed application, external network or security-audit acceptance.",
+      "A few retained screenshots require review; no claim of visual review for every form."
+    ]
+  },
+  "nativeVisualReview": {
+    "status": "reviewed_pass",
+    "scope": "Four final native forms in light and dark at 125% scale; first result, Copy and Search visible, aligned labels and contained text. Eight screenshots reviewed.",
+    "captures": [
+      {
+        "path": "artifacts/utilities-files-native/run-nio2sq1e/reference-result.png",
+        "sha256": "9a113ecd9e89ab372f4bdff4904f8feb0ba4d9575c814ed09f2a094ed84d11ec"
+      },
+      {
+        "path": "artifacts/utilities-files-native/run-gx_hj1r4/reference-result.png",
+        "sha256": "c0435673f7d42fadca7605a14ab9db34ca3b37807150723333c2415ff73e0bc4"
+      },
+      {
+        "path": "artifacts/utilities-files-native/run-la5fg72_/reference-result.png",
+        "sha256": "ce978eb3ef48bea31efbfa70280680e7ae98f1d40297db3269c21a8976739ff4"
+      },
+      {
+        "path": "artifacts/utilities-files-native/run-rubw7n05/reference-result.png",
+        "sha256": "cb2e26d10c3522343edd607ee98c8b21c7b832f6114222b0de6fb2eaa94d91b4"
+      },
+      {
+        "path": "artifacts/utilities-all-forms-native/run-ufirzohk/representative-001.png",
+        "sha256": "4d4064fcb01f2b055d93034fc84e1d6d96e4425f04296551dbffadbf06867160"
+      },
+      {
+        "path": "artifacts/utilities-all-forms-native/run-ufirzohk/representative-002.png",
+        "sha256": "2a7fd2cd2e4f8b37a02da25d039e8291b0eb41aa7133cb5bcee2ed0a00cdcb3e"
+      },
+      {
+        "path": "artifacts/utilities-all-forms-native/run-ufirzohk/representative-003.png",
+        "sha256": "8546fab9fecaf280cfa0899a976aa168db8470a49d18495e389d1b9368e718d1"
+      },
+      {
+        "path": "artifacts/utilities-all-forms-native/run-ufirzohk/representative-004.png",
+        "sha256": "deb291a1f5616afd4fa9f8b2b88891cba054ba9aa30c62983929b016c9ae6c31"
+      }
+    ]
+  },
+  "storage": {
+    "freeBytesAtReceipt": 4604469248,
+    "cleanupScope": "Only owned obsolete candidates, interrupted app link outputs and completed test executables; dependency cache and installed deliveries preserved.",
+    "receipts": [
+      "artifacts/developer-references-verification/retire-core-tests.json",
+      "artifacts/developer-references-verification/retire-host-2-recovered.json",
+      "artifacts/developer-references-verification/retire-obsolete-app-executables.json",
+      "artifacts/developer-references-verification/retire-partial-objects.json",
+      "artifacts/developer-references-verification/retire-previous-candidate.json"
+    ]
+  },
+  "sourceWhitespace": {
+    "scope": "IANA XML response snapshots retain upstream whitespace and byte-for-byte provenance checksums. A directory-specific .gitattributes rule exempts only these XML snapshots; source code checks remain enabled.",
+    "initialStagedCheck": "Reported trailing whitespace in two raw IANA snapshots; resolved through explicit verbatim-data attributes, without changing fetched bytes."
+  }
+}

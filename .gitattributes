@@ -6,3 +6,5 @@ upstream/** -text
 crates/pocket-voice/LICENSE* -whitespace
 # Preserve the upstream font license byte-for-byte, including its whitespace.
 assets/fonts/literata/OFL.txt -whitespace
+# IANA response snapshots retain exact bytes for provenance checksums.
+crates/local-tools/data/developer-references/*.xml -whitespace -text

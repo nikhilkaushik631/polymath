@@ -18,7 +18,8 @@ The APK build and package verification passed, along with 27 focused host tests.
 Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
 The next Mac tools candidate is **0.9.3 (build 71)**. Mac app and DMG delivery
-are the current priority; this candidate is not yet packaged. See the
+are the current priority. A signed development app is available in
+`dist/Polymath.app`; the optimized release and DMG remain pending. See the
 [release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
 
 ## Image tools dashboard
@@ -101,12 +102,19 @@ It is a separate workflow candidate, not
 ten newly accepted tools or a delivered installer. See the [guide](docs/BUSINESS_DOCUMENTS.md)
 and [validation status](docs/testing/business-documents-validation.md).
 
-The current egui source registers **242 local Rust utilities** across text,
+Four new [Developer references](docs/DEVELOPER_REFERENCES.md) add searchable ASCII,
+HTTP status, HTTP header and MIME tables with original native entry/detail views.
+MIME file inspection reads at most 64 KiB and separates content evidence from
+filename hints. Bundled reference data covers 128 ASCII values, 64 status codes,
+264 headers and 2,757 media types. These are source candidates, with verification
+tracked separately from installed-app and DMG delivery.
+
+The current egui source registers **246 local Rust utilities** across text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **306 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **302 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-44 source candidates have not been promoted to packaged acceptance.
+48 source candidates have not been promoted to packaged acceptance.
 
 The dashboard groups tools into seven categories with distinct, keyboard-accessible
 tiles. Wide layouts place search beside the title and keep Favorites, Recently
@@ -117,7 +125,7 @@ footer. Completed results sit beside inputs when space permits, with independent
 scrolling; narrow layouts stack them. Copy and Save stay with the result, and
 **Use as input** appears only for compatible modes. Drafts survive navigation.
 
-The newest tools are **Caption Formatter, Line Break Formatter, Hashtag Formatter
+The preceding Text batch adds **Caption Formatter, Line Break Formatter, Hashtag Formatter
 and Thread Splitter**, under Utilities → Text. Caption and line-break routes
 share one cleanup engine. Hashtags support case, uniqueness, sorting and limits.
 Thread previews show individual posts, counts and per-post Copy; complete results
@@ -126,8 +134,16 @@ URLs and remote mentions, and SMS uses GSM-7 or UTF-16 counts. Threads and Blues
 use composer grapheme budgets, not full publishing validation. Processing stays
 local, with bounded input, output and parser work. See the [contracts](docs/testing/social-tools-contract.md).
 
-The current corpus contains **20 catalogues, 513 positive cases and 242 IDs**.
-The latest core run passed **209 unit tests and 15 integration tests**, including
+The newest Developer tools add searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
+
+The current corpus contains **21 catalogues, 553 positive cases and 246 IDs**.
+The current signed Mac development app at `dist/Polymath.app` includes these references
+and the removal of the 512 MiB audio/video opening restriction. It passed all 553
+runtime cases; the reference core passed 231 unit and 20 integration tests, and
+16 focused app tests passed. [Candidate verification](docs/testing/developer-references-validation.json)
+keeps native workflows, visual review and remaining release gates separate.
+
+The preceding Social core run passed **209 unit tests and 15 integration tests**, including
 70 social-tool positives, 14 rejection cases and configuration compatibility
 checks. The Mac debug candidate passed all **513 runtime fixtures** and six native
 Run actions including dashboard search/open/return. Separate harness runs passed

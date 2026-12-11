@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 513 shared positive cases / 242 Utilities IDs in one Mac candidate.
+"""Exercise all 553 shared positive cases / 246 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -30,10 +30,10 @@ CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references",
 )
-EXPECTED_CASES = 513
-EXPECTED_TOOLS = 242
+EXPECTED_CASES = 553
+EXPECTED_TOOLS = 246
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -332,11 +332,13 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix="run-", dir=args.output.resolve()))
     endpoint = output / "control.json"
-    home, temporary, data = output / "home", output / "tmp", output / "app-data"
-    for folder in (home, temporary, data):
+    temporary, data = output / "tmp", output / "app-data"
+    for folder in (temporary, data):
         folder.mkdir(mode=0o700)
-    env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(home), "TMPDIR": str(temporary),
+    env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "TMPDIR": str(temporary),
            "LANG": "en_US.UTF-8", "POLYMATH_NO_PREFS": "1", "PDFCRAFT_SYSTEM_FONTS": "0", "POLYMATH_DATA_DIR": str(data)}
+    if "HOME" in os.environ:
+        env["HOME"] = os.environ["HOME"]  # Preserve the system home; app data is explicitly isolated.
     report = {"status": "running", "mode": "macOS candidate host control", "binary": str(binary),
               "binarySha256": digest(binary), "harnessSha256": digest(Path(__file__)),
               "expectedCases": EXPECTED_CASES, "expectedTools": EXPECTED_TOOLS, "catalogues": catalogues,

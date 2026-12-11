@@ -3,7 +3,11 @@
 
 Supply an already-built --binary. Uses existing helpers/permissions, one owned
 process, and synthetic UTF-8 files in one private run directory. Never reads or
-writes the clipboard. AppKit panel structure is checked before keyboard input;
+writes the clipboard in the original text-tool modes. Explicit reference-tool
+modes also edit a native query and check row Copy with a complete RAM-only
+pasteboard snapshot/restoration; observed different or later updates are kept.
+Identical first updates cannot be attributed through pasteboard APIs alone.
+AppKit panel structure is checked before keyboard input;
 an unfamiliar/localized panel fails explicitly rather than guessing coordinates.
 This desktop test does not establish Android document-provider acceptance.
 """
@@ -18,6 +22,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import shutil
 import stat
 import subprocess
 import sys
@@ -26,6 +31,18 @@ import time
 
 from native_ui_helper import Native
 from utilities_native import ROOT, HELPERS, digest, executable
+
+REFERENCE_CASES = {
+    "ascii-table": {"query": "A", "parameters": {"query_kind": "Character"},
+                    "key": "decimal", "value": 65, "copy_label": "Copy character", "copy": "A"},
+    "http-status": {"query": "404", "parameters": {},
+                    "key": "code", "value": 404, "copy_label": "Copy code", "copy": "404"},
+    "http-headers-reference": {"query": "Content-Type", "parameters": {},
+                    "key": "name", "value": "Content-Type", "copy_label": "Copy header",
+                    "copy": "Content-Type: text/plain; charset=utf-8"},
+    "mime-lookup": {"query": "image/png", "parameters": {},
+                    "key": "media_type", "value": "image/png", "copy_label": "Copy type", "copy": "image/png"},
+}
 
 
 class Accessibility:
@@ -247,7 +264,7 @@ def main():
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--helper", type=Path, default=HELPERS / "mobile-native-helper")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/utilities-files-native")
-    parser.add_argument("--tool", choices=("uppercase", "strip-html-tags", "markdown-link-extractor"), default="uppercase")
+    parser.add_argument("--tool", choices=("uppercase", "strip-html-tags", "markdown-link-extractor", *REFERENCE_CASES), default="uppercase")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("Native AppKit file-panel acceptance requires macOS")
@@ -260,6 +277,8 @@ def main():
     expected = source_bytes.decode("utf-8").upper().encode("utf-8")
     initial_draft = "Keep this synthetic draft café"
     expected_json = None
+    reference = REFERENCE_CASES.get(args.tool)
+    clipboard_guard = None
     extension = "txt"
     if args.tool == "strip-html-tags":
         source_bytes = "<p>café e\u0301 🧩</p><p>next<br>line</p>".encode("utf-8")
@@ -271,6 +290,8 @@ def main():
         expected_json = {"count": 1, "items": [{"kind": "link", "syntax": "inline", "text": "café 🧩",
             "destination": "https://example.com", "title": "Title", "reference": None,
             "source": {"start_byte": 0, "end_byte": len(source_bytes)}}], "reference_definitions": []}
+        extension = "json"
+    elif reference:
         extension = "json"
     source.write_bytes(source_bytes)
     destination = output / f"{args.tool}.{extension}"
@@ -284,10 +305,16 @@ def main():
               "limitations": ["Requires existing Accessibility, native event and capture permissions; none are requested.",
                               "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
                               "Android URI grants, document providers, lifecycle and touch input are not tested.",
-                              "No clipboard content is read or written; only synthetic files are opened."]}
+                              ("Reference Copy snapshots all pasteboard items/types in RAM only; no previous contents are logged or saved; observed unrelated updates are preserved; identical first updates cannot be attributed by pasteboard APIs alone."
+                               if reference else "No clipboard content is read or written; only synthetic files are opened."),
+                              "Reference parameters are API seeded; native query editing is tested, not every filter option."]}
     process, accessibility, panel_active = None, None, False
 
     def call(method, params=None):
+        if shutil.disk_usage(output).free < 3 * 1024**3:
+            raise AssertionError("Stopped at the 3 GiB free-space reserve")
+        if sum(path.stat().st_size for path in output.rglob('*') if path.is_file()) > 128 * 1024**2:
+            raise AssertionError("Native file acceptance exceeded its 128 MiB artifact budget")
         if process is None or process.poll() is not None:
             raise AssertionError("The owned candidate is not running")
         discovery = json.loads(endpoint.read_text())
@@ -470,21 +497,8 @@ def main():
         panel_active = False
         return state
 
-    env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "LANG", "LC_CTYPE") if key in os.environ}
-    env.update(POLYMATH_NO_PREFS="1", PDFCRAFT_SYSTEM_FONTS="0", POLYMATH_DATA_DIR=str(output / "app-data"))
-    def overall_timeout(_signum, _frame):
-        raise TimeoutError("Native file acceptance exceeded its 240-second budget")
-    signal.signal(signal.SIGALRM, overall_timeout)
-    signal.alarm(240)
-    try:
-        with (output / "app.log").open("w") as log:
-            process = subprocess.Popen([str(binary), "--control", str(endpoint)], env=env, stdout=log, stderr=log)
-        native.process, native.endpoint = process, endpoint
-        report["pid"] = process.pid
-        wait(endpoint.is_file, "private endpoint", 60)
-        if stat.S_IMODE(endpoint.stat().st_mode) != 0o600:
-            raise AssertionError("Discovery file is not private")
-        accessibility = Accessibility(process.pid)
+    def run_text_import_checks():
+        nonlocal expected
         call("app.utilities.run", {"id": args.tool, "input": initial_draft})
         before = wait(finished, "initial draft result")["output"]
         open_import()
@@ -510,6 +524,49 @@ def main():
         native.shot("imported-result")
         mark("native-import-and-run")
 
+
+    env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "LANG", "LC_CTYPE") if key in os.environ}
+    env.update(POLYMATH_NO_PREFS="1", PDFCRAFT_SYSTEM_FONTS="0", POLYMATH_DATA_DIR=str(output / "app-data"))
+    def overall_timeout(_signum, _frame):
+        raise TimeoutError("Native file acceptance exceeded its 240-second budget")
+    signal.signal(signal.SIGALRM, overall_timeout)
+    signal.alarm(240)
+    try:
+        with (output / "app.log").open("w") as log:
+            process = subprocess.Popen([str(binary), "--control", str(endpoint)], env=env, stdout=log, stderr=log)
+        native.process, native.endpoint = process, endpoint
+        report["pid"] = process.pid
+        wait(endpoint.is_file, "private endpoint", 60)
+        if stat.S_IMODE(endpoint.stat().st_mode) != 0o600:
+            raise AssertionError("Discovery file is not private")
+        accessibility = Accessibility(process.pid)
+        if reference:
+            # A unique seeded query locates the actual edit control without
+            # guessing a coordinate from its label. Only subsequent typing is
+            # used to supply the tested query; no API mutation follows it.
+            call("app.utilities.open", {"id": args.tool, "input": "Lookup sample",
+                                       "parameters": reference["parameters"]})
+            main_control("Lookup sample")
+            native.event("keymod", 0, "cmd")
+            native.event("text", reference["query"])
+            main_control("Search references")
+            result = wait(finished, "native edited reference query")
+            value = json.loads(result["output"])
+            if (value.get("query") != reference["query"] or value.get("count") != 1
+                    or value["rows"][0].get(reference["key"]) != reference["value"]):
+                raise AssertionError("Native reference query did not produce the independent expected entry")
+            expected = result["output"].encode("utf-8")
+            mark("native-reference-query-edit-and-search")
+            from native_clipboard_guard import ClipboardGuard
+            clipboard_guard = ClipboardGuard(reference["copy"])
+            clipboard_guard.ready()
+            main_control(reference["copy_label"])
+            report["clipboardCheck"] = clipboard_guard.finish()
+            mark("native-reference-row-copy-and-complete-clipboard-restoration")
+            native.shot("reference-result")
+        else:
+            run_text_import_checks()
+
         if destination.exists():
             raise AssertionError("Synthetic export destination must not already exist")
         main_control("Save result")
@@ -521,8 +578,7 @@ def main():
             raise AssertionError("Exported bytes differ from the complete result")
         mark("native-export-exact-utf8")
 
-        # Reopen through an injective byte encoding, rather than assume the
-        # selected transform is idempotent (Markdown output is JSON, not input).
+        # Reopen through an injective byte encoding; JSON is output, not input.
         call("app.utilities.open", {"id": "base64", "input": "", "parameters": {}})
         open_import()
         choose_path(destination, "Open")
@@ -548,6 +604,12 @@ def main():
                 report["failureScreenshot"] = "unavailable"
     finally:
         signal.alarm(0)
+        if clipboard_guard is not None:
+            try:
+                report["clipboardCheck"] = clipboard_guard.finish()
+            except Exception:
+                report["clipboardCheck"] = clipboard_guard.result or {"restored": False}
+                report.update(status="failed", clipboardFailure="Copy or restoration failed; clipboard contents not recorded")
         if accessibility is not None:
             accessibility.close()
         if process is not None and process.poll() is None:

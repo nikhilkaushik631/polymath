@@ -1,0 +1,3166 @@
+[
+  {
+    "name": "*",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.5"
+    ]
+  },
+  {
+    "name": "A-IM",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3229.html"
+    ]
+  },
+  {
+    "name": "Accept",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Preferred representation media types.",
+    "example": "application/json",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.1"
+    ]
+  },
+  {
+    "name": "Accept-Additions",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2324.html"
+    ]
+  },
+  {
+    "name": "Accept-CH",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8942.html#section-3.1"
+    ]
+  },
+  {
+    "name": "Accept-Charset",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.2"
+    ]
+  },
+  {
+    "name": "Accept-Datetime",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7089.html"
+    ]
+  },
+  {
+    "name": "Accept-Encoding",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Acceptable content codings.",
+    "example": "gzip, br",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.3"
+    ]
+  },
+  {
+    "name": "Accept-Features",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2295.html"
+    ]
+  },
+  {
+    "name": "Accept-Language",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Preferred languages for the response.",
+    "example": "en;q=0.9, hi;q=0.7",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.4"
+    ]
+  },
+  {
+    "name": "Accept-Patch",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc5789.html"
+    ]
+  },
+  {
+    "name": "Accept-Post",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/ldp"
+    ]
+  },
+  {
+    "name": "Accept-Query",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc10008.html#section-3"
+    ]
+  },
+  {
+    "name": "Accept-Ranges",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Range units the server supports.",
+    "example": "bytes",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-14.3"
+    ]
+  },
+  {
+    "name": "Accept-Signature",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9421.html#section-5.1"
+    ]
+  },
+  {
+    "name": "Access-Control",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/2007/WD-access-control-20071126/#access-control0"
+    ]
+  },
+  {
+    "name": "Access-Control-Allow-Credentials",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "CORS",
+    "description": "Allows a credentialed CORS response to be shared.",
+    "example": "true",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-allow-credentials"
+    ]
+  },
+  {
+    "name": "Access-Control-Allow-Headers",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "CORS",
+    "description": "Permitted request fields after CORS preflight.",
+    "example": "Content-Type",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-allow-headers"
+    ]
+  },
+  {
+    "name": "Access-Control-Allow-Methods",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "CORS",
+    "description": "Permitted methods for a preflighted request.",
+    "example": "GET, PUT",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-allow-methods"
+    ]
+  },
+  {
+    "name": "Access-Control-Allow-Origin",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "CORS",
+    "description": "Origin permitted to access a CORS response.",
+    "example": "https://client.example",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-allow-origin"
+    ]
+  },
+  {
+    "name": "Access-Control-Expose-Headers",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "CORS",
+    "description": "Additional response fields exposed to calling scripts.",
+    "example": "ETag",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-expose-headers"
+    ]
+  },
+  {
+    "name": "Access-Control-Max-Age",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "CORS",
+    "description": "Lifetime of cached preflight permission, in seconds.",
+    "example": "300",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-max-age"
+    ]
+  },
+  {
+    "name": "Access-Control-Request-Headers",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-request-headers"
+    ]
+  },
+  {
+    "name": "Access-Control-Request-Method",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://fetch.spec.whatwg.org/#http-access-control-request-method"
+    ]
+  },
+  {
+    "name": "Activate-Storage-Access",
+    "status": "provisional",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://privacycg.github.io/storage-access-headers"
+    ]
+  },
+  {
+    "name": "Age",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Caching",
+    "description": "Estimated response age in seconds.",
+    "example": "15",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.1"
+    ]
+  },
+  {
+    "name": "Allow",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.1"
+    ]
+  },
+  {
+    "name": "ALPN",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7639.html#section-2"
+    ]
+  },
+  {
+    "name": "Alt-Svc",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Alternative service endpoints for the origin.",
+    "example": "h3=\":443\"; ma=3600",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7838.html"
+    ]
+  },
+  {
+    "name": "Alt-Used",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7838.html"
+    ]
+  },
+  {
+    "name": "Alternates",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2295.html"
+    ]
+  },
+  {
+    "name": "AMP-Cache-Transform",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://github.com/ampproject/amphtml/blob/main/docs/spec/amp-cache-transform.md"
+    ]
+  },
+  {
+    "name": "Apply-To-Redirect-Ref",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4437.html"
+    ]
+  },
+  {
+    "name": "Authentication-Control",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8053.html#section-4"
+    ]
+  },
+  {
+    "name": "Authentication-Info",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-11.6.3"
+    ]
+  },
+  {
+    "name": "Authorization",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Credentials for the origin server.",
+    "example": "Bearer <access-token>",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-11.6.2"
+    ]
+  },
+  {
+    "name": "Available-Dictionary",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9842.html#section-2.2"
+    ]
+  },
+  {
+    "name": "C-Ext",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2774.html"
+    ]
+  },
+  {
+    "name": "C-Man",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2774.html"
+    ]
+  },
+  {
+    "name": "C-Opt",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2774.html"
+    ]
+  },
+  {
+    "name": "C-PEP",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/WD-http-pep"
+    ]
+  },
+  {
+    "name": "C-PEP-Info",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/WD-http-pep"
+    ]
+  },
+  {
+    "name": "Cache-Control",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "Caching",
+    "description": "Directives governing storage and reuse by caches.",
+    "example": "private, max-age=120",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2"
+    ]
+  },
+  {
+    "name": "Cache-Group-Invalidation",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9875.html"
+    ]
+  },
+  {
+    "name": "Cache-Groups",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9875.html"
+    ]
+  },
+  {
+    "name": "Cache-Status",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9211.html"
+    ]
+  },
+  {
+    "name": "Cal-Managed-ID",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8607.html#section-5.1"
+    ]
+  },
+  {
+    "name": "CalDAV-Timezones",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7809.html#section-7.1"
+    ]
+  },
+  {
+    "name": "Capsule-Protocol",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9297.html"
+    ]
+  },
+  {
+    "name": "CDN-Cache-Control",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9213.html"
+    ]
+  },
+  {
+    "name": "CDN-Loop",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8586.html"
+    ]
+  },
+  {
+    "name": "Cert-Not-After",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8739.html#section-3.3"
+    ]
+  },
+  {
+    "name": "Cert-Not-Before",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8739.html#section-3.3"
+    ]
+  },
+  {
+    "name": "Clear-Site-Data",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://w3.org/TR/clear-site-data/#header"
+    ]
+  },
+  {
+    "name": "Client-Cert",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9440.html#section-2"
+    ]
+  },
+  {
+    "name": "Client-Cert-Chain",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9440.html#section-2"
+    ]
+  },
+  {
+    "name": "Close",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9112.html#section-9.6"
+    ]
+  },
+  {
+    "name": "CMCD-Object",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5004-final.pdf"
+    ]
+  },
+  {
+    "name": "CMCD-Request",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5004-final.pdf"
+    ]
+  },
+  {
+    "name": "CMCD-Session",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5004-final.pdf"
+    ]
+  },
+  {
+    "name": "CMCD-Status",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5004-final.pdf"
+    ]
+  },
+  {
+    "name": "CMSD-Dynamic",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5006-final.pdf"
+    ]
+  },
+  {
+    "name": "CMSD-Static",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5006-final.pdf"
+    ]
+  },
+  {
+    "name": "Concealed-Auth-Export",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9729.html"
+    ]
+  },
+  {
+    "name": "Configuration-Context",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://docs.oasis-open-projects.org/oslc-op/config/v1.0/psd01/config-resources.html#configcontext"
+    ]
+  },
+  {
+    "name": "Connect-UDP-Bind",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://datatracker.ietf.org/doc/RFC-ietf-masque-connect-udp-listen-16/"
+    ]
+  },
+  {
+    "name": "Connection",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "General",
+    "description": "Hop-specific options for HTTP/1 connections.",
+    "example": "close",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-7.6.1"
+    ]
+  },
+  {
+    "name": "Content-Base",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2068.html"
+    ]
+  },
+  {
+    "name": "Content-Digest",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9530.html#section-2"
+    ]
+  },
+  {
+    "name": "Content-Disposition",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Presentation mode and suggested download filename.",
+    "example": "attachment; filename=\"notes.txt\"",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6266.html"
+    ]
+  },
+  {
+    "name": "Content-Encoding",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "Representation",
+    "description": "Content codings applied to representation bytes.",
+    "example": "gzip",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.4"
+    ]
+  },
+  {
+    "name": "Content-ID",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/NOTE-drp"
+    ]
+  },
+  {
+    "name": "Content-Language",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "Representation",
+    "description": "Languages intended for the representation audience.",
+    "example": "en, hi",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.5"
+    ]
+  },
+  {
+    "name": "Content-Length",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "Representation",
+    "description": "Representation or message content length in octets.",
+    "example": "512",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.6"
+    ]
+  },
+  {
+    "name": "Content-Location",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.7"
+    ]
+  },
+  {
+    "name": "Content-MD5",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2616.html#section-14.15"
+    ]
+  },
+  {
+    "name": "Content-Range",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "Representation",
+    "description": "Position and total size associated with partial content.",
+    "example": "bytes 128-255/1024",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-14.4"
+    ]
+  },
+  {
+    "name": "Content-Script-Type",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/html401"
+    ]
+  },
+  {
+    "name": "Content-Security-Policy",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Browser restrictions on resource loading and other behavior.",
+    "example": "default-src 'self'; object-src 'none'",
+    "references": [
+      "https://www.w3.org/TR/CSP/#csp-header"
+    ]
+  },
+  {
+    "name": "Content-Security-Policy-Report-Only",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/CSP/#cspro-header"
+    ]
+  },
+  {
+    "name": "Content-Style-Type",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/html401"
+    ]
+  },
+  {
+    "name": "Content-Type",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "Representation",
+    "description": "Declared media type of the representation.",
+    "example": "text/plain; charset=utf-8",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.3"
+    ]
+  },
+  {
+    "name": "Content-Version",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2068.html"
+    ]
+  },
+  {
+    "name": "Cookie",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Applicable stored cookies sent to the server.",
+    "example": "theme=light",
+    "references": [
+      "https://datatracker.ietf.org/doc/RFC-ietf-httpbis-rfc6265bis-22/"
+    ]
+  },
+  {
+    "name": "Cookie2",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2965.html"
+    ]
+  },
+  {
+    "name": "Cross-Origin-Embedder-Policy",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Controls cross-origin resource embedding requirements.",
+    "example": "require-corp",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/origin.html#cross-origin-embedder-policy"
+    ]
+  },
+  {
+    "name": "Cross-Origin-Embedder-Policy-Report-Only",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/origin.html#cross-origin-embedder-policy-report-only"
+    ]
+  },
+  {
+    "name": "Cross-Origin-Opener-Policy",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Controls isolation between top-level browsing contexts.",
+    "example": "same-origin",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/origin.html#cross-origin-opener-policy-2"
+    ]
+  },
+  {
+    "name": "Cross-Origin-Opener-Policy-Report-Only",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/origin.html#cross-origin-opener-policy-report-only"
+    ]
+  },
+  {
+    "name": "Cross-Origin-Resource-Policy",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Limits which origins may load the resource.",
+    "example": "same-origin",
+    "references": [
+      "https://fetch.spec.whatwg.org/#cross-origin-resource-policy-header"
+    ]
+  },
+  {
+    "name": "CTA-Common-Access-Token",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": []
+  },
+  {
+    "name": "DASL",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc5323.html"
+    ]
+  },
+  {
+    "name": "Date",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "General",
+    "description": "Approximate message origination time.",
+    "example": "Thu, 01 Jan 2026 00:00:00 GMT",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-6.6.1"
+    ]
+  },
+  {
+    "name": "DAV",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "name": "Default-Style",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/html401"
+    ]
+  },
+  {
+    "name": "Delta-Base",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3229.html"
+    ]
+  },
+  {
+    "name": "Deprecation",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9745.html#section-2"
+    ]
+  },
+  {
+    "name": "Depth",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "name": "Derived-From",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2068.html"
+    ]
+  },
+  {
+    "name": "Destination",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "name": "Detached-JWS",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9635.html"
+    ]
+  },
+  {
+    "name": "Dictionary-ID",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9842.html#section-2.3"
+    ]
+  },
+  {
+    "name": "Differential-ID",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/NOTE-drp"
+    ]
+  },
+  {
+    "name": "Digest",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3230.html"
+    ]
+  },
+  {
+    "name": "DPoP",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9449.html"
+    ]
+  },
+  {
+    "name": "DPoP-Nonce",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9449.html"
+    ]
+  },
+  {
+    "name": "Early-Data",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8470.html"
+    ]
+  },
+  {
+    "name": "EDIINT-Features",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6017.html"
+    ]
+  },
+  {
+    "name": "ETag",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Caching",
+    "description": "Opaque representation validator.",
+    "example": "\"revision-7\"",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.8.3"
+    ]
+  },
+  {
+    "name": "Expect",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.1.1"
+    ]
+  },
+  {
+    "name": "Expect-CT",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9163.html"
+    ]
+  },
+  {
+    "name": "Expires",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Caching",
+    "description": "Timestamp after which a response becomes stale.",
+    "example": "Thu, 01 Jan 2026 00:05:00 GMT",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.3"
+    ]
+  },
+  {
+    "name": "Ext",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2774.html"
+    ]
+  },
+  {
+    "name": "Forwarded",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Proxy",
+    "description": "Standard proxy-provided information about earlier request hops.",
+    "example": "for=192.0.2.10;proto=https",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7239.html"
+    ]
+  },
+  {
+    "name": "From",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.1.2"
+    ]
+  },
+  {
+    "name": "GetProfile",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/NOTE-OPS-OverHTTP"
+    ]
+  },
+  {
+    "name": "Hobareg",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7486.html#section-6.1.1"
+    ]
+  },
+  {
+    "name": "Host",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Target host and optional port in HTTP/1.",
+    "example": "files.example:8080",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-7.2"
+    ]
+  },
+  {
+    "name": "HTTP2-Settings",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7540.html#section-3.2.1"
+    ]
+  },
+  {
+    "name": "Idempotency-Key",
+    "status": "proposed",
+    "structuredType": "",
+    "references": [
+      "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+    ],
+    "direction": "Request",
+    "category": "Request",
+    "description": "Proposed identifier for retry deduplication; server policy determines behavior.",
+    "example": "\"operation-0007\""
+  },
+  {
+    "name": "If",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "name": "If-Match",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1"
+    ]
+  },
+  {
+    "name": "If-Modified-Since",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Caching",
+    "description": "Conditional retrieval using a modification timestamp.",
+    "example": "Thu, 01 Jan 2026 00:00:00 GMT",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.3"
+    ]
+  },
+  {
+    "name": "If-None-Match",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Caching",
+    "description": "Condition using the absence of matching entity tags.",
+    "example": "\"revision-7\"",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2"
+    ]
+  },
+  {
+    "name": "If-Range",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.5"
+    ]
+  },
+  {
+    "name": "If-Schedule-Tag-Match",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6638.html"
+    ]
+  },
+  {
+    "name": "If-Unmodified-Since",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.4"
+    ]
+  },
+  {
+    "name": "IM",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3229.html"
+    ]
+  },
+  {
+    "name": "Include-Referred-Token-Binding-ID",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8473.html"
+    ]
+  },
+  {
+    "name": "Incremental",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc10036.html"
+    ]
+  },
+  {
+    "name": "Isolation",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_HeaderIsolationODataIsolation"
+    ]
+  },
+  {
+    "name": "Keep-Alive",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2068.html"
+    ]
+  },
+  {
+    "name": "Label",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3253.html"
+    ]
+  },
+  {
+    "name": "Last-Event-ID",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/server-sent-events.html#last-event-id"
+    ]
+  },
+  {
+    "name": "Last-Modified",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Caching",
+    "description": "Origin's last-modification timestamp for the representation.",
+    "example": "Thu, 01 Jan 2026 00:00:00 GMT",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.8.2"
+    ]
+  },
+  {
+    "name": "Link",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Typed relationships to other resources.",
+    "example": "</next>; rel=\"next\"",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8288.html"
+    ]
+  },
+  {
+    "name": "Link-Template",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9652.html"
+    ]
+  },
+  {
+    "name": "Location",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "URI identified by the response semantics.",
+    "example": "/documents/7",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.2"
+    ]
+  },
+  {
+    "name": "Lock-Token",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "name": "Man",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2774.html"
+    ]
+  },
+  {
+    "name": "Max-Forwards",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-7.6.2"
+    ]
+  },
+  {
+    "name": "Memento-Datetime",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7089.html"
+    ]
+  },
+  {
+    "name": "Meter",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2227.html"
+    ]
+  },
+  {
+    "name": "Method-Check",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/2007/WD-access-control-20071126/#method-check"
+    ]
+  },
+  {
+    "name": "Method-Check-Expires",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/2007/WD-access-control-20071126/#method-check-expires"
+    ]
+  },
+  {
+    "name": "MIME-Version",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9112.html"
+    ]
+  },
+  {
+    "name": "Negotiate",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2295.html"
+    ]
+  },
+  {
+    "name": "NEL",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/network-error-logging/"
+    ]
+  },
+  {
+    "name": "No-Vary-Search",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://datatracker.ietf.org/doc/RFC-ietf-httpbis-no-vary-search-10/"
+    ]
+  },
+  {
+    "name": "OData-EntityId",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "http://docs.oasis-open.org/odata/odata/v4.01/csprd05/part1-protocol/odata-v4.01-csprd05-part1-protocol.html#_Toc14172735"
+    ]
+  },
+  {
+    "name": "OData-Isolation",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_HeaderIsolationODataIsolation"
+    ]
+  },
+  {
+    "name": "OData-MaxVersion",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_HeaderODataMaxVersion"
+    ]
+  },
+  {
+    "name": "OData-Version",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_HeaderODataVersion"
+    ]
+  },
+  {
+    "name": "Opt",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2774.html"
+    ]
+  },
+  {
+    "name": "Optional-WWW-Authenticate",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8053.html#section-3"
+    ]
+  },
+  {
+    "name": "Ordering-Type",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3648.html"
+    ]
+  },
+  {
+    "name": "Origin",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Serialized origin responsible for the request.",
+    "example": "https://client.example",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6454.html"
+    ]
+  },
+  {
+    "name": "Origin-Agent-Cluster",
+    "status": "permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/origin.html#origin-agent-cluster"
+    ]
+  },
+  {
+    "name": "OSCORE",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8613.html#section-11.1"
+    ]
+  },
+  {
+    "name": "OSLC-Core-Version",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://docs.oasis-open-projects.org/oslc-op/core/v3.0/oslc-core.html"
+    ]
+  },
+  {
+    "name": "Overwrite",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "name": "P3P",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/P3P"
+    ]
+  },
+  {
+    "name": "PEP",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "http://www.w3.org/TR/WD-http-pep"
+    ]
+  },
+  {
+    "name": "PEP-Info",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "http://www.w3.org/TR/WD-http-pep"
+    ]
+  },
+  {
+    "name": "Permissions-Policy",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Controls access to browser capabilities by origins.",
+    "example": "microphone=(), camera=()",
+    "references": []
+  },
+  {
+    "name": "PICS-Label",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/REC-PICS-labels-961031"
+    ]
+  },
+  {
+    "name": "Ping-From",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/links.html#ping-from"
+    ]
+  },
+  {
+    "name": "Ping-To",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/links.html#ping-to"
+    ]
+  },
+  {
+    "name": "Position",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3648.html"
+    ]
+  },
+  {
+    "name": "Pragma",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.4"
+    ]
+  },
+  {
+    "name": "Prefer",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7240.html"
+    ]
+  },
+  {
+    "name": "Preference-Applied",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7240.html"
+    ]
+  },
+  {
+    "name": "Priority",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9218.html"
+    ]
+  },
+  {
+    "name": "ProfileObject",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/NOTE-OPS-OverHTTP"
+    ]
+  },
+  {
+    "name": "Protocol",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/REC-PICS-labels-961031"
+    ]
+  },
+  {
+    "name": "Protocol-Info",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/NOTE-jepi"
+    ]
+  },
+  {
+    "name": "Protocol-Query",
+    "status": "deprecated",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/NOTE-jepi"
+    ]
+  },
+  {
+    "name": "Protocol-Request",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/REC-PICS-labels-961031"
+    ]
+  },
+  {
+    "name": "Proxy-Authenticate",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-11.7.1"
+    ]
+  },
+  {
+    "name": "Proxy-Authentication-Info",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-11.7.3"
+    ]
+  },
+  {
+    "name": "Proxy-Authorization",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-11.7.2"
+    ]
+  },
+  {
+    "name": "Proxy-Features",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/WD-proxy.html"
+    ]
+  },
+  {
+    "name": "Proxy-Instruction",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/WD-proxy.html"
+    ]
+  },
+  {
+    "name": "Proxy-Public-Address",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://datatracker.ietf.org/doc/RFC-ietf-masque-connect-udp-listen-16/"
+    ]
+  },
+  {
+    "name": "Proxy-Status",
+    "status": "permanent",
+    "structuredType": "List",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9209.html"
+    ]
+  },
+  {
+    "name": "Public",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2068.html"
+    ]
+  },
+  {
+    "name": "Public-Key-Pins",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7469.html"
+    ]
+  },
+  {
+    "name": "Public-Key-Pins-Report-Only",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7469.html"
+    ]
+  },
+  {
+    "name": "Range",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Requested subsets of a representation.",
+    "example": "bytes=128-255",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-14.2"
+    ]
+  },
+  {
+    "name": "Redirect-Ref",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4437.html"
+    ]
+  },
+  {
+    "name": "Referer",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Originating document URI, subject to referrer policy.",
+    "example": "https://client.example/start",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.1.3"
+    ]
+  },
+  {
+    "name": "Referer-Root",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/2007/WD-access-control-20071126/#referer-root"
+    ]
+  },
+  {
+    "name": "Referrer-Policy",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Policy limiting referrer information on later requests.",
+    "example": "no-referrer",
+    "references": [
+      "https://www.w3.org/TR/referrer-policy/#referrer-policy-header"
+    ]
+  },
+  {
+    "name": "Refresh",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/browsing-the-web.html#refresh"
+    ]
+  },
+  {
+    "name": "Repeatability-Client-ID",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://docs.oasis-open.org/odata/repeatable-requests/v1.0/cs01/repeatable-requests-v1.0-cs01.html"
+    ]
+  },
+  {
+    "name": "Repeatability-First-Sent",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://docs.oasis-open.org/odata/repeatable-requests/v1.0/cs01/repeatable-requests-v1.0-cs01.html"
+    ]
+  },
+  {
+    "name": "Repeatability-Request-ID",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://docs.oasis-open.org/odata/repeatable-requests/v1.0/cs01/repeatable-requests-v1.0-cs01.html"
+    ]
+  },
+  {
+    "name": "Repeatability-Result",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://docs.oasis-open.org/odata/repeatable-requests/v1.0/cs01/repeatable-requests-v1.0-cs01.html"
+    ]
+  },
+  {
+    "name": "Replay-Nonce",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8555.html#section-6.5.1"
+    ]
+  },
+  {
+    "name": "Reporting-Endpoints",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://w3c.github.io/reporting/#header"
+    ]
+  },
+  {
+    "name": "Repr-Digest",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9530.html#section-3"
+    ]
+  },
+  {
+    "name": "Retry-After",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Requested delay before a follow-up request.",
+    "example": "30",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3"
+    ]
+  },
+  {
+    "name": "Safe",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2310.html"
+    ]
+  },
+  {
+    "name": "Schedule-Reply",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6638.html"
+    ]
+  },
+  {
+    "name": "Schedule-Tag",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6638.html"
+    ]
+  },
+  {
+    "name": "Sec-Fetch-Dest",
+    "status": "Permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/fetch-metadata/#sec-fetch-dest-header"
+    ]
+  },
+  {
+    "name": "Sec-Fetch-Mode",
+    "status": "Permanent",
+    "structuredType": "Item",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Browser fetch mode for the request.",
+    "example": "navigate",
+    "references": [
+      "https://www.w3.org/TR/fetch-metadata/#sec-fetch-mode-header"
+    ]
+  },
+  {
+    "name": "Sec-Fetch-Site",
+    "status": "Permanent",
+    "structuredType": "Item",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Browser-reported relationship between initiating and target sites.",
+    "example": "same-site",
+    "references": [
+      "https://www.w3.org/TR/fetch-metadata/#sec-fetch-site-header"
+    ]
+  },
+  {
+    "name": "Sec-Fetch-Storage-Access",
+    "status": "provisional",
+    "structuredType": "Token",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://privacycg.github.io/storage-access-headers"
+    ]
+  },
+  {
+    "name": "Sec-Fetch-User",
+    "status": "Permanent",
+    "structuredType": "Item",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/fetch-metadata/#sec-fetch-user-header"
+    ]
+  },
+  {
+    "name": "Sec-GPC",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://privacycg.github.io/gpc-spec/"
+    ]
+  },
+  {
+    "name": "Sec-Purpose",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://fetch.spec.whatwg.org/#sec-purpose-header"
+    ]
+  },
+  {
+    "name": "Sec-Token-Binding",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8473.html"
+    ]
+  },
+  {
+    "name": "Sec-WebSocket-Accept",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6455.html"
+    ]
+  },
+  {
+    "name": "Sec-WebSocket-Extensions",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6455.html"
+    ]
+  },
+  {
+    "name": "Sec-WebSocket-Key",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6455.html"
+    ]
+  },
+  {
+    "name": "Sec-WebSocket-Protocol",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6455.html"
+    ]
+  },
+  {
+    "name": "Sec-WebSocket-Version",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6455.html"
+    ]
+  },
+  {
+    "name": "Security-Scheme",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2660.html"
+    ]
+  },
+  {
+    "name": "Server",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Origin server product information.",
+    "example": "ExampleServer/1.0",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.4"
+    ]
+  },
+  {
+    "name": "Server-Timing",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Named server performance measurements for client inspection.",
+    "example": "render;dur=12",
+    "references": [
+      "https://www.w3.org/TR/server-timing/"
+    ]
+  },
+  {
+    "name": "Set-Cookie",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Instructs the client to store a cookie.",
+    "example": "theme=light; Path=/; Secure; SameSite=Lax",
+    "references": [
+      "https://datatracker.ietf.org/doc/RFC-ietf-httpbis-rfc6265bis-22/"
+    ]
+  },
+  {
+    "name": "Set-Cookie2",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2965.html"
+    ]
+  },
+  {
+    "name": "Set-Txn",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9967.html#section-3"
+    ]
+  },
+  {
+    "name": "SetProfile",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/NOTE-OPS-OverHTTP"
+    ]
+  },
+  {
+    "name": "Signature",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9421.html#section-4.2"
+    ]
+  },
+  {
+    "name": "Signature-Input",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9421.html#section-4.1"
+    ]
+  },
+  {
+    "name": "SLUG",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc5023.html"
+    ]
+  },
+  {
+    "name": "SoapAction",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/2000/NOTE-SOAP-20000508"
+    ]
+  },
+  {
+    "name": "Status-URI",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2518.html"
+    ]
+  },
+  {
+    "name": "Strict-Transport-Security",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Instructs browsers to require HTTPS for this host.",
+    "example": "max-age=86400",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc6797.html"
+    ]
+  },
+  {
+    "name": "Sunset",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8594.html"
+    ]
+  },
+  {
+    "name": "Surrogate-Capability",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/edge-arch"
+    ]
+  },
+  {
+    "name": "Surrogate-Control",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/edge-arch"
+    ]
+  },
+  {
+    "name": "TCN",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2295.html"
+    ]
+  },
+  {
+    "name": "TE",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.1.4"
+    ]
+  },
+  {
+    "name": "Timeout",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc4918.html"
+    ]
+  },
+  {
+    "name": "Timing-Allow-Origin",
+    "status": "provisional",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/resource-timing-1/#timing-allow-origin"
+    ]
+  },
+  {
+    "name": "Topic",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8030.html#section-5.4"
+    ]
+  },
+  {
+    "name": "Traceparent",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/trace-context/#traceparent-header"
+    ]
+  },
+  {
+    "name": "Tracestate",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.w3.org/TR/trace-context/#tracestate-header"
+    ]
+  },
+  {
+    "name": "Trailer",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-6.6.2"
+    ]
+  },
+  {
+    "name": "Transfer-Encoding",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "General",
+    "description": "HTTP/1 transfer codings used for message framing.",
+    "example": "chunked",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9112.html#section-6.1"
+    ]
+  },
+  {
+    "name": "TTL",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8030.html#section-5.2"
+    ]
+  },
+  {
+    "name": "Unencoded-Digest",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://datatracker.ietf.org/doc/RFC-ietf-httpbis-unencoded-digest-05/"
+    ]
+  },
+  {
+    "name": "Upgrade",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Both",
+    "category": "General",
+    "description": "Proposed or selected protocol transition.",
+    "example": "websocket",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-7.8"
+    ]
+  },
+  {
+    "name": "Urgency",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8030.html#section-5.3"
+    ]
+  },
+  {
+    "name": "URI",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2068.html"
+    ]
+  },
+  {
+    "name": "Use-As-Dictionary",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9842.html#section-2.1"
+    ]
+  },
+  {
+    "name": "User-Agent",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Request",
+    "category": "Request",
+    "description": "Client product identifiers.",
+    "example": "PolymathExample/1.0",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.1.5"
+    ]
+  },
+  {
+    "name": "Variant-Vary",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc2295.html"
+    ]
+  },
+  {
+    "name": "Vary",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Caching",
+    "description": "Request fields used when choosing a representation.",
+    "example": "Accept-Language",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.5"
+    ]
+  },
+  {
+    "name": "Via",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-7.6.3"
+    ]
+  },
+  {
+    "name": "Want-Content-Digest",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9530.html#section-4"
+    ]
+  },
+  {
+    "name": "Want-Digest",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc3230.html"
+    ]
+  },
+  {
+    "name": "Want-Repr-Digest",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9530.html#section-4"
+    ]
+  },
+  {
+    "name": "Want-Unencoded-Digest",
+    "status": "permanent",
+    "structuredType": "Dictionary",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://datatracker.ietf.org/doc/RFC-ietf-httpbis-unencoded-digest-05/"
+    ]
+  },
+  {
+    "name": "Warning",
+    "status": "obsoleted",
+    "structuredType": "",
+    "direction": "Unspecified",
+    "category": "Registry",
+    "description": "Registered HTTP field; consult its linked specification for semantics.",
+    "example": "",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.5"
+    ]
+  },
+  {
+    "name": "WWW-Authenticate",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Response",
+    "description": "Authentication challenges offered by the origin.",
+    "example": "Basic realm=\"documents\"",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-11.6.1"
+    ]
+  },
+  {
+    "name": "X-Content-Type-Options",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Disables browser MIME-type guessing in applicable contexts.",
+    "example": "nosniff",
+    "references": [
+      "https://fetch.spec.whatwg.org/#x-content-type-options-header"
+    ]
+  },
+  {
+    "name": "X-Forwarded-For",
+    "status": "unregistered convention",
+    "structuredType": "",
+    "references": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For"
+    ],
+    "direction": "Request",
+    "category": "Proxy",
+    "description": "Conventional proxy chain of client addresses; trust only configured proxies.",
+    "example": "192.0.2.10, 198.51.100.20"
+  },
+  {
+    "name": "X-Forwarded-Proto",
+    "status": "unregistered convention",
+    "structuredType": "",
+    "references": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Proto"
+    ],
+    "direction": "Request",
+    "category": "Proxy",
+    "description": "Conventional original request scheme recorded by a proxy.",
+    "example": "https"
+  },
+  {
+    "name": "X-Frame-Options",
+    "status": "permanent",
+    "structuredType": "",
+    "direction": "Response",
+    "category": "Security",
+    "description": "Legacy framing restrictions for browser documents.",
+    "example": "SAMEORIGIN",
+    "references": [
+      "https://html.spec.whatwg.org/multipage/browsing-the-web.html#x-frame-options"
+    ]
+  },
+  {
+    "name": "X-Request-Id",
+    "status": "unregistered convention",
+    "structuredType": "",
+    "references": [
+      "https://www.iana.org/assignments/http-fields/http-fields.xhtml"
+    ],
+    "direction": "Both",
+    "category": "Proxy",
+    "description": "Application-defined request correlation identifier.",
+    "example": "request-0007"
+  }
+]

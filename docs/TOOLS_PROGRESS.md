@@ -2,12 +2,23 @@
 
 ## Scope and status
 
+Four Developer reference candidates now extend Utilities to **246 registered IDs**:
+ASCII Table, HTTP Status Codes, HTTP Headers Reference and MIME Type Lookup.
+Their [contract](testing/developer-reference-contract.md) records observed controls,
+original implementation choices and precise file-inspection limits. The source
+catalogue has **553 cases in 21 sets**; source registrations do not change the
+202/548 acceptance baseline. The signed development candidate passed all 553 runtime
+cases, 231 core unit tests, 20 integration tests and 16 focused host tests. All four
+native search/copy/save/reopen workflows passed; light/dark forms were reviewed. See
+[Developer references](DEVELOPER_REFERENCES.md) and the
+[verification receipt](testing/developer-references-validation.json).
+
 The new [Business documents workspace](BUSINESS_DOCUMENTS.md) has ten source
 document types with shared native editing, separate drafts, exact decimal
 calculation, actual PDF page preview and a Writer/PDF adapter. Its original
 grouped chooser shares Polymath's native typography, controls and focus states.
 It does **not** add ten accepted IDs or
-change the 242 registered Utilities. Core checks cover 49 independent Decimal
+change the Utilities registration count. Core checks cover 49 independent Decimal
 cases; [workflow validation](testing/business-documents-validation.md) tracks
 component, export and remaining native/release gates separately.
 
@@ -106,7 +117,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **44 additional tools are registered in source (242 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **48 additional tools are registered in source (246 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools and four Developer references.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -200,13 +211,13 @@ establishes complete cross-platform parity or a delivered installer/APK.
 | implemented, core + scoped Mac passed; acceptance incomplete | 10 | Core tests and one documented Mac case per tool passed, with narrow light/dark form review and outer scrolling; see the [latest-form receipt](testing/utilities-198-native-receipt.json). |
 | implemented, core passed; acceptance incomplete | 188 | Core checks passed. The [earlier representative Mac receipt](testing/utilities-native-receipt.json) and [file-panel receipt](testing/utilities-files-native-receipt.json) cover selected workflows, not all 188 forms. |
 | implemented, focused + scoped Mac passed; acceptance incomplete | 4 | PDF Tools batch: extraction subsets, geometry, fixed date, lossless WebP. Combined-app compilation, 123 focused tests and a full scoped Mac native sequence passed; [broader acceptance and packages remain pending](testing/pdf-tools-batch-validation.md). |
-| implemented source; acceptance pending | 44 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools; registered source, with validation recorded per batch, excluded from the completed baseline. |
+| implemented source; acceptance pending | 48 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools and four Developer references; registered source, with validation recorded per batch, excluded from the completed baseline. |
 | existing capability / unverified | 180 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 122 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 118 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 44 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 34, Calculators 54, Design 22, Security 15 and Business 17 (242 total).
+All 198 baseline IDs and 48 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 38, Calculators 54, Design 22, Security 15 and Business 17 (246 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -440,7 +451,7 @@ in this pass.
 
 | Tool / ID | Native home | Status | Source / next step |
 | --- | --- | --- | --- |
-| ASCII Table<br>`ascii-table` | Utilities | planned | No standalone ASCII Table workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| ASCII Table<br>`ascii-table` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |
 | Axios Code Generator<br>`axios-generator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
 | Base32 Encode / Decode<br>`base32-encoder` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Base64 Decoder<br>`base64-decode` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
@@ -471,8 +482,8 @@ in this pass.
 | HTML Formatter<br>`html-formatter` | Utilities | planned | No standalone HTML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | HTML Minifier<br>`html-minifier` | Utilities | planned | No standalone HTML Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | HTTP Client<br>`http-client` | Utilities | planned | No standalone HTTP Client workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| HTTP Headers Reference<br>`http-headers-reference` | Utilities | planned | No standalone HTTP Headers Reference workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| HTTP Status Codes<br>`http-status` | Utilities | planned | No standalone HTTP Status Codes workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTTP Headers Reference<br>`http-headers-reference` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |
+| HTTP Status Codes<br>`http-status` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |
 | HTTPie Command Generator<br>`httpie-generator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
 | IP Address Converter<br>`ip-converter` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | IP Range to CIDR<br>`ip-range-to-cidr` | Utilities | implemented, core + scoped Mac passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_extra.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
@@ -490,7 +501,7 @@ in this pass.
 | JWT Decoder<br>`jwt-decoder` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | JWT Generator / Signer<br>`jwt-generator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Keyboard Inspector<br>`keyboard-tester` | Utilities | planned | No standalone Keyboard Inspector workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| MIME Type Lookup<br>`mime-lookup` | Utilities | planned | No standalone MIME Type Lookup workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| MIME Type Lookup<br>`mime-lookup` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |
 | Mock CSV Generator<br>`mock-csv` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/mock_data.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Mock Data Generator<br>`mock-data-generator` | Utilities | planned | No standalone Mock Data Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Mock JSON Generator<br>`mock-json` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/mock_data.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |

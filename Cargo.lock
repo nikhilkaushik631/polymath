@@ -2861,6 +2861,10 @@ version = "0.1.0"
 
 [[package]]
 name = "craft-sniff"
+version = "0.1.0"
+
+[[package]]
+name = "craft-sniff"
 version = "0.1.0+legacy.b2d2a1e"
 
 [[package]]
@@ -7437,7 +7441,7 @@ dependencies = [
  "craft-media 0.1.0+legacy.b2d2a1e",
  "craft-metadata 0.1.0+legacy.b2d2a1e",
  "craft-psd",
- "craft-sniff",
+ "craft-sniff 0.1.0+legacy.b2d2a1e",
  "craft-tiff 0.1.0+legacy.b2d2a1e",
  "craft-video 0.1.0+legacy.b2d2a1e",
  "lightcraft-color",
@@ -10171,6 +10175,7 @@ version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
+ "craft-sniff 0.1.0",
  "csv",
  "getrandom 0.4.3",
  "hmac 0.12.1",

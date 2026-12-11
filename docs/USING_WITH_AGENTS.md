@@ -62,7 +62,7 @@ Full engine/control references remain in the sibling projects:
 | `app.image_tools.inspect` | `{}` | Inspect visibility, selected task, queue statuses, saved basenames, preview presence and busy/dirty state |
 | `app.image_tools.cancel` | `{}` | Request cancellation; already published folder outputs remain; unpublished ZIP staging is removed |
 | `app.image_tools.clear` | `{}` | Explicitly discard the queued draft and preview; leaves source/exported files and options intact; refuses while busy |
-| `app.media_tools.list` | `{}` | List the 23 source Media tools and their categories (scoped Mac checks passed; packaging remains pending); separate from the Video timeline |
+| `app.media_tools.list` | `{}` | List the 36 source Media tools and their categories (scoped Mac checks and a development app are recorded; release/DMG acceptance remains pending); separate from the Video timeline |
 | `app.media_tools.browse` | `{}` | Open Video → Media tools while preserving the timeline and its undo history |
 | `app.media_tools.open` | `{id}` | Select a Media tool; does not render or write a file |
 | `app.media_tools.add` | `{paths:[string]}` | Stage explicitly supplied local media paths; up to 32 for joining; no folder enumeration |
