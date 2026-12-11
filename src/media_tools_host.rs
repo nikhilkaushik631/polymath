@@ -59,6 +59,7 @@ impl Polymath {
             "app.media_tools.thumbnail" => self.media_tools.start_thumbnail(ctx),
             "app.media_tools.waveform" => self.media_tools.start_waveform(ctx),
             "app.media_tools.play" => self.media_tools.play_selection(),
+            "app.media_tools.play_original" => self.media_tools.play_original(),
             "app.media_tools.export" => match params
                 .get("path")
                 .and_then(Value::as_str)

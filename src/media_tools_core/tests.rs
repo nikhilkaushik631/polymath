@@ -14,6 +14,8 @@ fn audio_info(rate: u32, channels: u32, duration: f64) -> MediaInfo {
         duration,
         container: "wav".into(),
         bit_rate: None,
+        tags: BTreeMap::new(),
+        metadata_truncated: false,
         streams: vec![MediaStream {
             index: 2,
             kind: "audio".into(),
@@ -29,6 +31,10 @@ fn audio_info(rate: u32, channels: u32, duration: f64) -> MediaInfo {
             channel_layout: None,
             bit_rate: None,
             duration: Some(duration),
+            sample_format: Some("s16".into()),
+            bits_per_sample: Some(16),
+            bits_per_raw_sample: None,
+            tags: BTreeMap::new(),
         }],
     }
 }
@@ -260,4 +266,131 @@ fn extraction_uses_selected_stream_duration_instead_of_longer_container() {
         2.0
     );
     assert!(filter(&cmd).contains("asetpts=PTS-STARTPTS,atrim=start=0.000000:end=2.000000"));
+}
+
+#[test]
+fn audio_transforms_validate_bounds_and_identity() {
+    for transform in [
+        AudioTransform::Identity,
+        AudioTransform::Speed { factor: 1.0 },
+        AudioTransform::Tempo { factor: 1.0 },
+        AudioTransform::Pitch { semitones: 0.0 },
+    ] {
+        assert_eq!(transform.output_duration(12.0).unwrap(), 12.0);
+        assert_eq!(timing_filter(transform, 44100).unwrap(), "");
+    }
+    for transform in [
+        AudioTransform::Speed { factor: f64::NAN },
+        AudioTransform::Tempo { factor: 4.01 },
+        AudioTransform::Pitch { semitones: 0.25 },
+        AudioTransform::Pitch { semitones: 12.5 },
+    ] {
+        assert!(transform.output_duration(12.0).is_err());
+    }
+    assert_eq!(
+        AudioTransform::Tempo { factor: 0.25 }
+            .output_duration(12.0)
+            .unwrap(),
+        48.0
+    );
+    assert_eq!(tempo_filter(0.25), "atempo=0.5,atempo=0.500000000000,");
+    assert!(
+        AudioTransform::Identity
+            .output_duration(f64::INFINITY)
+            .is_err()
+    );
+}
+
+#[test]
+fn transformed_fades_follow_output_duration_and_routing_is_explicit() {
+    let mut r = request(Operation::AudioProcess {
+        stream_index: Some(2),
+        format: AudioFormat::Wav,
+    });
+    r.audio_start = Some(10.0);
+    r.audio_end = Some(130.0);
+    r.transform = AudioTransform::Speed { factor: 2.0 };
+    r.fade_in = 45.0;
+    r.fade_out = 15.0;
+    r.output_sample_rate = Some(48000);
+    r.channel_routing = ChannelRouting::SwapStereo;
+    let mut cmd = Command::new("ffmpeg");
+    assert_eq!(
+        prepare_audio(&mut cmd, &r, &[audio_info(44100, 2, 150.0)]).unwrap(),
+        (60.0, 48000)
+    );
+    let graph = filter(&cmd);
+    assert!(graph.contains("pan=stereo|c0=c1|c1=c0,asetrate=88200,aresample=48000"));
+    assert!(graph.contains("afade=t=out:st=45.000000:d=15.000000"));
+    r.fade_in = 46.0;
+    assert!(
+        prepare_audio(
+            &mut Command::new("ffmpeg"),
+            &r,
+            &[audio_info(44100, 2, 150.0)]
+        )
+        .is_err()
+    );
+    assert!(channel_filter(1, AudioChannels::Mono, ChannelRouting::Right).is_err());
+    assert!(channel_filter(2, AudioChannels::Mono, ChannelRouting::SwapStereo).is_err());
+    assert_eq!(
+        channel_filter(2, AudioChannels::Stereo, ChannelRouting::Right).unwrap(),
+        "pan=stereo|c0=c1|c1=c1,"
+    );
+}
+
+#[test]
+fn waveform_raster_has_exact_margins_and_cancellation() {
+    let wave = Waveform {
+        duration: 1.0,
+        peaks: vec![0.0, 0.5, 1.0],
+        peak_dbfs: Some(0.0),
+        rms_dbfs: Some(-3.0),
+    };
+    let options = WaveformOptions {
+        width: 320,
+        height: 128,
+        foreground: [13, 17, 23],
+        background: [241, 242, 243],
+    };
+    let pixels = waveform_pixels(&wave, &options, &AtomicBool::new(false)).unwrap();
+    assert_eq!(pixels.len(), 320 * 128 * 3);
+    assert_eq!(&pixels[..3], &options.background);
+    assert_eq!(&pixels[pixels.len() - 3..], &options.background);
+    assert!(pixels.chunks_exact(3).any(|p| p == options.foreground));
+    assert!(waveform_pixels(&wave, &options, &AtomicBool::new(true)).is_err());
+    assert!(
+        waveform_pixels(
+            &wave,
+            &WaveformOptions {
+                width: u32::MAX,
+                ..options
+            },
+            &AtomicBool::new(false)
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn audio_metadata_budget_truncates_utf8_safely() {
+    let mut budget = 10;
+    let mut truncated = false;
+    let tags = bounded_tags(
+        &serde_json::json!({"title":"éééééééé"}),
+        &mut budget,
+        &mut truncated,
+    );
+    assert!(truncated);
+    assert_eq!(tags["title"], "éé");
+    assert!(budget <= 1);
+    let mut budget = 65536;
+    let mut truncated = false;
+    let tags = bounded_tags(
+        &serde_json::json!({"comment":"a".repeat(3000)}),
+        &mut budget,
+        &mut truncated,
+    );
+    assert_eq!(tags["comment"].len(), 2048);
+    assert!(truncated);
 }

@@ -54,7 +54,8 @@ fn selection_window(request: &mut core::Request, duration: f64) -> Result<bool, 
             (*start, *end)
         }
         core::Operation::ExtractAudio { format, .. }
-        | core::Operation::AudioVolume { format, .. } => {
+        | core::Operation::AudioVolume { format, .. }
+        | core::Operation::AudioProcess { format, .. } => {
             *format = core::AudioFormat::Wav;
             (
                 request.audio_start.unwrap_or(0.0),
@@ -62,9 +63,7 @@ fn selection_window(request: &mut core::Request, duration: f64) -> Result<bool, 
             )
         }
         _ => {
-            return Err(
-                "Selection playback is available for audio trim, extraction and volume.".into(),
-            );
+            return Err("Selection playback is available for single-file audio tools.".into());
         }
     };
     if !start.is_finite()
@@ -75,16 +74,17 @@ fn selection_window(request: &mut core::Request, duration: f64) -> Result<bool, 
     {
         return Err("Choose a valid audio selection of at least 0.25 seconds.".into());
     }
+    let output_duration = request.transform.output_duration(end - start)?;
     if [request.fade_in, request.fade_out]
         .iter()
         .any(|x| !x.is_finite() || *x < 0.0)
-        || request.fade_in + request.fade_out > end - start
+        || request.fade_in + request.fade_out > output_duration
     {
-        return Err("Fades must fit inside the audio selection.".into());
+        return Err("Fades must fit inside the resulting audio duration.".into());
     }
     // The renderer caps final output, after full selection fades are applied.
     // Moving the selection endpoint here would shift the fade-out curve.
-    let shortened = end - start > PREVIEW_SECONDS;
+    let shortened = output_duration > PREVIEW_SECONDS;
     Ok(shortened)
 }
 
@@ -188,7 +188,8 @@ impl MediaPlayback {
                     let selected_stream = match request.operation {
                         core::Operation::ExtractAudio { stream_index, .. }
                         | core::Operation::AudioTrim { stream_index, .. }
-                        | core::Operation::AudioVolume { stream_index, .. } => stream_index,
+                        | core::Operation::AudioVolume { stream_index, .. }
+                        | core::Operation::AudioProcess { stream_index, .. } => stream_index,
                         _ => None,
                     };
                     let duration = info
@@ -296,6 +297,34 @@ mod tests {
         for (start, end) in [(0.0, 0.1), (-1.0, 2.0), (0.0, 4.0), (f64::NAN, 2.0)] {
             assert!(selection_window(&mut request(start, end), 3.0).is_err());
         }
+    }
+
+    #[test]
+    fn transformed_preview_uses_output_duration_for_fades_and_limit() {
+        let mut r = core::Request::new(
+            core::Operation::AudioProcess {
+                stream_index: Some(2),
+                format: core::AudioFormat::Wav,
+            },
+            vec!["/tmp/source.wav".into()],
+            "/tmp/unused.wav".into(),
+        );
+        r.audio_start = Some(5.0);
+        r.audio_end = Some(25.0);
+        r.transform = core::AudioTransform::Tempo { factor: 0.5 };
+        r.fade_in = 15.0;
+        r.fade_out = 20.0;
+        assert!(selection_window(&mut r, 30.0).unwrap());
+        assert_eq!(r.audio_end, Some(25.0));
+        assert_eq!(r.fade_out, 20.0);
+
+        r.transform = core::AudioTransform::Speed { factor: 2.0 };
+        assert!(selection_window(&mut r, 30.0).is_err());
+        r.fade_in = 2.0;
+        r.fade_out = 5.0;
+        assert!(!selection_window(&mut r, 30.0).unwrap());
+        r.transform = core::AudioTransform::Pitch { semitones: 12.0 };
+        assert!(!selection_window(&mut r, 30.0).unwrap());
     }
 
     #[test]

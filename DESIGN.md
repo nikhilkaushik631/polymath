@@ -71,6 +71,16 @@ keyboard-editable seconds or `mm:ss` fields. Keep audio controls, bounded frame
 previews, export summaries and errors aligned within the same neutral surfaces.
 Playback uses visible Play selection/Stop actions; Space yields to text editing.
 
+Audio forms lead with the task's meaningful control: fades, channel routing,
+precision/rate, speed, tempo or semitones. Explain whether pitch or duration
+changes beside that control. Show predicted result duration and encoding before
+saving, and distinguish Original from Result playback. Inspector and Waveform
+show measured peak/RMS levels beside a labeled waveform; silence is explicit.
+Waveform exports have a bounded preview, typed colors and compact color pickers.
+Keep metadata behind readable disclosures and never make a technical option look
+like a required step for unrelated tools. On narrow windows stack these sections
+without shrinking input targets or covering the fixed action footer.
+
 ## Compress workspace
 
 Compress uses a single batch queue for PDF, Office, image, audio and video files. A compact quality selector and destination choice sit above the queue. Each row shows type, original size, progress or an error; completed rows show the new size and percentage saved. Neutral surfaces and restrained teal accent connect it to the rest of Polymath. Compression runs only on request, keeps originals, and publishes new copies only when smaller.

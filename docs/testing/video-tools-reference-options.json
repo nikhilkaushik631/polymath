@@ -1,0 +1,695 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-11",
+  "scope": "Read-only primary public control inventory, not reference-source inspection or implementation acceptance.",
+  "acceptance_baseline": "202/548; the current eight Audio candidates remain under verification and this document adds no accepted tools.",
+  "method": {
+    "browser": "Chrome DevTools public rendered DOM and native input attributes",
+    "source_code_inspected": false,
+    "reference_assets_copied": false,
+    "synthetic_fixture": {
+      "origin": "Generated in browser memory with canvas.captureStream and MediaRecorder; no user file",
+      "container": "WebM",
+      "codec": "VP8",
+      "width": 320,
+      "height": 180,
+      "bytes": 2381,
+      "reported_duration_seconds": 0.998455,
+      "audio": false
+    },
+    "loaded_all_eight": true,
+    "exports_performed": false,
+    "downloads_performed": false,
+    "uncertainty": "Control attributes are not proof of export validation, codec behavior or file limits. No compiled Polymath code or app was run."
+  },
+  "shared_video_editor_controls": {
+    "trim": {
+      "controls": [
+        "Start",
+        "End"
+      ],
+      "unit": "seconds",
+      "min": 0,
+      "max": "source duration",
+      "step": 0.05,
+      "default_start": 0,
+      "default_end": "displayed full source duration; observed native range value snaps to its step"
+    },
+    "crop": {
+      "presets": [
+        "Original",
+        "1:1",
+        "9:16",
+        "4:5",
+        "16:9",
+        "4:3"
+      ],
+      "position_percent": {
+        "horizontal": {
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50
+        },
+        "vertical": {
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50
+        }
+      },
+      "position_visibility": "Visible when crop ratio is not Original"
+    },
+    "rotation": {
+      "choices_degrees_clockwise": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "flip": {
+      "horizontal": false,
+      "vertical": false
+    },
+    "speed": {
+      "min": 0.25,
+      "max": 4,
+      "step": 0.25,
+      "unit": "multiplier"
+    },
+    "size": {
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "percent",
+      "dimensions_readout": true
+    },
+    "quality": {
+      "choices": [
+        "High",
+        "Medium",
+        "Small file"
+      ],
+      "numeric_bitrate_or_crf_control_observed": false
+    },
+    "frame_rate": {
+      "choices": [
+        24,
+        30,
+        60
+      ],
+      "default": 30
+    },
+    "remove_audio": {
+      "type": "checkbox",
+      "default": false
+    },
+    "format": {
+      "choices": [
+        "WEBM",
+        "MP4"
+      ],
+      "observed_default": "WEBM",
+      "mp4_button_enabled": true,
+      "browser_dependent": true
+    },
+    "actions": [
+      "Close",
+      "Export"
+    ],
+    "preview": {
+      "native_video_controls": true
+    }
+  },
+  "shared_frame_interface": {
+    "modes": [
+      "Current frame",
+      "Many frames",
+      "Thumbnail sheet"
+    ],
+    "image_format": {
+      "choices": [
+        "JPEG",
+        "PNG"
+      ],
+      "default": "JPEG"
+    },
+    "preview": "Native video playback/seek controls; current frame action follows playhead",
+    "metadata_observed": [
+      "resolution",
+      "duration",
+      "aspect ratio",
+      "file size",
+      "average bitrate",
+      "MIME type"
+    ],
+    "many_frames": {
+      "frames": {
+        "min": 2,
+        "max": 300,
+        "step": 1,
+        "default": 12
+      },
+      "sampling": "UI says evenly spaced; exact endpoint inclusion unverified",
+      "action": "Extract N frames"
+    },
+    "thumbnail_sheet": {
+      "frames": {
+        "min": 2,
+        "max": 300,
+        "step": 1,
+        "default": 12
+      },
+      "columns": {
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 4
+      },
+      "action": "Make thumbnail sheet"
+    },
+    "not_observed": [
+      "Numeric seek timestamp input",
+      "Custom sampling interval input",
+      "Time-range controls",
+      "Tile-size input",
+      "Grid-gap input",
+      "Timestamp-label toggle",
+      "Archive format choice"
+    ]
+  },
+  "tools": [
+    {
+      "id": "video-resize",
+      "url": "https://jellykit.site/tools/video-resize/",
+      "observed_interface": "shared_video_editor_controls",
+      "defaults": {
+        "crop": "Original",
+        "rotation": 0,
+        "speed": 1,
+        "size_percent": 50,
+        "quality": "Medium"
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv",
+      "observed_control_evidence": [
+        {
+          "label": "Start",
+          "value": "0",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "End",
+          "value": "0.95",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "Speed",
+          "value": "1",
+          "min": "0.25",
+          "max": "4",
+          "step": "0.25"
+        },
+        {
+          "label": "Size",
+          "value": "50",
+          "min": "20",
+          "max": "100",
+          "step": "5"
+        }
+      ],
+      "selected_controls": [
+        "Original",
+        "0°",
+        "Medium",
+        "30",
+        "WEBM"
+      ],
+      "advertised_claims": [
+        "Downscale video."
+      ],
+      "uncertain_behavior": [
+        "Output encoding, bitrate/quality mapping, metadata handling, source orientation/SAR and export timing unverified."
+      ],
+      "multiple_files": false
+    },
+    {
+      "id": "video-crop",
+      "url": "https://jellykit.site/tools/video-crop/",
+      "observed_interface": "shared_video_editor_controls",
+      "defaults": {
+        "crop": "1:1",
+        "rotation": 0,
+        "speed": 1,
+        "size_percent": 100,
+        "quality": "High",
+        "position_x_percent": 50,
+        "position_y_percent": 50
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv",
+      "observed_control_evidence": [
+        {
+          "label": "Start",
+          "value": "0",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "End",
+          "value": "0.95",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "Horizontal position",
+          "value": "50",
+          "min": "0",
+          "max": "100",
+          "step": "1"
+        },
+        {
+          "label": "Vertical position",
+          "value": "50",
+          "min": "0",
+          "max": "100",
+          "step": "1"
+        },
+        {
+          "label": "Speed",
+          "value": "1",
+          "min": "0.25",
+          "max": "4",
+          "step": "0.25"
+        },
+        {
+          "label": "Size",
+          "value": "100",
+          "min": "20",
+          "max": "100",
+          "step": "5"
+        }
+      ],
+      "selected_controls": [
+        "1:1",
+        "0°",
+        "High",
+        "30",
+        "WEBM"
+      ],
+      "advertised_claims": [
+        "Crop to social/video aspect presets."
+      ],
+      "uncertain_behavior": [
+        "Output encoding, bitrate/quality mapping, metadata handling, source orientation/SAR and export timing unverified."
+      ],
+      "multiple_files": false
+    },
+    {
+      "id": "video-rotate",
+      "url": "https://jellykit.site/tools/video-rotate/",
+      "observed_interface": "shared_video_editor_controls",
+      "defaults": {
+        "crop": "Original",
+        "rotation": 90,
+        "speed": 1,
+        "size_percent": 100,
+        "quality": "High"
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv",
+      "observed_control_evidence": [
+        {
+          "label": "Start",
+          "value": "0",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "End",
+          "value": "0.95",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "Speed",
+          "value": "1",
+          "min": "0.25",
+          "max": "4",
+          "step": "0.25"
+        },
+        {
+          "label": "Size",
+          "value": "100",
+          "min": "20",
+          "max": "100",
+          "step": "5"
+        }
+      ],
+      "selected_controls": [
+        "Original",
+        "90° ↻",
+        "High",
+        "30",
+        "WEBM"
+      ],
+      "advertised_claims": [
+        "Rotate and mirror video."
+      ],
+      "uncertain_behavior": [
+        "Output encoding, bitrate/quality mapping, metadata handling, source orientation/SAR and export timing unverified."
+      ],
+      "multiple_files": false
+    },
+    {
+      "id": "video-speed",
+      "url": "https://jellykit.site/tools/video-speed/",
+      "observed_interface": "shared_video_editor_controls",
+      "defaults": {
+        "crop": "Original",
+        "rotation": 0,
+        "speed": 2,
+        "size_percent": 100,
+        "quality": "High"
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv",
+      "observed_control_evidence": [
+        {
+          "label": "Start",
+          "value": "0",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "End",
+          "value": "0.95",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05"
+        },
+        {
+          "label": "Speed",
+          "value": "2",
+          "min": "0.25",
+          "max": "4",
+          "step": "0.25"
+        },
+        {
+          "label": "Size",
+          "value": "100",
+          "min": "20",
+          "max": "100",
+          "step": "5"
+        }
+      ],
+      "selected_controls": [
+        "Original",
+        "0°",
+        "High",
+        "30",
+        "WEBM"
+      ],
+      "advertised_claims": [
+        "Speed change preserves audio pitch."
+      ],
+      "uncertain_behavior": [
+        "Audio pitch preservation was not tested; synthetic fixture has no soundtrack.",
+        "A/V synchronization, speed export duration and frame duplication/drop behavior untested."
+      ],
+      "multiple_files": false
+    },
+    {
+      "id": "video-converter",
+      "url": "https://jellykit.site/tools/video-converter/",
+      "observed_interface": "shared_video_editor_controls",
+      "defaults": {
+        "crop": "Original",
+        "rotation": 0,
+        "speed": 1,
+        "size_percent": 100,
+        "quality": "High"
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv",
+      "observed_control_evidence": [
+        {
+          "label": "Start",
+          "type": "range",
+          "value": "0",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05",
+          "checked": false
+        },
+        {
+          "label": "End",
+          "type": "range",
+          "value": "0.95",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05",
+          "checked": false
+        },
+        {
+          "label": "Flip horizontal",
+          "type": "checkbox",
+          "value": "on",
+          "min": "",
+          "max": "",
+          "step": "",
+          "checked": false
+        },
+        {
+          "label": "Flip vertical",
+          "type": "checkbox",
+          "value": "on",
+          "min": "",
+          "max": "",
+          "step": "",
+          "checked": false
+        },
+        {
+          "label": "Speed",
+          "type": "range",
+          "value": "1",
+          "min": "0.25",
+          "max": "4",
+          "step": "0.25",
+          "checked": false
+        },
+        {
+          "label": "Size",
+          "type": "range",
+          "value": "100",
+          "min": "20",
+          "max": "100",
+          "step": "5",
+          "checked": false
+        },
+        {
+          "label": "Remove audio",
+          "type": "checkbox",
+          "value": "on",
+          "min": "",
+          "max": "",
+          "step": "",
+          "checked": false
+        }
+      ],
+      "selected_controls": [
+        "Original",
+        "0°",
+        "High",
+        "30",
+        "WEBM"
+      ],
+      "advertised_claims": [
+        "WebM or MP4 encoding depends on browser recording support; runs in real time."
+      ],
+      "uncertain_behavior": [
+        "Output encoding, bitrate/quality mapping, metadata handling, source orientation/SAR and export timing unverified."
+      ],
+      "multiple_files": false
+    },
+    {
+      "id": "video-compress",
+      "url": "https://jellykit.site/tools/video-compress/",
+      "observed_interface": "shared_video_editor_controls",
+      "defaults": {
+        "crop": "Original",
+        "rotation": 0,
+        "speed": 1,
+        "size_percent": 50,
+        "quality": "Medium"
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv",
+      "observed_control_evidence": [
+        {
+          "label": "Start",
+          "type": "range",
+          "value": "0",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05",
+          "checked": false
+        },
+        {
+          "label": "End",
+          "type": "range",
+          "value": "0.95",
+          "min": "0",
+          "max": "0.998455",
+          "step": "0.05",
+          "checked": false
+        },
+        {
+          "label": "Flip horizontal",
+          "type": "checkbox",
+          "value": "on",
+          "min": "",
+          "max": "",
+          "step": "",
+          "checked": false
+        },
+        {
+          "label": "Flip vertical",
+          "type": "checkbox",
+          "value": "on",
+          "min": "",
+          "max": "",
+          "step": "",
+          "checked": false
+        },
+        {
+          "label": "Speed",
+          "type": "range",
+          "value": "1",
+          "min": "0.25",
+          "max": "4",
+          "step": "0.25",
+          "checked": false
+        },
+        {
+          "label": "Size",
+          "type": "range",
+          "value": "50",
+          "min": "20",
+          "max": "100",
+          "step": "5",
+          "checked": false
+        },
+        {
+          "label": "Remove audio",
+          "type": "checkbox",
+          "value": "on",
+          "min": "",
+          "max": "",
+          "step": "",
+          "checked": false
+        }
+      ],
+      "selected_controls": [
+        "Original",
+        "0°",
+        "Medium",
+        "30",
+        "WEBM"
+      ],
+      "advertised_claims": [
+        "Uses the browser's built-in real-time encoder."
+      ],
+      "uncertain_behavior": [
+        "Output encoding, bitrate/quality mapping, metadata handling, source orientation/SAR and export timing unverified."
+      ],
+      "multiple_files": false
+    },
+    {
+      "id": "video-frames",
+      "url": "https://jellykit.site/tools/video-frames/",
+      "observed_interface": "shared_frame_interface",
+      "defaults": {
+        "mode": "Current frame",
+        "format": "JPEG",
+        "frames": 12,
+        "columns": 4
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv,.m4v",
+      "observed_control_evidence": [],
+      "selected_controls": [
+        "Current frame",
+        "JPEG"
+      ],
+      "advertised_claims": [
+        "Save video stills at times or intervals."
+      ],
+      "uncertain_behavior": [
+        "Export format behavior, individual download versus archive behavior, exact sampling times and output dimensions unverified.",
+        "No extraction action was run."
+      ],
+      "multiple_files": false
+    },
+    {
+      "id": "video-thumbnails",
+      "url": "https://jellykit.site/tools/video-thumbnails/",
+      "observed_interface": "shared_frame_interface",
+      "defaults": {
+        "mode": "Thumbnail sheet",
+        "format": "JPEG",
+        "frames": 12,
+        "columns": 4
+      },
+      "input_accept": "video/*,.mp4,.webm,.mov,.mkv,.m4v",
+      "observed_control_evidence": [
+        {
+          "label": "",
+          "type": "number",
+          "value": "12",
+          "min": "2",
+          "max": "300",
+          "step": "1",
+          "checked": false
+        },
+        {
+          "label": "",
+          "type": "number",
+          "value": "4",
+          "min": "1",
+          "max": "10",
+          "step": "1",
+          "checked": false
+        }
+      ],
+      "selected_controls": [
+        "Thumbnail sheet",
+        "JPEG"
+      ],
+      "advertised_claims": [
+        "Create a grid of evenly spaced thumbnails."
+      ],
+      "uncertain_behavior": [
+        "Export format behavior, individual download versus archive behavior, exact sampling times and output dimensions unverified.",
+        "No extraction action was run."
+      ],
+      "multiple_files": false
+    }
+  ],
+  "shared_advertised_claims": [
+    "Processing occurs on the device without uploading files.",
+    "No daily usage cap; large inputs are constrained by device memory.",
+    "Readable formats depend on browser playback capability.",
+    "Video encoding runs in real time."
+  ],
+  "shared_uncertainties": [
+    "No exact maximum bytes, dimensions or duration was observed in the inspected controls; absence of an HTML bound does not establish unlimited handling.",
+    "Advertised privacy/local execution statements were recorded, not independently audited.",
+    "The six editors expose shared trim/crop/rotation/speed/output controls: each tool is a preset, not evidence of six separate engines.",
+    "No arbitrary width/height controls, contain/cover/stretch mode, freeform numeric crop rectangle, explicit video bitrate or codec selector was observed.",
+    "Reference controls establish capabilities only. Polymath must keep an original native UI and independently defined, tested processing contracts."
+  ]
+}

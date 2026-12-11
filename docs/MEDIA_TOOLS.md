@@ -3,9 +3,11 @@
 Media tools is an original Polymath library for focused local audio and video
 tasks. Open **Utilities → Media tools**, or **Video → Media tools**. The adjacent
 **Video timeline** keeps its clips, edits and undo history when you switch modes.
-These desktop source additions have passing component and scoped Mac workflow
-checks. They are not yet a new DMG or Android delivery. See the
-[validation record](testing/media-tools-validation.json) and [tool progress](TOOLS_PROGRESS.md).
+All 15 desktop tasks have passing component and scoped Mac workflow checks.
+The audio follow-up passed 33 tests, 97 media jobs and all 15 running-app exports,
+with reviewed desktop/narrow forms and light/dark dashboards. These are not yet a
+new DMG or Android delivery. See the [current validation](testing/audio-tools-validation.json),
+[audio contract](testing/audio-tools-contract.md) and [tool progress](TOOLS_PROGRESS.md).
 
 ## Choose a task
 
@@ -18,6 +20,14 @@ checks. They are not yet a new DMG or Android delivery. See the
 | Join audio | An ordered sequence of clips, optionally separated by silence or joined with crossfades. |
 | Adjust audio volume | A quieter or louder new audio copy, with optional trimming and fades. |
 | Inspect media | Container, size, duration, codecs, tracks and display dimensions, plus a frame preview and separate JSON report. |
+| Fade audio | Linear entry/exit fades, selected range, level in dB and optional mono output. |
+| Convert audio channels | Mix to mono, duplicate mono to stereo, swap stereo channels or extract left/right. |
+| Inspect audio | Audio metadata, peak/RMS levels, waveform, source playback and JSON or waveform PNG export. |
+| View audio waveform | A measured peak envelope with configurable image colors and PNG export. |
+| Convert audio | PCM16, PCM24 or Float32 output with preserved or selected sample rate. |
+| Change audio speed | A new file with faster/slower timing and pitch following the speed. |
+| Change audio tempo | Faster/slower timing with pitch retained. |
+| Shift audio pitch | Change semitones while retaining the duration. |
 
 ## Work with a file
 
@@ -34,12 +44,23 @@ ending fade to the preview boundary. Temporary playback files are removed after
 the worker exits. Open a saved result in Reader to hear or watch the full output.
 
 Audio gain ranges from 0% (silence) to 400%. Boosted peaks can clip; listen to a
-preview before saving. Choose mono or stereo explicitly. WAV uses 16-bit PCM at
+preview before saving. Choose mono or stereo explicitly. WAV defaults to 16-bit PCM at
 the first selected stream's sample rate; later joined inputs are resampled to
-that rate. M4A uses lossy AAC. Gaps and crossfades are mutually exclusive; a
+that rate by default. Audio conversion offers 24-bit PCM and 32-bit float WAV,
+plus explicit output-rate choices. M4A uses lossy AAC. Gaps and crossfades are mutually exclusive; a
 crossfade must be shorter than every participating clip.
 
-**Save new copy** opens a destination picker. Existing files and source paths
+Speed and tempo range from 0.25× to 4×. Pitch ranges from −12 to +12 semitones.
+Use **Original** and **Result** previews to compare changes; selection previews
+remain bounded to 30 seconds. Fades use result time after a speed/tempo change.
+Open the source or saved result in Reader for full-length playback.
+
+Inspection levels measure peak amplitude and RMS, not perceptual loudness.
+Silence displays negative infinity. Waveform PNG export uses your selected colors;
+its image settings do not alter audio. Metadata fields that the file does not
+provide remain unavailable.
+
+**Save a copy…** opens a destination picker. Existing files and source paths
 are refused. Export stages beside the destination, validates the result, then
 publishes the new file. Cancel removes unpublished staging. Inspection JSON
 contains the local source path; review it before sharing.

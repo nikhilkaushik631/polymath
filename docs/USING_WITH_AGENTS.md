@@ -62,15 +62,16 @@ Full engine/control references remain in the sibling projects:
 | `app.image_tools.inspect` | `{}` | Inspect visibility, selected task, queue statuses, saved basenames, preview presence and busy/dirty state |
 | `app.image_tools.cancel` | `{}` | Request cancellation; already published folder outputs remain; unpublished ZIP staging is removed |
 | `app.image_tools.clear` | `{}` | Explicitly discard the queued draft and preview; leaves source/exported files and options intact; refuses while busy |
-| `app.media_tools.list` | `{}` | List the seven desktop Media tools and their categories; separate from the Video timeline |
+| `app.media_tools.list` | `{}` | List the fifteen desktop Media tools and their categories; separate from the Video timeline |
 | `app.media_tools.browse` | `{}` | Open Video → Media tools while preserving the timeline and its undo history |
 | `app.media_tools.open` | `{id}` | Select a Media tool; does not render or write a file |
 | `app.media_tools.add` | `{paths:[string]}` | Stage explicitly supplied local media paths; up to 32 for joining; no folder enumeration |
-| `app.media_tools.configure` | typed option object | Atomically set `start_seconds`, `end_seconds`, `trim_enabled`, absolute `stream_index` (or null), `format` (`wav`/`m4a`), `gain_percent` (0–400), `channels` (1/2), `fade_in`, `fade_out`, `join_gap`, `join_crossfade`, `preview_seconds`, `active_index` or `source_order`; unknown/invalid options fail |
+| `app.media_tools.configure` | typed option object | Atomically set `start_seconds`, `end_seconds`, `trim_enabled`, absolute `stream_index` (or null), `format` (`wav`/`m4a`), `gain_percent` (0–400), `channels` (1/2), `fade_in`, `fade_out`, `join_gap`, `join_crossfade`, `preview_seconds`, `active_index` or `source_order`; audio extensions include `gain_db`, `speed_factor`, `tempo_factor`, `pitch_semitones`, `output_sample_rate` (null preserves source), `wav_encoding` (`pcm16`/`pcm24`/`float32`), `channel_mode`, `inspector_export` (`json`/`png`), `waveform_width`, `waveform_height`, `waveform_foreground`/`waveform_background` (RGB arrays); unknown/invalid options fail |
 | `app.media_tools.probe` | `{}` | Start background inspection; poll inspect until `busy` is false |
 | `app.media_tools.thumbnail` | `{}` | Render a bounded frame at `preview_seconds`; inspect the reported frame state |
 | `app.media_tools.waveform` | `{}` | Build a bounded waveform for the selected audio stream; poll until complete |
 | `app.media_tools.play` | `{}` | On Mac, render and play up to 30 seconds of the current audio selection; poll `playback_busy` and `playback_status`; cancel also stops playback |
+| `app.media_tools.play_original` | `{}` | On Mac, audition the selected source/range without processing effects; same bounded playback lifecycle |
 | `app.media_tools.export` | `{path}` | Start a local export to a new destination; never overwrite existing files; poll inspect and check its result |
 | `app.media_tools.inspect` | `{}` | Return visibility and state, including parameters, selected sources, inspection, job status and errors |
 | `app.media_tools.cancel` | `{}` | Request cancellation of the active probe/export; wait for the worker to stop before another mutation |

@@ -9,6 +9,18 @@ struct Configuration {
     stream_index: Option<u32>,
     format: Option<String>,
     gain_percent: Option<u16>,
+    gain_db: Option<f64>,
+    speed_factor: Option<f64>,
+    tempo_factor: Option<f64>,
+    pitch_semitones: Option<f64>,
+    output_sample_rate: Option<u32>,
+    wav_encoding: Option<String>,
+    channel_mode: Option<String>,
+    waveform_width: Option<u32>,
+    waveform_height: Option<u32>,
+    waveform_foreground: Option<[u8; 3]>,
+    waveform_background: Option<[u8; 3]>,
+    inspector_export: Option<String>,
     channels: Option<u8>,
     fade_in: Option<f64>,
     fade_out: Option<f64>,
@@ -26,6 +38,7 @@ impl MediaTools {
             return Err("Media options must be a JSON object of at most 8 KiB.".into());
         }
         let stream_set = value.get("stream_index").is_some();
+        let rate_set = value.get("output_sample_rate").is_some();
         let c: Configuration =
             serde_json::from_value(value).map_err(|e| format!("Invalid media option: {e}"))?;
         for (name, value, max) in [
@@ -40,6 +53,54 @@ impl MediaTools {
             if value.is_some_and(|v| !v.is_finite() || v < 0.0 || v > max) {
                 return Err(format!("{name} must be finite and between 0 and {max}."));
             }
+        }
+        for (name, value, min, max, step) in [
+            ("speed_factor", c.speed_factor, 0.25, 4.0, 0.05),
+            ("tempo_factor", c.tempo_factor, 0.25, 4.0, 0.05),
+            ("pitch_semitones", c.pitch_semitones, -12.0, 12.0, 0.5),
+            ("gain_db", c.gain_db, -24.0, 12.0, 0.5),
+        ] {
+            if value.is_some_and(|v| {
+                !v.is_finite() || v < min || v > max || ((v / step).round() * step - v).abs() > 1e-8
+            }) {
+                return Err(format!(
+                    "{name} must be {min} to {max}, in steps of {step}."
+                ));
+            }
+        }
+        if c.output_sample_rate
+            .is_some_and(|rate| !matches!(rate, 16000 | 22050 | 32000 | 44100 | 48000 | 96000))
+        {
+            return Err("output_sample_rate must be null (source), 16000, 22050, 32000, 44100, 48000 or 96000.".into());
+        }
+        let wav_encoding = match c.wav_encoding.as_deref() {
+            None => None,
+            Some("pcm16") => Some(core::WavEncoding::Pcm16),
+            Some("pcm24") => Some(core::WavEncoding::Pcm24),
+            Some("float32") => Some(core::WavEncoding::Float32),
+            _ => return Err("wav_encoding must be pcm16, pcm24 or float32.".into()),
+        };
+        if c.channel_mode.as_deref().is_some_and(|mode| {
+            !matches!(
+                mode,
+                "mono_mix" | "mono_to_stereo" | "swap_stereo" | "left" | "right"
+            )
+        }) {
+            return Err(
+                "channel_mode must be mono_mix, mono_to_stereo, swap_stereo, left or right.".into(),
+            );
+        }
+        if c.waveform_width.is_some_and(|v| !(320..=4096).contains(&v))
+            || c.waveform_height
+                .is_some_and(|v| !(128..=1024).contains(&v))
+        {
+            return Err("Waveform dimensions must be 320–4096 by 128–1024 pixels.".into());
+        }
+        if c.inspector_export
+            .as_deref()
+            .is_some_and(|v| !matches!(v, "json" | "png"))
+        {
+            return Err("inspector_export must be json or png.".into());
         }
         let start = c.start_seconds.unwrap_or(self.start_seconds);
         let end = c.end_seconds.unwrap_or(self.end_seconds);
@@ -102,6 +163,15 @@ impl MediaTools {
             end_seconds,
             trim_enabled,
             gain_percent,
+            gain_db,
+            speed_factor,
+            tempo_factor,
+            pitch_semitones,
+            waveform_width,
+            waveform_height,
+            waveform_foreground,
+            waveform_background,
+            inspector_export,
             channels,
             fade_in,
             fade_out,
@@ -123,9 +193,27 @@ impl MediaTools {
             }
             self.use_source_duration();
         }
+        if rate_set {
+            self.output_sample_rate = c.output_sample_rate;
+        }
+        if let Some(encoding) = wav_encoding {
+            self.wav_encoding = encoding;
+        }
+        if let Some(mode) = c.channel_mode {
+            if self.kind() == Some(Kind::Channels) {
+                self.channels = if mode == "mono_to_stereo" || mode == "swap_stereo" {
+                    2
+                } else {
+                    1
+                };
+            }
+            self.channel_mode = mode;
+        }
         if let Some(format) = format {
             self.format = format;
         }
+        self.foreground_hex = presentation::color_hex(self.waveform_foreground);
+        self.background_hex = presentation::color_hex(self.waveform_background);
         self.invalidate();
         Ok(())
     }

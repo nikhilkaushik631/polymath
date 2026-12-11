@@ -25,6 +25,14 @@ enum Kind {
     Join,
     Volume,
     Inspect,
+    Fade,
+    Channels,
+    AudioInspect,
+    Waveform,
+    Convert,
+    Speed,
+    Tempo,
+    Pitch,
 }
 struct Tool {
     id: &'static str,
@@ -91,6 +99,70 @@ const TOOLS: &[Tool] = &[
         icon: "info",
         kind: Kind::Inspect,
     },
+    Tool {
+        id: "audio-fade",
+        name: "Fade audio",
+        group: "Audio",
+        detail: "Shape a smooth beginning and ending for a new audio copy.",
+        icon: "sliders-horizontal",
+        kind: Kind::Fade,
+    },
+    Tool {
+        id: "stereo-to-mono",
+        name: "Convert audio channels",
+        group: "Audio",
+        detail: "Mix to mono, duplicate, swap, or isolate a stereo channel.",
+        icon: "sliders-horizontal",
+        kind: Kind::Channels,
+    },
+    Tool {
+        id: "audio-inspector",
+        name: "Inspect audio",
+        group: "Inspect",
+        detail: "Read audio properties and measured signal levels.",
+        icon: "info",
+        kind: Kind::AudioInspect,
+    },
+    Tool {
+        id: "audio-waveform",
+        name: "View audio waveform",
+        group: "Audio",
+        detail: "Inspect the sound envelope and save its waveform image.",
+        icon: "headphones",
+        kind: Kind::Waveform,
+    },
+    Tool {
+        id: "audio-converter",
+        name: "Convert audio",
+        group: "Audio",
+        detail: "Choose the sample rate and WAV precision for a new copy.",
+        icon: "headphones",
+        kind: Kind::Convert,
+    },
+    Tool {
+        id: "audio-speed",
+        name: "Change audio speed",
+        group: "Audio",
+        detail: "Change duration and pitch together, like changing tape speed.",
+        icon: "sliders-horizontal",
+        kind: Kind::Speed,
+    },
+    Tool {
+        id: "audio-tempo",
+        name: "Change audio tempo",
+        group: "Audio",
+        detail: "Change duration while keeping the original pitch.",
+        icon: "sliders-horizontal",
+        kind: Kind::Tempo,
+    },
+    Tool {
+        id: "audio-pitch",
+        name: "Shift audio pitch",
+        group: "Audio",
+        detail: "Raise or lower pitch while keeping the duration.",
+        icon: "sliders-horizontal",
+        kind: Kind::Pitch,
+    },
 ];
 struct Source {
     path: PathBuf,
@@ -106,6 +178,8 @@ struct WavePreview {
     stream_index: Option<u32>,
     duration: f64,
     peaks: Vec<f32>,
+    peak_dbfs: Option<f64>,
+    rms_dbfs: Option<f64>,
 }
 struct Job {
     cancel: Arc<AtomicBool>,
@@ -115,7 +189,7 @@ enum Event {
     Info(usize, core::MediaInfo),
     Exported(core::Report),
     Frame(PathBuf, f64, usize, usize, Vec<u8>),
-    Wave(PathBuf, Option<u32>, f64, Vec<f32>),
+    Wave(PathBuf, Option<u32>, core::Waveform),
     Picked(Vec<PathBuf>),
     Status(String),
     Error(String),
@@ -134,6 +208,20 @@ pub struct MediaTools {
     stream_index: Option<u32>,
     format: core::AudioFormat,
     gain_percent: u16,
+    gain_db: f64,
+    speed_factor: f64,
+    tempo_factor: f64,
+    pitch_semitones: f64,
+    output_sample_rate: Option<u32>,
+    wav_encoding: core::WavEncoding,
+    channel_mode: String,
+    waveform_width: u32,
+    waveform_height: u32,
+    waveform_foreground: [u8; 3],
+    waveform_background: [u8; 3],
+    foreground_hex: String,
+    background_hex: String,
+    inspector_export: String,
     channels: u8,
     fade_in: f64,
     fade_out: f64,
@@ -165,6 +253,20 @@ impl Default for MediaTools {
             stream_index: None,
             format: core::AudioFormat::Wav,
             gain_percent: 100,
+            gain_db: 0.0,
+            speed_factor: 1.25,
+            tempo_factor: 1.25,
+            pitch_semitones: 2.0,
+            output_sample_rate: None,
+            wav_encoding: core::WavEncoding::Pcm16,
+            channel_mode: "mono_mix".into(),
+            waveform_width: 1280,
+            waveform_height: 320,
+            waveform_foreground: [17, 17, 17],
+            waveform_background: [255, 255, 255],
+            foreground_hex: "#111111".into(),
+            background_hex: "#FFFFFF".into(),
+            inspector_export: "json".into(),
             channels: 2,
             fade_in: 0.0,
             fade_out: 0.0,
@@ -245,6 +347,16 @@ impl MediaTools {
             .ok_or("Unknown media tool.")?;
         if self.selected != Some(i) {
             self.selected = Some(i);
+            if TOOLS[i].kind == Kind::Channels {
+                self.channels = if self.channel_mode == "mono_to_stereo"
+                    || self.channel_mode == "swap_stereo"
+                {
+                    2
+                } else {
+                    1
+                };
+            }
+            self.use_source_duration();
             self.invalidate();
         }
         Ok(())
@@ -287,8 +399,8 @@ impl MediaTools {
     pub fn inspect(&self) -> serde_json::Value {
         serde_json::json!({"tool":self.selected.map(|i|TOOLS[i].id),"busy":self.is_busy(),"dirty":self.dirty(),"active_index":self.active,
             "status":self.status,"notice":self.notice,"sources":self.sources.iter().map(|s|serde_json::json!({"name":file_name(&s.path),"info":s.info})).collect::<Vec<_>>(),
-            "parameters":{"start_seconds":self.start_seconds,"end_seconds":self.end_seconds,"trim_enabled":self.trim_enabled,"stream_index":self.stream_index,"format":self.format_name(),"gain_percent":self.gain_percent,"channels":self.channels,"fade_in":self.fade_in,"fade_out":self.fade_out,"join_gap":self.join_gap,"join_crossfade":self.join_crossfade,"preview_seconds":self.preview_seconds},
-            "result":self.result,"frame_preview":self.frame_preview.is_some(),"waveform":self.waveform.is_some(),"playback_status":self.playback.status(),"playback_busy":self.playback.is_busy()})
+            "parameters":{"start_seconds":self.start_seconds,"end_seconds":self.end_seconds,"trim_enabled":self.trim_enabled,"stream_index":self.stream_index,"format":self.format_name(),"gain_percent":self.gain_percent,"gain_db":self.gain_db,"channels":self.channels,"fade_in":self.fade_in,"fade_out":self.fade_out,"join_gap":self.join_gap,"join_crossfade":self.join_crossfade,"preview_seconds":self.preview_seconds,"speed_factor":self.speed_factor,"tempo_factor":self.tempo_factor,"pitch_semitones":self.pitch_semitones,"output_sample_rate":self.output_sample_rate,"wav_encoding":self.wav_encoding_name(),"channel_mode":self.channel_mode,"waveform_width":self.waveform_width,"waveform_height":self.waveform_height,"waveform_foreground":self.waveform_foreground,"waveform_background":self.waveform_background,"inspector_export":self.inspector_export},
+            "result":self.result,"frame_preview":self.frame_preview.is_some(),"waveform":self.waveform.is_some(),"waveform_details":self.waveform.as_ref().map(|w|serde_json::json!({"duration":w.duration,"peak_dbfs":w.peak_dbfs,"rms_dbfs":w.rms_dbfs,"bin_count":w.peaks.len()})),"playback_status":self.playback.status(),"playback_busy":self.playback.is_busy()})
     }
     fn selected_duration(&self) -> Option<f64> {
         let info = self.sources.get(self.active)?.info.as_ref()?;
@@ -303,7 +415,9 @@ impl MediaTools {
     fn output_extension(&self) -> &'static str {
         match self.kind() {
             Some(Kind::VideoTrim | Kind::Mute) => "mp4",
-            Some(Kind::Inspect) => "json",
+            Some(Kind::Waveform) => "png",
+            Some(Kind::AudioInspect) if self.inspector_export == "png" => "png",
+            Some(Kind::Inspect | Kind::AudioInspect) => "json",
             _ => self.format_name(),
         }
     }
@@ -345,11 +459,29 @@ impl MediaTools {
                 stream_index: self.stream_index,
                 format: self.format,
             },
-            Kind::Inspect => core::Operation::Inspect,
+            Kind::Waveform => core::Operation::WaveformExport {
+                stream_index: self.stream_index,
+            },
+            Kind::AudioInspect if self.inspector_export == "png" => {
+                core::Operation::WaveformExport {
+                    stream_index: self.stream_index,
+                }
+            }
+            Kind::Inspect | Kind::AudioInspect => core::Operation::Inspect,
+            Kind::Fade
+            | Kind::Channels
+            | Kind::Convert
+            | Kind::Speed
+            | Kind::Tempo
+            | Kind::Pitch => core::Operation::AudioProcess {
+                stream_index: self.stream_index,
+                format: self.format,
+            },
         })
     }
     fn request(&self, output: PathBuf) -> Result<core::Request, String> {
-        if matches!(self.kind(), Some(Kind::VideoTrim | Kind::AudioTrim))
+        if (matches!(self.kind(), Some(Kind::VideoTrim | Kind::AudioTrim))
+            || (self.trim_enabled && self.is_audio_export() && self.kind() != Some(Kind::Join)))
             && !self.range_touched
             && self
                 .sources
@@ -361,23 +493,60 @@ impl MediaTools {
             );
         }
         let mut request = core::Request::new(self.operation()?, self.paths()?, output);
-        if matches!(self.kind(), Some(Kind::Extract | Kind::Volume)) && self.trim_enabled {
+        if self.is_audio_export()
+            && self.kind() != Some(Kind::AudioTrim)
+            && self.kind() != Some(Kind::Join)
+            && self.trim_enabled
+        {
             request.audio_start = Some(self.start_seconds);
             request.audio_end = Some(self.end_seconds);
         }
-        if matches!(
-            self.kind(),
-            Some(Kind::Extract | Kind::AudioTrim | Kind::Join | Kind::Volume)
-        ) {
-            request.audio_gain = f64::from(self.gain_percent) / 100.0;
-            request.channels = if self.channels == 1 {
+        if self.is_audio_export() {
+            request.audio_gain = if self.kind() == Some(Kind::Fade) {
+                10.0_f64.powf(self.gain_db / 20.0)
+            } else {
+                f64::from(self.gain_percent) / 100.0
+            };
+            request.channels = if self.effective_channels() == 1 {
                 core::AudioChannels::Mono
             } else {
                 core::AudioChannels::Stereo
             };
             request.fade_in = self.fade_in;
             request.fade_out = self.fade_out;
+            request.output_sample_rate = self.output_sample_rate;
+            request.wav_encoding = if self.format == core::AudioFormat::Wav {
+                self.wav_encoding
+            } else {
+                core::WavEncoding::Pcm16
+            };
+            request.transform = match self.kind() {
+                Some(Kind::Speed) => core::AudioTransform::Speed {
+                    factor: self.speed_factor,
+                },
+                Some(Kind::Tempo) => core::AudioTransform::Tempo {
+                    factor: self.tempo_factor,
+                },
+                Some(Kind::Pitch) => core::AudioTransform::Pitch {
+                    semitones: self.pitch_semitones,
+                },
+                _ => core::AudioTransform::Identity,
+            };
+            if self.kind() == Some(Kind::Channels) {
+                request.channel_routing = match self.channel_mode.as_str() {
+                    "swap_stereo" => core::ChannelRouting::SwapStereo,
+                    "left" => core::ChannelRouting::Left,
+                    "right" => core::ChannelRouting::Right,
+                    _ => core::ChannelRouting::Standard,
+                };
+            }
         }
+        request.waveform_options = core::WaveformOptions {
+            width: self.waveform_width,
+            height: self.waveform_height,
+            foreground: self.waveform_foreground,
+            background: self.waveform_background,
+        };
         if self.kind() == Some(Kind::Join) {
             request.join_gap = self.join_gap;
             request.join_crossfade = self.join_crossfade;
@@ -441,12 +610,14 @@ impl MediaTools {
                     });
                     self.status = "Frame ready".into();
                 }
-                Event::Wave(path, stream_index, duration, peaks) => {
+                Event::Wave(path, stream_index, wave) => {
                     self.waveform = Some(WavePreview {
                         path,
                         stream_index,
-                        duration,
-                        peaks,
+                        duration: wave.duration,
+                        peaks: wave.peaks,
+                        peak_dbfs: wave.peak_dbfs,
+                        rms_dbfs: wave.rms_dbfs,
                     });
                     self.status = "Waveform ready".into();
                 }
@@ -558,20 +729,101 @@ impl MediaTools {
         let stream_index = self.stream_index;
         self.spawn(ctx, "Reading waveform…", move |tx, cancel| {
             let wave = core::waveform(&path, stream_index, &cancel)?;
-            let _ = tx.send(Event::Wave(path, stream_index, wave.duration, wave.peaks));
+            let _ = tx.send(Event::Wave(path, stream_index, wave));
             Ok(())
         })
     }
     pub fn play_selection(&mut self) -> Result<(), String> {
         self.ensure_idle()?;
-        if !matches!(
-            self.kind(),
-            Some(Kind::Extract | Kind::AudioTrim | Kind::Volume)
-        ) {
+        if matches!(self.kind(), Some(Kind::AudioInspect | Kind::Waveform)) {
+            return self.play_original();
+        }
+        if !self.is_single_audio_task() {
             return Err("Choose a single-file audio tool to play a selection.".into());
         }
         let request = self.request(PathBuf::new())?;
         self.playback.start(request)
+    }
+    pub fn play_original(&mut self) -> Result<(), String> {
+        self.ensure_idle()?;
+        if !self.is_single_audio_task() && self.kind() != Some(Kind::AudioInspect) {
+            return Err("Choose a single-file audio tool to preview the original.".into());
+        }
+        let request = self.original_request()?;
+        self.playback.start(request)
+    }
+    fn original_request(&self) -> Result<core::Request, String> {
+        let mut request = core::Request::new(
+            core::Operation::AudioProcess {
+                stream_index: self.stream_index,
+                format: core::AudioFormat::Wav,
+            },
+            self.paths()?,
+            PathBuf::new(),
+        );
+        if (self.is_audio_export() && self.trim_enabled) || self.kind() == Some(Kind::AudioTrim) {
+            request.audio_start = Some(self.start_seconds);
+            request.audio_end = Some(self.end_seconds);
+        }
+        let count = self
+            .sources
+            .get(self.active)
+            .and_then(|s| s.info.as_ref())
+            .and_then(|info| {
+                info.streams.iter().find(|stream| {
+                    stream.kind == "audio" && self.stream_index.is_none_or(|i| i == stream.index)
+                })
+            })
+            .and_then(|stream| stream.channels)
+            .ok_or("Inspect the source before playing its original audio.")?;
+        if count > 2 {
+            return Err("Original preview currently supports mono or stereo tracks.".into());
+        }
+        request.channels = if count == 1 {
+            core::AudioChannels::Mono
+        } else {
+            core::AudioChannels::Stereo
+        };
+        Ok(request)
+    }
+    fn is_single_audio_task(&self) -> bool {
+        matches!(
+            self.kind(),
+            Some(
+                Kind::Extract
+                    | Kind::AudioTrim
+                    | Kind::Volume
+                    | Kind::Fade
+                    | Kind::Channels
+                    | Kind::Waveform
+                    | Kind::Convert
+                    | Kind::Speed
+                    | Kind::Tempo
+                    | Kind::Pitch
+            )
+        )
+    }
+    fn effective_channels(&self) -> u8 {
+        if self.kind() == Some(Kind::Channels) {
+            if matches!(self.channel_mode.as_str(), "mono_to_stereo" | "swap_stereo") {
+                2
+            } else {
+                1
+            }
+        } else {
+            self.channels
+        }
+    }
+    fn is_audio_export(&self) -> bool {
+        (self.is_single_audio_task() && self.kind() != Some(Kind::Waveform))
+            || self.kind() == Some(Kind::Join)
+    }
+    fn wav_encoding_name(&self) -> &'static str {
+        match self.wav_encoding {
+            core::WavEncoding::Pcm16 => "pcm16",
+            core::WavEncoding::Pcm24 => "pcm24",
+            core::WavEncoding::Float32 => "float32",
+        }
     }
     pub fn cancel(&mut self) -> Result<(), String> {
         if self.playback.is_busy() {
@@ -638,11 +890,13 @@ impl MediaTools {
         {
             let dialog = rfd::AsyncFileDialog::new()
                 .set_parent(frame)
-                .set_title(if self.kind() == Some(Kind::Inspect) {
-                    "Save media report"
-                } else {
-                    "Save media copy"
-                })
+                .set_title(
+                    if matches!(self.kind(), Some(Kind::Inspect | Kind::AudioInspect)) {
+                        "Save media report"
+                    } else {
+                        "Save media copy"
+                    },
+                )
                 .set_file_name(format!("{stem}-{id}.{extension}"))
                 .add_filter("New copy", &[extension]);
             self.spawn(ctx, "Choose where to save…", move |tx, cancel| {
@@ -672,7 +926,20 @@ pub fn tools() -> serde_json::Value {
 fn source_duration(info: &core::MediaInfo, kind: Option<Kind>, stream_index: Option<u32>) -> f64 {
     let wanted = match kind {
         Some(Kind::VideoTrim | Kind::Mute) => "video",
-        Some(Kind::Extract | Kind::AudioTrim | Kind::Volume | Kind::Join) => "audio",
+        Some(
+            Kind::Extract
+            | Kind::AudioTrim
+            | Kind::Volume
+            | Kind::Join
+            | Kind::Fade
+            | Kind::Channels
+            | Kind::AudioInspect
+            | Kind::Waveform
+            | Kind::Convert
+            | Kind::Speed
+            | Kind::Tempo
+            | Kind::Pitch,
+        ) => "audio",
         _ => return info.duration,
     };
     info.streams

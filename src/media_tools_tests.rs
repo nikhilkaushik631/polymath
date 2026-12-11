@@ -36,6 +36,8 @@ fn info(name: &str, duration: f64) -> core::MediaInfo {
         duration,
         container: "mov,mp4,m4a".into(),
         bit_rate: Some(820000),
+        tags: Default::default(),
+        metadata_truncated: false,
         streams: vec![
             core::MediaStream {
                 index: 0,
@@ -52,6 +54,10 @@ fn info(name: &str, duration: f64) -> core::MediaInfo {
                 channel_layout: None,
                 bit_rate: Some(628000),
                 duration: Some(duration),
+                sample_format: None,
+                bits_per_sample: None,
+                bits_per_raw_sample: None,
+                tags: Default::default(),
             },
             core::MediaStream {
                 index: 1,
@@ -68,6 +74,10 @@ fn info(name: &str, duration: f64) -> core::MediaInfo {
                 channel_layout: Some("stereo".into()),
                 bit_rate: Some(192000),
                 duration: Some(duration),
+                sample_format: None,
+                bits_per_sample: None,
+                bits_per_raw_sample: None,
+                tags: Default::default(),
             },
         ],
     }
@@ -90,6 +100,8 @@ fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
         path: PathBuf::from("synthetic-media.mp4"),
         stream_index: None,
         duration: 12.0,
+        peak_dbfs: Some(-0.92),
+        rms_dbfs: Some(-4.77),
         peaks: (0..128)
             .map(|i| ((i as f32 * 0.21).sin().abs() * 0.8) + 0.1)
             .collect(),
@@ -97,10 +109,10 @@ fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
     h.run_steps(3);
 }
 #[test]
-fn media_catalog_has_seven_unique_native_cards_and_each_route_opens() {
+fn media_catalog_has_fifteen_unique_native_cards_and_each_route_opens() {
     let mut h = fixture(1100.0, 780.0, false);
     let ids: std::collections::BTreeSet<_> = TOOLS.iter().map(|t| t.id).collect();
-    assert_eq!(ids.len(), 7);
+    assert_eq!(ids.len(), 15);
     for tool in TOOLS {
         h.get_by_role_and_label(Role::Button, tool.name)
             .scroll_to_me();
@@ -259,7 +271,9 @@ fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
         h.ctx.set_zoom_factor(1.25);
         for tool in TOOLS {
             populated(&mut h, tool.id);
-            let save = if tool.kind == Kind::Inspect {
+            let save = if tool.kind == Kind::Waveform {
+                "Save waveform…"
+            } else if matches!(tool.kind, Kind::Inspect | Kind::AudioInspect) {
                 "Save report…"
             } else {
                 "Save a copy…"
@@ -276,17 +290,41 @@ fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
                 Kind::Extract | Kind::Volume => "Use a time range",
                 Kind::Join => "Between clips",
                 Kind::Inspect => "Frame time (mm:ss)",
+                Kind::Fade => "Volume (dB)",
+                Kind::Channels => "Channel operation",
+                Kind::AudioInspect => "Save as",
+                Kind::Waveform => "Waveform color (hex)",
+                Kind::Convert => "Sample rate",
+                Kind::Speed => "Speed multiplier",
+                Kind::Tempo => "Tempo multiplier",
+                Kind::Pitch => "Pitch shift (semitones)",
             };
-            h.get_by_label(anchor).scroll_to_me();
-            h.run_steps(4);
+            let rect = scroll_form_anchor(&mut h, anchor);
             assert!(
-                h.ctx
-                    .content_rect()
-                    .contains_rect(h.get_by_label(anchor).rect()),
+                h.ctx.content_rect().contains_rect(rect),
                 "{} control unreachable",
                 tool.id
             );
         }
+    }
+}
+fn scroll_form_anchor(h: &mut Harness<'_, Fixture>, label: &str) -> egui::Rect {
+    let role = match label {
+        "Volume (dB)" | "Speed multiplier" | "Tempo multiplier" | "Pitch shift (semitones)" => {
+            Some(Role::Slider)
+        }
+        "Waveform color (hex)" | "Background color (hex)" => Some(Role::TextInput),
+        "Channel operation" | "Save as" | "Sample rate" => Some(Role::ComboBox),
+        _ => None,
+    };
+    if let Some(role) = role {
+        h.get_by_role_and_label(role, label).scroll_to_me();
+        h.run_steps(4);
+        h.get_by_role_and_label(role, label).rect()
+    } else {
+        h.get_by_label(label).scroll_to_me();
+        h.run_steps(4);
+        h.get_by_label(label).rect()
     }
 }
 fn open_dropdown(h: &mut Harness<'_, Fixture>, label: &str) {
@@ -317,7 +355,7 @@ fn media_dropdowns_fit_and_escape_preserves_options_at_both_sizes() {
         h.ctx.set_zoom_factor(1.25);
         populated(&mut h, "extract-audio");
         let before = h.state().tools.inspect()["parameters"].clone();
-        for label in ["Audio track", "Output format"] {
+        for label in ["Audio track", "Output format", "WAV precision"] {
             open_dropdown(&mut h, label);
             h.key_press(egui::Key::Escape);
             h.run_steps(3);
@@ -365,18 +403,35 @@ fn media_tool_layout_captures() {
             let mut states = vec!["top", "controls"];
             if matches!(
                 tool.kind,
-                Kind::Extract | Kind::AudioTrim | Kind::Join | Kind::Volume
+                Kind::Extract
+                    | Kind::AudioTrim
+                    | Kind::Join
+                    | Kind::Volume
+                    | Kind::Channels
+                    | Kind::Convert
+                    | Kind::Speed
+                    | Kind::Tempo
+                    | Kind::Pitch
             ) {
                 states.push("audio-options");
             }
             if matches!(
                 tool.kind,
-                Kind::VideoTrim | Kind::Extract | Kind::AudioTrim | Kind::Volume
+                Kind::VideoTrim
+                    | Kind::Extract
+                    | Kind::AudioTrim
+                    | Kind::Volume
+                    | Kind::Fade
+                    | Kind::Waveform
+                    | Kind::AudioInspect
             ) {
                 states.push("waveform");
             }
             if tool.kind == Kind::Inspect {
                 states.push("frame");
+            }
+            if h.state().tools.is_audio_export() {
+                states.push("output-options");
             }
             states.extend(["result", "error"]);
             for state in states {
@@ -388,9 +443,16 @@ fn media_tool_layout_captures() {
                             Kind::Extract | Kind::Volume => "Use a time range",
                             Kind::Join => "Between clips",
                             Kind::Inspect => "Frame time (mm:ss)",
+                            Kind::Fade => "Volume (dB)",
+                            Kind::Channels => "Channel operation",
+                            Kind::AudioInspect => "Save as",
+                            Kind::Waveform => "Waveform color (hex)",
+                            Kind::Convert => "Sample rate",
+                            Kind::Speed => "Speed multiplier",
+                            Kind::Tempo => "Tempo multiplier",
+                            Kind::Pitch => "Pitch shift (semitones)",
                         };
-                        h.get_by_label(label).scroll_to_me();
-                        h.run_steps(4);
+                        scroll_form_anchor(&mut h, label);
                     }
                     "audio-options" => {
                         h.get_by_label("Audio options").scroll_to_me();
@@ -415,6 +477,11 @@ fn media_tool_layout_captures() {
                             )
                         );
                     }
+                    "output-options" => {
+                        h.get_by_role_and_label(Role::ComboBox, "WAV precision")
+                            .scroll_to_me();
+                        h.run_steps(4);
+                    }
                     "frame" => {
                         h.get_by_role_and_label(Role::Image, "Media frame preview")
                             .scroll_to_me();
@@ -425,25 +492,42 @@ fn media_tool_layout_captures() {
                         let output = PathBuf::from(format!("synthetic-copy.{extension}"));
                         let mut result_info = info(
                             output.to_str().unwrap(),
-                            if tool.kind == Kind::Join { 20.0 } else { 12.0 },
+                            h.state()
+                                .tools
+                                .estimated_duration()
+                                .map(|(_, out)| out)
+                                .unwrap_or(12.0),
                         );
-                        if matches!(
-                            tool.kind,
-                            Kind::Extract | Kind::AudioTrim | Kind::Join | Kind::Volume
-                        ) {
+                        if h.state().tools.is_audio_export() {
                             result_info.container = "wav".into();
                             result_info.streams.retain(|stream| stream.kind == "audio");
                             let stream = &mut result_info.streams[0];
                             stream.index = 0;
-                            stream.codec = "pcm_s16le".into();
+                            let channels = u32::from(h.state().tools.effective_channels());
+                            let rate = h.state().tools.output_sample_rate.unwrap_or(44100);
+                            let (codec, format, bits) = match h.state().tools.wav_encoding {
+                                core::WavEncoding::Pcm16 => ("pcm_s16le", "s16", 16),
+                                core::WavEncoding::Pcm24 => ("pcm_s24le", "s32", 24),
+                                core::WavEncoding::Float32 => ("pcm_f32le", "flt", 32),
+                            };
+                            stream.codec = codec.into();
+                            stream.sample_format = Some(format.into());
+                            stream.bits_per_sample = Some(bits);
+                            stream.bits_per_raw_sample = Some(bits);
+                            stream.channels = Some(channels);
+                            stream.channel_layout =
+                                Some(if channels == 1 { "mono" } else { "stereo" }.into());
+                            stream.sample_rate = Some(rate);
                             stream.duration = Some(result_info.duration);
-                            stream.bit_rate = Some(44100 * 2 * 16);
+                            stream.bit_rate = Some(u64::from(rate * channels * bits));
                             result_info.bit_rate = stream.bit_rate;
-                            result_info.size_bytes =
-                                (result_info.duration * 44100.0 * 2.0 * 2.0) as u64 + 44;
+                            result_info.size_bytes = h.state().tools.wav_size_estimate().unwrap();
                         } else if tool.kind == Kind::Mute {
                             result_info.streams.retain(|stream| stream.kind == "video");
-                        } else if tool.kind == Kind::Inspect {
+                        } else if matches!(
+                            tool.kind,
+                            Kind::Inspect | Kind::AudioInspect | Kind::Waveform
+                        ) {
                             result_info = info("synthetic-media.mp4", 12.0);
                         }
                         h.state_mut().tools.result = Some(core::Report {
@@ -492,6 +576,40 @@ fn media_tool_layout_captures() {
             h.run_steps(3);
             assert!(!egui::Popup::is_any_open(&h.ctx));
         }
+        for (id, label, suffix) in [
+            ("audio-converter", "Sample rate", "rate-popup"),
+            ("audio-converter", "WAV precision", "precision-popup"),
+            ("stereo-to-mono", "Channel operation", "channels-popup"),
+            ("audio-inspector", "Save as", "save-popup"),
+        ] {
+            populated(&mut h, id);
+            open_dropdown(&mut h, label);
+            let name = format!("{profile}-{id}-{suffix}.png");
+            let path = output.join(&name);
+            h.render().unwrap().save(&path).unwrap();
+            let size = std::fs::metadata(path).unwrap().len();
+            total += size;
+            assert!(total < 16 * 1024 * 1024);
+            rows.push(serde_json::json!({"file":name,"profile":profile,"tool":id,"state":suffix,"bytes":size,"review":"pending"}));
+            h.key_press(egui::Key::Escape);
+            h.run_steps(3);
+        }
+        for (label, suffix) in [
+            ("Waveform color (hex)", "foreground-popup"),
+            ("Background color (hex)", "background-popup"),
+        ] {
+            populated(&mut h, "audio-waveform");
+            open_color(&mut h, label);
+            let name = format!("{profile}-audio-waveform-{suffix}.png");
+            let path = output.join(&name);
+            h.render().unwrap().save(&path).unwrap();
+            let size = std::fs::metadata(path).unwrap().len();
+            total += size;
+            assert!(total < 16 * 1024 * 1024);
+            rows.push(serde_json::json!({"file":name,"profile":profile,"tool":"audio-waveform","state":suffix,"bytes":size,"review":"pending"}));
+            h.key_press(egui::Key::Escape);
+            h.run_steps(3);
+        }
     }
     std::fs::write(output.join("manifest.json"),serde_json::to_vec_pretty(&serde_json::json!({"scope":"Synthetic GPU components; no native picker, playback or package acceptance","captures":rows,"bytes":total})).unwrap()).unwrap();
 }
@@ -523,4 +641,370 @@ fn dropping_media_tools_signals_cancel_and_waits_for_worker_cleanup() {
     assert!(cleaned.load(Ordering::Acquire));
     assert!(start.elapsed() < std::time::Duration::from_secs(2));
     worker.join().unwrap();
+}
+
+#[test]
+fn new_audio_configuration_rejects_invalid_fields_atomically_and_maps_requests() {
+    let mut h = fixture(1100.0, 780.0, false);
+    populated(&mut h, "audio-speed");
+    let before = h.state().tools.inspect();
+    for bad in [
+        serde_json::json!({"speed_factor":0.24,"gain_percent":5}),
+        serde_json::json!({"speed_factor":1.21}),
+        serde_json::json!({"tempo_factor":4.1}),
+        serde_json::json!({"pitch_semitones":2.25}),
+        serde_json::json!({"gain_db":-25}),
+        serde_json::json!({"wav_encoding":"pcm8"}),
+        serde_json::json!({"output_sample_rate":8000}),
+        serde_json::json!({"channel_mode":"surround"}),
+        serde_json::json!({"waveform_foreground":[-1,0,0]}),
+        serde_json::json!({"waveform_width":319}),
+        serde_json::json!({"waveform_height":1025}),
+        serde_json::json!({"inspector_export":"html"}),
+    ] {
+        assert!(h.state_mut().tools.configure(bad).is_err());
+        assert_eq!(h.state().tools.inspect(), before);
+    }
+    h.state_mut().tools.configure(serde_json::json!({"speed_factor":2,"output_sample_rate":32000,"wav_encoding":"float32"})).unwrap();
+    let r = h.state().tools.request("new.wav".into()).unwrap();
+    assert_eq!(r.transform, core::AudioTransform::Speed { factor: 2.0 });
+    assert_eq!(r.wav_encoding, core::WavEncoding::Float32);
+    assert_eq!(r.output_sample_rate, Some(32000));
+    assert_eq!(
+        h.state().tools.wav_size_estimate(),
+        Some(6 * 32000 * 2 * 4 + 44)
+    );
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"format":"m4a"}))
+        .unwrap();
+    assert_eq!(
+        h.state()
+            .tools
+            .request("new.m4a".into())
+            .unwrap()
+            .wav_encoding,
+        core::WavEncoding::Pcm16
+    );
+    h.state_mut().tools.select("audio-tempo").unwrap();
+    assert_eq!(
+        h.state().tools.request("new.wav".into()).unwrap().transform,
+        core::AudioTransform::Tempo { factor: 1.25 }
+    );
+    h.state_mut().tools.select("audio-pitch").unwrap();
+    assert_eq!(
+        h.state().tools.request("new.wav".into()).unwrap().transform,
+        core::AudioTransform::Pitch { semitones: 2.0 }
+    );
+    h.state_mut().tools.select("audio-fade").unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"gain_db":-6}))
+        .unwrap();
+    assert!(
+        (h.state()
+            .tools
+            .request("new.wav".into())
+            .unwrap()
+            .audio_gain
+            - 10.0_f64.powf(-0.3))
+        .abs()
+            < 1e-12
+    );
+    h.state_mut().tools.select("stereo-to-mono").unwrap();
+    for (mode, routing, channels) in [
+        (
+            "mono_mix",
+            core::ChannelRouting::Standard,
+            core::AudioChannels::Mono,
+        ),
+        (
+            "mono_to_stereo",
+            core::ChannelRouting::Standard,
+            core::AudioChannels::Stereo,
+        ),
+        (
+            "swap_stereo",
+            core::ChannelRouting::SwapStereo,
+            core::AudioChannels::Stereo,
+        ),
+        (
+            "left",
+            core::ChannelRouting::Left,
+            core::AudioChannels::Mono,
+        ),
+        (
+            "right",
+            core::ChannelRouting::Right,
+            core::AudioChannels::Mono,
+        ),
+    ] {
+        h.state_mut()
+            .tools
+            .configure(serde_json::json!({"channel_mode":mode}))
+            .unwrap();
+        let r = h.state().tools.request("new.wav".into()).unwrap();
+        assert_eq!(r.channel_routing, routing);
+        assert_eq!(r.channels, channels);
+    }
+    h.state_mut().tools.select("audio-converter").unwrap();
+    assert_eq!(
+        h.state()
+            .tools
+            .request("new.wav".into())
+            .unwrap()
+            .channel_routing,
+        core::ChannelRouting::Standard
+    );
+    for id in ["audio-inspector", "audio-waveform"] {
+        h.state_mut().tools.select(id).unwrap();
+        h.state_mut()
+            .tools
+            .configure(
+                serde_json::json!({"inspector_export":"png","waveform_foreground":[42,123,193]}),
+            )
+            .unwrap();
+        let r = h.state().tools.request("wave.png".into()).unwrap();
+        assert!(matches!(
+            r.operation,
+            core::Operation::WaveformExport { .. }
+        ));
+        assert_eq!(r.waveform_options.foreground, [42, 123, 193]);
+        assert_eq!(h.state().tools.output_extension(), "png");
+    }
+    h.state_mut().tools.select("audio-inspector").unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"inspector_export":"json"}))
+        .unwrap();
+    assert!(matches!(
+        h.state().tools.operation().unwrap(),
+        core::Operation::Inspect
+    ));
+}
+#[test]
+fn original_preview_bypasses_processing_but_keeps_selected_stream_and_range() {
+    let mut h = fixture(1100.0, 780.0, false);
+    populated(&mut h, "audio-speed");
+    h.state_mut().tools.configure(serde_json::json!({"stream_index":1,"start_seconds":2,"end_seconds":7,"trim_enabled":true,"gain_percent":350,"gain_db":12,"fade_in":1,"fade_out":2,"channels":1,"speed_factor":4,"tempo_factor":0.5,"pitch_semitones":12,"wav_encoding":"float32","output_sample_rate":16000,"channel_mode":"right"})).unwrap();
+    let before = h.state().tools.inspect();
+    let r = h.state().tools.original_request().unwrap();
+    assert!(matches!(
+        r.operation,
+        core::Operation::AudioProcess {
+            stream_index: Some(1),
+            format: core::AudioFormat::Wav
+        }
+    ));
+    assert_eq!(r.audio_start, Some(2.0));
+    assert_eq!(r.audio_end, Some(7.0));
+    assert_eq!(r.transform, core::AudioTransform::Identity);
+    assert_eq!(r.channel_routing, core::ChannelRouting::Standard);
+    assert_eq!(r.channels, core::AudioChannels::Stereo);
+    assert_eq!(r.audio_gain, 1.0);
+    assert_eq!(r.fade_in, 0.0);
+    assert_eq!(r.fade_out, 0.0);
+    assert_eq!(r.output_sample_rate, None);
+    assert_eq!(r.wav_encoding, core::WavEncoding::Pcm16);
+    assert_eq!(h.state().tools.inspect(), before);
+}
+#[test]
+fn audio_effect_sliders_accept_keyboard_changes_and_invalidate_only_result() {
+    let mut h = fixture(360.0, 640.0, true);
+    h.ctx.set_zoom_factor(1.25);
+    for (id, label, key) in [
+        ("audio-speed", "Speed multiplier", "speed_factor"),
+        ("audio-tempo", "Tempo multiplier", "tempo_factor"),
+        ("audio-pitch", "Pitch shift (semitones)", "pitch_semitones"),
+        ("audio-fade", "Volume (dB)", "gain_db"),
+    ] {
+        populated(&mut h, id);
+        let before = h.state().tools.inspect()["parameters"][key]
+            .as_f64()
+            .unwrap();
+        h.state_mut().tools.result = Some(core::Report {
+            output: "old.wav".into(),
+            info: info("old.wav", 12.0),
+            source_count: 1,
+            warnings: vec![],
+        });
+        h.run_steps(3);
+        h.get_by_role_and_label(Role::Slider, label).scroll_to_me();
+        h.run_steps(4);
+        h.get_by_role_and_label(Role::Slider, label).focus();
+        h.run_steps(2);
+        h.key_press(egui::Key::ArrowRight);
+        h.run_steps(4);
+        assert!(
+            h.state().tools.inspect()["parameters"][key]
+                .as_f64()
+                .unwrap()
+                > before
+        );
+        assert!(h.state().tools.result.is_none());
+        assert!(h.state().tools.waveform.is_some());
+    }
+}
+fn open_color(h: &mut Harness<'_, Fixture>, label: &str) {
+    h.get_by_role_and_label(Role::ColorWell, label)
+        .scroll_to_me();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::ColorWell, label).click();
+    h.run_steps(4);
+    assert!(egui::Popup::is_any_open(&h.ctx));
+    let name = label.strip_suffix(" (hex)").unwrap();
+    let rect = h
+        .ctx
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("media-waveform-color-popup", name))))
+        .unwrap();
+    assert!(h.ctx.content_rect().expand(0.5).contains_rect(rect));
+    assert!(
+        h.ctx
+            .content_rect()
+            .contains_rect(h.get_by_role_and_label(Role::Button, "Done").rect())
+    );
+}
+#[test]
+fn new_audio_menus_and_color_pickers_fit_and_escape_preserves_settings() {
+    for (w, h, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
+        let mut h = fixture(w, h, dark);
+        h.ctx.set_zoom_factor(1.25);
+        for (id, label) in [
+            ("audio-converter", "Sample rate"),
+            ("audio-converter", "WAV precision"),
+            ("stereo-to-mono", "Channel operation"),
+            ("audio-inspector", "Save as"),
+        ] {
+            populated(&mut h, id);
+            let before = h.state().tools.inspect()["parameters"].clone();
+            open_dropdown(&mut h, label);
+            h.key_press(egui::Key::Escape);
+            h.run_steps(3);
+            assert!(!egui::Popup::is_any_open(&h.ctx));
+            assert_eq!(h.state().tools.inspect()["parameters"], before);
+        }
+        populated(&mut h, "audio-waveform");
+        for label in ["Waveform color (hex)", "Background color (hex)"] {
+            let before = h.state().tools.inspect()["parameters"].clone();
+            open_color(&mut h, label);
+            h.get_by_role_and_label(Role::Button, "Done").click();
+            h.run_steps(3);
+            assert!(!egui::Popup::is_any_open(&h.ctx));
+            open_color(&mut h, label);
+            h.key_press(egui::Key::Escape);
+            h.run_steps(3);
+            assert!(!egui::Popup::is_any_open(&h.ctx));
+            assert_eq!(h.state().tools.inspect()["parameters"], before);
+        }
+    }
+}
+#[test]
+fn waveform_hex_edit_validates_draft_and_preserves_saved_result_on_bad_hex() {
+    let mut h = fixture(360.0, 640.0, true);
+    populated(&mut h, "audio-waveform");
+    for (label, key) in [
+        ("Waveform color (hex)", "waveform_foreground"),
+        ("Background color (hex)", "waveform_background"),
+    ] {
+        for (text, valid) in [("#2A7BC1", true), ("#GG1234", false), ("F1E2D3", true)] {
+            h.state_mut().tools.result = Some(core::Report {
+                output: "old.png".into(),
+                info: info("source.wav", 12.0),
+                source_count: 1,
+                warnings: vec![],
+            });
+            h.run_steps(3);
+            let before = h.state().tools.inspect()["parameters"][key].clone();
+            h.get_by_role_and_label(Role::TextInput, label)
+                .scroll_to_me();
+            h.run_steps(4);
+            h.get_by_role_and_label(Role::TextInput, label).focus();
+            h.run_steps(2);
+            h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+            h.get_by_role_and_label(Role::TextInput, label)
+                .type_text(text);
+            h.run_steps(4);
+            if valid {
+                assert_ne!(h.state().tools.inspect()["parameters"][key], before);
+                assert!(h.state().tools.result.is_none());
+            } else {
+                assert_eq!(h.state().tools.inspect()["parameters"][key], before);
+                assert!(h.state().tools.result.is_some());
+            }
+        }
+    }
+}
+
+#[test]
+fn channel_task_mode_determines_output_count_even_after_generic_channel_configuration() {
+    let mut h = fixture(1100.0, 780.0, false);
+    populated(&mut h, "stereo-to-mono");
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"channel_mode":"right"}))
+        .unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"channels":2}))
+        .unwrap();
+    let r = h.state().tools.request("right.wav".into()).unwrap();
+    assert_eq!(r.channels, core::AudioChannels::Mono);
+    assert_eq!(r.channel_routing, core::ChannelRouting::Right);
+    assert_eq!(
+        h.state().tools.wav_size_estimate(),
+        Some(12 * 44100 * 2 + 44)
+    );
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"channel_mode":"swap_stereo"}))
+        .unwrap();
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"channels":1}))
+        .unwrap();
+    let r = h.state().tools.request("swap.wav".into()).unwrap();
+    assert_eq!(r.channels, core::AudioChannels::Stereo);
+    assert_eq!(r.channel_routing, core::ChannelRouting::SwapStereo);
+    assert_eq!(
+        h.state().tools.wav_size_estimate(),
+        Some(12 * 44100 * 2 * 2 + 44)
+    );
+    h.state_mut().tools.select("audio-converter").unwrap();
+    assert_eq!(
+        h.state().tools.request("mono.wav".into()).unwrap().channels,
+        core::AudioChannels::Mono
+    );
+}
+
+#[test]
+fn waveform_and_inspector_saved_results_identify_source_properties_separately() {
+    let mut h = fixture(1100.0, 780.0, false);
+    for (id, extension, label) in [
+        ("audio-waveform", "png", "Waveform image saved · PNG"),
+        ("audio-inspector", "png", "Waveform image saved · PNG"),
+        ("audio-inspector", "json", "Metadata report saved · JSON"),
+    ] {
+        populated(&mut h, id);
+        h.state_mut().tools.result = Some(core::Report {
+            output: format!("saved.{extension}").into(),
+            info: info("source.mp4", 12.0),
+            source_count: 1,
+            warnings: vec![],
+        });
+        h.run_steps(3);
+        h.get_by_label(label).scroll_to_me();
+        h.run_steps(3);
+        assert!(
+            h.ctx
+                .content_rect()
+                .contains_rect(h.get_by_label(label).rect())
+        );
+        h.get_by_label("Source media").scroll_to_me();
+        h.run_steps(3);
+        assert!(
+            h.ctx
+                .content_rect()
+                .contains_rect(h.get_by_label("Source media").rect())
+        );
+    }
 }

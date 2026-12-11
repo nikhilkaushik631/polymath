@@ -35,6 +35,20 @@ pub(super) fn run(
     timeout: Duration,
     output: Option<&Path>,
 ) -> Result<Vec<u8>, String> {
+    Ok(run_capture(command, cancel, timeout, output)?.stdout)
+}
+
+pub(super) struct Captured {
+    pub stdout: Vec<u8>,
+    pub stderr: Vec<u8>,
+}
+
+pub(super) fn run_capture(
+    command: &mut Command,
+    cancel: &AtomicBool,
+    timeout: Duration,
+    output: Option<&Path>,
+) -> Result<Captured, String> {
     cancelled(cancel)?;
     let mut child = command
         .stdin(Stdio::null())
@@ -136,7 +150,7 @@ pub(super) fn run(
         let detail: String = String::from_utf8_lossy(&stderr).chars().take(600).collect();
         return Err(format!("Local media worker failed: {}", detail.trim()));
     }
-    Ok(stdout)
+    Ok(Captured { stdout, stderr })
 }
 
 pub(super) fn write_json(path: &Path, bytes: &[u8], cancel: &AtomicBool) -> Result<(), String> {

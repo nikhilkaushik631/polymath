@@ -90,6 +90,11 @@ mod independent_exchange {
                 stream_index,
                 format,
             },
+            "audio-process" => core::Operation::AudioProcess {
+                stream_index,
+                format,
+            },
+            "waveform-export" => core::Operation::WaveformExport { stream_index },
             "video-inspector" => core::Operation::Inspect,
             _ => return Err("Unknown QA media tool".into()),
         };
@@ -101,6 +106,56 @@ mod independent_exchange {
         request.fade_out = number(job, "fade_out", 0.0);
         request.join_gap = number(job, "join_gap", 0.0);
         request.join_crossfade = number(job, "join_crossfade", 0.0);
+        request.transform = match job["transform"]["kind"].as_str().unwrap_or("identity") {
+            "identity" => core::AudioTransform::Identity,
+            "speed" => core::AudioTransform::Speed {
+                factor: number(&job["transform"], "factor", 1.0),
+            },
+            "tempo" => core::AudioTransform::Tempo {
+                factor: number(&job["transform"], "factor", 1.0),
+            },
+            "pitch" => core::AudioTransform::Pitch {
+                semitones: number(&job["transform"], "semitones", 0.0),
+            },
+            _ => return Err("Unknown QA transform".into()),
+        };
+        request.output_sample_rate = job["output_sample_rate"]
+            .as_u64()
+            .map(u32::try_from)
+            .transpose()
+            .map_err(|_| "QA sample rate exceeds u32")?;
+        request.wav_encoding = match job["wav_encoding"].as_str().unwrap_or("pcm16") {
+            "pcm16" => core::WavEncoding::Pcm16,
+            "pcm24" => core::WavEncoding::Pcm24,
+            "float32" => core::WavEncoding::Float32,
+            _ => return Err("Unknown QA WAV encoding".into()),
+        };
+        request.channel_routing = match job["channel_routing"].as_str().unwrap_or("standard") {
+            "standard" => core::ChannelRouting::Standard,
+            "swap_stereo" => core::ChannelRouting::SwapStereo,
+            "left" => core::ChannelRouting::Left,
+            "right" => core::ChannelRouting::Right,
+            _ => return Err("Unknown QA channel routing".into()),
+        };
+        if let Some(options) = job["waveform_options"].as_object() {
+            let options = Value::Object(options.clone());
+            request.waveform_options = core::WaveformOptions {
+                width: options["width"]
+                    .as_u64()
+                    .unwrap_or(1280)
+                    .try_into()
+                    .map_err(|_| "QA waveform width exceeds u32")?,
+                height: options["height"]
+                    .as_u64()
+                    .unwrap_or(320)
+                    .try_into()
+                    .map_err(|_| "QA waveform height exceeds u32")?,
+                foreground: serde_json::from_value(options["foreground"].clone())
+                    .map_err(|e| format!("QA foreground: {e}"))?,
+                background: serde_json::from_value(options["background"].clone())
+                    .map_err(|e| format!("QA background: {e}"))?,
+            };
+        }
         request.channels = if job["channels"].as_str() == Some("mono") {
             core::AudioChannels::Mono
         } else {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent decoded-output checks for seven real local Media tools.
+"""Independent decoded-output baseline and fifteen native Media workflows.
 
 Generates only tiny synthetic tones, constant PCM and color clips. Invokes the
 actual Rust core through the component exchange, then independently checks
@@ -306,7 +306,9 @@ def native_timeline(endpoint, sources, output):
         assert time.monotonic()<deadline
         time.sleep(.05)
     before=call("app.video.inspect")["clips"]
-    tool_ids={"video-trim","mute-video","extract-audio","audio-trimmer","audio-joiner","audio-volume","video-inspector"}
+    tool_ids={"video-trim","mute-video","extract-audio","audio-trimmer","audio-joiner","audio-volume","video-inspector",
+              "audio-fade","stereo-to-mono","audio-inspector","audio-waveform",
+              "audio-converter","audio-speed","audio-tempo","audio-pitch"}
     assert {t["id"] for t in call("app.media_tools.list")["tools"]}==tool_ids
     def state():
         inspected=call("app.media_tools.inspect")
@@ -329,6 +331,15 @@ def native_timeline(endpoint, sources, output):
         ("audio-joiner",["tone-a.wav","tone-b.wav"],"wav",{"source_order":[1,0]}),
         ("audio-volume",["constant.wav"],"wav",{"gain_percent":50}),
         ("video-inspector",["source.mp4"],"json",{"preview_seconds":1.25}),
+        ("audio-fade",["constant.wav"],"wav",{"fade_in":.1,"fade_out":.1,"gain_db":-6}),
+        ("stereo-to-mono",["constant.wav"],"wav",{"channel_mode":"right"}),
+        ("audio-inspector",["stereo.wav"],"json",{}),
+        ("audio-waveform",["constant.wav"],"png",{"waveform_width":640,"waveform_height":240,
+             "waveform_foreground":[18,69,120],"waveform_background":[240,241,242]}),
+        ("audio-converter",["tone-44100.wav"],"wav",{"wav_encoding":"float32","output_sample_rate":32000}),
+        ("audio-speed",["stereo.wav"],"wav",{"speed_factor":2}),
+        ("audio-tempo",["stereo.wav"],"wav",{"tempo_factor":.5}),
+        ("audio-pitch",["stereo.wav"],"wav",{"pitch_semitones":12}),
     ]
     for tool,inputs,extension,options in plans:
         call("app.media_tools.browse")
@@ -342,13 +353,21 @@ def native_timeline(endpoint, sources, output):
         reset={"start_seconds":0,"end_seconds":inspected["sources"][0]["info"]["duration"],
                "trim_enabled":False,"stream_index":None,"format":"wav","gain_percent":100,
                "channels":2,"fade_in":0,"fade_out":0,"join_gap":0,"join_crossfade":0,
-               "preview_seconds":0,"active_index":0}
+               "preview_seconds":0,"active_index":0,"gain_db":0,"speed_factor":1,
+               "tempo_factor":1,"pitch_semitones":0,"output_sample_rate":None,
+               "wav_encoding":"pcm16","channel_mode":"mono_mix","inspector_export":"json",
+               "waveform_width":1280,"waveform_height":320,"waveform_foreground":[17,17,17],
+               "waveform_background":[255,255,255]}
         call("app.media_tools.configure",reset|options)
+        if tool=="stereo-to-mono":
+            # A stale generic layout must not override the named extraction preset.
+            call("app.media_tools.configure",{"channels":2})
         configured=state()
         assert configured["tool"]==tool
         if tool=="audio-joiner":
             assert [p["name"] for p in configured["sources"]]==["tone-b.wav","tone-a.wav"]
-        elif tool in ("extract-audio","audio-trimmer","audio-volume"):
+        elif tool in ("extract-audio","audio-trimmer","audio-volume","audio-fade","stereo-to-mono",
+                       "audio-inspector","audio-waveform","audio-converter","audio-speed","audio-tempo","audio-pitch"):
             call("app.media_tools.waveform")
             assert wait()["waveform"],tool
         if tool=="video-inspector":
@@ -385,16 +404,51 @@ def native_timeline(endpoint, sources, output):
         elif tool=="audio-volume":
             decoded=check_audio(target,.5)
             assert all(abs(sample-(6000 if i%2==0 else -2000))<=1 for i,sample in enumerate(decoded))
+        elif tool=="audio-fade":
+            decoded=check_audio(target,.5)
+            factor=10**(-6/20)
+            assert abs(mean(frames(decoded,.025,.075))-12000*factor*.5)<3
+            assert abs(mean(frames(decoded,.2,.3))-12000*factor)<2
+        elif tool=="stereo-to-mono":
+            decoded=check_audio(target,.5,channels=1)
+            assert all(abs(sample+4000)<=1 for sample in decoded)
+        elif tool=="audio-waveform":
+            info=ffprobe(target)["streams"][0]
+            assert info["codec_name"]=="png" and info["width"]==640 and info["height"]==240
+            raw=ffmpeg("-i",target,"-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","pipe:1")
+            colors={tuple(raw[i:i+3]) for i in range(0,len(raw),3)}
+            assert (18,69,120) in colors and (240,241,242) in colors
+            details=state()["waveform_details"]
+            assert abs(details["peak_dbfs"]-20*math.log10(12000/32768))<.01
+            assert abs(details["rms_dbfs"]-20*math.log10(math.sqrt((12000**2+4000**2)/2)/32768))<.01
+        elif tool=="audio-converter":
+            decoded=check_audio(target,1,rate=32000,codec="pcm_f32le")
+            assert tone_amplitude(frames(decoded,.2,.4),330)>4950
+        elif tool in ("audio-speed","audio-tempo","audio-pitch"):
+            duration={"audio-speed":1,"audio-tempo":4,"audio-pitch":2}[tool]
+            frequency=440 if tool=="audio-tempo" else 880
+            decoded=check_audio(target,duration,tolerance=.09)
+            assert tone_amplitude(frames(decoded,.2,.7),frequency)>6000
         else:
             metadata=json.loads(target.read_text())
-            assert metadata["size_bytes"]==sources["source.mp4"].stat().st_size and len(metadata["streams"])==3
+            name="stereo.wav" if tool=="audio-inspector" else "source.mp4"
+            assert metadata["size_bytes"]==sources[name].stat().st_size
+            assert len(metadata["streams"])==(1 if tool=="audio-inspector" else 3)
         # Every result uses the app's existing Reader route, then returns to Video.
         call("app.open",{"path":str(target)})
         call("app.workspace",{"workspace":"video"})
         assert call("app.video.inspect")["clips"]==before,tool
         records.append({"tool":tool,"output":target.name,"sha256":digest(target),
                         "parameters":prior_parameters,"timeline_preserved":True})
-    # Actual host export-collision path, with the current inspector operation.
+    # Audio Inspector's separate waveform-image export uses the same safe destination flow.
+    call("app.media_tools.open",{"id":"audio-inspector"})
+    call("app.media_tools.configure",{"inspector_export":"png"})
+    inspector_png=output/"native-audio-inspector-waveform.png"
+    call("app.media_tools.export",{"path":str(inspector_png)})
+    assert Path(wait()["result"]["output"])==inspector_png
+    assert ffprobe(inspector_png)["streams"][0]["codec_name"]=="png"
+    call("app.media_tools.configure",{"inspector_export":"json"})
+    # Actual host export-collision path, using the inspector operation.
     collision=output/"native-collision.json"
     collision.write_bytes(b"existing native destination\n")
     original_hash=digest(collision)
@@ -435,14 +489,28 @@ def native_timeline(endpoint, sources, output):
     assert any(word in cancelled["playback_status"].lower() for word in ("stopped","cancel")),cancelled
     assert not list(preview_tmp.glob("polymath-media-listen-*")),"Cancelled preview leaked staging"
     call("app.media_tools.clear")
+    silent_source=output/"native-original-silence.wav"
+    make_wav(silent_source,2,8000,[lambda t:0])
+    silent_hash=digest(silent_source)
+    call("app.media_tools.add",{"paths":[str(silent_source)]})
+    call("app.media_tools.probe")
+    wait()
+    call("app.media_tools.configure",{"start_seconds":0,"end_seconds":2,"gain_percent":400})
+    call("app.media_tools.play_original")
+    original,original_states=wait_playback()
+    assert original["playback_status"]=="Preview finished",original
+    assert "Playing selection" in original_states
+    assert digest(silent_source)==silent_hash
+    assert not list(preview_tmp.glob("polymath-media-listen-*"))
+    call("app.media_tools.clear")
     assert not state()["sources"] and not state()["result"]
     after=call("app.video.inspect")["clips"]
     assert after==before
     return {"status":"passed","registered_tools":sorted(tool_ids),"checks":records,
-            "before":before,"after":after,"collision_preserved":True,
-            "silent_playback":{"finished_states":play_states,"cancelled_states":cancel_states,
+            "before":before,"after":after,"collision_preserved":True,"inspector_png_sha256":digest(inspector_png),
+            "silent_playback":{"finished_states":play_states,"cancelled_states":cancel_states,"original_states":original_states,
                                "temporary_directory_clean":True,"physical_audibility_tested":False},
-            "scope":"All seven authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance"}
+            "scope":"All fifteen authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance"}
 
 
 def main():

@@ -38,7 +38,7 @@ separate 61 running-app checks. Earlier receipts do not verify newer source.
 gaps. GIF/SVG input, non-ASCII watermark text, Android provider integration and
 final signed installer acceptance remain outside these image batches.
 
-The next [Media tools library](MEDIA_TOOLS.md) implements seven dedicated desktop
+The initial [Media tools library](MEDIA_TOOLS.md) implements seven dedicated desktop
 forms beside the preserved Video timeline. Source includes direct trim, true audio
 removal, WAV/M4A extraction, audio ranges/fades/gain/channels, ordered joins with
 gaps or crossfades, metadata and frame/waveform previews. Component verification
@@ -48,6 +48,22 @@ captures were reviewed after correcting the mode-bar background. Cargo stopped a
 its disk reserve after linking; the signed linked candidate was tested. See the
 [scoped receipt](testing/media-tools-validation.json).
 These seven IDs remain outside the accepted baseline; no package has been replaced.
+
+Eight further audio source candidates extend that same library: fades, channel
+routing, audio inspection, waveform PNGs, WAV precision/resampling, speed, tempo
+and pitch. Their [contract](testing/audio-tools-contract.md),
+[observed controls](testing/audio-tools-reference-options.json) and
+[independent fixture plan](testing/audio-tools-independent-fixtures.md) keep
+implementation and acceptance separate. The [current validation](testing/audio-tools-validation.json)
+passed 33 component tests, 45 baseline media jobs and 52 additional audio jobs.
+Visual review covers 59 desktop and 59 narrow states plus both library dashboards;
+all 15 running-app exports, inspector PNG output, silent playback/cancellation and
+Reader transitions passed. Quick verification passed. Cargo stopped at its disk
+reserve after linking; the strictly verified signed executable was tested separately.
+Native mouse/picker, listening-quality and packaged-release gates remain pending;
+accepted IDs and installed packages are unchanged. The next eight Video tasks have
+an [observed capability inventory](testing/video-tools-reference-options.json), not
+an implementation or acceptance claim.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
 The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **44 additional tools are registered in source (242 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
@@ -792,16 +808,16 @@ not packaged-platform test results.
 
 | Tool / ID | Native home | Status | Source / next step |
 | --- | --- | --- | --- |
-| Audio Fade In / Out<br>`audio-fade` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Video transition/audio mixing engine is adjacent; standalone configurable audio fades not established. |
-| Audio Inspector<br>`audio-inspector` | Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Container/tags/duration inspection exists; generic sample-rate/interactive waveform tool not established. |
+| Audio Fade In / Out<br>`audio-fade` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
+| Audio Inspector<br>`audio-inspector` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Audio Joiner<br>`audio-joiner` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Audio Spectrogram<br>`audio-spectrogram` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Audio to WAV Converter<br>`audio-converter` | Video / Reader | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Desktop FFmpeg decoding/AAC M4A export exists; WAV16/24/32-bit and arbitrary sample-rate conversion tool missing. |
+| Audio to WAV Converter<br>`audio-converter` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Audio Trimmer<br>`audio-trimmer` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Binaural Beats<br>`binaural-beats` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Change Audio Speed<br>`audio-speed` | Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Player speed presets with pitch following exist; speed-adjusted saved audio output is not established. |
+| Change Audio Speed<br>`audio-speed` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Change Audio Volume<br>`audio-volume` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
-| Change Tempo (Keep Pitch)<br>`audio-tempo` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Change Tempo (Keep Pitch)<br>`audio-tempo` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Change Video Speed<br>`video-speed` | Video / Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Player speed is not pitch-preserving export speed. Need timebase/audio-stretch pipeline and UI. |
 | Compress Video<br>`video-compress` | Compress | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Desktop FFmpeg video compression presets exist; direct bitrate/resolution controls and Android compressor missing. |
 | Crop Video<br>`video-crop` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
@@ -812,14 +828,14 @@ not packaged-platform test results.
 | Images to GIF<br>`gif-maker-media` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Metronome<br>`metronome` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Normalize Audio<br>`normalize-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Pitch Shifter<br>`audio-pitch` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Pitch Shifter<br>`audio-pitch` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Remove Audio from Video<br>`mute-video` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Remove Silence<br>`remove-silence` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Resize Video<br>`video-resize` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Preset output scaling exists; arbitrary exact dimensions and aspect handling need a dedicated tool. |
 | Reverse Audio<br>`reverse-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Rotate / Flip Video<br>`video-rotate` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Orientation metadata is handled in decode/export paths, not an explicit rotate/mirror utility. Rotation-tagged inputs remain a documented Android issue. |
 | Screen Recorder<br>`screen-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Stereo ↔ Mono<br>`stereo-to-mono` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Stereo ↔ Mono<br>`stereo-to-mono` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Tone Generator<br>`tone-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Trim Video<br>`video-trim` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Video Converter (WebM / MP4)<br>`video-converter` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Desktop FFmpeg/native Android MP4 output exists; generic WebM/codec/quality conversion choices not established. |
@@ -828,7 +844,7 @@ not packaged-platform test results.
 | Video Thumbnails<br>`video-thumbnails` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Frame probe/thumbnail machinery exists for preview; interval image download/contact sheet workflow not exposed. |
 | Video to GIF<br>`video-to-gif` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Voice Recorder<br>`voice-recorder` | Video / Reader | existing capability / unverified | [Mapped source](../src/voice.rs); Microphone/dictation infrastructure is not a general exportable audio recorder; implement recording controls/format choice. |
-| Waveform Viewer<br>`audio-waveform` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Waveform Viewer<br>`audio-waveform` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Webcam Photo<br>`webcam-photo` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Webcam Recorder<br>`webcam-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | White / Pink / Brown Noise<br>`noise-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |

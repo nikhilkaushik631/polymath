@@ -31,6 +31,7 @@ def main():
     parser.add_argument("--output-parent", type=Path, default=ROOT / "artifacts/media-tools-component")
     args = parser.parse_args()
     sources = ["tests/media_tools_component.rs", "tests/media_tools_component.py", "tests/media_tools_smoke.py",
+               "tests/media_audio_oracle.py",
                "tests/image_tools_component.py", "src/external_tools.rs", "src/ui_kit.rs", "src/workspace.rs",
                "src/icons.rs", "src/icon_data.rs", "src/home_fonts.rs"]
     sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("media_tools*.rs"))
@@ -98,6 +99,7 @@ def main():
         report["binary"] = {"bytes":binary.stat().st_size,"sha256":sha(binary)}
         run([str(binary),"media_tools","--test-threads=1","--nocapture"],"tests",env)
         run([sys.executable,"tests/media_tools_smoke.py","--binary",str(binary),"--output",str(output/"smoke")],"smoke",env)
+        run([sys.executable,"tests/media_audio_oracle.py","--binary",str(binary),"--output",str(output/"audio-oracle")],"audio-oracle",env)
         if args.capture:
             run([str(binary),"media_tools::tests::media_tool_layout_captures","--ignored","--test-threads=1","--nocapture"],"captures",env)
         if report["sources"] != {name:sha(ROOT/name) for name in sources}:

@@ -3,7 +3,9 @@
 //! by no-clobber hard link only after validation and a final cancellation check.
 use serde::Serialize;
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::fs::{self, File};
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -57,6 +59,94 @@ impl AudioChannels {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WavEncoding {
+    Pcm16,
+    Pcm24,
+    Float32,
+}
+impl WavEncoding {
+    pub fn bytes_per_sample(self) -> u32 {
+        match self {
+            Self::Pcm16 => 2,
+            Self::Pcm24 => 3,
+            Self::Float32 => 4,
+        }
+    }
+    fn codec(self) -> &'static str {
+        match self {
+            Self::Pcm16 => "pcm_s16le",
+            Self::Pcm24 => "pcm_s24le",
+            Self::Float32 => "pcm_f32le",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChannelRouting {
+    Standard,
+    SwapStereo,
+    Left,
+    Right,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum AudioTransform {
+    Identity,
+    Speed { factor: f64 },
+    Tempo { factor: f64 },
+    Pitch { semitones: f64 },
+}
+impl AudioTransform {
+    pub fn output_duration(&self, input_seconds: f64) -> Result<f64, String> {
+        if !input_seconds.is_finite() || input_seconds <= 0.0 {
+            return Err("Audio duration must be finite and positive.".into());
+        }
+        let duration = match *self {
+            Self::Identity => input_seconds,
+            Self::Speed { factor } | Self::Tempo { factor } => {
+                if !factor.is_finite() || !(0.25..=4.0).contains(&factor) {
+                    return Err("Audio speed or tempo must be between 0.25× and 4×.".into());
+                }
+                input_seconds / factor
+            }
+            Self::Pitch { semitones } => {
+                if !semitones.is_finite()
+                    || !(-12.0..=12.0).contains(&semitones)
+                    || (semitones * 2.0 - (semitones * 2.0).round()).abs() > 1e-9
+                {
+                    return Err(
+                        "Pitch must be between -12 and 12 semitones in half-semitone steps.".into(),
+                    );
+                }
+                input_seconds
+            }
+        };
+        if !duration.is_finite() || duration <= 0.0 {
+            return Err("Transformed audio duration is invalid.".into());
+        }
+        Ok(duration)
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct WaveformOptions {
+    pub width: u32,
+    pub height: u32,
+    pub foreground: [u8; 3],
+    pub background: [u8; 3],
+}
+impl Default for WaveformOptions {
+    fn default() -> Self {
+        Self {
+            width: 1280,
+            height: 320,
+            foreground: [17; 3],
+            background: [255; 3],
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum Operation {
     VideoTrim {
@@ -82,6 +172,13 @@ pub enum Operation {
         stream_index: Option<u32>,
         format: AudioFormat,
     },
+    AudioProcess {
+        stream_index: Option<u32>,
+        format: AudioFormat,
+    },
+    WaveformExport {
+        stream_index: Option<u32>,
+    },
     Inspect,
 }
 
@@ -99,6 +196,11 @@ pub struct Request {
     pub join_crossfade: f64,
     pub audio_gain: f64,
     pub channels: AudioChannels,
+    pub output_sample_rate: Option<u32>,
+    pub wav_encoding: WavEncoding,
+    pub channel_routing: ChannelRouting,
+    pub transform: AudioTransform,
+    pub waveform_options: WaveformOptions,
 }
 impl Request {
     pub fn new(operation: Operation, sources: Vec<PathBuf>, output: PathBuf) -> Self {
@@ -114,6 +216,11 @@ impl Request {
             join_crossfade: 0.0,
             audio_gain: 1.0,
             channels: AudioChannels::Stereo,
+            output_sample_rate: None,
+            wav_encoding: WavEncoding::Pcm16,
+            channel_routing: ChannelRouting::Standard,
+            transform: AudioTransform::Identity,
+            waveform_options: WaveformOptions::default(),
         }
     }
 }
@@ -134,6 +241,10 @@ pub struct MediaStream {
     pub channel_layout: Option<String>,
     pub bit_rate: Option<u64>,
     pub duration: Option<f64>,
+    pub sample_format: Option<String>,
+    pub bits_per_sample: Option<u32>,
+    pub bits_per_raw_sample: Option<u32>,
+    pub tags: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -144,6 +255,8 @@ pub struct MediaInfo {
     pub container: String,
     pub bit_rate: Option<u64>,
     pub streams: Vec<MediaStream>,
+    pub tags: BTreeMap<String, String>,
+    pub metadata_truncated: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -161,6 +274,9 @@ pub struct Waveform {
     /// Linear float-PCM peak amplitude, 0–1, across at most 512 time buckets.
     /// Signed 16-bit input converts with divisor 32768, not integer astats' 32767.
     pub peaks: Vec<f32>,
+    /// None denotes negative infinity for a silent stream.
+    pub peak_dbfs: Option<f64>,
+    pub rms_dbfs: Option<f64>,
 }
 
 /// Measure peaks over every decoded sample without retaining a PCM waveform.
@@ -228,7 +344,51 @@ pub fn waveform(
     }
     // The padded last bucket can extend past the source. Report actual source
     // duration; normalized bucket positions are a compact selection aid.
-    Ok(Waveform { duration, peaks })
+    let (peak_dbfs, rms_dbfs) = audio_statistics(&info, stream, cancel)?;
+    Ok(Waveform {
+        duration,
+        peaks,
+        peak_dbfs,
+        rms_dbfs,
+    })
+}
+
+fn audio_statistics(
+    info: &MediaInfo,
+    stream: u32,
+    cancel: &AtomicBool,
+) -> Result<(Option<f64>, Option<f64>), String> {
+    let mut cmd = command("ffmpeg")?;
+    cmd.args(["-hide_banner", "-nostdin", "-nostats", "-v", "info"]);
+    input(&mut cmd, &info.path);
+    cmd.arg("-map").arg(format!("0:{stream}")).args(["-vn","-sn","-dn","-af",
+        "aformat=sample_fmts=fltp,astats=metadata=0:reset=0:measure_perchannel=none:measure_overall=Peak_level+RMS_level",
+        "-threads","1","-f","null","-"]);
+    let result = process::run_capture(&mut cmd, cancel, Duration::from_secs(90), None)?;
+    let diagnostics = String::from_utf8_lossy(&result.stderr);
+    let mut peak = None;
+    let mut rms = None;
+    for line in diagnostics.lines() {
+        for (label, destination) in [("Peak level dB:", &mut peak), ("RMS level dB:", &mut rms)] {
+            if let Some((_, value)) = line.split_once(label) {
+                let db = value
+                    .trim()
+                    .parse::<f64>()
+                    .map_err(|_| "Audio statistics are invalid.")?;
+                *destination = Some(if db == f64::NEG_INFINITY {
+                    None
+                } else if db.is_finite() {
+                    Some(db)
+                } else {
+                    return Err("Audio statistics are nonfinite.".into());
+                });
+            }
+        }
+    }
+    Ok((
+        peak.ok_or("Audio peak statistic was not returned.")?,
+        rms.ok_or("Audio RMS statistic was not returned.")?,
+    ))
 }
 
 fn cancelled(cancel: &AtomicBool) -> Result<(), String> {
@@ -292,6 +452,43 @@ fn text(value: &Value) -> Option<String> {
     value.as_str().map(|s| s.chars().take(128).collect())
 }
 
+fn truncate_text(value: &str, limit: usize) -> String {
+    let mut end = value.len().min(limit);
+    while !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    value[..end].to_owned()
+}
+
+fn bounded_tags(
+    value: &Value,
+    budget: &mut usize,
+    truncated: &mut bool,
+) -> BTreeMap<String, String> {
+    let mut tags = BTreeMap::new();
+    let Some(source) = value.as_object() else {
+        return tags;
+    };
+    for (index, (key, value)) in source.iter().enumerate() {
+        if index >= 32 || *budget == 0 {
+            *truncated = true;
+            break;
+        }
+        let Some(value) = value.as_str() else {
+            *truncated = true;
+            continue;
+        };
+        let key_limit = 128.min(*budget);
+        let key_bounded = truncate_text(key, key_limit);
+        *budget -= key_bounded.len();
+        let bounded = truncate_text(value, 2048.min(*budget));
+        *budget -= bounded.len();
+        *truncated |= key_bounded.len() != key.len() || bounded.len() != value.len();
+        tags.insert(key_bounded, bounded);
+    }
+    tags
+}
+
 fn parse_info(path: PathBuf, size_bytes: u64, bytes: &[u8]) -> Result<MediaInfo, String> {
     let value: Value =
         serde_json::from_slice(bytes).map_err(|e| format!("Cannot read media information: {e}"))?;
@@ -302,6 +499,13 @@ fn parse_info(path: PathBuf, size_bytes: u64, bytes: &[u8]) -> Result<MediaInfo,
         return Err("Media must contain between 1 and 64 streams.".into());
     }
     let mut streams = Vec::with_capacity(rows.len());
+    let mut metadata_budget = 64 * 1024;
+    let mut metadata_truncated = false;
+    let tags = bounded_tags(
+        &value["format"]["tags"],
+        &mut metadata_budget,
+        &mut metadata_truncated,
+    );
     for row in rows {
         let index = unsigned(&row["index"])
             .and_then(|v| u32::try_from(v).ok())
@@ -343,6 +547,14 @@ fn parse_info(path: PathBuf, size_bytes: u64, bytes: &[u8]) -> Result<MediaInfo,
             channel_layout: text(&row["channel_layout"]),
             bit_rate: unsigned(&row["bit_rate"]),
             duration: number(&row["duration"]).filter(|v| *v > 0.0),
+            sample_format: text(&row["sample_fmt"]),
+            bits_per_sample: unsigned(&row["bits_per_sample"])
+                .and_then(|v| u32::try_from(v).ok())
+                .filter(|v| *v > 0),
+            bits_per_raw_sample: unsigned(&row["bits_per_raw_sample"])
+                .and_then(|v| u32::try_from(v).ok())
+                .filter(|v| *v > 0),
+            tags: bounded_tags(&row["tags"], &mut metadata_budget, &mut metadata_truncated),
         });
     }
     let duration = number(&value["format"]["duration"])
@@ -356,6 +568,8 @@ fn parse_info(path: PathBuf, size_bytes: u64, bytes: &[u8]) -> Result<MediaInfo,
         container: text(&value["format"]["format_name"]).unwrap_or_else(|| "unknown".into()),
         bit_rate: unsigned(&value["format"]["bit_rate"]),
         streams,
+        tags,
+        metadata_truncated,
     })
 }
 
@@ -363,7 +577,7 @@ pub fn probe(path: &Path, cancel: &AtomicBool) -> Result<MediaInfo, String> {
     cancelled(cancel)?;
     let (path, size) = local_source(path)?;
     let mut command = command("ffprobe")?;
-    command.args(["-show_entries", "format=format_name,duration,bit_rate:stream=index,codec_type,codec_name,width,height,avg_frame_rate,duration,sample_rate,channels,channel_layout,bit_rate:stream_tags=rotate:stream_side_data=rotation", "-of", "json"]);
+    command.args(["-show_entries", "format=format_name,duration,bit_rate:format_tags:stream=index,codec_type,codec_name,width,height,avg_frame_rate,duration,sample_rate,channels,channel_layout,bit_rate,sample_fmt,bits_per_sample,bits_per_raw_sample:stream_tags:stream_side_data=rotation", "-of", "json"]);
     input(&mut command, &path);
     let bytes = process::run(&mut command, cancel, PROBE_TIMEOUT, None)?;
     parse_info(path, size, &bytes)
@@ -417,12 +631,43 @@ fn audio_format(operation: &Operation) -> Option<AudioFormat> {
         Operation::ExtractAudio { format, .. }
         | Operation::AudioTrim { format, .. }
         | Operation::AudioJoin { format }
-        | Operation::AudioVolume { format, .. } => Some(*format),
+        | Operation::AudioVolume { format, .. }
+        | Operation::AudioProcess { format, .. } => Some(*format),
         _ => None,
     }
 }
 
 fn validate_request(request: &Request) -> Result<(), String> {
+    request.transform.output_duration(1.0)?;
+    if request.transform != AudioTransform::Identity
+        && !matches!(request.operation, Operation::AudioProcess { .. })
+    {
+        return Err("Timing transforms apply only to audio processing tools.".into());
+    }
+    if request
+        .output_sample_rate
+        .is_some_and(|v| !(8000..=192000).contains(&v))
+    {
+        return Err("Output sample rate must be between 8000 and 192000 Hz.".into());
+    }
+    if audio_format(&request.operation).is_none()
+        && (request.output_sample_rate.is_some()
+            || request.wav_encoding != WavEncoding::Pcm16
+            || request.channel_routing != ChannelRouting::Standard)
+    {
+        return Err("Audio encoding and routing settings apply only to audio output tools.".into());
+    }
+    if audio_format(&request.operation) == Some(AudioFormat::M4a)
+        && request.wav_encoding != WavEncoding::Pcm16
+    {
+        return Err("WAV precision applies only to WAV output.".into());
+    }
+    if matches!(request.operation, Operation::WaveformExport { .. })
+        && (!(320..=4096).contains(&request.waveform_options.width)
+            || !(128..=1024).contains(&request.waveform_options.height))
+    {
+        return Err("Waveform PNG dimensions must be 320–4096 by 128–1024 pixels.".into());
+    }
     let join = matches!(request.operation, Operation::AudioJoin { .. });
     if request.sources.is_empty()
         || request.sources.len() > MAX_SOURCES
@@ -483,7 +728,9 @@ fn validate_request(request: &Request) -> Result<(), String> {
     if (request.audio_start.is_some() || request.audio_end.is_some())
         && !matches!(
             request.operation,
-            Operation::ExtractAudio { .. } | Operation::AudioVolume { .. }
+            Operation::ExtractAudio { .. }
+                | Operation::AudioVolume { .. }
+                | Operation::AudioProcess { .. }
         )
     {
         return Err(
@@ -498,7 +745,9 @@ fn validate_request(request: &Request) -> Result<(), String> {
     {
         return Err("Audio interval values must be finite and nonnegative.".into());
     }
-    let extension = if matches!(request.operation, Operation::Inspect) {
+    let extension = if matches!(request.operation, Operation::WaveformExport { .. }) {
+        "png"
+    } else if matches!(request.operation, Operation::Inspect) {
         "json"
     } else {
         audio_format(&request.operation).map_or("mp4", AudioFormat::extension)
@@ -617,6 +866,7 @@ pub fn execute_preview(request: &Request, cancel: &AtomicBool) -> Result<Report,
         Operation::ExtractAudio { .. }
             | Operation::AudioTrim { .. }
             | Operation::AudioVolume { .. }
+            | Operation::AudioProcess { .. }
     ) {
         return Err("Selection preview supports one extraction, trim or volume source.".into());
     }
@@ -662,6 +912,63 @@ fn execute_impl(request: &Request, cancel: &AtomicBool, preview: bool) -> Result
             warnings: Vec::new(),
         });
     }
+    if let Operation::WaveformExport { stream_index } = request.operation {
+        let wave = waveform(&source.path, stream_index, cancel)?;
+        let pixels = waveform_pixels(&wave, &request.waveform_options, cancel)?;
+        let raw = work.0.join("waveform.rgb");
+        let mut raw_file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&raw)
+            .map_err(|e| format!("Cannot stage waveform pixels: {e}"))?;
+        for row in pixels.chunks_exact(request.waveform_options.width as usize * 3) {
+            cancelled(cancel)?;
+            raw_file
+                .write_all(row)
+                .map_err(|e| format!("Cannot write waveform pixels: {e}"))?;
+        }
+        raw_file
+            .sync_all()
+            .map_err(|e| format!("Cannot finish waveform pixels: {e}"))?;
+        drop(raw_file);
+        drop(pixels);
+        let mut cmd = command("ffmpeg")?;
+        cmd.args([
+            "-nostdin",
+            "-threads",
+            "1",
+            "-filter_threads",
+            "1",
+            "-f",
+            "rawvideo",
+            "-pixel_format",
+            "rgb24",
+            "-video_size",
+        ])
+        .arg(format!(
+            "{}x{}",
+            request.waveform_options.width, request.waveform_options.height
+        ))
+        .args(["-framerate", "1", "-i"])
+        .arg(&raw)
+        .args(["-frames:v", "1", "-c:v", "png", "-threads", "1", "-n"])
+        .arg(&staged);
+        process::run(&mut cmd, cancel, PROBE_TIMEOUT, Some(&staged))?;
+        let mut signature = [0_u8; 8];
+        File::open(&staged)
+            .and_then(|mut file| file.read_exact(&mut signature))
+            .map_err(|e| format!("Cannot inspect waveform PNG: {e}"))?;
+        if signature != *b"\x89PNG\r\n\x1a\n" {
+            return Err("Waveform export did not produce a PNG.".into());
+        }
+        publish(&staged, &output, cancel)?;
+        return Ok(Report {
+            output,
+            info: source.clone(),
+            source_count: 1,
+            warnings: Vec::new(),
+        });
+    }
     let mut cmd = command("ffmpeg")?;
     cmd.args([
         "-nostdin",
@@ -683,7 +990,9 @@ fn execute_impl(request: &Request, cancel: &AtomicBool, preview: bool) -> Result
             duration
         };
         if format == AudioFormat::Wav
-            && output_duration * f64::from(sample_rate) * f64::from(request.channels.count() * 2)
+            && output_duration
+                * f64::from(sample_rate)
+                * f64::from(request.channels.count() * request.wav_encoding.bytes_per_sample())
                 + 4096.0
                 >= MAX_OUTPUT_BYTES as f64
         {
@@ -708,13 +1017,24 @@ fn execute_impl(request: &Request, cancel: &AtomicBool, preview: bool) -> Result
         .args(["-threads", "1"]);
         match format {
             AudioFormat::Wav => {
-                cmd.args(["-c:a", "pcm_s16le"]);
+                cmd.args(["-c:a", request.wav_encoding.codec()]);
             }
             AudioFormat::M4a => {
                 cmd.args(["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]);
             }
         }
-        warnings.push(format!("Audio output uses the first selected stream's {sample_rate} Hz rate and {} channels. Later join inputs are resampled as needed. WAV uses 16-bit PCM; M4A uses lossy AAC at 192 kbps.",request.channels.layout()));
+        let encoding = match format {
+            AudioFormat::Wav => match request.wav_encoding {
+                WavEncoding::Pcm16 => "16-bit PCM",
+                WavEncoding::Pcm24 => "24-bit PCM",
+                WavEncoding::Float32 => "32-bit float",
+            },
+            AudioFormat::M4a => "lossy AAC at 192 kbps",
+        };
+        warnings.push(format!(
+            "Audio output uses {sample_rate} Hz, {} channels and {encoding}.",
+            request.channels.layout()
+        ));
         if sources.iter().any(|s| {
             s.streams
                 .iter()
@@ -726,7 +1046,7 @@ fn execute_impl(request: &Request, cancel: &AtomicBool, preview: bool) -> Result
             || matches!(request.operation, Operation::AudioVolume { gain, .. } if gain > 1.0)
         {
             warnings.push(
-                "Amplification can clip peaks; no automatic normalization is applied.".into(),
+                "Integer PCM and AAC amplification can clip peaks; Float32 WAV preserves overrange values. No automatic normalization is applied.".into(),
             );
         }
     } else {
@@ -850,6 +1170,133 @@ fn execute_impl(request: &Request, cancel: &AtomicBool, preview: bool) -> Result
     })
 }
 
+fn waveform_pixels(
+    wave: &Waveform,
+    options: &WaveformOptions,
+    cancel: &AtomicBool,
+) -> Result<Vec<u8>, String> {
+    cancelled(cancel)?;
+    if !(320..=4096).contains(&options.width)
+        || !(128..=1024).contains(&options.height)
+        || wave.peaks.is_empty()
+        || wave.peaks.len() > 512
+        || wave
+            .peaks
+            .iter()
+            .any(|v| !v.is_finite() || !(0.0..=1.0).contains(v))
+    {
+        return Err("Waveform dimensions or peak data are invalid.".into());
+    }
+    let width = options.width as usize;
+    let height = options.height as usize;
+    let mut pixels = vec![0_u8; width * height * 3];
+    for row in pixels.chunks_exact_mut(width * 3) {
+        cancelled(cancel)?;
+        for pixel in row.chunks_exact_mut(3) {
+            pixel.copy_from_slice(&options.background);
+        }
+    }
+    let margin = (height / 16).max(8);
+    let usable = width - 2 * margin;
+    let center = height / 2;
+    let amplitude = center - margin;
+    for x in margin..width - margin {
+        cancelled(cancel)?;
+        let start = (x - margin) * wave.peaks.len() / usable;
+        let end = ((x - margin + 1) * wave.peaks.len())
+            .div_ceil(usable)
+            .min(wave.peaks.len());
+        let peak = wave.peaks[start..end.max(start + 1)]
+            .iter()
+            .copied()
+            .fold(0.0_f32, f32::max);
+        let half = (f64::from(peak) * amplitude as f64).round() as usize;
+        for y in center - half..=center + half {
+            let index = (y * width + x) * 3;
+            pixels[index..index + 3].copy_from_slice(&options.foreground);
+        }
+    }
+    Ok(pixels)
+}
+
+fn channel_filter(
+    channels: u32,
+    output: AudioChannels,
+    routing: ChannelRouting,
+) -> Result<String, String> {
+    match routing {
+        ChannelRouting::SwapStereo => {
+            if channels != 2 || output != AudioChannels::Stereo {
+                return Err("Stereo swap requires a stereo source and stereo output.".into());
+            }
+            Ok("pan=stereo|c0=c1|c1=c0,".into())
+        }
+        ChannelRouting::Left | ChannelRouting::Right => {
+            let index = u32::from(routing == ChannelRouting::Right);
+            if channels <= index {
+                return Err("The selected source has no right channel.".into());
+            }
+            Ok(match output {
+                AudioChannels::Mono => format!("pan=mono|c0=c{index},"),
+                AudioChannels::Stereo => format!("pan=stereo|c0=c{index}|c1=c{index},"),
+            })
+        }
+        ChannelRouting::Standard => Ok(match (channels, output) {
+            (1, AudioChannels::Stereo) => "pan=stereo|c0=c0|c1=c0,".into(),
+            (n, AudioChannels::Mono) if n > 1 => {
+                let terms = (0..n)
+                    .map(|c| format!("{:.12}*c{c}", 1.0 / f64::from(n)))
+                    .collect::<Vec<_>>()
+                    .join("+");
+                format!("pan=mono|c0={terms},")
+            }
+            _ => String::new(),
+        }),
+    }
+}
+
+fn tempo_filter(mut factor: f64) -> String {
+    let mut filters = String::new();
+    while factor > 2.0 {
+        filters.push_str("atempo=2,");
+        factor /= 2.0;
+    }
+    while factor < 0.5 {
+        filters.push_str("atempo=0.5,");
+        factor /= 0.5;
+    }
+    if (factor - 1.0).abs() > 1e-12 {
+        filters.push_str(&format!("atempo={factor:.12},"));
+    }
+    filters
+}
+
+fn timing_filter(transform: AudioTransform, rate: u32) -> Result<String, String> {
+    transform.output_duration(1.0)?;
+    match transform {
+        AudioTransform::Identity => Ok(String::new()),
+        AudioTransform::Tempo { factor } => Ok(tempo_filter(factor)),
+        AudioTransform::Speed { factor } => {
+            if factor == 1.0 {
+                return Ok(String::new());
+            }
+            let changed = (f64::from(rate) * factor).round() as u32;
+            Ok(format!("asetrate={changed},"))
+        }
+        AudioTransform::Pitch { semitones } => {
+            if semitones == 0.0 {
+                return Ok(String::new());
+            }
+            let changed = (f64::from(rate) * 2.0_f64.powf(semitones / 12.0)).round() as u32;
+            let inverse = f64::from(rate) / f64::from(changed);
+            Ok(format!(
+                "asetrate={changed},aresample={rate},{}",
+                tempo_filter(inverse)
+            ))
+        }
+    }
+}
+
 fn prepare_audio(
     cmd: &mut Command,
     request: &Request,
@@ -861,22 +1308,24 @@ fn prepare_audio(
     let selected_index = match request.operation {
         Operation::ExtractAudio { stream_index, .. }
         | Operation::AudioTrim { stream_index, .. }
-        | Operation::AudioVolume { stream_index, .. } => stream_index,
+        | Operation::AudioVolume { stream_index, .. }
+        | Operation::AudioProcess { stream_index, .. } => stream_index,
         _ => None,
     };
     let first_index = selected_audio(first, selected_index)?;
-    let sample_rate = first
+    let source_rate = first
         .streams
         .iter()
         .find(|s| s.index == first_index)
         .and_then(|s| s.sample_rate)
         .filter(|r| (8000..=192000).contains(r))
         .ok_or("Selected audio must report a sample rate between 8000 and 192000 Hz.")?;
+    let sample_rate = request.output_sample_rate.unwrap_or(source_rate);
     for (i, source) in sources.iter().enumerate() {
         let stream = selected_audio(source, selected_index)?;
         let source_duration = stream_duration(source, stream);
         let (start, end, gain) = match request.operation {
-            Operation::ExtractAudio { .. } => (
+            Operation::ExtractAudio { .. } | Operation::AudioProcess { .. } => (
                 request.audio_start.unwrap_or(0.0),
                 request.audio_end.unwrap_or(source_duration),
                 request.audio_gain,
@@ -890,7 +1339,9 @@ fn prepare_audio(
             Operation::AudioJoin { .. } => (0.0, source_duration, request.audio_gain),
             _ => return Err("Choose an audio operation.".into()),
         };
-        let duration = interval(start, end, source_duration)?;
+        let duration = request
+            .transform
+            .output_duration(interval(start, end, source_duration)?)?;
         let channels = source
             .streams
             .iter()
@@ -898,20 +1349,11 @@ fn prepare_audio(
             .and_then(|s| s.channels)
             .filter(|c| (1..=32).contains(c))
             .ok_or("Selected audio must report between 1 and 32 channels.")?;
-        let channel_filter = match (channels, request.channels) {
-            (1, AudioChannels::Stereo) => "pan=stereo|c0=c0|c1=c0,".to_owned(),
-            (n, AudioChannels::Mono) if n > 1 => {
-                let terms = (0..n)
-                    .map(|c| format!("{:.12}*c{c}", 1.0 / f64::from(n)))
-                    .collect::<Vec<_>>()
-                    .join("+");
-                format!("pan=mono|c0={terms},")
-            }
-            _ => String::new(),
-        };
+        let channel_filter = channel_filter(channels, request.channels, request.channel_routing)?;
+        let timing_filter = timing_filter(request.transform, source_rate)?;
         durations.push(duration);
         input(cmd, &source.path);
-        filters.push(format!("[{i}:{stream}]asetpts=PTS-STARTPTS,atrim=start={start:.6}:end={end:.6},asetpts=PTS-STARTPTS,{channel_filter}aresample={sample_rate},aformat=sample_fmts=fltp:sample_rates={sample_rate}:channel_layouts={},volume={gain:.9}[a{i}]",request.channels.layout()));
+        filters.push(format!("[{i}:{stream}]asetpts=PTS-STARTPTS,atrim=start={start:.6}:end={end:.6},asetpts=PTS-STARTPTS,{channel_filter}{timing_filter}aresample={sample_rate},aformat=sample_fmts=fltp:sample_rates={sample_rate}:channel_layouts={},volume={gain:.9}[a{i}]",request.channels.layout()));
     }
     let gaps = sources.len().saturating_sub(1);
     if request.join_crossfade > 0.0 && durations.iter().any(|d| request.join_crossfade >= *d) {

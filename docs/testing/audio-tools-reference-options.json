@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-11",
+  "status": "Capabilities requirement inventory; not implementation acceptance",
+  "method": [
+    "Read repository inventory and follow-up plan.",
+    "Opened all eight primary public pages.",
+    "Inspected live forms after supplying generated4s8kHz PCM16 stereo silence in browser memory;30s for fade limit;1s asymmetric DC for stats;1s RIFF INFO metadata probe.",
+    "No user files, downloads, local app/build/FFmpeg jobs or reference source code used."
+  ],
+  "common": {
+    "input": "Browser-decodable audio or video soundtrack; UI accepts audio/*, video/* and MP3/WAV/FLAC/OGG/M4A/AAC/OPUS/MP4/WEBM/MOV extensions.",
+    "privacy": "Public pages label processing local; only generated synthetic browser-memory WAVs were supplied during this inspection.",
+    "scope": "Observed public capabilities and form values only. No reference implementation, source code, design system or assets copied; no export-byte or audible parity claim."
+  },
+  "tools": [
+    {
+      "id": "audio-fade",
+      "title": "Audio Fade In / Out",
+      "url": "https://jellykit.site/tools/audio-fade/",
+      "public_claim": "Add fades to selected audio.",
+      "live_controls": {
+        "range": "Full source default; start/end text fields plus draggable waveform selection/edges.",
+        "fade_in_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "maximum": "min(10, selected_duration/2)",
+          "step": 0.1
+        },
+        "fade_out_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "maximum": "min(10, selected_duration/2)",
+          "step": 0.1
+        },
+        "volume_db": {
+          "default": 0,
+          "minimum": -24,
+          "maximum": 12,
+          "step": 0.5
+        },
+        "mono": {
+          "default": false
+        },
+        "preview": "Play selection",
+        "export": "WAV PCM16 at source rate",
+        "feedback": "Selection duration and estimated output bytes"
+      },
+      "unverified": [
+        "No envelope-curve selector appeared; exact envelope formula not inferred from UI.",
+        "Selection minimum not established."
+      ],
+      "observations": [
+        "4s selection had fade maximum2s;30s selection had maximum10s."
+      ]
+    },
+    {
+      "id": "stereo-to-mono",
+      "title": "Stereo \u2194 Mono",
+      "url": "https://jellykit.site/tools/stereo-to-mono/",
+      "public_claim": "Mix, duplicate, swap or extract audio channels.",
+      "live_controls": {
+        "modes": [
+          "mix to mono",
+          "mono to stereo",
+          "swap left/right",
+          "left only",
+          "right only"
+        ],
+        "default_mode": "mix to mono",
+        "shared_processing_controls": {
+          "export": "WAV",
+          "precision_choices": [
+            "PCM16",
+            "PCM24",
+            "FLOAT32"
+          ],
+          "default_precision": "PCM16 (125KB displayed for4s8kHz stereo)",
+          "preview": [
+            "Original playback",
+            "Processed result playback"
+          ],
+          "feedback": [
+            "Original/result duration",
+            "Estimated result size",
+            "Result sample rate/channel count"
+          ],
+          "source_rate": "Preserved except explicit conversion",
+          "effect_switcher": [
+            "speed",
+            "tempo",
+            "pitch",
+            "reverse",
+            "normalize",
+            "silence removal",
+            "channels",
+            "convert/resample"
+          ]
+        }
+      },
+      "unverified": [
+        "Exact multichannel routing beyond stereo not inferred."
+      ]
+    },
+    {
+      "id": "audio-inspector",
+      "title": "Audio Inspector",
+      "url": "https://jellykit.site/tools/audio-inspector/",
+      "public_claim": "Inspect format, duration, sample rate, tags and waveform.",
+      "live_controls": {
+        "fields": [
+          "filename",
+          "duration",
+          "format",
+          "sample rate",
+          "channel count/layout",
+          "average bitrate",
+          "file size",
+          "peak dBFS",
+          "RMS dBFS"
+        ],
+        "preview": "Native audio element with controls and a waveform",
+        "export": "Waveform PNG"
+      },
+      "observations": [
+        "Synthetic silence displays -Infinity for peak and RMS.",
+        "Synthetic stereo DC with L=0.25,R=0.5 displays peak -6.0dBFS and RMS -8.1dBFS; consistent with maximum absolute sample and mean-square across both channels."
+      ],
+      "unverified": [
+        "Public tags support advertised; generated RIFF INFO title/artist/comment not displayed. No metadata editing or JSON export control observed."
+      ]
+    },
+    {
+      "id": "audio-waveform",
+      "title": "Waveform Viewer",
+      "url": "https://jellykit.site/tools/audio-waveform/",
+      "public_claim": "Render an audio waveform image.",
+      "live_controls": {
+        "fields": "Same metadata and peak/RMS fields as audio inspector",
+        "foreground_color": {
+          "picker": true,
+          "hex_input": true,
+          "default": "#111111"
+        },
+        "background_color": {
+          "picker": true,
+          "hex_input": true,
+          "default": "#ffffff"
+        },
+        "preview": "Native audio element with controls; waveform canvas",
+        "export": "Waveform PNG",
+        "canvas_observation": "1708\u00d7480 at inspected viewport; responsive size, not an exported-size guarantee"
+      },
+      "not_observed": [
+        "Channel selection",
+        "Image dimensions controls",
+        "Zoom controls",
+        "Transparent-background toggle",
+        "CSV/JSON peak data export"
+      ]
+    },
+    {
+      "id": "audio-converter",
+      "title": "Audio to WAV Converter",
+      "url": "https://jellykit.site/tools/audio-converter/",
+      "public_claim": "Convert audio/video soundtracks to WAV with precision and sample-rate selection.",
+      "live_controls": {
+        "sample_rate_default": "source rate",
+        "sample_rate_presets_hz": [
+          16000,
+          22050,
+          32000,
+          44100,
+          48000,
+          96000
+        ],
+        "original_rate_entry": "Generated8kHz source appeared as8kHz(original).",
+        "shared_processing_controls": {
+          "export": "WAV",
+          "precision_choices": [
+            "PCM16",
+            "PCM24",
+            "FLOAT32"
+          ],
+          "default_precision": "PCM16 (125KB displayed for4s8kHz stereo)",
+          "preview": [
+            "Original playback",
+            "Processed result playback"
+          ],
+          "feedback": [
+            "Original/result duration",
+            "Estimated result size",
+            "Result sample rate/channel count"
+          ],
+          "source_rate": "Preserved except explicit conversion",
+          "effect_switcher": [
+            "speed",
+            "tempo",
+            "pitch",
+            "reverse",
+            "normalize",
+            "silence removal",
+            "channels",
+            "convert/resample"
+          ]
+        }
+      },
+      "unverified": [
+        "Public description says any sample rate, but live UI exposed preset menu plus source rate, not arbitrary numeric entry."
+      ]
+    },
+    {
+      "id": "audio-speed",
+      "title": "Change Audio Speed",
+      "url": "https://jellykit.site/tools/audio-speed/",
+      "public_claim": "Change speed with pitch following.",
+      "live_controls": {
+        "multiplier": {
+          "default": 1.25,
+          "minimum": 0.25,
+          "maximum": 4,
+          "step": 0.05
+        },
+        "shared_processing_controls": {
+          "export": "WAV",
+          "precision_choices": [
+            "PCM16",
+            "PCM24",
+            "FLOAT32"
+          ],
+          "default_precision": "PCM16 (125KB displayed for4s8kHz stereo)",
+          "preview": [
+            "Original playback",
+            "Processed result playback"
+          ],
+          "feedback": [
+            "Original/result duration",
+            "Estimated result size",
+            "Result sample rate/channel count"
+          ],
+          "source_rate": "Preserved except explicit conversion",
+          "effect_switcher": [
+            "speed",
+            "tempo",
+            "pitch",
+            "reverse",
+            "normalize",
+            "silence removal",
+            "channels",
+            "convert/resample"
+          ]
+        }
+      },
+      "observations": [
+        "4s source displayed3.20s at1.25x."
+      ]
+    },
+    {
+      "id": "audio-tempo",
+      "title": "Change Tempo (Keep Pitch)",
+      "url": "https://jellykit.site/tools/audio-tempo/",
+      "public_claim": "Change duration while retaining pitch.",
+      "live_controls": {
+        "multiplier": {
+          "default": 1.25,
+          "minimum": 0.25,
+          "maximum": 4,
+          "step": 0.05
+        },
+        "shared_processing_controls": {
+          "export": "WAV",
+          "precision_choices": [
+            "PCM16",
+            "PCM24",
+            "FLOAT32"
+          ],
+          "default_precision": "PCM16 (125KB displayed for4s8kHz stereo)",
+          "preview": [
+            "Original playback",
+            "Processed result playback"
+          ],
+          "feedback": [
+            "Original/result duration",
+            "Estimated result size",
+            "Result sample rate/channel count"
+          ],
+          "source_rate": "Preserved except explicit conversion",
+          "effect_switcher": [
+            "speed",
+            "tempo",
+            "pitch",
+            "reverse",
+            "normalize",
+            "silence removal",
+            "channels",
+            "convert/resample"
+          ]
+        }
+      },
+      "observations": [
+        "4s source displayed3.20s at1.25x."
+      ],
+      "unverified": [
+        "No sound-quality or transient-preservation parity assessed."
+      ]
+    },
+    {
+      "id": "audio-pitch",
+      "title": "Pitch Shifter",
+      "url": "https://jellykit.site/tools/audio-pitch/",
+      "public_claim": "Shift pitch in semitones while retaining duration.",
+      "live_controls": {
+        "semitones": {
+          "default": 2,
+          "minimum": -12,
+          "maximum": 12,
+          "step": 0.5
+        },
+        "shared_processing_controls": {
+          "export": "WAV",
+          "precision_choices": [
+            "PCM16",
+            "PCM24",
+            "FLOAT32"
+          ],
+          "default_precision": "PCM16 (125KB displayed for4s8kHz stereo)",
+          "preview": [
+            "Original playback",
+            "Processed result playback"
+          ],
+          "feedback": [
+            "Original/result duration",
+            "Estimated result size",
+            "Result sample rate/channel count"
+          ],
+          "source_rate": "Preserved except explicit conversion",
+          "effect_switcher": [
+            "speed",
+            "tempo",
+            "pitch",
+            "reverse",
+            "normalize",
+            "silence removal",
+            "channels",
+            "convert/resample"
+          ]
+        }
+      },
+      "observations": [
+        "4s source remained4s at+2 semitones."
+      ],
+      "unverified": [
+        "No algorithm or sound-quality parity assessed."
+      ]
+    }
+  ],
+  "polymath_requirements": [
+    "Expose all five channel modes distinctly from audio stream selection.",
+    "Support FLOAT32 separately from integer PCM precision.",
+    "Provide waveform PNG export in inspector and waveform tools, plus foreground/background colors in waveform tool.",
+    "Expose peak and full-stream RMS with silence represented clearly; do not label RMS as LUFS.",
+    "Provide original/result playback for processing tasks and selection playback for fades; preserve bounded local preview policy with visible limit.",
+    "Publicly advertised tags should be supported as bounded escaped metadata despite inconclusive reference WAV-tag rendering.",
+    "Shared effect switcher is navigation only; reverse, normalization and silence-removal remain separate planned tools, not required to duplicate inside these eight forms."
+  ]
+}

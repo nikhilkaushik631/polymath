@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_component_visual_and_linked_mac_candidate_pass",
+  "ids": [
+    "audio-fade",
+    "stereo-to-mono",
+    "audio-inspector",
+    "audio-waveform",
+    "audio-converter",
+    "audio-speed",
+    "audio-tempo",
+    "audio-pitch"
+  ],
+  "registeredMediaTools": 15,
+  "acceptance": {
+    "baseline": 202,
+    "inventory": 548,
+    "unchanged": true,
+    "newDmg": false,
+    "newApk": false
+  },
+  "design": {
+    "originalPolymath": true,
+    "referenceScope": "Capabilities and controls only; no reference UI, code, assets or branding copied.",
+    "skills": [
+      "frontend-design",
+      "ui-ux-pro-max",
+      "taste-design",
+      "design-taste-frontend",
+      "impeccable",
+      "shadcn"
+    ],
+    "reviewDocuments": [
+      "docs/testing/audio-tools-desktop-review.md",
+      "docs/testing/audio-tools-narrow-visual-review.md"
+    ],
+    "reviewedStates": {
+      "desktopLight": 59,
+      "narrowDark": 59,
+      "libraryDashboards": 2
+    },
+    "captureScope": "192 GPU captures produced; 118 states reviewed with individually opened images or exact SHA-256 reuse, plus two library dashboards viewed by root. No claim that every old control capture was newly reviewed.",
+    "fixes": [
+      "Named channel presets determine output layout despite stale generic settings.",
+      "Saved waveform images and JSON reports separate output identity from source metadata.",
+      "Converter sample rate is immediately available.",
+      "Task-specific duration/fade help, original/result playback, bounded color pickers and fixed export actions."
+    ]
+  },
+  "component": {
+    "artifact": "artifacts/audio-tools-component/run-8s3bqwk0",
+    "reportSha256": "97c10cc82f1570d9d07fa7caf88731ed623dc7aac07b9ff2fdccfcd2b5479c18",
+    "passedTests": 33,
+    "ignoredTests": 2,
+    "baselineMediaJobs": 45,
+    "additionalAudioJobs": 52,
+    "additionalExpectedSuccesses": 36,
+    "additionalExpectedRejections": 16,
+    "gpuCaptures": 192,
+    "sources": {
+      "tests/media_tools_component.rs": "11647036daf66180be02a18260be36ab785565334f594c7c336b7ea3c800ab84",
+      "tests/media_tools_component.py": "7d6b7d05fcffc426c3c11c3812874a08274d148065ba561e57a1cd64fc53c196",
+      "tests/media_tools_smoke.py": "8bb196070defd609f65a3a326fb18790aa2a02b955555463abf39d3f28374676",
+      "tests/media_audio_oracle.py": "e3508233ca0c16566d344b1eea3ad7accdc35c657f8532852c5210b5616768f6",
+      "tests/image_tools_component.py": "bfce5ca892900167775ac85c979d48788c0c00a77ccedd6ea9e913470928710a",
+      "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+      "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+      "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+      "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+      "src/media_tools.rs": "2f043bd44fd0c9a51a3f4fb493502468c438fde2beb374dc977cc97f895473e2",
+      "src/media_tools_config.rs": "7f34fc04e3f5baa8bacc97bd60007371184127f4f9b7e25340bb05164197cd56",
+      "src/media_tools_core.rs": "2df07ca7209f0e72ecfc721baa91fb47def5829bf8b7bb850393e4fe54827b33",
+      "src/media_tools_host.rs": "fd7482f4140f99f7b4fdd8783c22665f24c4bf075c9064fd8e7e53a52aef23db",
+      "src/media_tools_playback.rs": "11fe2761d285e9958e75fe4a8e5f4c1090a9e832d1fde7411cb2a03d8889a2ef",
+      "src/media_tools_presentation.rs": "3614c06fc945e388d396a3b25f3fa89f9f2fd959c7e61c77fa33f1a901f80671",
+      "src/media_tools_tests.rs": "8651fc770c38c0572753dc80d76148e9bf3407525881b9fd835b132cc7c2325a",
+      "src/media_tools_core/process.rs": "e1c360b4afd479e0f95036903a3d3c744a8421139b1726ceb0611ebd43899ef7",
+      "src/media_tools_core/tests.rs": "4eca2d31475bd221aa8b8eb834064d89ee1584bc1f7b3a30119b0b2c804870e1"
+    },
+    "scope": "Actual Rust source and independent generated PCM/sample/frequency/PNG checks; synthetic display state for GPU forms. Not physical sound quality, native file picker or packaged delivery."
+  },
+  "quick": {
+    "artifact": "artifacts/audio-tools-quick/run-j6am3umg",
+    "reportSha256": "73700aa48847186bb443332de21ec8688bb0818495ce37fab6a1d90ccc9cb94b",
+    "status": "passed"
+  },
+  "build": {
+    "artifact": "artifacts/media-tools-build/run-y2ppui3y",
+    "reportSha256": "5f6c8956574d29b15edd00ef6f28079c1b7b362cf28b56d9b5c848cafc38317e",
+    "cargoStatus": "Interrupted by disk reserve after signed executable linked; successful Cargo completion not claimed.",
+    "sourceHashesMatched": true,
+    "binarySha256": "1502d4c8195ee911d3a79ae2dc53973778a678818937a377da6d45de3c0c25d8",
+    "binaryBytes": 747849088,
+    "signature": "Ad-hoc signature verified strictly after stripping unused symbols.",
+    "stripReceiptSha256": "b879498cc504e849a1ad41339617df4c5bda7b53d2ca4e8fcd593ab81fe95a3d",
+    "candidateRetiredAfterValidation": true
+  },
+  "native": {
+    "status": "passed_reviewed",
+    "artifact": "artifacts/media-tools-native/run-gh4l0vhl",
+    "reportSha256": "4f03240e39f8d5c7c11362cd45df2a6af7129bb220964f94097393da3b79169a",
+    "binarySha256": "1502d4c8195ee911d3a79ae2dc53973778a678818937a377da6d45de3c0c25d8",
+    "exports": 15,
+    "additionalInspectorPngExport": true,
+    "collisionPreserved": true,
+    "timelinePreserved": true,
+    "silentPlayback": {
+      "finished_states": [
+        "Preparing selection preview\u2026",
+        "Playing selection",
+        "Preview finished"
+      ],
+      "cancelled_states": [
+        "Stopping preview\u2026",
+        "Media operation cancelled."
+      ],
+      "original_states": [
+        "Preparing selection preview\u2026",
+        "Playing selection",
+        "Preview finished"
+      ],
+      "temporary_directory_clean": true,
+      "physical_audibility_tested": false
+    },
+    "scope": "All fifteen authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance",
+    "seconds": 48.51,
+    "artifactBytes": 6925381,
+    "captures": [
+      {
+        "path": "media-library-light.png",
+        "sha256": "bfaaacd697b33ccfe4f3308f4ff8cfdbab82d43211da25a4584541f9d6243ef3",
+        "review": "Individually viewed: grouped cards, labels and search readable; mode switch/canvas backgrounds correct; scroll-edge fade expected; native blue active-mode accent is a nonblocking consistency note."
+      },
+      {
+        "path": "media-library-dark.png",
+        "sha256": "7b9350ed50d7afe9de8dcd7f5258d2c806181f82d125bebe31b673bc4d2f8f15",
+        "review": "Individually viewed: grouped cards, labels and search readable; mode switch/canvas backgrounds correct; scroll-edge fade expected; native blue active-mode accent is a nonblocking consistency note."
+      }
+    ]
+  },
+  "failuresRetained": [
+    {
+      "artifact": "artifacts/audio-tools-component/run-iadk3cxa",
+      "finding": "Ambiguous slider/spinbox accessibility selector corrected; engine checks passed separately."
+    },
+    {
+      "artifact": "artifacts/audio-tools-component/run-0ov1nlx3",
+      "finding": "Tests passed; initial visual review exposed source/output labeling and synthetic mono metadata issues. Final run fixes and reviews them."
+    },
+    {
+      "artifact": "artifacts/media-tools-build/run-y2ppui3y",
+      "finding": "Cargo interrupted at storage guard. Signed executable inspected separately; no Cargo pass claimed."
+    }
+  ],
+  "remainingGates": [
+    "Native mouse/keyboard and system picker acceptance",
+    "Physical audio quality/listening",
+    "Packaged signed Mac app/DMG and final release security audit",
+    "Android/Windows integration; Mac-first batch",
+    "Remaining tools in the 548-ID inventory"
+  ],
+  "storage": {
+    "receipts": [
+      {
+        "path": "artifacts/audio-tools-storage/cache-evidence-clones.json",
+        "sha256": "a380f1321740f13b2bf5b44e3cde17cea9b2923a54b5efaecec1e2d477ab3d3e"
+      },
+      {
+        "path": "artifacts/audio-tools-storage/helper-clone-receipt.json",
+        "sha256": "a619586229e0a8bd2d37695d87ce9ff983712c04124d5f26d3b279a4fcd7252f"
+      },
+      {
+        "path": "artifacts/audio-tools-storage/evidence-deduplication.json",
+        "sha256": "0b2151aa030dfd4b65853ada483d72e4816d5348aa848ba1a8414289d4922d1f"
+      },
+      {
+        "path": "artifacts/audio-tools-storage/emulator-compaction.json",
+        "sha256": "6ff4a0eb5867aabc8e050ce28ab8dc75cc50cb52899c39e8860d9258d213da99"
+      },
+      {
+        "path": "artifacts/audio-tools-storage/model-clone-receipt.json",
+        "sha256": "bd8eff35437c5ca102a9d8ea242a89c2250c38f9a2eb1ca2a570981628a51410"
+      },
+      {
+        "path": "artifacts/audio-tools-storage/retired-media-candidate.json",
+        "sha256": "8280821f7f8fa43f1ad263dccc64523a982f81c619746fa9fa7eb341c1723fff"
+      },
+      {
+        "path": "artifacts/media-tools-build/run-y2ppui3y/filesystem-compression.json",
+        "sha256": "5def24b25995ce8867a8b5a4b77a421a19bc2317eba1dc677acd2b4f2ab80ebe"
+      },
+      {
+        "path": "artifacts/audio-tools-storage/completed-candidate-retirement.json",
+        "sha256": "d12c6822b50f8cdd8acad841d34cad95e8b1e368b083da0f6e7c521ee9458781"
+      }
+    ],
+    "notes": [
+      "Completed component executables retired automatically.",
+      "Exact duplicate evidence hard-linked; later copy-on-write cloning preserves independent cache-file mutation and original mtimes.",
+      "Historical helper and model copies share APFS storage; installed bundle and all logical model bytes retained.",
+      "Transparent filesystem compression saved no space; offline emulator compaction hit its guard and original disk remained unchanged."
+    ],
+    "freeAfterCompletedCandidateRetirement": 4526878720
+  },
+  "reviewHashes": {
+    "docs/testing/audio-tools-desktop-review.md": "e7b6c43b59cf5c90091fd79d50f5bacdedb027a87d73bfe837f6143e6523a861",
+    "docs/testing/audio-tools-narrow-visual-review.md": "b28fca780d5316642e83cefb56b4932cdb67ba1b02c4b5ecd543987e50e3a9be"
+  }
+}

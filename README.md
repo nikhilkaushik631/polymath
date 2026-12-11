@@ -48,17 +48,21 @@ acceptance baseline is unchanged.
 
 ## Native utilities in development
 
-The new **Video → Media tools** library adds seven desktop task candidates:
-video trim, audio removal, soundtrack extraction, audio trim/join/volume and
-media inspection. It uses original grouped Polymath cards and dedicated forms,
-with waveform ranges, frame inspection, audio previews and new-copy exports.
-The existing Video timeline keeps its own session. Component checks passed 21 tests,
-45 media jobs and 80 reviewed UI captures. All seven running-app export workflows
-and silent playback/cancellation passed; both final light/dark dashboard captures
-were reviewed. Cargo stopped at its storage reserve after linking; the signed
-linked candidate was tested, without claiming successful release compilation.
-This is not a new installer delivery. See [Media tools](docs/MEDIA_TOOLS.md) and
-[scoped evidence](docs/testing/media-tools-validation.json).
+The **Video → Media tools** library has 15 desktop task candidates: video trim,
+audio removal/extraction, audio trim/join/volume/fades/channel conversion,
+inspection, waveform PNGs, WAV precision/resampling, speed, tempo and pitch.
+Original Polymath cards group the tasks; dedicated forms provide waveform ranges,
+frame previews, Original/Result playback and safe new-copy exports. The existing
+Video timeline retains its own session.
+
+Current verification passed 33 component tests, 97 media/audio jobs and all 15
+running-app export workflows, including silent playback/cancellation. Desktop and
+narrow forms and both native light/dark dashboards were reviewed. Quick checks
+passed; Cargo stopped at its disk reserve after linking, and the strictly verified
+signed executable was tested separately. Native input/listening and packaged
+release acceptance remain pending. This is not a new installer delivery. See
+[Media tools](docs/MEDIA_TOOLS.md), [current evidence](docs/testing/audio-tools-validation.json)
+and the [audio contract](docs/testing/audio-tools-contract.md).
 
 The Mac source also adds an original **Business documents** workspace with ten
 document types, editable item rows, preserved drafts, exact decimal totals,
