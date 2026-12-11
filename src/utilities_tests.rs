@@ -1152,3 +1152,6 @@ mod everyday_helpers;
 
 #[path = "utilities_markup_tests.rs"]
 mod markup;
+
+#[path = "utilities_social_tests.rs"]
+mod social;

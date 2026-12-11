@@ -16,7 +16,7 @@ path = "src/main.rs"
 
 [workspace]
 members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools"]
-exclude = ["android/native", "vendor/rfd", "vendor/arboard"]
+exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config"]
 
 [dependencies]
 craft-html = { path = "../framework/craft-libs/crates/html" }
@@ -84,6 +84,7 @@ lto = "thin"
 codegen-units = 1
 
 [patch.crates-io]
+twitter_text_config = { path = "vendor/twitter_text_config" }
 egui_dock = { path = "vendor/egui_dock" }
 rfd = { path = "vendor/rfd" }
 arboard = { path = "vendor/arboard" }

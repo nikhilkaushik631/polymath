@@ -10,6 +10,7 @@ This desktop test does not establish Android document-provider acceptance.
 from __future__ import annotations
 
 import argparse
+import base64
 import ctypes as ct
 import importlib.util
 import json
@@ -210,28 +211,76 @@ class Accessibility:
         return {"ownedPID": self.pid, "focusedElementStatus": status, "nodes": records}
 
 
+def control_boxes(rows, matches, label):
+    """Restrict phrase matches to complete words in their recognized row."""
+    pattern = r"(?<!\w)" + r"\s+".join(map(re.escape, label.split())) + r"(?!\w)"
+    allowed = [row for row in rows if re.search(pattern, row["text"], re.IGNORECASE)]
+    return [box for box in matches if any(
+        row["x"] - .002 <= box["x"] + box["width"] / 2 <= row["x"] + row["width"] + .002
+        and row["y"] - .002 <= box["y"] + box["height"] / 2 <= row["y"] + row["height"] + .002
+        for row in allowed)]
+
+
+def control_point(window, box):
+    bounds = window["bounds"]
+    return (bounds["X"] + (box["x"] + box["width"] / 2) * bounds["Width"],
+            bounds["Y"] + (1 - box["y"] - box["height"] / 2) * bounds["Height"])
+
+
+def require_stable_control(before, after, first_box, second_box, title):
+    """Never post a stale OCR point after a window move, resize or content shift."""
+    if not (before.get("id") == after.get("id") and before.get("id") is not None
+            and before.get("title") == after.get("title") == title
+            and before.get("onScreen") is True and after.get("onScreen") is True
+            and before.get("bounds") == after.get("bounds")
+            and before.get("width") == after.get("width")
+            and before.get("height") == after.get("height")):
+        raise AssertionError("Owned window geometry changed after OCR; no click posted")
+    first, second = control_point(before, first_box), control_point(after, second_box)
+    if any(abs(a - b) > 1.0 for a, b in zip(first, second)):
+        raise AssertionError("Control moved between owned captures; no click posted")
+    return second
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--helper", type=Path, default=HELPERS / "mobile-native-helper")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/utilities-files-native")
+    parser.add_argument("--tool", choices=("uppercase", "strip-html-tags", "markdown-link-extractor"), default="uppercase")
     args = parser.parse_args()
     if sys.platform != "darwin":
         parser.error("Native AppKit file-panel acceptance requires macOS")
     binary, helper = executable(args.binary), executable(args.helper)
+    activation_helper = executable(HELPERS / "activate-owned")
     args.output.mkdir(parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix="run-", dir=args.output.resolve()))
     source = output / f"synthetic-source-{output.name}.txt"
     source_bytes = "Polymath synthetic café\r\nnaïve e\u0301 🧩\nlast line".encode("utf-8")
-    source.write_bytes(source_bytes)
     expected = source_bytes.decode("utf-8").upper().encode("utf-8")
-    destination = output / "uppercase.txt"
+    initial_draft = "Keep this synthetic draft café"
+    expected_json = None
+    extension = "txt"
+    if args.tool == "strip-html-tags":
+        source_bytes = "<p>café e\u0301 🧩</p><p>next<br>line</p>".encode("utf-8")
+        expected = "café e\u0301 🧩\nnext\nline".encode("utf-8")
+        initial_draft = "<p>Keep this synthetic draft café</p>"
+    elif args.tool == "markdown-link-extractor":
+        source_bytes = '[café 🧩](https://example.com "Title")'.encode("utf-8")
+        initial_draft = "[Keep this synthetic draft café](/draft)"
+        expected_json = {"count": 1, "items": [{"kind": "link", "syntax": "inline", "text": "café 🧩",
+            "destination": "https://example.com", "title": "Title", "reference": None,
+            "source": {"start_byte": 0, "end_byte": len(source_bytes)}}], "reference_definitions": []}
+        extension = "json"
+    source.write_bytes(source_bytes)
+    destination = output / f"{args.tool}.{extension}"
     endpoint = output / "control.json"
     spec = importlib.util.spec_from_file_location("utilities_files_bridge", ROOT / "packaging/agent_bridge.py")
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)
     report = {"status": "running", "checks": [], "binary": str(binary), "binarySha256": digest(binary),
-              "deviceTested": False, "mode": "macOS native file panels", "output": str(output),
+              "deviceTested": False, "mode": "macOS native file panels", "output": str(output), "tool": args.tool,
+              "activationHelperSha256": digest(activation_helper),
               "limitations": ["Requires existing Accessibility, native event and capture permissions; none are requested.",
                               "English AppKit panel labels/structure are checked, not guessed; unfamiliar panels abort.",
                               "Android URI grants, document providers, lifecycle and touch input are not tested.",
@@ -248,9 +297,23 @@ def main():
 
     class FilesNative(Native):
         def _activate(self, raise_window):
+            if not raise_window:
+                # Capturing a window must not change focus or the active sheet.
+                if process is None or process.poll() is not None:
+                    raise AssertionError("Owned candidate exited before capture")
+                discovery = json.loads(endpoint.read_text())
+                if discovery.get("pid") != process.pid or discovery.get("host") != "127.0.0.1":
+                    raise AssertionError("Capture endpoint does not belong to this process")
+                return
             if panel_active:
                 raise AssertionError("Refusing to raise the parent while a native panel is active")
             call("app.window.show")
+            result = subprocess.run([str(activation_helper), str(process.pid), self.window_title],
+                                    capture_output=True, text=True, timeout=8)
+            state = json.loads(result.stdout)
+            if not (result.returncode == 0 and state.get("status") == "ready"
+                    and state.get("frontmostPid") == process.pid and state.get("hitPid") == process.pid):
+                raise AssertionError("Owned candidate activation failed; no native input posted")
             time.sleep(.15)
 
     native = FilesNative(binary, helper, output, report)
@@ -289,19 +352,40 @@ def main():
                      bounds["Y"] + bounds["Height"] * .65, 0, 1800, "", "pixel")
         for attempt in range(8):
             path, rows = native.shot("main-control-locate")
-            matches = json.loads(native.call("ocr-phrase", str(path), label))
-            # Phrase OCR also finds 'Save result' inside explanatory 'save
-            # results'. Require whole words in its containing recognized row.
-            pattern = r"(?<!\w)" + r"\s+".join(map(re.escape, label.split())) + r"(?!\w)"
-            allowed = [row for row in rows if re.search(pattern, row["text"], re.IGNORECASE)]
-            matches = [box for box in matches if any(
-                row["x"] - .002 <= box["x"] + box["width"] / 2 <= row["x"] + row["width"] + .002
-                and row["y"] - .002 <= box["y"] + box["height"] / 2 <= row["y"] + row["height"] + .002
-                for row in allowed)]
+            matches = control_boxes(rows, json.loads(native.call("ocr-phrase", str(path), label)), label)
             if len(matches) == 1:
-                box, bounds = matches[0], native.window["bounds"]
-                native.event("click", bounds["X"] + (box["x"] + box["width"] / 2) * bounds["Width"],
-                             bounds["Y"] + (1 - box["y"] - box["height"] / 2) * bounds["Height"])
+                before, box = native.window, matches[0]
+                # Scroll animation can outlast the first captured frame. Wait
+                # for agreement using reads only; never repeat a posted click.
+                settling_deadline = time.monotonic() + 10
+                for observation in range(3):
+                    if time.monotonic() >= settling_deadline:
+                        raise AssertionError("Control stabilization exceeded 10 seconds; no click posted")
+                    fresh_path, fresh_rows = native.shot("main-control-confirm")
+                    fresh_matches = control_boxes(fresh_rows, json.loads(native.call("ocr-phrase", str(fresh_path), label)), label)
+                    if len(fresh_matches) != 1:
+                        raise AssertionError(f"Control is no longer uniquely visible: {label}; no click posted")
+                    if time.monotonic() >= settling_deadline:
+                        raise AssertionError("Control stabilization exceeded 10 seconds; no click posted")
+                    try:
+                        point = require_stable_control(before, native.window, box, fresh_matches[0], native.window_title)
+                        break
+                    except AssertionError as error:
+                        # Changed window bounds/identity are never retried. Only
+                        # the demonstrated in-window scroll motion may settle.
+                        if str(error) != "Control moved between owned captures; no click posted" or observation == 2:
+                            raise
+                        report.setdefault("controlSettling", []).append({
+                            "label": label, "observation": observation + 1,
+                            "before": control_point(before, box),
+                            "after": control_point(native.window, fresh_matches[0]),
+                            "inputPosted": False})
+                        before, box = native.window, fresh_matches[0]
+                        time.sleep(.15)
+                report.setdefault("controlGeometryChecks", []).append({
+                    "label": label, "windowId": native.window["id"],
+                    "bounds": native.window["bounds"], "status": "unchanged-owned-window-and-control"})
+                native.event("click", *point)
                 return
             if len(matches) > 1:
                 raise AssertionError(f"Ambiguous visible control: {label}")
@@ -330,13 +414,31 @@ def main():
 
     def open_import():
         nonlocal panel_active
-        dirty = call("app.utilities.inspect")["unsaved"]
         main_control("Import text file")
-        if dirty:
-            native.expect("replacement-confirmation", "Choose replacement file", "Keep current input")
-            main_control("Choose replacement file")
-        panel_active = True
-        wait(lambda: accessibility.panel("Open"), "owned native Open sheet")
+        # inspect.unsaved covers every session, whereas replacement confirmation
+        # is specific to the selected tool. Observe which UI actually appeared.
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            if accessibility.panel("Open"):
+                panel_active = True
+                return
+            _path, rows = native.shot("import-outcome")
+            content = " ".join(row["text"] for row in rows).lower()
+            compact = re.sub(r"\s+", "", content)
+            if all(re.sub(r"\s+", "", label.lower()) in compact
+                   for label in ("Choose replacement file", "Keep current input")):
+                # Recheck the panel before raising the parent for a control.
+                if accessibility.panel("Open"):
+                    panel_active = True
+                    return
+                report["checks"].append({"name": "replacement-confirmation", "status": "passed",
+                                          "scope": "Both confirmation controls observed before explicit click"})
+                main_control("Choose replacement file")
+                panel_active = True
+                wait(lambda: accessibility.panel("Open"), "owned native Open sheet")
+                return
+            time.sleep(.15)
+        raise AssertionError("Import showed neither a recognized replacement confirmation nor an owned Open panel")
 
     def choose_path(path, action):
         if not accessibility.panel(action):
@@ -383,22 +485,27 @@ def main():
         if stat.S_IMODE(endpoint.stat().st_mode) != 0o600:
             raise AssertionError("Discovery file is not private")
         accessibility = Accessibility(process.pid)
-        call("app.utilities.run", {"id": "uppercase", "input": "Keep this synthetic draft café"})
+        call("app.utilities.run", {"id": args.tool, "input": initial_draft})
         before = wait(finished, "initial draft result")["output"]
         open_import()
         panel_event("keymod", 53, "")
         if complete_panel()["output"] != before:
             raise AssertionError("Cancelling native import changed the result")
-        call("app.utilities.run", {"id": "uppercase"})
-        if wait(finished, "rerun preserved draft")["output"] != before:
-            raise AssertionError("Cancelling native import changed the input draft")
-        mark("native-import-cancel-preserves-draft-and-result")
+        call("app.utilities.run", {"id": args.tool})
+        if wait(finished, "rerun after cancelled import")["output"] != before:
+            raise AssertionError("Cancelling native import changed the rerun output")
+        mark("native-import-cancel-preserves-result-and-rerun-equivalence")
 
         open_import()
         choose_path(source, "Open")
         complete_panel()
         main_control("Run tool")
-        if wait(finished, "imported UTF-8 transformation")["output"].encode("utf-8") != expected:
+        imported = wait(finished, "imported UTF-8 transformation")
+        if expected_json is not None:
+            if json.loads(imported["output"]) != expected_json:
+                raise AssertionError("Imported markup differs from independent full-JSON expectation")
+            expected = imported["output"].encode("utf-8")
+        if imported["output"].encode("utf-8") != expected or imported["extension"] != extension:
             raise AssertionError("Native import/run did not preserve the synthetic UTF-8 content")
         native.shot("imported-result")
         mark("native-import-and-run")
@@ -414,11 +521,14 @@ def main():
             raise AssertionError("Exported bytes differ from the complete result")
         mark("native-export-exact-utf8")
 
+        # Reopen through an injective byte encoding, rather than assume the
+        # selected transform is idempotent (Markdown output is JSON, not input).
+        call("app.utilities.open", {"id": "base64", "input": "", "parameters": {}})
         open_import()
         choose_path(destination, "Open")
         complete_panel()
         main_control("Run tool")
-        if wait(finished, "reopened result")["output"].encode("utf-8") != expected:
+        if wait(finished, "reopened result")["output"].encode("ascii") != base64.b64encode(expected):
             raise AssertionError("Reopened export differs from its original result")
         if source.read_bytes() != source_bytes:
             raise AssertionError("Import altered the source fixture")
@@ -429,8 +539,9 @@ def main():
         report.update(status="failed", error=str(error), nativePanelActive=panel_active)
         if accessibility is not None and panel_active:
             report["panelStructure"] = accessibility.structure_diagnostic()
-        # Do not activate the main window to capture a failure behind a picker.
-        if process is not None and process.poll() is None and not panel_active and endpoint.exists():
+        # Capture the owned parent without activation, even if a panel was only
+        # expected and never appeared. This must not raise or dismiss any sheet.
+        if process is not None and process.poll() is None and endpoint.exists():
             try:
                 native.shot("failure")
             except Exception:

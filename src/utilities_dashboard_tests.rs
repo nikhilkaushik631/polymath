@@ -91,6 +91,82 @@ fn dashboard_categories_are_real_and_launch_the_selected_tool() {
 }
 
 #[test]
+fn dashboard_desktop_uses_one_navigation_and_keeps_categories_near_search() {
+    for dark in [false, true] {
+        let harness = fixture(1100.0, 780.0, false, dark);
+        assert!(harness.query_by_label("Favorites only").is_none());
+        assert!(harness.query_by_label("Recent tools").is_none());
+        assert!(harness.query_by_label("Work with files").is_none());
+        for label in [
+            "Favorites",
+            "Recently used",
+            "PDF Tools",
+            "Images",
+            "Video",
+            "Compress",
+        ] {
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, label)
+                    .is_some()
+            );
+        }
+        let title = harness.get_by_label("Tool library").rect();
+        let search = harness
+            .get_by_role_and_label(Role::TextInput, "Search tools")
+            .rect();
+        assert!(
+            search.left() > title.right(),
+            "Wide search belongs beside the title"
+        );
+        assert!(harness.ctx.content_rect().contains_rect(search));
+        let text = harness
+            .get_by_role_and_label(Role::Button, "Browse Text")
+            .rect();
+        let data = harness
+            .get_by_role_and_label(Role::Button, "Browse Data")
+            .rect();
+        assert!(
+            text.top() < 200.0,
+            "The library should begin with useful categories"
+        );
+        assert!((text.height() - data.height()).abs() < 0.5);
+    }
+}
+
+#[test]
+fn dashboard_search_retains_focus_and_typing_across_header_and_rail_breakpoints() {
+    let mut harness = fixture(1100.0, 780.0, false, false);
+    harness
+        .get_by_role_and_label(Role::TextInput, "Search tools")
+        .focus();
+    harness.run_steps(2);
+    harness.event(egui::Event::Text("upper".into()));
+    harness.run_steps(3);
+    let search_id = harness
+        .get_by_role_and_label(Role::TextInput, "Search tools")
+        .accesskit_node()
+        .id();
+    for (width, appended, expected) in [
+        (840.0, "case", "uppercase"),
+        (640.0, " text", "uppercase text"),
+        (1100.0, " ", "uppercase text "),
+    ] {
+        harness.set_size(vec2(width, 780.0));
+        harness.run_steps(4);
+        let search = harness.get_by_role_and_label(Role::TextInput, "Search tools");
+        assert_eq!(search.accesskit_node().id(), search_id);
+        assert!(
+            search.is_focused(),
+            "Search focus must survive resizing to {width}"
+        );
+        harness.event(egui::Event::Text(appended.into()));
+        harness.run_steps(3);
+        assert_eq!(harness.state().utilities.query, expected);
+    }
+}
+
+#[test]
 fn dashboard_search_combines_tokens_and_category_and_recovers_from_no_match() {
     let mut harness = fixture(1000.0, 760.0, false, true);
     harness.state_mut().utilities.browse("Text").unwrap();
@@ -136,7 +212,9 @@ fn dashboard_favorites_and_recent_filters_never_execute_or_replace_drafts() {
     state.preferences.favorites = vec!["lowercase".into()];
     state.browse("").unwrap();
     harness.run_steps(3);
-    harness.get_by_label("Favorites only").click();
+    harness
+        .get_by_role_and_label(Role::Button, "Favorites")
+        .click();
     harness.run_steps(3);
     let upper = core::find("uppercase").unwrap().name;
     let lower = core::find("lowercase").unwrap().name;
@@ -150,9 +228,13 @@ fn dashboard_favorites_and_recent_filters_never_execute_or_replace_drafts() {
             .query_by_role_and_label(Role::Button, upper)
             .is_none()
     );
-    harness.get_by_label("Favorites only").click();
+    harness
+        .get_by_role_and_label(Role::Button, "Overview")
+        .click();
     harness.run_steps(2);
-    harness.get_by_label("Recent tools").click();
+    harness
+        .get_by_role_and_label(Role::Button, "Recently used")
+        .click();
     harness.run_steps(3);
     assert!(
         harness

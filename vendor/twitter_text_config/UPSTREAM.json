@@ -1,0 +1,23 @@
+{
+  "package": "twitter_text_config",
+  "version": "0.3.1",
+  "source": "https://crates.io/crates/twitter_text_config/0.3.1",
+  "license": "Apache-2.0",
+  "licenseSource": "twitter-text 0.3.1 crate LICENSE (same upstream repository; config crate omits LICENSE file)",
+  "patch": "Lower the serde_json manifest minimum from 1.0.154 to 1.0.151, retaining the host lockfile dependency and shared build cache. Trim trailing blank lines from README.md for repository whitespace checks. Rust source and configuration data are unchanged. Validate Polymath configuration compatibility tests and X v3 fixtures before accepting.",
+  "originalFilesSha256": {
+    "Cargo.toml": "5591b861788b14b92b0a2a6139be232aa5f9709e5b6af1074edbb8d33eecc61c",
+    "README.md": "1b5f0178fae24a553e66631604637c28ccf1c6bca7e255469ac2456e546affb1",
+    "Cargo.toml.orig": "3fca4c34cd05d5a8a3709214f38ebca488cffb6ec40b61ae0639086a4aa0a220",
+    "src/v1.json": "ac29d280786a4c456e00c7a8714d8445367475323a1327269dd4f97790c96765",
+    "src/lib.rs": "c8b37cf947a05e961f61531f033ccde11b70cb84446eac65e03035e873bc58da",
+    "src/v4.json": "c7fbbdf16a21388b19af7e95959befc24f52c5bf281121e2f9ff9d58dd3d3683",
+    "src/v2.json": "2fccdc155f452c2f3202843dd02106be49f7a3bdf82d09e8384340afcae97d3f",
+    "src/v3.json": "2aca8d4a5d1f10e2d680a7d7421ca3afe446c879c19d0fe835c1df7aa19c124a"
+  },
+  "documentationPatch": {
+    "path": "README.md",
+    "kind": "trailing blank lines only",
+    "sha256": "a601742d3c59ed3e202beb9826e810834f6d05e3aa94ebb4d423e147cfef8865"
+  }
+}

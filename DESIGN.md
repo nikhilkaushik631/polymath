@@ -154,7 +154,7 @@ advertise Android provider support or a newly delivered installer.
 
 ### General tool library
 
-The current egui source exposes **236 registered utilities** through a native tool
+The current egui source exposes **242 registered utilities** through a native tool
 library. On desktop, use a **212-point navigation rail** for Overview, Favorites,
 Recently used and the seven categories. The main area shows either the overview,
 a filtered category/search directory, or the selected tool form; avoid a second
@@ -171,6 +171,12 @@ states and an accessible button name. Search and filter controls retain visible 
 names are Text & writing, Structured data, Code & web, Math & conversions,
 Design, Security & privacy, and Business & money.
 
+Wide desktop libraries place the title and count beside Search tools, so categories
+begin close to the header. Favorites, recent tools and Files & media have one
+desktop destination in the navigation rail; narrow libraries retain inline
+controls. Category pairs share their measured row height. Individual utility
+icons reflect the task where possible, with the category symbol as fallback.
+
 The overview shows Continue working only for sessions containing actual work,
 results, errors or a running job. Favorites and recent entries come from stored
 tool IDs; do not invent activity, saved documents or usage metrics. Search matches
@@ -178,7 +184,7 @@ all whitespace-separated tokens against tool names, IDs, descriptions and
 categories, ignoring case. Keep category, favorites and recent filters visible,
 with Clear filters and an explanatory empty state. Files & media links open the
 existing PDF Tools, Images, Video and Compress workspaces; they are not duplicate
-utility implementations or additional items in the 236-tool count.
+utility implementations or additional items in the 242-tool count.
 
 The selected tool has a compact icon/title header and a short description.
 Use real semibold titles and medium action labels from the installed host fonts,
@@ -195,12 +201,15 @@ controls on desktop and 48-point controls on mobile. Editors share padded neutra
 surfaces, with consistent label spacing and visible focus outlines. Keep one **Run tool** primary action in a separate fixed footer;
 clip the scrolling body above it and preserve keyboard reading order. Use
 single-line inputs for scalar values, URLs, versions and colors; keep code,
-prose and lists multiline. Group options in a bordered surface, pair fields
+prose and lists multiline. Separate option groups with spacing and subtle dividers; pair fields
 only when there is enough width, and align editors below wrapped labels.
 Bound multiline options to 180 points and retain their complete values.
 Calculator and business JSON results may show up to 12 labelled scalar summary
 rows before the exact selectable output. Keep Copy and Save attached to the
-result; summaries never replace or reformat exported values.
+result; summaries never replace or reformat exported values. Use a raised neutral
+result pane with direct controls and a bordered editor, without an outer card
+around the editor. Empty results remain a compact instruction. Stable result
+control IDs survive transient copy notices.
 Long content uses a bounded preview with explicit full-result Copy and Save
 actions. Give scrolling results at least 160 points of height so long forms do
 not compress them to a few lines; short content may shrink to fit. Keep
@@ -238,7 +247,7 @@ unsaved work. Persist only favorites and recent IDs, never text, results,
 credentials or secret options.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**; the additional 38 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
+(202/548)**; the additional 44 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
 [Utilities](docs/UTILITIES.md) for current evidence; installer, APK and physical-device
 acceptance remain separate.
 

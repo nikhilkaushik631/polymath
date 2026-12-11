@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "reviewer": "Codex utilities_visual_refinement agent",
+  "review_kind": "agent visual inspection, not user or human acceptance",
+  "status": "requires_thread_post_preview_followup",
+  "manifest": "artifacts/utilities-242-visual/manifest.json",
+  "manifest_sha256_at_review": "cc195af07e8a5bb1d35a58a8ddc96e49c98cbdea4bc8302fee736832985617e1",
+  "profile": "desktop-light",
+  "unique_files_reviewed": 13,
+  "tool_count": 6,
+  "zoom_factor": 1.25,
+  "source_sha256": {
+    "Cargo.lock": "927e838b5d6a5fea85db725c1a73c22d3a55960714f60cb1fc794f7fda10b6a4",
+    "Cargo.toml": "d75d4be71e7a0e48d8f09da2e82f9e7ed8c38b896a285e5312031b8d19b7df63",
+    "DESIGN.md": "a9f7b9807c6fe676fc8d77ade7689068407aeee961241f757a4cc79a06e5e5d9",
+    "crates/local-tools/src/lib.rs": "a3cf37c3a22f53d7d2c4bd3fb179e95440036daa74df6ced4a5ee6332c30793a",
+    "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "2ba2b1a924927d1fbcdb5ad875e28e3cdb4e27929b28ca1a3bf2b7a32b11fa3e",
+    "src/utilities_dashboard.rs": "a236147a4f3d836c4108d7a6eb5b862fecaf6e0f1b6283591e76990152aecc7d",
+    "src/utilities_form_style.rs": "c47724743d13a659ed0d6078c65f94a34e9c58357f4be8adaaaee0427c1b6152",
+    "src/utilities_forms_tests.rs": "6286dc874123e2a38946e1b2105692c28384f619f3ef97fac9bca447c89a5fe8",
+    "src/utilities_forms_visual_tests.rs": "7f75086ebb5d946e07662587bd4c983a1b9826d14997eee4c6b72136bef2b8da",
+    "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+    "src/utilities_tests.rs": "2e49335d434007718a23cc8a5f1ba5f636353aaa2bde55858bc969b4c3333479"
+  },
+  "test_executable_sha256": "18e55403a2fc78a445e86707cce04b1f02c97118d9104b6e96eec9cf93522f64",
+  "findings": [
+    {
+      "severity": "blocking_for_thread_preview_claim",
+      "file": "desktop-light-thread-splitter-03.png",
+      "issue": "The per-post prose preview is absent while its heading and Copy action are visible. Expected Hello remains present in raw JSON.",
+      "source_observation": "thread_overview uses a nested ScrollArea with min_scrolled_height(0.0), permitting the preview to collapse. No app source was changed during this review.",
+      "required_followup": "Reserve a usable per-post preview height and rerender/review the affected result in desktop and narrow profiles."
+    },
+    {
+      "severity": "minor",
+      "file": "desktop-light-thread-splitter-03.png",
+      "issue": "Singular thread result count reads 1 posts."
+    }
+  ],
+  "scope": [
+    "All 13 retained desktop-light PNG filenames were opened separately and their SHA-256 digests verified against the manifest.",
+    "Reviewed typography, label/control visibility, form spacing, result actions, footer separation and clipping in the retained frames.",
+    "No clipping of a required action was observed in these desktop-light frames. Partial raw-result previews are explicitly recorded per image."
+  ],
+  "limitations": [
+    "Headless egui/WGPU screenshots, not WindowServer presentation or native OS input.",
+    "Does not inspect the native dashboard, dark theme, actual export dialogs, every utility, all option combinations or complete long outputs.",
+    "This desktop capture uses a 960-by-760 logical viewport, so the completed result remains stacked; the wider resizable side pane is not visually covered.",
+    "Machine fixture assertions are reported by the input manifest; this agent performed no new tool execution or build."
+  ],
+  "images": [
+    {
+      "file": "desktop-light-caption-formatter-00.png",
+      "sha256": "03c0a8e4060ee64af1f8f78a6692321e3c36b6d41a23702f6eedf48e373ff93b",
+      "tool": "caption-formatter",
+      "first_anchor": "form-top",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "Title, caption label, padded editor, five option controls and pinned Run footer are legible. Paired option columns align; no visible overlap or horizontal clipping."
+    },
+    {
+      "file": "desktop-light-caption-formatter-03.png",
+      "sha256": "7d662e15924c81c511b76976f313c1606b3ad28e1bc26013dc31ac250263e7da",
+      "tool": "caption-formatter",
+      "first_anchor": "result",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped_partial_preview",
+      "findings": "Options, Result, Copy result and Save result remain legible above the fixed footer. The bounded raw-result viewport shows only the ending lines and hashtags; its beginning is not visible in this capture."
+    },
+    {
+      "file": "desktop-light-hashtag-formatter-00.png",
+      "sha256": "9d5704da84a528b877fabb386d4fee2aaa1074bae80b66f626af86894f656a99",
+      "tool": "hashtag-formatter",
+      "first_anchor": "form-top",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "Phrases use readable proportional text; the maximum count scalar and three choice controls align in two columns. Title and labels fit. Result continuation is below the form view."
+    },
+    {
+      "file": "desktop-light-hashtag-formatter-03.png",
+      "sha256": "5211caa5eb568823e292752c1216b2a00ed874cd26fdfa4338877edc02ede0dc",
+      "tool": "hashtag-formatter",
+      "first_anchor": "result",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "All four options and the complete one-line hashtag result fit. Copy and Save controls are clear and the result editor ends above the pinned Run footer."
+    },
+    {
+      "file": "desktop-light-line-break-formatter-00.png",
+      "sha256": "20c3cca06791c55af615c9ccd34d309b103bffe93b43af4b120b4342ff2354a5",
+      "tool": "line-break-formatter",
+      "first_anchor": "form-top",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "Full title, description, multiline editor and five option controls are visible and aligned. Neutral editor and choice surfaces are distinguishable; no clipping of labels or controls."
+    },
+    {
+      "file": "desktop-light-line-break-formatter-03.png",
+      "sha256": "7d662e15924c81c511b76976f313c1606b3ad28e1bc26013dc31ac250263e7da",
+      "tool": "line-break-formatter",
+      "first_anchor": "result",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped_partial_preview",
+      "findings": "Copy and Save remain visible with a readable bounded tail of the result. The image matches the Caption result image because those fixtures share the same formatting engine and output. The result beginning is not visible."
+    },
+    {
+      "file": "desktop-light-thread-splitter-00.png",
+      "sha256": "2bd848019d03e137e66470bb628761cffbfc08ee2d842e84dc8f8cfe9c6b6340",
+      "tool": "thread-splitter",
+      "first_anchor": "form-top",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "Thread input, preset, numbering and output-format controls are readable. The large input area is appropriate for long messages; footer stays separate from the form."
+    },
+    {
+      "file": "desktop-light-thread-splitter-03.png",
+      "sha256": "4caf2eb203699740b7a833475a80dfe5d4ed95a479b586105f134e0e17bb907a",
+      "tool": "thread-splitter",
+      "first_anchor": "result",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "requires_fix",
+      "findings": "Post 1 heading and Copy post 1 appear, but the expected Hello prose preview is absent between them. The per-post nested scroll area appears collapsed to zero height. JSON tail, full-result actions and Run are visible. The count also reads 1 posts."
+    },
+    {
+      "file": "desktop-light-uppercase-00.png",
+      "sha256": "675a660035271a1af11cc809c111cab1644d73712fc0d40e20e658daee63b011",
+      "tool": "uppercase",
+      "first_anchor": "form-top",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "Compact tool header, labelled input and unobtrusive empty-result instruction are legible. There is no nested empty result card; the fixed Run action remains clear."
+    },
+    {
+      "file": "desktop-light-uppercase-03.png",
+      "sha256": "a7662ce7323d82affb18f3a506a7f181e50febe8d1a5eac7815e5ac56fbdb6c3",
+      "tool": "uppercase",
+      "first_anchor": "result",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "Complete STRASSE CAF\u00c9 output is readable in its own editor with Copy, Save and Use as input above. Input, result and fixed footer do not overlap."
+    },
+    {
+      "file": "desktop-light-amount-in-words-00.png",
+      "sha256": "4f945c833bfa39b9b0d6a40b32a3d759d4a58fdbe3be67f5a05c58dc196a5d92",
+      "tool": "amount-in-words",
+      "first_anchor": "form-top",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped",
+      "findings": "Parameter-only form omits an unused input editor. Amount, grouping and currency labels are clear, with About this tool collapsed and the empty-result instruction below."
+    },
+    {
+      "file": "desktop-light-amount-in-words-02.png",
+      "sha256": "0d68a76aaf1f6b64e12bf19580a02889eefd2931d6ce4718124d3da2de10294d",
+      "tool": "amount-in-words",
+      "first_anchor": "result-overview",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped_partial_preview",
+      "findings": "The full currency phrase wraps cleanly onto two lines and is the main result. Numeric context and Copy words / Copy result / Save result are visible. The beginning of the raw JSON is visible, with its continuation clipped by the bounded scrolling body above the footer."
+    },
+    {
+      "file": "desktop-light-amount-in-words-03.png",
+      "sha256": "f652f754b5beb013d96dfc30c6571c0d1c030c69f4f5092c061830d9fca4fcf7",
+      "tool": "amount-in-words",
+      "first_anchor": "result",
+      "size": [
+        1200,
+        950
+      ],
+      "review_method": "Individually opened with view_image at native retained resolution; not contact-sheet approval.",
+      "status": "pass_scoped_partial_preview",
+      "findings": "Full wrapped words phrase, context rows and all three result actions remain readable. The raw JSON preview shows a middle portion; both boundaries are deliberately clipped by its nested viewport. This does not establish visual review of the complete JSON."
+    }
+  ]
+}

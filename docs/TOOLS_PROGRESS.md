@@ -23,15 +23,15 @@ outside the implemented scope; broader parity and final package acceptance are
 not established.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **40 additional tools are registered in source (238 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, and two markup extractors.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **44 additional tools are registered in source (242 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
 bound to their previous source snapshot. All four IDs have original inventory
 category **Utilities**, despite the app’s **Calculators** placement.
 
-The newest two Text source candidates are `markdown-link-extractor` and
-`strip-html-tags`. Current fixtures cover **19 catalogues, 443 positive cases and
+The preceding two Text source candidates are `markdown-link-extractor` and
+`strip-html-tags`. That snapshot’s fixtures covered **19 catalogues, 443 positive cases and
 238 unique IDs**. The final locked, offline core run passed **190 unit and 11 integration
 tests**, including 40 new goldens and nine rejection cases after the HTML safety
 checks. The final focused host run passed **78 tests** with two ignored and the
@@ -39,9 +39,40 @@ two exhaustive suites skipped. Those 238-tool desktop/narrow suites passed on
 the preceding snapshot, which also retained one ambiguous-selector test failure.
 Four final GPU cases produced 12 reviewed PNGs. The rebuilt Mac debug app passed
 **all 443 runtime cases across 238 IDs**. Two native Run clicks passed with
-API-populated fixtures, and both captured results were reviewed. Native field
-editing/import-export, packaging and audit remain pending. The [markup validation record](testing/utilities-markup-validation.json)
+API-populated fixtures, and both captured results were reviewed. A later [native
+file follow-up](testing/utilities-markup-files-validation.json) passed eight scoped
+import/cancel/export/reopen checks on that 238-tool binary. File integrity passed;
+a missing emoji glyph with system fonts disabled limits visual acceptance.
+Broader native editing, packaging and audit remain pending. The [markup validation record](testing/utilities-markup-validation.json)
 keeps those scopes separate. Earlier 236-tool receipts do not cover these additions.
+
+The four newest source candidates are `caption-formatter`, `line-break-formatter`,
+`hashtag-formatter` and `thread-splitter`, placed in **Utilities → Text** but
+originally categorized **Social**. Current fixtures comprise **20 catalogues,
+513 positive cases and 242 IDs**. [Contracts](testing/social-tools-contract.md)
+and [70 positive/14 negative cases](testing/utilities-social-tools.json) are recorded.
+The latest core run passed **209 unit and 15 integration tests**, including
+**19 Social unit tests** and those fixtures. Host checks passed **86 tests with
+two ignored**, including both complete **242-tool desktop/narrow suites**.
+Three final workflow/visibility tests passed using the recovered linked test
+executable after a Cargo storage-guard interruption, not a successful Cargo run.
+They cover short/long posts at 960/360-point widths and exact Copy. The [final GPU
+review](testing/utilities-242-final-render-review.json) covers **12 cases across six
+tools in light/narrow-dark, with 38 retained images**: 36 byte-identical to prior
+reviewed frames and two changed thread images individually reviewed. Post text
+and the singular count are corrected; this is not blanket visual acceptance.
+Quick verification and the Mac development build passed (SHA-256
+`d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38`), together with all **513 runtime fixtures**.
+Six scoped native Run clicks passed: four Social tools, one Unicode thread and
+Uppercase reached through dashboard category/search/open/Run/return navigation.
+Four Social, six dashboard and one Unicode screenshot were reviewed. The joined
+woman-technologist emoji displays separate monochrome components despite correct
+bytes/counts; full Unicode shaping is not established. Full native field editing,
+file panels, a current DMG, release validation and audit remain pending; see
+[batch evidence](testing/utilities-social-validation.json).
+Caption/line-break intentionally share one engine; neither ID is claimed as a
+separate algorithm. Thread counter limitations are explicit. Earlier 238-tool
+receipts remain historical. None of this increases the accepted **202/548** baseline.
 
 The shared Utilities layout now has compact headers and a compact rail highlighting
 the active category. Completed results use a resizable side-by-side pane at
@@ -62,7 +93,7 @@ remains historical evidence for its own binary, not this layout.
 
 The subsequent [Utilities visual polish](testing/utilities-polish-validation.json) adds real Inter font weights, compact category cards, clearer search and input surfaces, flat option groups and a fixed action footer. A 320px toolbar overflow found by testing was fixed; the focused rerun passed 74 tests, with two visual tests ignored and two previously passing catalogue suites excluded. Separate GPU checks produced 16 dashboard and 22 representative form captures. The final Mac debug build passed, with four native dashboard captures and 16 Design render checks on a rerun. The earlier same-binary blank Design preview remains unresolved and retained in the receipt. Native input/export and installer acceptance remain pending; tool counts are unchanged.
 
-The current PDF task directory is a **navigation integration**, not 23 additional completed tools. It groups 23 exact inventory IDs into four task families, with **19 safe dialog/panel/tab routes** and **four guarded shortcuts** offering explicit paths through the original Reader catalogue. The [Properties/directory refinement](testing/pdf-properties-directory-refinement-receipt.json) passed **32 PDF tests; three capture tests were ignored in that run**, plus quick verification. Separate GPU review covers four directory captures (GPU07) and four Properties captures (GPU03). Strict accessibility-tree checks reach all 12 revision actions; headless wheel events and keyboard focus reveal the last action; opening an older revision preserves the original document. Direct Fonts, Advanced and Space Audit routes preserve document/view state and an unapplied Properties draft. Earlier [Header/footer evidence](testing/tool-window-refinement-receipt.json) covers eight anchors represented by four unique images, focused-box insertion, cancellation and resize preservation. The separate [Watermark/Background run](testing/pdf-watermark-layout-receipt.json) passed two behavioral tests and quick verification; all four GPU images of the actual Reader dialogs were reviewed. These are two additional tests after the 32-test PDF suite, across separate focused runs, not one 34-test run. These are scoped layout/behavior checks, not native save/reopen, complete workflow or package acceptance. Android keeps its existing PDF Tools UI; **202 accepted baseline / 40 candidate Utilities / 238 registered Utilities** remains unchanged.
+The current PDF task directory is a **navigation integration**, not 23 additional completed tools. It groups 23 exact inventory IDs into four task families, with **19 safe dialog/panel/tab routes** and **four guarded shortcuts** offering explicit paths through the original Reader catalogue. The [Properties/directory refinement](testing/pdf-properties-directory-refinement-receipt.json) passed **32 PDF tests; three capture tests were ignored in that run**, plus quick verification. Separate GPU review covers four directory captures (GPU07) and four Properties captures (GPU03). Strict accessibility-tree checks reach all 12 revision actions; headless wheel events and keyboard focus reveal the last action; opening an older revision preserves the original document. Direct Fonts, Advanced and Space Audit routes preserve document/view state and an unapplied Properties draft. Earlier [Header/footer evidence](testing/tool-window-refinement-receipt.json) covers eight anchors represented by four unique images, focused-box insertion, cancellation and resize preservation. The separate [Watermark/Background run](testing/pdf-watermark-layout-receipt.json) passed two behavioral tests and quick verification; all four GPU images of the actual Reader dialogs were reviewed. These are two additional tests after the 32-test PDF suite, across separate focused runs, not one 34-test run. These are scoped layout/behavior checks, not native save/reopen, complete workflow or package acceptance. Android keeps its existing PDF Tools UI; **202 accepted baseline / 44 candidate Utilities / 242 registered Utilities** remains unchanged.
 
 The existing **212-tool debug candidate** passed 275 host catalogue cases, 126 core tests, seven integration tests and 32 Utilities UI/preview tests. The **219-tool source** passed 134 core tests and seven integration tests. Its successful [Utilities UI rerun](testing/utilities-219-ui-receipt.json) passed 36 tests, including 438 isolated form cases across all 219 tools in desktop light and portrait dark layouts. The [HTML suite](testing/html-219-focused-receipt.json) passed 25 focused checks, including a real End Show control click inside the egui harness. These are not native OS input or exhaustive option-editing checks. Earlier font-failure receipts are preserved. The [219-tool Mac debug build](testing/utilities-219-host-build-receipt.json) and quick verification passed. Native acceptance and package delivery remain pending; the completed **202/548** baseline is unchanged.
 All 198 passed 106 core unit tests and seven integration tests, covering 223
@@ -86,13 +117,13 @@ establishes complete cross-platform parity or a delivered installer/APK.
 | implemented, core + scoped Mac passed; acceptance incomplete | 10 | Core tests and one documented Mac case per tool passed, with narrow light/dark form review and outer scrolling; see the [latest-form receipt](testing/utilities-198-native-receipt.json). |
 | implemented, core passed; acceptance incomplete | 188 | Core checks passed. The [earlier representative Mac receipt](testing/utilities-native-receipt.json) and [file-panel receipt](testing/utilities-files-native-receipt.json) cover selected workflows, not all 188 forms. |
 | implemented, focused + scoped Mac passed; acceptance incomplete | 4 | PDF Tools batch: extraction subsets, geometry, fixed date, lossless WebP. Combined-app compilation, 123 focused tests and a full scoped Mac native sequence passed; [broader acceptance and packages remain pending](testing/pdf-tools-batch-validation.md). |
-| implemented source; acceptance pending | 40 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, and two markup extractors; registered source, with validation recorded per batch, excluded from the completed baseline. |
+| implemented source; acceptance pending | 44 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools; registered source, with validation recorded per batch, excluded from the completed baseline. |
 | existing capability / unverified | 180 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 126 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 122 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 40 candidate IDs match the reference inventory, with no extras. Current source groups are Text 67, Data 29, Developer 34, Calculators 54, Design 22, Security 15 and Business 17 (238 total).
+All 198 baseline IDs and 44 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 34, Calculators 54, Design 22, Security 15 and Business 17 (242 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -113,7 +144,7 @@ registry with their own contracts and fixtures.
 
 ## Implementation order and completion gates
 
-1. **Complete acceptance for the 198-tool baseline and 40 source candidates:** retain the passing core
+1. **Complete acceptance for the 198-tool baseline and 44 source candidates:** retain the passing core
    receipt, shared-UI and representative macOS native receipts; finish remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
    a tested Mac/Windows installer or Android APK.
 2. **Complete native text/data/developer helpers:** add bounded Rust operations
@@ -198,8 +229,8 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **238 Utilities source registrations**, including 40 candidates.
-It does not increase the completed 202/548 baseline. The 310 IDs outside Utilities
+This table counts the **242 Utilities source registrations**, including 44 candidates.
+It does not increase the completed 202/548 baseline. The 306 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
@@ -215,8 +246,8 @@ include the four validated PDF tools and other existing editor capabilities.
 | Media | 40 | 0 | 40 | Video / Reader / Compress |
 | Files | 12 | 0 | 12 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
-| Social | 17 | 0 | 17 | Utilities / Images / Slides |
-| **Total** | **548** | **238** | **310** | |
+| Social | 17 | 4 | 13 | Utilities / Images / Slides |
+| **Total** | **548** | **242** | **306** | |
 
 ## Per-tool ledger
 
@@ -259,7 +290,7 @@ in this pass.
 | Markdown Diff<br>`markdown-diff` | Utilities / Writer | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/tools/compare.rs); Writer compares documents or supplied revised plain text and creates revisions; no arbitrary-code/JSON side-by-side diff utility. Markdown source semantics are not preserved by rich-document comparison. |
 | Markdown Editor<br>`markdown-editor` | Utilities / Writer | existing capability / unverified | [Mapped source](../src/source_view.rs); Reader has rendered Markdown/source toggle and outline; Writer edits imported document content and exports Markdown. No synchronized raw-Markdown editor/live preview equivalent confirmed. |
 | Markdown Formatter<br>`markdown-formatter` | Utilities / Writer | planned | No standalone Markdown Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| Markdown Link Extractor<br>`markdown-link-extractor` | Utilities → Text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/markdown_links.rs): CommonMark links/images/autolinks and resolved references, visible text/title/destination/UTF-8 spans, filters, exact-destination deduplication and JSON/URL-line output. Inert destinations; bounded extraction errors rather than partial results. [Shared goldens](testing/utilities-markup-tools.json) passed in the final core run; [validation](testing/utilities-markup-validation.json) records scope, with final host/GPU/runtime checks and one API-populated native Run case passed. Native field editing/import-export, package and audit gates remain pending. |
+| Markdown Link Extractor<br>`markdown-link-extractor` | Utilities → Text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/markdown_links.rs): CommonMark links/images/autolinks and resolved references, visible text/title/destination/UTF-8 spans, filters, exact-destination deduplication and JSON/URL-line output. Inert destinations; bounded extraction errors rather than partial results. [Shared goldens](testing/utilities-markup-tools.json) passed in the final core run; [validation](testing/utilities-markup-validation.json) records scope, with final host/GPU/runtime checks and one API-populated native Run case passed. [Scoped native file checks](testing/utilities-markup-files-validation.json) also passed on the historical 238-tool binary, with a disabled-system-font emoji limitation; broader native editing, current package and audit gates remain pending. |
 | Markdown Preview<br>`markdown-preview` | Utilities / Writer | existing capability / unverified | [Mapped source](../src/source_view.rs); Reader has rendered Markdown/source toggle and outline; Writer edits imported document content and exports Markdown. No synchronized raw-Markdown editor/live preview equivalent confirmed. |
 | Markdown to HTML<br>`markdown-to-html` | Utilities / Writer | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/io.rs); Writer imports/exports HTML/Markdown through its document model; host HTML routes to read-only Reader by default. No dedicated loss-aware conversion flow or fidelity verification here. |
 | Markdown TOC Generator<br>`markdown-toc` | Utilities / Writer | existing capability / unverified | [Mapped source](../src/source_view.rs); Heading outline/document TOC exist, but no generated Markdown TOC text with configurable anchor conventions and insertion. |
@@ -281,7 +312,7 @@ in this pass.
 | snake_case<br>`snake-case` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Sort Lines<br>`sort-lines` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Strikethrough Text<br>`strikethrough-text` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| Strip HTML Tags<br>`strip-html-tags` | Utilities → Text → HTML to plain text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/html_text.rs): HTML5 tokenization/entity decoding; readable lines, single line or preserved text; optional image alt text. Suppresses head/script/style/template contents; no rendering, CSS visibility evaluation or sanitization claim. [Shared goldens](testing/utilities-markup-tools.json) passed in the final core run after safety checks; [validation](testing/utilities-markup-validation.json) records scope, with final host/GPU/runtime checks and one API-populated native Run case passed. Native field editing/import-export, package and audit gates remain pending. |
+| Strip HTML Tags<br>`strip-html-tags` | Utilities → Text → HTML to plain text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/html_text.rs): HTML5 tokenization/entity decoding; readable lines, single line or preserved text; optional image alt text. Suppresses head/script/style/template contents; no rendering, CSS visibility evaluation or sanitization claim. [Shared goldens](testing/utilities-markup-tools.json) passed in the final core run after safety checks; [validation](testing/utilities-markup-validation.json) records scope, with final host/GPU/runtime checks and one API-populated native Run case passed. [Scoped native file checks](testing/utilities-markup-files-validation.json) also passed on the historical 238-tool binary, with a disabled-system-font emoji limitation; broader native editing, current package and audit gates remain pending. |
 | Text Analyzer<br>`text-analyzer` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Text Cleaner<br>`text-cleaner` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Text Diff<br>`text-diff` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
@@ -824,11 +855,11 @@ not packaged-platform test results.
 
 | Tool / ID | Native home | Status | Source / next step |
 | --- | --- | --- | --- |
-| Caption Formatter<br>`caption-formatter` | Utilities | planned | No standalone Caption Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| Hashtag Formatter<br>`hashtag-formatter` | Utilities | planned | No standalone Hashtag Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Caption Formatter<br>`caption-formatter` | Utilities → Text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/social.rs); Blank-line protection, optional line/space cleanup and moving unique hashtags with Dots/Blank line separators; shared engine with Line Break Formatter. [Contracts](testing/social-tools-contract.md); [70 positive/14 negative fixtures](testing/utilities-social-tools.json). Core 209-unit/15-integration and host 86-test runs passed, including all 242 desktop/narrow forms; three final focused workflow/visibility tests passed via the recovered linked executable after a Cargo storage-guard interruption (not a Cargo pass). [Scoped GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images, including the corrected thread preview. Mac development build/quick check, 513 runtime fixtures and six scoped native Run clicks passed; Unicode shaping, broader native editing/file panels and current DMG/release/audit remain outside this acceptance scope. [Batch evidence](testing/utilities-social-validation.json). |
+| Hashtag Formatter<br>`hashtag-formatter` | Utilities → Text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/social.rs); NFC phrase cleanup, CamelCase/Lowercase/As typed, case-insensitive uniqueness, alphabetical sort, maximum and space/line output. [Contracts](testing/social-tools-contract.md); [70 positive/14 negative fixtures](testing/utilities-social-tools.json). Core 209-unit/15-integration and host 86-test runs passed, including all 242 desktop/narrow forms; three final focused workflow/visibility tests passed via the recovered linked executable after a Cargo storage-guard interruption (not a Cargo pass). [Scoped GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images, including the corrected thread preview. Mac development build/quick check, 513 runtime fixtures and six scoped native Run clicks passed; Unicode shaping, broader native editing/file panels and current DMG/release/audit remain outside this acceptance scope. [Batch evidence](testing/utilities-social-validation.json). |
 | Instagram Post (1080×1080)<br>`instagram-post-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
 | Instagram Story (1080×1920)<br>`instagram-story-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
-| Line Break Formatter<br>`line-break-formatter` | Utilities | planned | No standalone Line Break Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Line Break Formatter<br>`line-break-formatter` | Utilities → Text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/social.rs); Same formatting engine and controls as Caption Formatter, exposed through its own exact inventory route; not an independent algorithm. [Contracts](testing/social-tools-contract.md); [70 positive/14 negative fixtures](testing/utilities-social-tools.json). Core 209-unit/15-integration and host 86-test runs passed, including all 242 desktop/narrow forms; three final focused workflow/visibility tests passed via the recovered linked executable after a Cargo storage-guard interruption (not a Cargo pass). [Scoped GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images, including the corrected thread preview. Mac development build/quick check, 513 runtime fixtures and six scoped native Run clicks passed; Unicode shaping, broader native editing/file panels and current DMG/release/audit remain outside this acceptance scope. [Batch evidence](testing/utilities-social-validation.json). |
 | LinkedIn Banner (1584×396)<br>`linkedin-banner-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
 | LinkedIn Post (1200×627)<br>`linkedin-post-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
 | Open Graph Image (1200×630)<br>`og-image-maker` | Images / Slides | existing capability / unverified | [Mapped source](../src/whiteboard.rs); Text/shape/image composition and export are reusable; no social/OG template editor, platform safe areas or URL metadata renderer exists. |
@@ -836,7 +867,7 @@ not packaged-platform test results.
 | Social Character Counter<br>`social-character-counter` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/review/proofing.rs); Writer exposes counts, but its lines are laid-out document lines, not newline counts. No reading-time/frequency analyzer or social-platform weighting/limits. |
 | Social Image Maker<br>`social-image-maker` | Images / Slides | existing capability / unverified | [Mapped source](../src/whiteboard.rs); Text/shape/image composition and export are reusable; no social/OG template editor, platform safe areas or URL metadata renderer exists. |
 | Social Image Resizer<br>`social-image-resizer` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
-| Thread Splitter<br>`thread-splitter` | Utilities | planned | No standalone Thread Splitter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Thread Splitter<br>`thread-splitter` | Utilities → Text | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/social.rs); Numbered posts with source-preserving grapheme/entity boundaries, X v3 weights, recognized Mastodon URL/handle concessions and SMS encoding budgets; Threads/Bluesky use composer grapheme counts, not full publishing validation. [Contracts](testing/social-tools-contract.md); [70 positive/14 negative fixtures](testing/utilities-social-tools.json). Core 209-unit/15-integration and host 86-test runs passed, including all 242 desktop/narrow forms; three final focused workflow/visibility tests passed via the recovered linked executable after a Cargo storage-guard interruption (not a Cargo pass). [Scoped GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images, including the corrected thread preview. Mac development build/quick check, 513 runtime fixtures and six scoped native Run clicks passed; Unicode shaping, broader native editing/file panels and current DMG/release/audit remain outside this acceptance scope. [Batch evidence](testing/utilities-social-validation.json). |
 | X / Twitter Header (1500×500)<br>`x-header-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
 | X / Twitter Post Image (1600×900)<br>`x-post-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |
 | YouTube Banner (2560×1440)<br>`youtube-banner-image` | Images / Slides | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export.rs); Photo crop and export sizing exist; platform dimensions, safe areas, round masks, preset selection and multi-size export need a dedicated workflow. Android font/export limitations remain. |

@@ -18,6 +18,7 @@ mod network_random;
 mod numbers;
 mod request_tools;
 mod security;
+mod social;
 mod statistics;
 mod text;
 mod text_codecs;
@@ -116,6 +117,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(request_tools::TOOLS)
         .chain(html_text::TOOLS)
         .chain(markdown_links::TOOLS)
+        .chain(social::TOOLS)
 }
 
 pub fn find(id: &str) -> Option<&'static Tool> {
@@ -185,6 +187,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         request_tools::run(id, input, params)
     } else if markdown_links::TOOLS.iter().any(|t| t.id == id) {
         markdown_links::run(id, input, params)
+    } else if social::TOOLS.iter().any(|t| t.id == id) {
+        social::run(id, input, params)
     } else if html_text::TOOLS.iter().any(|t| t.id == id) {
         html_text::run(id, input, params)
     } else {

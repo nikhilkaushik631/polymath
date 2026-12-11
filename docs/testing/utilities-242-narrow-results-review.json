@@ -1,0 +1,78 @@
+{
+  "status": "one_thread_preview_defect",
+  "method": "Each of11PNGfiles opened individually with view_image",
+  "manifest": "artifacts/utilities-242-visual/manifest.json",
+  "images": [
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-thread-splitter-00.png",
+      "sha256": "4c8345f75500507e0aa6299e4c215441d553d36f8e8fe6b8b98fb7172d982136",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-thread-splitter-01.png",
+      "sha256": "3458d7f8adff98d4471e28a6008201a490127ac8791b5f168e13e826d431d5f5",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-thread-splitter-02.png",
+      "sha256": "1dc3276b6c8b8b97c97187494bc9fbcc7388f98ee27e3db5141e158f789f1dc2",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-thread-splitter-04.png",
+      "sha256": "c8ec06750c1e6a5205d8f543b2a2e86178e6552968287161280891d6e9a5b92f",
+      "status": "requires_fix",
+      "finding": "Post preview text collapses; Copy and raw JSON remain visible. Fix required."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-uppercase-00.png",
+      "sha256": "2a11f85ee598f3e6343d28e72371b823ca59f769cc41fa1ad6189b5225db6171",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-uppercase-01.png",
+      "sha256": "3db0a4a47f10ca4f36a6c51a0a7057d8b5a874943c1e0a0d4f18b63593459a0c",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-uppercase-03.png",
+      "sha256": "ff8524a8972726392c71223b95f5aaee61559ca76eefd0f69fc1eb8e1c7f5288",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-amount-in-words-00.png",
+      "sha256": "52d8300ecfd9e3439f18a2b11f5b3ca6d34b9a0ae281ee679c89f2764183bdea",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-amount-in-words-01.png",
+      "sha256": "cf597461ed7988e4357e7276a41c653cbf0f5482d63d936e948242545f7d1a2a",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-amount-in-words-03.png",
+      "sha256": "f742f30c0aee5264727426c53b743b9a338931fc283e878e0fccf31e212f8bdf",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    },
+    {
+      "file": "artifacts/utilities-242-visual/narrow-dark-amount-in-words-04.png",
+      "sha256": "63f5b42c32f1036278f74e7b9e94617000ed6774234798dc0173f5853654c21f",
+      "status": "scoped_pass",
+      "finding": "Readable labels and controls, wrapped text and clear fixed Run footer. Intermediate edge clipping follows scrolling; not a complete raw-output visibility claim."
+    }
+  ],
+  "limitations": [
+    "Synthetic GPU fixtures at360\u00d7640logical/125%; no nativeOS or all-option proof.",
+    "Single-post thread sample only; native multi-post review remains pending.",
+    "Amount-in-Words JSON viewport is partially scrolled; complete phrase and result actions remain readable."
+  ]
+}

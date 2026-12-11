@@ -1,5 +1,14 @@
 # Polymath asset attribution
 
+## Social text configuration
+
+`vendor/twitter_text_config` contains the Apache-2.0 configuration crate 0.3.1
+used by the local social-text tools. Its Rust source and four configuration files
+are unchanged; the manifest lowers only the `serde_json` minimum to the existing
+locked 1.0.151. [Upstream provenance](vendor/twitter_text_config/UPSTREAM.json)
+records original hashes and the license source. The platform notice collector
+includes its license and patch provenance in candidate packages.
+
 ## HTML presentation runtime
 
 Reveal.js 6.0.2 is MIT licensed, copyright 2011–2026 Hakim El Hattab and

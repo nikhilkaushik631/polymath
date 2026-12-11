@@ -757,7 +757,11 @@ impl Utilities {
                         .frame(egui::Frame::new().fill(colors.surface).inner_margin(16))
                         .show_inside(ui, |ui| self.navigation_ui(ui, dark));
                     egui::CentralPanel::default()
-                        .frame(egui::Frame::new().inner_margin(20).fill(colors.canvas))
+                        .frame(
+                            egui::Frame::new()
+                                .inner_margin(egui::Margin::symmetric(20, 16))
+                                .fill(colors.canvas),
+                        )
                         .show_inside(ui, |ui| {
                             if self.selected.is_some() {
                                 self.tool_ui(ui, frame, dark, false, false);
@@ -838,7 +842,7 @@ impl Utilities {
             let width=ui.available_width();
             let panel=egui::Panel::right(("utilities-result-side",tool.id))
                 .resizable(true).default_size(width*0.53).min_size(360.0).max_size(width-320.0)
-                .frame(egui::Frame::new().fill(colors.canvas).inner_margin(12))
+                .frame(egui::Frame::new().fill(colors.surface).inner_margin(16))
                 .show(ui,|ui|{
                     let rect=ui.available_rect_before_wrap();
                     ui.take_available_space();
@@ -915,7 +919,9 @@ impl Utilities {
                 });
                 ui.add_space(8.0);
                 form_style::tool_heading(ui, tool, dark);
-                ui.add_space(10.0);
+                ui.add_space(4.0);
+                ui.separator();
+                ui.add_space(4.0);
                 let Some(session) = self.sessions.get_mut(tool.id) else { return };
                 if reset { session.confirm_clear = true; }
                 ui.add_enabled_ui(!busy, |ui| {
@@ -1460,12 +1466,16 @@ fn standard_result_ui(
     let colors = ui_kit::chrome(dark);
     let mut export = false;
     let mut secure_copy = None;
-    egui::Frame::new().fill(colors.surface)
-                    .stroke(egui::Stroke::new(1.0, colors.line)).corner_radius(8)
-                    .inner_margin(14).show(ui, |ui| {
+    // Notices above the result can appear after Copy. Keep its controls' IDs stable
+    // across that layout change so keyboard/accessibility reveal targets survive.
+    ui.scope_builder(egui::UiBuilder::new().id(egui::Id::unique(("utility-standard-result", tool.id))), |ui| {
+    egui::Frame::new().inner_margin(0).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 let result_label = form_style::section_heading(ui, "Result", dark);
                 ui.add_space(8.0);
+                if let Some(index) = form_style::thread_overview(ui, tool, session.output.as_ref(), dark, mobile, busy) {
+                    session.note = Some(format!("Post {index} copied."));
+                }
                 if let Some(output) = &session.output {
                     form_style::result_overview(ui, tool, output, dark);
                     let copy_words = form_style::copyable_words(tool, output);
@@ -1519,11 +1529,10 @@ fn standard_result_ui(
                     }
                     if use_input { session.input = output.text.clone(); session.changed(); }
                 } else {
-                    ui.add_space(8.0);
-                    ui.add(egui::Label::new(RichText::new("Run the tool to see a selectable result here.").color(colors.muted)).wrap());
-                    ui.add_space(8.0);
+                    ui.add(egui::Label::new(RichText::new("Run the tool to see a selectable result here.").size(12.0).color(colors.muted)).wrap());
                 }
                 });
+    });
     (export, secure_copy)
 }
 

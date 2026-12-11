@@ -41,96 +41,50 @@ delivered DMG or APK. The 548-tool acceptance baseline remains unchanged.
 
 ## Native utilities in development
 
-The current egui source registers **238 local Rust utilities** for text, structured
-data, calculations, design, business and security tasks. The
-[Utilities catalogue](docs/UTILITIES.md) lists operations, options and limits.
-All 238 IDs match the 548-item reference inventory; **310 remain outside this
-Utilities registry**, including separately tracked PDF/editor workflows. The
-acceptance baseline remains **198 Utilities plus four PDF tools (202/548)**.
-The 40 additional source candidates comprise eight Design generators, six text
-codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, and two markup extractors; they are not added to that completed count. The previous [232-tool core suite](docs/testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; the [232-tool headless UI suite](docs/testing/utilities-232-ui-receipt.json) passed 45 tests, including 464 form cases across desktop light and narrow dark layouts. The [Mac debug build and quick verification](docs/testing/utilities-232-host-build-receipt.json) passed, and the [candidate catalogue](docs/testing/utilities-232-host-catalogue-receipt.json) passed all 364 cases across 232 tools. Native acceptance of those 13 additions and package delivery remain pending.
+The current egui source registers **242 local Rust utilities** across text,
+structured data, code/web, calculations, design, business and security.
+All IDs match the 548-item inventory. **306 IDs remain outside this registry**,
+including separately tracked PDF and editor workflows. The acceptance baseline
+is still **198 Utilities plus four PDF operations (202/548)**; the additional
+44 source candidates have not been promoted to packaged acceptance.
 
-The preceding four-helper batch is registered in **Utilities → Calculators**: calendar
-age with explicit leap-day policy, currency amounts in English/Indian grouping,
-clock/duration arithmetic, and inclusive/exclusive supplied-rate tax. Schema
-validation for that snapshot covered **18 catalogues, 403 cases and 236 IDs**. The [236-tool integration checks](docs/testing/utilities-236-integration-receipt.json) passed 167 core unit tests, nine integration tests, 67 focused UI tests, all 39 new independent goldens and eight new GPU form cases, plus quick verification and the Mac debug build. The four forms received [scoped visual review](docs/testing/utilities-236-form-visual-review.json). Native export/reopen and packaging remain pending. The 232-tool receipts below describe the preceding snapshot.
+The dashboard groups tools into seven categories with distinct, keyboard-accessible
+tiles. Wide layouts place search beside the title and keep Favorites, Recently
+used and file/media destinations in one navigation rail. Narrow layouts retain
+inline navigation. Search keeps its focus and text when the layout changes.
+Tool pages use labeled inputs, flat option groups and an always-visible **Run tool**
+footer. Completed results sit beside inputs when space permits, with independent
+scrolling; narrow layouts stack them. Copy and Save stay with the result, and
+**Use as input** appears only for compatible modes. Drafts survive navigation.
 
-The two newest source candidates are **Utilities → Text → Markdown Link Extractor**
-and **HTML to plain text** (`strip-html-tags`). They extract CommonMark links,
-images and reference definitions, or HTML text with decoded entities and optional
-image alt text. They do not load URLs or execute imported markup. Current fixtures
-cover **19 catalogues, 443 positive cases and 238 IDs**. The final locked, offline core run
-passed 190 unit tests and 11 integration tests, including 40 new goldens and
-nine rejection cases after the HTML safety checks. Final focused host checks
-passed 78 tests; four GPU form cases produced 12 reviewed images. All 443 runtime
-cases passed across 238 tools on the rebuilt Mac debug app. The [markup validation
-receipt](docs/testing/utilities-markup-validation.json) distinguishes these checks
-from the earlier exhaustive 238-form suites, which passed before the final form
-polish. Two real native Run clicks passed with API-populated fixtures; both
-captured results were reviewed. Native field editing/import-export remain
-unverified; this is not a new DMG or security-audit clearance.
-The following 236-tool UI evidence is historical and does not validate the additions.
+The newest tools are **Caption Formatter, Line Break Formatter, Hashtag Formatter
+and Thread Splitter**, under Utilities → Text. Caption and line-break routes
+share one cleanup engine. Hashtags support case, uniqueness, sorting and limits.
+Thread previews show individual posts, counts and per-post Copy; complete results
+remain available through Copy/Save. X uses weighted counts, Mastodon recognizes
+URLs and remote mentions, and SMS uses GSM-7 or UTF-16 counts. Threads and Bluesky
+use composer grapheme budgets, not full publishing validation. Processing stays
+local, with bounded input, output and parser work. See the [contracts](docs/testing/social-tools-contract.md).
 
-The current visual refinement uses real Inter Medium/Semibold weights, compact
-category-card headers, and a search icon with a visible focus outline. Narrow
-overviews use the category cards without repeating category buttons. Forms use
-flat option groups, paired numeric fields where space permits, and quieter
-header actions. The [polish receipt](docs/testing/utilities-polish-validation.json)
-records 74 passing focused tests after fixing a narrow-header overflow, two
-passing GPU tests with 16 dashboard and 22 form frames reviewed, four native
-dashboard capture-only checks and 16 native Design render checks. Both 236-tool
-form suites passed before the header fix and were skipped in the final focused
-run. The app build passed with SHA-256
-`93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb`.
-A prior same-binary blank blob preview remains unresolved; the passing rerun
-used a bounded pixel wait without retries. Native input, export and installer
-acceptance remain pending. Earlier GPU fixtures used default fonts; the corrected
-fixture installs host Inter. Historical receipts retain their original scope.
+The current corpus contains **20 catalogues, 513 positive cases and 242 IDs**.
+The latest core run passed **209 unit tests and 15 integration tests**, including
+70 social-tool positives, 14 rejection cases and configuration compatibility
+checks. The Mac debug candidate passed all **513 runtime fixtures** and six native
+Run actions including dashboard search/open/return. Separate harness runs passed
+86 shared UI tests and three focused final thread checks. Light/dark GPU and native
+captures were reviewed within their recorded scope. See the [validation receipt](docs/testing/utilities-social-validation.json)
+and [dashboard review](docs/testing/utilities-242-dashboard-review.json).
+Joined emoji currently render as separate monochrome components in the checked
+Mac fixture. A new DMG, APK, Windows package and final security audit remain
+separate gates; the installed application has not been replaced.
 
-Shared forms now have compact headers and a category rail that highlights the
-active category. Completed results sit beside the input in a resizable pane when
-content width is at least 760 points; narrower forms stack their content. A fixed
-**Run tool** footer remains visible, and Tab follows reading order. **Use as input**
-appears only for compatible modes. All 236 forms passed ordinary desktop/narrow
-execution checks before the Tab follow-up; the final ten layout regressions
-passed afterward. The preceding layout app build succeeded (SHA-256
-`0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185`). That exact binary passed all
-[403 host cases across 236 IDs](docs/testing/utilities-layout-catalogue-receipt.json)
-and [16 native Design render checks](docs/testing/utilities-layout-design-native-receipt.json)
-on a diagnostic rerun. The [layout receipt](docs/testing/utilities-layout-validation.json)
-records scope and retained failures. All 16 light/dark screenshots were
-individually reviewed. Native mouse/keyboard, divider dragging and file pickers
-remain unaccepted. This is not visual acceptance of every form or a new DMG/APK delivery.
-The [previous snapshot’s form checks](docs/testing/utilities-232-form-design-receipt.json) passed
-all **464 GPU-rendered cases** (232 tools × desktop light/narrow dark) on that snapshot’s matching
-source hashes. Scoped image review covers 22 representative tools, not all 232.
-[That snapshot’s quick verification, core tests and Mac debug build](docs/testing/utilities-232-form-build-receipt.json)
-also passed. Native interaction and a new DMG remain separate
-acceptance gates; the completed count stays **202/548**. The 232-tool native
-dashboard attempt stopped on foreground-ownership verification before running
-a tool; Design acceptance did not run in that attempt.
-
-The existing **212-tool debug candidate** passed 275 host catalogue cases,
-126 core tests, seven integration tests and 32 Utilities UI/preview tests.
-The **219-tool source** passed 134 core tests and seven integration tests.
-The successful [Utilities UI rerun](docs/testing/utilities-219-ui-receipt.json)
-passed 36 tests, including 438 form cases across all 219 tools in desktop light
-and portrait dark layouts. The [HTML suite](docs/testing/html-219-focused-receipt.json)
-passed 25 focused checks, including an isolated click on the actual End Show
-button. The [219-tool Mac debug build](docs/testing/utilities-219-host-build-receipt.json)
-and quick verification passed. Native acceptance and package delivery remain
-pending; the form and HTML checks use test harnesses. Earlier font-failure
-receipts are preserved.
-
-[Core validation](docs/testing/utilities-validation.md) passed 106 unit tests and
-seven integration tests across 223 shared cases. The ten newest forms also
-passed scoped macOS execution, scrolling and light/dark layout checks. Earlier
-receipts cover shared UI, whole-host workflows, clipboard and native file panels.
-Remaining forms, Android/Windows interaction and new packages remain pending;
-these source changes do not describe a newly delivered APK or installer.
-
-The [implementation and test tracker](docs/TOOLS_PROGRESS.md) maps all 548 tools
-to their intended workspaces, with status and reproducible test examples.
+The preceding markup tools extract CommonMark links or HTML plain text without
+fetching URLs or executing markup. Their [runtime/UI receipt](docs/testing/utilities-markup-validation.json)
+and [native file-panel follow-up](docs/testing/utilities-markup-files-validation.json)
+record separate source/binary snapshots and limits. Earlier core, form, Design
+preview and package evidence remains linked from the [implementation tracker](docs/TOOLS_PROGRESS.md),
+which maps every inventory item to its workspace, status and test procedure.
+The [Utilities guide](docs/UTILITIES.md) lists all operations and option limits.
 
 ## Current delivery status — 5 December 2026
 

@@ -1,0 +1,1308 @@
+{
+  "schemaVersion": 1,
+  "status": "source_candidate_validation_pending",
+  "scope": "Four exact inventory IDs with three independent engines: caption and line-break intentionally share formatting. 70 positive exact-output cases and14 separate rejections. No accepted-count promotion.",
+  "reference": "Hand-authored cleanup/hashtag outputs and explicit thread body boundaries; expected counts derive independently from documented X v3 weights, grapheme examples, Mastodon URL/mention rules and GSM7/UTF16 arithmetic. No new Rust implementation output used.",
+  "cases": [
+    {
+      "id": "caption-formatter",
+      "input": " Hello   world #Travel\n\nNext #Travel #Café ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "Hello world\n⠀\nNext\n⠀\n.\n.\n.\n#Travel #Café"
+    },
+    {
+      "id": "caption-formatter",
+      "input": " First\r\n\r\n\r\n Second ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "First\n⠀\nSecond"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "A\n\nB",
+      "parameters": {
+        "keep_blank_lines": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A\n\nB"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "  A   B  \n  C  ",
+      "parameters": {
+        "collapse_spaces": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A   B\nC"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "  A  \n B  ",
+      "parameters": {
+        "trim_lines": "No",
+        "collapse_spaces": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "  A  \n B  "
+    },
+    {
+      "id": "caption-formatter",
+      "input": "A #Tag #Tag\n\nB #tag",
+      "parameters": {
+        "move_hashtags": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A #Tag #Tag\n⠀\nB #tag"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "A #Tag",
+      "parameters": {
+        "separator": "Blank line"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A\n⠀\n#Tag"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "A #Tag",
+      "parameters": {
+        "separator": "Blank line",
+        "keep_blank_lines": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A\n\n#Tag"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "#Tag #Tag #tag",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#Tag #tag"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "Hello 👩‍💻 é\n\n你好",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "Hello 👩‍💻 é\n⠀\n你好",
+      "note": "Caption cleanup preserves decomposed accents and complete emoji sequences."
+    },
+    {
+      "id": "caption-formatter",
+      "input": "A\t\tB\n C  D ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "A B\nC D"
+    },
+    {
+      "id": "caption-formatter",
+      "input": "",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": ""
+    },
+    {
+      "id": "line-break-formatter",
+      "input": " Hello   world #Travel\n\nNext #Travel #Café ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "Hello world\n⠀\nNext\n⠀\n.\n.\n.\n#Travel #Café"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": " First\r\n\r\n\r\n Second ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "First\n⠀\nSecond"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "A\n\nB",
+      "parameters": {
+        "keep_blank_lines": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A\n\nB"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "  A   B  \n  C  ",
+      "parameters": {
+        "collapse_spaces": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A   B\nC"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "  A  \n B  ",
+      "parameters": {
+        "trim_lines": "No",
+        "collapse_spaces": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "  A  \n B  "
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "A #Tag #Tag\n\nB #tag",
+      "parameters": {
+        "move_hashtags": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A #Tag #Tag\n⠀\nB #tag"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "A #Tag",
+      "parameters": {
+        "separator": "Blank line"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A\n⠀\n#Tag"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "A #Tag",
+      "parameters": {
+        "separator": "Blank line",
+        "keep_blank_lines": "No"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "A\n\n#Tag"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "#Tag #Tag #tag",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#Tag #tag"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "Hello 👩‍💻 é\n\n你好",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "Hello 👩‍💻 é\n⠀\n你好",
+      "note": "Caption cleanup preserves decomposed accents and complete emoji sequences."
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "A\t\tB\n C  D ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "A B\nC D"
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": ""
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "summer vibes\ntravel photography\n#Travel\nnew york city, street food",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#SummerVibes #TravelPhotography #Travel #NewYorkCity #StreetFood"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "#Travel #travel\nTRAVEL",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#Travel"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "foo-bar\ncafé au lait;food",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#FooBar #CaféAuLaitFood"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "Café\nCAFÉ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#Café",
+      "note": "NFC and Unicode-lowercase uniqueness make composed/decomposed duplicates one tag."
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "你好 世界\nहिन्दी पाठ",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#你好世界 #हिन्दीपाठ"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "hello_world\n42 cats",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#Hello_world #42Cats"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "New YORK\n#ExistingCase",
+      "parameters": {
+        "case": "Lowercase"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "#newyork #existingcase"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "New YORK\n#ExistingCase",
+      "parameters": {
+        "case": "As typed"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "#NewYORK #ExistingCase"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "zebra\napple\nBanana",
+      "parameters": {
+        "sort": "Yes",
+        "max_tags": "2"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "#Apple #Banana"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "zebra\napple\nBanana",
+      "parameters": {
+        "max_tags": "2"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "#Zebra #Apple"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "foo bar,baz qux",
+      "parameters": {
+        "format": "One per line"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "#FooBar\n#BazQux"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "👨‍👩‍👧‍👦 family\n!!!\n",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": "#Family",
+      "note": "Emoji/punctuation are word separators; empty phrases produce no hashtag."
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "",
+      "parameters": {},
+      "expectedExtension": "txt",
+      "expectedEquals": ""
+    },
+    {
+      "id": "thread-splitter",
+      "input": "Hello",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "Hello",
+            "text": "Hello",
+            "count": 5,
+            "graphemes": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "Short post 👩‍💻 é",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "Short post 👩‍💻 é",
+            "text": "Short post 👩‍💻 é",
+            "count": 15,
+            "graphemes": 14
+          }
+        ]
+      },
+      "note": "Observed public-browser X counter15; output uses agreed NFC."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "text": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "count": 26,
+            "graphemes": 50
+          }
+        ]
+      },
+      "note": "Observed X26 = URL23 + space1 + one complete familyemoji2."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "example.com",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "example.com",
+            "text": "example.com",
+            "count": 23,
+            "graphemes": 11
+          }
+        ]
+      },
+      "note": "X detected bare domain receives transformed URL cost."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你",
+            "text": "你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你",
+            "count": 280,
+            "graphemes": 140
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你",
+            "text": "你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你你 1/2",
+            "count": 280,
+            "graphemes": 142
+          },
+          {
+            "index": 2,
+            "body": "你你你",
+            "text": "你你你 2/2",
+            "count": 10,
+            "graphemes": 7
+          }
+        ]
+      },
+      "note": "Numbering costs4; never divide a Unicode scalar/grapheme."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 280,
+            "graphemes": 280
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1/2",
+            "count": 280,
+            "graphemes": 280
+          },
+          {
+            "index": 2,
+            "body": "aaaaa",
+            "text": "aaaaa 2/2",
+            "count": 9,
+            "graphemes": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx https://example.com/this-is-a-long-path?q=abcdef",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
+            "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  1/2",
+            "count": 265,
+            "graphemes": 265
+          },
+          {
+            "index": 2,
+            "body": "https://example.com/this-is-a-long-path?q=abcdef",
+            "text": "https://example.com/this-is-a-long-path?q=abcdef 2/2",
+            "count": 27,
+            "graphemes": 52
+          }
+        ]
+      },
+      "note": "Detected URL is atomic; preceding whitespace stays in firstbody."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 0,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": []
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "a\r\nb\rc",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 280,
+        "counting": "X weighted characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "a\nb\nc",
+            "text": "a\nb\nc",
+            "count": 5,
+            "graphemes": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+      "parameters": {
+        "platform": "Threads"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 500,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "text": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "count": 50,
+            "graphemes": 50
+          }
+        ]
+      },
+      "note": "Matches observed composer-style reference50; not Threads publishing API emoji-bytevalidation."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+      "parameters": {
+        "platform": "Bluesky"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 300,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "text": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "count": 50,
+            "graphemes": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦",
+      "parameters": {
+        "platform": "Bluesky",
+        "numbering": "None"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 300,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦",
+            "text": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦",
+            "count": 300,
+            "graphemes": 300
+          },
+          {
+            "index": 2,
+            "body": "👨‍👩‍👧‍👦",
+            "text": "👨‍👩‍👧‍👦",
+            "count": 1,
+            "graphemes": 1
+          }
+        ]
+      },
+      "note": "Graphemecomposer contract, not complete platformrecord-bytevalidation."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "@alice@example.com https://example.com/this-is-a-long-path?q=abcdef",
+      "parameters": {
+        "platform": "Mastodon"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 500,
+        "counting": "Mastodon characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "@alice@example.com https://example.com/this-is-a-long-path?q=abcdef",
+            "text": "@alice@example.com https://example.com/this-is-a-long-path?q=abcdef",
+            "count": 30,
+            "graphemes": 67
+          }
+        ]
+      },
+      "note": "@alice cost6,space1,HTTPURL23; deliberate correction to referencegraphemecounter."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+      "parameters": {
+        "platform": "Mastodon"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 500,
+        "counting": "Mastodon characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "text": "https://example.com/this-is-a-long-path?q=abcdef 👨‍👩‍👧‍👦",
+            "count": 25,
+            "graphemes": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "example.com",
+      "parameters": {
+        "platform": "Mastodon"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 500,
+        "counting": "Mastodon characters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "example.com",
+            "text": "example.com",
+            "count": 11,
+            "graphemes": 11
+          }
+        ]
+      },
+      "note": "Mastodon URLshortening onlyHTTP(S); bare domain literal."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "Hello",
+      "parameters": {
+        "platform": "SMS"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 160,
+        "counting": "GSM-7 septets",
+        "posts": [
+          {
+            "index": 1,
+            "body": "Hello",
+            "text": "Hello",
+            "count": 5,
+            "graphemes": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "^{}\\[~]|€\f",
+      "parameters": {
+        "platform": "SMS"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 160,
+        "counting": "GSM-7 septets",
+        "posts": [
+          {
+            "index": 1,
+            "body": "^{}\\[~]|€\f",
+            "text": "^{}\\[~]|€\f",
+            "count": 20,
+            "graphemes": 10
+          }
+        ]
+      },
+      "note": "All10 GSMextensioncharacterscosttwo septetseach."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "A😀",
+      "parameters": {
+        "platform": "SMS"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 70,
+        "counting": "UTF-16 code units",
+        "posts": [
+          {
+            "index": 1,
+            "body": "A😀",
+            "text": "A😀",
+            "count": 3,
+            "graphemes": 2
+          }
+        ]
+      },
+      "note": "Unicode SMS uses trueUTF16unitcount; reference displayedrescaled5/160."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "é",
+      "parameters": {
+        "platform": "SMS"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 160,
+        "counting": "GSM-7 septets",
+        "posts": [
+          {
+            "index": 1,
+            "body": "é",
+            "text": "é",
+            "count": 1,
+            "graphemes": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "é",
+      "parameters": {
+        "platform": "SMS"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 1,
+        "limit": 70,
+        "counting": "UTF-16 code units",
+        "posts": [
+          {
+            "index": 1,
+            "body": "é",
+            "text": "é",
+            "count": 2,
+            "graphemes": 1
+          }
+        ]
+      },
+      "note": "SMS doesnotnormalizeaccent; decomposedcombiningmarkforcesUnicode."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "parameters": {
+        "platform": "SMS",
+        "numbering": "None"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 160,
+        "counting": "GSM-7 septets",
+        "posts": [
+          {
+            "index": 1,
+            "body": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 160,
+            "graphemes": 160
+          },
+          {
+            "index": 2,
+            "body": "a",
+            "text": "a",
+            "count": 1,
+            "graphemes": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "parameters": {
+        "platform": "SMS",
+        "numbering": "None"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 70,
+        "counting": "UTF-16 code units",
+        "posts": [
+          {
+            "index": 1,
+            "body": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "count": 70,
+            "graphemes": 35
+          },
+          {
+            "index": 2,
+            "body": "😀",
+            "text": "😀",
+            "count": 2,
+            "graphemes": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA😀",
+      "parameters": {
+        "platform": "SMS",
+        "numbering": "None"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 70,
+        "counting": "UTF-16 code units",
+        "posts": [
+          {
+            "index": 1,
+            "body": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "count": 70,
+            "graphemes": 70
+          },
+          {
+            "index": 2,
+            "body": "A😀",
+            "text": "A😀",
+            "count": 3,
+            "graphemes": 2
+          }
+        ]
+      },
+      "note": "Encoding chosen forentireinput,notindependentlyforeachpart."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 20,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "xxxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxxx 1/2",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 2,
+            "body": "xxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxx 2/2",
+            "count": 18,
+            "graphemes": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20",
+        "numbering": "(1/n)"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 3,
+        "limit": 20,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "xxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxx (1/3)",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 2,
+            "body": "xxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxx (2/3)",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 3,
+            "body": "xx",
+            "text": "xx (3/3)",
+            "count": 8,
+            "graphemes": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20",
+        "numbering": "None"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 3,
+        "limit": 20,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "xxxxxxxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxxxxxxx",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 2,
+            "body": "xxxxxxxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxxxxxxx",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 3,
+            "body": "xxxxx",
+            "text": "xxxxx",
+            "count": 5,
+            "graphemes": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "one two three four five six",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 20,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "one two three ",
+            "text": "one two three  1/2",
+            "count": 18,
+            "graphemes": 18
+          },
+          {
+            "index": 2,
+            "body": "four five six",
+            "text": "four five six 2/2",
+            "count": 17,
+            "graphemes": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20",
+        "numbering": "None"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 20,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻",
+            "text": "👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 2,
+            "body": "👩‍💻",
+            "text": "👩‍💻",
+            "count": 1,
+            "graphemes": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "ééééééééééééééééééééé",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20",
+        "numbering": "None"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 2,
+        "limit": 20,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "éééééééééééééééééééé",
+            "text": "éééééééééééééééééééé",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 2,
+            "body": "é",
+            "text": "é",
+            "count": 1,
+            "graphemes": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-splitter",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "parameters": {
+        "format": "Plain text",
+        "platform": "Custom",
+        "limit": "20"
+      },
+      "expectedExtension": "txt",
+      "expectedEquals": "xxxxxxxxxxxxxxxx 1/2\n\nxxxxxxxxxxxxxx 2/2"
+    },
+    {
+      "id": "thread-splitter",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20"
+      },
+      "expectedExtension": "json",
+      "expectedJson": {
+        "count": 10,
+        "limit": 20,
+        "counting": "Unicode grapheme clusters",
+        "posts": [
+          {
+            "index": 1,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 1/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 2,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 2/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 3,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 3/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 4,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 4/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 5,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 5/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 6,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 6/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 7,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 7/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 8,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 8/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 9,
+            "body": "xxxxxxxxxxxxxxx",
+            "text": "xxxxxxxxxxxxxxx 9/10",
+            "count": 20,
+            "graphemes": 20
+          },
+          {
+            "index": 10,
+            "body": "xxxxxxxxxx",
+            "text": "xxxxxxxxxx 10/10",
+            "count": 16,
+            "graphemes": 16
+          }
+        ]
+      }
+    }
+  ],
+  "invalidCases": [
+    {
+      "id": "caption-formatter",
+      "input": "hello",
+      "parameters": {
+        "trim_lines": "Maybe"
+      },
+      "expectedErrorContains": "Choose a valid value for Trim line edges."
+    },
+    {
+      "id": "line-break-formatter",
+      "input": "hello",
+      "parameters": {
+        "separator": "Comma"
+      },
+      "expectedErrorContains": "Choose a valid value for Hashtag separator."
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "hello",
+      "parameters": {
+        "case": "Uppercase"
+      },
+      "expectedErrorContains": "Choose a valid value for Letter case."
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "hello",
+      "parameters": {
+        "max_tags": "0"
+      },
+      "expectedErrorContains": "max_tags"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "hello",
+      "parameters": {
+        "max_tags": "101"
+      },
+      "expectedErrorContains": "max_tags"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "hello",
+      "parameters": {
+        "max_tags": "1.5"
+      },
+      "expectedErrorContains": "max_tags"
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "hello",
+      "parameters": {
+        "sort": "Maybe"
+      },
+      "expectedErrorContains": "Choose a valid value for Sort A–Z."
+    },
+    {
+      "id": "hashtag-formatter",
+      "input": "hello",
+      "parameters": {
+        "format": "HTML"
+      },
+      "expectedErrorContains": "Choose a valid value for Output layout."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "hello",
+      "parameters": {
+        "platform": "Unknown"
+      },
+      "expectedErrorContains": "Choose a valid value for Post-size preset."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "hello",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "19"
+      },
+      "expectedErrorContains": "limit"
+    },
+    {
+      "id": "thread-splitter",
+      "input": "hello",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "10001"
+      },
+      "expectedErrorContains": "limit"
+    },
+    {
+      "id": "thread-splitter",
+      "input": "hello",
+      "parameters": {
+        "platform": "Custom",
+        "limit": "20.5"
+      },
+      "expectedErrorContains": "limit"
+    },
+    {
+      "id": "thread-splitter",
+      "input": "hello",
+      "parameters": {
+        "numbering": "Prefix"
+      },
+      "expectedErrorContains": "Choose a valid value for Post numbering."
+    },
+    {
+      "id": "thread-splitter",
+      "input": "hello",
+      "parameters": {
+        "format": "HTML"
+      },
+      "expectedErrorContains": "Choose a valid value for Output format."
+    }
+  ]
+}

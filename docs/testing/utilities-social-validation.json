@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-11T01:06:56.446924+00:00",
+  "status": "source_core_host_render_native_candidate_verified_release_pending",
+  "scope": {
+    "ids": [
+      "caption-formatter",
+      "line-break-formatter",
+      "hashtag-formatter",
+      "thread-splitter"
+    ],
+    "workspace": "Utilities / Text",
+    "registered_utilities": 242,
+    "registered_source_candidates": 44,
+    "accepted_inventory_baseline": 202,
+    "inventory_total": 548,
+    "caption_and_line_break_share_engine": true,
+    "delivery_count_promoted": false
+  },
+  "contract": {
+    "path": "docs/testing/social-tools-contract.md",
+    "sha256": "fb894063827d5ea89fa4999076c09338fcaf057b9dab0a57338f92f5bbb3defb"
+  },
+  "fixtures": {
+    "path": "docs/testing/utilities-social-tools.json",
+    "sha256": "c9fbb058f01f5a770007bfe06b0d4b15e1501afd0348c819ad0880b8ed3140eb",
+    "positive_cases": 70,
+    "rejection_cases": 14,
+    "positive_counts_by_id": {
+      "caption-formatter": 12,
+      "hashtag-formatter": 13,
+      "line-break-formatter": 12,
+      "thread-splitter": 33
+    },
+    "expected_outputs": "Hand-derived independently from documented contracts, character arithmetic and synthetic reference probes; not generated from Rust output.",
+    "positive_cases_unchanged_from_original": true,
+    "original": {
+      "path": "artifacts/utilities-social-verification/fixtures-before-error-label-correction.json",
+      "sha256": "2ac5dda8c939b4a188ca315b6a52dedf9bf25eacf950c98320bea486dcac6b1f"
+    },
+    "error_label_correction": {
+      "path": "artifacts/utilities-social-verification/fixture-error-label-correction.json",
+      "sha256": "25c720aaa9dd27bc52627a48f8a73cd61b27a46b5f0c79f39c87bbdd9867111b"
+    },
+    "correction_scope": "Eight invalid-choice expectations now require the exact shared validator human-label sentence. Six numeric-error expectations and all positive inputs/options/outputs are unchanged."
+  },
+  "core": {
+    "status": "passed",
+    "receipt": {
+      "path": "artifacts/utilities-social-verification/core-4.json",
+      "sha256": "1c4466ca78a956f8ac2d73b71a457105360a6453d363eece4b6aae87d9616364"
+    },
+    "log": {
+      "path": "artifacts/utilities-social-verification/core-4.log",
+      "sha256": "7fc6a118e29d8d36e1bcd2752b8671e366ddf9314ab0829959693bce02287c4f"
+    },
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "polymath-local-tools",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit": 0,
+    "unit_tests_passed": 209,
+    "social_unit_tests_passed": 19,
+    "integration_tests_passed": 15,
+    "doc_tests": 0,
+    "social_positive_cases_passed": 70,
+    "social_rejection_cases_passed": 14,
+    "config_compatibility_tests_passed": 2,
+    "integration_groups": {
+      "catalogue_coverage": 1,
+      "data_catalogue": 2,
+      "everyday_helpers_catalogue": 2,
+      "markup_catalogue": 2,
+      "numbers_catalogue": 2,
+      "social_catalogue": 2,
+      "text_security_catalogue": 2,
+      "twitter_config_compatibility": 2
+    },
+    "parser_work_guard": "Shared 16,777,216 work-unit preflight bounds quadratic upstream URL/mention scans and uncached X cluster parsing; documented explicit failure preserves input. Long plain ASCII and non-parser modes retain their normal paths."
+  },
+  "prior_attempts": [
+    {
+      "receipt": {
+        "path": "artifacts/utilities-social-verification/core-1.json",
+        "sha256": "914b1c0d27f5308b708464046dfcd90edb6662d1cf8256daadf92017194216b6"
+      },
+      "log": {
+        "path": "artifacts/utilities-social-verification/core-1.log",
+        "sha256": "bee0ca3d76103d3453b778297dfd2b1deb877a2fbb09b1f92d694c0579a4fb55"
+      },
+      "status": "failed",
+      "result": "206 unit tests passed, one failed: bare example.com counted as 11 instead of the unchanged expected 23.",
+      "resolution": "Polymath now sums extracted atomic URLs at 23 and official v3 parse(..., false) weights for non-URL clusters. The upstream parse(..., true) path omitted bare-URL shortening; no upstream Rust source or positive golden was changed."
+    },
+    {
+      "receipt": {
+        "path": "artifacts/utilities-social-verification/core-2.json",
+        "sha256": "e845c5c69ef981bb85c509d99a8990d892ba3cc3ee0487e71c0a35674a7b4b60"
+      },
+      "log": {
+        "path": "artifacts/utilities-social-verification/core-2.log",
+        "sha256": "893581c36dedcd42cc7b0440c582cd572a5cfaed9b30630da0dd56e66e7bfc4d"
+      },
+      "status": "failed",
+      "result": "207 unit tests and all 70 social positives passed; rejection integration stopped on the first internal-key versus human-label expectation mismatch.",
+      "resolution": "Archived original fixtures and corrected only eight invalid-choice expected messages, then reran the whole core suite."
+    },
+    {
+      "receipt": {
+        "path": "artifacts/utilities-social-verification/host-1.json",
+        "sha256": "7181b739858ca2fa689ff9261e8c4fafe42b811d49fffd69f0a4350e08997769"
+      },
+      "log": {
+        "path": "artifacts/utilities-social-verification/host-1.log",
+        "sha256": "1c8e3db2589858048e410d6937a89271e0bee334b524fa55e0a9c75259225c06"
+      },
+      "status": "stopped_by_storage_guard",
+      "result": "Cargo linked the host test executable, but storage guard stopped finalization before tests. Direct test run is tracked separately; no Cargo UI pass is inferred."
+    },
+    {
+      "receipt": {
+        "path": "artifacts/utilities-social-verification/host-linked-1.json",
+        "sha256": "d2a12aa363a8227cc24e3a552d98ad22a1052fe6d31f9ad79998ea658932acfd"
+      },
+      "log": {
+        "path": "artifacts/utilities-social-verification/host-linked-1.log",
+        "sha256": "0849fd1013dc10cf1400dd82b0251e5d610149887100b476477af3ad2d1deeef"
+      },
+      "status": "failed",
+      "result": "82 passed, one failed, two opt-in tests ignored. All242forms executed in desktop and narrow-dark sweeps. Social pagination copy test found a result control below view after copying a post.",
+      "resolution_pending_verification": "Stable result UI scope isolates control IDs from transient notices. Social test now observes the rendered copy notice before next action and checks Copy/Save against the actual body clip above the fixed footer. Shared layout also removes the outer result card."
+    },
+    {
+      "receipt": {
+        "path": "artifacts/utilities-social-verification/host-2.json",
+        "sha256": "73e3b4f3b9aed792b77610f9eec1e1f2322418f8df5ae9b75505fbdc3d944d04"
+      },
+      "log": {
+        "path": "artifacts/utilities-social-verification/host-2.log",
+        "sha256": "347b0cf5b10cea36465c7b1a1144095f59384aea5d24fd409d17d71f2f53be7a"
+      },
+      "cancellation": {
+        "path": "artifacts/utilities-social-verification/host-2-cancellation.json",
+        "sha256": "ed71a86c771eb1520e2e3d6a38e6f7044675b51a53842e283ab80c301f380894"
+      },
+      "status": "canceled_for_review_fixes",
+      "result": "Owned compile stopped before test execution to add explicit stable search/result IDs and resize/notice regressions."
+    },
+    {
+      "receipt": {
+        "path": "artifacts/utilities-social-verification/host-social-final.json",
+        "sha256": "d830aa620e90b92846c8f0de356956d80737a08bc3cb72290ab74f756ed64218"
+      },
+      "log": {
+        "path": "artifacts/utilities-social-verification/host-social-final.log",
+        "sha256": "ffc0071428e3550845075db34bc1eef9befa8dfbe4a6429a0124380c36129b64"
+      },
+      "status": "failed",
+      "result": "Two social workflows passed; added actual post-text viewport regression failed. Post preview below the outer viewport was not revealed by the accessibility scroll action.",
+      "resolution": "In progress; retain failure evidence and verify both actual visibility and exact Copy."
+    },
+    {
+      "receipt": {
+        "path": "artifacts/utilities-social-verification/host-social-final-2.json",
+        "sha256": "ba52a51bb5aa34656d98d266aedc08c3358ca6362fb1351287390dbe9118aa0e"
+      },
+      "status": "stopped_by_storage_guard",
+      "result": "Cargo linked the final executable but the storage guard stopped finalization before test execution. Recovered executable verified, debug symbols stripped, signed and test listing checked unchanged. Direct tests and GPU checks follow separately."
+    }
+  ],
+  "dependency_compatibility": {
+    "status": "passed_scoped_compatibility_tests",
+    "upstream": {
+      "path": "vendor/twitter_text_config/UPSTREAM.json",
+      "sha256": "c92b15dc207d3033550d25f8074a1dc28c0b19a64144303f2eee84b488a49878"
+    },
+    "package": "twitter_text_config 0.3.1",
+    "license": "Apache-2.0",
+    "manifest": {
+      "path": "vendor/twitter_text_config/Cargo.toml",
+      "sha256": "1cb6f003369d137504cdbc6033eb9864dc46d0df5770b3f582544c60dc558a5c"
+    },
+    "original_manifest_sha256": "5591b861788b14b92b0a2a6139be232aa5f9709e5b6af1074edbb8d33eecc61c",
+    "sole_manifest_change": "serde_json minimum 1.0.154 -> 1.0.151",
+    "locked_versions": {
+      "serde_json": "1.0.151",
+      "twitter-text": "0.3.1",
+      "twitter_text_config": "0.3.1",
+      "twitter_text_parser": "0.3.3"
+    },
+    "cached_upstream_comparison": {
+      "source_directory": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/twitter_text_config-0.3.1",
+      "all_listed_files_byte_identical": true,
+      "files": [
+        {
+          "path": "vendor/twitter_text_config/src/lib.rs",
+          "sha256": "c8b37cf947a05e961f61531f033ccde11b70cb84446eac65e03035e873bc58da"
+        },
+        {
+          "path": "vendor/twitter_text_config/src/v1.json",
+          "sha256": "ac29d280786a4c456e00c7a8714d8445367475323a1327269dd4f97790c96765"
+        },
+        {
+          "path": "vendor/twitter_text_config/src/v2.json",
+          "sha256": "2fccdc155f452c2f3202843dd02106be49f7a3bdf82d09e8384340afcae97d3f"
+        },
+        {
+          "path": "vendor/twitter_text_config/src/v3.json",
+          "sha256": "2aca8d4a5d1f10e2d680a7d7421ca3afe446c879c19d0fe835c1df7aa19c124a"
+        },
+        {
+          "path": "vendor/twitter_text_config/src/v4.json",
+          "sha256": "c7fbbdf16a21388b19af7e95959befc24f52c5bf281121e2f9ff9d58dd3d3683"
+        },
+        {
+          "path": "vendor/twitter_text_config/README.md",
+          "sha256": "1b5f0178fae24a553e66631604637c28ccf1c6bca7e255469ac2456e546affb1"
+        },
+        {
+          "path": "vendor/twitter_text_config/Cargo.toml.orig",
+          "sha256": "3fca4c34cd05d5a8a3709214f38ebca488cffb6ec40b61ae0639086a4aa0a220"
+        }
+      ],
+      "scope": "Pre-staging comparison. Final README trailing blank lines were subsequently trimmed; Rust source and configuration data remain byte-identical."
+    },
+    "license_file": {
+      "path": "vendor/twitter_text_config/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "byte_identical_source": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/twitter-text-0.3.1/LICENSE",
+      "note": "The configuration crate omits a LICENSE file; this notice comes from the same repository release twitter-text 0.3.1, as recorded in UPSTREAM.json."
+    },
+    "verification": "Two host integration tests round-trip all four configuration versions and check v3 weights/NFC/emoji/protocol URL behavior with locked serde_json 1.0.151. These are scoped compatibility checks, not a claim that all upstream test suites ran.",
+    "reason": "Retains the existing host dependency graph and shared cache rather than upgrading serde_json throughout the app.",
+    "notice_collection": {
+      "path": "artifacts/utilities-social-verification/config-notices-final.json",
+      "sha256": "7b621e36397b58fe3c2356ebc31bc4c4d2c18daf9eb4408e7e7999759070048f"
+    },
+    "documentation_whitespace_patch": {
+      "path": "vendor/twitter_text_config/README.md",
+      "sha256": "a601742d3c59ed3e202beb9826e810834f6d05e3aa94ebb4d423e147cfef8865",
+      "original_sha256": "1b5f0178fae24a553e66631604637c28ccf1c6bca7e255469ac2456e546affb1",
+      "scope": "Trailing newline bytes only; prose and code unchanged."
+    }
+  },
+  "bounds": {
+    "shared_input_and_options_bytes": 1048576,
+    "shared_output_bytes": 4194304,
+    "unique_hashtags_max": 10000,
+    "caption_url_records_max": 10000,
+    "thread_url_and_mention_records_max": 10000,
+    "thread_posts_max": 1000,
+    "hashtag_max_tags_range": [
+      1,
+      100
+    ],
+    "custom_grapheme_limit_range": [
+      20,
+      10000
+    ],
+    "over_budget_indivisible_entity_or_cluster": "Returns an error rather than splitting a protected URL/mention/grapheme or publishing a partial result.",
+    "io": "Pure local text processing; no account access, posting, URL fetch or document transmission.",
+    "parser_work_units": 16777216,
+    "parser_work_estimate": "Sum of squared byte lengths of runs separated by ASCII space/tab/CR/LF, charged before relevant parser invocations. This is a work bound, not a hard wall-time or memory guarantee."
+  },
+  "reference_scope_and_limits": [
+    "Both caption routes reproduce the same observed control family. URL fragments and word-attached # tags are preserved; standalone hashtags can move. Blank-line protection No leaves ordinary blank lines rather than removing them.",
+    "X uses NFC and v3 weighted character rules, recognized protocol and bare URLs at 23, emoji handling from twitter-text; the bare-URL adapter correction is tested independently of the upstream parse(true) bug.",
+    "Threads (500), Bluesky (300), and Custom use grapheme-cluster composer counts. Threads publishing API byte rules and full Bluesky record/byte validation are not claimed.",
+    "Mastodon uses the default 500 limit, recognized HTTP(S) URLs at 23 and remote mention username weight. Unsupported Unicode/partial host matches remain ordinary text under conservative boundary checks; per-server limits are not fetched.",
+    "SMS uses whole-message GSM-7 basic/extension septets (160) or UTF-16 code units (70), deliberately correcting the reference formatter scaled counter. Concatenated-message billing, carrier overrides and national shift tables are outside this tool.",
+    "Numbering counts against each budget and is omitted for a single post. Bodies preserve LF-normalized input exactly; X additionally normalizes NFC.",
+    "Reference controls and synthetic examples were inspected; this receipt does not establish exhaustive equivalence to every reference implementation behavior."
+  ],
+  "source_snapshot": {
+    "captured_after_core_3": true,
+    "files": [
+      {
+        "path": "Cargo.toml",
+        "sha256": "d75d4be71e7a0e48d8f09da2e82f9e7ed8c38b896a285e5312031b8d19b7df63"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "927e838b5d6a5fea85db725c1a73c22d3a55960714f60cb1fc794f7fda10b6a4"
+      },
+      {
+        "path": "crates/local-tools/Cargo.toml",
+        "sha256": "ff22158856aae6003b50def28ece7c85e415c76ac03cebfd2f74f562a735f6c4"
+      },
+      {
+        "path": "crates/local-tools/src/lib.rs",
+        "sha256": "a3cf37c3a22f53d7d2c4bd3fb179e95440036daa74df6ced4a5ee6332c30793a"
+      },
+      {
+        "path": "crates/local-tools/src/social.rs",
+        "sha256": "5c596449e3a96789e6355c9859297294916024f2701fdbefa8d056375944dded"
+      },
+      {
+        "path": "crates/local-tools/tests/social_catalogue.rs",
+        "sha256": "7dcdafc50eb1401cc33c6bcc098452b255056a176c6564adba1d27ecbcdcf90f"
+      },
+      {
+        "path": "crates/local-tools/tests/twitter_config_compatibility.rs",
+        "sha256": "6c57accb0fa390aca665f0ff0318eb0cf843126e37b84707752db8c954d0ea4b"
+      },
+      {
+        "path": "src/utilities.rs",
+        "sha256": "35380f958f2c8ce3b3651000467757c8c7a1fbfcab81a4a360b76d495e7e8461"
+      },
+      {
+        "path": "src/utilities_form_style.rs",
+        "sha256": "c47724743d13a659ed0d6078c65f94a34e9c58357f4be8adaaaee0427c1b6152"
+      },
+      {
+        "path": "src/utilities_social_tests.rs",
+        "sha256": "63c241e7a7ac49781466f376a2de6e29b94122be076f3de1bd5ed3d113b492c9"
+      }
+    ],
+    "earlier_pre_test_snapshot": {
+      "path": "artifacts/utilities-social-verification/source-before-tests.json",
+      "sha256": "8827a1b76456391f709f8e6f3dfba455e18333c19d11ea9b4e74ce7ddc863512"
+    },
+    "note": "Historical hashes after core-3. The later parser guard and shared layout/identity changes are bound by source_for_ui_validation and subsequent execution receipts."
+  },
+  "pending": {
+    "host_ui_regressions": "passed_scoped_harness",
+    "gpu_render_review": "passed_scoped_six_tools_two_profiles",
+    "packaged_host_runtime_all_513_fixtures": "debug candidate513passed; final packaged binary stillpending",
+    "native_interaction": "six_native_Run_clicks_and_dashboard_discovery_return_passed; native_field_editing_post_controls_and_file_panels_not_claimed",
+    "clipboard_and_file_import_export": "pending",
+    "signed_mac_app_and_dmg": "pending",
+    "android_apk": "not_this_delivery_target",
+    "post_build_security_audit": "pending_no_clearance"
+  },
+  "storage": "One Cargo job, no incremental copies, shared Reader cache preserved. Superseded test executables retired with identity/no-open checks; installed apps, current DMG/APK, models and user files preserved.",
+  "test_artifact_recovery": {
+    "path": "artifacts/utilities-social-verification/test-strip.json",
+    "sha256": "5ccf2d846332cdc649dfecd2bd21a1d947ef78fe2886e41cba8097883a1727f9"
+  },
+  "source_for_ui_validation": {
+    "path": "artifacts/utilities-social-verification/source-ui-final-v3.json",
+    "sha256": "02cf1c679cdcceac9c7eca2fb947d9fc571334b15e87d6ef7a04fd3f1a8c400f"
+  },
+  "shared_layout_changes": [
+    "Wide title/search band with consolidated desktop sidebar navigation; inline controls retained for narrow layouts.",
+    "Measured equal-height category rows and task-specific tool icons from existing licensed assets.",
+    "Roomier result editor without nested outer card; independently scrolling raised result pane on wide layouts.",
+    "Explicit persistent IDs for search focus across responsive breakpoints and Copy/Save controls across notices and result-pane moves."
+  ],
+  "host_ui": {
+    "status": "passed",
+    "receipt": {
+      "path": "artifacts/utilities-social-verification/host-3.json",
+      "sha256": "58541a60e4570b8fbd7eb4b6916f28fd07ee47c9f9e938802d83dc79c2776746"
+    },
+    "log": {
+      "path": "artifacts/utilities-social-verification/host-3.log",
+      "sha256": "aac3fb9f7ee784df9c25e2afdcb8f8380449498d1485bdcf21d9964da3cdc39a"
+    },
+    "passed": 86,
+    "failed": 0,
+    "ignored": 2,
+    "unique_tools_per_exhaustive_sweep": 242,
+    "sweep_profiles": [
+      "desktop-light",
+      "narrow-dark"
+    ],
+    "focused_coverage": [
+      "New social options, exact Copy and per-post pagination",
+      "Dashboard density and single desktop navigation",
+      "Search focus/typing across responsive breakpoints",
+      "Stable Copy/Save IDs after notices and pane resize",
+      "Result controls above persistent Run footer"
+    ],
+    "scope": "86-test egui harness run before the final localized thread preview fix; subsequent focused three-test run and final GPU review verify that fix. Not OS-native file panels."
+  },
+  "gpu_initial": {
+    "receipt": {
+      "path": "artifacts/utilities-social-verification/gpu-1.json",
+      "sha256": "760e4e7531b94e5ce493fe223aacef0e0a61e9e98c7613e4193dfbf04242bdc1"
+    },
+    "status": "render_completed_visual_defect_found",
+    "rendered_cases": 12,
+    "reviews": [
+      {
+        "path": "docs/testing/utilities-242-light-review.json",
+        "sha256": "1c4a151d1f9723d11c6e8b6e2fb3032f6893bb38829a46b949da7200e3ac1dd1"
+      },
+      {
+        "path": "docs/testing/utilities-242-narrow-formatters-review.json",
+        "sha256": "e95ea30cdfebe83f87d85c120c96adf9efb93d540c4b9efc4fac21935efd25b6"
+      },
+      {
+        "path": "docs/testing/utilities-242-narrow-results-review.json",
+        "sha256": "42a6a7e23aa32c76dcefa2996232e0cd50c0c95bef55dbc728a315330c02dfda"
+      }
+    ],
+    "finding": "Thread post body collapsed despite passing Copy tests. Other inspected surfaces have scoped visual review; this is not full visual acceptance."
+  },
+  "focused_final_ui": {
+    "receipt": {
+      "path": "artifacts/utilities-social-verification/host-social-linked-final.json",
+      "sha256": "54a34beeb91b3c7367e06ec1217bfbbb969e9b222c2410ceee74b8cd7e6b3129"
+    },
+    "log": {
+      "path": "artifacts/utilities-social-verification/host-social-linked-final.log",
+      "sha256": "21d3432c388edf3b020f0ffe293b80e95ea8f73059af01128c1057acc421d9d5"
+    },
+    "recovery": {
+      "path": "artifacts/utilities-social-verification/test-strip-final-2.json",
+      "sha256": "bba3fc0b96a069b385c8857c3ec26336514fc430483005ed5d781370bfa5ef0a"
+    },
+    "binary_sha256": "ad666a7477ce1f8c17b6aeb9345352926ab94f498d2c426c4f1e828f9f23802c",
+    "passed": 3,
+    "failed": 0,
+    "scope": "Social choices, pagination, exact copied text, and actual short/long post visibility at desktop and narrow widths. Direct recovered test executable; not a successful Cargo invocation."
+  },
+  "final_gpu": {
+    "receipt": {
+      "path": "artifacts/utilities-social-verification/gpu-final.json",
+      "sha256": "7da47d7726cd091f6b3a9c97544c5bba9b724eb5b24ef11be872a0112018c090"
+    },
+    "review": {
+      "path": "docs/testing/utilities-242-final-render-review.json",
+      "sha256": "1ea8d1b2a495e25f265c8b2ef183667c55f90b5a4f87ec8dfc6bcd4801d2f342"
+    },
+    "rendered_cases": 12,
+    "status": "passed_scoped_agent_review"
+  },
+  "storage_receipts": [
+    {
+      "path": "artifacts/utilities-social-verification/retired-completed-test-executables.json",
+      "sha256": "a526082f66d6155b23260b0e9d20e2922c73817cc542a9df2e57e50c94b5ac25"
+    }
+  ],
+  "quick_check": {
+    "receipt": {
+      "path": "artifacts/utilities-social-verification/quick-final.json",
+      "sha256": "28adce77ba01a9df435375261c210b507e100b750c13223ac1ced83df77825e0"
+    },
+    "status": "passed",
+    "scope": "cargo fmt, git diff whitespace and incremental locked/offline bin check; existing warnings remain"
+  },
+  "build": {
+    "status": "passed",
+    "receipt": {
+      "path": "artifacts/utilities-social-verification/app-final.json",
+      "sha256": "2c60ca7f85cb490b3a19d7b4d490600af39043137b80a26e33410fcb9e8481bb"
+    },
+    "identity": {
+      "path": "artifacts/utilities-social-verification/app-final-identity.json",
+      "sha256": "e69710a9d6a7d23ea9bb97838e9fe34b1672752467d9680e5f8aa790e49c9571"
+    },
+    "binary_sha256": "d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38",
+    "scope": "Mac dev executable, not a delivered signed release bundle/DMG"
+  },
+  "runtime": {
+    "status": "passed",
+    "receipt": {
+      "path": "artifacts/utilities-social-runtime/run-6eiepgd8/report.json",
+      "sha256": "6b939a2f2f4d636b1bdc311646f099ed9ba39c6c35e4766d91e6736176cd2bfb"
+    },
+    "passed_cases": 513,
+    "unique_tools": 242,
+    "binary_sha256": "d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38",
+    "scope": "Authenticated loopback candidate control, synthetic fixtures, no native input or file-panel acceptance"
+  },
+  "native_forms": {
+    "status": "passed_scoped",
+    "runs": [
+      {
+        "receipt": {
+          "path": "artifacts/utilities-social-native/run-ez2ia7rq/report.json",
+          "sha256": "f2769cac281991810890b5c5e3e5d03887f69a6355286da0ff731bb059b5273e"
+        },
+        "native_run_calls": 4,
+        "passed_forms": 4,
+        "system_fonts": true,
+        "viewport": {
+          "width": 1280,
+          "height": 932
+        },
+        "fixture_overrides": [
+          "social-tools:70"
+        ]
+      },
+      {
+        "receipt": {
+          "path": "artifacts/utilities-social-unicode-native/run-sc_euvng/report.json",
+          "sha256": "be9655f319d47ae14d5e6e745272729ca4a6ffd40b39d71e14c978374d61b914"
+        },
+        "native_run_calls": 1,
+        "passed_forms": 1,
+        "system_fonts": true,
+        "viewport": {
+          "width": 1280,
+          "height": 932
+        },
+        "fixture_overrides": [
+          "social-tools:39"
+        ]
+      }
+    ],
+    "scope": "Five actual native Run clicks across four tools, synthetic input/options supplied through authenticated candidate control. Exact output comparisons passed. No native field editing, post pagination/Copy or file-panel acceptance.",
+    "visual_review": {
+      "path": "docs/testing/utilities-242-native-forms-review.json",
+      "sha256": "6e90516ca3b4ca23e03dbb2a5ebb184bb89fb96b7452e3ad4a1d3341a8165605"
+    }
+  },
+  "unicode_visual": {
+    "image": {
+      "path": "artifacts/utilities-social-unicode-native/run-sc_euvng/representative-001.png",
+      "sha256": "d91168e581e7495b2f23e9ef221700578bbd6b1009f8d686ddcf16a26eb9a83d"
+    },
+    "review": "Individually opened with view_image. Input, post preview, counts and raw JSON visible in split panes; accented e rendered. Woman and computer emoji components render as separate monochrome symbols rather than one joined woman-technologist glyph. No missing-glyph box in this fixture.",
+    "limitation": "Successful byte/count checks do not establish complete emoji shaping or coverage of all Unicode."
+  },
+  "native_dashboard": {
+    "status": "passed_scoped",
+    "receipt": {
+      "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/report.json",
+      "sha256": "4c451535828baf9d47602a7b7cac6fade5b83c9263449ec12219308f6568c294"
+    },
+    "review": {
+      "path": "docs/testing/utilities-242-dashboard-review.json",
+      "sha256": "873849541110d7d7f5cef792c29d2c87e0e50db0e5ec117e03d86b9f932da3f5"
+    },
+    "native_run_calls": 1,
+    "native_workflow_accepted": true
+  }
+}

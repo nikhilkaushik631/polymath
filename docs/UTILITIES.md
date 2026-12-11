@@ -2,8 +2,8 @@
 
 ## Availability and rollout
 
-The current egui source registers **238 native Rust utilities**. The detailed
-catalogue below records the 198-tool acceptance baseline; 40 additional
+The current egui source registers **242 native Rust utilities**. The detailed
+catalogue below records the 198-tool acceptance baseline; 44 additional
 source candidates are listed separately below, as of 11 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
@@ -14,13 +14,13 @@ sensitive-copy metadata and whole-host save/reopen checks also passed. Native Ut
 The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 238 source tool IDs match the 548-item reference inventory: **310 IDs remain outside
+All 242 source tool IDs match the 548-item reference inventory: **306 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
 before it counts in this catalogue.
 
-The following tables describe the **198-tool baseline**, before the 40 candidates.
+The following tables describe the **198-tool baseline**, before the 44 candidates.
 
 | Registry group | Baseline implementations |
 | --- | ---: |
@@ -33,7 +33,7 @@ The following tables describe the **198-tool baseline**, before the 40 candidate
 | Business | 10 |
 | **Total** | **198** |
 
-The inventory IDs outside the **current 238-tool source registry**, grouped by
+The inventory IDs outside the **current 242-tool source registry**, grouped by
 their original primary category, are:
 
 | Category | Not in this registry |
@@ -47,12 +47,12 @@ their original primary category, are:
 | Media | 40 |
 | Pdf | 61 |
 | Security | 9 |
-| Social | 17 |
+| Social | 13 |
 | Text | 8 |
 | Utilities | 23 |
-| **Total** | **310** |
+| **Total** | **306** |
 
-### Additional source candidates (40)
+### Additional source candidates (44)
 
 These use the existing Utilities workspace; no new installer or completed count
 is claimed. Design previews use local generated content and CSS. Text codecs
@@ -66,9 +66,40 @@ and Business calculators use bounded Rust operations without a runtime download.
 | Calculators (7) | Simple/compound interest, CAGR, inflation scenario, Rule of 72, savings goal, monthly investment | Registered; [232-tool core suite](testing/utilities-232-core-receipt.json) passed. [Headless form checks](testing/utilities-232-ui-receipt.json) passed; native/package acceptance pending. [Fields, formulas and limits](testing/next-financial-math-batch.md). |
 | Developer (6) | cURL, fetch, Axios, HTTPie generators; GitHub URL parser; URL cleaner | Registered; [232-tool core suite](testing/utilities-232-core-receipt.json) passed. Generated snippets are text only; [headless form checks](testing/utilities-232-ui-receipt.json) passed; native/package acceptance pending. [Fields, quoting and limits](testing/next-request-tools-batch.md). |
 | Calculators (4) | Calendar age, amount in words, clock/duration arithmetic, supplied-rate tax | Registered source candidates; [integrated core/UI/GPU and Mac debug checks](testing/utilities-236-integration-receipt.json) passed. Native export/reopen and package validation remain pending. [Contracts and bounds](testing/next-everyday-helpers-batch.md); [39 fixtures](testing/utilities-everyday-helpers.json). |
-| Text (2) | Markdown Link Extractor; HTML to plain text (`strip-html-tags`) | Registered source candidates. Final locked, offline core run: 190 unit and 11 integration tests passed, including [40 positive goldens and nine rejection cases](testing/utilities-markup-tools.json). Final focused host checks passed 78 tests; four GPU cases/12 reviewed images and all 443 runtime cases across 238 IDs passed. Two native Run clicks passed with API-populated fixtures; both captures reviewed. Native field editing/import-export, packaging and audit remain pending; [validation record](testing/utilities-markup-validation.json). |
+| Text (2) | Markdown Link Extractor; HTML to plain text (`strip-html-tags`) | Registered source candidates. Final locked, offline core run: 190 unit and 11 integration tests passed, including [40 positive goldens and nine rejection cases](testing/utilities-markup-tools.json). Final focused host checks passed 78 tests; four GPU cases/12 reviewed images and all 443 runtime cases across 238 IDs passed. Two native Run clicks passed with API-populated fixtures; both captures reviewed. A later [scoped native file follow-up](testing/utilities-markup-files-validation.json) passed eight checks, with a system-font-disabled emoji rendering limitation. Broader native editing, packaging and audit remain pending; [original validation record](testing/utilities-markup-validation.json). |
+| Text (4) | Caption Formatter; Line Break Formatter; Hashtag Formatter; Thread Splitter | Registered source candidates; [70 positive/14 negative fixtures](testing/utilities-social-tools.json) and 19 Social unit tests passed within the 209-unit/15-integration core run. Host checks passed 86 tests with two ignored, including all 242 desktop/narrow forms. Three final focused workflow/visibility checks passed using the recovered test executable after a Cargo storage-guard interruption, not a Cargo pass. [Final GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images; the thread preview and singular post count are corrected. Mac development build/quick check, all 513 runtime fixtures and six scoped native Run clicks passed. Release/DMG/audit and broader native editing/file-panel acceptance remain pending. [Contracts](testing/social-tools-contract.md); [batch evidence](testing/utilities-social-validation.json). Caption/line-break share one engine; thread modes have explicit counting limits rather than blanket publishing compatibility. |
 
-Current fixture schema validation covers **19 catalogues, 443 positive cases and 238 IDs**.
+Current source fixtures comprise **20 catalogues, 513 positive cases and 242 IDs**.
+The four new social-text forms retain local import, explicit Run and complete result
+copy/save. Thread results expose per-post copy and counts; Threads/Bluesky modes
+follow composer graphemes, while X, Mastodon and SMS use their declared weighted
+or encoding rules. See the contract for exact limits and exclusions.
+
+The latest [Social core run](../artifacts/utilities-social-verification/core-4.json)
+passed **209 unit and 15 integration tests**, including **19 Social unit tests**
+and all **70 positive/14 negative Social fixtures**. The [host run](../artifacts/utilities-social-verification/host-3.json)
+passed **86 tests with two ignored**, including both complete **242-tool desktop
+and narrow-dark suites**. Three final focused workflow/visibility tests passed
+using the recovered linked test executable after a Cargo storage-guard interruption,
+not a successful Cargo run. These check short/long posts at 960/360-point widths
+and exact Copy. The [final GPU review](testing/utilities-242-final-render-review.json)
+covers **12 cases across six tools, light/narrow-dark, with 38 retained images**:
+36 are byte-identical to previously reviewed frames; the two changed thread
+images were individually reviewed. The short post is visible and “1 post” is
+corrected. This is scoped visual evidence, not all-options or native acceptance.
+Quick verification and the Mac development build passed; executable SHA-256:
+`d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38`. All **513 runtime fixtures across 242 IDs**
+passed. Native checks passed **six Run clicks**: four new Social tools, one
+Unicode thread with normal fonts, and Uppercase through dashboard category/search/
+open/Run/return navigation. Four Social screenshots, six dashboard screenshots
+and the Unicode screenshot were reviewed. The joined woman-technologist emoji
+appears as separate monochrome components; bytes and counts passed, but full
+Unicode shaping is not established. These checks do not cover full native field
+editing or file-panel workflows. A current DMG, release validation and audit
+remain pending. See the [batch receipt](testing/utilities-social-validation.json).
+The accepted **202/548** baseline is unchanged.
+
+The preceding markup snapshot covered **19 catalogues, 443 positive cases and 238 IDs**.
 The [markup validation receipt](testing/utilities-markup-validation.json) separates
 these snapshots and checks:
 
@@ -90,13 +121,17 @@ these snapshots and checks:
 Two native Run clicks passed, one per new tool; both retained desktop-light
 captures were reviewed. Inputs/options were populated through the API, so these
 checks establish Run reachability and fixture output, not native field editing
-or every option. Lint checks also passed. Native import/export, packaging,
-Android/Windows and the requested security audit remain separate gates; no new
-DMG is claimed.
+or every option. Lint checks also passed. The later [native file follow-up](testing/utilities-markup-files-validation.json)
+passed **eight scoped import/cancel/export/reopen checks** on this historical
+238-tool binary. Complete UTF-8/JSON integrity and unchanged sources were checked;
+reopen used Base64 for an exact integrity comparison. The harness disabled system
+fonts, and a synthetic emoji had a missing glyph, so complete Unicode visual
+rendering did not pass. Broader native editing/options, Android/Windows, current
+packaging and the requested security audit remain separate gates.
 
 The earlier 236-tool schema covered 18 catalogues and 403 cases. All 236-tool
-receipts and screenshots below remain evidence for that snapshot, not the two
-new markup tools.
+receipts and screenshots below remain evidence for that snapshot, not later
+markup or social additions.
 
 | Inventory ID → Utilities → Text label | Processing and options | Explicit limits and exclusions |
 | --- | --- | --- |
@@ -199,11 +234,11 @@ than the Inter faces installed by the running host. The corrected fixture now
 installs host Inter before its first frame. Historical screenshots still document
 their captured layouts, but do not establish production Inter metrics or verify
 this refinement. That polish evidence covers **236 Utilities**. Current source
-counts are **238 Utilities and 27 image candidates**, with the **202/548 accepted
+counts are **242 Utilities and 27 image candidates**, with the **202/548 accepted
 baseline** unchanged; no new package claim is made.
 
 The following 232-tool receipts describe the preceding snapshot, not validation
-of the six subsequently registered tools.
+of subsequent source additions.
 
 The previous [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests. The [232-tool headless UI suite](testing/utilities-232-ui-receipt.json) passed 45 tests, including 464 form cases across desktop light and narrow dark layouts, plus sensitive-copy and request-editor boundary regressions. Shared fixture validation confirms 17 catalogues, 364 cases and 232 unique IDs. The [Mac debug build and quick verification](testing/utilities-232-host-build-receipt.json) passed, followed by all 364 [host catalogue cases](testing/utilities-232-host-catalogue-receipt.json) across 232 IDs. These are dispatch/result checks; native acceptance of those 13 additions and a new DMG remain pending.
 
@@ -233,10 +268,10 @@ Earlier font-failure receipts remain available. The [219-tool Mac debug build](t
 and quick verification passed; native acceptance and package delivery remain
 pending.
 
-Current source group totals are Text 67, Data 29, Developer 34, Calculators 54,
-Design 22, Security 15 and Business 17: **238**. The acceptance baseline remains
+Current source group totals are Text 71, Data 29, Developer 34, Calculators 54,
+Design 22, Security 15 and Business 17: **242**. The acceptance baseline remains
 198 Utilities plus four separately validated PDF Tools operations (**202/548**).
-The 310 IDs outside Utilities include those PDF workflows; this is not a count
+The 306 IDs outside Utilities include those PDF workflows; this is not a count
 of tasks with no implementation anywhere in Polymath.
 
 The next rollout steps are remaining native text/data/developer operations,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check native Run buttons for all 238 Utilities, or an explicit subset.
+"""Check native Run buttons for all 242 Utilities, or an explicit subset.
 
 Inputs/options are supplied through the owned candidate's API; execution uses
 only a real native pointer click on the visible Run tool button. This does not
@@ -37,16 +37,30 @@ SAFE_REPRESENTATIVES = {
     "conversion-rate", "revenue-calculator", "binary-converter",
     "bold-text-generator", "fancy-text-generator",
     "markdown-link-extractor", "strip-html-tags",
+    "caption-formatter", "hashtag-formatter", "line-break-formatter", "thread-splitter",
 }
 MAX_RETAINED_BYTES = 64 * 1024 * 1024
 MAX_CAPTURE_BYTES = 16 * 1024 * 1024
 
 
-def selected_cases():
+def selected_cases(overrides=()):
     cases, receipts, ids = load_catalogues()
     selected = {}
     for record in cases:
         selected.setdefault(record["case"]["id"], record)
+    overridden = set()
+    for reference in overrides:
+        name, separator, index = reference.rpartition(":")
+        require(separator and index.isascii() and index.isdigit() and int(index) > 0,
+                "Use a catalogue name and one-based positive case index")
+        matches = [record for record in cases
+                   if record["catalogue"] == name and record["index"] == int(index)]
+        require(len(matches) == 1, "Explicit fixture was not found")
+        record = matches[0]
+        tool_id = record["case"]["id"]
+        require(tool_id not in overridden, "Only one fixture override per tool is allowed")
+        selected[tool_id] = record
+        overridden.add(tool_id)
     require(len(selected) == EXPECTED_TOOLS and set(selected) == ids,
             "One positive fixture per registry ID is required")
     return list(selected.values()), receipts, ids
@@ -302,11 +316,19 @@ def main():
     parser.add_argument("--theme", choices=("light", "dark"), default="light")
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--tool", action="append", default=[], help="Check only this exact tool ID; repeat for a subset")
+    parser.add_argument("--fixture", action="append", default=[],
+                        help="Choose an existing positive fixture, e.g. social-tools:70; one per tool")
+    parser.add_argument("--system-fonts", action="store_true",
+                        help="Enable normal macOS font fallback, including Unicode glyph coverage")
     args = parser.parse_args()
-    records, catalogues, ids = selected_cases()
+    records, catalogues, ids = selected_cases(args.fixture)
     if args.tool:
         requested = set(args.tool)
         require(len(requested) == len(args.tool) and requested <= ids, "Subset contains duplicate or unknown tool IDs")
+        explicit = {(ref.rpartition(":")[0], int(ref.rpartition(":")[2])) for ref in args.fixture}
+        require(all(record["case"]["id"] in requested for record in records
+                    if (record["catalogue"], record["index"]) in explicit),
+                "Fixture override is outside the requested tool subset")
         records = [record for record in records if record["case"]["id"] in requested]
     if args.validate_only:
         print(json.dumps({"status": "fixtures-validated-only", "uniqueForms": len(records),
@@ -330,6 +352,7 @@ def main():
         "status": "running", "mode": "macOS desktop native Run buttons", "theme": args.theme,
         "binary": str(binary), "binarySha256": digest(binary),
         "harnessSha256": digest(Path(__file__)), "catalogues": catalogues,
+        "systemFontsEnabled": args.system_fonts, "fixtureOverrides": args.fixture,
         "expectedForms": len(records), "registeredTools": EXPECTED_TOOLS,
         "fullCatalogue": len(records) == EXPECTED_TOOLS,
         "activationHelperSha256": digest(activation_helper), "apiRunCalls": 0, "nativeRunCalls": 0,
@@ -374,7 +397,8 @@ def main():
     signal.setitimer(signal.ITIMER_REAL, args.total_timeout)
     try:
         env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "TMPDIR": str(temporary),
-               "LANG": "en_US.UTF-8", "POLYMATH_NO_PREFS": "1", "PDFCRAFT_SYSTEM_FONTS": "0",
+               "LANG": "en_US.UTF-8", "POLYMATH_NO_PREFS": "1",
+               "PDFCRAFT_SYSTEM_FONTS": "1" if args.system_fonts else "0",
                "POLYMATH_DATA_DIR": str(data)}
         if "HOME" in os.environ:
             env["HOME"] = os.environ["HOME"]

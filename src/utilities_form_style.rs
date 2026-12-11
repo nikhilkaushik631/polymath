@@ -156,7 +156,10 @@ pub(super) fn input_font(ui: &egui::Ui, tool: &Tool) -> egui::FontId {
 }
 
 pub(super) fn output_font(ui: &egui::Ui, tool: &Tool) -> egui::FontId {
-    if tool.id == "strip-html-tags" {
+    if matches!(
+        tool.id,
+        "strip-html-tags" | "caption-formatter" | "hashtag-formatter" | "line-break-formatter"
+    ) {
         egui::TextStyle::Body.resolve(ui.style())
     } else {
         egui::TextStyle::Monospace.resolve(ui.style())
@@ -215,6 +218,7 @@ pub(super) fn input_rows(tool: &Tool, mobile: bool) -> usize {
 
 pub(super) fn field_visible(tool: &Tool, key: &str, params: &Parameters) -> bool {
     match (tool.id, key) {
+        ("thread-splitter", "limit") => core::parameter(params, "platform", "X") == "Custom",
         ("semver-calculator", "other") => {
             core::parameter(params, "operation", "Bump patch") == "Compare precedence"
         }
@@ -467,6 +471,225 @@ fn markdown_overview_ui(ui: &mut egui::Ui, overview: MarkdownOverview, dark: boo
     ui.add_space(8.0);
 }
 
+#[derive(Debug, serde::Deserialize)]
+struct ThreadPost {
+    index: usize,
+    text: String,
+    count: usize,
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct ThreadOverview {
+    count: usize,
+    limit: usize,
+    counting: String,
+    posts: Vec<ThreadPost>,
+}
+
+#[derive(Clone)]
+struct ThreadPreviewState {
+    source: std::sync::Arc<str>,
+    model: Option<std::sync::Arc<ThreadOverview>>,
+    page: usize,
+}
+
+fn parse_thread_overview(output: &Output) -> Option<ThreadOverview> {
+    if output.extension != "json" || output.text.len() > core::MAX_OUTPUT_BYTES {
+        return None;
+    }
+    let model: ThreadOverview = serde_json::from_str(&output.text).ok()?;
+    if model.count != model.posts.len()
+        || model.posts.len() > 1000
+        || (model.counting.is_empty()
+            || model.counting.len() > 120
+            || model.counting.chars().any(char::is_control))
+        || model.limit == 0
+        || model.posts.iter().enumerate().any(|(i, post)| {
+            post.index != i + 1 || post.count > model.limit || post.text.is_empty()
+        })
+    {
+        return None;
+    }
+    Some(model)
+}
+
+fn thread_page_button(
+    ui: &mut egui::Ui,
+    label: &str,
+    enabled: bool,
+    dark: bool,
+    mobile: bool,
+) -> egui::Response {
+    let colors = ui_kit::chrome(dark);
+    let response = ui.add_enabled(
+        enabled,
+        egui::Button::new(weighted(ui, label, 13.0, false).color(colors.ink))
+            .wrap_mode(egui::TextWrapMode::Extend)
+            .fill(colors.surface)
+            .stroke(egui::Stroke::new(1.0, colors.line))
+            .corner_radius(6)
+            .min_size(vec2(0.0, if mobile { 48.0 } else { 36.0 })),
+    );
+    input_outline(ui, &response, dark);
+    response
+}
+
+/// One transient cache, never preferences. Copy keeps the numbered post exact.
+/// Every page contains at most three bounded scroll views; full JSON stays below.
+pub(super) fn thread_overview(
+    ui: &mut egui::Ui,
+    tool: &Tool,
+    output: Option<&Output>,
+    dark: bool,
+    mobile: bool,
+    busy: bool,
+) -> Option<usize> {
+    let cache_id = egui::Id::unique("utility-thread-overview");
+    let Some(output) = output.filter(|output| {
+        tool.id == "thread-splitter"
+            && output.extension == "json"
+            && output.text.len() <= core::MAX_OUTPUT_BYTES
+    }) else {
+        ui.ctx()
+            .data_mut(|data| data.remove::<ThreadPreviewState>(cache_id));
+        return None;
+    };
+    let mut state = ui
+        .ctx()
+        .data(|data| data.get_temp::<ThreadPreviewState>(cache_id))
+        .filter(|state| {
+            state.source.len() == output.text.len() && state.source.as_ref() == output.text
+        })
+        .unwrap_or_else(|| ThreadPreviewState {
+            source: std::sync::Arc::from(output.text.as_str()),
+            model: parse_thread_overview(output).map(std::sync::Arc::new),
+            page: 0,
+        });
+    let Some(model) = state.model.as_ref() else {
+        ui.ctx().data_mut(|data| data.insert_temp(cache_id, state));
+        return None;
+    };
+    let colors = ui_kit::chrome(dark);
+    ui.add(
+        egui::Label::new(
+            weighted(
+                ui,
+                format!(
+                    "{} {} · limit {}",
+                    model.count,
+                    if model.count == 1 { "post" } else { "posts" },
+                    model.limit
+                ),
+                13.0,
+                true,
+            )
+            .color(colors.ink),
+        )
+        .wrap(),
+    );
+    ui.add(
+        egui::Label::new(
+            RichText::new(format!(
+                "Counting: {}. Counts include numbering.",
+                model.counting
+            ))
+            .small()
+            .color(colors.muted),
+        )
+        .wrap(),
+    );
+    let pages = model.posts.len().div_ceil(3).max(1);
+    state.page = state.page.min(pages - 1);
+    if pages > 1 {
+        ui.horizontal_wrapped(|ui| {
+            if thread_page_button(ui, "Previous posts", state.page > 0, dark, mobile).clicked() {
+                state.page -= 1;
+            }
+            if thread_page_button(ui, "Next posts", state.page + 1 < pages, dark, mobile).clicked()
+            {
+                state.page += 1;
+            }
+        });
+        ui.label(
+            RichText::new(format!("Page {} of {pages}", state.page + 1))
+                .small()
+                .color(colors.muted),
+        );
+    }
+    let mut copied = None;
+    for post in model.posts.iter().skip(state.page * 3).take(3) {
+        ui.add_space(6.0);
+        ui.separator();
+        ui.add(
+            egui::Label::new(
+                weighted(
+                    ui,
+                    format!("Post {} · {} / {}", post.index, post.count, model.limit),
+                    13.0,
+                    true,
+                )
+                .color(colors.ink),
+            )
+            .wrap(),
+        );
+        let post_view = egui::ScrollArea::vertical()
+            .id_salt(("thread-post", post.index))
+            .max_height(160.0)
+            // The post may begin below the outer form's visible viewport.
+            // Keep a nonzero viewport so egui lays out its selectable text.
+            .min_scrolled_height(32.0)
+            .show(ui, |ui| {
+                // Widget creation consumes AccessKit's request. Capture it before
+                // adding this label; the nested scroller then handles the text,
+                // while the outer form must also reveal the post's viewport.
+                let label_id = ui.next_auto_id();
+                let reveal_post = ui.input(|input| {
+                    input.has_accesskit_action_request(
+                        label_id,
+                        egui::accesskit::Action::ScrollIntoView,
+                    )
+                });
+                ui.add(
+                    egui::Label::new(RichText::new(&post.text).color(colors.ink))
+                        .wrap()
+                        .selectable(true),
+                );
+                reveal_post
+            });
+        if post_view.inner {
+            ui.scroll_to_rect_animation(
+                post_view.inner_rect,
+                Some(egui::Align::Center),
+                egui::style::ScrollAnimation::none(),
+            );
+        }
+        #[cfg(test)]
+        ui.ctx().data_mut(|data| {
+            data.insert_temp(
+                egui::Id::unique(("utility-thread-post-clip", post.index)),
+                post_view.inner_rect.intersect(ui.clip_rect()),
+            )
+        });
+        if thread_page_button(
+            ui,
+            &format!("Copy post {}", post.index),
+            !busy,
+            dark,
+            mobile,
+        )
+        .clicked()
+        {
+            ui.ctx().copy_text(post.text.clone());
+            copied = Some(post.index);
+        }
+    }
+    ui.add_space(6.0);
+    ui.add(egui::Label::new(RichText::new("Post previews scroll when needed. Copy a post for its complete text; Copy result and Save result keep the complete JSON.").small().color(colors.muted)).wrap());
+    ui.add_space(8.0);
+    ui.ctx().data_mut(|data| data.insert_temp(cache_id, state));
+    copied
+}
+
 /// A short read-only overview; the caller must retain the complete raw result.
 pub(super) fn result_overview(ui: &mut egui::Ui, tool: &Tool, output: &Output, dark: bool) -> bool {
     if let Some(overview) = markdown_overview(tool, output) {
@@ -611,6 +834,35 @@ mod tests {
             assert!(markdown_overview(tool("markdown-link-extractor"), &invalid).is_none());
         }
         assert!(markdown_overview(tool("strip-html-tags"), &output).is_none());
+    }
+
+    #[test]
+    fn thread_overview_accepts_bounded_large_results_and_rejects_inconsistent_posts() {
+        let output = Output::json(&serde_json::json!({"count":100,"limit":1000,
+            "counting":"Unicode grapheme clusters", "posts":(1..=100).map(|index|
+                serde_json::json!({"index":index,"body":"not retained by preview", "text":"a".repeat(1000),"count":1000,"graphemes":1000})).collect::<Vec<_>>()
+        })).unwrap();
+        assert!(output.text.len() > 64 * 1024);
+        let before = output.clone();
+        let model = parse_thread_overview(&output).unwrap();
+        assert_eq!(model.posts.len(), 100);
+        assert_eq!(model.posts[99].index, 100);
+        assert_eq!(output, before);
+        for value in [
+            serde_json::json!({"count":2,"limit":20,"counting":"Unicode grapheme clusters","posts":[]}),
+            serde_json::json!({"count":1,"limit":20,"counting":"Unicode grapheme clusters","posts":[{"index":2,"text":"x","count":1,"graphemes":1}]}),
+            serde_json::json!({"count":1,"limit":20,"counting":"Unicode grapheme clusters","posts":[{"index":1,"text":"x","count":21,"graphemes":1}]}),
+        ] {
+            assert!(parse_thread_overview(&Output::json(&value).unwrap()).is_none());
+        }
+        assert!(parse_thread_overview(&Output::text("plain thread")).is_none());
+        assert!(
+            parse_thread_overview(&Output {
+                text: " ".repeat(core::MAX_OUTPUT_BYTES + 1),
+                extension: "json"
+            })
+            .is_none()
+        );
     }
 
     #[test]

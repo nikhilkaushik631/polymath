@@ -223,97 +223,65 @@ impl Utilities {
                     .inner_margin(if narrow { 16 } else { 4 })
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
-                        ui.add_space(4.0);
-                        ui.label(
-                            RichText::new("Tool library")
-                                .font(library_heading(ui, 26.0))
-                                .color(colors.ink),
-                        );
-                        ui.label(
-                            RichText::new(format!(
-                                "{} tools · works offline",
-                                core::tools().count()
-                            ))
-                            .size(13.0)
-                            .color(colors.muted),
-                        );
-                        ui.add_space(16.0);
-                        let label =
-                            ui.label(RichText::new("Search tools").font(library_medium(ui, 13.0)));
-                        let search = ui
-                            .add_sized(
-                                [ui.available_width(), 48.0],
-                                egui::TextEdit::singleline(&mut self.query)
-                                    .id_salt("utility-search")
-                                    .hint_text("Search by name, task or format")
-                                    .char_limit(200)
-                                    .font(FontId::proportional(14.0))
-                                    .background_color(colors.surface)
-                                    .margin(egui::Margin {
-                                        left: 38,
-                                        right: 12,
-                                        top: 12,
-                                        bottom: 12,
-                                    }),
-                            )
-                            .labelled_by(label.id);
-                        ui.painter().rect_stroke(
-                            search.rect,
-                            8,
-                            Stroke::new(
-                                1.0,
-                                if search.has_focus() {
-                                    Workspace::Utilities.accent(dark)
-                                } else {
-                                    colors.muted.lerp_to_gamma(colors.surface, 0.25)
-                                },
-                            ),
-                            StrokeKind::Inside,
-                        );
-                        crate::icons::paint(
-                            ui,
-                            Rect::from_center_size(
-                                search.rect.left_center() + vec2(20.0, 0.0),
-                                vec2(18.0, 18.0),
-                            ),
-                            "search",
-                            18.0,
-                            if search.has_focus() {
-                                Workspace::Utilities.accent(dark)
-                            } else {
-                                colors.muted
-                            },
-                        );
-                        focus_ring(ui, &search, dark);
-                        if std::mem::take(&mut self.focus_search) {
-                            search.request_focus();
+                        // A single heading/search band gives the tools the useful work area.
+                        // Stack it before search would become too narrow to type a task.
+                        if !narrow && ui.available_width() >= 650.0 {
+                            let search_width = (ui.available_width() * 0.54).min(520.0);
+                            ui.horizontal_top(|ui| {
+                                ui.allocate_ui_with_layout(
+                                    vec2(ui.available_width() - search_width - 20.0, 62.0),
+                                    egui::Layout::top_down(egui::Align::Min),
+                                    |ui| library_title(ui, dark),
+                                );
+                                ui.add_space(12.0);
+                                ui.vertical(|ui| {
+                                    ui.set_width(search_width);
+                                    self.search_ui(ui, dark, mobile);
+                                });
+                            });
+                        } else {
+                            library_title(ui, dark);
+                            ui.add_space(12.0);
+                            self.search_ui(ui, dark, mobile);
                         }
-                        ui.add_space(4.0);
-                        ui.horizontal_wrapped(|ui| {
-                            if filter_button(ui, "Favorites only", self.favorites_only, dark)
-                                .clicked()
-                            {
-                                self.favorites_only = !self.favorites_only;
-                                if self.favorites_only {
-                                    self.recent_only = false;
+                        let filtered = !self.query.trim().is_empty()
+                            || !self.category.is_empty()
+                            || self.favorites_only
+                            || self.recent_only;
+                        if narrow || filtered {
+                            ui.add_space(4.0);
+                            ui.horizontal_wrapped(|ui| {
+                                // Desktop navigation already provides these two destinations.
+                                if narrow {
+                                    if filter_button(
+                                        ui,
+                                        "Favorites only",
+                                        self.favorites_only,
+                                        dark,
+                                    )
+                                    .clicked()
+                                    {
+                                        self.favorites_only = !self.favorites_only;
+                                        if self.favorites_only {
+                                            self.recent_only = false;
+                                        }
+                                    }
+                                    if filter_button(ui, "Recent tools", self.recent_only, dark)
+                                        .clicked()
+                                    {
+                                        self.recent_only = !self.recent_only;
+                                        if self.recent_only {
+                                            self.favorites_only = false;
+                                        }
+                                    }
                                 }
-                            }
-                            if filter_button(ui, "Recent tools", self.recent_only, dark).clicked() {
-                                self.recent_only = !self.recent_only;
-                                if self.recent_only {
-                                    self.favorites_only = false;
-                                }
-                            }
-                            if !self.query.is_empty()
-                                || !self.category.is_empty()
-                                || self.favorites_only
-                                || self.recent_only
-                            {
-                                if filter_button(ui, "Clear filters", false, dark).clicked() {
+                                if filtered
+                                    && filter_button(ui, "Clear filters", false, dark).clicked()
+                                {
                                     let _ = self.browse("");
                                 }
-                            }
-                        });
+                            });
+                        }
                         let overview = self.query.trim().is_empty()
                             && self.category.is_empty()
                             && !self.favorites_only
@@ -341,7 +309,7 @@ impl Utilities {
                             ui.add_space(8.0);
                             ui.colored_label(ui.visuals().error_fg_color, notice);
                         }
-                        ui.add_space(20.0);
+                        ui.add_space(if narrow { 16.0 } else { 20.0 });
                         if overview {
                             let drafts: Vec<_> = self
                                 .sessions
@@ -384,42 +352,52 @@ impl Utilities {
                             let columns = if ui.available_width() >= 540.0 { 2 } else { 1 };
                             for chunk in GROUPS.chunks(columns) {
                                 ui.columns(columns, |uis| {
+                                    let height = uis
+                                        .iter()
+                                        .zip(chunk.iter())
+                                        .map(|(column, group)| {
+                                            group_card_height(column, group, dark)
+                                        })
+                                        .fold(0.0, f32::max);
                                     for (column, group) in uis.iter_mut().zip(chunk.iter()) {
-                                        self.group_ui(column, group, dark);
+                                        self.group_ui(column, group, dark, height);
                                     }
                                 });
                                 ui.add_space(12.0);
                             }
-                            ui.add_space(12.0);
-                            ui.label(
-                                RichText::new("Work with files").font(library_heading(ui, 18.0)),
-                            );
-                            ui.label(
-                                RichText::new("Open the workspace for your document or media.")
-                                    .color(colors.muted),
-                            );
-                            ui.add_space(8.0);
-                            ui.horizontal_wrapped(|ui| {
-                                for workspace in [
-                                    Workspace::Tools,
-                                    Workspace::Images,
-                                    Workspace::Video,
-                                    Workspace::Compress,
-                                ] {
-                                    if ui
-                                        .add(
-                                            egui::Button::new(format!(
-                                                "Open {}",
-                                                workspace.label()
-                                            ))
-                                            .min_size(vec2(0.0, 44.0)),
-                                        )
-                                        .clicked()
-                                    {
-                                        self.requested_workspace = Some(workspace);
+                            if narrow {
+                                ui.add_space(12.0);
+                                ui.label(
+                                    RichText::new("Work with files")
+                                        .font(library_heading(ui, 18.0)),
+                                );
+                                ui.label(
+                                    RichText::new("Open the workspace for your document or media.")
+                                        .color(colors.muted),
+                                );
+                                ui.add_space(8.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    for workspace in [
+                                        Workspace::Tools,
+                                        Workspace::Images,
+                                        Workspace::Video,
+                                        Workspace::Compress,
+                                    ] {
+                                        if ui
+                                            .add(
+                                                egui::Button::new(format!(
+                                                    "Open {}",
+                                                    workspace.label()
+                                                ))
+                                                .min_size(vec2(0.0, 44.0)),
+                                            )
+                                            .clicked()
+                                        {
+                                            self.requested_workspace = Some(workspace);
+                                        }
                                     }
-                                }
-                            });
+                                });
+                            }
                         } else {
                             let tools = self.filtered_tools();
                             let title = if self.favorites_only {
@@ -429,7 +407,10 @@ impl Utilities {
                             } else if self.category.is_empty() {
                                 "Search results"
                             } else {
-                                &self.category
+                                GROUPS
+                                    .iter()
+                                    .find(|group| group.name == self.category)
+                                    .map_or(self.category.as_str(), |group| group.title)
                             };
                             ui.label(
                                 RichText::new(format!("{title}  ·  {}", tools.len()))
@@ -460,9 +441,14 @@ impl Utilities {
                                             .count();
                                     ui.add_space(8.0);
                                     ui.label(
-                                        RichText::new(category)
-                                            .font(library_medium(ui, 12.0))
-                                            .color(colors.muted),
+                                        RichText::new(
+                                            GROUPS
+                                                .iter()
+                                                .find(|group| group.name == category)
+                                                .map_or(category, |group| group.title),
+                                        )
+                                        .font(library_medium(ui, 12.0))
+                                        .color(colors.muted),
                                     );
                                     ui.add_space(6.0);
                                     self.tool_grid(ui, &tools[start..end], dark);
@@ -475,6 +461,55 @@ impl Utilities {
                         ui.add_space(20.0);
                     });
             });
+    }
+
+    fn search_ui(&mut self, ui: &mut egui::Ui, dark: bool, mobile: bool) {
+        let colors = ui_kit::chrome(dark);
+        let label = ui.label(RichText::new("Search tools").font(library_medium(ui, 12.0)));
+        let search = ui
+            .add_sized(
+                [ui.available_width(), if mobile { 48.0 } else { 40.0 }],
+                egui::TextEdit::singleline(&mut self.query)
+                    .id(egui::Id::unique("utility-library-search"))
+                    .hint_text("Search by name, task or format")
+                    .char_limit(200)
+                    .font(FontId::proportional(13.0))
+                    .background_color(colors.surface)
+                    .margin(egui::Margin {
+                        left: 36,
+                        right: 12,
+                        top: 10,
+                        bottom: 10,
+                    }),
+            )
+            .labelled_by(label.id);
+        ui.painter().rect_stroke(
+            search.rect,
+            8,
+            Stroke::new(
+                1.0,
+                if search.has_focus() {
+                    Workspace::Utilities.accent(dark)
+                } else {
+                    colors.muted.lerp_to_gamma(colors.surface, 0.25)
+                },
+            ),
+            StrokeKind::Inside,
+        );
+        crate::icons::paint(
+            ui,
+            Rect::from_center_size(
+                search.rect.left_center() + vec2(19.0, 0.0),
+                vec2(17.0, 17.0),
+            ),
+            "search",
+            17.0,
+            colors.muted,
+        );
+        focus_ring(ui, &search, dark);
+        if std::mem::take(&mut self.focus_search) {
+            search.request_focus();
+        }
     }
 
     fn tool_section(
@@ -521,7 +556,7 @@ impl Utilities {
         });
     }
 
-    fn group_ui(&mut self, ui: &mut egui::Ui, group: &Group, dark: bool) {
+    fn group_ui(&mut self, ui: &mut egui::Ui, group: &Group, dark: bool, row_height: f32) {
         let colors = ui_kit::chrome(dark);
         let accent = Workspace::Utilities.accent(dark);
         let width = ui.available_width();
@@ -548,7 +583,7 @@ impl Utilities {
         let header_height = title.size().y.max(30.0);
         let title_y = 12.0 + (header_height - title.size().y) * 0.5;
         let detail_y = 12.0 + header_height + 8.0;
-        let height = detail_y + detail.size().y + 12.0;
+        let height = (detail_y + detail.size().y + 12.0).max(row_height);
         let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
         response.widget_info(|| {
             WidgetInfo::labeled(
@@ -558,8 +593,17 @@ impl Utilities {
             )
         });
         let active = response.hovered() || response.is_pointer_button_down_on();
-        ui.painter()
-            .rect_filled(rect, 10, if active { colors.hover } else { colors.surface });
+        ui.painter().rect_filled(
+            rect,
+            10,
+            if response.is_pointer_button_down_on() {
+                colors.hover.lerp_to_gamma(accent, 0.12)
+            } else if active {
+                colors.hover
+            } else {
+                colors.surface
+            },
+        );
         ui.painter().rect_stroke(
             rect,
             10,
@@ -607,6 +651,79 @@ impl Utilities {
             let _ = self.browse(group.name);
         }
     }
+}
+
+fn group_card_height(ui: &egui::Ui, group: &Group, dark: bool) -> f32 {
+    let colors = ui_kit::chrome(dark);
+    let count = core::tools()
+        .filter(|tool| tool.category == group.name)
+        .count();
+    let count_width = ui
+        .painter()
+        .layout_no_wrap(
+            format!("{count} tools"),
+            FontId::proportional(12.0),
+            colors.muted,
+        )
+        .size()
+        .x;
+    let heading = ui.painter().layout(
+        group.title.into(),
+        library_heading(ui, 15.0),
+        colors.ink,
+        (ui.available_width() - 98.0 - count_width).max(1.0),
+    );
+    let detail = ui.painter().layout(
+        group.detail.into(),
+        FontId::proportional(12.0),
+        colors.muted,
+        (ui.available_width() - 28.0).max(1.0),
+    );
+    12.0 + heading.size().y.max(30.0) + 8.0 + detail.size().y + 12.0
+}
+
+/// Task symbols make neighboring operations distinguishable without introducing
+/// a separate accent palette or replacing their explicit names.
+fn tool_icon(tool: &Tool) -> &'static str {
+    let id = tool.id;
+    if id.contains("url") || id.contains("link") || id.starts_with("utm-") {
+        "link"
+    } else if id.contains("json") || id.contains("jwt") {
+        "braces"
+    } else if id.contains("time") || id.contains("date") || id.contains("age-calculator") {
+        "clock"
+    } else if id.contains("password") || id.contains("encrypt") || id.contains("decrypt") {
+        "file-lock-2"
+    } else if id.contains("hash") || id.contains("count") {
+        "hash"
+    } else if id.contains("sort") || id.contains("reverse") {
+        "arrow-up-down"
+    } else if id.contains("convert") || id.contains("encode") || id.contains("decode") {
+        "arrow-left-right"
+    } else if id.contains("thread") || id.contains("list") {
+        "list-ordered"
+    } else if id.contains("extract") || id.contains("inspect") {
+        "scan-text"
+    } else {
+        GROUPS
+            .iter()
+            .find(|group| group.name == tool.category)
+            .map_or("wrench", |group| group.icon)
+    }
+}
+
+fn library_title(ui: &mut egui::Ui, dark: bool) {
+    let colors = ui_kit::chrome(dark);
+    ui.label(
+        RichText::new("Tool library")
+            .font(library_heading(ui, 24.0))
+            .color(colors.ink),
+    );
+    ui.label(
+        RichText::new(format!("{} tools · works offline", core::tools().count()))
+            .size(12.0)
+            .color(colors.muted),
+    );
 }
 
 fn library_heading(ui: &egui::Ui, size: f32) -> FontId {
@@ -769,18 +886,24 @@ fn tool_row(
     let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
     response.widget_info(|| WidgetInfo::labeled(WidgetType::Button, ui.is_enabled(), tool.name));
     let active = response.hovered() || response.is_pointer_button_down_on();
-    ui.painter()
-        .rect_filled(rect, 9, if active { colors.hover } else { colors.surface });
+    ui.painter().rect_filled(
+        rect,
+        9,
+        if response.is_pointer_button_down_on() {
+            colors.hover.lerp_to_gamma(accent, 0.12)
+        } else if active {
+            colors.hover
+        } else {
+            colors.surface
+        },
+    );
     ui.painter().rect_stroke(
         rect,
         9,
         Stroke::new(1.0, if active { accent } else { colors.line }),
         StrokeKind::Inside,
     );
-    let icon = GROUPS
-        .iter()
-        .find(|group| group.name == tool.category)
-        .map_or("wrench", |group| group.icon);
+    let icon = tool_icon(tool);
     let icon_rect = Rect::from_min_size(rect.min + vec2(14.0, 12.0), vec2(28.0, 28.0));
     ui.painter().rect_filled(
         icon_rect,

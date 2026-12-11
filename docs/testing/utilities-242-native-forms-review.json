@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "reviewer": "Codex utilities_visual_refinement agent",
+  "review_kind": "Individual native screenshot inspection with view_image; not human acceptance",
+  "status": "passed_visible_scope",
+  "native_report": "artifacts/utilities-social-native/run-ez2ia7rq/report.json",
+  "native_report_sha256": "f2769cac281991810890b5c5e3e5d03887f69a6355286da0ff731bb059b5273e",
+  "binary_sha256": "d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38",
+  "window_points": {
+    "width": 1280,
+    "height": 932
+  },
+  "theme": "light",
+  "system_fonts_enabled": true,
+  "images_reviewed": 4,
+  "summary": "The four native forms have readable hierarchy, distinct input/result panes, a visible resize divider and an unobstructed fixed Run footer. Thread post text is visible, resolving the earlier blank-preview visual defect for this retained case.",
+  "images": [
+    {
+      "file": "artifacts/utilities-social-native/run-ez2ia7rq/representative-001.png",
+      "sha256": "e06aad0fc528950c17472d8f93b9ae7ae5532a5268459b592d80f231b4813a70",
+      "tool": "caption-formatter",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "status": "pass_for_visible_scope",
+      "findings": "Caption title, input and completed text are legible in separate panes. Copy/Save sit above the complete short result. The divider and pinned Run footer separate the regions clearly; lower options continue below the current scroll position."
+    },
+    {
+      "file": "artifacts/utilities-social-native/run-ez2ia7rq/representative-002.png",
+      "sha256": "024ce42bae7f8fdd1a3d8fb83034dae7c7b601b37fb528ebdcaae14db8fd7d6f",
+      "tool": "line-break-formatter",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "status": "pass_for_visible_scope",
+      "findings": "Line Break Formatter title and description fit cleanly. Complete short result and Copy/Save remain visible beside the input. Lower options are outside this view; no horizontal text or control clipping observed."
+    },
+    {
+      "file": "artifacts/utilities-social-native/run-ez2ia7rq/representative-003.png",
+      "sha256": "7e683c5f668df13ff41fa6961fde611dfdf4c41dcf9662e4f21d1d56a2e08f1b",
+      "tool": "hashtag-formatter",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "status": "pass_for_visible_scope",
+      "findings": "Hashtag description wraps naturally. Input phrases, case and maximum fields are readable. All five resulting hashtags wrap into two lines inside the result editor, with visible Copy/Save above. Remaining options are below the current scroll position."
+    },
+    {
+      "file": "artifacts/utilities-social-native/run-ez2ia7rq/representative-004.png",
+      "sha256": "855e3419d22a2652193d83eaea165622a0e04434e5edad875cea95d884ba77cf",
+      "tool": "thread-splitter",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "status": "pass_for_visible_scope",
+      "findings": "Thread result now visibly renders all three post texts on page 1, including numbering and per-post counts. Page status, enabled Next, disabled Previous and Copy post 1/2/3 are clear. Complete-result Copy/Save and raw JSON continue below the result viewport and are not visually verified here. The fixed Run footer remains unobstructed."
+    }
+  ],
+  "limitations": [
+    "One retained light-theme view per tool; lower options and scrolled-away result content are not reviewed.",
+    "Thread pages 2\u20134, complete-result Copy/Save, raw JSON and long-post scrolling are outside this capture.",
+    "Screenshots establish appearance, not divider dragging, keyboard focus, clipboard or export behavior. Native Run and output checks are reported separately by the supplied harness report.",
+    "Inputs/options were API-populated. This review does not establish native field editing, every utility, Android, an installed release or human acceptance."
+  ]
+}

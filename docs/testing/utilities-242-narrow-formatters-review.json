@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-11T01:32:57.531008+00:00",
+  "status": "scoped_visual_pass",
+  "reviewer": "interleave_engine assistant; direct inspection of each listed image",
+  "manifest": {
+    "path": "artifacts/utilities-242-visual/manifest.json",
+    "sha256": "cc195af07e8a5bb1d35a58a8ddc96e49c98cbdea4bc8302fee736832985617e1"
+  },
+  "test_executable_sha256": "18e55403a2fc78a445e86707cce04b1f02c97118d9104b6e96eec9cf93522f64",
+  "source_sha256": {
+    "Cargo.lock": "927e838b5d6a5fea85db725c1a73c22d3a55960714f60cb1fc794f7fda10b6a4",
+    "Cargo.toml": "d75d4be71e7a0e48d8f09da2e82f9e7ed8c38b896a285e5312031b8d19b7df63",
+    "DESIGN.md": "a9f7b9807c6fe676fc8d77ade7689068407aeee961241f757a4cc79a06e5e5d9",
+    "crates/local-tools/src/lib.rs": "a3cf37c3a22f53d7d2c4bd3fb179e95440036daa74df6ced4a5ee6332c30793a",
+    "crates/local-tools/src/numbers.rs": "b6ef89ff21c378e6a8866403bd14e0d2a3d6d5b02f81988f56396b8d7ad577de",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "2ba2b1a924927d1fbcdb5ad875e28e3cdb4e27929b28ca1a3bf2b7a32b11fa3e",
+    "src/utilities_dashboard.rs": "a236147a4f3d836c4108d7a6eb5b862fecaf6e0f1b6283591e76990152aecc7d",
+    "src/utilities_form_style.rs": "c47724743d13a659ed0d6078c65f94a34e9c58357f4be8adaaaee0427c1b6152",
+    "src/utilities_forms_tests.rs": "6286dc874123e2a38946e1b2105692c28384f619f3ef97fac9bca447c89a5fe8",
+    "src/utilities_forms_visual_tests.rs": "7f75086ebb5d946e07662587bd4c983a1b9826d14997eee4c6b72136bef2b8da",
+    "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+    "src/utilities_tests.rs": "2e49335d434007718a23cc8a5f1ba5f636353aaa2bde55858bc969b4c3333479"
+  },
+  "tools": [
+    "caption-formatter",
+    "hashtag-formatter",
+    "line-break-formatter"
+  ],
+  "profile": "narrow-dark",
+  "reviewed_file_count": 14,
+  "distinct_file_hash_count": 13,
+  "findings": [
+    "No blocking typography, horizontal clipping or action-placement issue found in these captures.",
+    "All listed screenshots were opened individually, including duplicate output content between the caption and line-break aliases.",
+    "Titles and labels use readable hierarchy; option controls share aligned widths. Run remains in its own fixed footer across scrolling.",
+    "Some top/bottom controls are clipped at expected scroll boundaries; subsequent field anchors show those controls.",
+    "Caption and line-break result views are partial internally scrolled output, not evidence that the entire result is simultaneously visible."
+  ],
+  "limitations": [
+    "Synthetic egui/WGPU fixture screenshots, not native OS input or phone-device validation.",
+    "Only these three tools in this one narrow-dark profile were inspected here; no claim of all 242 tools or all options.",
+    "Closed choice controls were inspected; dropdown-open states, editing, errors, keyboard navigation and screen-reader behavior are not visually verified.",
+    "Visible Copy/Save/Import actions do not prove native clipboard or file-picker operation.",
+    "Complete output correctness derives from separate fixture checks; this visual review does not replace them.",
+    "No release, installer, security-audit or accepted-count promotion is implied."
+  ],
+  "images": [
+    {
+      "tool": "caption-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-caption-formatter-00.png",
+      "sha256": "1953485fb31108e0fc44f91d8226a5638955d28f4b3ae9fb36bb82b987e63ce3",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "form-top"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Tool title and short description fit the width without horizontal clipping; input label/editor and Import text file action are readable.",
+        "Top actions wrap Reset onto its own row; fixed Run footer stays fully visible. Lower options require scrolling."
+      ]
+    },
+    {
+      "tool": "caption-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-caption-formatter-01.png",
+      "sha256": "104da27eb791d427740f4cceda23b947c52087fda350cb634e124424b5419c63",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "primary-input"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Input label, sample text and Import text file action are readable, with consistent aligned left edges.",
+        "Controls partly cut by the bottom form viewport are visible in later field captures; Run footer remains separate."
+      ]
+    },
+    {
+      "tool": "caption-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-caption-formatter-02.png",
+      "sha256": "0e373e700f7061f1806d5538adf4e321884ce09f90738503eaa4d02b5fd04f8e",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "field:trim_lines"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Trim, Collapse extra spaces and Move hashtags controls are readable and aligned; the separator control is partly clipped at this scroll position and fully shown in the following capture.",
+        "Run tool remains fully visible, with no overlap into the actual form viewport."
+      ]
+    },
+    {
+      "tool": "caption-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-caption-formatter-03.png",
+      "sha256": "d38dad2754a57dfc554698132b361e3ee8e025ee70420910563a770f424a5fdf",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "field:separator",
+        "run-action"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Lower options including Hashtag separator are fully visible; labels and chosen values fit without horizontal clipping.",
+        "Empty result guidance is readable above the fixed Run footer; an earlier control is naturally clipped at the top scroll boundary."
+      ]
+    },
+    {
+      "tool": "caption-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-caption-formatter-05.png",
+      "sha256": "093629f331e8e51fa2020780786128695300d114e9aac401933106ab4763999c",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Copy result and Save result are fully visible above the bounded result editor; Run tool remains visible in the fixed footer.",
+        "The result editor is scrolled internally: its first visible line is partly clipped/faded, followed by dots and accented hashtags. Full output start is not visually established; this matches the manifest partial-result scope."
+      ]
+    },
+    {
+      "tool": "hashtag-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-hashtag-formatter-00.png",
+      "sha256": "ae34e89b7ff1ed50090926caab22cc0b13dcd142bc9e3d0ec3eed663f83bc438",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "form-top"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Tool title and short description fit the width without horizontal clipping; input label/editor and Import text file action are readable.",
+        "Top actions wrap Reset onto its own row; fixed Run footer stays fully visible. Lower options require scrolling."
+      ]
+    },
+    {
+      "tool": "hashtag-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-hashtag-formatter-01.png",
+      "sha256": "00d694aaa84d1bea8812086008f16614627bbb3594179cdf48784a83d91aff07",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "primary-input"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Input label, sample text and Import text file action are readable, with consistent aligned left edges.",
+        "Controls partly cut by the bottom form viewport are visible in later field captures; Run footer remains separate."
+      ]
+    },
+    {
+      "tool": "hashtag-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-hashtag-formatter-02.png",
+      "sha256": "5c9d763834f605e8267aff635eda48ac5c7e32f3d229ab9265ab76e451000ee9",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "field:max_tags",
+        "run-action"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Letter case, Maximum hashtags, Sort A–Z and Output layout controls are fully readable in the option view.",
+        "Controls align to the same width; Run tool remains fully visible."
+      ]
+    },
+    {
+      "tool": "hashtag-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-hashtag-formatter-04.png",
+      "sha256": "23454b29470e6cbd511278a7941617a6a8e2e2b025ec718dca57354a45222ff4",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Copy result and Save result are fully visible above the bounded result editor; Run tool remains visible in the fixed footer.",
+        "The short fixture result wraps into two readable lines within the editor without horizontal clipping."
+      ]
+    },
+    {
+      "tool": "line-break-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-line-break-formatter-00.png",
+      "sha256": "6727b62e82c13a29ea7902dfdec858aa1e330c4cd5fa18c626b2914d094ba19d",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "form-top"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Tool title and short description fit the width without horizontal clipping; input label/editor and Import text file action are readable.",
+        "Top actions wrap Reset onto its own row; fixed Run footer stays fully visible. Lower options require scrolling."
+      ]
+    },
+    {
+      "tool": "line-break-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-line-break-formatter-01.png",
+      "sha256": "fdca912eb4828c671514582ef4ae08e6419de0ad53ac5180c9dee80e3a6d7ccc",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "primary-input"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Input label, sample text and Import text file action are readable, with consistent aligned left edges.",
+        "Controls partly cut by the bottom form viewport are visible in later field captures; Run footer remains separate."
+      ]
+    },
+    {
+      "tool": "line-break-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-line-break-formatter-02.png",
+      "sha256": "043e1434b9c56dfd9e7908f976d25f39f91473b022dab8823bfcdc4345b48f59",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "field:trim_lines"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Trim, Collapse extra spaces and Move hashtags controls are readable and aligned; the separator control is partly clipped at this scroll position and fully shown in the following capture.",
+        "Run tool remains fully visible, with no overlap into the actual form viewport."
+      ]
+    },
+    {
+      "tool": "line-break-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-line-break-formatter-03.png",
+      "sha256": "8020ef893ba345a16136827b18fd31ea854e6dfb63beb6d353ca27683202e8dc",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "field:separator",
+        "run-action"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Lower options including Hashtag separator are fully visible; labels and chosen values fit without horizontal clipping.",
+        "Empty result guidance is readable above the fixed Run footer; an earlier control is naturally clipped at the top scroll boundary."
+      ]
+    },
+    {
+      "tool": "line-break-formatter",
+      "profile": "narrow-dark",
+      "path": "artifacts/utilities-242-visual/narrow-dark-line-break-formatter-05.png",
+      "sha256": "093629f331e8e51fa2020780786128695300d114e9aac401933106ab4763999c",
+      "width": 450,
+      "height": 800,
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "individually opened with view_image",
+      "status": "scoped_visual_pass",
+      "findings": [
+        "Copy result and Save result are fully visible above the bounded result editor; Run tool remains visible in the fixed footer.",
+        "The result editor is scrolled internally: its first visible line is partly clipped/faded, followed by dots and accented hashtags. Full output start is not visually established; this matches the manifest partial-result scope."
+      ]
+    }
+  ]
+}

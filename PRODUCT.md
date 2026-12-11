@@ -19,7 +19,7 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings **238 registered native Rust operations** into the shared app.
+Utilities brings **242 registered native Rust operations** into the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
 design, security and privacy, and business arithmetic. Its tool-library overview
 has readable category cards, brief summaries and registry-derived counts. A
@@ -37,10 +37,10 @@ switching tools, with confirmation before reset or replacement. Only favorites
 and recent tool IDs enter preferences; inputs, outputs and secrets do not.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**. Forty additional Utilities are registered source candidates.
+(202/548)**. Forty-four additional Utilities are registered source candidates.
 The preceding four-helper batch provides calendar age, English currency wording with Indian
 grouping, clock/duration arithmetic and supplied-rate tax. Their [core/UI/GPU checks and Mac debug build](docs/testing/utilities-236-integration-receipt.json) passed; native/export/package validation remains pending. Currency wording has a prominent wrapped phrase and a **Copy words** action alongside complete JSON export.
-The two newest Text candidates extract CommonMark links/images/reference definitions
+The preceding two Text candidates extract CommonMark links/images/reference definitions
 or HTML plain text with entity decoding and optional image alt text. Both are
 local, bounded text transformations; they never open extracted destinations or
 execute markup. Their final locked, offline core run passed 190 unit and 11 integration
@@ -48,11 +48,40 @@ tests, including 40 new goldens and nine rejection cases after the HTML safety
 checks. Final focused host checks passed 78 tests; four GPU cases and 12 reviewed
 images cover both new forms. The rebuilt Mac debug app passed all 443 runtime
 cases across 238 tools. Two native Run clicks passed with API-populated inputs
-and both captures reviewed. Native field editing/import-export, packaging and the
-security audit remain separate gates; see the [markup validation record](docs/testing/utilities-markup-validation.json).
+and both captures reviewed. A later [native file follow-up](docs/testing/utilities-markup-files-validation.json)
+passed eight scoped import/cancel/export/reopen checks on that 238-tool binary.
+File integrity passed, but the harness disabled system fonts and showed a missing
+emoji glyph; this is not complete Unicode visual acceptance. Broader native
+editing, packaging and audit remain separate gates.
+The newest four Text candidates format captions, protect line breaks, clean
+hashtags and split numbered threads. Caption Formatter and Line Break Formatter
+share the same formatting engine. Hashtags expose case, sorting and maximum
+count; thread results expose complete per-post text and actual budget counts.
+Threads/Bluesky composer limits are not a guarantee of publishing-API validity.
+The [social contracts](docs/testing/social-tools-contract.md) and
+[70 positive/14 negative fixtures](docs/testing/utilities-social-tools.json) passed
+in the latest core run: **209 unit and 15 integration tests**, including 19 Social
+unit tests. The host suite passed **86 tests, two ignored**, including every
+242-tool desktop/narrow form. Three final focused workflow/visibility checks passed
+using the recovered linked test executable after a Cargo storage-guard interruption;
+this was not a successful Cargo run. They cover short/long post visibility at
+960/360-point widths and exact Copy. The [final GPU review](docs/testing/utilities-242-final-render-review.json)
+covers 12 cases across six tools in light/narrow-dark: 38 retained images, 36
+byte-identical to prior reviewed frames and two corrected thread images reviewed
+individually. Post text is visible and the singular count is corrected. The corpus has
+**20 catalogues, 513 positive cases and 242 IDs**. Quick verification and the Mac
+development build passed (SHA-256 `d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38`),
+as did all 513 runtime fixtures. Scoped native checks passed six Run clicks:
+four Social tools, one Unicode thread and one dashboard-launched Uppercase run.
+Category/search/open/return navigation passed. Four Social, six dashboard and
+one Unicode screenshot were reviewed. The joined woman-technologist emoji renders
+as separate monochrome components despite correct bytes/counts; full Unicode
+shaping is not established. Native field editing/file panels, a current DMG,
+release validation and audit remain pending; see [batch evidence](docs/testing/utilities-social-validation.json).
+Earlier 238-tool tests remain historical evidence.
 The 236-tool results above remain evidence for that earlier snapshot only.
-Earlier core, scoped native and file-panel results do not establish native
-acceptance of the new dashboard or every tool option. This source description
+The scoped native checks do not establish acceptance of every dashboard path
+or tool option. This source description
 is not a newly delivered installer/APK or a feature-parity claim. The
 [Utilities catalogue](docs/UTILITIES.md) records options, processing limits and
 current test evidence; platform and physical-device validation remain separate

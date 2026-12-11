@@ -12,6 +12,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     for source in [
         include_str!("../docs/testing/utilities-everyday-helpers.json"),
         include_str!("../docs/testing/utilities-markup-tools.json"),
+        include_str!("../docs/testing/utilities-social-tools.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -45,7 +46,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        238,
+        242,
         "update explicit form coverage with each registration batch"
     );
     cases

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "status": "passed_scoped_visual_review",
+  "review_kind": "Agent visual inspection, not user acceptance",
+  "manifest": {
+    "path": "artifacts/utilities-242-visual-final/manifest.json",
+    "sha256": "e60f98b63da38939c5ec86d81f0d341a1fede1c3f26e07833c4d9c4143d3335d"
+  },
+  "test_executable_sha256": "ad666a7477ce1f8c17b6aeb9345352926ab94f498d2c426c4f1e828f9f23802c",
+  "rendered_cases": 12,
+  "retained_images": 38,
+  "unchanged_reviewed_images": 36,
+  "comparison": {
+    "path": "artifacts/utilities-social-verification/final-render-comparison.json",
+    "sha256": "143a5ec2e7e342f7152af33d9edb8309193751ca4c62114b15f18d63dcd17f6d"
+  },
+  "prior_reviews": [
+    {
+      "path": "docs/testing/utilities-242-light-review.json",
+      "sha256": "1c4a151d1f9723d11c6e8b6e2fb3032f6893bb38829a46b949da7200e3ac1dd1"
+    },
+    {
+      "path": "docs/testing/utilities-242-narrow-formatters-review.json",
+      "sha256": "e95ea30cdfebe83f87d85c120c96adf9efb93d540c4b9efc4fac21935efd25b6"
+    },
+    {
+      "path": "docs/testing/utilities-242-narrow-results-review.json",
+      "sha256": "42a6a7e23aa32c76dcefa2996232e0cd50c0c95bef55dbc728a315330c02dfda"
+    }
+  ],
+  "changed_images": [
+    {
+      "file": "desktop-light-thread-splitter-03.png",
+      "sha256": "740c705e4bdf381a530eece0e9c5b63e15afdfada7b921ce4a410d04fdafdc26",
+      "identical_to_prior_reviewed_image": false,
+      "review": "Opened individually with view_image. Actual Hello post text is visible between count and Copy post 1; singular count corrected. Copy/Save, raw JSON preview and fixed Run footer fit without overlap.",
+      "status": "passed_scoped"
+    },
+    {
+      "file": "narrow-dark-thread-splitter-04.png",
+      "sha256": "13c0b86bebacfe047fdfa37ed3ce323d43c28640b456d50a2eb4ceb7909aa2d6",
+      "identical_to_prior_reviewed_image": false,
+      "review": "Opened individually with view_image. Actual Hello post text is visible between count and Copy post 1; singular count corrected. Copy/Save, raw JSON preview and fixed Run footer fit without overlap.",
+      "status": "passed_scoped"
+    }
+  ],
+  "limitations": [
+    "36 byte-identical frames retain the prior per-image review scope, including partially scrolled output previews.",
+    "Six tools in desktop-light and narrow-dark, not every utility or all option combinations.",
+    "GPU captures do not establish native OS input, wide result-pane appearance, file pickers or packaged release acceptance."
+  ]
+}

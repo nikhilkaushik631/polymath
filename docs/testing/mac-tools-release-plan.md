@@ -6,16 +6,32 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 
 ## Scope and acceptance
 
-The [tracker](../TOOLS_PROGRESS.md) records **202 implemented, core/focused-tested
-tools**: 198 Utilities and four PDF tools. The PDF batch has 123 focused tests
-and scoped Mac native acceptance. Representative Utilities checks cover selected
-forms; neither record establishes all-option or all-platform acceptance.
-Front/back PDF interleaving has 30 passing focused tests and is not counted until
-native acceptance. The current source registers **236 Utilities tools**: the 198
-baseline plus eight Design generators, six text codecs, seven Business
-calculators, seven supplied-rate calculators, six request/URL tools and four
-everyday helpers. These **38 candidate Utilities tools** remain outside the
-accepted **202/548** baseline.
+The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
+198 Utilities and four PDF operations. Current source registers **242 Utilities**,
+including **44 additional source candidates**, plus 27 separately tracked image
+tasks. Front/back PDF interleaving remains a candidate with 30 focused tests.
+No registration or headless pass alone promotes a tool to packaged acceptance.
+
+The latest [Social and shared UI receipt](utilities-social-validation.json)
+records 209 core unit tests, 15 integration tests and 86 host UI tests, including
+242-form execution sweeps in desktop and narrow layouts. The catalogue contains
+20 fixture sets, 513 positive cases and 242 IDs. GPU inspection found a collapsed
+thread-post preview; the fix passed three focused checks and a reviewed 12-case
+GPU rerun. The Mac debug candidate built successfully and passed all 513 runtime
+fixtures, five native Social Run actions and a dashboard search/open/run/return
+workflow. Four form and six dashboard Mac captures were reviewed. The Unicode
+fixture preserves bytes/counts but displays joined emoji as separate monochrome
+components. See the [dashboard review](utilities-242-dashboard-review.json).
+These checks are bound to their recorded snapshots; final package acceptance
+and the post-release-build security audit remain pending.
+
+The [markup file-panel follow-up](utilities-markup-files-validation.json)
+records eight substantive native import/cancel/export/reopen checks on the prior
+238-tool binary. It retains the missing-emoji-glyph limitation under disabled
+system fonts. It does not establish file-panel acceptance for the new binary.
+
+The following earlier receipts are historical evidence, not current registry
+counts or final release acceptance.
 
 The [236-tool integration receipt](utilities-236-integration-receipt.json)
 records **167 core unit tests, nine integration tests, 67 focused UI checks,
@@ -96,7 +112,7 @@ on the final release candidate. No new installer is available from this plan.
    backs, unequal-count policies, invalid/bounded input, cancellation, unchanged
    sources and saved-output reopening. Review its light/dark native UI and actual
    file-picker/save behavior. Record fixtures, binary hashes and limitations.
-2. Retain current 236-tool core/UI/build evidence, the scoped PDF refinement
+2. Retain current 242-tool source/core/UI evidence and historical build evidence, the scoped PDF refinement
    receipt and historical receipts/failures without changing their source scope.
    Complete Design input workflows and validate HTML source-first preview,
    embedded packages, saved edits, local assets, slide fit, document scrolling,

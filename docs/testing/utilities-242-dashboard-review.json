@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "status": "passed_scoped_agent_review",
+  "native_report": {
+    "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/report.json",
+    "sha256": "4c451535828baf9d47602a7b7cac6fade5b83c9263449ec12219308f6568c294"
+  },
+  "binary_sha256": "d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38",
+  "native_workflow": "Category selection, search typing, opening Uppercase, native Run, return to filtered results; output/extension/unsaved retained. Input supplied by candidate API.",
+  "images": [
+    {
+      "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/desktop-light.png",
+      "sha256": "a74c8b6e3bf4e4aeff923e3aeb2f6bd9127a487ee78002f28041ebe613540bd7",
+      "bounds": {
+        "Width": 1280,
+        "X": 80,
+        "Y": 80,
+        "Height": 932
+      },
+      "review": "Individually opened with view_image",
+      "finding": "Title/search band, seven equal-height category cards and single navigation rail are readable without overlap."
+    },
+    {
+      "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/desktop-dark.png",
+      "sha256": "18f49ac8653e7be54ffb7f80dcc1e80250b340f81020b40cf094575f59d299b5",
+      "bounds": {
+        "Height": 932,
+        "Y": 80,
+        "X": 80,
+        "Width": 1280
+      },
+      "review": "Individually opened with view_image",
+      "finding": "Title/search band, seven equal-height category cards and single navigation rail are readable without overlap."
+    },
+    {
+      "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/narrow-request-light.png",
+      "sha256": "c5548eb12c83980aedc1492055951cdf4fee7d653992400132600197ca687207",
+      "bounds": {
+        "Width": 980,
+        "Height": 682,
+        "X": 80,
+        "Y": 80
+      },
+      "review": "Individually opened with view_image",
+      "finding": "Single-column category cards and full search field fit; lower categories and media destinations require scrolling. Native minimum constrained the requested narrow size."
+    },
+    {
+      "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/narrow-request-dark.png",
+      "sha256": "577e1d8c8f363748dced48598d80bbac8c59d3df2dc0325558cb074567749b5e",
+      "bounds": {
+        "X": 80,
+        "Width": 980,
+        "Height": 682,
+        "Y": 80
+      },
+      "review": "Individually opened with view_image",
+      "finding": "Single-column category cards and full search field fit; lower categories and media destinations require scrolling. Native minimum constrained the requested narrow size."
+    },
+    {
+      "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/category-search.png",
+      "sha256": "5d69c1f6cef5d1c0085621c042fd8eb708c4fba0c39630c4e58527fce041517a",
+      "bounds": {
+        "Height": 894,
+        "X": 80,
+        "Width": 1280,
+        "Y": 80
+      },
+      "review": "Individually opened with view_image",
+      "finding": "Search, category heading, tool cards and sidebar align; retained query and Recently used state are visible."
+    },
+    {
+      "path": "artifacts/utilities-242-dashboard-native/run-442hidy5/return-preserves-search.png",
+      "sha256": "3d85368e9a7b598dc71dcc2f1a1640f715dfd7e67c7f5eb3dd051a89b39162dd",
+      "bounds": {
+        "X": 80,
+        "Width": 1280,
+        "Height": 894,
+        "Y": 80
+      },
+      "review": "Individually opened with view_image",
+      "finding": "Search, category heading, tool cards and sidebar align; retained query and Recently used state are visible."
+    }
+  ],
+  "limitations": [
+    "Six native captures only; not all category lists, option menus or scroll states.",
+    "Native narrow captures are980x682;360-point layout is covered by the separate egui harness/GPU scope, not Mac window captures.",
+    "No clipboard, file panels, Android, Windows or release package acceptance."
+  ]
+}

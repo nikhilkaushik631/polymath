@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "status": "native_file_workflows_passed_with_visual_font_limitation",
+  "scope": "Two synthetic Mac Utilities file workflows on a debug source candidate. Native file panels and guarded input, no clipboard. No release/Android acceptance promotion.",
+  "binary_sha256": "2e6225c4f68918b5302a4900fec09f12d5d20618d02b3a7a9dec1add986baab8",
+  "harness_sha256": "2bfe021606d8d20f906bdd0e46f5cc22c1eebf216ea27688ed0bb10edc482506",
+  "substantive_checks_passed": 8,
+  "additional_confirmation_checks": 6,
+  "method": {
+    "independent_initial_goldens": "HTML compares exact UTF-8 plain bytes including decomposed accent, emoji and line breaks; Markdown compares complete independent JSON semantics including UTF-8 byte spans, then exports the complete worker serialization byte-for-byte.",
+    "reopen": "The exported UTF-8 file is imported into Base64 Encoder and compared with Python base64.b64encode(expected). This injective encoding avoids assuming the original markup transform is idempotent.",
+    "cancel": "Cancel must preserve the existing result and rerun-equivalent output. This does not independently prove byte-exact preservation of a non-injectively transformed input.",
+    "input_guards": "Explicit owned-process activation only. Captures preserve focus. Matching OCR control must be unique; two captures must agree on window ID/title/bounds/scale and control center within1 native point. Only in-window scroll movement can wait, at most3 read-only pairs/10seconds; changed window geometry aborts. No posted click is retried."
+  },
+  "prior_failures": [
+    {
+      "report": "artifacts/utilities-markup-files/run-6f9k68oo/report.json",
+      "finding": "Initial Markdown import/export passed; reopening timed out waiting for Open panel. Cause was not established in that original receipt."
+    },
+    {
+      "report": "artifacts/utilities-markup-files/run-9_hn6h7_/report.json",
+      "finding": "New guard refused a click after scroll content moved within unchanged window bounds. Retained before/after captures demonstrate settling motion."
+    }
+  ],
+  "fix_evidence": "Both final runs recorded two read-only stabilization events and nine stable control checks before completing all four substantive checks. This supports stale scroll-layout targeting as the earlier harness failure mechanism; no app fix was made.",
+  "runs": [
+    {
+      "tool": "markdown-link-extractor",
+      "report": "artifacts/utilities-markup-files/run-xwm9s3zu/report.json",
+      "report_sha256": "3b21a5de1c3030295feed81abfe10c8db5987930858df345894c399d1e08ee9b",
+      "binary_sha256": "2e6225c4f68918b5302a4900fec09f12d5d20618d02b3a7a9dec1add986baab8",
+      "harness_sha256": "2bfe021606d8d20f906bdd0e46f5cc22c1eebf216ea27688ed0bb10edc482506",
+      "harness_archive": "artifacts/utilities-markup-files/run-xwm9s3zu/harness.py",
+      "status": "passed",
+      "substantive_checks": [
+        "native-import-cancel-preserves-result-and-rerun-equivalence",
+        "native-import-and-run",
+        "native-export-exact-utf8",
+        "native-reopen-integrity-and-source-unchanged"
+      ],
+      "substantive_check_count": 4,
+      "additional_confirmation_checks": 3,
+      "unchanged_window_control_checks": 9,
+      "read_only_stabilization_events": [
+        {
+          "label": "Import text file",
+          "observation": 1,
+          "before": [
+            572.25,
+            556.5
+          ],
+          "after": [
+            572.25,
+            534.5
+          ],
+          "inputPosted": false
+        },
+        {
+          "label": "Choose replacement file",
+          "observation": 1,
+          "before": [
+            796.75,
+            645.5
+          ],
+          "after": [
+            796.75,
+            619.0000000000001
+          ],
+          "inputPosted": false
+        }
+      ],
+      "source": {
+        "path": "artifacts/utilities-markup-files/run-xwm9s3zu/synthetic-source-run-xwm9s3zu.txt",
+        "bytes": 41,
+        "sha256": "4ff93da95f8babadbf5a79b8f84e4ca0b17f86500fcd392256e0f19906c6821e",
+        "independently_rechecked_unchanged": true
+      },
+      "export": {
+        "path": "artifacts/utilities-markup-files/run-xwm9s3zu/markdown-link-extractor.json",
+        "bytes": 320,
+        "sha256": "fec4432f8dbc8e51ee45ade3070912dff2503d3731ab4e8c27e8821a09ed765c",
+        "independent_expected_content_rechecked": true
+      },
+      "images": [
+        {
+          "path": "artifacts/utilities-markup-files/run-xwm9s3zu/imported-result.png",
+          "sha256": "27ee7ff214da1df6a2e10d584754724e8c1df1cb10c8de5169ed9fd4ad07f763",
+          "review": "Individually viewed with view_image",
+          "finding": "Source and count/label/destination overview are visible beside the full small JSON fixture. Copy/Save fit. Puzzle-piece emoji is rendered as missing-glyph boxes/NO GLYPH under the font-disabled native test environment."
+        },
+        {
+          "path": "artifacts/utilities-markup-files/run-xwm9s3zu/reopened-result.png",
+          "sha256": "e32e99e2bfd1e8927d7194e5ddf41925ae194992b1ca534cd37d86e50617ba08",
+          "review": "Individually viewed with view_image",
+          "finding": "Base64 Encoder shows the reopened JSON input and a wrapped Base64 result with reachable Copy/Save; this is an integrity check, not a second Markdown rendering. Input preview is partially scrolled; emoji glyph is missing."
+        }
+      ]
+    },
+    {
+      "tool": "strip-html-tags",
+      "report": "artifacts/utilities-markup-files/run-kdkkk4gj/report.json",
+      "report_sha256": "3527db88db8ec49eb99be933b5dbb1dbfdf771f3fca4874b1d0c9c8cd5237dd7",
+      "binary_sha256": "2e6225c4f68918b5302a4900fec09f12d5d20618d02b3a7a9dec1add986baab8",
+      "harness_sha256": "2bfe021606d8d20f906bdd0e46f5cc22c1eebf216ea27688ed0bb10edc482506",
+      "harness_archive": "artifacts/utilities-markup-files/run-kdkkk4gj/harness.py",
+      "status": "passed",
+      "substantive_checks": [
+        "native-import-cancel-preserves-result-and-rerun-equivalence",
+        "native-import-and-run",
+        "native-export-exact-utf8",
+        "native-reopen-integrity-and-source-unchanged"
+      ],
+      "substantive_check_count": 4,
+      "additional_confirmation_checks": 3,
+      "unchanged_window_control_checks": 9,
+      "read_only_stabilization_events": [
+        {
+          "label": "Import text file",
+          "observation": 1,
+          "before": [
+            572.25,
+            559.5
+          ],
+          "after": [
+            572.25,
+            534.5
+          ],
+          "inputPosted": false
+        },
+        {
+          "label": "Choose replacement file",
+          "observation": 1,
+          "before": [
+            796.75,
+            644.0
+          ],
+          "after": [
+            796.75,
+            619.0000000000001
+          ],
+          "inputPosted": false
+        }
+      ],
+      "source": {
+        "path": "artifacts/utilities-markup-files/run-kdkkk4gj/synthetic-source-run-kdkkk4gj.txt",
+        "bytes": 40,
+        "sha256": "4679c255ab8ff6cab809633dfbf40fb68b3960905a7576dbf2a1cbe468a676f9",
+        "independently_rechecked_unchanged": true
+      },
+      "export": {
+        "path": "artifacts/utilities-markup-files/run-kdkkk4gj/strip-html-tags.txt",
+        "bytes": 24,
+        "sha256": "019f42e5a4fb30c77df1953e73d1a50d871936a98ac5f30a683cfb5961ebf165",
+        "independent_expected_content_rechecked": true
+      },
+      "images": [
+        {
+          "path": "artifacts/utilities-markup-files/run-kdkkk4gj/imported-result.png",
+          "sha256": "2e4ddb6fa241b47bd3462480759b7f70825ac83f31f8763d28ace3e0bc12fc0e",
+          "review": "Individually viewed with view_image",
+          "finding": "Monospace HTML source and proportional three-line plain result are visible side by side; actions fit. Accented text is legible; puzzle-piece emoji is a missing glyph under the font-disabled test environment."
+        },
+        {
+          "path": "artifacts/utilities-markup-files/run-kdkkk4gj/reopened-result.png",
+          "sha256": "547f09ba4e583a197aaf3f1a64feaf4b73672e54c874d6049cbfdc023da583b4",
+          "review": "Individually viewed with view_image",
+          "finding": "Base64 Encoder shows the reopened three-line plain text and its short encoding. This verifies the byte-reopen workflow, not HTML rendering; emoji remains visually unavailable."
+        }
+      ]
+    }
+  ],
+  "visual_limits": [
+    "All four requested final PNGs were individually reviewed; controls/result surfaces fit the desktop layout without observed overlap.",
+    "The harness explicitly sets PDFCRAFT_SYSTEM_FONTS=0. Synthetic puzzle-piece emoji appears as missing-glyph boxes/NO GLYPH. File/JSON integrity passed; complete Unicode visual rendering did not.",
+    "Reopened screenshots show Base64 output, not re-rendered Markdown/HTML. Native menu option variants, dark/narrow layout, arbitrary files and other tools were not covered."
+  ],
+  "publication_limits": [
+    "No DMG/APK or installed-app update claim.",
+    "Accepted baseline remains202/548; this receipt records scoped source-candidate evidence only."
+  ],
+  "source_changes": "Documentation only for this review."
+}

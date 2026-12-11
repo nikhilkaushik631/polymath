@@ -659,3 +659,65 @@ fn narrow_header_wraps_whole_actions_without_expanding_parameter_width() {
         );
     }
 }
+
+#[test]
+fn standard_result_controls_keep_identity_after_copy_notice_and_layout_resize() {
+    let mut harness = fixture(360.0, 640.0, false, false);
+    harness.state_mut().utilities.select("uppercase").unwrap();
+    harness
+        .state_mut()
+        .utilities
+        .set_input("Keep this result".into(), Parameters::new())
+        .unwrap();
+    harness.run_steps(3);
+    harness
+        .get_by_role_and_label(Role::Button, "Run tool")
+        .click();
+    harness.run_steps(1);
+    finish_job(&mut harness);
+    visible_control(&mut harness, Role::Button, "Copy result");
+    let copy_id = harness
+        .get_by_role_and_label(Role::Button, "Copy result")
+        .accesskit_node()
+        .id();
+    let save_id = harness
+        .get_by_role_and_label(Role::Button, "Save result")
+        .accesskit_node()
+        .id();
+    harness
+        .get_by_role_and_label(Role::Button, "Copy result")
+        .click();
+    harness.run_steps(5);
+    assert_eq!(
+        harness.state().utilities.sessions["uppercase"]
+            .note
+            .as_deref(),
+        Some("Result copied.")
+    );
+    for width in [360.0, 1280.0, 360.0] {
+        harness.set_size(vec2(width, 640.0));
+        harness.run_steps(4);
+        assert_eq!(
+            harness
+                .get_by_role_and_label(Role::Button, "Copy result")
+                .accesskit_node()
+                .id(),
+            copy_id
+        );
+        assert_eq!(
+            harness
+                .get_by_role_and_label(Role::Button, "Save result")
+                .accesskit_node()
+                .id(),
+            save_id
+        );
+        assert_eq!(
+            harness.state().utilities.sessions["uppercase"]
+                .output
+                .as_ref()
+                .unwrap()
+                .text,
+            "KEEP THIS RESULT"
+        );
+    }
+}
