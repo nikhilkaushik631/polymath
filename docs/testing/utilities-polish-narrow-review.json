@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "scope": "Manual visual inspection of every retained narrow-dark PNG in the current Utilities forms capture directory. Synthetic GPU output, not native Android or OS-input verification.",
+  "status": "reviewed_with_known_icon_warning",
+  "profile": {
+    "logical_viewport": [
+      360,
+      640
+    ],
+    "scale": 1.25,
+    "png_size": [
+      450,
+      800
+    ]
+  },
+  "unique_images_reviewed": 13,
+  "tools_reviewed": [
+    "amount-in-words",
+    "json-formatter",
+    "uppercase",
+    "url-parser"
+  ],
+  "count_note": "Task anticipated approximately14 images; actual file list contains13 unique narrow-dark PNGs. Reused manifest frames are not counted twice.",
+  "manifest": "artifacts/utilities-polish-visual/forms/manifest.json",
+  "manifest_sha256": "cc380cdf3047e58c3604c40677a16fa7bc02d0aa4693c4053e882c80ae517cc9",
+  "findings": [
+    {
+      "severity": "warning",
+      "issue": "All utilities shows a fallback square in these retained captures. Root has queued chevron-left replacement; these images do not verify that fix."
+    },
+    {
+      "severity": "minor",
+      "issue": "Top header and disclosure retain appreciable vertical space on narrow forms; lower options require scroll. Separate scrolled captures show the relevant controls and fixed Run footer without overlap."
+    }
+  ],
+  "limits": [
+    "Only4tools/13actualPNG reviewed, not all236 forms.",
+    "No native keyboard, touch, scrolling, clipboard, save/export, or Android build acceptance claimed.",
+    "Raw report captures may show only a scrolled segment; geometry/fixture checks are separate evidence.",
+    "No production source changed during review."
+  ],
+  "images": [
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-amount-in-words-00.png",
+      "sha256": "4fbbc099775e2512886722529e62a741fe13778a2d412763437d27bda4c1d3e1",
+      "tool": "amount-in-words",
+      "anchors": [
+        "form-top"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Header and amount/grouping inputs fit horizontally. Known fallback-square back icon. Currency field continues below fixed footer and is exposed in the next capture; header remains relatively tall.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": true
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-amount-in-words-01.png",
+      "sha256": "b0d239a463401ee937e419a6aecd86a66a8be0fb6b57f4cbf06356ca8ede3fd7",
+      "tool": "amount-in-words",
+      "anchors": [
+        "field:currency",
+        "run-action"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "All three option controls and empty-result guidance are readable; Run remains distinct and fixed. No field or label overlaps.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-amount-in-words-03.png",
+      "sha256": "3b6cb53e5b506cea28c0ba341cc263ff56d660f18dd7d239155021f4d5e57159",
+      "tool": "amount-in-words",
+      "anchors": [
+        "result-overview"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Words answer is prominent, left aligned and fully wraps within the result surface. Numeric details align; lower actions continue below the scroll viewport.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-amount-in-words-04.png",
+      "sha256": "d056a55601aed9e6d73cec6b76b7ec7d4fbb48c01199a73859926ba01f521cc3",
+      "tool": "amount-in-words",
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Full words phrase, Copy words, Copy result and Save result are visible. Whole buttons wrap to a separate row without split labels. Raw JSON viewport shows its lower portion, so this image does not prove the entire raw report is simultaneously visible.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-json-formatter-00.png",
+      "sha256": "1750a376373c2458f38de6caaa2a7623d4f187db1e11919064ede946346184e5",
+      "tool": "json-formatter",
+      "anchors": [
+        "form-top"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Title, JSON input and import action are readable and within margins. Known fallback-square back icon. Indentation begins below first fold and needs scrolling.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": true
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-json-formatter-01.png",
+      "sha256": "1e44dac8d717cac1c9c33642487f1b2d375b314949493414825b032a4e65b9b6",
+      "tool": "json-formatter",
+      "anchors": [
+        "primary-input",
+        "run-action"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Scrolled input and indentation choice remain aligned with consistent margins. Run footer stays fixed; no horizontal clipping.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-json-formatter-03.png",
+      "sha256": "1a8535e728f55d0d11d8fa69299041b15063ecb9b2b3a42991fb68ecbd441bce",
+      "tool": "json-formatter",
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Formatted JSON is clearly monospace and nested correctly. Copy/Save remain on one row and Use as input wraps as a whole control; output remains above the footer.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-uppercase-00.png",
+      "sha256": "4dede8dfa026fea58b0c5f259dc928b3be5c8f30f9fca2bff646bcdcb224c8b0",
+      "tool": "uppercase",
+      "anchors": [
+        "form-top"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Prose input uses readable text, preserving accented characters. Clear Input/Result hierarchy; known fallback-square back icon. Empty-result bottom is naturally beyond the current scroll viewport.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": true
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-uppercase-01.png",
+      "sha256": "0c3323d356d0dbc6d07b49982af66ad1f1aad366be5ec32a9ec015951f672d6f",
+      "tool": "uppercase",
+      "anchors": [
+        "primary-input",
+        "run-action"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Scrolled prose editor and complete empty-result guidance fit. Fixed Run action remains unobscured.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-uppercase-03.png",
+      "sha256": "7476c085200764e2a010febf80537703d9a1b8452bc32f479afdb811c670268b",
+      "tool": "uppercase",
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Uppercase accented output is legible and fully visible. Copy/Save and Use as input wrap coherently; no footer overlap.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-url-parser-00.png",
+      "sha256": "4cf79cac07d4d180d796b9f5abc88dffcc410df06e772293837c5625426e5a19",
+      "tool": "url-parser",
+      "anchors": [
+        "form-top"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Complete synthetic URL fits its single-line field; header, import and result surfaces are aligned. Known fallback-square back icon.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": true
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-url-parser-01.png",
+      "sha256": "c2423884f6bfa3b1b1c5308846c27f3f9a98b4e7dc4b9386026e73f3897af55c",
+      "tool": "url-parser",
+      "anchors": [
+        "primary-input",
+        "run-action"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Scrolled URL field and empty-result guidance remain readable within both side margins; no horizontal overflow.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/forms/narrow-dark-url-parser-03.png",
+      "sha256": "6cd0f11a11ded9ead19d8e11eba69b2ff6336bf3d866d484788d65e03f7b0284",
+      "tool": "url-parser",
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "reviewed_with": "view_image",
+      "finding": "Copy/Save labels remain single-line; JSON report has a bounded inner viewport showing lower entries. This screenshot alone does not prove every report line is visible at once.",
+      "layout_status": "no_blocking_layout_issue_observed",
+      "known_icon_warning": false
+    }
+  ],
+  "finalIconConfirmation": {
+    "status": "confirmed_in_final_native_captures",
+    "binarySha256": "93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb",
+    "evidence": "docs/testing/utilities-polish-design-light-review.json",
+    "note": "Earlier GPU screenshots remain unchanged historical captures; native Design captures show corrected chevron."
+  }
+}

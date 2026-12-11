@@ -1,6 +1,27 @@
 //! Stateless presentation hints. Drafts and complete results stay with Utilities.
 use super::*;
 
+/// Reuse the host's bundled weights without changing editor font definitions.
+pub(super) fn weighted(
+    ui: &egui::Ui,
+    text: impl Into<String>,
+    size: f32,
+    semibold: bool,
+) -> RichText {
+    let text = RichText::new(text).size(size);
+    if crate::home_fonts::ready(ui.ctx()) {
+        text.font(if semibold {
+            crate::home_fonts::heading(size)
+        } else {
+            crate::home_fonts::medium(size)
+        })
+    } else if semibold {
+        text.strong()
+    } else {
+        text
+    }
+}
+
 /// Shared form chrome; no tool state or generated values are changed here.
 pub(super) fn secondary_button(
     ui: &mut egui::Ui,
@@ -10,11 +31,14 @@ pub(super) fn secondary_button(
 ) -> egui::Response {
     let colors = ui_kit::chrome(dark);
     let response = ui.add(
-        egui::Button::new(RichText::new(label).color(colors.ink))
-            .fill(colors.surface)
-            .stroke(egui::Stroke::new(1.0, colors.line))
-            .corner_radius(6)
-            .min_size(vec2(0.0, if mobile { 48.0 } else { 36.0 })),
+        egui::Button::new(
+            weighted(ui, label, if mobile { 14.0 } else { 13.0 }, false).color(colors.ink),
+        )
+        .wrap_mode(egui::TextWrapMode::Extend)
+        .fill(colors.surface)
+        .stroke(egui::Stroke::new(1.0, colors.line))
+        .corner_radius(6)
+        .min_size(vec2(0.0, if mobile { 48.0 } else { 36.0 })),
     );
     input_outline(ui, &response, dark);
     response
@@ -26,20 +50,34 @@ pub(super) fn header_button(
     label: &str,
     dark: bool,
     mobile: bool,
+    enabled: bool,
 ) -> egui::Response {
     let colors = ui_kit::chrome(dark);
-    let response = ui.add(
-        egui::Button::new(
-            RichText::new(label)
-                .size(if mobile { 14.0 } else { 12.0 })
-                .color(colors.ink),
+    let icon = match label {
+        "All utilities" => "chevron-left",
+        "Add favorite" | "Remove favorite" => "star",
+        _ => "rotate-ccw",
+    };
+    let tint = if label == "Remove favorite" {
+        Workspace::Utilities.accent(dark)
+    } else {
+        colors.muted
+    };
+    let response = ui.add_enabled(
+        enabled,
+        egui::Button::image_and_text(
+            crate::icons::image(icon, 14.0, tint),
+            weighted(ui, label, if mobile { 14.0 } else { 12.0 }, false).color(tint),
         )
-        .fill(colors.surface)
-        .stroke(egui::Stroke::new(1.0, colors.line))
+        .wrap_mode(egui::TextWrapMode::Extend)
+        .fill(egui::Color32::TRANSPARENT)
+        .stroke(egui::Stroke::NONE)
         .corner_radius(6)
         .min_size(vec2(0.0, if mobile { 48.0 } else { 32.0 })),
     );
-    input_outline(ui, &response, dark);
+    if response.has_focus() {
+        input_outline(ui, &response, dark);
+    }
     response
 }
 
@@ -58,19 +96,17 @@ pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
     ui.horizontal_top(|ui| {
         let (rect, badge) = ui.allocate_exact_size(vec2(28.0, 28.0), egui::Sense::hover());
         badge.on_hover_text(category);
-        ui.painter().rect_filled(rect, 8, colors.hover);
+        ui.painter().rect_filled(
+            rect,
+            8,
+            Workspace::Utilities
+                .accent(dark)
+                .gamma_multiply(if dark { 0.16 } else { 0.08 }),
+        );
         crate::icons::paint(ui, rect, icon, 18.0, Workspace::Utilities.accent(dark));
         ui.add_space(4.0);
         ui.vertical(|ui| {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(tool.name)
-                        .size(20.0)
-                        .strong()
-                        .color(colors.ink),
-                )
-                .wrap(),
-            );
+            ui.add(egui::Label::new(weighted(ui, tool.name, 22.0, true).color(colors.ink)).wrap());
         });
     });
     let summary = tool
@@ -94,12 +130,28 @@ pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
 }
 
 pub(super) fn section_heading(ui: &mut egui::Ui, label: &str, dark: bool) -> egui::Response {
-    ui.label(
-        RichText::new(label)
-            .size(16.0)
-            .strong()
-            .color(ui_kit::chrome(dark).ink),
-    )
+    let colors = ui_kit::chrome(dark);
+    ui.horizontal(|ui| {
+        ui.add(crate::icons::image(
+            if label == "Result" {
+                "file-check"
+            } else {
+                "sliders-horizontal"
+            },
+            16.0,
+            Workspace::Utilities.accent(dark),
+        ));
+        ui.label(weighted(ui, label, 15.0, true).color(colors.ink))
+    })
+    .inner
+}
+
+pub(super) fn input_font(ui: &egui::Ui, tool: &Tool) -> egui::FontId {
+    if tool.category == "Text" {
+        egui::TextStyle::Body.resolve(ui.style())
+    } else {
+        egui::TextStyle::Monospace.resolve(ui.style())
+    }
 }
 
 pub(super) fn single_line_input(tool: &Tool) -> bool {

@@ -100,7 +100,6 @@ def main():
                 capture = subprocess.run([str(helper), str(proc.pid), "capture-window", str(shot), "Polymath — Utilities"],
                                          capture_output=True, text=True, timeout=20)
                 require(capture.returncode == 0 and shot.is_file(), "Own-window capture: " + key)
-                report["captures"].append({"path": str(shot.relative_to(out)), "sha256": digest(shot), "review": "pending"})
                 item = {"id": key, "status": "passed", "outputMatches": True, "nativePreview": native}
                 if tool == "css-blob-generator":
                     # Compare the displayed extent to the exact validated CSS
@@ -111,18 +110,35 @@ def main():
                     expected_height = float(re.search(r"height: ([0-9.]+)px", css)[1])
                     color = re.search(r"background: #([0-9a-f]{6})", css)[1]
                     expected_rgb = tuple(int(color[i:i+2], 16) for i in (0, 2, 4))
-                    with Image.open(shot) as im:
-                        rgb = ImageCms.profileToProfile(im,
-                            ImageCms.ImageCmsProfile(io.BytesIO(im.info["icc_profile"])),
-                            ImageCms.createProfile("sRGB"), outputMode="RGB") if im.info.get("icc_profile") else im.convert("RGB")
-                        mask = Image.new("1", rgb.size)
-                        mask.putdata([all(abs(c - e) <= 2 for c, e in zip(pixel, expected_rgb))
-                                      for pixel in rgb.get_flattened_data()])
-                        box = mask.getbbox()
-                    require(box is not None, "Blob was rendered")
+                    # Navigation completion may precede the first compositor frame.
+                    # Wait for actual pixels, preserving every blank observation.
+                    paint_until = time.monotonic() + 8
+                    attempt = 0
+                    while True:
+                        with Image.open(shot) as im:
+                            rgb = ImageCms.profileToProfile(im,
+                                ImageCms.ImageCmsProfile(io.BytesIO(im.info["icc_profile"])),
+                                ImageCms.createProfile("sRGB"), outputMode="RGB") if im.info.get("icc_profile") else im.convert("RGB")
+                            mask = Image.new("1", rgb.size)
+                            mask.putdata([all(abs(c - e) <= 2 for c, e in zip(pixel, expected_rgb))
+                                          for pixel in rgb.get_flattened_data()])
+                            box = mask.getbbox()
+                        report.setdefault("paintObservations", []).append({"id": key,
+                            "path": str(shot.relative_to(out)), "sha256": digest(shot),
+                            "blobPixelBounds": box})
+                        if box is not None:
+                            break
+                        require(time.monotonic() < paint_until, "Blob did not paint within eight seconds")
+                        time.sleep(.2)
+                        attempt += 1
+                        shot = out / (key + "-paint-" + str(attempt) + ".png")
+                        capture = subprocess.run([str(helper), str(proc.pid), "capture-window", str(shot), "Polymath — Utilities"],
+                                                 capture_output=True, text=True, timeout=20)
+                        require(capture.returncode == 0 and shot.is_file(), "Own-window paint capture: " + key)
                     width, height = box[2] - box[0], box[3] - box[1]
                     require(min(width, height) >= 40 and abs(width / height - expected_width / expected_height) <= .03, "Whole blob aspect ratio")
                     item["blobPixelBounds"] = box
+                report["captures"].append({"path": str(shot.relative_to(out)), "sha256": digest(shot), "review": "pending"})
                 report["checks"].append(item)
                 app.call("app.utilities.reset", {"id": tool})
                 until = time.monotonic() + 5

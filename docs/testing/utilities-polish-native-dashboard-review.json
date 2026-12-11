@@ -1,0 +1,53 @@
+{
+  "status": "captures-only",
+  "sourceReport": "artifacts/utilities-polish-native/run-92p7e3xr/report.json",
+  "sourceReportSha256": "edca9b90905a0219c269026a373f82550c9515424bc464465ee10e3dccb1d963",
+  "binarySha256": "93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb",
+  "nativeInteractionAccepted": false,
+  "findings": [
+    "All four captures individually inspected. Clear search, category cards and real Inter typography. No visible collisions.",
+    "Requested narrow native window is constrained by application minimum; this is not 320px native evidence."
+  ],
+  "captures": [
+    {
+      "file": "artifacts/utilities-polish-native/run-92p7e3xr/desktop-light.png",
+      "sha256": "d16cb9b4405939f2ad4af2a9cdba44c3f40890e73c512731e8499b46c81d9a0e",
+      "bounds": {
+        "Height": 932,
+        "Width": 1280,
+        "Y": 80,
+        "X": 80
+      }
+    },
+    {
+      "file": "artifacts/utilities-polish-native/run-92p7e3xr/desktop-dark.png",
+      "sha256": "5cd6e1f5c9a9771b9a9f3f495d9a3eb796b0292c367150a487a51053da1c2d71",
+      "bounds": {
+        "Width": 1280,
+        "Height": 932,
+        "Y": 80,
+        "X": 80
+      }
+    },
+    {
+      "file": "artifacts/utilities-polish-native/run-92p7e3xr/narrow-request-light.png",
+      "sha256": "0927b408dc279a7dd85bb189d7a48bf28aea8d05e38dc3abaa73f662bb3f32dd",
+      "bounds": {
+        "Y": 80,
+        "Height": 682,
+        "Width": 980,
+        "X": 80
+      }
+    },
+    {
+      "file": "artifacts/utilities-polish-native/run-92p7e3xr/narrow-request-dark.png",
+      "sha256": "436da52f4586741aded17b669347b78fbb00cf9f94ade6c01419e7b52e015fdc",
+      "bounds": {
+        "X": 80,
+        "Y": 80,
+        "Height": 682,
+        "Width": 980
+      }
+    }
+  ]
+}

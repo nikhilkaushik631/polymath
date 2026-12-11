@@ -1,0 +1,63 @@
+{
+  "status": "scoped_pass_with_later_native_icon_confirmation",
+  "scope": "All nine retained desktop-light frames for four forms at960x760logical/125percent. Some captures intentionally scrolled to actions. Not every option, all tools, native input or export.",
+  "observations": [
+    "Readable true font weights and consistent field/action spacing.",
+    "Result actions visible and footer remains separate from scrolling content.",
+    "Amount words wrap completely; JSON output scrolls.",
+    "All utilities displayed fallback square; source corrected to existing chevron-left after these captures. Final native capture must confirm."
+  ],
+  "images": [
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-amount-in-words-00.png",
+      "sha256": "de0241dce849892e0bce605f9ee2465115df7fc9a6db8c19c542ce11e0e26a2e",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-amount-in-words-02.png",
+      "sha256": "300ee7dc05822cd723d268eff9182d682f7bc44102990e248db97da885543e7a",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-amount-in-words-03.png",
+      "sha256": "dfcf32422175faa566c5c586c5194872f97c3a5e843fb01710f5064c1486d9d6",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-json-formatter-00.png",
+      "sha256": "623476eeb9bda1b81e65bca351f9fecadeaee9f5de03a0e72a4313f2102271f4",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-json-formatter-03.png",
+      "sha256": "e716f23ff0d94e5eb9efddaef3146b9a5d2e6f6bd80e8a3759c84e8b8f19b683",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-uppercase-00.png",
+      "sha256": "d88446a3a2c6e224220bea21fa6fa4bcffadfd7287fa6642a5ead7873897129c",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-uppercase-03.png",
+      "sha256": "b38fecf43d3deb3fb6da98dd4103389bb089ee097caf05272cfc25b70b3372f7",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-url-parser-00.png",
+      "sha256": "9d7a5385cf8e15a18d2de9b122ff901512b8666d69a3f3309c70b86e52b37bfe",
+      "review": "inspected"
+    },
+    {
+      "file": "artifacts/utilities-polish-visual/forms/desktop-light-url-parser-03.png",
+      "sha256": "bb5399e6a1c03f9a10f57079f24ea23737acaaffaa63456d3b29116a24bb1fdc",
+      "review": "inspected"
+    }
+  ],
+  "finalIconConfirmation": {
+    "status": "confirmed_in_final_native_captures",
+    "binarySha256": "93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb",
+    "evidence": "docs/testing/utilities-polish-design-light-review.json",
+    "note": "Earlier GPU screenshots remain unchanged historical captures; native Design captures show corrected chevron."
+  }
+}

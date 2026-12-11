@@ -4,7 +4,7 @@ A desktop workspace used in both daylight and evening light. Neutral surfaces su
 
 Use a compact shared top bar with Polymath identity, a Home return button, the active workspace name, and essential controls. Keep a compact divider beside the brand without reserving space for a Home sidebar. Home enters Reader, PDF Tools, Writer, Sheets, Slides, Images and Video without a redundant permanent tab row. Workspace switches keep existing work in memory; a dot beside the current workspace marks unsaved changes. Label the file action Open without an ellipsis. A gear opens one Settings window for appearance, voice and chosen-folder access; Light and Dark choices live under Appearance rather than in the top bar.
 
-Home uses locally embedded Inter Regular, Medium and Semibold. Real font weights distinguish a 30-point page title, 19-point section titles, 13.5-point action labels and 11.5–13.5-point supporting text. Keep this typography scoped to Home; each editor retains its document fonts and restores its own interface fonts when activated.
+Home uses locally embedded Inter Regular, Medium and Semibold. Real font weights distinguish a 30-point page title, 19-point section titles, 13.5-point action labels and 11.5–13.5-point supporting text. Use these real medium and semibold weights in Home and Utilities chrome; each editor retains its document fonts and restores its own interface fonts when activated.
 
 Home has no library rail. A single editorial opening panel gives the local Open a file action, its shortcut, and a drag-and-drop cue. When files exist, Continue working shows up to three actual recent files in one compact list, with their order, name, containing folder and format. All workspaces then use compact, neutral launcher tiles with one restrained color marker and a consistent icon; Music and Archives are equally easy to find. The tile grid adapts from five columns to one so the searchable file library appears much sooner than it did with large illustrated cards. Recent files and chosen folders appear as compact source selectors above a surfaced, full-width file list, with Add folder beside them. Keep branding once in the shared top bar. Settings → Appearance holds Reduce motion. Music opens an audio-filtered local file picker and routes playback into a Reader tab. Do not use a user's document, invented activity, or a prefilled template as decoration. The canvas scrolls vertically.
 
@@ -164,8 +164,9 @@ clickable. Individual tools use separate bordered tiles with an icon badge,
 name, short description and trailing chevron, rather than bare text links.
 Wide tool directories use two columns above 660 points of content width, with
 equal-height cards per row measured from wrapped text. Narrow directories use
-one natural-height column. Category cards keep icon/count navigation separate
-from the title and explanation. Provide visible hover, pressed and keyboard-focus
+one natural-height column. Category cards align the icon, title and count in one measured header, with
+the description beneath it. On narrow overview screens, omit the duplicate category
+shortcut row; the category tiles are the navigation. Provide visible hover, pressed and keyboard-focus
 states and an accessible button name. Search and filter controls retain visible outlines in both themes. Their
 names are Text & writing, Structured data, Code & web, Math & conversions,
 Design, Security & privacy, and Business & money.
@@ -180,6 +181,9 @@ existing PDF Tools, Images, Video and Compress workspaces; they are not duplicat
 utility implementations or additional items in the 236-tool count.
 
 The selected tool has a compact icon/title header and a short description.
+Use real semibold titles and medium action labels from the installed host fonts,
+white/raised-neutral input surfaces, and simple spacing between option groups.
+Avoid wrapping the entire options form in another bordered panel.
 Keep additional explanation under About this tool. Use smaller desktop header
 actions while retaining 48-point mobile targets. Completed results sit beside
 inputs in a resizable right pane when at least 760 points of content width are

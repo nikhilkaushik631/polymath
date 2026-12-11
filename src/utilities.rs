@@ -440,7 +440,7 @@ impl Utilities {
         let result_label = ui
             .horizontal_wrapped(|ui| {
                 ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
-                let label = ui.label(RichText::new("Result").strong()).id;
+                let label = form_style::section_heading(ui, "Result", dark).id;
                 ui.selectable_value(&mut self.design_view, DesignView::Preview, "Preview");
                 ui.selectable_value(
                     &mut self.design_view,
@@ -725,6 +725,20 @@ impl Utilities {
             .frame(egui::Frame::new().fill(colors.canvas).inner_margin(0))
             .show(ui, |ui| {
                 *ui.visuals_mut() = ui_kit::host_visuals(dark);
+                // Scope the desktop workspace baseline; document and phone fonts stay owned by their editors.
+                if !mobile {
+                    for (style, size) in [
+                        (egui::TextStyle::Body, 13.0),
+                        (egui::TextStyle::Button, 13.0),
+                        (egui::TextStyle::Small, 11.0),
+                        (egui::TextStyle::Heading, 18.0),
+                    ] {
+                        ui.style_mut()
+                            .text_styles
+                            .insert(style, egui::FontId::proportional(size));
+                    }
+                    ui.spacing_mut().button_padding = vec2(12.0, 8.0);
+                }
                 ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
                 ui.spacing_mut().interact_size.y = if mobile { 48.0 } else { 34.0 };
                 if mobile {
@@ -891,13 +905,13 @@ impl Utilities {
                 let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
                 let mut reset = false;
                 ui.horizontal_wrapped(|ui| {
-                    if form_style::header_button(ui, "All utilities", dark, mobile).clicked() { self.back(); }
-                    if form_style::header_button(ui, if favorite { "Remove favorite" } else { "Add favorite" }, dark, mobile).clicked() {
+                    if form_style::header_button(ui, "All utilities", dark, mobile, true).clicked() { self.back(); }
+                    if form_style::header_button(ui, if favorite { "Remove favorite" } else { "Add favorite" }, dark, mobile, true).clicked() {
                         if favorite { self.preferences.favorites.retain(|id| id != tool.id); }
                         else { self.preferences.favorites.push(tool.id.into()); }
                         self.preferences_changed = true;
                     }
-                    reset = ui.add_enabled_ui(!busy, |ui| form_style::header_button(ui, "Reset tool", dark, mobile)).inner.clicked();
+                    reset = form_style::header_button(ui, "Reset tool", dark, mobile, !busy).clicked();
                 });
                 ui.add_space(8.0);
                 form_style::tool_heading(ui, tool, dark);
@@ -906,7 +920,7 @@ impl Utilities {
                 if reset { session.confirm_clear = true; }
                 ui.add_enabled_ui(!busy, |ui| {
                     if !tool.input_label.is_empty() {
-                        let label = ui.label(RichText::new(tool.input_label).strong());
+                        let label = ui.label(form_style::weighted(ui,tool.input_label,13.0,true).color(colors.ink));
                         let input_id = ui.make_persistent_id((tool.id, "input"));
                         let input_preview_id = ui.make_persistent_id((tool.id, "input-preview"));
                         let reveal_input = ui.input(|input| [input_id, input_preview_id].iter().any(|id|
@@ -915,7 +929,7 @@ impl Utilities {
                             if session.input.len() > PREVIEW_BYTES {
                                 let mut excerpt = preview(&session.input);
                                 ui.add(egui::TextEdit::multiline(&mut excerpt).id(input_preview_id)
-                                    .font(egui::TextStyle::Monospace).desired_rows(5).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                                    .font(form_style::input_font(ui,tool)).desired_rows(5).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                                     .labelled_by(label.id);
                                 ui.label("Showing the first 16 KiB. The full input will be processed. Use Reset tool to replace it.");
                             } else {
@@ -926,13 +940,13 @@ impl Utilities {
                                     ui.add_sized([ui.available_width(), if mobile { 48.0 } else { 36.0 }],
                                         egui::TextEdit::singleline(&mut buffer)
                                             .id(input_id).hint_text(tool.input_hint)
-                                            .font(egui::TextStyle::Monospace).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                                            .font(form_style::input_font(ui,tool)).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                                 } else {
                                     ui.add(egui::TextEdit::multiline(&mut buffer)
                                         .id(input_id).hint_text(tool.input_hint)
-                                        .font(egui::TextStyle::Monospace)
+                                        .font(form_style::input_font(ui,tool))
                                         .desired_rows(form_style::input_rows(tool, mobile))
-                                        .desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                                        .desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                                 };
                                 input_outline(ui, &response, dark);
                                 response.clone().labelled_by(label.id);
@@ -982,24 +996,25 @@ impl Utilities {
                         ui.add_space(16.0);
                         form_style::section_heading(ui, "Options", dark);
                         ui.add_space(4.0);
-                        egui::Frame::new().fill(colors.surface)
-                            .stroke(egui::Stroke::new(1.0, colors.line))
-                            .corner_radius(8).inner_margin(14).show(ui, |ui| {
+                        egui::Frame::new().inner_margin(egui::Margin::symmetric(0,4)).show(ui, |ui| {
                             let mut index = 0;
                             while index < fields.len() {
                                 let field = fields[index];
                                 if let Some(group) = design_field_group(tool.id, field.key) {
-                                    ui.add_space(6.0);
-                                    ui.label(RichText::new(group).strong());
+                                    ui.add_space(4.0);
+                                    if index>0 {ui.separator();}
+                                    ui.label(form_style::weighted(ui,group,12.0,true).color(colors.muted));
                                 }
-                                let pair = ui.available_width() >= 520.0 && index + 1 < fields.len()
+                                let pair = index + 1 < fields.len()
+                                    && (ui.available_width() >= 520.0 || (!mobile && ui.available_width() >= 320.0
+                                        && matches!(field.kind,FieldKind::Number) && matches!(fields[index+1].kind,FieldKind::Number)))
                                     && !matches!(field.kind, FieldKind::Multiline)
                                     && !matches!(fields[index + 1].kind, FieldKind::Multiline)
                                     && design_field_group(tool.id, fields[index + 1].key).is_none();
                                 if pair {
                                     let width = (ui.available_width() - ui.spacing().item_spacing.x) * 0.5;
                                     let label_height = [form_style::field_label(tool, field, &session.parameters), form_style::field_label(tool, fields[index + 1], &session.parameters)].iter().map(|label| {
-                                        ui.painter().layout((*label).into(), egui::TextStyle::Body.resolve(ui.style()), colors.ink, width).size().y
+                                        ui.painter().layout((*label).into(), if crate::home_fonts::ready(ui.ctx()){crate::home_fonts::heading(13.0)}else{egui::FontId::proportional(13.0)}, colors.ink, width).size().y
                                     }).fold(0.0_f32, f32::max);
                                     ui.columns(2, |columns| {
                                         tool_option_ui(&mut columns[0], tool, field, session, mobile, label_height);
@@ -1010,7 +1025,7 @@ impl Utilities {
                                     tool_option_ui(ui, tool, field, session, mobile, 0.0);
                                     index += 1;
                                 }
-                                ui.add_space(8.0);
+                                ui.add_space(4.0);
                             }
                         });
                     }
@@ -1059,9 +1074,14 @@ impl Utilities {
         });
         ui.scope_builder(egui::UiBuilder::new().max_rect(footer_rect), |ui| {
             ui.set_clip_rect(ui.clip_rect().intersect(footer_rect));
-            ui.separator();
+            ui.painter().rect_filled(footer_rect, 0, colors.surface);
+            ui.painter().hline(
+                footer_rect.x_range(),
+                footer_rect.top(),
+                egui::Stroke::new(1.0, Workspace::Utilities.accent(dark).gamma_multiply(0.45)),
+            );
             egui::Frame::new()
-                .fill(colors.canvas)
+                .fill(colors.surface)
                 .inner_margin(egui::Margin::symmetric(if compact { 16 } else { 0 }, 8))
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
@@ -1080,6 +1100,21 @@ impl Utilities {
                             .small()
                             .color(colors.muted),
                         );
+                        if !mobile && ui.available_width() > 120.0 {
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    ui.label(
+                                        RichText::new(ui_kit::command_shortcut(
+                                            ui.ctx(),
+                                            egui::Key::Enter,
+                                        ))
+                                        .size(11.0)
+                                        .color(colors.muted),
+                                    );
+                                },
+                            );
+                        }
                     });
                 });
         });
@@ -1166,7 +1201,7 @@ fn tool_option_ui(
             egui::Layout::top_down(egui::Align::Min),
             |ui| {
                 ui.set_min_height(label_height);
-                ui.label(RichText::new(field_label).strong())
+                ui.label(form_style::weighted(ui, field_label, 13.0, true))
             },
         )
         .inner;
@@ -1217,7 +1252,7 @@ fn tool_option_ui(
                                 .id(id)
                                 .font(egui::TextStyle::Monospace)
                                 .margin(vec2(10.0, 8.0))
-                                .background_color(ui_kit::chrome(ui.visuals().dark_mode).canvas)
+                                .background_color(ui_kit::chrome(ui.visuals().dark_mode).surface)
                                 .desired_rows(4)
                                 .desired_width(f32::INFINITY),
                         )
@@ -1241,7 +1276,7 @@ fn tool_option_ui(
                     .id_salt((tool.id, field.key))
                     .password(matches!(field.kind, FieldKind::Secret))
                     .margin(vec2(10.0, 8.0))
-                    .background_color(ui_kit::chrome(ui.visuals().dark_mode).canvas)
+                    .background_color(ui_kit::chrome(ui.visuals().dark_mode).surface)
                     .desired_width(ui.available_width()),
             );
             input_outline(ui, &response, ui.visuals().dark_mode);
@@ -1466,7 +1501,7 @@ fn standard_result_ui(
                         output_id, egui::accesskit::Action::ScrollIntoView));
                     let output_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(if output.text.lines().count() > 8 { 160.0 } else { 100.0 }).max_height(340.0).show(ui, |ui| {
                         let response = ui.add(egui::TextEdit::multiline(&mut text).id(output_id)
-                            .font(egui::TextStyle::Monospace).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.canvas))
+                            .font(egui::TextStyle::Monospace).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                             .labelled_by(result_label.id);
                         input_outline(ui, &response, dark);
                     });

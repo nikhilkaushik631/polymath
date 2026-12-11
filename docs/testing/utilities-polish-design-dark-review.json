@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-11",
+  "status": "passed_for_visible_scope_with_unresolved_intermittent_paint_failure",
+  "scope": "Visual review of eight dark actual Mac owned-window captures, using typed fixture dispatch and native WebView rendering without global input.",
+  "sourceReport": {
+    "path": "artifacts/utilities-design-render/run-2ch8r94t/report.json",
+    "sha256": "23872bcdf7dfd9cb338df50250e12c179f4e3b4e97e9428e50069e5086720bce",
+    "status": "passed",
+    "checksPassed": 16,
+    "binarySha256": "93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb",
+    "scriptSha256": "74f527243541ff4644737d8eb8c83039d64c79a8af82e418b113ad88efbafc27",
+    "nativeInputPosted": false,
+    "windowBounds": {
+      "Height": 932,
+      "X": 80,
+      "Y": 80,
+      "Width": 1280
+    }
+  },
+  "commonFindings": [
+    "All utilities has a clear left-pointing chevron; neighboring favorite/reset actions have legible intact labels.",
+    "Real font weights distinguish tool titles, field labels, Options and Result.",
+    "Result mode controls and Copy result / Save result occupy two separate rows with no split labels.",
+    "Forms and results remain side by side; painted previews stay within the result region and above the fixed Run tool footer.",
+    "Run tool and its local-processing note remain visible; no action-label collision or preview/footer overlap was found in the reviewed visible regions."
+  ],
+  "images": [
+    {
+      "tool": "palette-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/palette-generator-dark.png",
+      "sha256": "ea45f3d224f8fdcdcc7ce12c1960bee5742f9cef9f0fb989b81c3167f2d3314c",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Both swatches and complete HEX/RGB values fit.",
+        "Copy result, Save result and Open contrast checker labels fit intact on the second toolbar row."
+      ]
+    },
+    {
+      "tool": "css-blob-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/css-blob-generator-dark.png",
+      "sha256": "bf57e0d726fa92933f35e0fd73e2a24b1b47f1a88745ebeffd6335b1078ce0c2",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete blue blob is painted and fitted; the size caption remains visible above the footer.",
+        "Paired width/height fields and the fill field are legible alongside the preview."
+      ]
+    },
+    {
+      "tool": "css-pattern-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/css-pattern-generator-dark.png",
+      "sha256": "33e1d52403f71e6ead0ab912f4b152b1c913fbdb3fbf4acbdb69ce612b2bde62",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete stripe sample fits with wrapped explanatory text.",
+        "Foreground/background and pattern controls are legible; lower tile controls continue beyond the form viewport."
+      ]
+    },
+    {
+      "tool": "mesh-gradient-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/mesh-gradient-generator-dark.png",
+      "sha256": "8a5432c431fef7a1250960ffdc556ca78efd7cde33975e765614f62482bc0649",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete gradient sample is painted within the right canvas.",
+        "Multiline point input and background control fit; lower ellipse options require form scrolling."
+      ]
+    },
+    {
+      "tool": "css-button-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/css-button-generator-dark.png",
+      "sha256": "4eba393d5c5cebdeee1b52a8c5614be4880c5b88e9ee39c7375ab84caff98373",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Contrast feedback is legible; default and hover samples are painted.",
+        "Focus/disabled sample states are below the captured native viewport and are not visually accepted here."
+      ]
+    },
+    {
+      "tool": "glassmorphism-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/glassmorphism-generator-dark.png",
+      "sha256": "d9f3a78c41e131c17f8c4723fc3f77636017c8d0c89bca0293af4a1287c0764b",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Translucent sample is fully visible and the opaque fallback is partly visible.",
+        "Paired effect controls fit with intact labels; the lower fallback edge requires preview scrolling."
+      ]
+    },
+    {
+      "tool": "neumorphism-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/neumorphism-generator-dark.png",
+      "sha256": "1530d1af7df89a3c084d63d20840fb4c6b9d16754fb054d841a45eb0bfe1dabb",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Complete paired-shadow sample canvas is visible.",
+        "Lighting choices and paired shadow fields remain separate and readable; lower form content ends at the footer boundary."
+      ]
+    },
+    {
+      "tool": "neo-brutalism-generator",
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/neo-brutalism-generator-dark.png",
+      "sha256": "b64cb3da2ca125cfdee3b9b3494d5c6d45307b4fef66629870909acf9c0ce428",
+      "pixels": [
+        2560,
+        1864
+      ],
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Panel and default action are fully visible; keyboard-focus sample begins below them.",
+        "Lower focus/pressed states are not fully visible and require preview scrolling."
+      ]
+    }
+  ],
+  "unresolvedPriorFailure": {
+    "path": "artifacts/utilities-design-render/run-kezxfum8/report.json",
+    "sha256": "920070d38bbc830e0864cd8a0ded11b616bb0cb0915eeed67c174dfa06d30c3c",
+    "status": "failed",
+    "activeCase": "css-blob-generator-light",
+    "error": "Blob was rendered",
+    "binarySha256": "93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb",
+    "scriptSha256": "70d0e8a8f8c79356997b39ecbfaf515c4ae27c6357111467e8eeb870d9fb46c9",
+    "nativeInputPosted": false,
+    "lastPreviewObservation": {
+      "id": "css-blob-generator-light",
+      "design": {
+        "canvas": {
+          "height": 450.0,
+          "width": 384.15625,
+          "x": 607.84375,
+          "y": 176.0
+        },
+        "content": "html",
+        "key": "utilities:css-blob-generator:1",
+        "stale": false,
+        "view": "preview",
+        "visible": true
+      },
+      "native": {
+        "key": "utilities:css-blob-generator:1",
+        "native": {
+          "ready": true,
+          "visible": true
+        }
+      }
+    },
+    "interpretation": "Prior run failed its blob paint assertion even though native readiness and visibility were true; root reported a white blob capture. This rerun passed on the identical application binary without an application source change, using a changed harness script. The intermittent paint problem remains unresolved; passing readiness alone is not sufficient paint evidence."
+  },
+  "limitations": [
+    "No global input was posted. Clicks, keyboard traversal, native scrolling, file pickers and Copy/Save side effects are not tested by this review.",
+    "Long form options and lower preview samples outside these screenshots are not visually verified.",
+    "Only the dark captured viewport is covered here; light screenshots and narrow layouts have separate evidence.",
+    "The source report records fixture matching and readiness; this reviewer inspected screenshots and verified hashes, without rerunning the app.",
+    "This scoped visual pass is not a reliability clearance, release/installer acceptance or comprehensive accessibility audit."
+  ]
+}

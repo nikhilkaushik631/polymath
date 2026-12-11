@@ -55,13 +55,29 @@ age with explicit leap-day policy, currency amounts in English/Indian grouping,
 clock/duration arithmetic, and inclusive/exclusive supplied-rate tax. Schema
 validation covers **18 catalogues, 403 cases and 236 IDs**. The [236-tool integration checks](docs/testing/utilities-236-integration-receipt.json) passed 167 core unit tests, nine integration tests, 67 focused UI tests, all 39 new independent goldens and eight new GPU form cases, plus quick verification and the Mac debug build. The four forms received [scoped visual review](docs/testing/utilities-236-form-visual-review.json). Native export/reopen and packaging remain pending. The 232-tool receipts below describe the preceding snapshot.
 
+The current visual refinement uses real Inter Medium/Semibold weights, compact
+category-card headers, and a search icon with a visible focus outline. Narrow
+overviews use the category cards without repeating category buttons. Forms use
+flat option groups, paired numeric fields where space permits, and quieter
+header actions. The [polish receipt](docs/testing/utilities-polish-validation.json)
+records 74 passing focused tests after fixing a narrow-header overflow, two
+passing GPU tests with 16 dashboard and 22 form frames reviewed, four native
+dashboard capture-only checks and 16 native Design render checks. Both 236-tool
+form suites passed before the header fix and were skipped in the final focused
+run. The app build passed with SHA-256
+`93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb`.
+A prior same-binary blank blob preview remains unresolved; the passing rerun
+used a bounded pixel wait without retries. Native input, export and installer
+acceptance remain pending. Earlier GPU fixtures used default fonts; the corrected
+fixture installs host Inter. Historical receipts retain their original scope.
+
 Shared forms now have compact headers and a category rail that highlights the
 active category. Completed results sit beside the input in a resizable pane when
 content width is at least 760 points; narrower forms stack their content. A fixed
 **Run tool** footer remains visible, and Tab follows reading order. **Use as input**
 appears only for compatible modes. All 236 forms passed ordinary desktop/narrow
 execution checks before the Tab follow-up; the final ten layout regressions
-passed afterward. The latest app build succeeded (SHA-256
+passed afterward. The preceding layout app build succeeded (SHA-256
 `0b67f53681826336a8703c395eaaa0b2a9dd2a0910350a0f70c5264f34947185`). That exact binary passed all
 [403 host cases across 236 IDs](docs/testing/utilities-layout-catalogue-receipt.json)
 and [16 native Design render checks](docs/testing/utilities-layout-design-native-receipt.json)

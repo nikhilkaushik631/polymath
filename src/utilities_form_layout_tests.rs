@@ -211,19 +211,21 @@ fn long_request_body_scroll_keeps_run_inside_its_persistent_footer() {
 
 #[test]
 fn paired_options_align_editors_when_one_label_wraps() {
-    let mut harness = fixture(960.0, 900.0, false, false);
-    // Larger readable text forces the long label to wrap at a desktop pair's
-    // width; the shorter neighboring label still fits on one natural line.
-    harness.ctx.all_styles_mut(|style| {
-        style
-            .text_styles
-            .insert(egui::TextStyle::Body, egui::FontId::proportional(22.0));
-    });
+    let mut harness = fixture(1280.0, 900.0, false, false);
+    harness.ctx.set_zoom_factor(1.25);
+    // Real desktop result columns give numeric fields a narrow paired width.
+    // Exercise the actual13pt semibold labels, not a different global test font.
     harness
         .state_mut()
         .utilities
         .select("roi-calculator")
         .unwrap();
+    harness.run_steps(3);
+    harness
+        .get_by_role_and_label(Role::Button, "Run tool")
+        .click();
+    harness.run_steps(1);
+    finish_job(&mut harness);
     harness.run_steps(4);
     let long_label = "Final total value, including principal";
     let short_label = "Initial investment cost";
@@ -248,8 +250,13 @@ fn paired_options_align_editors_when_one_label_wraps() {
         .get_by_role_and_label(Role::Label, long_label)
         .rect();
     assert!(
-        label.height() > 33.0,
-        "fixture must exercise a wrapped label: {label:?}"
+        label.height()
+            > harness
+                .get_by_role_and_label(Role::Label, short_label)
+                .rect()
+                .height()
+                + 1.0,
+        "fixture must exercise a wrapped label next to a single-line label: {label:?}"
     );
     assert!(label.bottom() <= first.top());
 }
@@ -623,6 +630,32 @@ fn mobile_design_copy_and_save_preserve_touch_height() {
                 .height()
                 >= 48.0,
             "{label} needs a48pt touch target"
+        );
+    }
+}
+
+#[test]
+fn narrow_header_wraps_whole_actions_without_expanding_parameter_width() {
+    for width in [320.0, 360.0] {
+        let mut harness = fixture(width, 568.0, true, false);
+        harness
+            .state_mut()
+            .utilities
+            .select("clamp-generator")
+            .unwrap();
+        harness.run_steps(4);
+        for name in ["All utilities", "Add favorite", "Reset tool"] {
+            let rect = harness.get_by_role_and_label(Role::Button, name).rect();
+            assert!(
+                rect.left() >= 0.0 && rect.right() <= width,
+                "{name} must stay inside{width}: {rect:?}"
+            );
+            assert!(rect.height() >= 48.0);
+        }
+        let input = visible_control(&mut harness, Role::TextInput, "Maximum size (px)");
+        assert!(
+            input.left() >= 0.0 && input.right() <= width,
+            "A header must not expand later fields: {input:?}"
         );
     }
 }

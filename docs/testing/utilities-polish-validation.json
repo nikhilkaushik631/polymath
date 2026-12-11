@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_ui_validation_passed_with_unresolved_preview_startup_failure",
+  "scope": "Shared Utilities dashboard/form polish; no new tools, installer or APK.",
+  "counts": {
+    "registeredUtilities": 236,
+    "imageCandidates": 27,
+    "acceptedInventoryBaseline": 202,
+    "inventoryTotal": 548
+  },
+  "sourceSha256": {
+    "src/utilities.rs": "157775467db952cde710a2635ccef67bd07106fcbc3ca896a7e8ed88d4f2288f",
+    "src/utilities_dashboard.rs": "801aba6b1fd4810b2882f7826553fd606678e7aa18173530b15b3d851d70ef9b",
+    "src/utilities_form_style.rs": "aefa533195c93ff52d72d2fc640c7f0fdf3a206e982c142df892af17499cff85",
+    "src/utilities_form_layout_tests.rs": "0b30dfb97b15ff685c1c8b15517cf12cd12f1f8709219f19602d8f8072b19ada",
+    "src/utilities_dashboard_tests.rs": "a6acb6ff358bb42fbb83128c0e9a6a77c105b6814e495598690f5464ebd6823c",
+    "src/utilities_tests.rs": "e92bc847424a63d861b24d0a2bc12060592485bebdaa9762c31000300912401c",
+    "tests/utilities_design_render_smoke.py": "74f527243541ff4644737d8eb8c83039d64c79a8af82e418b113ad88efbafc27"
+  },
+  "binary": {
+    "path": "../../reader/target/debug/polymath",
+    "sha256": "93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb",
+    "buildExit": 0,
+    "signatureVerified": true
+  },
+  "verification": [
+    {
+      "stage": "initial quick",
+      "status": "passed",
+      "log": "artifacts/utilities-polish-verification/final-tests-0.log"
+    },
+    {
+      "stage": "initial Cargo test link",
+      "status": "stopped_by_storage_guard",
+      "note": "Linked executable retained and run directly; Cargo invocation itself did not pass.",
+      "report": "artifacts/utilities-polish-verification/final-tests-results.json"
+    },
+    {
+      "stage": "initial direct test snapshot",
+      "passed": 74,
+      "failed": 1,
+      "ignored": 2,
+      "note": "Both 236-form desktop/narrow catalogue tests passed. Phone width regression failed and was subsequently fixed.",
+      "log": "artifacts/utilities-polish-verification/direct-tests.log"
+    },
+    {
+      "stage": "after narrow header fix",
+      "passed": 74,
+      "failed": 0,
+      "ignored": 2,
+      "skipped": [
+        "every_registered_desktop_form_runs_and_exposes_its_result_actions",
+        "every_registered_narrow_dark_form_runs_and_exposes_its_result_actions"
+      ],
+      "note": "Includes original phone regression and new 320/360px toolbar regression. Separate snapshot, not a combined full-suite run.",
+      "report": "artifacts/utilities-polish-verification/header-fix-tests-results.json"
+    },
+    {
+      "stage": "GPU visual",
+      "passed": 2,
+      "dashboardFrames": 16,
+      "formFrames": 22,
+      "formIds": 4,
+      "note": "Production fonts installed before first frame. Captures precede final one-string chevron fix.",
+      "log": "artifacts/utilities-polish-verification/gpu.log"
+    },
+    {
+      "stage": "final app build",
+      "exit": 0,
+      "note": "Includes final chevron icon fix, later confirmed visually in native captures. Rust tests were not repeated for that string-only change.",
+      "report": "artifacts/utilities-polish-verification/app-build-results.json"
+    },
+    {
+      "stage": "native dashboard",
+      "status": "captures-only",
+      "captures": 4,
+      "review": "docs/testing/utilities-polish-native-dashboard-review.json"
+    },
+    {
+      "stage": "first native Design run",
+      "status": "failed",
+      "report": "artifacts/utilities-design-render/run-kezxfum8/report.json",
+      "reportSha256": "920070d38bbc830e0864cd8a0ded11b616bb0cb0915eeed67c174dfa06d30c3c",
+      "error": "Blob was rendered",
+      "note": "Entire preview was white despite ready/visible true. Unresolved intermittent startup/paint issue."
+    },
+    {
+      "stage": "native Design rerun",
+      "status": "passed",
+      "checks": 16,
+      "report": "artifacts/utilities-design-render/run-2ch8r94t/report.json",
+      "reportSha256": "23872bcdf7dfd9cb338df50250e12c179f4e3b4e97e9428e50069e5086720bce",
+      "note": "Identical app binary. Harness adds bounded visible-pixel wait and preserves observations. Both blob cases painted on first observation; this run needed no retries and does not establish a production fix."
+    }
+  ],
+  "reviewReceipts": [
+    "docs/testing/utilities-polish-dashboard-review.json",
+    "docs/testing/utilities-polish-design-dark-review.json",
+    "docs/testing/utilities-polish-design-light-review.json",
+    "docs/testing/utilities-polish-desktop-review.json",
+    "docs/testing/utilities-polish-narrow-review.json",
+    "docs/testing/utilities-polish-native-dashboard-review.json"
+  ],
+  "storage": {
+    "freeBytesAtReceipt": 6145306624,
+    "cleanupReceipts": [
+      "artifacts/utilities-polish-verification/retired-final-test.json",
+      "artifacts/utilities-polish-verification/retired-first-test.json",
+      "artifacts/utilities-polish-verification/retired-prior-debug.json"
+    ],
+    "preserved": [
+      "shared dependency cache",
+      "installed apps",
+      "DMG/APK installers",
+      "models",
+      "user files"
+    ]
+  },
+  "limitations": [
+    "No native input, divider-dragging, clipboard or save/reopen acceptance in this pass.",
+    "Only captured visible regions were visually reviewed, not every option of all236tools.",
+    "Native readiness acknowledges script execution and unhidden view, not painted compositor content.",
+    "Full package validation/security audit remain outstanding. Accepted inventory count is unchanged."
+  ],
+  "finalStaticChecks": {
+    "formatAndWhitespace": "./packaging/verify.sh lint exited 0",
+    "python": "AST parse passed",
+    "jsonAndLinks": "New receipts parse; evidence and documentation links resolve"
+  }
+}

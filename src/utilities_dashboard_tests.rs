@@ -223,7 +223,7 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
             "Security",
             "Business",
         ] {
-            let rect = visible_control(&mut harness, Role::Button, category);
+            let rect = visible_control(&mut harness, Role::Button, &format!("Browse {category}"));
             assert!(rect.width() >= 40.0, "{category}: unusable width {rect:?}");
             if mobile {
                 assert!(rect.height() >= 48.0, "{category}: touch height {rect:?}");
@@ -239,6 +239,17 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
             "uppercase",
             "Cmd+K must focus search"
         );
+        for category in [
+            "Text",
+            "Data",
+            "Developer",
+            "Calculators",
+            "Design",
+            "Security",
+            "Business",
+        ] {
+            visible_control(&mut harness, Role::Button, category);
+        }
         let name = core::find("uppercase").unwrap().name;
         visible_control(&mut harness, Role::Button, name);
         harness.get_by_role_and_label(Role::Button, name).focus();

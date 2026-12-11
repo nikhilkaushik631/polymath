@@ -27,6 +27,7 @@ impl eframe::App for Fixture {
 fn fixture(width: f32, height: f32, mobile: bool, dark: bool) -> Harness<'static, Fixture> {
     let mut harness = Harness::builder()
         .with_size(vec2(width, height))
+        .with_context_setup(crate::home_fonts::install)
         .build_eframe(move |_| Fixture {
             utilities: Utilities::default(),
             mobile,

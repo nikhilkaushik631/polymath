@@ -1,0 +1,58 @@
+{
+  "status": "passed_for_visible_scope_with_unresolved_intermittent_paint_failure",
+  "scope": "Eight actual Mac light captures individually reviewed; no global input or scrolling acceptance.",
+  "sourceReport": "artifacts/utilities-design-render/run-2ch8r94t/report.json",
+  "sourceReportSha256": "23872bcdf7dfd9cb338df50250e12c179f4e3b4e97e9428e50069e5086720bce",
+  "findings": [
+    "Clear left chevron and intact toolbar labels.",
+    "Readable weighted titles and labels, separate options and result columns, fixed Run footer.",
+    "Palette values, blob, mesh, pattern and paired-shadow samples fit.",
+    "Button lower states, opaque fallback edge and hard-edge focus/pressed samples continue beyond the captured viewport; those areas are not accepted here."
+  ],
+  "images": [
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/palette-generator-light.png",
+      "sha256": "254ffb75189f9f41bb2a82083a11dcd148ac1671cfc3c6244d4b1fbad695ccb8",
+      "review": "individually inspected"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/css-blob-generator-light.png",
+      "sha256": "9fbd3ab00e5aaec3f85f6ac53592e149b5e433f73d5b82817597a5587704b0c6",
+      "review": "individually inspected"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/mesh-gradient-generator-light.png",
+      "sha256": "30d280ba63439606216ab1c27bec479571475615b49737e306c1178845853bec",
+      "review": "individually inspected"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/css-pattern-generator-light.png",
+      "sha256": "a531b2b906a423a9fc2c740e992d65fb0c4b6c0590581e500e3d8423a219563b",
+      "review": "individually inspected"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/css-button-generator-light.png",
+      "sha256": "21c7a2cf0b28c5ada27d5ee345acc2fbe820f61eab4911d142bc96dd331558b3",
+      "review": "individually inspected"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/glassmorphism-generator-light.png",
+      "sha256": "e1e80b9767447180cb399f76a8c9286376fd8d1152a4e89ffd7e668f11354dfc",
+      "review": "individually inspected"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/neumorphism-generator-light.png",
+      "sha256": "770d8b343e95b8f947f2810620a7e60dca32a3b8d30247a9bc8ec1c7069f85fb",
+      "review": "individually inspected"
+    },
+    {
+      "path": "artifacts/utilities-design-render/run-2ch8r94t/neo-brutalism-generator-light.png",
+      "sha256": "d284f3c917d7cffc0a6ce1ef1f1c9651b9a32b5b81e2d395056389965708a1f0",
+      "review": "individually inspected"
+    }
+  ],
+  "limitations": [
+    "Prior same-binary blank blob preview remains unresolved; see dark review and validation receipt.",
+    "No native clipboard, file-picker, scrolling or keyboard workflow acceptance."
+  ]
+}

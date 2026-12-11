@@ -113,7 +113,7 @@ build status separately. Representative form captures cover eight tools in two
 profiles; this does not claim manual review of every tool/option or native HTML
 preview, export, APK or signed-installer acceptance.
 
-The latest shared layout uses a compact header and category rail with an active
+The preceding verified shared layout uses a compact header and category rail with an active
 category indicator. At **760 points of content width or more**, completed results
 sit beside the input in a resizable pane; narrow forms stack their content.
 The Run footer stays fixed, and Tab follows reading order. Ordinary desktop and
@@ -132,6 +132,39 @@ retained; its cause is unproven. Mouse/keyboard, divider dragging, clipboard and
 file-picker workflows remain unaccepted. These checks do not establish visual
 acceptance of every form, every option, or new DMG/APK delivery. The **202/548** baseline, **236 Utilities registrations** and
 **27 separately tracked image candidates** are unchanged.
+
+The current visual refinement adds actual Inter Medium/Semibold faces for
+headings and action labels, compact category-card headers, and a search icon
+with a focus outline. Narrow overviews omit duplicate category buttons; the
+category cards remain the navigation targets. Shared forms use flat option
+groups, aligned numeric pairs when space permits, and quieter header actions.
+The fixed footer and independent result scrolling remain. The
+[polish receipt](testing/utilities-polish-validation.json) records the final build
+and scoped checks:
+
+- Initial run: **74 passed, one phone-header overflow failure, two ignored**;
+  both complete 236-tool desktop/narrow execution suites passed.
+- After the header fix: **74 passed, zero failed, two ignored**, skipping those
+  two already-passed catalogue suites. Quick verification passed before the fix;
+  the final Cargo test command compiled and exercised the correction.
+- Two GPU tests passed; **16 dashboard and 22 form frames** were reviewed with
+  host Inter installed. This is representative visual review, not every form.
+- Final native checks passed **four dashboard captures** and **16 Design renders**.
+  Dashboard checks were capture-only; neither harness establishes native input.
+
+The final app build passed with SHA-256
+`93a1864291714e5a843e5e94fbb5042158923c5572434fe225a9ee50e4e294cb`.
+A preceding same-binary blank blob preview remains unresolved. The passing
+rerun added a bounded pixel wait and used no retries; it does not establish the
+failure’s cause. Native keyboard/mouse, export and installer acceptance remain
+pending. Earlier failures are retained in the receipt.
+
+Earlier isolated dashboard/form GPU fixtures used egui’s default fonts rather
+than the Inter faces installed by the running host. The corrected fixture now
+installs host Inter before its first frame. Historical screenshots still document
+their captured layouts, but do not establish production Inter metrics or verify
+this refinement. No new completion or package claim is made: **236 Utilities,
+27 image candidates and the 202/548 accepted baseline** are unchanged.
 
 The following 232-tool receipts describe the preceding snapshot, not validation
 of the four newly registered tools.

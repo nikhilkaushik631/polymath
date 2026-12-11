@@ -226,8 +226,7 @@ impl Utilities {
                         ui.add_space(4.0);
                         ui.label(
                             RichText::new("Tool library")
-                                .size(26.0)
-                                .strong()
+                                .font(library_heading(ui, 26.0))
                                 .color(colors.ink),
                         );
                         ui.label(
@@ -239,22 +238,51 @@ impl Utilities {
                             .color(colors.muted),
                         );
                         ui.add_space(16.0);
-                        let label = ui.label(RichText::new("Search tools").strong());
+                        let label =
+                            ui.label(RichText::new("Search tools").font(library_medium(ui, 13.0)));
                         let search = ui
                             .add_sized(
-                                [ui.available_width(), 44.0],
+                                [ui.available_width(), 48.0],
                                 egui::TextEdit::singleline(&mut self.query)
                                     .id_salt("utility-search")
                                     .hint_text("Search by name, task or format")
                                     .char_limit(200)
-                                    .margin(vec2(12.0, 10.0)),
+                                    .font(FontId::proportional(14.0))
+                                    .background_color(colors.surface)
+                                    .margin(egui::Margin {
+                                        left: 38,
+                                        right: 12,
+                                        top: 12,
+                                        bottom: 12,
+                                    }),
                             )
                             .labelled_by(label.id);
                         ui.painter().rect_stroke(
                             search.rect,
                             8,
-                            Stroke::new(1.0, colors.muted.lerp_to_gamma(colors.surface, 0.25)),
+                            Stroke::new(
+                                1.0,
+                                if search.has_focus() {
+                                    Workspace::Utilities.accent(dark)
+                                } else {
+                                    colors.muted.lerp_to_gamma(colors.surface, 0.25)
+                                },
+                            ),
                             StrokeKind::Inside,
+                        );
+                        crate::icons::paint(
+                            ui,
+                            Rect::from_center_size(
+                                search.rect.left_center() + vec2(20.0, 0.0),
+                                vec2(18.0, 18.0),
+                            ),
+                            "search",
+                            18.0,
+                            if search.has_focus() {
+                                Workspace::Utilities.accent(dark)
+                            } else {
+                                colors.muted
+                            },
                         );
                         focus_ring(ui, &search, dark);
                         if std::mem::take(&mut self.focus_search) {
@@ -286,7 +314,13 @@ impl Utilities {
                                 }
                             }
                         });
-                        if narrow {
+                        let overview = self.query.trim().is_empty()
+                            && self.category.is_empty()
+                            && !self.favorites_only
+                            && !self.recent_only;
+                        // The overview already has large category targets. Keep the
+                        // compact shortcuts for filtered lists, where they save a trip back.
+                        if narrow && !overview {
                             ui.add_space(8.0);
                             ui.horizontal_wrapped(|ui| {
                                 for group in GROUPS {
@@ -308,10 +342,6 @@ impl Utilities {
                             ui.colored_label(ui.visuals().error_fg_color, notice);
                         }
                         ui.add_space(20.0);
-                        let overview = self.query.trim().is_empty()
-                            && self.category.is_empty()
-                            && !self.favorites_only
-                            && !self.recent_only;
                         if overview {
                             let drafts: Vec<_> = self
                                 .sessions
@@ -347,7 +377,9 @@ impl Utilities {
                                 .take(4)
                                 .collect();
                             self.tool_section(ui, "Recently used", &recent, dark);
-                            ui.label(RichText::new("Browse categories").size(18.0).strong());
+                            ui.label(
+                                RichText::new("Browse categories").font(library_heading(ui, 18.0)),
+                            );
                             ui.add_space(12.0);
                             let columns = if ui.available_width() >= 540.0 { 2 } else { 1 };
                             for chunk in GROUPS.chunks(columns) {
@@ -359,7 +391,9 @@ impl Utilities {
                                 ui.add_space(12.0);
                             }
                             ui.add_space(12.0);
-                            ui.label(RichText::new("Work with files").size(18.0).strong());
+                            ui.label(
+                                RichText::new("Work with files").font(library_heading(ui, 18.0)),
+                            );
                             ui.label(
                                 RichText::new("Open the workspace for your document or media.")
                                     .color(colors.muted),
@@ -399,12 +433,13 @@ impl Utilities {
                             };
                             ui.label(
                                 RichText::new(format!("{title}  ·  {}", tools.len()))
-                                    .size(18.0)
-                                    .strong(),
+                                    .font(library_heading(ui, 18.0)),
                             );
                             ui.add_space(12.0);
                             if tools.is_empty() {
-                                ui.label(RichText::new("No tools found").size(16.0).strong());
+                                ui.label(
+                                    RichText::new("No tools found").font(library_heading(ui, 16.0)),
+                                );
                                 ui.label("Try another search or clear your filters.");
                                 if self.favorites_only {
                                     ui.label(
@@ -426,8 +461,7 @@ impl Utilities {
                                     ui.add_space(8.0);
                                     ui.label(
                                         RichText::new(category)
-                                            .size(12.0)
-                                            .strong()
+                                            .font(library_medium(ui, 12.0))
                                             .color(colors.muted),
                                     );
                                     ui.add_space(6.0);
@@ -453,7 +487,7 @@ impl Utilities {
         if tools.is_empty() {
             return;
         }
-        ui.label(RichText::new(heading).size(18.0).strong());
+        ui.label(RichText::new(heading).font(library_heading(ui, 18.0)));
         ui.add_space(8.0);
         self.tool_grid(ui, tools, dark);
         ui.add_space(20.0);
@@ -491,21 +525,30 @@ impl Utilities {
         let colors = ui_kit::chrome(dark);
         let accent = Workspace::Utilities.accent(dark);
         let width = ui.available_width();
+        let count = core::tools()
+            .filter(|tool| tool.category == group.name)
+            .count();
+        let count_label = ui.painter().layout_no_wrap(
+            format!("{count} tools"),
+            FontId::proportional(12.0),
+            colors.muted,
+        );
         let title = ui.painter().layout(
             group.title.into(),
-            FontId::proportional(16.0),
+            library_heading(ui, 15.0),
             colors.ink,
-            (width - 32.0).max(1.0),
+            (width - 98.0 - count_label.size().x).max(1.0),
         );
         let detail = ui.painter().layout(
             group.detail.into(),
             FontId::proportional(12.0),
             colors.muted,
-            (width - 32.0).max(1.0),
+            (width - 28.0).max(1.0),
         );
-        let title_y = 48.0;
-        let detail_y = title_y + title.size().y + 5.0;
-        let height = detail_y + detail.size().y + 16.0;
+        let header_height = title.size().y.max(30.0);
+        let title_y = 12.0 + (header_height - title.size().y) * 0.5;
+        let detail_y = 12.0 + header_height + 8.0;
+        let height = detail_y + detail.size().y + 12.0;
         let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
         response.widget_info(|| {
             WidgetInfo::labeled(
@@ -523,7 +566,10 @@ impl Utilities {
             Stroke::new(1.0, if active { accent } else { colors.line }),
             StrokeKind::Inside,
         );
-        let badge = Rect::from_min_size(rect.min + vec2(14.0, 12.0), vec2(28.0, 28.0));
+        let badge = Rect::from_min_size(
+            rect.min + vec2(14.0, 12.0 + (header_height - 30.0) * 0.5),
+            vec2(30.0, 30.0),
+        );
         ui.painter().rect_filled(
             badge,
             7,
@@ -531,22 +577,24 @@ impl Utilities {
         );
         crate::icons::paint(ui, badge, group.icon, 18.0, accent);
         ui.painter()
-            .galley(rect.min + vec2(16.0, title_y), title, colors.ink);
+            .galley(rect.min + vec2(54.0, title_y), title, colors.ink);
         ui.painter()
-            .galley(rect.min + vec2(16.0, detail_y), detail, colors.muted);
-        let count = core::tools()
-            .filter(|tool| tool.category == group.name)
-            .count();
-        ui.painter().text(
-            rect.right_top() + vec2(-38.0, 26.0),
-            Align2::RIGHT_CENTER,
-            format!("{count} tools"),
-            FontId::proportional(12.0),
+            .galley(rect.min + vec2(14.0, detail_y), detail, colors.muted);
+        ui.painter().galley(
+            rect.right_top()
+                + vec2(
+                    -32.0 - count_label.size().x,
+                    12.0 + (header_height - count_label.size().y) * 0.5,
+                ),
+            count_label,
             colors.muted,
         );
         crate::icons::paint(
             ui,
-            Rect::from_center_size(rect.right_top() + vec2(-22.0, 26.0), vec2(14.0, 14.0)),
+            Rect::from_center_size(
+                rect.right_top() + vec2(-18.0, 12.0 + header_height * 0.5),
+                vec2(14.0, 14.0),
+            ),
             "chevron-right",
             14.0,
             accent,
@@ -558,6 +606,22 @@ impl Utilities {
         {
             let _ = self.browse(group.name);
         }
+    }
+}
+
+fn library_heading(ui: &egui::Ui, size: f32) -> FontId {
+    if crate::home_fonts::ready(ui.ctx()) {
+        crate::home_fonts::heading(size)
+    } else {
+        FontId::proportional(size)
+    }
+}
+
+fn library_medium(ui: &egui::Ui, size: f32) -> FontId {
+    if crate::home_fonts::ready(ui.ctx()) {
+        crate::home_fonts::medium(size)
+    } else {
+        FontId::proportional(size)
     }
 }
 
@@ -656,7 +720,7 @@ fn tool_card_layout(ui: &egui::Ui, tool: &Tool, dark: bool) -> ToolCardLayout {
     let width = ui.available_width();
     let name = ui.painter().layout(
         tool.name.into(),
-        FontId::proportional(15.0),
+        library_medium(ui, 15.0),
         colors.ink,
         (width - 84.0).max(1.0),
     );
@@ -668,11 +732,11 @@ fn tool_card_layout(ui: &egui::Ui, tool: &Tool, dark: bool) -> ToolCardLayout {
             .into(),
         FontId::proportional(12.0),
         colors.muted,
-        (width - 28.0).max(1.0),
+        (width - 66.0).max(1.0),
     );
     let heading_height = name.size().y.max(28.0);
-    let detail_y = 14.0 + heading_height + 9.0;
-    let height = detail_y + detail.size().y + 14.0;
+    let detail_y = 12.0 + heading_height + 6.0;
+    let height = detail_y + detail.size().y + 12.0;
     ToolCardLayout {
         name,
         detail,
@@ -717,7 +781,7 @@ fn tool_row(
         .iter()
         .find(|group| group.name == tool.category)
         .map_or("wrench", |group| group.icon);
-    let icon_rect = Rect::from_min_size(rect.min + vec2(14.0, 14.0), vec2(28.0, 28.0));
+    let icon_rect = Rect::from_min_size(rect.min + vec2(14.0, 12.0), vec2(28.0, 28.0));
     ui.painter().rect_filled(
         icon_rect,
         7,
@@ -725,12 +789,12 @@ fn tool_row(
     );
     crate::icons::paint(ui, icon_rect, icon, 17.0, accent);
     ui.painter().galley(
-        rect.min + vec2(52.0, 14.0 + (heading_height - name.size().y) * 0.5),
+        rect.min + vec2(52.0, 12.0 + (heading_height - name.size().y) * 0.5),
         name,
         colors.ink,
     );
     ui.painter()
-        .galley(rect.min + vec2(14.0, detail_y), detail, colors.muted);
+        .galley(rect.min + vec2(52.0, detail_y), detail, colors.muted);
     crate::icons::paint(
         ui,
         Rect::from_center_size(rect.right_top() + vec2(-20.0, 28.0), vec2(14.0, 14.0)),

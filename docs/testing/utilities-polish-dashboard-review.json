@@ -1,0 +1,291 @@
+{
+  "date": "2026-12-11",
+  "status": "passed_for_visible_scope",
+  "reviewer": "mac_release_plan",
+  "scope": "Overview and first visible category tools at 125%; headless GPU, no native OS input or every card/scroll position.",
+  "manifest": {
+    "path": "artifacts/utilities-polish-visual/dashboard/manifest.json",
+    "sha256": "0e993cc2d7e737ea2dee45c0373864ab98f98d74a5a46937a214233fbf06cfe1",
+    "sourceSha256": "801aba6b1fd4810b2882f7826553fd606678e7aa18173530b15b3d851d70ef9b"
+  },
+  "images": [
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-overview.png",
+      "sha256": "e45420d175507bfe20ef6641277e4edc8bf1decb9dad7d932f1ae877a3e86365",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "overview",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Search icon, text and outline fit; heading is visibly semibold and categories have distinct title/count alignment.",
+        "All seven category tiles fit in the captured overview with aligned icon/title/count rows. Long category headings do not collide with counts. The Work with files heading is visible but its action buttons are below the capture."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-Text.png",
+      "sha256": "46db7730f9626eb3f6522b831e6b4114a572f098275cb202780cde6ddc892030",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "Text",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Base32/Base64 names and descriptions wrap cleanly; card text aligns beneath its title and clear of the icon.",
+        "Paired card rows share aligned boundaries and descriptions have consistent inset. The first four rows are fully visible; the next row is only partial. Sidebar selection and counts remain clear."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-Data.png",
+      "sha256": "9abb2ade9b896c594d5de489dddbb3feeb67edbcfdf1451942ad6415317ff4ac",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "Data",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "CSV descriptions retain quoted-field/row semantics without horizontal overflow; longer descriptions grow their cards.",
+        "Paired card rows share aligned boundaries and descriptions have consistent inset. The first four rows are fully visible; the next row is only partial. Sidebar selection and counts remain clear."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-Developer.png",
+      "sha256": "58d66e0d3c8483782939a30d299fdfc0b42dd26c9d96a831b383106325d71c76",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "Developer",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "ASCII, Axios and Binary names remain clear; the long Conventional Commit Builder title fits the visible card header.",
+        "Paired card rows share aligned boundaries and descriptions have consistent inset. The first four rows are fully visible; the next row is only partial. Sidebar selection and counts remain clear."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-Calculators.png",
+      "sha256": "1f892b026b226ed73279f053b523ece2075891517e5db17d9b2c82ca092c51da",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "Calculators",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Add/subtract days, age and amount wording are distinguishable; the longer amount description fits its taller narrow card.",
+        "Paired card rows share aligned boundaries and descriptions have consistent inset. The first four rows are fully visible; the next row is only partial. Sidebar selection and counts remain clear."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-Design.png",
+      "sha256": "5aca7def4870d8aa8cc9c7e64b5bd779c46ea40d86050185395abe291b3cb280",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "Design",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "CSS and color-tool titles have clear weight hierarchy; descriptions and chevrons remain separated.",
+        "Paired card rows share aligned boundaries and descriptions have consistent inset. The first four rows are fully visible; the next row is only partial. Sidebar selection and counts remain clear."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-Security.png",
+      "sha256": "fb217349f84574e448a72fce3946399ba6b96e2aff0cde7d943fdb72a5d891e8",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "Security",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Encryption and JWT descriptions fit and remain legible; uppercase technical abbreviations render correctly.",
+        "Paired card rows share aligned boundaries and descriptions have consistent inset. The first four rows are fully visible; the next row is only partial. Sidebar selection and counts remain clear."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/desktop-light-Business.png",
+      "sha256": "fccaa33a7d26c56ef4b525cc6140fe7ba1378c80bc29d458d588dbd73fe53859",
+      "pixels": [
+        1375,
+        975
+      ],
+      "profile": "desktop-light",
+      "category": "Business",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Long calculator titles, including Click-through Rate Calculator, fit without colliding with the chevron.",
+        "Paired card rows share aligned boundaries and descriptions have consistent inset. The first four rows are fully visible; the next row is only partial. Sidebar selection and counts remain clear."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-overview.png",
+      "sha256": "e36d4ba0f9fb92b412653fc2db3285f95800470339ae16a0e2901adfa940a0c4",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "overview",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Search icon, text and outline fit; heading is visibly semibold and categories have distinct title/count alignment.",
+        "The duplicate shortcut row is absent; three complete category tiles and the next tile header are visible. Lower categories are not reviewed in this viewport."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-Text.png",
+      "sha256": "7d20b0feea78aed4032c54fb517b2462afffe1290af292d3ca608611ff082e64",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "Text",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Base32/Base64 names and descriptions wrap cleanly; card text aligns beneath its title and clear of the icon.",
+        "Three complete cards and the next card header are visible. Filter buttons and two rows of category shortcuts fit; the search header is partially outside the captured scroll position."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-Data.png",
+      "sha256": "b8818ac8052799e2d5c8b1bce545795734a6b8ce1f9c6ff3e6dbda404974d834",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "Data",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "CSV descriptions retain quoted-field/row semantics without horizontal overflow; longer descriptions grow their cards.",
+        "Three complete cards and the next card header are visible. Filter buttons and two rows of category shortcuts fit; the search header is partially outside the captured scroll position."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-Developer.png",
+      "sha256": "8f0fbdb08ab6b5fd8190d0cb4402573cf3332fbf0a0031bc93aa43f08d758c9a",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "Developer",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "ASCII, Axios and Binary names remain clear; the long Conventional Commit Builder title fits the visible card header.",
+        "Three complete cards and the next card header are visible. Filter buttons and two rows of category shortcuts fit; the search header is partially outside the captured scroll position."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-Calculators.png",
+      "sha256": "71a44e211a9618a8fb95d5205662a3a77c4eed9e9984b13a393e58c3702a48ee",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "Calculators",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Add/subtract days, age and amount wording are distinguishable; the longer amount description fits its taller narrow card.",
+        "Three complete cards and the next card header are visible. Filter buttons and two rows of category shortcuts fit; the search header is partially outside the captured scroll position."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-Design.png",
+      "sha256": "d5737bf000fd257df344732d99cd290c7c12b82cea99d74e9378981fbf5cf492",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "Design",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "CSS and color-tool titles have clear weight hierarchy; descriptions and chevrons remain separated.",
+        "Three complete cards and the next card header are visible. Filter buttons and two rows of category shortcuts fit; the search header is partially outside the captured scroll position."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-Security.png",
+      "sha256": "515cb9f0a1710b539f3594b10e3eff7a7cd5ed33566c912ea88de9b615715ab6",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "Security",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Encryption and JWT descriptions fit and remain legible; uppercase technical abbreviations render correctly.",
+        "Three complete cards and the next card header are visible. Filter buttons and two rows of category shortcuts fit; the search header is partially outside the captured scroll position."
+      ]
+    },
+    {
+      "path": "artifacts/utilities-polish-visual/dashboard/narrow-dark-Business.png",
+      "sha256": "b0684aa1b1309b16a4577aeb532a2c343093dfeb627b2bdf370216f515964c2e",
+      "pixels": [
+        450,
+        800
+      ],
+      "profile": "narrow-dark",
+      "category": "Business",
+      "reviewedWith": "view_image, individually",
+      "status": "passed_for_visible_scope",
+      "findings": [
+        "Long calculator titles, including Click-through Rate Calculator, fit without colliding with the chevron.",
+        "Three complete cards and the next card header are visible. Filter buttons and two rows of category shortcuts fit; the search header is partially outside the captured scroll position."
+      ]
+    }
+  ],
+  "commonFindings": [
+    "Production Inter weights establish clear title/section/card hierarchy in both profiles.",
+    "Search has usable height, aligned icon and hint text; visible filter labels remain intact.",
+    "No horizontal clipping, overlapping count labels, broken title wrapping or colliding card actions were found in these visible regions.",
+    "Compact category tiles and removal of duplicate narrow overview shortcuts expose more useful content than the previous captures."
+  ],
+  "nonBlockingObservations": [
+    {
+      "issue": "Narrow selected category shortcuts use the inherited blue selection fill while desktop rail and category icons use the Utilities teal accent.",
+      "severity": "low",
+      "recommendation": "If another polish pass touches these shortcuts, align the selected style with the existing Utilities filter control without changing its accessible name or route.",
+      "scope": "All seven narrow category captures; readable and clearly selected now."
+    }
+  ],
+  "limitations": [
+    "Headless GPU captures only; no running-window mouse, keyboard, screen reader, scroll or picker interaction was performed by this reviewer.",
+    "Each category screenshot covers its initial visible subset, not every tool card or parameter form.",
+    "Narrow category screenshots begin at a scrolled position with the top of search outside the image. No assertion is made about top-header visibility in those frames; narrow overview shows it completely.",
+    "Clipped partial cards at scroll viewport edges are not treated as complete-card acceptance. Lower category cards and Work with files buttons outside the overview captures remain unreviewed here.",
+    "These images cover desktop light and narrow dark at 125%, not every width/theme combination or two-column breakpoint.",
+    "No release, installer or comprehensive accessibility acceptance is implied."
+  ]
+}
