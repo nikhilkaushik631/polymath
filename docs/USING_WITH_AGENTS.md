@@ -52,7 +52,7 @@ Full engine/control references remain in the sibling projects:
 | `app.utilities.reset` | `{id}` | Explicitly discard that open tool’s scratch input, options and result; preserves other drafts and refuses while an operation is running |
 | `app.utilities.open` | `{id, input?: string, parameters?: {key:string}}` | Select a tool and optionally replace its input or merge explicit option values; opens Utilities without starting execution |
 | `app.utilities.run` | `{id, input?: string, parameters?: {key:string}}` | Select/configure the tool and start asynchronous local execution; poll `app.utilities.inspect` for completion |
-| `app.image_tools.list` | `{}` | Desktop source candidate: list the 22 image task IDs, labels, groups and batch support |
+| `app.image_tools.list` | `{}` | Desktop source candidate: list the 41 image task IDs, labels, groups and batch support |
 | `app.image_tools.browse` | `{}` | Open the Image tools library, preserving the queue and photo-editor session |
 | `app.image_tools.open` | `{id}` | Select an image task; no file is decoded or written |
 | `app.image_tools.add` | `{paths:[string]}` | Stage up to 64 explicitly supplied image paths; no folder enumeration |
@@ -62,6 +62,19 @@ Full engine/control references remain in the sibling projects:
 | `app.image_tools.inspect` | `{}` | Inspect visibility, selected task, queue statuses, saved basenames, preview presence and busy/dirty state |
 | `app.image_tools.cancel` | `{}` | Request cancellation; already published folder outputs remain; unpublished ZIP staging is removed |
 | `app.image_tools.clear` | `{}` | Explicitly discard the queued draft and preview; leaves source/exported files and options intact; refuses while busy |
+| `app.media_tools.list` | `{}` | List the seven desktop Media tools and their categories; separate from the Video timeline |
+| `app.media_tools.browse` | `{}` | Open Video → Media tools while preserving the timeline and its undo history |
+| `app.media_tools.open` | `{id}` | Select a Media tool; does not render or write a file |
+| `app.media_tools.add` | `{paths:[string]}` | Stage explicitly supplied local media paths; up to 32 for joining; no folder enumeration |
+| `app.media_tools.configure` | typed option object | Atomically set `start_seconds`, `end_seconds`, `trim_enabled`, absolute `stream_index` (or null), `format` (`wav`/`m4a`), `gain_percent` (0–400), `channels` (1/2), `fade_in`, `fade_out`, `join_gap`, `join_crossfade`, `preview_seconds`, `active_index` or `source_order`; unknown/invalid options fail |
+| `app.media_tools.probe` | `{}` | Start background inspection; poll inspect until `busy` is false |
+| `app.media_tools.thumbnail` | `{}` | Render a bounded frame at `preview_seconds`; inspect the reported frame state |
+| `app.media_tools.waveform` | `{}` | Build a bounded waveform for the selected audio stream; poll until complete |
+| `app.media_tools.play` | `{}` | On Mac, render and play up to 30 seconds of the current audio selection; poll `playback_busy` and `playback_status`; cancel also stops playback |
+| `app.media_tools.export` | `{path}` | Start a local export to a new destination; never overwrite existing files; poll inspect and check its result |
+| `app.media_tools.inspect` | `{}` | Return visibility and state, including parameters, selected sources, inspection, job status and errors |
+| `app.media_tools.cancel` | `{}` | Request cancellation of the active probe/export; wait for the worker to stop before another mutation |
+| `app.media_tools.clear` | `{}` | Clear the Media tools draft, preserving source/exported files and the separate Video timeline; refuses while busy |
 | `app.video.inspect` | `{}` | Inspect the Video editor timeline, audio choice and export state |
 | `app.video.add` | `{path}` | Add a local video clip to the editor timeline and enter Video |
 | `app.video.trim` | `{index:0,start:0.5,end:8.0}` | Set source-relative in/out seconds for a loaded clip |

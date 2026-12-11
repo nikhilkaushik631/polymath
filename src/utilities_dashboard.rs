@@ -225,7 +225,12 @@ impl Utilities {
                     (Workspace::Video, "play"),
                     (Workspace::Compress, "file-down"),
                 ] {
-                    if nav_row(ui, workspace.label(), icon, None, false, dark).clicked() {
+                    let name = if workspace == Workspace::Video && !cfg!(target_os = "android") {
+                        "Media tools"
+                    } else {
+                        workspace.label()
+                    };
+                    if nav_row(ui, name, icon, None, false, dark).clicked() {
                         self.requested_workspace = Some(workspace);
                     }
                 }
@@ -435,7 +440,7 @@ impl Utilities {
                                             .add(
                                                 egui::Button::new(format!(
                                                     "Open {}",
-                                                    workspace.label()
+                                                    if workspace == Workspace::Video && !cfg!(target_os = "android") { "Media tools" } else { workspace.label() }
                                                 ))
                                                 .min_size(vec2(0.0, 44.0)),
                                             )

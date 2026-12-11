@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-11",
+  "scope": "Seven Media inventory IDs; capability observations only, no copied UI, source implementation or reference-output parity claim.",
+  "inventory": "docs/research/jellykit/catalogue.json",
+  "method": "Read all seven primary public tool pages. Inspected live Audio Joiner, Audio Trimmer and Audio Volume DOM controls using browser-generated one/two-second WAV tones. No user file was selected. Did not export or copy reference output.",
+  "tools": [
+    {
+      "id": "video-trim",
+      "url": "https://jellykit.site/tools/video-trim/",
+      "pageCapabilities": ["Choose a local video", "Set start and end", "Save selected section"],
+      "limits": "Page says browser re-encoding runs in real time; no exact range-control bounds observed."
+    },
+    {
+      "id": "mute-video",
+      "url": "https://jellykit.site/tools/mute-video/",
+      "pageCapabilities": ["Choose a local video", "Remove audio before export", "Save a silent copy"],
+      "limits": "No reference output inspected; Polymath will independently require zero audio streams, not just silent samples."
+    },
+    {
+      "id": "extract-audio",
+      "url": "https://jellykit.site/tools/extract-audio/",
+      "pageCapabilities": ["Save video soundtrack as WAV", "Optional trimming", "Optional fades"],
+      "limits": "Public page verified; its loaded video controls were not inspected."
+    },
+    {
+      "id": "audio-trimmer",
+      "url": "https://jellykit.site/tools/audio-trimmer/",
+      "pageCapabilities": ["Audio or video soundtrack input", "Waveform range selection", "Start/end in seconds or mm:ss", "Fade in/out", "Adjust volume", "Mix stereo to mono", "Save 16-bit WAV at source sample rate", "Estimated output size", "Play selected range"],
+      "observedControls": [
+        {"name": "Start", "type": "text", "value": "0.00"},
+        {"name": "End", "type": "text", "value": "2.00"},
+        {"name": "Fade in", "type": "range", "min": 0, "max": 1, "step": 0.1, "value": 0},
+        {"name": "Fade out", "type": "range", "min": 0, "max": 1, "step": 0.1, "value": 0},
+        {"name": "Volume dB", "type": "range", "min": -24, "max": 12, "step": 0.5, "value": 0}
+      ],
+      "limits": "Observed with a two-second mono synthetic input. Page states fades up to ten seconds each; observed maxima were selection-dependent. Mono option was a page claim, not displayed for this mono input."
+    },
+    {
+      "id": "audio-joiner",
+      "url": "https://jellykit.site/tools/audio-joiner/",
+      "pageCapabilities": ["Order multiple local clips", "Join with silence gaps or crossfades", "Convert different sample rates", "Play joined result", "Save WAV"],
+      "observedControls": [
+        {"name": "Silence gap", "type": "range", "min": 0, "max": 5, "step": 0.1, "value": 0.5},
+        {"name": "Crossfade", "type": "range", "min": 0, "max": 3, "step": 0.1, "value": 0.5}
+      ],
+      "limits": "Two one-second synthetic tones produced displayed durations 2.50 seconds with 0.5-second gap and 1.50 seconds with 0.5-second crossfade; displayed output rate 8 kHz. No rendered pixels or audio copied."
+    },
+    {
+      "id": "audio-volume",
+      "url": "https://jellykit.site/tools/audio-volume/",
+      "pageCapabilities": ["Make audio louder or quieter", "Fade in/out", "Save local result"],
+      "observedControls": [
+        {"name": "Start/end", "type": "text", "observed": ["0.00", "2.00"]},
+        {"name": "Fade in/out", "type": "range", "min": 0, "max": 1, "step": 0.1},
+        {"name": "Volume dB", "type": "range", "min": -24, "max": 12, "step": 0.5, "value": 0}
+      ],
+      "limits": "Live shared audio editor observed with a two-second mono synthetic WAV; exposed selection playback and WAV output."
+    },
+    {
+      "id": "video-inspector",
+      "url": "https://jellykit.site/tools/video-inspector/",
+      "pageCapabilities": ["Local video inspection", "Duration", "Resolution", "Frame preview"],
+      "limits": "No exact live stream/metadata field list observed. Polymath metadata fields follow its independent ffprobe contract."
+    }
+  ],
+  "importantDistinctions": [
+    "A primary-page claim is not proof that its implementation works.",
+    "Polymath uses its own native design and installed local FFmpeg/ffprobe, not browser encoding.",
+    "WAV/M4A support, deterministic trim/fade/join semantics, bounded files and atomic new-copy publication require independent Polymath output checks.",
+    "Fixed output sample-rate policy, waveform editing and selection playback must be stated as differences if not implemented; do not label untested behaviors equivalent."
+  ]
+}

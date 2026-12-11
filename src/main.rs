@@ -56,6 +56,11 @@ mod local_folders;
 #[cfg(target_os = "macos")]
 mod macos_window;
 mod media_queue;
+#[cfg(not(target_os = "android"))]
+mod media_tools;
+#[cfg(not(target_os = "android"))]
+mod media_tools_core;
+mod media_tools_host;
 mod media_view;
 mod mobile;
 mod mobile_forms;
@@ -135,6 +140,10 @@ struct Polymath {
     image_tabs: Vec<lightcraft_engine::catalog::PhotoId>,
     images_error: Option<String>,
     video_editor: video_editor::VideoEditor,
+    #[cfg(not(target_os = "android"))]
+    media_tools: media_tools::MediaTools,
+    #[cfg(not(target_os = "android"))]
+    media_tools_visible: bool,
     compressor: compress_view::CompressView,
     utilities: utilities::Utilities,
     pdf_tools: pdf_tools_dashboard::PdfToolsDashboard,
@@ -419,6 +428,10 @@ impl Polymath {
             image_tabs: Vec::new(),
             images_error,
             video_editor: video_editor::VideoEditor::new(),
+            #[cfg(not(target_os = "android"))]
+            media_tools: media_tools::MediaTools::default(),
+            #[cfg(not(target_os = "android"))]
+            media_tools_visible: false,
             compressor: compress_view::CompressView::default(),
             utilities: utilities::Utilities::default(),
             pdf_tools: pdf_tools_dashboard::PdfToolsDashboard::default(),
@@ -537,7 +550,9 @@ impl Polymath {
                         .is_empty()
             }
             Workspace::Video => {
-                self.video_editor.has_unsaved_work() || self.video_editor.has_export_running()
+                self.media_tools_has_work()
+                    || self.video_editor.has_unsaved_work()
+                    || self.video_editor.has_export_running()
             }
             Workspace::Compress => self.compressor.has_running(),
             Workspace::Utilities => self.utilities.has_unsaved_work(),
@@ -572,6 +587,7 @@ impl Polymath {
         }
         if self.active == Workspace::Video {
             self.video_editor.stop_preview();
+            self.stop_media_tool_playback();
         }
         self.pending_editor_close = None;
         if self.active == Workspace::Reader && w != Workspace::Reader {
@@ -799,6 +815,7 @@ impl Polymath {
         }
         if workspace::is_video_path(Path::new(path)) {
             self.video_editor.add_clip_path(path.into(), ctx)?;
+            self.show_video_timeline();
             self.activate(Workspace::Video, ctx);
             self.recent.retain(|recent| recent != path);
             self.recent.insert(0, path.to_owned());
@@ -1135,6 +1152,13 @@ impl Polymath {
             }
             return;
         }
+        #[cfg(not(target_os = "android"))]
+        if !folder && self.active == Workspace::Video && self.media_tools_visible {
+            if let Err(error) = self.media_tools.pick_files(frame, ctx) {
+                self.notice = Some(error);
+            }
+            return;
+        }
         self.pick_filtered(folder, frame, ctx, workspace::EXTENSIONS);
     }
     fn pick_filtered(
@@ -1150,6 +1174,13 @@ impl Polymath {
         #[cfg(not(target_os = "android"))]
         if self.active == Workspace::Images && self.image_tools_visible {
             if let Err(error) = self.image_tools.pick_files(frame, ctx) {
+                self.notice = Some(error);
+            }
+            return;
+        }
+        #[cfg(not(target_os = "android"))]
+        if self.active == Workspace::Video && self.media_tools_visible {
+            if let Err(error) = self.media_tools.pick_files(frame, ctx) {
                 self.notice = Some(error);
             }
             return;
@@ -1421,6 +1452,8 @@ impl eframe::App for Polymath {
             if let Some(path) = f.path().to_str() {
                 let result = if self.active == Workspace::Images && self.image_tools_are_visible() {
                     self.add_image_tool_paths(vec![path.into()])
+                } else if self.active == Workspace::Video && self.media_tools_are_visible() {
+                    self.add_media_tool_paths(vec![path.into()])
                 } else if self.active == Workspace::Compress {
                     self.compressor.add(std::path::PathBuf::from(path))
                 } else if self.active == Workspace::Whiteboard {
@@ -1669,10 +1702,15 @@ impl eframe::App for Polymath {
         self.utilities.tick(ctx);
         #[cfg(not(target_os = "android"))]
         self.image_tools.tick(ctx);
+        #[cfg(not(target_os = "android"))]
+        self.media_tools.tick(ctx);
         if self.utilities.take_preferences_changed() {
             self.save_preferences();
         }
-        self.video_editor.tick(ctx, self.active == Workspace::Video);
+        self.video_editor.tick(
+            ctx,
+            self.active == Workspace::Video && !self.media_tools_are_visible(),
+        );
         self.compressor.tick(ctx);
         self.whiteboard.tick(ctx);
         for path in self.compressor.take_completed() {
@@ -2030,7 +2068,11 @@ impl eframe::App for Polymath {
                         }
                     }
                 }
-                Workspace::Video => self.video_editor.show(ui, frame, self.dark),
+                Workspace::Video => {
+                    if !self.media_tools_content_ui(ui, frame) {
+                        self.video_editor.show(ui, frame, self.dark);
+                    }
+                }
                 Workspace::Compress => self.compressor.show(ui, frame, self.dark),
                 Workspace::Utilities => {
                     self.utilities
@@ -2047,6 +2089,11 @@ impl eframe::App for Polymath {
                         #[cfg(not(target_os = "android"))]
                         if workspace == Workspace::Images {
                             self.image_tools_visible = true;
+                        }
+                        #[cfg(not(target_os = "android"))]
+                        if workspace == Workspace::Video {
+                            self.video_editor.stop_preview();
+                            self.media_tools_visible = true;
                         }
                     }
                 }

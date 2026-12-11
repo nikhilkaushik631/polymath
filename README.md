@@ -48,6 +48,18 @@ acceptance baseline is unchanged.
 
 ## Native utilities in development
 
+The new **Video → Media tools** library adds seven desktop task candidates:
+video trim, audio removal, soundtrack extraction, audio trim/join/volume and
+media inspection. It uses original grouped Polymath cards and dedicated forms,
+with waveform ranges, frame inspection, audio previews and new-copy exports.
+The existing Video timeline keeps its own session. Component checks passed 21 tests,
+45 media jobs and 80 reviewed UI captures. All seven running-app export workflows
+and silent playback/cancellation passed; both final light/dark dashboard captures
+were reviewed. Cargo stopped at its storage reserve after linking; the signed
+linked candidate was tested, without claiming successful release compilation.
+This is not a new installer delivery. See [Media tools](docs/MEDIA_TOOLS.md) and
+[scoped evidence](docs/testing/media-tools-validation.json).
+
 The Mac source also adds an original **Business documents** workspace with ten
 document types, editable item rows, preserved drafts, exact decimal totals,
 Writer handoff, actual PDF page preview and strict PDF export. The original

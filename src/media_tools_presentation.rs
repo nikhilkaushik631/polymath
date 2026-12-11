@@ -1,0 +1,991 @@
+//! Original Polymath task cards and contextual media forms.
+use super::*;
+use egui::{FontId, Rect, Role, Sense, Stroke, StrokeKind, WidgetInfo};
+impl MediaTools {
+    pub fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool, mobile: bool) {
+        self.tick(ui.ctx());
+        if matches!(
+            self.kind(),
+            Some(Kind::Extract | Kind::AudioTrim | Kind::Volume)
+        ) && !ui.ctx().egui_wants_keyboard_input()
+            && !egui::Popup::is_any_open(ui.ctx())
+            && !ui.ctx().memory(|m| m.top_modal_layer().is_some())
+            && ui
+                .ctx()
+                .input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Space))
+        {
+            if self.playback.is_busy() {
+                self.stop_playback();
+            } else if let Err(e) = self.play_selection() {
+                self.notice = Some(e);
+            }
+        }
+        let colors = ui_kit::chrome(dark);
+        ui.painter().rect_filled(ui.max_rect(), 0, colors.canvas);
+        egui::Frame::new().fill(colors.canvas).inner_margin(egui::Margin::symmetric(16,12)).show(ui,|ui|{
+            ui.spacing_mut().interact_size.y=44.0;
+            ui.visuals_mut().selection.bg_fill=crate::Workspace::Video.accent(dark).gamma_multiply(0.14);
+            ui.visuals_mut().selection.stroke=Stroke::new(1.0,colors.ink);
+            #[cfg(target_os="android")]{ui.heading("Media tools");ui.label("This local file workflow is currently available on desktop.");return;}
+            let Some(index)=self.selected else{self.library_ui(ui,dark);return;};
+            let tool=&TOOLS[index];let compact=mobile||ui.available_width()<680.0;
+            egui::Panel::bottom("media-tools-actions").resizable(false).show(ui,|ui|{
+                ui.add_space(6.0);
+                if self.is_busy(){ui.horizontal_wrapped(|ui|{ui.spinner();ui.label(if self.playback.is_busy(){self.playback.status()}else{&self.status});if ui.button("Cancel task").clicked(){let _=self.cancel();}});}
+                else {ui.horizontal_wrapped(|ui|{
+                    if ui.add_enabled(!self.sources.is_empty(),egui::Button::new(if tool.kind==Kind::Join{"Inspect files"}else{"Inspect media"})).clicked(){if let Err(e)=self.start_inspect(ui.ctx()){self.notice=Some(e);}}
+                    let can_save=if tool.kind==Kind::Join{self.sources.len()>=2}else{!self.sources.is_empty()};
+                    if ui.add_enabled(can_save,egui::Button::new(RichText::new(if tool.kind==Kind::Inspect{"Save report…"}else{"Save a copy…"}).color(if dark{egui::Color32::BLACK}else{egui::Color32::WHITE})).fill(crate::Workspace::Video.accent(dark))).clicked(){if let Err(e)=self.save_copy(frame,ui.ctx()){self.notice=Some(e);}}
+                });}
+                ui.label(RichText::new(if compact{"New copies · sources kept"}else{"Your sources stay unchanged. Existing destination files are never replaced."}).small().color(colors.muted));ui.add_space(4.0);
+            });
+            egui::ScrollArea::vertical().id_salt("media-tools-body").auto_shrink([false,false]).show(ui,|ui|{
+                ui.with_layout(egui::Layout::top_down(egui::Align::Min),|ui|{
+                    if compact {
+                        if ui.add_enabled(!self.is_busy(),egui::Button::new("All media tools")).clicked(){let _=self.browse();}
+                        ui.add_space(6.0);
+                        ui.label(RichText::new(tool.name).size(25.0).strong());
+                    } else {
+                        ui.horizontal_wrapped(|ui|{
+                            if ui.add_enabled(!self.is_busy(),egui::Button::new("All media tools")).clicked(){let _=self.browse();}
+                            ui.label(RichText::new(tool.name).size(25.0).strong());
+                        });
+                    }
+                    ui.label(RichText::new(tool.detail).color(colors.muted));ui.add_space(12.0);
+                    if let Some(notice)=&self.notice{
+                        egui::Frame::new().fill(colors.surface).stroke(Stroke::new(1.0,ui.visuals().error_fg_color)).corner_radius(9).inner_margin(12).show(ui,|ui|{
+                            ui.label(RichText::new("Task needs attention").strong());ui.label(notice);
+                        });ui.add_space(10.0);
+                    }
+                    self.sources_ui(ui,frame,dark);ui.add_space(12.0);
+                    let before=self.settings_key();
+                    if ui.available_width()>=760.0{
+                        ui.columns(2,|columns|{
+                            columns[0].with_layout(egui::Layout::top_down(egui::Align::Min),|ui|{ui.add_enabled_ui(!self.is_busy(),|ui|self.options_ui(ui,tool,dark));});
+                            columns[1].with_layout(egui::Layout::top_down(egui::Align::Min),|ui|self.result_ui(ui,tool,dark));
+                        });
+                    }else{
+                        ui.add_enabled_ui(!self.is_busy(),|ui|self.options_ui(ui,tool,dark));ui.add_space(12.0);self.result_ui(ui,tool,dark);
+                    }
+                    if before!=self.settings_key(){self.invalidate();}
+                    if matches!(tool.kind,Kind::Extract|Kind::AudioTrim|Kind::Volume){
+                        ui.add_space(8.0);
+                        ui.horizontal_wrapped(|ui|{
+                            if self.playback.is_busy(){if ui.button("Stop playback").clicked(){self.stop_playback();}}
+                            else if ui.add_enabled(!self.is_busy()&&!self.sources.is_empty(),egui::Button::new("Play selection")).clicked(){if let Err(e)=self.play_selection(){self.notice=Some(e);}}
+                            ui.label(RichText::new("Space · preview up to 30 seconds").small().color(colors.muted));
+                        });
+                    }
+                });
+            });
+        });
+    }
+    fn library_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
+        let colors = ui_kit::chrome(dark);
+        egui::ScrollArea::vertical()
+            .id_salt("media-tools-library")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.heading("Media tools");
+                ui.label(
+                    RichText::new("7 local tasks · edit a copy, keep your source")
+                        .color(colors.muted),
+                );
+                ui.add_space(14.0);
+                let label = ui.label("Search media tools");
+                ui.add_sized(
+                    [ui.available_width(), 44.0],
+                    egui::TextEdit::singleline(&mut self.query)
+                        .hint_text("Trim, audio, metadata…")
+                        .char_limit(100),
+                )
+                .labelled_by(label.id);
+                ui.add_space(8.0);
+                ui.horizontal_wrapped(|ui| {
+                    for group in ["All tools", "Video", "Audio", "Inspect"] {
+                        let active = if group == "All tools" {
+                            self.group.is_empty()
+                        } else {
+                            self.group == group
+                        };
+                        if ui
+                            .add(
+                                egui::Button::new(group)
+                                    .selected(active)
+                                    .fill(if active {
+                                        crate::Workspace::Video.accent(dark).gamma_multiply(0.14)
+                                    } else {
+                                        colors.surface
+                                    })
+                                    .corner_radius(8)
+                                    .stroke(Stroke::new(
+                                        1.0,
+                                        if active {
+                                            crate::Workspace::Video.accent(dark)
+                                        } else {
+                                            colors.line
+                                        },
+                                    )),
+                            )
+                            .clicked()
+                        {
+                            self.group = if group == "All tools" {
+                                String::new()
+                            } else {
+                                group.into()
+                            };
+                        }
+                    }
+                    if !self.query.is_empty() || !self.group.is_empty() {
+                        if ui.button("Clear filters").clicked() {
+                            self.query.clear();
+                            self.group.clear();
+                        }
+                    }
+                });
+                let query = self.query.to_lowercase();
+                let words: Vec<_> = query.split_whitespace().collect();
+                let mut count = 0;
+                for group in ["Video", "Audio", "Inspect"] {
+                    if !self.group.is_empty() && self.group != group {
+                        continue;
+                    }
+                    let filtered: Vec<_> = TOOLS
+                        .iter()
+                        .filter(|t| {
+                            t.group == group
+                                && words.iter().all(|w| {
+                                    format!("{} {} {}", t.name, t.detail, t.id)
+                                        .to_lowercase()
+                                        .contains(w)
+                                })
+                        })
+                        .collect();
+                    if filtered.is_empty() {
+                        continue;
+                    }
+                    count += filtered.len();
+                    ui.add_space(18.0);
+                    ui.label(RichText::new(group).size(18.0).strong());
+                    ui.add_space(8.0);
+                    let columns = if ui.available_width() >= 680.0 { 2 } else { 1 };
+                    for pair in filtered.chunks(columns) {
+                        ui.columns(columns, |uis| {
+                            let layouts: Vec<_> = uis
+                                .iter()
+                                .zip(pair)
+                                .map(|(ui, t)| card_layout(ui, t, dark))
+                                .collect();
+                            let height = layouts.iter().map(|l| l.2).fold(0.0, f32::max);
+                            for ((ui, tool), (title, detail, _)) in
+                                uis.iter_mut().zip(pair).zip(layouts)
+                            {
+                                if card(ui, tool, title, detail, height, dark).clicked() {
+                                    let _ = self.select(tool.id);
+                                }
+                            }
+                        });
+                        ui.add_space(8.0);
+                    }
+                }
+                if count == 0 {
+                    ui.add_space(20.0);
+                    ui.heading("No media tools found");
+                    ui.label("Try audio, trim or inspect, or clear the filters.");
+                }
+                ui.add_space(12.0);
+                ui.label(
+                    RichText::new("Uses your local FFmpeg installation. Files stay on this Mac.")
+                        .small()
+                        .color(colors.muted),
+                );
+            });
+    }
+    fn sources_ui(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool) {
+        let colors = ui_kit::chrome(dark);
+        let join = self.kind() == Some(Kind::Join);
+        panel(ui, dark, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(if join { "Clip order" } else { "Source files" }).strong());
+                if ui
+                    .add_enabled(!self.is_busy(), egui::Button::new("Add files…"))
+                    .clicked()
+                {
+                    if let Err(e) = self.pick_files(frame, ui.ctx()) {
+                        self.notice = Some(e);
+                    }
+                }
+                if self.sources.len() > 1 {
+                    if ui
+                        .add_enabled(!self.is_busy(), egui::Button::new("Clear files"))
+                        .clicked()
+                    {
+                        let _ = self.clear_queue();
+                    }
+                }
+            });
+            if self.sources.is_empty() {
+                ui.add_space(10.0);
+                ui.label("Choose a video or audio file to begin.");
+                return;
+            }
+            let busy = self.is_busy();
+            let mut open_path = None;
+            let mut choose = None;
+            let mut remove = None;
+            let mut movement = None;
+            egui::ScrollArea::vertical()
+                .id_salt("media-source-list")
+                .max_height(196.0)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    for (index, source) in self.sources.iter().enumerate() {
+                        ui.push_id(index, |ui| {
+                            ui.add_space(5.0);
+                            let title = if join {
+                                format!("{}. {}", index + 1, file_name(&source.path))
+                            } else {
+                                file_name(&source.path)
+                            };
+                            if ui
+                                .add_enabled(
+                                    !busy,
+                                    egui::Button::new(title)
+                                        .selected(index == self.active)
+                                        .fill(if index == self.active {
+                                            crate::Workspace::Video
+                                                .accent(dark)
+                                                .gamma_multiply(0.14)
+                                        } else {
+                                            colors.surface
+                                        })
+                                        .stroke(Stroke::new(
+                                            1.0,
+                                            if index == self.active {
+                                                crate::Workspace::Video.accent(dark)
+                                            } else {
+                                                colors.line
+                                            },
+                                        ))
+                                        .wrap()
+                                        .min_size(vec2(ui.available_width(), 44.0)),
+                                )
+                                .clicked()
+                            {
+                                choose = Some(index);
+                            }
+                            if let Some(info) = &source.info {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{} · {}",
+                                        duration(info.duration),
+                                        bytes(info.size_bytes)
+                                    ))
+                                    .small()
+                                    .color(colors.muted),
+                                );
+                            } else {
+                                ui.label(
+                                    RichText::new("Not inspected").small().color(colors.muted),
+                                );
+                            }
+                            ui.horizontal_wrapped(|ui| {
+                                if ui
+                                    .add_enabled(!busy, egui::Button::new("Open source"))
+                                    .clicked()
+                                {
+                                    open_path = Some(source.path.clone());
+                                }
+                                if join {
+                                    if ui
+                                        .add_enabled(
+                                            !busy && index > 0,
+                                            egui::Button::new("Move up"),
+                                        )
+                                        .clicked()
+                                    {
+                                        movement = Some((index, -1));
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            !busy && index + 1 < self.sources.len(),
+                                            egui::Button::new("Move down"),
+                                        )
+                                        .clicked()
+                                    {
+                                        movement = Some((index, 1));
+                                    }
+                                }
+                                if ui.add_enabled(!busy, egui::Button::new("Remove")).clicked() {
+                                    remove = Some(index);
+                                }
+                            });
+                        });
+                    }
+                });
+            if let Some(path) = open_path {
+                self.open_result = Some(path);
+            }
+            if let Some(index) = choose {
+                if self.active != index {
+                    self.active = index;
+                    self.range_touched = false;
+                    self.stream_index = None;
+                    self.use_source_duration();
+                    self.invalidate();
+                }
+            }
+            if let Some((index, delta)) = movement {
+                self.move_source(index, delta);
+            }
+            if let Some(index) = remove {
+                self.remove_source(index);
+            }
+        });
+    }
+    fn options_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool) {
+        panel(ui, dark, |ui| {
+            ui.label(
+                RichText::new(if tool.kind == Kind::Inspect {
+                    "Frame preview"
+                } else {
+                    "Settings"
+                })
+                .strong(),
+            );
+            ui.add_space(8.0);
+            if tool.kind == Kind::Inspect {
+                seconds(
+                    ui,
+                    "Frame time (mm:ss)",
+                    &mut self.preview_seconds,
+                    0.0..=21600.0,
+                );
+                if ui
+                    .add_enabled(!self.sources.is_empty(), egui::Button::new("Preview frame"))
+                    .clicked()
+                {
+                    if let Err(e) = self.start_thumbnail(ui.ctx()) {
+                        self.notice = Some(e);
+                    }
+                }
+                ui.label(
+                    RichText::new("For files with a video track. Audio details appear alongside.")
+                        .small()
+                        .color(ui_kit::chrome(dark).muted),
+                );
+                return;
+            }
+            if tool.kind == Kind::Mute {
+                ui.label("The exported MP4 contains no audio streams.");
+                ui.collapsing("Output details",|ui|{ui.label("Copies the video stream without re-encoding. Sources with a codec incompatible with MP4 are rejected.");});
+                return;
+            }
+            if matches!(tool.kind, Kind::Extract | Kind::Volume) {
+                ui.checkbox(&mut self.trim_enabled, "Use a time range");
+            }
+            if matches!(tool.kind, Kind::VideoTrim | Kind::AudioTrim)
+                || (self.trim_enabled && matches!(tool.kind, Kind::Extract | Kind::Volume))
+            {
+                let before = (self.start_seconds, self.end_seconds);
+                seconds(ui, "Start (mm:ss)", &mut self.start_seconds, 0.0..=21600.0);
+                seconds(ui, "End (mm:ss)", &mut self.end_seconds, 0.0..=21600.0);
+                if before != (self.start_seconds, self.end_seconds) {
+                    self.range_touched = true;
+                }
+                if self.end_seconds - self.start_seconds < 0.25 {
+                    ui.colored_label(ui.visuals().error_fg_color, "Keep at least 0.25 seconds.");
+                } else {
+                    ui.label(
+                        RichText::new(format!(
+                            "Selected: {}",
+                            duration(self.end_seconds - self.start_seconds)
+                        ))
+                        .small(),
+                    );
+                }
+                if let Some(duration) = self.selected_duration() {
+                    if ui.button("Use full duration").clicked() {
+                        self.start_seconds = 0.0;
+                        self.end_seconds = duration.min(21600.0);
+                        self.range_touched = false;
+                    }
+                }
+            }
+            if matches!(tool.kind, Kind::VideoTrim | Kind::AudioTrim)
+                || (self.trim_enabled && matches!(tool.kind, Kind::Extract | Kind::Volume))
+            {
+                self.waveform_ui(ui, dark);
+            }
+            if tool.kind == Kind::VideoTrim {
+                ui.label(RichText::new("MP4 · H.264 video · AAC audio").small());
+                return;
+            }
+            if tool.kind != Kind::Join {
+                let previous = self.stream_index;
+                self.stream_ui(ui);
+                if self.stream_index != previous {
+                    self.range_touched = false;
+                    self.use_source_duration();
+                }
+            }
+            let label = ui.label("Output format");
+            egui::ComboBox::from_id_salt("media-audio-format")
+                .selected_text(if self.format_name() == "wav" {
+                    "WAV · uncompressed"
+                } else {
+                    "M4A · smaller file"
+                })
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(
+                        &mut self.format,
+                        core::AudioFormat::Wav,
+                        "WAV · uncompressed",
+                    );
+                    ui.selectable_value(
+                        &mut self.format,
+                        core::AudioFormat::M4a,
+                        "M4A · smaller file",
+                    );
+                    #[cfg(test)]
+                    ui.ctx().data_mut(|data| {
+                        data.insert_temp(
+                            egui::Id::unique(("media-dropdown-layer", "Output format")),
+                            ui.layer_id().id,
+                        )
+                    });
+                })
+                .response
+                .labelled_by(label.id);
+            if tool.kind == Kind::Volume {
+                gain(ui, &mut self.gain_percent);
+            }
+            if tool.kind == Kind::Join {
+                ui.add_space(8.0);
+                ui.label("Between clips");
+                let mut mode = if self.join_crossfade > 0.0 {
+                    2
+                } else if self.join_gap > 0.0 {
+                    1
+                } else {
+                    0
+                };
+                ui.horizontal_wrapped(|ui| {
+                    ui.selectable_value(&mut mode, 0, "Cut");
+                    ui.selectable_value(&mut mode, 1, "Gap");
+                    ui.selectable_value(&mut mode, 2, "Crossfade");
+                });
+                match mode {
+                    0 => {
+                        self.join_gap = 0.0;
+                        self.join_crossfade = 0.0;
+                    }
+                    1 => {
+                        self.join_crossfade = 0.0;
+                        if self.join_gap == 0.0 {
+                            self.join_gap = 0.5;
+                        }
+                        seconds(ui, "Gap (mm:ss)", &mut self.join_gap, 0.01..=60.0);
+                    }
+                    _ => {
+                        self.join_gap = 0.0;
+                        if self.join_crossfade == 0.0 {
+                            self.join_crossfade = 0.5;
+                        }
+                        seconds(
+                            ui,
+                            "Crossfade (mm:ss)",
+                            &mut self.join_crossfade,
+                            0.01..=30.0,
+                        );
+                    }
+                }
+            }
+            ui.add_space(8.0);
+            let mut adjusted = Vec::new();
+            if tool.kind != Kind::Volume && self.gain_percent != 100 {
+                adjusted.push(format!("Volume {}%", self.gain_percent));
+            }
+            if self.channels == 1 {
+                adjusted.push("Mono".into());
+            }
+            if self.fade_in > 0.0 {
+                adjusted.push(format!("Fade in {:.2}s", self.fade_in));
+            }
+            if self.fade_out > 0.0 {
+                adjusted.push(format!("Fade out {:.2}s", self.fade_out));
+            }
+            if !adjusted.is_empty() {
+                ui.label(RichText::new(adjusted.join(" · ")).small());
+            }
+            ui.collapsing("Audio options",|ui|{
+                if tool.kind!=Kind::Volume{gain(ui,&mut self.gain_percent);}
+                let label=ui.label("Channels");egui::ComboBox::from_id_salt("media-channels").selected_text(if self.channels==1{"Mono"}else{"Stereo"}).show_ui(ui,|ui|{ui.selectable_value(&mut self.channels,1,"Mono");ui.selectable_value(&mut self.channels,2,"Stereo");}).response.labelled_by(label.id);
+                seconds(ui,"Fade in (mm:ss)",&mut self.fade_in,0.0..=21600.0);seconds(ui,"Fade out (mm:ss)",&mut self.fade_out,0.0..=21600.0);
+                ui.label(RichText::new(if tool.kind == Kind::Join { "Fades apply to the finished audio. A crossfade must be shorter than each clip." } else { "Fades apply to the selected audio range." }).small().color(ui_kit::chrome(dark).muted));
+            });
+            if self.format_name() == "wav" {
+                if let Some(size) = self.wav_size_estimate() {
+                    ui.label(RichText::new(format!("Estimated WAV: {}", bytes(size))).small());
+                }
+            }
+            ui.collapsing("Output details",|ui|{ui.label("Audio keeps the first selected track's sample rate. WAV uses PCM16; M4A uses AAC. Volume above 100% can clip; listen to the saved copy before using it.");});
+        });
+    }
+    fn waveform_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
+        ui.add_space(8.0);
+        let matches_source = self.waveform.as_ref().is_some_and(|w| {
+            w.stream_index == self.stream_index
+                && self
+                    .sources
+                    .get(self.active)
+                    .is_some_and(|s| s.path == w.path)
+        });
+        if !matches_source {
+            if ui
+                .add_enabled(!self.sources.is_empty(), egui::Button::new("Load waveform"))
+                .clicked()
+            {
+                if let Err(e) = self.start_waveform(ui.ctx()) {
+                    self.notice = Some(e);
+                }
+            }
+            return;
+        }
+        let Some(wave) = &self.waveform else {
+            return;
+        };
+        ui.label(RichText::new("Audio selection").strong());
+        let (rect, response) =
+            ui.allocate_exact_size(vec2(ui.available_width(), 104.0), Sense::click_and_drag());
+        response.widget_info(|| {
+            WidgetInfo::labeled(Role::Image, ui.is_enabled(), "Audio waveform selection")
+        });
+        let colors = ui_kit::chrome(dark);
+        let accent = crate::Workspace::Video.accent(dark);
+        ui.painter().rect_filled(rect, 8, colors.canvas);
+        let total = wave.duration.max(0.25);
+        let x_at =
+            |seconds: f64| rect.left() + (seconds / total).clamp(0.0, 1.0) as f32 * rect.width();
+        let x_start = x_at(self.start_seconds);
+        let x_end = x_at(self.end_seconds);
+        ui.painter().rect_filled(
+            Rect::from_min_max(
+                egui::pos2(x_start, rect.top()),
+                egui::pos2(x_end.max(x_start), rect.bottom()),
+            ),
+            0,
+            accent.gamma_multiply(0.12),
+        );
+        for (index, peak) in wave.peaks.iter().enumerate() {
+            let x = rect.left()
+                + index as f32 / (wave.peaks.len().saturating_sub(1).max(1)) as f32 * rect.width();
+            let h = peak.clamp(0.0, 1.0) * rect.height() * 0.40;
+            ui.painter().line_segment(
+                [
+                    egui::pos2(x, rect.center().y - h),
+                    egui::pos2(x, rect.center().y + h.max(1.0)),
+                ],
+                Stroke::new(1.0, colors.muted),
+            );
+        }
+        for x in [x_start, x_end] {
+            ui.painter().line_segment(
+                [
+                    egui::pos2(x, rect.top() + 4.0),
+                    egui::pos2(x, rect.bottom() - 4.0),
+                ],
+                Stroke::new(3.0, accent),
+            );
+        }
+        let key = response.id.with("drag-end");
+        if response.drag_started() || response.clicked() {
+            if let Some(pos) = response.interact_pointer_pos() {
+                ui.ctx().data_mut(|data| {
+                    data.insert_temp(key, (pos.x - x_end).abs() < (pos.x - x_start).abs())
+                });
+            }
+        }
+        if response.dragged() || response.clicked() {
+            if let Some(pos) = response.interact_pointer_pos() {
+                let time =
+                    ((pos.x - rect.left()) / rect.width().max(1.0)).clamp(0.0, 1.0) as f64 * total;
+                let end_handle = ui
+                    .ctx()
+                    .data(|data| data.get_temp::<bool>(key))
+                    .unwrap_or(false);
+                if end_handle {
+                    self.end_seconds = time.max(self.start_seconds + 0.25).min(total);
+                } else {
+                    self.start_seconds = time.min((self.end_seconds - 0.25).max(0.0));
+                }
+                self.range_touched = true;
+            }
+        }
+        ui.scope(|ui| {
+            ui.spacing_mut().interact_size.y = 0.0;
+            ui.horizontal_wrapped(|ui| {
+                ui.label(format!(
+                    "{} to {}",
+                    duration(self.start_seconds),
+                    duration(self.end_seconds)
+                ));
+                ui.label(
+                    RichText::new("Drag either edge, or edit the times above.")
+                        .small()
+                        .color(colors.muted),
+                );
+            });
+        });
+    }
+    pub(super) fn wav_size_estimate(&self) -> Option<u64> {
+        let join = self.kind() == Some(Kind::Join);
+        let source = self.sources.get(if join { 0 } else { self.active })?;
+        let info = source.info.as_ref()?;
+        let stream = info.streams.iter().find(|s| {
+            s.kind == "audio" && (join || self.stream_index.is_none_or(|i| s.index == i))
+        })?;
+        let rate = stream.sample_rate?;
+        let seconds = if self.kind() == Some(Kind::Join) {
+            let mut sum = 0.0;
+            for source in &self.sources {
+                sum += source_duration(source.info.as_ref()?, Some(Kind::Join), None);
+            }
+            sum + (self.sources.len().saturating_sub(1)) as f64
+                * (self.join_gap - self.join_crossfade)
+        } else if self.kind() == Some(Kind::AudioTrim) || self.trim_enabled {
+            self.end_seconds - self.start_seconds
+        } else {
+            source_duration(info, self.kind(), self.stream_index)
+        };
+        if !seconds.is_finite() || seconds < 0.0 {
+            return None;
+        }
+        Some(
+            ((seconds * rate as f64 * self.channels as f64 * 2.0).ceil() as u64).saturating_add(44),
+        )
+    }
+    fn stream_ui(&mut self, ui: &mut egui::Ui) {
+        let tracks: Vec<_> = self
+            .sources
+            .get(self.active)
+            .and_then(|s| s.info.as_ref())
+            .map(|info| {
+                info.streams
+                    .iter()
+                    .filter(|s| s.kind == "audio")
+                    .map(|s| {
+                        (
+                            s.index,
+                            format!(
+                                "Track {} · {} · {} channels",
+                                s.index,
+                                s.codec,
+                                s.channels.unwrap_or(0)
+                            ),
+                        )
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let selected = self
+            .stream_index
+            .and_then(|i| tracks.iter().find(|t| t.0 == i).map(|t| t.1.clone()))
+            .unwrap_or_else(|| {
+                self.stream_index
+                    .map(|i| format!("Track {i}"))
+                    .unwrap_or_else(|| "First audio track".into())
+            });
+        let label = ui.label("Audio track");
+        egui::ComboBox::from_id_salt("media-audio-track")
+            .selected_text(selected)
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut self.stream_index, None, "First audio track");
+                for (index, label) in tracks {
+                    ui.selectable_value(&mut self.stream_index, Some(index), label);
+                }
+                #[cfg(test)]
+                ui.ctx().data_mut(|data| {
+                    data.insert_temp(
+                        egui::Id::unique(("media-dropdown-layer", "Audio track")),
+                        ui.layer_id().id,
+                    )
+                });
+            })
+            .response
+            .labelled_by(label.id);
+        if self
+            .sources
+            .get(self.active)
+            .is_some_and(|s| s.info.is_none())
+        {
+            ui.label(RichText::new("Inspect media to list its audio tracks.").small());
+        }
+    }
+    fn result_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool) {
+        panel(ui, dark, |ui| {
+            ui.label(
+                RichText::new(if self.result.is_some() {
+                    "Saved result"
+                } else {
+                    "Media details"
+                })
+                .strong(),
+            );
+            ui.add_space(8.0);
+            if let Some(result) = &self.result {
+                ui.label(RichText::new(file_name(&result.output)).strong());
+                if ui.button("Open result").clicked() {
+                    self.open_result = Some(result.output.clone());
+                }
+                for warning in &result.warnings {
+                    ui.label(warning);
+                }
+                info_ui(ui, &result.info, dark);
+            } else if let Some(info) = self.sources.get(self.active).and_then(|s| s.info.as_ref()) {
+                info_ui(ui, info, dark);
+            } else {
+                ui.label("Inspect the source to see duration, tracks and codecs.");
+            }
+            if tool.kind == Kind::Inspect {
+                ui.add_space(10.0);
+                if let Some(frame) = self.frame_preview.as_ref().filter(|frame| {
+                    self.sources
+                        .get(self.active)
+                        .is_some_and(|s| s.path == frame.path)
+                }) {
+                    ui.label(format!("Frame at {:.2} seconds", frame.seconds));
+                    ui.add(
+                        egui::Image::new(&frame.texture)
+                            .alt_text("Media frame preview")
+                            .fit_to_exact_size(fit(
+                                frame.texture.size_vec2(),
+                                vec2(ui.available_width(), 280.0),
+                            )),
+                    );
+                } else {
+                    ui.label(
+                        RichText::new("No frame preview yet")
+                            .small()
+                            .color(ui_kit::chrome(dark).muted),
+                    );
+                }
+            }
+        });
+    }
+    fn settings_key(&self) -> String {
+        format!(
+            "{}:{}:{}:{:?}:{}:{}:{}:{}:{}:{}:{}:{}",
+            self.start_seconds,
+            self.end_seconds,
+            self.trim_enabled,
+            self.stream_index,
+            self.format_name(),
+            self.gain_percent,
+            self.channels,
+            self.fade_in,
+            self.fade_out,
+            self.join_gap,
+            self.join_crossfade,
+            self.preview_seconds
+        )
+    }
+}
+fn panel<R>(ui: &mut egui::Ui, dark: bool, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let colors = ui_kit::chrome(dark);
+    egui::Frame::new()
+        .fill(colors.surface)
+        .stroke(Stroke::new(1.0, colors.line))
+        .corner_radius(11)
+        .inner_margin(14)
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            content(ui)
+        })
+        .inner
+}
+fn seconds(ui: &mut egui::Ui, name: &str, value: &mut f64, range: std::ops::RangeInclusive<f64>) {
+    let label = ui.label(name);
+    ui.add(
+        egui::DragValue::new(value)
+            .range(range)
+            .speed(0.05)
+            .custom_formatter(|value, _| duration(value))
+            .custom_parser(parse_time),
+    )
+    .labelled_by(label.id)
+    .on_hover_text("Enter minutes:seconds or a decimal number of seconds.");
+}
+fn gain(ui: &mut egui::Ui, value: &mut u16) {
+    let label = ui.label("Volume (%)");
+    ui.add(egui::Slider::new(value, 0..=400))
+        .labelled_by(label.id);
+    if *value > 100 {
+        ui.label("Amplification may clip loud peaks.");
+    }
+}
+pub(super) fn parse_time(text: &str) -> Option<f64> {
+    let parts: Vec<_> = text.trim().split(':').collect();
+    let value = match parts.as_slice() {
+        [seconds] => seconds.parse::<f64>().ok()?,
+        [minutes, seconds] => {
+            let m = minutes.parse::<u32>().ok()?;
+            let s = seconds.parse::<f64>().ok()?;
+            if !(0.0..60.0).contains(&s) {
+                return None;
+            }
+            f64::from(m) * 60.0 + s
+        }
+        _ => return None,
+    };
+    (value.is_finite() && (0.0..=21600.0).contains(&value)).then_some(value)
+}
+fn duration(seconds: f64) -> String {
+    if !seconds.is_finite() || seconds < 0.0 {
+        return "Unknown duration".into();
+    }
+    format!(
+        "{}:{:05.2}",
+        (seconds / 60.0).floor() as u64,
+        seconds % 60.0
+    )
+}
+fn bytes(value: u64) -> String {
+    if value >= 1024 * 1024 * 1024 {
+        format!("{:.2} GiB", value as f64 / (1024.0 * 1024.0 * 1024.0))
+    } else {
+        format!("{:.1} MiB", value as f64 / (1024.0 * 1024.0))
+    }
+}
+fn fit(size: egui::Vec2, bounds: egui::Vec2) -> egui::Vec2 {
+    size * (bounds.x / size.x.max(1.0))
+        .min(bounds.y / size.y.max(1.0))
+        .min(1.0)
+}
+fn row(ui: &mut egui::Ui, label: &str, value: impl ToString) {
+    ui.scope(|ui| {
+        // Metadata is static text; retain full-sized targets for actual controls.
+        ui.spacing_mut().interact_size.y = 0.0;
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(label).strong());
+            ui.label(value.to_string());
+        });
+    });
+}
+fn info_ui(ui: &mut egui::Ui, info: &core::MediaInfo, dark: bool) {
+    row(ui, "Duration", duration(info.duration));
+    row(ui, "Size", bytes(info.size_bytes));
+    row(ui, "Container", &info.container);
+    if let Some(rate) = info.bit_rate {
+        row(ui, "Bit rate", format!("{} kb/s", rate / 1000));
+    }
+    ui.add_space(6.0);
+    for stream in &info.streams {
+        let title = format!(
+            "Track {} · {} · {}",
+            stream.index, stream.kind, stream.codec
+        );
+        egui::CollapsingHeader::new(title)
+            .id_salt(("media-track", stream.index))
+            .default_open(false)
+            .show(ui, |ui| {
+                if let (Some(w), Some(h)) = (stream.width, stream.height) {
+                    row(ui, "Encoded size", format!("{w} × {h}"));
+                }
+                if let (Some(w), Some(h)) = (stream.display_width, stream.display_height) {
+                    row(ui, "Display size", format!("{w} × {h}"));
+                }
+                if let Some(rotation) = stream.rotation {
+                    row(ui, "Rotation", format!("{rotation:.1}°"));
+                }
+                if let Some(fps) = stream.fps {
+                    row(ui, "Frame rate", format!("{fps:.3} fps"));
+                }
+                if let Some(hz) = stream.sample_rate {
+                    row(ui, "Sample rate", format!("{hz} Hz"));
+                }
+                if let Some(channels) = stream.channels {
+                    row(ui, "Channels", channels);
+                }
+                if let Some(layout) = &stream.channel_layout {
+                    row(ui, "Layout", layout);
+                }
+                if let Some(rate) = stream.bit_rate {
+                    row(ui, "Bit rate", format!("{} kb/s", rate / 1000));
+                }
+            });
+    }
+    ui.label(
+        RichText::new("Inspected locally · source not modified")
+            .small()
+            .color(ui_kit::chrome(dark).muted),
+    );
+}
+type CardLayout = (Arc<egui::Galley>, Arc<egui::Galley>, f32);
+fn card_layout(ui: &egui::Ui, tool: &Tool, dark: bool) -> CardLayout {
+    let colors = ui_kit::chrome(dark);
+    let width = ui.available_width();
+    let title = ui.painter().layout(
+        tool.name.into(),
+        FontId::proportional(16.0),
+        colors.ink,
+        (width - 78.0).max(1.0),
+    );
+    let detail = ui.painter().layout(
+        tool.detail.into(),
+        FontId::proportional(12.0),
+        colors.muted,
+        (width - 28.0).max(1.0),
+    );
+    let height = 14.0 + title.size().y.max(28.0) + 10.0 + detail.size().y + 14.0;
+    (title, detail, height)
+}
+fn card(
+    ui: &mut egui::Ui,
+    tool: &Tool,
+    title: Arc<egui::Galley>,
+    detail: Arc<egui::Galley>,
+    height: f32,
+    dark: bool,
+) -> egui::Response {
+    let colors = ui_kit::chrome(dark);
+    let accent = crate::Workspace::Video.accent(dark);
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
+    response.widget_info(|| WidgetInfo::labeled(Role::Button, ui.is_enabled(), tool.name));
+    ui.painter().rect_filled(
+        rect,
+        11,
+        if response.hovered() {
+            colors.hover
+        } else {
+            colors.surface
+        },
+    );
+    ui.painter().rect_stroke(
+        rect,
+        11,
+        Stroke::new(
+            if response.has_focus() { 2.0 } else { 1.0 },
+            if response.has_focus() {
+                accent
+            } else {
+                colors.line
+            },
+        ),
+        StrokeKind::Inside,
+    );
+    let badge = Rect::from_min_size(rect.min + vec2(14.0, 14.0), vec2(28.0, 28.0));
+    ui.painter()
+        .rect_filled(badge, 7, accent.gamma_multiply(0.12));
+    crate::icons::paint(ui, badge, tool.icon, 17.0, accent);
+    let title_height = title.size().y.max(28.0);
+    ui.painter()
+        .galley(rect.min + vec2(52.0, 14.0), title, colors.ink);
+    ui.painter().galley(
+        rect.min + vec2(14.0, 24.0 + title_height),
+        detail,
+        colors.muted,
+    );
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}

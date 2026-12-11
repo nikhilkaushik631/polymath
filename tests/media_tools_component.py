@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Bounded actual-source Media Tools component build, tests and optional captures.
+
+Only the root may invoke this while holding the single-compiler slot. Uses
+cached rlibs, no Cargo or installs. A pass is not packaged/native acceptance.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+from image_tools_component import latest, matching_dependency, sha, artifact_size, TARGET
+
+ROOT = Path(__file__).resolve().parents[1]
+RESERVE = 3 * 1024**3
+MAX_ARTIFACTS = 768 * 1024**2
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--output-parent", type=Path, default=ROOT / "artifacts/media-tools-component")
+    args = parser.parse_args()
+    sources = ["tests/media_tools_component.rs", "tests/media_tools_component.py", "tests/media_tools_smoke.py",
+               "tests/image_tools_component.py", "src/external_tools.rs", "src/ui_kit.rs", "src/workspace.rs",
+               "src/icons.rs", "src/icon_data.rs", "src/home_fonts.rs"]
+    sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("media_tools*.rs"))
+    sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src/media_tools_core").glob("*.rs"))
+    args.output_parent.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="run-", dir=args.output_parent)).resolve()
+    report = {"scope": __doc__.strip(), "status": "running", "steps": [],
+              "sources": {name: sha(ROOT / name) for name in sources}, "free_before": shutil.disk_usage(ROOT).free}
+    binary = output / "media-component-tests"
+    child = None
+    deadline = time.monotonic() + 600
+
+    def run(command, label, env):
+        nonlocal child
+        log_path = output / f"{label}.log"
+        record = {"label": label, "command": [str(x) for x in command], "log": log_path.name}
+        report["steps"].append(record)
+        start = time.monotonic()
+        with log_path.open("xb") as log:
+            child = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            while child.poll() is None:
+                if time.monotonic() > deadline:
+                    raise RuntimeError("600-second component deadline reached")
+                if shutil.disk_usage(ROOT).free < RESERVE:
+                    raise RuntimeError("Stopped at the 3 GiB storage reserve")
+                if log_path.stat().st_size > 16 * 1024**2 or artifact_size(output) > MAX_ARTIFACTS:
+                    raise RuntimeError("Stopped at the bounded evidence budget")
+                time.sleep(.2)
+            record.update(exit_code=child.returncode, elapsed_seconds=round(time.monotonic()-start, 2), log_sha256=sha(log_path))
+            child = None
+        if record["exit_code"]:
+            raise RuntimeError(f"{label} failed; inspect {log_path}")
+
+    try:
+        if report["free_before"] < RESERVE + 512 * 1024**2:
+            raise RuntimeError("Need 3 GiB reserve plus 512 MiB link headroom")
+        crates = ["egui", "eframe", "egui_extras", "egui_kittest", "egui_shadcn", "craft",
+                  "polymath_mobile_ui", "rfd", "pollster", "image", "resvg", "getrandom", "rustix"]
+        libraries = {name: latest(name) for name in crates}
+        # Match serde's exact instance used by existing app structures.
+        anchor = latest("lightcraft_engine")
+        for name in ("serde", "serde_json"):
+            libraries[name] = matching_dependency(anchor, "lightcraft_engine", name)
+        report["libraries"] = {name: {"path":str(path),"sha256":sha(path)} for name,path in libraries.items()}
+        command = ["rustc", "--edition=2024", "--test", "tests/media_tools_component.rs",
+                   "-C", "debuginfo=0", "-C", "strip=debuginfo", "-L", f"dependency={TARGET/'deps'}"]
+        for name,path in libraries.items():
+            command += ["--extern", f"{name}={path}"]
+        native = set()
+        for path in (TARGET / "build").glob("*/output"):
+            if path.stat().st_size > 1024**2:
+                continue
+            for line in path.read_text(errors="replace").splitlines():
+                if line.startswith(("cargo:rustc-link-search=", "cargo::rustc-link-search=")):
+                    search = line.split("=",1)[1]
+                    if search.startswith("native=") and Path(search[7:]).is_dir():
+                        native.add(search)
+        for search in sorted(native):
+            command += ["-L",search]
+        command += ["-o",str(binary)]
+        env = os.environ.copy()
+        env.update(CARGO_MANIFEST_DIR=str(ROOT), RUST_BACKTRACE="0",
+                   MEDIA_TOOL_CAPTURE_DIR=str(output/"captures"), PYTHONDONTWRITEBYTECODE="1")
+        run(command,"compile",env)
+        report["binary"] = {"bytes":binary.stat().st_size,"sha256":sha(binary)}
+        run([str(binary),"media_tools","--test-threads=1","--nocapture"],"tests",env)
+        run([sys.executable,"tests/media_tools_smoke.py","--binary",str(binary),"--output",str(output/"smoke")],"smoke",env)
+        if args.capture:
+            run([str(binary),"media_tools::tests::media_tool_layout_captures","--ignored","--test-threads=1","--nocapture"],"captures",env)
+        if report["sources"] != {name:sha(ROOT/name) for name in sources}:
+            raise RuntimeError("Source changed during run; receipt is not current")
+        report["status"] = "passed_pending_visual_review" if args.capture else "passed"
+        binary.unlink()
+        report["binary_retired"] = "Own completed test executable removed; dependency cache untouched"
+    except Exception as error:
+        report["status"] = "failed"
+        report["error"] = str(error)
+    finally:
+        if child is not None and child.poll() is None:
+            os.killpg(child.pid,signal.SIGTERM)
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                os.killpg(child.pid,signal.SIGKILL)
+                child.wait(timeout=3)
+        report["free_after"] = shutil.disk_usage(ROOT).free
+        report["evidence"] = [{"path":str(p.relative_to(output)),"bytes":p.stat().st_size,"sha256":sha(p)}
+                              for p in output.rglob("*") if p.is_file() and p != binary]
+        (output/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+        print(json.dumps({"status":report["status"],"report":str(output/"report.json"),"error":report.get("error")}))
+    return 0 if report["status"].startswith("passed") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

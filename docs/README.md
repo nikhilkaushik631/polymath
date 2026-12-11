@@ -26,6 +26,7 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Images | [Images](IMAGES.md) | Local photo library and non-destructive edits |
 | Media | [Media](MEDIA.md) | Local audio/video player, supported codecs and open-source options |
 | Video editor | [Video editor](VIDEO_EDITOR.md) | Trim and arrange clips, manage audio, compress and export an MP4 |
+| Media tools | [Media tools](MEDIA_TOOLS.md) | Seven desktop tool candidates: trim, remove sound, extract, join, adjust volume and inspect; separate from the timeline |
 | Compress | [Compress](COMPRESSION.md) | Batch PDF, Office, image, audio and video compression |
 | Whiteboard | [Whiteboard](WHITEBOARD.md) | Draw, handwrite, arrange shapes and notes, place images, and export SVG |
 | Voice | [Voice](VOICE.md) | Dictation, Indian-language choices, PDF narration |

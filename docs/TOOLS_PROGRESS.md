@@ -38,6 +38,17 @@ separate 61 running-app checks. Earlier receipts do not verify newer source.
 gaps. GIF/SVG input, non-ASCII watermark text, Android provider integration and
 final signed installer acceptance remain outside these image batches.
 
+The next [Media tools library](MEDIA_TOOLS.md) implements seven dedicated desktop
+forms beside the preserved Video timeline. Source includes direct trim, true audio
+removal, WAV/M4A extraction, audio ranges/fades/gain/channels, ordered joins with
+gaps or crossfades, metadata and frame/waveform previews. Component verification
+passed 21 tests, 45 actual jobs and 80 reviewed GPU captures; all seven running-app
+export workflows and silent playback/cancellation passed. Both final host light/dark
+captures were reviewed after correcting the mode-bar background. Cargo stopped at
+its disk reserve after linking; the signed linked candidate was tested. See the
+[scoped receipt](testing/media-tools-validation.json).
+These seven IDs remain outside the accepted baseline; no package has been replaced.
+
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
 The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **44 additional tools are registered in source (242 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
@@ -783,26 +794,26 @@ not packaged-platform test results.
 | --- | --- | --- | --- |
 | Audio Fade In / Out<br>`audio-fade` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Video transition/audio mixing engine is adjacent; standalone configurable audio fades not established. |
 | Audio Inspector<br>`audio-inspector` | Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Container/tags/duration inspection exists; generic sample-rate/interactive waveform tool not established. |
-| Audio Joiner<br>`audio-joiner` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Source/added audio segments, gain and desktop FFmpeg M4A export provide foundation; WAV output, fades/crossfades and generic join workflow need work. |
+| Audio Joiner<br>`audio-joiner` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Audio Spectrogram<br>`audio-spectrogram` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Audio to WAV Converter<br>`audio-converter` | Video / Reader | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Desktop FFmpeg decoding/AAC M4A export exists; WAV16/24/32-bit and arbitrary sample-rate conversion tool missing. |
-| Audio Trimmer<br>`audio-trimmer` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Timeline audio trimming and M4A audio-only export exist in the desktop FFmpeg path; requested standalone WAV output needs new exporter. |
+| Audio Trimmer<br>`audio-trimmer` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Binaural Beats<br>`binaural-beats` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Change Audio Speed<br>`audio-speed` | Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Player speed presets with pitch following exist; speed-adjusted saved audio output is not established. |
-| Change Audio Volume<br>`audio-volume` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Source/added audio segments, gain and desktop FFmpeg M4A export provide foundation; WAV output, fades/crossfades and generic join workflow need work. |
+| Change Audio Volume<br>`audio-volume` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Change Tempo (Keep Pitch)<br>`audio-tempo` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Change Video Speed<br>`video-speed` | Video / Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Player speed is not pitch-preserving export speed. Need timebase/audio-stretch pipeline and UI. |
 | Compress Video<br>`video-compress` | Compress | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Desktop FFmpeg video compression presets exist; direct bitrate/resolution controls and Android compressor missing. |
 | Crop Video<br>`video-crop` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | DTMF Tone Generator<br>`dtmf-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Extract Audio from Video<br>`extract-audio` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Source/added audio segments, gain and desktop FFmpeg M4A export provide foundation; WAV output, fades/crossfades and generic join workflow need work. |
+| Extract Audio from Video<br>`extract-audio` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Frequency Sweep<br>`frequency-sweep` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | GIF Frame Extractor<br>`gif-frames` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Images to GIF<br>`gif-maker-media` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Metronome<br>`metronome` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Normalize Audio<br>`normalize-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Pitch Shifter<br>`audio-pitch` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Remove Audio from Video<br>`mute-video` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Trim/cut/original-audio mute and MP4 export exist. Add direct utility flow and output checks. |
+| Remove Audio from Video<br>`mute-video` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Remove Silence<br>`remove-silence` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Resize Video<br>`video-resize` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Preset output scaling exists; arbitrary exact dimensions and aspect handling need a dedicated tool. |
 | Reverse Audio<br>`reverse-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
@@ -810,10 +821,10 @@ not packaged-platform test results.
 | Screen Recorder<br>`screen-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Stereo ↔ Mono<br>`stereo-to-mono` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Tone Generator<br>`tone-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Trim Video<br>`video-trim` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Trim/cut/original-audio mute and MP4 export exist. Add direct utility flow and output checks. |
+| Trim Video<br>`video-trim` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Video Converter (WebM / MP4)<br>`video-converter` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Desktop FFmpeg/native Android MP4 output exists; generic WebM/codec/quality conversion choices not established. |
 | Video Frame Extractor<br>`video-frames` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Frame probe/thumbnail machinery exists for preview; interval image download/contact sheet workflow not exposed. |
-| Video Metadata<br>`video-inspector` | Video / Reader | existing capability / unverified | [Mapped source](../src/media_view.rs); Local duration/resolution/probe/frame preview exist; present metadata as a focused inspection utility. |
+| Video Metadata<br>`video-inspector` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Video Thumbnails<br>`video-thumbnails` | Video / Reader | existing capability / unverified | [Mapped source](../src/video_editor.rs); Frame probe/thumbnail machinery exists for preview; interval image download/contact sheet workflow not exposed. |
 | Video to GIF<br>`video-to-gif` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Voice Recorder<br>`voice-recorder` | Video / Reader | existing capability / unverified | [Mapped source](../src/voice.rs); Microphone/dictation infrastructure is not a general exportable audio recorder; implement recording controls/format choice. |

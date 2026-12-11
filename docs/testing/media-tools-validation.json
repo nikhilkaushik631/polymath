@@ -1,0 +1,340 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_component_and_linked_mac_candidate_pass",
+  "ids": [
+    "audio-joiner",
+    "audio-trimmer",
+    "audio-volume",
+    "extract-audio",
+    "mute-video",
+    "video-inspector",
+    "video-trim"
+  ],
+  "acceptance": {
+    "baseline": 202,
+    "inventory": 548,
+    "unchanged": true,
+    "newDmg": false,
+    "newApk": false
+  },
+  "design": {
+    "originalPolymath": true,
+    "referenceScope": "Capabilities and control ranges only; no copied UI, assets or code.",
+    "skills": [
+      "frontend-design",
+      "ui-ux-pro-max",
+      "taste-design",
+      "design-taste-frontend",
+      "impeccable",
+      "shadcn"
+    ],
+    "changes": [
+      "Grouped searchable icon cards for Video, Audio and Inspect",
+      "Dedicated controls with responsive forms, waveform selection and frame inspection",
+      "Compact file metadata, explicit audio options and fixed export footer",
+      "Reviewed dropdown, error, result, light and narrow dark states"
+    ]
+  },
+  "component": {
+    "artifact": "artifacts/media-tools-component/run-ew6m2b26",
+    "reportSha256": "bc7e1bace0dfca93ec43f2dfb0573325696ea21a5a5fe116da2d57f307eae15f",
+    "passedTests": 21,
+    "ignoredTests": 2,
+    "actualJobs": 45,
+    "decodedOutputCheckGroups": 14,
+    "gpuCaptures": 80,
+    "reviewDocuments": [
+      "docs/testing/media-tools-desktop-review.md",
+      "docs/testing/media-tools-narrow-review.md"
+    ],
+    "sources": {
+      "tests/media_tools_component.rs": "2e751f74f12fc6b739a64f1858b57bcb107e6c340a30372af566154d69f1fd7d",
+      "tests/media_tools_component.py": "f3c6d7ba74b5c08cbf16aa99947953180afec3dcbdad187d6df0b0f30a402ee0",
+      "tests/media_tools_smoke.py": "406a9350a32e3e372e17580ad46cc38511838c0899b41ee09b302896c7cbee72",
+      "tests/image_tools_component.py": "bfce5ca892900167775ac85c979d48788c0c00a77ccedd6ea9e913470928710a",
+      "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+      "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+      "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+      "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+      "src/media_tools.rs": "3c7cb4aa02f5883a6f6c1ee95f9c077b1eb95af3ea4f5b7bed91013c6339165e",
+      "src/media_tools_config.rs": "e5355ccd2a01b515a894518295cd47046d2dd70e9393dfc83fd3789aedc33ad8",
+      "src/media_tools_core.rs": "b1efda8f48df945f86969398be45e9fbf74037c055d14cd02c84f1092ddfbbe3",
+      "src/media_tools_host.rs": "cd5ee8d54dd6aedf0d01ee4d6831fd02a40eaf30ca5cbff2a0593dc6abb5d1d9",
+      "src/media_tools_playback.rs": "877f21c390431c58a3ff5a45f2d5f134a55e1246272ba432b43b16954f0baa41",
+      "src/media_tools_presentation.rs": "9b4a35cf274c9cebf1792ffadd811fdc99346be74af70c577ae4a7d2ac7c72b1",
+      "src/media_tools_tests.rs": "16e9a4961b7ffb87188e7a10e451a5cdcacf96d33e15e7e42c7e051c7f4a1c41",
+      "src/media_tools_core/process.rs": "0b7702b6987ee027c3b43d8fa3bf3cb8bcb0e6d64fd94ce84de8e9971269b854",
+      "src/media_tools_core/tests.rs": "e957fead35d86c76c6665f2f84cf717c67bf54324e96c4d797ee42296a3dab67"
+    },
+    "scope": "Actual Rust source using cached dependencies. Synthetic media decoded independently; GPU fixtures use synthetic display metadata. No native OS input.",
+    "changesSinceRun": {
+      "src/media_tools_host.rs": "Host-only canvas fill/full-width mode strip; final native rerun covers this. Component core/UI/playback unchanged.",
+      "tests/media_tools_smoke.py": "Native lane process/space/timeline/silent-playback refinements only; component request jobs and decoded-output oracles unchanged."
+    }
+  },
+  "initialHost": {
+    "artifact": "artifacts/media-tools-native/run-yngce2jy",
+    "reportSha256": "31706e1586cb32d34527ebd8aa9eda83fa89c554bbbe1c42f25739ddfec86966",
+    "binarySha256": "74433f22d75dcc697c7fbb6420c4c12e2256ce49045c1f09ad29d5bc8e9d6631",
+    "exports": 7,
+    "silentPlayback": {
+      "finished_states": [
+        "Preparing selection preview\u2026",
+        "Playing selection",
+        "Preview finished"
+      ],
+      "cancelled_states": [
+        "Stopping preview\u2026",
+        "Media operation cancelled."
+      ],
+      "temporary_directory_clean": true,
+      "physical_audibility_tested": false
+    },
+    "visualFinding": "Both screenshots inspected. Black strip around mode switch requires host canvas fill; source corrected, final build/render pending.",
+    "scope": "All seven authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance"
+  },
+  "initialBuild": {
+    "artifact": "artifacts/media-tools-build/run-z5pqdg38",
+    "status": "Cargo interrupted at 2.5GiB storage reserve after signed executable linked. Symbols stripped and ad-hoc signature verified; successful Cargo completion not claimed."
+  },
+  "failuresRetained": [
+    {
+      "run": "run-qzwcwjen",
+      "finding": "UI compile API/visibility errors; corrected."
+    },
+    {
+      "run": "run-1ra90xbw",
+      "finding": "Missing glyph and thumbnail upscaling; corrected."
+    },
+    {
+      "run": "run-44ci5cz2",
+      "finding": "PCM waveform normalization mismatch and fixture fonts/SVG loaders; corrected."
+    },
+    {
+      "run": "run-oh7af1b8",
+      "finding": "Native worker preflight retained3GiB guard; runtime-only lane standardized to2.5GiB plus96MiB evidence headroom. Component/compiler guards not lowered."
+    },
+    {
+      "run": "run-yngce2jy",
+      "finding": "All host workflows passed but screenshots exposed black canvas around mode bar. Corrected; final run-ivuoskv6 workflows and both individual screenshot reviews pass."
+    }
+  ],
+  "remainingGates": [
+    "Native mouse/keyboard and system picker acceptance",
+    "Physical audio quality/listening",
+    "Packaged signed Mac app/DMG and final release security audit",
+    "Android and Windows integration; this is Mac-first",
+    "Remaining tools in548-ID inventory"
+  ],
+  "sourceHashes": {
+    "src/ai.rs": "63806019f7baf9f1d78ec5c199f730e222578f77b298e622ab17d207bdb9e2d5",
+    "src/android_files.rs": "440381b400c5dab3c0ced4b83cd1e1ee68215caf8b92e23863c0a37345166f4f",
+    "src/android_voice.rs": "55b5ee77316c05a248304a3b470a844a5831eebfaf57b33e3167681cbfa90353",
+    "src/archive_view.rs": "ddeb5ff87a22f3ccfe4cfb344571745d24ab6f0bb86a494a66c0c805b572652f",
+    "src/audio.rs": "33723ac06bc4ed8fdaa5d4ee1039a77bad1eb5c4d84bbbb97b28298478fc0b26",
+    "src/audiobook.rs": "e951cf8cd7cc4f457de56d97379095f455987c4ebdfc208379bd7a978a3af92c",
+    "src/automation.rs": "efce7f5fad9c0057a91b07575e4733070fa8b8f587f0d600c8546f58c25ac0fa",
+    "src/bin/polymath.rs": "95ae1526d001fed85ce175bca7888a9f6fb06a0a445498aad14ef97a0807b413",
+    "src/business_document_chrome.rs": "777f512e2419d96cc577abb2b57caa98edc753bd19fc7fec978dd46d8e8443f3",
+    "src/business_document_preview.rs": "85f4e04cedca81475f9b2025d3d7a3d14fb7e7cd97f6d863e3f54bcb3955edd1",
+    "src/business_document_render.rs": "3a945b8261a4e5b615d3345c6caf44cf3ce129b67413cb3f86096361b4df7743",
+    "src/business_documents.rs": "a81b42ebf5935f6e1b3d555c6276c4343728b036fb8d32d5644d8403106f812e",
+    "src/business_documents_tests.rs": "07e7a7dc09a025c1e9d937a3eb068ec59eef7ec2e0f793fac954a5f5026d728e",
+    "src/clipboard_history.rs": "8e15aa2012bd488fd995eaa8dc14965fe5a86238483cc788765e6a65861bf0e0",
+    "src/compress_engine.rs": "5584b39a58c9b22c012d2a9b530de6e613bc1ad36db929d6629f303d6873218e",
+    "src/compress_view.rs": "2895ec8f23bb21373219414aee586bcf4b4cd6b61451ebe267d2c02bb3055b35",
+    "src/control.rs": "dc7a5bdc37b8fef42e48c2390028573c8be708d0d903f7a0cd76df0fa8740a05",
+    "src/editor_tabs.rs": "3a54a007c2db2994fde58352e3520222090a96235e07dceaadac62bda9f8475d",
+    "src/epub_document.rs": "34f8ed25f519df0e8024853ea6977c33cbb6601de13151b3e20a345900b185ac",
+    "src/epub_view.rs": "662739fd268841d0f48f27a2f018367ed0b9a7dc81ae672c9a3847ca981ee632",
+    "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+    "src/file_dialogs.rs": "128ac550fd90c646de2a89bc03120dddc6a6acd0df2214545780f95477b70faa",
+    "src/global_dictation.rs": "25148392fe589b609cf172c028a2a9a662ed4b12dff63cb09b7ce9a982a3e8ca",
+    "src/home.rs": "836812fb01a9412e05c86a59da3da2b9ba36c0b7a6739aa19e6637c80e9902ea",
+    "src/home_art.rs": "4e3dfc63b56755f1ba76832cb5642f1878ea299bbab97f498a48f04df8570c18",
+    "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+    "src/home_view.rs": "0d3b63402a80e33340c398bbb6c180d347781966b413eb024d882c0f44608930",
+    "src/html_presentation/import.rs": "26af74c98258ffa717ea21905544c7dcad5b5a5e01751f9b9e09deaea29ba2b5",
+    "src/html_presentation/package.rs": "6a4079ab4073c371d69b697882450cde1fe72ba2f744c3cd5da984b065692957",
+    "src/html_presentation/resources.rs": "4749e77dc02eb3bda6fa08d83a683a07b6c4e61d985ddf34bf758360e64cd2e6",
+    "src/html_presentation/tests.rs": "c9f00aa88e89ad96d9aebce95765c9399c056fa942beb58f7b06286cab9abd39",
+    "src/html_presentation.rs": "49ce9edd102364767d0fd2c5057cf513038aa505c409c2b71f34d84c0e4e6a89",
+    "src/html_presentation_ui.rs": "c27f75fc29e223811e7be62dbcb32cf475b7fe5e33971ec0806521bf71df710b",
+    "src/html_presentation_ui_end_show_tests.rs": "8b91020c4dcf0bf391a3bde70ca7f5f5bc80589407a3fbc7dba05b5dc1704757",
+    "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+    "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+    "src/image_tools.rs": "0cac2df61fc2861ae577467fe6fb9d4568fd27cdc4e6991af0b50384238ac7e7",
+    "src/image_tools_config.rs": "4739956a372192920ff5a2b5e6d3af7309c343057c9a2b8d3b65ec89545f184b",
+    "src/image_tools_core/effects.rs": "0f5b10f7165e9bddb25dc855de419038cc9e1f900843ea4ab8fb28fd1ac5cd6a",
+    "src/image_tools_core/spatial.rs": "7c81d0932570b6f5d8df118f48cd2e735f7a25054b6d6f928eac4f58df08b6b8",
+    "src/image_tools_core/spatial_tests.rs": "9b4cf1fbfcfbb4b783aae75609cffb9a65c30b4e324760a2f45305a2937109d3",
+    "src/image_tools_core/tests.rs": "0072b2436394acb8a3bfef2c0547674276cca266c525d1656800c03a0006e1c9",
+    "src/image_tools_core/tonal.rs": "0490d9df49551240a395943af9a8ac379078574586975d29e7dbce303100064c",
+    "src/image_tools_core/tonal_tests.rs": "e83f40c746bef916f97a3394b17b798263b847bb9519b6c778396651221fd4f9",
+    "src/image_tools_core/watermark.rs": "4da16f8ca10c19a19907d391213f012946a4a1361a87be08ed4531f57b4950b5",
+    "src/image_tools_core.rs": "f4f69795aca51c9728b19965d80eba08083e504b184d07c9d34a8fd1e695e8e1",
+    "src/image_tools_export.rs": "8f31e6988ae00ec56f075d44c19eae2de96bd849ad53e982102148e4a0152af4",
+    "src/image_tools_host.rs": "f02f4fb09b81a5a83c6a2436566876254083c5762a87ad60a5eea1c2d8688756",
+    "src/image_tools_presentation.rs": "db7884bd7f533bee36d9b94a0e5609764a4066596ae504048971c4b506b81f72",
+    "src/image_tools_tests.rs": "fb78ce0a1a83d65fb4b2a64164891967542e5acdd89484577a1561d3663a5dd4",
+    "src/image_view.rs": "fc6dddba001655ecfaed70fd92cf0b0050279d46b33277f237f1fc73446c2adb",
+    "src/interleave_host_tests.rs": "8335a5d34c2c6396ec7dd27c413900da9646fd82f281862fa2fc7f51ec006462",
+    "src/latex.rs": "a527fb2030becf4eebe18e13e2c3163ce2a69cbbf894bb2d5eeb732bb455170b",
+    "src/latex_ui.rs": "14227258be2fab966bf9d33580480c76879a1c37e7672a566bed2e895711a02e",
+    "src/local_folders.rs": "73ddf6d94f48f2b6065d72bfac78c088b1330675a82c881473558a2088b5c3f4",
+    "src/macos_window.rs": "f488dbc6c3f32dd9413f774e5256139dfb2b670aecb24177bc4b2807334725c3",
+    "src/main.rs": "055f727f178af3ba34e40e88774dcb63360b61d229bde3611b410bc5b7ad3a92",
+    "src/media_queue.rs": "9c85fd81907715adce7b5f7a443154c2204bf336ce22b10b17456ea72f48874e",
+    "src/media_tools.rs": "3c7cb4aa02f5883a6f6c1ee95f9c077b1eb95af3ea4f5b7bed91013c6339165e",
+    "src/media_tools_config.rs": "e5355ccd2a01b515a894518295cd47046d2dd70e9393dfc83fd3789aedc33ad8",
+    "src/media_tools_core/process.rs": "0b7702b6987ee027c3b43d8fa3bf3cb8bcb0e6d64fd94ce84de8e9971269b854",
+    "src/media_tools_core/tests.rs": "e957fead35d86c76c6665f2f84cf717c67bf54324e96c4d797ee42296a3dab67",
+    "src/media_tools_core.rs": "b1efda8f48df945f86969398be45e9fbf74037c055d14cd02c84f1092ddfbbe3",
+    "src/media_tools_host.rs": "33d2736ab6142195c24b5a9bc816aadc73b5c2fb943124e5c38569fb1c8cd161",
+    "src/media_tools_playback.rs": "877f21c390431c58a3ff5a45f2d5f134a55e1246272ba432b43b16954f0baa41",
+    "src/media_tools_presentation.rs": "9b4a35cf274c9cebf1792ffadd811fdc99346be74af70c577ae4a7d2ac7c72b1",
+    "src/media_tools_tests.rs": "16e9a4961b7ffb87188e7a10e451a5cdcacf96d33e15e7e42c7e051c7f4a1c41",
+    "src/media_view.rs": "312d07090ea7637ddc68a0714f650c128f834af63921f76daeff00982e9c85e2",
+    "src/mobile.rs": "54e7dd3fa15887b8707cf7e9efb985cd7acc1e3647113c7edd79cd009d9beaa5",
+    "src/mobile_forms.rs": "b964d896bf82cce9adaa146f5357275a74a5d87b8ff7fd45f138c4b9415aace4",
+    "src/office_preview.rs": "8f3590498e82244de5832fa8d93ef7049e3b3531b8128fe000b9e243f43f52b0",
+    "src/pdf_dialog_layout_tests.rs": "4bf88c2771eca854c3cbc364620b633c11e51ecebca80f67b53c4a93a1246db2",
+    "src/pdf_properties_layout_tests.rs": "4dbbb03696c34faa9e7f0128e8257e5caa6f374282ba87422355568340f1af2a",
+    "src/pdf_tool_catalogue.rs": "65ff0eb1b55dadbcd503e5e4213b7e669ce0c8308ec09767daaf00c5801bd57b",
+    "src/pdf_tools_dashboard.rs": "7b5a31c4edbb46278bb1823b853d93410b78d5d397d14d9d69846c65990a3ae1",
+    "src/pdf_watermark_layout_tests.rs": "859383a32f5e8e237668a851745ba1d12fb0efeeb28c1df83f8f649dc0d899a9",
+    "src/platform_paths.rs": "605889200fde945658c936904f1a8ce1744a0b1ea9f56e3879d9acada338f533",
+    "src/print.rs": "6571eac89114663ede147c133f47fa5e4d5f2eaa7c877c42b3cdfddc7c5454db",
+    "src/reader_memory.rs": "60bade9256d38348746e800a77516f02baee24ea9e8b92079f812d10a9d7df12",
+    "src/reader_tabs.rs": "0c8542dfc905cd767be387b463eb399c43ace6d96505a1c57e1e033862243e7f",
+    "src/services.rs": "9d8c899ca36d5ead2dfc5d0ea074188d1384128be58bed348d70d44eddc79114",
+    "src/settings.rs": "33c56e4067d80e666dd44e1dbef10aed2ab7a54ff83b9b775d342ba2964b6847",
+    "src/source_view.rs": "7e6069facc278bf6d5a742d5cf11787619895a5c717f4e96e2863b1afce3d73c",
+    "src/storage.rs": "d3be825d7d122979d5bd1295d2863f4bd4624ab5c8e6a0fe1c7f2acbd82ae334",
+    "src/theme_button.rs": "1c3c2f89b58f03c21d2e32c85988a73c4b8d747c0156a34d457b4787a32a34ad",
+    "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+    "src/utilities.rs": "d473eb53fcf4f6b9319b8a2773dcf382503024b055dc35d0fb09975f79d402fe",
+    "src/utilities_clipboard.rs": "03ca161d2b973f1ec15fe2f93f47972b2f13a9cdb1ebce10efc590500293e838",
+    "src/utilities_dashboard.rs": "f7ce61527d7a4ffc32b3c438fe86202724423c1437c6fd5c491fe421f54b8767",
+    "src/utilities_dashboard_tests.rs": "d56d2f784ec03c04e8f656f1f8b93a1cd81af4cdb32f637b21a21e01a04fada9",
+    "src/utilities_design_preview.rs": "0c5ec54196f6fee7ec67859144d7e54212095af52aa0257dddb6f70f669399b7",
+    "src/utilities_everyday_helpers_tests.rs": "4eeb9eb3466bf5b6a6fa9ffb3f5eb430ec203859bbb5a6f3d3116ff9f0797fc3",
+    "src/utilities_form_layout_tests.rs": "8e961aaecc945a8dd2070b6f5b2dcf748f3c6f8cf8e530a21373ec6c77038dcb",
+    "src/utilities_form_style.rs": "b8b347324a20114489735fdc81c8c4e11a6efa4f213deda02cecf24670582cf0",
+    "src/utilities_forms_tests.rs": "6286dc874123e2a38946e1b2105692c28384f619f3ef97fac9bca447c89a5fe8",
+    "src/utilities_forms_visual_tests.rs": "7f75086ebb5d946e07662587bd4c983a1b9826d14997eee4c6b72136bef2b8da",
+    "src/utilities_markup_tests.rs": "4a1d8d311b587411380b13c6c885e476dcd57ee9995f738a9414832fa7aee4e0",
+    "src/utilities_reuse.rs": "4f1b3abb3892e0f4ff6b0f0979b7004bab58da35f62f690857b33944f5fc27e5",
+    "src/utilities_social_tests.rs": "7a29d4dc39b4d752fc24bcc27a7fa2011506262a91ee2389c9397ca839c18478",
+    "src/utilities_tests.rs": "2e49335d434007718a23cc8a5f1ba5f636353aaa2bde55858bc969b4c3333479",
+    "src/video_editor.rs": "386f0ccaa1e266b9294a2b96b4f3b90803723075ad01220839f55c7547f9cd84",
+    "src/video_pipeline.rs": "cf5c298f3256c9d36d10f6b8dba91a6a76031fecaff4e7b2298fe5e771001f03",
+    "src/video_preview.rs": "a872ff5c0e71490b46ebcd9db40b3d06d68e6ddb9baa7fea7a9c1e7c7aec670f",
+    "src/voice.rs": "8fd8e970f36d5de5e2ecbdda5620b8a2ef7c46633e3b29b4dbee807ae764485f",
+    "src/voicebox.rs": "fa8d97439bd04ce8243b8532913a0a9811c19b6a1bd9dcc51e4617de44538d4e",
+    "src/whiteboard.rs": "3898850b09bca97f758a6d27438647b9952fc3c09a7e699d817588574b75d0b5",
+    "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+    "Cargo.toml": "0046d7ec3f463b8fe6dbb13c1d1442da0f87101128940d52b5e74b299d32c47c",
+    "Cargo.lock": "01a42d1bf67e58a24d345626f2bb4cf9aa9c18732c0adfec6a699938f2ceaa7e"
+  },
+  "harnessHashes": {
+    "tests/media_tools_component.py": "f3c6d7ba74b5c08cbf16aa99947953180afec3dcbdad187d6df0b0f30a402ee0",
+    "tests/media_tools_component.rs": "2e751f74f12fc6b739a64f1858b57bcb107e6c340a30372af566154d69f1fd7d",
+    "tests/media_tools_native.py": "ebe0dced39dff218c10fc3f8a51a849d896cbfe33f0153fe5bf43d54c394fd0e",
+    "tests/media_tools_smoke.py": "c0bedf551c52f5bd94081669da81ad8f03f8c02aa25c8bb9b8ee142beb84d626"
+  },
+  "finalHost": {
+    "artifact": "artifacts/media-tools-native/run-ivuoskv6",
+    "reportSha256": "f7cd5aad214ec9925caf5a1397b4f8131cc9e9163d1fa7e20935c1b1229d4092",
+    "binarySha256": "e137c1015ddd19f50e18e112426d17b5bd186d17b1d109960518fa8036c3765a",
+    "exports": 7,
+    "silentPlayback": {
+      "finished_states": [
+        "Preparing selection preview\u2026",
+        "Playing selection",
+        "Preview finished"
+      ],
+      "cancelled_states": [
+        "Stopping preview\u2026",
+        "Media operation cancelled."
+      ],
+      "temporary_directory_clean": true,
+      "physical_audibility_tested": false
+    },
+    "scope": "All seven authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance",
+    "captures": [
+      {
+        "path": "media-library-light.png",
+        "sha256": "1aff3d76aa3684e49e793bc5d3aba49eac9413578012376484c097b51547eee2",
+        "review": "Opened individually by root; background defect corrected, cards and labels legible; visible viewport only."
+      },
+      {
+        "path": "media-library-dark.png",
+        "sha256": "b627e7408bdd248e284f8f61ff894a47a67b7b65bd22600ba9dccc086e5a11d5",
+        "review": "Opened individually by root; background defect corrected, cards and labels legible; visible viewport only."
+      }
+    ],
+    "seconds": 26.34,
+    "artifactBytes": 5126898
+  },
+  "finalBuild": {
+    "artifact": "artifacts/media-tools-build/run-j_m3isf6",
+    "command": [
+      "cargo",
+      "rustc",
+      "--locked",
+      "--offline",
+      "--bin",
+      "polymath",
+      "--",
+      "-C",
+      "strip=debuginfo"
+    ],
+    "status": "Cargo storage-guard interruption after valid signed Mach-O linked; recovered candidate tested. Successful Cargo completion and release build not claimed.",
+    "recovery": {
+      "scope": "Complete signed link output recovered after storage-interrupted Cargo; not a successful Cargo build. Final host canvas fix included.",
+      "sourceHashesMatch": true,
+      "before": {
+        "sha256": "2b641fae15cb7a16aee1959bd4f744b10b0d1f8d190705b263c19d064faf6b00",
+        "bytes": 1093768856
+      },
+      "after": {
+        "sha256": "e137c1015ddd19f50e18e112426d17b5bd186d17b1d109960518fa8036c3765a",
+        "bytes": 1013774224
+      },
+      "freeBytes": 2902163456
+    }
+  },
+  "quick": {
+    "command": "CARGO_INCREMENTAL=0 ./packaging/verify.sh quick",
+    "exitCode": 0,
+    "log": "artifacts/media-tools-host-check/quick-background.log",
+    "sha256": "bf4df79fbc8c861ed5128846160a5272b803c5917373fbed022f1200100d7836"
+  },
+  "storage": {
+    "oldDebugRetirement": {
+      "retiredSha256": "f8b14c77b3980d53e2e1328b70dc82c52850dd3112463ec99bbe35363a43b23f",
+      "retiredBytes": 1092815304,
+      "paths": [
+        "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+        "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-e1ae6dadc8b49773"
+      ],
+      "freeBefore": 3825696768,
+      "reason": "Superseded owned development executable retired after Media source tests and quick verification passed, before a bounded replacement build. Installed applications, installers, models, documents, shared dependency cache and evidence retained.",
+      "freeAfter": 4918788096
+    },
+    "supersededMediaRetirement": {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-95548844f4486214",
+      "sha256": "74433f22d75dcc697c7fbb6420c4c12e2256ce49045c1f09ad29d5bc8e9d6631",
+      "bytes": 1013774368,
+      "reason": "Superseded initial media candidate; seven actual host workflows passed, retained reports; replacing for host background fix.",
+      "freeBefore": 2905608192,
+      "freeAfter": 3919208448
+    },
+    "currentBinaryBytes": 1013774224,
+    "freeBytesAtReceipt": 2890948608,
+    "preserved": "Installed applications, DMGs, APKs, models, documents, shared dependency cache and validation reports. No SSD or remote builds."
+  }
+}

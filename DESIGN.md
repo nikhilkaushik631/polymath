@@ -58,6 +58,19 @@ The macOS menu bar item uses a compact, monochrome Polymath mark adapted from th
 
 A selected clip opens from Reader through Edit video; the original remains untouched. The Video Home card leads to a separate timeline workspace. A dark frame preview sits above a bottom strip timeline with visible trim handles, clip selection, clear reorder actions, audio track controls, export quality presets, and a destination picker. Properties start closed, so the preview has room. Use coral only for selected timeline controls and progress. Exports use the installed local FFmpeg CLI on demand, show phase and progress, support cancellation, and publish a new MP4 without replacing source files.
 
+### Focused Media tools
+
+The Video workspace has a compact **Video timeline / Media tools** switch.
+Utilities links directly to the Media library. Switching keeps timeline edits
+and tool drafts separate, and stops hidden playback. The Media library uses
+original Polymath cards grouped by Video, Audio and Inspect, with search and
+clear task names. Tool forms have a scrolling body, contextual labeled controls
+and a persistent new-copy action. An ordered file queue is prominent for joins;
+single-source tools show the active file. Waveform range handles complement
+keyboard-editable seconds or `mm:ss` fields. Keep audio controls, bounded frame
+previews, export summaries and errors aligned within the same neutral surfaces.
+Playback uses visible Play selection/Stop actions; Space yields to text editing.
+
 ## Compress workspace
 
 Compress uses a single batch queue for PDF, Office, image, audio and video files. A compact quality selector and destination choice sit above the queue. Each row shows type, original size, progress or an error; completed rows show the new size and percentage saved. Neutral surfaces and restrained teal accent connect it to the rest of Polymath. Compression runs only on request, keeps originals, and publishes new copies only when smaller.

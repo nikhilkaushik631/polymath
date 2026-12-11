@@ -1,0 +1,695 @@
+//! Native, local media tasks. All probing and conversion runs on a cancellable worker.
+use crate::{media_tools_core as core, ui_kit};
+use egui::{RichText, vec2};
+use std::{
+    path::{Path, PathBuf},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
+};
+#[path = "media_tools_config.rs"]
+mod configuration;
+#[path = "media_tools_playback.rs"]
+mod playback;
+#[path = "media_tools_presentation.rs"]
+mod presentation;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    VideoTrim,
+    Mute,
+    Extract,
+    AudioTrim,
+    Join,
+    Volume,
+    Inspect,
+}
+struct Tool {
+    id: &'static str,
+    name: &'static str,
+    group: &'static str,
+    detail: &'static str,
+    icon: &'static str,
+    kind: Kind,
+}
+const TOOLS: &[Tool] = &[
+    Tool {
+        id: "video-trim",
+        name: "Trim video",
+        group: "Video",
+        detail: "Keep a precise time range in a new MP4.",
+        icon: "scissors",
+        kind: Kind::VideoTrim,
+    },
+    Tool {
+        id: "mute-video",
+        name: "Remove video audio",
+        group: "Video",
+        detail: "Save the video with every audio track removed.",
+        icon: "film",
+        kind: Kind::Mute,
+    },
+    Tool {
+        id: "extract-audio",
+        name: "Extract audio",
+        group: "Audio",
+        detail: "Save a chosen soundtrack as WAV or M4A.",
+        icon: "headphones",
+        kind: Kind::Extract,
+    },
+    Tool {
+        id: "audio-trimmer",
+        name: "Trim audio",
+        group: "Audio",
+        detail: "Keep the part you need, with optional fades.",
+        icon: "scissors",
+        kind: Kind::AudioTrim,
+    },
+    Tool {
+        id: "audio-joiner",
+        name: "Join audio",
+        group: "Audio",
+        detail: "Arrange clips in order and export one audio file.",
+        icon: "list-ordered",
+        kind: Kind::Join,
+    },
+    Tool {
+        id: "audio-volume",
+        name: "Adjust audio volume",
+        group: "Audio",
+        detail: "Reduce or amplify a soundtrack in a new copy.",
+        icon: "sliders-horizontal",
+        kind: Kind::Volume,
+    },
+    Tool {
+        id: "video-inspector",
+        name: "Inspect media",
+        group: "Inspect",
+        detail: "Read duration, tracks, codecs and display dimensions.",
+        icon: "info",
+        kind: Kind::Inspect,
+    },
+];
+struct Source {
+    path: PathBuf,
+    info: Option<core::MediaInfo>,
+}
+struct FramePreview {
+    path: PathBuf,
+    seconds: f64,
+    texture: egui::TextureHandle,
+}
+struct WavePreview {
+    path: PathBuf,
+    stream_index: Option<u32>,
+    duration: f64,
+    peaks: Vec<f32>,
+}
+struct Job {
+    cancel: Arc<AtomicBool>,
+    receiver: mpsc::Receiver<Event>,
+}
+enum Event {
+    Info(usize, core::MediaInfo),
+    Exported(core::Report),
+    Frame(PathBuf, f64, usize, usize, Vec<u8>),
+    Wave(PathBuf, Option<u32>, f64, Vec<f32>),
+    Picked(Vec<PathBuf>),
+    Status(String),
+    Error(String),
+    Finished,
+}
+pub struct MediaTools {
+    selected: Option<usize>,
+    query: String,
+    group: String,
+    sources: Vec<Source>,
+    active: usize,
+    start_seconds: f64,
+    end_seconds: f64,
+    range_touched: bool,
+    trim_enabled: bool,
+    stream_index: Option<u32>,
+    format: core::AudioFormat,
+    gain_percent: u16,
+    channels: u8,
+    fade_in: f64,
+    fade_out: f64,
+    join_gap: f64,
+    join_crossfade: f64,
+    preview_seconds: f64,
+    frame_preview: Option<FramePreview>,
+    waveform: Option<WavePreview>,
+    playback: playback::MediaPlayback,
+    result: Option<core::Report>,
+    notice: Option<String>,
+    status: String,
+    job: Option<Job>,
+    dirty: bool,
+    open_result: Option<PathBuf>,
+}
+impl Default for MediaTools {
+    fn default() -> Self {
+        Self {
+            selected: None,
+            query: String::new(),
+            group: String::new(),
+            sources: Vec::new(),
+            active: 0,
+            start_seconds: 0.0,
+            end_seconds: 10.0,
+            range_touched: false,
+            trim_enabled: false,
+            stream_index: None,
+            format: core::AudioFormat::Wav,
+            gain_percent: 100,
+            channels: 2,
+            fade_in: 0.0,
+            fade_out: 0.0,
+            join_gap: 0.0,
+            join_crossfade: 0.0,
+            preview_seconds: 0.0,
+            frame_preview: None,
+            waveform: None,
+            playback: playback::MediaPlayback::default(),
+            result: None,
+            notice: None,
+            status: "Ready".into(),
+            job: None,
+            dirty: false,
+            open_result: None,
+        }
+    }
+}
+impl Drop for MediaTools {
+    fn drop(&mut self) {
+        self.playback.stop();
+        if let Some(job) = self.job.take() {
+            job.cancel.store(true, Ordering::Relaxed);
+            // Give the worker a bounded opportunity to reap its process and staging file.
+            // Ordinary cancellation and repaint paths remain nonblocking.
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+            while let Some(remaining) = deadline.checked_duration_since(std::time::Instant::now()) {
+                match job.receiver.recv_timeout(remaining) {
+                    Ok(Event::Finished) | Err(_) => break,
+                    Ok(_) => {}
+                }
+            }
+        }
+    }
+}
+impl MediaTools {
+    pub fn tools() -> serde_json::Value {
+        serde_json::Value::Array(
+            TOOLS
+                .iter()
+                .map(|tool| serde_json::json!({"id":tool.id,"name":tool.name,"group":tool.group}))
+                .collect(),
+        )
+    }
+    pub fn is_busy(&self) -> bool {
+        self.job.is_some() || self.playback.is_busy()
+    }
+    pub fn dirty(&self) -> bool {
+        self.dirty || self.is_busy()
+    }
+    pub fn stop_playback(&mut self) {
+        self.playback.stop();
+    }
+    pub fn take_open_result(&mut self) -> Option<PathBuf> {
+        self.open_result.take()
+    }
+    fn ensure_idle(&self) -> Result<(), String> {
+        if self.is_busy() {
+            Err("Wait for the current media task or cancel it first.".into())
+        } else {
+            Ok(())
+        }
+    }
+    fn kind(&self) -> Option<Kind> {
+        self.selected.map(|i| TOOLS[i].kind)
+    }
+    fn invalidate(&mut self) {
+        self.result = None;
+        self.dirty = !self.sources.is_empty();
+        self.notice = None;
+        self.status = "Ready · settings changed".into();
+    }
+    pub fn select(&mut self, id: &str) -> Result<(), String> {
+        self.ensure_idle()?;
+        let i = TOOLS
+            .iter()
+            .position(|tool| tool.id == id)
+            .ok_or("Unknown media tool.")?;
+        if self.selected != Some(i) {
+            self.selected = Some(i);
+            self.invalidate();
+        }
+        Ok(())
+    }
+    pub fn browse(&mut self) -> Result<(), String> {
+        self.ensure_idle()?;
+        self.selected = None;
+        Ok(())
+    }
+    pub fn clear_queue(&mut self) -> Result<(), String> {
+        self.ensure_idle()?;
+        self.sources.clear();
+        self.frame_preview = None;
+        self.waveform = None;
+        self.active = 0;
+        self.result = None;
+        self.notice = None;
+        self.dirty = false;
+        self.range_touched = false;
+        self.status = "Ready".into();
+        Ok(())
+    }
+    pub fn add_paths(&mut self, paths: Vec<PathBuf>) -> Result<(), String> {
+        self.ensure_idle()?;
+        let additions: Vec<_> = paths
+            .into_iter()
+            .filter(|p| !self.sources.iter().any(|s| s.path == *p))
+            .collect();
+        if self.sources.len() + additions.len() > 32 {
+            return Err("Choose at most 32 media files.".into());
+        }
+        for path in additions {
+            if !self.sources.iter().any(|s| s.path == path) {
+                self.sources.push(Source { path, info: None });
+            }
+        }
+        self.invalidate();
+        Ok(())
+    }
+    pub fn inspect(&self) -> serde_json::Value {
+        serde_json::json!({"tool":self.selected.map(|i|TOOLS[i].id),"busy":self.is_busy(),"dirty":self.dirty(),"active_index":self.active,
+            "status":self.status,"notice":self.notice,"sources":self.sources.iter().map(|s|serde_json::json!({"name":file_name(&s.path),"info":s.info})).collect::<Vec<_>>(),
+            "parameters":{"start_seconds":self.start_seconds,"end_seconds":self.end_seconds,"trim_enabled":self.trim_enabled,"stream_index":self.stream_index,"format":self.format_name(),"gain_percent":self.gain_percent,"channels":self.channels,"fade_in":self.fade_in,"fade_out":self.fade_out,"join_gap":self.join_gap,"join_crossfade":self.join_crossfade,"preview_seconds":self.preview_seconds},
+            "result":self.result,"frame_preview":self.frame_preview.is_some(),"waveform":self.waveform.is_some(),"playback_status":self.playback.status(),"playback_busy":self.playback.is_busy()})
+    }
+    fn selected_duration(&self) -> Option<f64> {
+        let info = self.sources.get(self.active)?.info.as_ref()?;
+        Some(source_duration(info, self.kind(), self.stream_index))
+    }
+    fn format_name(&self) -> &'static str {
+        match self.format {
+            core::AudioFormat::Wav => "wav",
+            core::AudioFormat::M4a => "m4a",
+        }
+    }
+    fn output_extension(&self) -> &'static str {
+        match self.kind() {
+            Some(Kind::VideoTrim | Kind::Mute) => "mp4",
+            Some(Kind::Inspect) => "json",
+            _ => self.format_name(),
+        }
+    }
+    fn paths(&self) -> Result<Vec<PathBuf>, String> {
+        if self.kind() == Some(Kind::Join) {
+            if self.sources.len() < 2 {
+                return Err("Add at least two audio files to join.".into());
+            }
+            Ok(self.sources.iter().map(|s| s.path.clone()).collect())
+        } else {
+            self.sources
+                .get(self.active)
+                .map(|s| vec![s.path.clone()])
+                .ok_or_else(|| "Choose a media file first.".into())
+        }
+    }
+    fn operation(&self) -> Result<core::Operation, String> {
+        Ok(match self.kind().ok_or("Choose a media tool first.")? {
+            Kind::VideoTrim => core::Operation::VideoTrim {
+                start: self.start_seconds,
+                end: self.end_seconds,
+            },
+            Kind::Mute => core::Operation::MuteVideo,
+            Kind::Extract => core::Operation::ExtractAudio {
+                stream_index: self.stream_index,
+                format: self.format,
+            },
+            Kind::AudioTrim => core::Operation::AudioTrim {
+                start: self.start_seconds,
+                end: self.end_seconds,
+                stream_index: self.stream_index,
+                format: self.format,
+            },
+            Kind::Join => core::Operation::AudioJoin {
+                format: self.format,
+            },
+            Kind::Volume => core::Operation::AudioVolume {
+                gain: f64::from(self.gain_percent) / 100.0,
+                stream_index: self.stream_index,
+                format: self.format,
+            },
+            Kind::Inspect => core::Operation::Inspect,
+        })
+    }
+    fn request(&self, output: PathBuf) -> Result<core::Request, String> {
+        if matches!(self.kind(), Some(Kind::VideoTrim | Kind::AudioTrim))
+            && !self.range_touched
+            && self
+                .sources
+                .get(self.active)
+                .is_some_and(|source| source.info.is_none())
+        {
+            return Err(
+                "Inspect the source to use its full duration, or enter a time range first.".into(),
+            );
+        }
+        let mut request = core::Request::new(self.operation()?, self.paths()?, output);
+        if matches!(self.kind(), Some(Kind::Extract | Kind::Volume)) && self.trim_enabled {
+            request.audio_start = Some(self.start_seconds);
+            request.audio_end = Some(self.end_seconds);
+        }
+        if matches!(
+            self.kind(),
+            Some(Kind::Extract | Kind::AudioTrim | Kind::Join | Kind::Volume)
+        ) {
+            request.audio_gain = f64::from(self.gain_percent) / 100.0;
+            request.channels = if self.channels == 1 {
+                core::AudioChannels::Mono
+            } else {
+                core::AudioChannels::Stereo
+            };
+            request.fade_in = self.fade_in;
+            request.fade_out = self.fade_out;
+        }
+        if self.kind() == Some(Kind::Join) {
+            request.join_gap = self.join_gap;
+            request.join_crossfade = self.join_crossfade;
+        }
+        Ok(request)
+    }
+    fn spawn(
+        &mut self,
+        ctx: &egui::Context,
+        status: &str,
+        task: impl FnOnce(mpsc::Sender<Event>, Arc<AtomicBool>) -> Result<(), String> + Send + 'static,
+    ) -> Result<(), String> {
+        self.ensure_idle()?;
+        let (tx, receiver) = mpsc::channel();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let worker_cancel = cancel.clone();
+        let ctx = ctx.clone();
+        std::thread::Builder::new()
+            .name("polymath-media-task".into())
+            .spawn(move || {
+                if let Err(error) = task(tx.clone(), worker_cancel) {
+                    let _ = tx.send(Event::Error(error));
+                }
+                let _ = tx.send(Event::Finished);
+                ctx.request_repaint();
+            })
+            .map_err(|e| format!("Could not start media task: {e}"))?;
+        self.job = Some(Job { cancel, receiver });
+        self.notice = None;
+        self.status = status.into();
+        Ok(())
+    }
+    pub fn tick(&mut self, ctx: &egui::Context) {
+        self.playback.tick();
+        let events: Vec<_> = self
+            .job
+            .as_ref()
+            .map(|j| j.receiver.try_iter().collect())
+            .unwrap_or_default();
+        let mut picked = None;
+        for event in events {
+            match event {
+                Event::Info(index, info) => {
+                    if let Some(source) = self.sources.get_mut(index) {
+                        source.info = Some(info);
+                    }
+                    if index == self.active {
+                        self.use_source_duration();
+                    }
+                }
+                Event::Frame(path, seconds, width, height, rgba) => {
+                    let image = egui::ColorImage::from_rgba_unmultiplied([width, height], &rgba);
+                    self.frame_preview = Some(FramePreview {
+                        path,
+                        seconds,
+                        texture: ctx.load_texture(
+                            "media-inspector-frame",
+                            image,
+                            egui::TextureOptions::LINEAR,
+                        ),
+                    });
+                    self.status = "Frame ready".into();
+                }
+                Event::Wave(path, stream_index, duration, peaks) => {
+                    self.waveform = Some(WavePreview {
+                        path,
+                        stream_index,
+                        duration,
+                        peaks,
+                    });
+                    self.status = "Waveform ready".into();
+                }
+                Event::Exported(report) => {
+                    self.result = Some(report);
+                    self.dirty = false;
+                    self.status = "Copy saved".into();
+                }
+                Event::Picked(paths) => picked = Some(paths),
+                Event::Status(status) => self.status = status,
+                Event::Error(error) => {
+                    self.notice = Some(error);
+                    self.status = "Task stopped".into();
+                }
+                Event::Finished => {
+                    self.job = None;
+                    if self.status.starts_with("Inspecting") {
+                        self.status = "Inspection ready".into();
+                    }
+                }
+            }
+        }
+        if let Some(paths) = picked {
+            if let Err(e) = self.add_paths(paths) {
+                self.notice = Some(e);
+            } else if !self.sources.is_empty() {
+                let _ = self.start_inspect(ctx);
+            }
+        }
+        if self.is_busy() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(80));
+        }
+    }
+    pub fn start_inspect(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        self.ensure_idle()?;
+        if self.sources.is_empty() {
+            return Err("Choose a media file first.".into());
+        }
+        let paths: Vec<_> = if self.kind() == Some(Kind::Join) {
+            self.sources
+                .iter()
+                .enumerate()
+                .map(|(i, s)| (i, s.path.clone()))
+                .collect()
+        } else {
+            vec![(self.active, self.sources[self.active].path.clone())]
+        };
+        self.spawn(ctx, "Inspecting media…", move |tx, cancel| {
+            let count = paths.len();
+            for (position, (index, path)) in paths.into_iter().enumerate() {
+                if cancel.load(Ordering::Relaxed) {
+                    return Err("Media inspection cancelled.".into());
+                }
+                let _ = tx.send(Event::Status(format!(
+                    "Inspecting file {} of {count}",
+                    position + 1
+                )));
+                let info = core::probe(&path, &cancel)?;
+                let _ = tx.send(Event::Info(index, info));
+            }
+            Ok(())
+        })
+    }
+    pub fn start_export(&mut self, path: PathBuf, ctx: &egui::Context) -> Result<(), String> {
+        self.ensure_idle()?;
+        let request = self.request(path)?;
+        self.spawn(ctx, "Creating a new copy…", move |tx, cancel| {
+            let report = core::execute(&request, &cancel)?;
+            let _ = tx.send(Event::Exported(report));
+            Ok(())
+        })
+    }
+    pub fn start_thumbnail(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        self.ensure_idle()?;
+        let path = self
+            .sources
+            .get(self.active)
+            .ok_or("Choose a media file first.")?
+            .path
+            .clone();
+        let seconds = self.preview_seconds;
+        self.spawn(ctx, "Rendering frame…", move |tx, cancel| {
+            let png = core::thumbnail(&path, seconds, &cancel)?;
+            let image = image::load_from_memory_with_format(&png, image::ImageFormat::Png)
+                .map_err(|e| format!("Could not decode frame: {e}"))?
+                .to_rgba8();
+            if cancel.load(Ordering::Relaxed) {
+                return Err("Frame preview cancelled.".into());
+            }
+            let (width, height) = image.dimensions();
+            let _ = tx.send(Event::Frame(
+                path,
+                seconds,
+                width as usize,
+                height as usize,
+                image.into_raw(),
+            ));
+            Ok(())
+        })
+    }
+    pub fn start_waveform(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        self.ensure_idle()?;
+        let path = self
+            .sources
+            .get(self.active)
+            .ok_or("Choose a media file first.")?
+            .path
+            .clone();
+        let stream_index = self.stream_index;
+        self.spawn(ctx, "Reading waveform…", move |tx, cancel| {
+            let wave = core::waveform(&path, stream_index, &cancel)?;
+            let _ = tx.send(Event::Wave(path, stream_index, wave.duration, wave.peaks));
+            Ok(())
+        })
+    }
+    pub fn play_selection(&mut self) -> Result<(), String> {
+        self.ensure_idle()?;
+        if !matches!(
+            self.kind(),
+            Some(Kind::Extract | Kind::AudioTrim | Kind::Volume)
+        ) {
+            return Err("Choose a single-file audio tool to play a selection.".into());
+        }
+        let request = self.request(PathBuf::new())?;
+        self.playback.start(request)
+    }
+    pub fn cancel(&mut self) -> Result<(), String> {
+        if self.playback.is_busy() {
+            self.playback.stop();
+            self.status = "Playback stopped".into();
+            return Ok(());
+        }
+        let Some(job) = &self.job else {
+            return Err("No media task is running.".into());
+        };
+        job.cancel.store(true, Ordering::Relaxed);
+        self.status = "Cancelling…".into();
+        Ok(())
+    }
+    pub fn pick_files(&mut self, frame: &eframe::Frame, ctx: &egui::Context) -> Result<(), String> {
+        self.ensure_idle()?;
+        #[cfg(not(target_os = "android"))]
+        {
+            let dialog = rfd::AsyncFileDialog::new()
+                .set_parent(frame)
+                .set_title("Choose media files")
+                .add_filter(
+                    "Media",
+                    &[
+                        "mp4", "mov", "mkv", "webm", "avi", "mp3", "wav", "m4a", "aac", "flac",
+                        "ogg", "opus",
+                    ],
+                );
+            self.spawn(ctx, "Choosing media files…", move |tx, cancel| {
+                if let Some(files) = pollster::block_on(dialog.pick_files()) {
+                    if !cancel.load(Ordering::Relaxed) {
+                        let _ = tx.send(Event::Picked(
+                            files.into_iter().map(|f| f.path().to_path_buf()).collect(),
+                        ));
+                    }
+                }
+                Ok(())
+            })
+        }
+        #[cfg(target_os = "android")]
+        {
+            let _ = (frame, ctx);
+            Err("Media tools currently require the desktop file workflow.".into())
+        }
+    }
+    fn save_copy(&mut self, frame: &eframe::Frame, ctx: &egui::Context) -> Result<(), String> {
+        self.ensure_idle()?;
+        let extension = self.output_extension();
+        let source = self
+            .paths()?
+            .into_iter()
+            .next()
+            .ok_or("Choose a source first.")?;
+        let stem = source
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("media");
+        let id = self
+            .selected
+            .map(|i| TOOLS[i].id)
+            .ok_or("Choose a media tool.")?;
+        let request = self.request(PathBuf::new())?;
+        #[cfg(not(target_os = "android"))]
+        {
+            let dialog = rfd::AsyncFileDialog::new()
+                .set_parent(frame)
+                .set_title(if self.kind() == Some(Kind::Inspect) {
+                    "Save media report"
+                } else {
+                    "Save media copy"
+                })
+                .set_file_name(format!("{stem}-{id}.{extension}"))
+                .add_filter("New copy", &[extension]);
+            self.spawn(ctx, "Choose where to save…", move |tx, cancel| {
+                if let Some(file) = pollster::block_on(dialog.save_file()) {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err("Save cancelled.".into());
+                    }
+                    let mut request = request;
+                    request.output = file.path().to_path_buf();
+                    let _ = tx.send(Event::Status("Creating a new copy…".into()));
+                    let report = core::execute(&request, &cancel)?;
+                    let _ = tx.send(Event::Exported(report));
+                }
+                Ok(())
+            })
+        }
+        #[cfg(target_os = "android")]
+        {
+            let _ = (frame, ctx, stem, id, extension, request);
+            Err("Media export currently requires the desktop file workflow.".into())
+        }
+    }
+}
+pub fn tools() -> serde_json::Value {
+    MediaTools::tools()
+}
+fn source_duration(info: &core::MediaInfo, kind: Option<Kind>, stream_index: Option<u32>) -> f64 {
+    let wanted = match kind {
+        Some(Kind::VideoTrim | Kind::Mute) => "video",
+        Some(Kind::Extract | Kind::AudioTrim | Kind::Volume | Kind::Join) => "audio",
+        _ => return info.duration,
+    };
+    info.streams
+        .iter()
+        .find(|s| {
+            s.kind == wanted && (wanted != "audio" || stream_index.is_none_or(|i| i == s.index))
+        })
+        .and_then(|s| s.duration)
+        .filter(|d| d.is_finite() && *d > 0.0)
+        .unwrap_or(info.duration)
+}
+fn file_name(path: &Path) -> String {
+    path.file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
+}
+#[cfg(test)]
+#[path = "media_tools_tests.rs"]
+mod tests;

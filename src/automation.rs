@@ -83,6 +83,10 @@ impl Polymath {
         let result = match req.method.as_str() {
             "app.inspect" => control::ok(self.summary()),
             #[cfg(not(target_os = "android"))]
+            method if method.starts_with("app.media_tools.") => {
+                self.dispatch_media_tool(method, p, ctx)
+            }
+            #[cfg(not(target_os = "android"))]
             "app.image_tools.list" => control::ok(json!({"tools": crate::image_tools::tools()})),
             #[cfg(not(target_os = "android"))]
             "app.image_tools.configure" => match self.image_tools.configure(p.clone()) {

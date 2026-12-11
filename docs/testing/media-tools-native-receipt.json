@@ -1,0 +1,363 @@
+{
+  "status": "passed_pending_visual_review",
+  "scope": "Run Media tool exports through an owned Mac app and capture its renderer.\n\nAuthenticated local bridge only. No OS input, native picker acceptance, user\nfiles, app installation, network or Android claims.\n",
+  "binarySha256": "e137c1015ddd19f50e18e112426d17b5bd186d17b1d109960518fa8036c3765a",
+  "scriptSha256": "ebe0dced39dff218c10fc3f8a51a849d896cbfe33f0153fe5bf43d54c394fd0e",
+  "smokeSha256": "c0bedf551c52f5bd94081669da81ad8f03f8c02aa25c8bb9b8ee142beb84d626",
+  "freeBefore": 2901983232,
+  "captures": [
+    {
+      "path": "media-library-light.png",
+      "sha256": "1aff3d76aa3684e49e793bc5d3aba49eac9413578012376484c097b51547eee2",
+      "review": "pending"
+    },
+    {
+      "path": "media-library-dark.png",
+      "sha256": "b627e7408bdd248e284f8f61ff894a47a67b7b65bd22600ba9dccc086e5a11d5",
+      "review": "pending"
+    }
+  ],
+  "checks": {
+    "status": "passed",
+    "scope": "Independent decoded-output checks for seven real local Media tools.\n\nGenerates only tiny synthetic tones, constant PCM and color clips. Invokes the\nactual Rust core through the component exchange, then independently checks\nffprobe metadata and decoded PCM/RGB. No codec command-construction assertions.\nThe optional endpoint lane checks host timeline preservation, not native input.",
+    "checks": [
+      "Every original synthetic source remained byte-identical"
+    ],
+    "free_before": 2900103168,
+    "reserve_bytes": 2684354560,
+    "evidence_budget_bytes": 100663296,
+    "sources": {
+      "tone-a.wav": {
+        "sha256": "cae60e512f18925b4f6c319ad0d9d1afae5bede85ec4e3d799caf88d369115c2",
+        "bytes": 120044
+      },
+      "tone-b.wav": {
+        "sha256": "397108c02051c8a376a532dd450cfb6b0f81b693a8d03d4764c7ee0302cbd7c4",
+        "bytes": 48044
+      },
+      "tone-44100.wav": {
+        "sha256": "f86abd7e744c33ee74f290814ba7680c5a3b8c640ed5958d206d4fd74325c490",
+        "bytes": 88244
+      },
+      "stereo.wav": {
+        "sha256": "b12428cd0a7efbb48985d5b65eee5c885e64b5021332573076cb58af770253a9",
+        "bytes": 384044
+      },
+      "constant.wav": {
+        "sha256": "2194d0c5a226750f9ca7481ae548ca26df6dae4ddd6d51507a8a66c797d45efd",
+        "bytes": 96044
+      },
+      "dc-a.wav": {
+        "sha256": "da7ba86de2c98a96e54c274f3633a0a2ab5387d13b32a3dbefea991bc296add9",
+        "bytes": 120044
+      },
+      "dc-b.wav": {
+        "sha256": "b1bc3fceeabbdf28f0b9cd8bccf834a3ac7991deba3b4c103fffaffc1c4f2511",
+        "bytes": 96044
+      },
+      "long-preview.wav": {
+        "sha256": "b2baae701e74acb432a22c6e0d91ff8803e51f6b2fef49ad5086fc557c2cc4dc",
+        "bytes": 1920044
+      },
+      "source.mp4": {
+        "sha256": "4392922236e709a0445e299fb75ca55da33187ad82c8dad6cf9e8832d04e1002",
+        "bytes": 61852
+      },
+      "malformed.mp4": {
+        "sha256": "e86baa89918551c6d1621072a4cc9f0784e4fe49961f16c725057394bca0e092",
+        "bytes": 57
+      }
+    },
+    "runtimes": {
+      "ffmpeg": "ffmpeg version 8.0 Copyright (c) 2000-2025 the FFmpeg developers",
+      "ffprobe": "ffprobe version 8.0 Copyright (c) 2007-2025 the FFmpeg developers"
+    },
+    "native_timeline": {
+      "status": "passed",
+      "registered_tools": [
+        "audio-joiner",
+        "audio-trimmer",
+        "audio-volume",
+        "extract-audio",
+        "mute-video",
+        "video-inspector",
+        "video-trim"
+      ],
+      "checks": [
+        {
+          "tool": "video-trim",
+          "output": "native-video-trim.mp4",
+          "sha256": "059384b5f23a16015cd8410408fac61d51431321208d175e34033e1c2059391d",
+          "parameters": {
+            "channels": 2,
+            "end_seconds": 1.5,
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "format": "wav",
+            "gain_percent": 100,
+            "join_crossfade": 0.0,
+            "join_gap": 0.0,
+            "preview_seconds": 0.0,
+            "start_seconds": 0.5,
+            "stream_index": null,
+            "trim_enabled": false
+          },
+          "timeline_preserved": true
+        },
+        {
+          "tool": "mute-video",
+          "output": "native-mute-video.mp4",
+          "sha256": "5d060dacbfa8b30d2b5c5417a249c9ea84a773db5e8399f83b98480ef8f87fb8",
+          "parameters": {
+            "channels": 2,
+            "end_seconds": 2.0,
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "format": "wav",
+            "gain_percent": 100,
+            "join_crossfade": 0.0,
+            "join_gap": 0.0,
+            "preview_seconds": 0.0,
+            "start_seconds": 0.0,
+            "stream_index": null,
+            "trim_enabled": false
+          },
+          "timeline_preserved": true
+        },
+        {
+          "tool": "extract-audio",
+          "output": "native-extract-audio.wav",
+          "sha256": "ca9e7eb08d008c0df46eb14fa9dad0e200e2b6c7d16ed55b2b0aa1240ca7ca6d",
+          "parameters": {
+            "channels": 2,
+            "end_seconds": 2.0,
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "format": "wav",
+            "gain_percent": 100,
+            "join_crossfade": 0.0,
+            "join_gap": 0.0,
+            "preview_seconds": 0.0,
+            "start_seconds": 0.0,
+            "stream_index": 2,
+            "trim_enabled": false
+          },
+          "timeline_preserved": true
+        },
+        {
+          "tool": "audio-trimmer",
+          "output": "native-audio-trimmer.wav",
+          "sha256": "d189bda9a7b6b3d32a0ca1f3fffaea439eae232e2f068285f7224456a9f823d7",
+          "parameters": {
+            "channels": 2,
+            "end_seconds": 1.5,
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "format": "wav",
+            "gain_percent": 100,
+            "join_crossfade": 0.0,
+            "join_gap": 0.0,
+            "preview_seconds": 0.0,
+            "start_seconds": 0.25,
+            "stream_index": null,
+            "trim_enabled": false
+          },
+          "timeline_preserved": true
+        },
+        {
+          "tool": "audio-joiner",
+          "output": "native-audio-joiner.wav",
+          "sha256": "288cc3fa28ee84059830135e53149d0e62147215c13e4bd4ad4a14dd496de2df",
+          "parameters": {
+            "channels": 2,
+            "end_seconds": 0.75,
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "format": "wav",
+            "gain_percent": 100,
+            "join_crossfade": 0.0,
+            "join_gap": 0.0,
+            "preview_seconds": 0.0,
+            "start_seconds": 0.0,
+            "stream_index": null,
+            "trim_enabled": false
+          },
+          "timeline_preserved": true
+        },
+        {
+          "tool": "audio-volume",
+          "output": "native-audio-volume.wav",
+          "sha256": "42033e3bd8168653b7ff0c8bf7b20ede2485a5bc5b472a97e8bf7e0260b58cfa",
+          "parameters": {
+            "channels": 2,
+            "end_seconds": 0.5,
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "format": "wav",
+            "gain_percent": 50,
+            "join_crossfade": 0.0,
+            "join_gap": 0.0,
+            "preview_seconds": 0.0,
+            "start_seconds": 0.0,
+            "stream_index": null,
+            "trim_enabled": false
+          },
+          "timeline_preserved": true
+        },
+        {
+          "tool": "video-inspector",
+          "output": "native-video-inspector.json",
+          "sha256": "724d1cdd325807ac10d13666eb6e5e981e97be9c3e05fb32f4aa013aa29117b4",
+          "parameters": {
+            "channels": 2,
+            "end_seconds": 2.0,
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "format": "wav",
+            "gain_percent": 100,
+            "join_crossfade": 0.0,
+            "join_gap": 0.0,
+            "preview_seconds": 1.25,
+            "start_seconds": 0.0,
+            "stream_index": null,
+            "trim_enabled": false
+          },
+          "timeline_preserved": true
+        }
+      ],
+      "before": [
+        {
+          "duration": 2.0,
+          "end": 2.0,
+          "error": null,
+          "id": 1,
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-tools-native/run-ivuoskv6/smoke/sources/source.mp4",
+          "ready": true,
+          "start": 0.0
+        }
+      ],
+      "after": [
+        {
+          "duration": 2.0,
+          "end": 2.0,
+          "error": null,
+          "id": 1,
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-tools-native/run-ivuoskv6/smoke/sources/source.mp4",
+          "ready": true,
+          "start": 0.0
+        }
+      ],
+      "collision_preserved": true,
+      "silent_playback": {
+        "finished_states": [
+          "Preparing selection preview\u2026",
+          "Playing selection",
+          "Preview finished"
+        ],
+        "cancelled_states": [
+          "Stopping preview\u2026",
+          "Media operation cancelled."
+        ],
+        "temporary_directory_clean": true,
+        "physical_audibility_tested": false
+      },
+      "scope": "All seven authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance"
+    },
+    "free_after": 2895417344,
+    "evidence": [
+      {
+        "path": "native-audio-volume.wav",
+        "bytes": 96078,
+        "sha256": "42033e3bd8168653b7ff0c8bf7b20ede2485a5bc5b472a97e8bf7e0260b58cfa"
+      },
+      {
+        "path": "native-video-trim.mp4",
+        "bytes": 26899,
+        "sha256": "059384b5f23a16015cd8410408fac61d51431321208d175e34033e1c2059391d"
+      },
+      {
+        "path": "native-audio-trimmer.wav",
+        "bytes": 240078,
+        "sha256": "d189bda9a7b6b3d32a0ca1f3fffaea439eae232e2f068285f7224456a9f823d7"
+      },
+      {
+        "path": "native-video-inspector.json",
+        "bytes": 1316,
+        "sha256": "724d1cdd325807ac10d13666eb6e5e981e97be9c3e05fb32f4aa013aa29117b4"
+      },
+      {
+        "path": "native-mute-video.mp4",
+        "bytes": 2258,
+        "sha256": "5d060dacbfa8b30d2b5c5417a249c9ea84a773db5e8399f83b98480ef8f87fb8"
+      },
+      {
+        "path": "native-collision.json",
+        "bytes": 28,
+        "sha256": "d31d4e72849ff00a4a1c4b1ca14b5a6a5eece8b412089bb7f90323fa89ed741a"
+      },
+      {
+        "path": "native-extract-audio.wav",
+        "bytes": 256078,
+        "sha256": "ca9e7eb08d008c0df46eb14fa9dad0e200e2b6c7d16ed55b2b0aa1240ca7ca6d"
+      },
+      {
+        "path": "native-audio-joiner.wav",
+        "bytes": 256078,
+        "sha256": "288cc3fa28ee84059830135e53149d0e62147215c13e4bd4ad4a14dd496de2df"
+      },
+      {
+        "path": "sources/source.mp4",
+        "bytes": 61852,
+        "sha256": "4392922236e709a0445e299fb75ca55da33187ad82c8dad6cf9e8832d04e1002"
+      },
+      {
+        "path": "sources/dc-a.wav",
+        "bytes": 120044,
+        "sha256": "da7ba86de2c98a96e54c274f3633a0a2ab5387d13b32a3dbefea991bc296add9"
+      },
+      {
+        "path": "sources/dc-b.wav",
+        "bytes": 96044,
+        "sha256": "b1bc3fceeabbdf28f0b9cd8bccf834a3ac7991deba3b4c103fffaffc1c4f2511"
+      },
+      {
+        "path": "sources/constant.wav",
+        "bytes": 96044,
+        "sha256": "2194d0c5a226750f9ca7481ae548ca26df6dae4ddd6d51507a8a66c797d45efd"
+      },
+      {
+        "path": "sources/malformed.mp4",
+        "bytes": 57,
+        "sha256": "e86baa89918551c6d1621072a4cc9f0784e4fe49961f16c725057394bca0e092"
+      },
+      {
+        "path": "sources/tone-b.wav",
+        "bytes": 48044,
+        "sha256": "397108c02051c8a376a532dd450cfb6b0f81b693a8d03d4764c7ee0302cbd7c4"
+      },
+      {
+        "path": "sources/tone-44100.wav",
+        "bytes": 88244,
+        "sha256": "f86abd7e744c33ee74f290814ba7680c5a3b8c640ed5958d206d4fd74325c490"
+      },
+      {
+        "path": "sources/tone-a.wav",
+        "bytes": 120044,
+        "sha256": "cae60e512f18925b4f6c319ad0d9d1afae5bede85ec4e3d799caf88d369115c2"
+      },
+      {
+        "path": "sources/long-preview.wav",
+        "bytes": 1920044,
+        "sha256": "b2baae701e74acb432a22c6e0d91ff8803e51f6b2fef49ad5086fc557c2cc4dc"
+      },
+      {
+        "path": "sources/stereo.wav",
+        "bytes": 384044,
+        "sha256": "b12428cd0a7efbb48985d5b65eee5c885e64b5021332573076cb58af770253a9"
+      }
+    ]
+  },
+  "seconds": 26.34,
+  "freeAfter": 2894147584,
+  "artifactBytes": 5126898
+}
