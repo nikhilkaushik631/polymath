@@ -145,23 +145,30 @@
   },
   "native": {
     "status": "not_run_current_source",
-    "reason": "Direct LLD invocation corrected after wrapper error; actual single-threaded LLD link stopped at2GiB disk reserve. Incomplete1.07GB executable retired. No current full/native app or package acceptance.",
+    "reason": "The direct LLD invocation was corrected after a wrapper error; the actual single-threaded LLD link stopped at the 2 GiB disk reserve. Its incomplete 1.07 GB executable was retired. Current full/native app and package acceptance remain pending.",
     "runner": "tests/media_tools_native.py",
     "hostPlans": 30,
     "nativeRunnerScope": "30 exports/schema/preview/Reader/timeline checks plus existing silent playback; source written but not executed against current app."
   },
   "storage": {
-    "freeBytesAtReceipt": 3197591552,
+    "freeBytesAtReceipt": 3226755072,
     "componentEvidenceBytes": 77707299,
     "testExecutableRemoved": true,
     "fullBuildAttemptedThisBatch": true,
     "sharedDependencyCachePreserved": true,
     "finalComponentEvidenceBytes": 32915440,
     "partialBuildBytesRetired": 1073327808,
-    "nextFullBuildGate": "At least6GiB free before reconsidering a full Mac link; no identical-condition retry, dependency cache preserved."
+    "nextFullBuildGate": "At least 6 GiB free before reconsidering a full Mac link; no identical-condition retry, dependency cache preserved.",
+    "screenshotDedup": {
+      "path": "artifacts/audio-lab-component/run-d_nsijq6/screenshot-storage-dedup.json",
+      "sha256": "7719a5d56b440664768ee53109df09968b888ea4e69f18885165ef6a398c228e",
+      "files": 403,
+      "duplicateBytesReclaimed": 34179368,
+      "pathsAndContentsPreserved": true
+    }
   },
   "remaining": [
-    "Build current Mac app after meaningful storage headroom; run30 host workflows and inspect actual app screens.",
+    "Build current Mac app after meaningful storage headroom; run 30 host workflows and inspect actual app screens.",
     "Native picker/physical input, screen-reader and audible playback acceptance.",
     "Packaged Mac release and final security audit; Android is separate.",
     "Broader 548-ID objective remains incomplete."
