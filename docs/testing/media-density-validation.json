@@ -136,7 +136,7 @@
   },
   "native": {
     "status": "not_run_current_source",
-    "reason": "Both complete Cargo links stopped at disk reserves before success. No current candidate claimed.",
+    "reason": "Three bounded Cargo links stopped at disk reserves, including a retry after OS swap released about2GiB. No current native candidate claimed; all partial executables retired.",
     "previousSourceEvidence": "docs/testing/video-tools-validation.json",
     "previousScope": "23 running-app workflows passed before these layout changes; not current layout acceptance."
   },
@@ -156,10 +156,18 @@
       "error": "2.0 GiB storage reserve",
       "elapsedSeconds": 51.72,
       "reserveBytes": 2147483648
+    },
+    {
+      "path": "artifacts/media-density-build/run-ghq0u_ui/report.json",
+      "sha256": "f396f6f309fed6c397e4fd256663c402c1ae366f0a4027886185bea13fe98553",
+      "status": "failed",
+      "error": "2.0 GiB storage reserve",
+      "elapsedSeconds": 35.0,
+      "reserveBytes": 2147483648
     }
   ],
   "storage": {
-    "freeBytesAtReceipt": 4587122688,
+    "freeBytesAtReceipt": 3505369088,
     "partialExecutablesRetired": [
       {
         "path": "artifacts/media-density-build/run-ysa_g_qt/partial-binary-retirement.json",
@@ -169,6 +177,11 @@
       {
         "path": "artifacts/media-density-build/run-z05yw1vm/partial-binary-retirement.json",
         "sha256": "575af67894031f77f1a3bc5e8cf6dbf7bd157d09f2abf3a6d913be33f202f3e1",
+        "retiredBytes": 1095574824
+      },
+      {
+        "path": "artifacts/media-density-build/run-ghq0u_ui/partial-binary-retirement.json",
+        "sha256": "2092c0005c04f3ef2ddb35afa8b4f16990d11ea3867681daf0b42ef8f1054a1b",
         "retiredBytes": 1095574824
       }
     ],
@@ -181,7 +194,8 @@
       "Installed apps and packages",
       "Shared Reader dependency cache",
       "All evidence paths and bytes"
-    ]
+    ],
+    "nextLinkPolicy": "Do not repeat at the same headroom; plan at least6 GiB initial free space and retain a2 GiB runtime reserve. OS swap expansion is transient and not a user-file cleanup target."
   },
   "remaining": [
     "Complete Mac link with sufficient disk/memory headroom, then running-app density comparison and all23 host workflows.",

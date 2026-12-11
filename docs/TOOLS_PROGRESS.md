@@ -74,7 +74,7 @@ passed 48 component tests, 178 independent jobs and 23 running-app workflows.
 The newer [density pass](testing/media-density-validation.json) passes 53
 component tests, 308 rendered states and quick verification, reusing unchanged
 engine output evidence by exact hashes. Source rows and footers are compact;
-transform preview controls sit beside the comparison. Both bounded Mac links
+transform preview controls sit beside the comparison. Three bounded Mac links
 stopped at storage reserves, and their partial executables were retired. Native
 layout verification, physical input/listening and release gates remain pending.
 The accepted baseline and installed packages are unchanged.

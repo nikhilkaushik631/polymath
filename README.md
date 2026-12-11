@@ -61,7 +61,7 @@ The current layout pass compacts source rows and footers, groups preview control
 with the frame comparison, and improves checkbox visibility. It passed 53
 component tests, 308 rendered states and quick verification. The unchanged
 processing engine inherits 178 independent output checks by exact hashes.
-Two bounded Mac link attempts stopped at disk-space reserves; their partial
+Three bounded Mac link attempts stopped at disk-space reserves; their partial
 executables were removed. Running-app layout verification, physical input/listening
 and packaged release acceptance remain pending. See [Media tools](docs/MEDIA_TOOLS.md),
 [current evidence](docs/testing/media-density-validation.json) and the
