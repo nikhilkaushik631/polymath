@@ -48,7 +48,7 @@ acceptance baseline is unchanged.
 
 ## Native utilities in development
 
-The **Video → Media tools** source library has **33 desktop tasks**: video trim,
+The **Video → Media tools** source library has **36 desktop tasks**: video trim,
 audio removal/extraction, audio trim/join/volume/fades/channel conversion,
 inspection, waveform PNGs, WAV precision/resampling, speed, tempo and pitch;
 eight new video candidates add resizing, cropping, rotation, speed changes,
@@ -64,6 +64,13 @@ original behavior from unverified reference controls. The final component pass h
 including 55 new cases. See [current validation](docs/testing/audio-finish-validation.json)
 for the successful signed Mac debug build and all 33 authenticated host workflows.
 Full native visual review, physical input/listening and installer acceptance remain pending.
+Three new Animation source candidates add composited GIF frame extraction,
+ordered still-image animation, and short video-to-GIF conversion. Their controls
+and layouts are original to Polymath. The full pass has 90 component tests, 417 independent output cases and
+486 reviewed visual states. See [GIF validation](docs/testing/gif-tools-validation.json)
+and the [original contract](docs/testing/gif-tools-contract-draft.md). The full Mac
+build stopped at its free-space preflight before Cargo started; current native
+workflows and DMG acceptance remain pending. Installed packages are unchanged.
 Original Polymath cards group the tasks; dedicated forms provide waveform ranges,
 frame previews, Original/Result playback and safe new-copy exports. The existing
 Video timeline retains its own session.

@@ -173,6 +173,24 @@ viewports; desktop preview cannot establish TalkBack, IME, provider or lifecycle
 correctness on Android. See [Android behavior](docs/ANDROID.md) for candidate
 validation status and platform limitations.
 
+#### Animation tools
+
+Keep Animation as a distinct group in the original Media tools library. Use one
+card per task and a focused settings surface beside a real output preview:
+Extract GIF frames, Create an animated GIF, and Video to GIF. The source queue is
+an ordered sequence with named move/remove controls; preserve deliberate duplicate
+images. Keep frame-to-save separate from preview-frame navigation.
+
+Playback starts only through Play, with Pause and a labeled scrubber. Clearly
+identify a shortened or downscaled preview and its display-only timing clamp.
+Place canvas, fit, background, timing and loop controls in their respective
+sections; advanced palette quality remains secondary. Save PNG, Save ZIP and
+Save GIF labels must match the selected output. Preserve narrow-screen scrolling,
+44-point actions, visible focus and the shared restrained light/dark surfaces.
+External catalogues inform capability research only; no reference layout,
+branding, assets or component styling is used.
+
+
 ### Portrait reading and file actions
 
 Phone headers use one workspace title and an icon-only, named overflow action.

@@ -306,7 +306,128 @@ mod independent_exchange {
         serde_json::to_value(core::spectrogram(&request, cancel)?).map_err(|e| e.to_string())
     }
 
+    fn animation_execute(job: &Value, cancel: &AtomicBool) -> Result<Value, String> {
+        let sources: Vec<PathBuf> =
+            serde_json::from_value(job["sources"].clone()).map_err(|e| e.to_string())?;
+        let value = &job["gif_options"];
+        let integer = |name: &str, default: u32| -> Result<u32, String> {
+            value[name]
+                .as_u64()
+                .unwrap_or(u64::from(default))
+                .try_into()
+                .map_err(|_| format!("QA GIF {name} exceeds u32"))
+        };
+        let quality = match value["quality"].as_str().unwrap_or("balanced") {
+            "best" => core::GifQuality::Best,
+            "balanced" => core::GifQuality::Balanced,
+            "fast" => core::GifQuality::Fast,
+            _ => return Err("Unknown QA GIF quality".into()),
+        };
+        let operation = match job["tool"].as_str().unwrap_or("") {
+            "gif-extract" => core::AnimationOperation::Extract {
+                mode: match value["mode"].as_str().unwrap_or("all") {
+                    "all" => core::GifExtractMode::All,
+                    "current" => core::GifExtractMode::Current {
+                        index: value["index"]
+                            .as_u64()
+                            .unwrap_or(0)
+                            .try_into()
+                            .map_err(|_| "QA GIF frame index overflow")?,
+                    },
+                    _ => return Err("Unknown QA GIF extraction mode".into()),
+                },
+            },
+            "gif-images" => core::AnimationOperation::Images {
+                options: core::GifMakeOptions {
+                    width: integer("width", 0)?,
+                    height: integer("height", 0)?,
+                    fit: match value["fit"].as_str().unwrap_or("fit") {
+                        "fit" => core::GifFit::Fit,
+                        "fill" => core::GifFit::Fill,
+                        _ => return Err("Unknown QA GIF fit".into()),
+                    },
+                    background: if value["background"].is_null() {
+                        [255, 255, 255]
+                    } else {
+                        serde_json::from_value(value["background"].clone())
+                            .map_err(|e| e.to_string())?
+                    },
+                    delay_ms: integer("delay_ms", 100)?,
+                    loop_forever: value["loop_forever"].as_bool().unwrap_or(true),
+                    quality,
+                },
+            },
+            "gif-video" => core::AnimationOperation::Video {
+                options: core::VideoGifOptions {
+                    start: lab_number(value, "start", 0.0),
+                    end: if value["end"].is_null() {
+                        None
+                    } else {
+                        Some(lab_number(value, "end", 0.0))
+                    },
+                    width: integer("width", 0)?,
+                    fps: integer("fps", 10)?,
+                    loop_forever: value["loop_forever"].as_bool().unwrap_or(true),
+                    quality,
+                },
+            },
+            _ => return Err("Unknown QA animation operation".into()),
+        };
+        let request = core::AnimationRequest { sources, operation };
+        let output = PathBuf::from(
+            job["output"]
+                .as_str()
+                .ok_or("QA animation output missing")?,
+        );
+        match job["action"].as_str().unwrap_or("export") {
+            "inspect" => serde_json::to_value(core::gif_probe(
+                request.sources.first().ok_or("QA GIF source missing")?,
+                cancel,
+            )?)
+            .map_err(|e| e.to_string()),
+            "summary" => serde_json::to_value(core::animation_summary(&request, cancel)?)
+                .map_err(|e| e.to_string()),
+            "preview" => {
+                use std::io::Write;
+                let preview = core::animation_preview(&request, cancel)?;
+                let mut frames = Vec::new();
+                let parent = output.parent().ok_or("QA preview parent missing")?;
+                let stem = output
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .ok_or("QA preview stem missing")?;
+                for (number, frame) in preview.frames.into_iter().enumerate() {
+                    let image = image::RgbaImage::from_raw(frame.width, frame.height, frame.rgba)
+                        .ok_or("QA preview RGBA size mismatch")?;
+                    let mut bytes = std::io::Cursor::new(Vec::new());
+                    image::DynamicImage::ImageRgba8(image)
+                        .write_to(&mut bytes, image::ImageFormat::Png)
+                        .map_err(|e| e.to_string())?;
+                    let path = parent.join(format!("{stem}-frame-{number:04}.png"));
+                    std::fs::OpenOptions::new()
+                        .write(true)
+                        .create_new(true)
+                        .open(&path)
+                        .map_err(|e| e.to_string())?
+                        .write_all(bytes.get_ref())
+                        .map_err(|e| e.to_string())?;
+                    frames.push(json!({"index":frame.index,"width":frame.width,"height":frame.height,"delay_cs":frame.delay_cs,"png":path}));
+                }
+                Ok(json!({"summary":preview.summary,"truncated":preview.truncated,"frames":frames}))
+            }
+            "export" => serde_json::to_value(core::export_animation(&request, &output, cancel)?)
+                .map_err(|e| e.to_string()),
+            _ => Err("Unknown QA animation action".into()),
+        }
+    }
+
     fn execute(job: &Value, cancel: &AtomicBool) -> Result<Value, String> {
+        if matches!(
+            job["tool"].as_str(),
+            Some("gif-extract" | "gif-images" | "gif-video")
+        ) {
+            return animation_execute(job, cancel);
+        }
         if matches!(
             job["tool"].as_str(),
             Some(

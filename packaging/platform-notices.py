@@ -2,6 +2,8 @@
 """Collect project, font and patched dependency notices into a platform package."""
 from pathlib import Path
 import argparse
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -62,6 +64,54 @@ for name, source in projects.items():
             target = destination / name / path.relative_to(source)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
+
+# The original animation tools use the current craft-gif writer. Its framework
+# licenses are copied above; retain the locked GIF encoder's registry notices too.
+locked = tomllib.loads((root / "Cargo.lock").read_text())
+def gif_package(reference):
+    fields = reference.split()
+    matches = [p for p in locked['package'] if p['name'] == fields[0]
+               and (len(fields) == 1 or p['version'] == fields[1])]
+    if len(matches) != 1:
+        raise SystemExit(f'Ambiguous GIF notice dependency: {reference}')
+    return matches[0]
+
+gif_root = gif_package('craft-gif 0.1.0')
+pending = [gif_package(d) for d in gif_root.get('dependencies', []) if d.split()[0] == 'gif']
+registry = Path(os.environ.get('CARGO_HOME', Path.home() / '.cargo')) / 'registry/src'
+seen = set()
+gif_notices = []
+gif_license_bytes = 0
+while pending:
+    package = pending.pop()
+    key = (package['name'], package['version'])
+    if key in seen:
+        continue
+    seen.add(key)
+    if len(seen) > 32 or package.get('source') != 'registry+https://github.com/rust-lang/crates.io-index':
+        raise SystemExit('Review the GIF notice dependency graph before packaging.')
+    cached = sorted(registry.glob(f'*/{key[0]}-{key[1]}'))
+    if not cached:
+        raise SystemExit(f'Missing cached GIF license source: {key[0]}-{key[1]}')
+    licenses = [p for p in cached[0].glob('LICENSE*') if p.is_file()]
+    if not licenses:
+        raise SystemExit(f'Missing GIF dependency license: {key[0]}-{key[1]}')
+    records = []
+    for path in licenses:
+        data = path.read_bytes()
+        gif_license_bytes += len(data)
+        if gif_license_bytes > 2 * 1024**2:
+            raise SystemExit('GIF dependency notices exceed their 2 MiB bound.')
+        target = destination / 'gif-dependencies' / f'{key[0]}-{key[1]}' / path.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        records.append({'file': str(target.relative_to(destination)), 'sha256': hashlib.sha256(data).hexdigest()})
+    gif_notices.append({'name': key[0], 'version': key[1], 'source': package['source'],
+                        'packageChecksum': package.get('checksum'), 'licenses': records})
+    pending.extend(gif_package(d) for d in package.get('dependencies', []))
+gif_destination = destination / 'gif-dependencies'
+gif_destination.mkdir(parents=True, exist_ok=True)
+(gif_destination / 'manifest.json').write_text(json.dumps({'packages': gif_notices}, indent=2) + '\n')
 
 if args.target == "windows":
     # Print integrations use several pinned revisions. Copy the licenses from

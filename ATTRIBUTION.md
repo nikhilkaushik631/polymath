@@ -1,5 +1,15 @@
 # Polymath asset attribution
 
+## Animation codec
+
+The GIF tools use `craft-gif` from the local Storytold craft-libs checkout,
+based on commit `0b8bbaf4c842da2d47de7b3fddd7170ba6115541`, under
+MIT OR Apache-2.0. Polymath's streaming integration is preserved in the
+verified [upstream source snapshot](upstream/README.md). The platform notice
+collector includes the framework's licenses and the locked GIF encoder,
+quantizer and LZW dependency licenses with their provenance and checksums.
+Test images and animations are generated from original synthetic fixtures.
+
 ## Social text configuration
 
 `vendor/twitter_text_config` contains the Apache-2.0 configuration crate 0.3.1

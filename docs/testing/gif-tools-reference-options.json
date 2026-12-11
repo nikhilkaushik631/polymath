@@ -1,0 +1,89 @@
+{
+  "observed_date": "2026-12-11",
+  "scope": "Public capability text and local catalogue only. No reference implementation, styling, assets or output fixtures copied. No files uploaded or playback performed.",
+  "method": "Opened all four exact public pages with web; tool regions expose Loading tool. Dynamic controls were not available in this observation.",
+  "local_catalogue": "docs/research/jellykit/catalogue.json",
+  "maker_equivalence": {
+    "status": "unresolved",
+    "evidence": "Both maker pages describe image-sequence GIF creation and cross-link each other. That establishes capability overlap, not identical controls or implementation.",
+    "decision": "One original Images to GIF workflow may serve relevant workspaces; do not count two completed workflows or claim full parity from titles alone."
+  },
+  "tools": [
+    {
+      "id": "gif-maker",
+      "title": "GIF Maker",
+      "url": "https://jellykit.site/tools/gif-maker/",
+      "published_capability": "Sequence of still images to an animated GIF; multiple image input published.",
+      "published_local_claim": "Browser-local processing with no upload; this claim was not independently audited.",
+      "observed_controls": [],
+      "unknown": [
+        "control labels/defaults/ranges",
+        "exact accepted formats",
+        "timing/per-frame timing",
+        "palette/transparency/dithering policy",
+        "reverse/ping-pong",
+        "loop-count options",
+        "preview playback behavior",
+        "export modes/limits"
+      ],
+      "parity_claim": false
+    },
+    {
+      "id": "gif-maker-media",
+      "title": "Images to GIF",
+      "url": "https://jellykit.site/tools/gif-maker-media/",
+      "published_capability": "Multiple images to an animated GIF; published workflow overlaps GIF Maker.",
+      "published_local_claim": "Browser-local processing with no upload; this claim was not independently audited.",
+      "observed_controls": [],
+      "unknown": [
+        "control labels/defaults/ranges",
+        "exact accepted formats",
+        "timing/per-frame timing",
+        "palette/transparency/dithering policy",
+        "reverse/ping-pong",
+        "loop-count options",
+        "preview playback behavior",
+        "export modes/limits"
+      ],
+      "parity_claim": false
+    },
+    {
+      "id": "gif-frames",
+      "title": "GIF Frame Extractor",
+      "url": "https://jellykit.site/tools/gif-frames/",
+      "published_capability": "Animated GIF split into individual image frames.",
+      "published_local_claim": "Browser-local processing with no upload; this claim was not independently audited.",
+      "observed_controls": [],
+      "unknown": [
+        "control labels/defaults/ranges",
+        "exact accepted formats",
+        "timing/per-frame timing",
+        "palette/transparency/dithering policy",
+        "reverse/ping-pong",
+        "loop-count options",
+        "preview playback behavior",
+        "export modes/limits"
+      ],
+      "parity_claim": false
+    },
+    {
+      "id": "video-to-gif",
+      "title": "Video to GIF",
+      "url": "https://jellykit.site/tools/video-to-gif/",
+      "published_capability": "Video clip converted to animated GIF.",
+      "published_local_claim": "Browser-local processing with no upload; this claim was not independently audited.",
+      "observed_controls": [],
+      "unknown": [
+        "control labels/defaults/ranges",
+        "exact accepted formats",
+        "timing/per-frame timing",
+        "palette/transparency/dithering policy",
+        "reverse/ping-pong",
+        "loop-count options",
+        "preview playback behavior",
+        "export modes/limits"
+      ],
+      "parity_claim": false
+    }
+  ]
+}

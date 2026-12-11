@@ -19,6 +19,7 @@ members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice",
 exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config"]
 
 [dependencies]
+craft-gif = { path = "../framework/craft-libs/crates/gif", features = ["frames"] }
 craft-html = { path = "../framework/craft-libs/crates/html" }
 cssparser = "=0.38.0"
 url = "2.5"

@@ -3,7 +3,7 @@
 Media tools is an original Polymath library for focused local audio and video
 tasks. Open **Utilities → Media tools**, or **Video → Media tools**. The adjacent
 **Video timeline** keeps its clips, edits and undo history when you switch modes.
-The source library contains 33 desktop tasks. Seven Audio lab candidates add
+The source library contains 36 desktop tasks. Seven Audio lab candidates add
 normalization, spectrograms and five source-free generators. The preceding 30-tool source
 passed 66 component tests, 107 new independent output cases and all 178 earlier
 Media output cases. It generated 388 visual states and passed quick verification;
@@ -31,6 +31,9 @@ Full native visual, physical-input/listening and package gates remain pending.
 
 | Tool | Result |
 | --- | --- |
+| Extract GIF frames | A selected composited frame as PNG, or all frames and timing metadata as ZIP. |
+| Create an animated GIF | Ordered PNG/JPEG/WebP still images with explicit canvas, placement, timing and loop settings. |
+| Video to GIF | A sampled video interval as an animation, with original display orientation and aspect ratio. |
 | Reverse audio | Reverse the complete selected audio stream while preserving channel order and sample rate. |
 | Remove silence | Remove sufficiently quiet pauses with explicit threshold, minimum duration and retained padding. |
 | Generate noise | Repeatable white, pink or brown mono WAV recordings with a selectable seed. |
@@ -64,6 +67,50 @@ Full native visual, physical-input/listening and package gates remain pending.
 | Compress video | Combine smaller dimensions and encoding quality; size reduction depends on the source. |
 | Extract video frames | Save the current frame, an ordered ZIP of frames or a thumbnail sheet. |
 | Create video thumbnails | Build a sheet, with optional current-frame or ZIP output. |
+
+## Animation
+
+Choose **Animation** in the Media tools library. These are original Polymath
+forms; no external site's interface, branding or artwork is copied.
+
+For **Extract GIF frames**, inspect the animation, choose a frame number to save
+as PNG, or choose **All frames · ZIP**. Exported frames include the composed
+canvas, transparency and disposal. The ZIP contains numbered PNGs and a timing
+manifest. Duplicate frames and original zero delays are preserved.
+
+For **Create an animated GIF**, add still PNG, JPEG or WebP images. The displayed
+order is the saved order; move controls can reorder it, and repeated images are
+preserved. Use the first image's oriented size or set a canvas. **Fit** retains the
+whole image; **Fill** crops to the canvas. Transparent pixels are blended onto
+the selected background. Choose 20–10,000 ms per frame, Once/Forever playback
+and Balanced/Best/Fast palette quality. GIF output is opaque and color-quantized.
+
+For **Video to GIF**, select up to 60 seconds and 1–30 frames per second. Automatic
+width is capped at 640 px; explicit width preserves display aspect ratio.
+GIF has no soundtrack. The final duration rounds to centiseconds; an interval
+that produces a zero-length frame is rejected.
+
+Update the preview explicitly, then use **Play**, **Pause** and **Preview frame**.
+The preview is limited to 120 frames, 32 MiB of displayed RGBA and a 640 px edge;
+large or long animations may show a shorter prefix. Encoding the preview also
+has a separate 128 MiB bound. Very short stored delays display for at least
+20 ms without changing exported timing. Extraction preview navigation is
+separate from the frame chosen for saving. Reader currently shows GIFs as still
+images; use the tool's preview to inspect animation.
+
+The [original contract](testing/gif-tools-contract-draft.md) records formats,
+limits and unresolved capability research. [Validation](testing/gif-tools-validation.json)
+records 90 component tests, 417 independent output cases, 486 reviewed states,
+33 codec tests and production/test Clippy checks, plus quick verification.
+The current full app build was deferred before Cargo at the free-space guard;
+36 host workflows, native input and package acceptance remain pending.
+
+To rerun locally with the current cached dependencies, use
+`python3 tests/media_tools_component.py --capture` for all Media checks, or
+`--animation-only --capture` for focused GIF debugging. Run
+`python3 tests/gif_framework_component.py` for the codec tests and lint checks.
+Keep one compiler active and retain the scripts' storage reserves. A component
+pass does not replace current-app or installer verification.
 
 ## Work with a file
 

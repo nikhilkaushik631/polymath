@@ -313,7 +313,8 @@ def native_timeline(endpoint, sources, output, capture=True):
               "video-resize","video-crop","video-rotate","video-speed","video-converter",
               "video-compress","video-frames","video-thumbnails","normalize-audio","audio-spectrogram",
               "tone-generator","binaural-beats","dtmf-generator","frequency-sweep","metronome",
-              "reverse-audio","remove-silence","noise-generator"}
+              "reverse-audio","remove-silence","noise-generator",
+              "gif-frames","gif-maker-media","video-to-gif"}
     assert {t["id"] for t in call("app.media_tools.list")["tools"]}==tool_ids
     def state():
         inspected=call("app.media_tools.inspect")
@@ -581,6 +582,68 @@ def native_timeline(endpoint, sources, output, capture=True):
         call("app.workspace",{"workspace":"video"})
         assert call("app.video.inspect")["clips"]==before
         records.append({"tool":tool,"output":target.name,"sha256":digest(target),"timeline_preserved":True})
+    # Original tiny animation fixtures. Independent PNG/GIF parsers inspect
+    # actual host exports, without claiming animated Reader playback.
+    from media_gif_oracle import png_bytes, gif_fixture, read_gif, read_png
+    red=output/"native-animation-red.png"
+    blue=output/"native-animation-blue.png"
+    red.write_bytes(png_bytes(4,4,bytes([255,0,0,255])*16))
+    blue.write_bytes(png_bytes(4,4,bytes([0,0,255,255])*16))
+    source_gif=output/"native-animation-source.gif"
+    source_gif.write_bytes(gif_fixture(4,4,[
+        {"rect":(0,0,4,4),"indices":[1]*16,"delay":7},
+        {"rect":(0,0,4,4),"indices":[3]*16,"delay":13}],loop=0))
+    animation_sources={path:digest(path) for path in (red,blue,source_gif)}
+    for tool,inputs,extension,options in [
+        ("gif-frames",[source_gif],"zip",{"gif_extract_mode":"all"}),
+        ("gif-maker-media",[red,blue,red],"gif",{"gif_source_order":[1,0,2],
+             "gif_width":4,"gif_height":4,"gif_delay_ms":130,"gif_loop_forever":False}),
+        ("video-to-gif",[sources["source.mp4"]],"gif",{"gif_video_start":0,
+             "gif_video_end":2,"gif_video_width":48,"gif_video_fps":4,"gif_loop_forever":True}),
+    ]:
+        call("app.media_tools.open",{"id":tool})
+        call("app.media_tools.clear")
+        call("app.media_tools.add",{"paths":[str(path) for path in inputs]})
+        call("app.media_tools.configure",options)
+        call("app.media_tools.thumbnail")
+        preview=wait()["animation_preview"]
+        assert preview["ready"] and not preview["playing"] and preview["preview_frames"]>0,preview
+        assert not preview["truncated"]
+        target=output/f"native-{tool}.{extension}"
+        call("app.media_tools.export",{"path":str(target)})
+        assert Path(wait()["result"]["output"])==target
+        if tool=="gif-frames":
+            with zipfile.ZipFile(target) as archive:
+                assert archive.testzip() is None
+                manifest=json.loads(archive.read("manifest.json"))
+                assert [f["delay_cs"] for f in manifest["frames"]]==[7,13]
+                assert len(archive.namelist())==3
+                for frame,color in zip(manifest["frames"],[(255,0,0,255),(0,0,255,255)]):
+                    assert read_png(archive.read(frame["filename"]))==(4,4,bytes(color)*16)
+        else:
+            animation=read_gif(target)
+            if tool=="gif-maker-media":
+                assert animation["loop_count"] is None and animation["duration_cs"]==39
+                assert [f["rgba"] for f in animation["frames"]]==[
+                    bytes(color)*16 for color in [(0,0,255,255),(255,0,0,255),(255,0,0,255)]]
+            else:
+                assert (animation["width"],animation["height"],len(animation["frames"]))==(48,32,8)
+                assert animation["duration_cs"]==200 and animation["loop_count"]==0
+                for frame in animation["frames"][:4]:
+                    assert frame["rgba"][0]>180 and frame["rgba"][2]<80
+                for frame in animation["frames"][4:]:
+                    assert frame["rgba"][2]>180 and frame["rgba"][0]<80
+        if capture:
+            capture_path=output/(tool+"-native.png")
+            call("ui.screenshot",{"path":str(capture_path)})
+            assert capture_path.is_file() and capture_path.stat().st_size<8*1024**2
+            captures.append({"tool":tool,"path":capture_path.name,"sha256":digest(capture_path),"review":"pending"})
+        call("app.open",{"path":str(target)})
+        call("app.workspace",{"workspace":"video"})
+        assert call("app.video.inspect")["clips"]==before
+        records.append({"tool":tool,"output":target.name,"sha256":digest(target),
+                        "preview":preview,"timeline_preserved":True})
+    assert animation_sources=={path:digest(path) for path in animation_sources}
     # Real local playback lifecycle, intentionally silent: no audible fixture.
     preview_tmp=Path(os.environ["POLYMATH_MEDIA_QA_TMPDIR"]).resolve()
     assert preview_tmp.is_dir(),"Owned app preview TMPDIR must exist"
@@ -637,7 +700,7 @@ def native_timeline(endpoint, sources, output, capture=True):
             "before":before,"after":after,"collision_preserved":True,"inspector_png_sha256":digest(inspector_png),"frames_zip_sha256":digest(frames_zip),
             "silent_playback":{"finished_states":play_states,"cancelled_states":cancel_states,"original_states":original_states,
                                "temporary_directory_clean":True,"physical_audibility_tested":False},
-            "scope":"All 33 authenticated host/schema workflows, waveform/frame/spectrogram jobs, queue reorder, Reader transitions and real silent afplay lifecycle; generator audio is not played; not mouse/keyboard/picker or physical audibility acceptance"}
+            "scope":"All 36 authenticated host/schema workflows, waveform/frame/spectrogram/animation jobs, queue reorder, Reader transitions and real silent afplay lifecycle; generator audio is not played; not mouse/keyboard/picker or physical audibility acceptance"}
 
 
 def main():

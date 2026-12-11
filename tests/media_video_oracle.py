@@ -146,6 +146,7 @@ def jobs(sources, output):
     video("longer-audio-probe","longer-audio",action="probe")
     video("invalid-longer-audio-end","longer-audio",end=2.5,error=True)
     video("transformed-preview", action="transformed-thumbnail", crop="1:1", rotation_degrees=90, scale_percent=50)
+    video("offset-transformed-preview", "offset-late", action="transformed-thumbnail", crop="1:1", rotation_degrees=90, scale_percent=50)
     video("summary", action="video-summary", crop="9:16", rotation_degrees=90, scale_percent=50, speed=2)
     def frame(name, source="base", action=None, **options):
         mode, fmt = options.get("mode", "current"), options.get("format", "png")
@@ -158,7 +159,10 @@ def jobs(sources, output):
     frame("current", seconds=.76, format="png")
     frame("current-jpeg", seconds=1.26, format="jpeg")
     frame("current-rotated", "rotated", seconds=.76, format="png")
+    frame("offset-current", "offset-late", seconds=.76, format="png")
+    frame("offset-original-preview", "offset-late", action="thumbnail", seconds=.76)["seconds"] = .76
     frame("many", mode="many", count=4, format="png")
+    frame("offset-many", "offset-late", mode="many", count=4, format="png")
     frame("many-jpeg", mode="many", count=2, format="jpeg")
     frame("many-wide", "wide", mode="many", count=2, format="png")
     frame("many-eof", "tiny", mode="many", count=61, format="png")
@@ -169,6 +173,7 @@ def jobs(sources, output):
     frame("longer-audio-many","longer-audio",mode="many",count=4,format="png")
     frame("invalid-longer-audio-time","longer-audio",seconds=2.5,format="png")["error"] = True
     frame("sheet", mode="sheet", count=5, columns=3, format="png")
+    frame("offset-sheet", "offset-late", mode="sheet", count=5, columns=3, format="png")
     frame("sheet-column", mode="sheet", count=2, columns=1, format="jpeg")
     frame("sheet-300", "tiny", mode="sheet", count=300, columns=10, format="png")
     frame("frames-preview", action="frames-thumbnail", mode="sheet", count=300, columns=10, format="png")
@@ -315,10 +320,10 @@ def verify(sources, output, plan, outcomes, checks):
             assert 5000<helpers.tone_amplitude(values[round(start*48000):round(end*48000)],440)<10000,(name,start,end)
     checks.append("Actual nonzero video/audio origins: delayed/early sound, source-relative trim and speed preserve silence placement; WebM missing stream duration excludes5-second container origin")
     checks.append("Independent inverse coordinates: all crop ratios/extremes, rotations/flips, combined order, SAR/display rotation, scale and preview; codecs/FPS/trim/speed and retained440Hz soundtrack")
-    for name,seconds,source in (("current",.76,"base"),("current-jpeg",1.26,"base"),("current-rotated",.76,"rotated"),("longer-audio-current",1.8,"longer-audio")):
+    for name,seconds,source in (("current",.76,"base"),("current-jpeg",1.26,"base"),("current-rotated",.76,"rotated"),("longer-audio-current",1.8,"longer-audio"),("offset-current",.76,"offset-late"),("offset-original-preview",.76,"offset-late")):
         job = next(j for j in plan if j["id"]==name)
         check_geometry(Path(job["output"]),{},source,seconds,video=False)
-    for name,count,extension,source_name,dimensions in (("many",4,"png","base",(192,128)),("many-jpeg",2,"jpg","base",(192,128)),("many-wide",2,"png","wide",(2048,64)),("many-eof",61,"png","tiny",(32,24)),("vfr-many",5,"png","vfr",(32,24)),("longer-audio-many",4,"png","longer-audio",(192,128))):
+    for name,count,extension,source_name,dimensions in (("many",4,"png","base",(192,128)),("many-jpeg",2,"jpg","base",(192,128)),("many-wide",2,"png","wide",(2048,64)),("many-eof",61,"png","tiny",(32,24)),("vfr-many",5,"png","vfr",(32,24)),("longer-audio-many",4,"png","longer-audio",(192,128)),("offset-many",4,"png","offset-late",(192,128))):
         with zipfile.ZipFile(output/(name+".zip")) as archive:
             expected_names = [f"frames/frame-{i+1:04d}.{extension}" for i in range(count)]
             assert sorted(archive.namelist()) == sorted(["manifest.json",*expected_names])
@@ -358,7 +363,7 @@ def verify(sources, output, plan, outcomes, checks):
         assert (width,height)==(32,24)
         assert max(abs(a-b) for a,b in zip(pixel(data,width,16,12),(30,60,190)))<=5
         assert result[name]["elapsed_ms"]<15000,(name,result[name]["elapsed_ms"])
-    for name,count,columns,tw,th,extension in (("sheet",5,3,192,128,"png"),("sheet-column",2,1,192,128,"jpg"),("sheet-300",300,10,32,24,"png")):
+    for name,count,columns,tw,th,extension in (("sheet",5,3,192,128,"png"),("sheet-column",2,1,192,128,"jpg"),("sheet-300",300,10,32,24,"png"),("offset-sheet",5,3,192,128,"png")):
         width,height,data = decoded_image(output/(name+"."+extension))
         rows = math.ceil(count/columns)
         assert (width,height)==(columns*tw+(columns+1)*8,rows*th+(rows+1)*8)
@@ -383,6 +388,7 @@ def verify(sources, output, plan, outcomes, checks):
     assert abs(probed_video["duration"]-2)<.001,probed_video
     checks.append("Zero-origin WebM video duration absent: two-second video wins over three-second audio/container for summary/export/PCM/Current/Many; times beyond video end rejected")
     checks.append("Current PNG/JPEG source timestamps; complete ZIP manifests and every decoded entry; row-major sheet pixels, partial row,1column,300count boundary, bounded preview")
+    checks.append("Nonzero-origin source frame selection: Current PNG, original and transformed previews, every ZIP entry and Sheet tile retain source-relative timing and geometry")
 
 
 def main():

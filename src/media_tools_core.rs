@@ -13,6 +13,8 @@ use std::time::Duration;
 
 #[path = "media_tools_core/analysis.rs"]
 mod analysis;
+#[path = "media_tools_core/animation.rs"]
+mod animation;
 #[path = "media_tools_core/finish.rs"]
 mod finish;
 #[path = "media_tools_core/generate.rs"]
@@ -25,6 +27,12 @@ pub use analysis::{
     FrequencyAxis, NormalizeRequest, SpectrogramOptions, SpectrogramQuality, SpectrogramRequest,
     normalize, normalize_preview, spectrogram, spectrogram_analysis, spectrogram_preview,
     validate_normalize, validate_spectrogram,
+};
+pub use animation::{
+    AnimationOperation, AnimationPreview, AnimationPreviewFrame, AnimationRequest,
+    AnimationSummary, GifExtractMode, GifFit, GifFrameInfo, GifInfo, GifMakeOptions, GifQuality,
+    MAX_ANIMATION_SOURCES, VideoGifOptions, animation_preview, animation_summary, export_animation,
+    gif_probe,
 };
 pub use finish::{
     FinishKind, FinishRequest, SilenceOptions, finish, finish_preview, validate_finish,

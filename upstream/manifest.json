@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-10T22:58:19.592641+00:00",
+  "generated_utc": "2026-12-11T14:46:27.101037+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -4594,8 +4594,8 @@
       "revision": "0b8bbaf4c842da2d47de7b3fddd7170ba6115541",
       "patch": {
         "path": "patches/framework-craft-libs.patch",
-        "sha256": "08f42766a0a2b99935a22a008b33a4b387864d8908db60f52dd36bfb7e858216",
-        "bytes": 37796
+        "sha256": "e7b5d7638480293e13d9ea39a1bd76f6c758222d328fdaa4666797236b7209bf",
+        "bytes": 44037
       },
       "overlay": [
         {
@@ -4607,6 +4607,13 @@
         }
       ],
       "changes": [
+        {
+          "path": "crates/gif/src/frames.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "539e0c1870ff1e98d3f7fb8f802fb42644d342ba61ed41b5294b8c6572284adb",
+          "bytes": 25975
+        },
         {
           "path": "crates/pages/src/ui/view.rs",
           "state": "modified",
@@ -4700,7 +4707,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "c31deb9e7effcef551c76e58392d0393b5ab80c2"
+      "result_tree": "9b4ce90fcf23f556c56e90ea5449d563d26052cc"
     },
     {
       "path": "framework/craft-libs-legacy",

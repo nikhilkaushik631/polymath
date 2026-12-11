@@ -3,7 +3,17 @@ use super::*;
 use egui::{FontId, Rect, Role, Sense, Stroke, StrokeKind, WidgetInfo};
 impl MediaTools {
     pub(super) fn save_action_label(&self) -> &'static str {
-        if self.is_generator() || self.is_finish() || self.kind() == Some(Kind::Normalize) {
+        if self.is_animation() {
+            if self.kind() == Some(Kind::GifFrames) {
+                if self.animation.options.extract_all {
+                    "Save frames ZIP…"
+                } else {
+                    "Save frame…"
+                }
+            } else {
+                "Save GIF…"
+            }
+        } else if self.is_generator() || self.is_finish() || self.kind() == Some(Kind::Normalize) {
             "Save WAV…"
         } else if self.kind() == Some(Kind::Spectrogram) {
             "Save image…"
@@ -237,12 +247,12 @@ impl MediaTools {
                         }
                     } else {
                         if self.is_generator() && ui.add_enabled(self.generate_request(PathBuf::new()).is_ok(),egui::Button::new("Play")).on_hover_text("Listen to the first 30 seconds; playback never starts automatically").clicked() {if let Err(e)=self.play_selection(){self.notice=Some(e);}}
-                        if !self.is_generator() && ui.add_enabled(!self.sources.is_empty(), egui::Button::new(
-                            if tool.kind == Kind::Join { "Inspect files" } else { "Inspect media" }
+                        if !self.is_generator() && ui.add_enabled(if self.is_animation() { self.animation_request().is_ok() } else { !self.sources.is_empty() }, egui::Button::new(
+                            if self.is_animation() { "Inspect animation" } else if tool.kind == Kind::Join { "Inspect files" } else { "Inspect media" }
                         )).clicked() {
                             if let Err(e) = self.start_inspect(ui.ctx()) { self.notice = Some(e); }
                         }
-                        let can_save = if self.is_generator() { self.generate_request(PathBuf::new()).is_ok() } else if tool.kind == Kind::Join {
+                        let can_save = if self.is_animation() { self.animation_request().is_ok() } else if self.is_generator() { self.generate_request(PathBuf::new()).is_ok() } else if tool.kind == Kind::Join {
                             self.sources.len() >= 2
                         } else {
                             !self.sources.is_empty()
@@ -296,7 +306,14 @@ impl MediaTools {
                 .labelled_by(label.id);
                 ui.add_space(2.0);
                 ui.horizontal_wrapped(|ui| {
-                    for group in ["All tools", "Video", "Audio", "Generate", "Inspect"] {
+                    for group in [
+                        "All tools",
+                        "Video",
+                        "Audio",
+                        "Animation",
+                        "Generate",
+                        "Inspect",
+                    ] {
                         let active = if group == "All tools" {
                             self.group.is_empty()
                         } else {
@@ -340,7 +357,7 @@ impl MediaTools {
                 let query = self.query.to_lowercase();
                 let words: Vec<_> = query.split_whitespace().collect();
                 let mut count = 0;
-                for group in ["Video", "Audio", "Generate", "Inspect"] {
+                for group in ["Video", "Audio", "Animation", "Generate", "Inspect"] {
                     if !self.group.is_empty() && self.group != group {
                         continue;
                     }
@@ -398,6 +415,10 @@ impl MediaTools {
             });
     }
     fn sources_ui(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool) {
+        if self.kind() == Some(Kind::GifMaker) {
+            self.animation_sources_ui(ui, frame, dark);
+            return;
+        }
         let colors = ui_kit::chrome(dark);
         let join = self.kind() == Some(Kind::Join);
         if !join && self.sources.len() == 1 {
@@ -647,6 +668,10 @@ impl MediaTools {
                 .strong(),
             );
             ui.add_space(8.0);
+            if self.is_animation() {
+                self.animation_controls_ui(ui, dark);
+                return;
+            }
             if self.is_lab() {
                 self.lab_controls_ui(ui);
                 return;
@@ -1317,6 +1342,10 @@ impl MediaTools {
         }
     }
     fn result_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool) {
+        if self.is_animation() {
+            panel(ui, dark, |ui| self.animation_result_ui(ui, dark));
+            return;
+        }
         if self.is_generator() || self.kind() == Some(Kind::Spectrogram) {
             panel(ui, dark, |ui| self.lab_result_ui(ui, dark));
             return;
@@ -1679,7 +1708,7 @@ fn card(
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-fn color_option(
+pub(super) fn color_option(
     ui: &mut egui::Ui,
     name: &str,
     hex_label: &str,

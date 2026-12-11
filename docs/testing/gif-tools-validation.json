@@ -1,0 +1,306 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_checks_and_visual_review_passed_current_native_build_deferred_by_storage",
+  "ids": [
+    "gif-frames",
+    "gif-maker-media",
+    "video-to-gif"
+  ],
+  "unresolvedPossibleAlias": "gif-maker",
+  "registeredMediaTools": 36,
+  "acceptance": {
+    "baseline": 202,
+    "inventory": 548,
+    "unchanged": true,
+    "newDmg": false,
+    "newApk": false
+  },
+  "design": {
+    "originalPolymath": true,
+    "skills": [
+      "frontend-design",
+      "ui-ux-pro-max",
+      "taste-design",
+      "design-taste-frontend",
+      "impeccable",
+      "shadcn"
+    ],
+    "referenceScope": "Published capability inventory only; no reference UI, code, assets or branding copied. Exact controls and maker-ID equivalence remain unknown.",
+    "reviewStatus": "passed_both_profiles_with_documented_density_and_styling_limits",
+    "reviews": {
+      "desktop": {
+        "path": "docs/testing/gif-tools-desktop-review.md",
+        "sha256": "8a2eed0056ab8c5b0b18e02b067fd158dc7bcf9cd0476e8e081d84ef6f890b51",
+        "states": 243,
+        "individuallyViewedFinalChanges": 12,
+        "exactHashReuse": 231
+      },
+      "narrow": {
+        "path": "docs/testing/gif-tools-narrow-review.md",
+        "sha256": "db74b6117335af2982a9d32f9b52c88cd9b73ee64a818fe73bfec7f1b998a4f3",
+        "states": 243,
+        "individuallyViewedFinalChanges": 12,
+        "exactHashReuse": 231
+      }
+    }
+  },
+  "component": {
+    "artifact": "artifacts/gif-component/run-kij8r1lv",
+    "reportSha256": "3a95297263788bfd7da82e4e62da30842249501dd8392bba6bb97cb4c21a332d",
+    "status": "passed_with_visual_review",
+    "passedTests": 90,
+    "ignoredTests": 8,
+    "filteredTests": 7,
+    "totalIndependentJobs": 417,
+    "newGifJobs": 72,
+    "newGifSuccesses": 36,
+    "newGifRejections": 36,
+    "newOlderVideoRegressions": 5,
+    "gpuCaptures": 486,
+    "animationCaptures": 60,
+    "inheritedEngineEvidence": false,
+    "sources": {
+      "tests/media_tools_component.rs": "01ee2fa848f29a9f5d91e4ed296b96fc762b6e6b9c94a3228e875eba81d6d6cc",
+      "tests/media_tools_component.py": "85f395e8a6e8ef12623f638e1bae5b346194bf47f7d8c0b59e3df0cd6ebcf7c9",
+      "tests/media_tools_smoke.py": "27bb33f06ca65a6bbab9a7cb3e98390df4347cd277ab7c49f638d375095c89b2",
+      "tests/media_audio_oracle.py": "05a8657cc64d221f51d8ae42d089a2cf2acef3bca3598df0ece73b1395d1b122",
+      "tests/media_video_oracle.py": "39dfdaf5dc52524467f32f55b70152961f5a08a7a9f986b3df7238d7a8bab278",
+      "tests/media_audio_lab_oracle.py": "5b12a33f4d02a73afd621a262caf1f21bba846b77804e51f0f71036b80809897",
+      "tests/media_audio_finish_oracle.py": "41540e7cac787b9e3a8dcf454b76922386a9fc2e300a146ad4276ce41da9e318",
+      "tests/media_gif_oracle.py": "f1a6958a7fb8091774a8c03643d545ab8e9006bc8b9b25e0a393d55533041480",
+      "tests/image_tools_component.py": "bfce5ca892900167775ac85c979d48788c0c00a77ccedd6ea9e913470928710a",
+      "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+      "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+      "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+      "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+      "Cargo.toml": "eeac1abc9d63d5d38dc55652bbb225af522bca66fa3a93e8dfd7592526ed538b",
+      "Cargo.lock": "e01e64189bad78694504e154d0e8cb8760d3178cd5fd9bc63772588825642963",
+      "src/media_tools.rs": "fd247b8bf1ceaa467e4b173d333159d226b67b247cfce05ff7890f6a5ac6a11d",
+      "src/media_tools_animation.rs": "92eb9ca89f02eef1015c56cf3e5e8c2d247245998b5289e6aea7397aa525cf6e",
+      "src/media_tools_animation_tests.rs": "9aaa5bc7c99e6fe3a585cb061946c502e564835092e78a9a00da581d5ce3f186",
+      "src/media_tools_audio_finish_tests.rs": "607f2c3abcccdf30164ee8cb7e24f380f08187ada34ce7aa45d0623c0fac907f",
+      "src/media_tools_audio_lab.rs": "e5c74397c4a1a719c41a381335033ac0882a88343cd4d1167ffd9e57b82a17ab",
+      "src/media_tools_audio_lab_tests.rs": "164841b4096359aec30ae9ebfde08bfb2154add42739731f9e0dab74d05fe0a0",
+      "src/media_tools_config.rs": "7c4226a988b8f106796aa8ce1b59830b4a121e8bb5407361e9a0ef794cb7b064",
+      "src/media_tools_core.rs": "d743890bc1783897c1030af71e332f72e0b504ca5c385552481a5c4b68a0e7cf",
+      "src/media_tools_host.rs": "8ce8e87b372b5a03cdaa1f881e98fcc4b253449e59837be4dc4a59e56eb37b8a",
+      "src/media_tools_playback.rs": "c89fee74e035e8734bd8cb98e4dd9263fd64c715f6f33390f98bf879e3971e02",
+      "src/media_tools_presentation.rs": "7bc24ddd96b98b8fa146538fea073e231f0fcc016d395e0cd9a7c7a82677cba9",
+      "src/media_tools_tests.rs": "7ff292ece91dd0c2f24591b974a2be22d38dff788dc91a97986700e141fd43d7",
+      "src/media_tools_video.rs": "582b7b0eaffdf8392948a9445b4843b0421e1cac34d3ec26592305259af6cff6",
+      "src/media_tools_core/analysis.rs": "fb976ff1b6b6c3db45636234128bff27cd51b10aa91c99a8a048324062835437",
+      "src/media_tools_core/animation.rs": "1116b4d79ebe8fbc34d637759813848610f7251b5047d40a7b4e56271da7fa2d",
+      "src/media_tools_core/animation_gif.rs": "d27ba03ee89c6be8c7d46a0a24a0031cba3f7c116d31a6f1eec32e83f7f372b2",
+      "src/media_tools_core/animation_images.rs": "80af86fe3f4d112ebead302af6b6f716f58918fde9cf78f84e206e0a50a06ea6",
+      "src/media_tools_core/animation_video.rs": "b14f2ee6f60c4946ac8709291eea2d5e39f45f6ac5404a058697fc805ba1d204",
+      "src/media_tools_core/finish.rs": "4669755540040d8b0fbcace9548974390c14c9c7b3e8afab3f22c2442598d987",
+      "src/media_tools_core/generate.rs": "9b3b6ad644e4521d6399128b63aceadfaefc3c1723478c719d866fa3b35b70d7",
+      "src/media_tools_core/noise.rs": "c28248e15bfe6582e947adbd77b16f3c65d390150732e930b528f51c63e403b6",
+      "src/media_tools_core/process.rs": "d527517467619267f923cc9c4f38062ad32b29dddaa2ac2343762213b6cfbf30",
+      "src/media_tools_core/tests.rs": "cd92d34ad44944571eb517d21e207dd7dfd137d3be9060da1812da8009f8f417",
+      "src/media_tools_core/video.rs": "543bf752b1048f06dbec11d61401ff9cb3d54d2bb34fcc6d75ecca4e0f915dd3",
+      "../framework/craft-libs/Cargo.toml": "d392efdc3ba12ebd7507762cd83b61ecf3e2b2cb27a4d388304df247c7f9f58e",
+      "../framework/craft-libs/crates/gif/Cargo.toml": "584b53ffea14b956d7cca024c0ea99f48368495adf227a8cf6e7289223ca5fc2",
+      "../framework/craft-libs/crates/gif/src/frames.rs": "539e0c1870ff1e98d3f7fb8f802fb42644d342ba61ed41b5294b8c6572284adb",
+      "../framework/craft-libs/crates/gif/src/lib.rs": "1f90ba194cb82d7252e433d887b7fee091dfd1bb2396c4c225ac10fc51d23abb",
+      "../framework/craft-libs/crates/gif/src/tests.rs": "9e3388e00271881498a48bae70e5de8497dcc247ab5b4c33426d2bd8d45dc4ea",
+      "../framework/craft-libs/crates/gif/src/write.rs": "5bd85b7d3118945d792b3879e2ccc9420dbcb78c1dd6025dd004e6f73ee352a2"
+    },
+    "libraries": {
+      "egui": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-49d5ccd23c2881f5.rlib",
+        "sha256": "31d0cc625707a209fbde64cb1442e5447a489f7d2f1ccaeccd8c6fc87fff417b"
+      },
+      "eframe": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libeframe-0e6e5a082dbb02b6.rlib",
+        "sha256": "be863a70b203baac303e250ce09dbbc51427c0e39ac824b7cea21ad37886731e"
+      },
+      "egui_extras": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui_extras-dba67c79f6f297bd.rlib",
+        "sha256": "d501137e8b3c2d8e7d20806ea1ce1d23501863d9dc72422e055e3d412c884cbf"
+      },
+      "egui_kittest": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui_kittest-c2d443e221ea8648.rlib",
+        "sha256": "92136ada25f16984854003f208d74cffecb31e16d16d639a2ab59b89aa5944b1"
+      },
+      "egui_shadcn": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui_shadcn-4cab71fd4db85bb9.rlib",
+        "sha256": "309aa519adc13d2f99ba922993716dc59d8759d027a36ef64cb0c7fa84fe7481"
+      },
+      "craft": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft-ef95d1c0894b175e.rlib",
+        "sha256": "68350703cdf79f547d43dc0f73b24c7a1196ed9e7bc4241a61861d2344ba9b52"
+      },
+      "polymath_mobile_ui": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_mobile_ui-6ce1ad370848c8ea.rlib",
+        "sha256": "be8bd40e5c2b532438b40099368c50d08da7ccd5706868d64d6bd8903576e41d"
+      },
+      "lightcraft_codecs": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_codecs-db2b2ebaa30bf72e.rlib",
+        "sha256": "01e45830576e5f56f468ca2f0a4a11c6234414c8f7b90d191b0d2d4c22c0ee6e"
+      },
+      "rfd": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/librfd-de482f5a9b3a117f.rlib",
+        "sha256": "e4cef6126eaa5458873db9104ee3908a8539093615b38ddc7fd6725e6ac626b9"
+      },
+      "pollster": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpollster-7afd051646475b53.rlib",
+        "sha256": "0f7addfdb23f2b43aaee270aa7c7476801c8f3b738ee6ee23b81b6c8dd808867"
+      },
+      "image": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-eaac15124f22457f.rlib",
+        "sha256": "afb83109b1b9ed9d228fb17ac2e8035271fb184d227b67681c7cc95c09dce31d"
+      },
+      "resvg": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libresvg-ddca612399697f33.rlib",
+        "sha256": "7df8ffc5b95a493f037639585731ccc303890ba8177476ce3f6ff0e5e301ce81"
+      },
+      "getrandom": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libgetrandom-c88738f9de79edcb.rlib",
+        "sha256": "19e8449d0228dffa624c6da7b0a74b31813ed999420e750b55ffdaa14e8872bc"
+      },
+      "rustix": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/librustix-65105570e2c2cad8.rlib",
+        "sha256": "3c3266615c90607bd1a3dec811ff0d492d5ddeadfc40a8c57292c30bb95108a9"
+      },
+      "zip": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libzip-9c6d1629c9899f46.rlib",
+        "sha256": "77fad7f9965be4ca1b45348e703d87812259a2d7f77b9063df1131cd4141f61d"
+      },
+      "craft_gif": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_gif-ffb7da2e4eca0d6c.rlib",
+        "sha256": "80ab251829311f94ca6dbcaa7f9efbef7d87a7b43eced6ed7395a33c0645a34b"
+      },
+      "serde": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libserde-178a0615389a55e3.rlib",
+        "sha256": "2e023581b949348922817c2c76ed9b0646a0bf9e9033cd0d386c2c0746f138c7"
+      },
+      "serde_json": {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libserde_json-e892698fa77b8601.rlib",
+        "sha256": "604f68ab9de2049d5c93cd1c9a9abbed12a1fe5db7c030e297dfa4e943ad9e88"
+      }
+    }
+  },
+  "independentReports": {
+    "smoke": {
+      "path": "artifacts/gif-component/run-kij8r1lv/smoke/smoke-report.json",
+      "sha256": "88359568d74c2c8cde2a5054e7ef906d7684af16d1d260b8ed614d3079f7b88c",
+      "status": "passed",
+      "jobs": 45
+    },
+    "audio-oracle": {
+      "path": "artifacts/gif-component/run-kij8r1lv/audio-oracle/audio-oracle-report.json",
+      "sha256": "2f190a74576fc98b655e7176868818424512a3114fc778d19cda26f10ff1ebaa",
+      "status": "passed",
+      "jobs": 52
+    },
+    "video-oracle": {
+      "path": "artifacts/gif-component/run-kij8r1lv/video-oracle/video-oracle-report.json",
+      "sha256": "fba17cd941f28bc54271f1cb2d3fbb138b595df5be8ddbd1c8d0b4029f958685",
+      "status": "passed",
+      "jobs": 86
+    },
+    "audio-lab-oracle": {
+      "path": "artifacts/gif-component/run-kij8r1lv/audio-lab-oracle/audio-lab-oracle-report.json",
+      "sha256": "d867206e30e2d596aee3a6781253636fd617de6aad4c64f45f483224b153705b",
+      "status": "passed",
+      "jobs": 107
+    },
+    "audio-finish-oracle": {
+      "path": "artifacts/gif-component/run-kij8r1lv/audio-finish-oracle/audio-finish-oracle-report.json",
+      "sha256": "263a44318dfe9b29bf161113ad05763d991132783e881fa4f1188dfcb932de23",
+      "status": "passed",
+      "jobs": 55
+    },
+    "gif-oracle": {
+      "path": "artifacts/gif-component/run-kij8r1lv/gif-oracle/gif-oracle-report.json",
+      "sha256": "5c79ca39556f5336c8448f5652dd43941329e0c45cdd84da2004c7ba2bb653e4",
+      "status": "passed",
+      "jobs": 72
+    }
+  },
+  "framework": {
+    "path": "artifacts/gif-framework-component/run-eltyrb2e/report.json",
+    "sha256": "af68daaa49e690a672c01f0fa3563ab98d1f9c4485827cf585120e983b1d5ac7",
+    "status": "passed",
+    "unitTests": 33,
+    "clippyProductionAndTestTargets": "passed -D warnings",
+    "scope": "Actual current craft-gif sources freshly compiled against exact cached dependencies. Direct rustc/clippy-driver avoids unrelated uncached framework workspace dependencies; not a complete framework-workspace build."
+  },
+  "benchmarks": {
+    "animation": {
+      "path": "artifacts/gif-component/run-kij8r1lv/animation-maximum-workflow.log",
+      "sha256": "d419fbc21595e81a1ee77089cc9e8c21d7140285f13cfe153debd95de29608f7",
+      "scope": "Actually create 1,000 tiny image frames, extract 1,000 PNGs into ZIP, create one four-million-pixel GIF, and sample 1,800 tiny video frames over 60 seconds. Private outputs retired. This does not allocate a 512 MiB output or one billion pixels.",
+      "seconds": 4.0
+    },
+    "priorGenerators": "300-second square and pink-noise output benchmarks rerun successfully; scoped private output files retired."
+  },
+  "fixes": [
+    "Nonzero-origin video GIF and existing inspector/frame/thumbnail paths now retain keyframe preroll and apply the exact origin-relative filter trim; five older-video regressions added.",
+    "Actual reread still headers are charged against the cumulative pixel budget before each decode.",
+    "Narrow preview playback and frame navigation are separated into bounded rows; controls/color popups have bounds regressions."
+  ],
+  "quick": {
+    "path": "artifacts/gif-quick/run-34dou4g1/report.json",
+    "sha256": "27173d28302789d7354dadb5e544d08bb0abed8340155568458dcf0bb97b72a7",
+    "status": "passed",
+    "sourceHashesMatchedCurrent": true
+  },
+  "macBuild": {
+    "path": "artifacts/gif-lld-build/run-ungm4a60/report.json",
+    "sha256": "eacf5da4e2db49be94b281b44373e4d3ef32cee6175cd8433586a608dd545e9e",
+    "status": "deferred_before_cargo_started",
+    "reason": "Need 6 GiB free before the stripped executable link",
+    "freeBytesAtPreflight": 4589273088,
+    "minimumFreeBytes": 6442450944,
+    "reserveBytes": 3221225472,
+    "previousWorkingDebugBinaryPreserved": true
+  },
+  "native": {
+    "status": "not_run_for_36_tool_candidate",
+    "reason": "No current full executable: the guarded build preflight stopped before Cargo. The previous 33-tool binary is not current GIF evidence.",
+    "plannedWorkflows": 36,
+    "physicalInputAndAudibility": false
+  },
+  "packagingNotices": {
+    "path": "artifacts/gif-notices/run-n497c5a9/report.json",
+    "sha256": "800fa42bc1c9f4293bf8c62b7e790dab4677741fad9f3075b6d4fbe126460bdf",
+    "status": "passed",
+    "lockedDependencies": [
+      "gif",
+      "color_quant",
+      "weezl"
+    ],
+    "sourceAndChecksumsRetained": true
+  },
+  "sourceSnapshot": {
+    "path": "upstream/verification.json",
+    "sha256": "7e04197980ff0b674cb410f6385333c23ca5741b4cd099bdd5a9f96475ee1aa9",
+    "frameworkChangeBundled": true,
+    "offlineFrameworkVerification": "passed"
+  },
+  "storage": {
+    "freeBytesAtReceipt": 4315484160,
+    "componentTestExecutableRetired": true,
+    "sharedDependencyCachePreserved": true,
+    "installedPackagesUnchanged": true,
+    "dedup": {
+      "path": "artifacts/gif-component/run-kij8r1lv/fixture-storage-dedup.json",
+      "sha256": "4c69e9f4cfca22e74b418892f9511da80da0b95914fcb4bcbe3d9aa9187d3670"
+    },
+    "duplicatePriorExecutableRetirement": {
+      "path": "artifacts/gif-debug-duplicate-retirement.json",
+      "sha256": "83ac9704924985eec445d89348ddbff6058d767df9be278e8f85fa99ce0001c3"
+    },
+    "note": "APFS may share physical blocks already; logical bytes retired/deduplicated are not a guarantee of physical space reclaimed."
+  },
+  "remaining": [
+    "Build the current full Mac executable when the storage guard permits; run 36 authenticated host workflows and foreground visual review.",
+    "Physical mouse/keyboard/picker/listening acceptance; Reader currently shows GIFs as still images.",
+    "Final signed DMG and security audit; Android is outside this Mac-first pass.",
+    "Complete all 548 inventory IDs; accepted baseline remains 202."
+  ]
+}

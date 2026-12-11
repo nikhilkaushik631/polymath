@@ -189,7 +189,7 @@ fn video_stream(info: &MediaInfo) -> Result<&MediaStream, String> {
     }
     Ok(stream)
 }
-fn display_size(info: &MediaInfo) -> Result<(u32, u32), String> {
+pub(super) fn display_size(info: &MediaInfo) -> Result<(u32, u32), String> {
     let v = video_stream(info)?;
     let (w, h) = v
         .display_width
@@ -302,9 +302,10 @@ fn frame_command(
     }
     let mut cmd = command("ffmpeg")?;
     let (absolute, origin) = frame_seek(info, seconds)?;
-    // Accurate input seeking starts near a keyframe while copyts keeps the source
-    // timestamps available for the same first-at/after selection as previews.
-    cmd.args(["-copyts", "-seek_timestamp", "1", "-ss"])
+    // Seek to the nearby keyframe but retain preroll and original timestamps.
+    // Accurate-seek's own discard step can use an incompatible origin on
+    // offset streams; the relative trim below already performs exact selection.
+    cmd.args(["-copyts", "-seek_timestamp", "1", "-noaccurate_seek", "-ss"])
         .arg(format!("{absolute:.9}"));
     input(&mut cmd, &info.path);
     cmd.args([
@@ -620,7 +621,7 @@ pub(super) fn refine_video_duration(
     info.streams[index].duration = Some(duration);
     Ok(())
 }
-fn last_frame_time(info: &MediaInfo, cancel: &AtomicBool) -> Result<f64, String> {
+pub(super) fn last_frame_time(info: &MediaInfo, cancel: &AtomicBool) -> Result<f64, String> {
     let duration = stream_duration(info, video_stream(info)?.index);
     let (last, _) = query_final_frame(info, cancel)?;
     if last > duration + 0.000001 {

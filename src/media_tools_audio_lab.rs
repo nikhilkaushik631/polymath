@@ -189,6 +189,7 @@ impl LabSettings {
     }
 }
 pub(super) enum ExportRequest {
+    Animation(core::AnimationRequest, PathBuf),
     Existing(core::Request),
     Normalize(core::NormalizeRequest),
     Spectrogram(core::SpectrogramRequest),
@@ -198,6 +199,7 @@ pub(super) enum ExportRequest {
 impl ExportRequest {
     pub fn execute(&self, cancel: &AtomicBool) -> Result<core::Report, String> {
         match self {
+            Self::Animation(r, output) => core::export_animation(r, output, cancel),
             Self::Existing(r) => core::execute(r, cancel),
             Self::Normalize(r) => core::normalize(r, cancel),
             Self::Spectrogram(r) => core::spectrogram(r, cancel),
@@ -207,6 +209,7 @@ impl ExportRequest {
     }
     pub fn set_output(&mut self, path: PathBuf) {
         match self {
+            Self::Animation(_, output) => *output = path,
             Self::Existing(r) => r.output = path,
             Self::Normalize(r) => r.output = path,
             Self::Spectrogram(r) => r.output = path,
@@ -321,7 +324,9 @@ impl MediaTools {
         Ok(request)
     }
     pub(super) fn export_request(&self, output: PathBuf) -> Result<ExportRequest, String> {
-        Ok(if self.is_generator() {
+        Ok(if self.is_animation() {
+            ExportRequest::Animation(self.animation_request()?, output)
+        } else if self.is_generator() {
             ExportRequest::Generate(self.generate_request(output)?)
         } else {
             match self.kind() {

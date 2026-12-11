@@ -2207,6 +2207,14 @@ dependencies = [
 
 [[package]]
 name = "craft-gif"
+version = "0.1.0"
+dependencies = [
+ "gif 0.14.2",
+ "image",
+]
+
+[[package]]
+name = "craft-gif"
 version = "0.1.0+legacy.b2d2a1e"
 dependencies = [
  "gif 0.14.2",
@@ -7420,7 +7428,7 @@ dependencies = [
  "bytemuck",
  "craft-cms 0.1.0+legacy.b2d2a1e",
  "craft-gainmap",
- "craft-gif",
+ "craft-gif 0.1.0+legacy.b2d2a1e",
  "craft-image-codecs 0.1.0+legacy.b2d2a1e",
  "craft-jpeg 0.1.0+legacy.b2d2a1e",
  "craft-jxl",
@@ -10090,6 +10098,7 @@ dependencies = [
  "base64 0.22.1",
  "cpal",
  "craft",
+ "craft-gif 0.1.0",
  "craft-html",
  "craft-quit",
  "cssparser",

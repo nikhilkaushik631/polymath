@@ -1,3 +1,141 @@
+diff --git a/crates/gif/src/frames.rs b/crates/gif/src/frames.rs
+index 526598576d5241a0afe9a9369d293d247ddcc949..0045604ca796e76157eda8743dac7f77ee93d602 100644
+--- a/crates/gif/src/frames.rs
++++ b/crates/gif/src/frames.rs
+@@ -132,6 +132,88 @@ pub fn read_frames(bytes: &[u8], limits: &FrameLimits) -> Result<Animation, Fram
+     collect(width, height, decoder.into_frames().take(limits.max_frames), limits, has_more)
+ }
+ 
++/// Decode every composited frame without retaining an animation-sized vector.
++///
++/// Unlike [`read_frames`], this strict visitor rejects incomplete input and any
++/// limit or damaged frame instead of returning a partial animation. `max_bytes`
++/// bounds cumulative RGBA work, not retained memory. Frames are never merged.
++/// `check` runs between frames and on decoder reads/seeks, allowing callers to
++/// enforce cancellation and deadlines. The visitor owns only the current frame;
++/// callers remain responsible for bounding anything they retain from it.
++pub fn visit_frames(
++    bytes: &[u8],
++    limits: &FrameLimits,
++    mut check: impl FnMut() -> Result<(), FrameError>,
++    mut visit: impl FnMut(usize, AnimFrame) -> Result<(), FrameError>,
++) -> Result<usize, FrameError> {
++    use std::cell::RefCell;
++    check()?;
++    let mut text_controls = Vec::new();
++    let info = crate::scan_with_text_controls(bytes, limits.max_frames.saturating_add(1), |offset| text_controls.push(offset))
++        .ok_or_else(|| FrameError::Malformed("not a GIF".into()))?;
++    if !info.complete || info.frames.is_empty() {
++        return Err(FrameError::Malformed("incomplete GIF or no frames".into()));
++    }
++    let canvas = u64::from(info.width) * u64::from(info.height) * 4;
++    let allocation = limits.max_decode_bytes.unwrap_or_else(|| limits.max_canvas_bytes.saturating_mul(2));
++    if limits.max_frames == 0
++        || info.frames.len() > limits.max_frames
++        || canvas == 0
++        || canvas > limits.max_canvas_bytes
++        || canvas > allocation
++        || canvas.checked_mul(info.frames.len() as u64).is_none_or(|n| n > limits.max_bytes)
++    {
++        return Err(FrameError::LimitExceeded("frame count, canvas or cumulative decode budget".into()));
++    }
++    // The header walk and first-frame plausibility policy are shared with the
++    // retained decoder, including controls consumed by Plain Text extensions.
++    if !crate::plausible(info.bytes_to_back(4, 1 << 28), bytes.len(), 1 << 14) {
++        return Err(FrameError::LimitExceeded("file cannot back its declared canvas".into()));
++    }
++    let check = RefCell::new(check);
++    struct Checked<'a, R, C> {
++        inner: R,
++        check: &'a RefCell<C>,
++    }
++    impl<R: Read, C: FnMut() -> Result<(), FrameError>> Read for Checked<'_, R, C> {
++        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
++            (self.check.borrow_mut())().map_err(io::Error::other)?;
++            self.inner.read(out)
++        }
++    }
++    impl<R: Seek, C: FnMut() -> Result<(), FrameError>> Seek for Checked<'_, R, C> {
++        fn seek(&mut self, position: SeekFrom) -> io::Result<u64> {
++            (self.check.borrow_mut())().map_err(io::Error::other)?;
++            self.inner.seek(position)
++        }
++    }
++    let input = DecoderInput { bytes: Cursor::new(bytes), text_controls };
++    let malformed = |e: image::ImageError| FrameError::Malformed(e.to_string());
++    let mut decoder = GifDecoder::new(BufReader::new(Checked { inner: input, check: &check })).map_err(malformed)?;
++    let mut il = image::Limits::default();
++    il.max_alloc = Some(allocation);
++    decoder.set_limits(il).map_err(malformed)?;
++    let mut count = 0;
++    for frame in decoder.into_frames() {
++        (check.borrow_mut())()?;
++        if count >= info.frames.len() {
++            return Err(FrameError::Malformed("decoder produced unexpected extra frames".into()));
++        }
++        let frame = frame.map_err(malformed)?;
++        let rgba = frame.into_buffer().into_raw();
++        if rgba.len() as u64 != canvas {
++            return Err(FrameError::Malformed("decoded frame differs from the logical canvas".into()));
++        }
++        visit(count, AnimFrame { rgba, delay_ms: u32::from(info.frames[count].delay_cs) * 10 })?;
++        count += 1;
++    }
++    (check.borrow_mut())()?;
++    if count != info.frames.len() {
++        return Err(FrameError::Malformed("decoder ended before every image descriptor".into()));
++    }
++    Ok(count)
++}
++
+ /// Present default flags, delay and transparent index for controls consumed by
+ /// skipped text blocks. Keep offsets stable and copy only the bytes being read.
+ struct DecoderInput<'a> {
+@@ -253,6 +335,44 @@ mod tests {
+         a.frames.iter().map(|f| (f.rgba[0], f.delay_ms)).collect()
+     }
+ 
++    #[test]
++    fn streaming_visit_preserves_frames_and_rejects_partial_or_cancelled_work() {
++        // Original synthetic colors/timing, produced by the local fixture helper.
++        let bytes = gif(&[(10, 0), (10, 5), (200, 1)]);
++        let retained = read_frames(&bytes, &FrameLimits::default()).unwrap();
++        let mut visited = Vec::new();
++        visit_frames(
++            &bytes,
++            &FrameLimits::default(),
++            || Ok(()),
++            |index, frame| {
++                assert_eq!(index, visited.len());
++                visited.push(frame);
++                Ok(())
++            },
++        )
++        .unwrap();
++        assert_eq!(visited, retained.frames);
++        assert!(visit_frames(&bytes[..bytes.len() - 1], &FrameLimits::default(), || Ok(()), |_, _| Ok(())).is_err());
++
++        let cancelled = std::cell::Cell::new(false);
++        let mut count = 0;
++        let result = visit_frames(
++            &bytes,
++            &FrameLimits::default(),
++            || {
++                if cancelled.get() { Err(FrameError::Malformed("cancelled".into())) } else { Ok(()) }
++            },
++            |_, _| {
++                count += 1;
++                cancelled.set(true);
++                Ok(())
++            },
++        );
++        assert!(result.is_err());
++        assert_eq!(count, 1);
++    }
++
+     #[test]
+     fn plain_text_control_does_not_change_the_decoded_images() {
+         let mut bytes = Vec::new();
 diff --git a/crates/pages/src/ui/view.rs b/crates/pages/src/ui/view.rs
 index bf510c36fcbf1c9cf3d28e0872032e95eb81a130..62aaf6499174359b505cae285d153c1b5a112260 100644
 --- a/crates/pages/src/ui/view.rs

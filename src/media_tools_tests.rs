@@ -117,7 +117,7 @@ pub(super) fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
 fn media_catalog_ids_are_unique_and_each_native_route_opens() {
     let mut h = fixture(1100.0, 780.0, false);
     let ids: std::collections::BTreeSet<_> = TOOLS.iter().map(|t| t.id).collect();
-    assert_eq!(ids.len(), 33);
+    assert_eq!(ids.len(), 36);
     for tool in TOOLS {
         h.get_by_role_and_label(Role::Button, tool.name)
             .scroll_to_me();
@@ -282,6 +282,9 @@ fn original_media_tool(tool: &&Tool) -> bool {
             | Kind::Reverse
             | Kind::RemoveSilence
             | Kind::Noise
+            | Kind::GifFrames
+            | Kind::GifMaker
+            | Kind::VideoGif
     )
 }
 #[test]

@@ -9,6 +9,8 @@ use std::{
         mpsc,
     },
 };
+#[path = "media_tools_animation.rs"]
+mod animation;
 #[path = "media_tools_audio_lab.rs"]
 mod audio_lab;
 #[path = "media_tools_config.rs"]
@@ -55,6 +57,9 @@ enum Kind {
     Reverse,
     RemoveSilence,
     Noise,
+    GifFrames,
+    GifMaker,
+    VideoGif,
 }
 struct Tool {
     id: &'static str,
@@ -329,6 +334,30 @@ const TOOLS: &[Tool] = &[
         icon: "headphones",
         kind: Kind::Metronome,
     },
+    Tool {
+        id: "gif-frames",
+        name: "Extract GIF frames",
+        group: "Animation",
+        detail: "Inspect animation timing and save full frames as PNG or ZIP.",
+        icon: "image",
+        kind: Kind::GifFrames,
+    },
+    Tool {
+        id: "gif-maker-media",
+        name: "Create an animated GIF",
+        group: "Animation",
+        detail: "Arrange still images into a timed animation.",
+        icon: "image",
+        kind: Kind::GifMaker,
+    },
+    Tool {
+        id: "video-to-gif",
+        name: "Video to GIF",
+        group: "Animation",
+        detail: "Turn a short video interval into a looping animation.",
+        icon: "film",
+        kind: Kind::VideoGif,
+    },
 ];
 struct Source {
     path: PathBuf,
@@ -364,6 +393,7 @@ struct Job {
     receiver: mpsc::Receiver<Event>,
 }
 enum Event {
+    Animation(String, core::AnimationPreview, Option<core::GifInfo>),
     Info(usize, core::MediaInfo),
     Exported(core::Report),
     Spectrogram(PathBuf, String, FramePixels, core::MediaInfo, Vec<String>),
@@ -376,6 +406,7 @@ enum Event {
     Finished,
 }
 pub struct MediaTools {
+    animation: animation::AnimationState,
     lab: audio_lab::LabSettings,
     spectrogram_preview: Option<(
         PathBuf,
@@ -436,6 +467,7 @@ pub struct MediaTools {
 impl Default for MediaTools {
     fn default() -> Self {
         Self {
+            animation: animation::AnimationState::default(),
             lab: audio_lab::LabSettings::default(),
             spectrogram_preview: None,
             selected: None,
@@ -522,6 +554,8 @@ impl MediaTools {
         self.dirty || self.is_busy()
     }
     pub fn stop_playback(&mut self) {
+        self.animation.playing = false;
+        self.animation.next_frame = None;
         self.playback.stop();
     }
     pub fn take_open_result(&mut self) -> Option<PathBuf> {
@@ -538,12 +572,14 @@ impl MediaTools {
         self.selected.map(|i| TOOLS[i].kind)
     }
     fn invalidate(&mut self) {
+        self.invalidate_animation();
         if let Some(preview) = &mut self.video_preview {
             preview.result = None;
         }
         self.result = None;
         self.spectrogram_preview = None;
-        self.dirty = self.is_generator() || !self.sources.is_empty();
+        self.dirty =
+            self.is_generator() || !self.sources.is_empty() || !self.animation.images.is_empty();
         self.notice = None;
         self.status = "Ready · settings changed".into();
     }
@@ -572,11 +608,18 @@ impl MediaTools {
     }
     pub fn browse(&mut self) -> Result<(), String> {
         self.ensure_idle()?;
+        self.stop_playback();
         self.selected = None;
         Ok(())
     }
     pub fn clear_queue(&mut self) -> Result<(), String> {
         self.ensure_idle()?;
+        if self.kind() == Some(Kind::GifMaker) {
+            self.animation.images.clear();
+            self.animation.active_image = 0;
+            self.invalidate();
+            return Ok(());
+        }
         self.sources.clear();
         self.frame_preview = None;
         self.video_preview = None;
@@ -591,6 +634,14 @@ impl MediaTools {
     }
     pub fn add_paths(&mut self, paths: Vec<PathBuf>) -> Result<(), String> {
         self.ensure_idle()?;
+        if self.kind() == Some(Kind::GifMaker) {
+            if self.animation.images.len().saturating_add(paths.len()) > 1000 {
+                return Err("Choose at most 1000 still images.".into());
+            }
+            self.animation.images.extend(paths);
+            self.invalidate();
+            return Ok(());
+        }
         let additions: Vec<_> = paths
             .into_iter()
             .filter(|p| !self.sources.iter().any(|s| s.path == *p))
@@ -618,6 +669,18 @@ impl MediaTools {
         }
         if let Some(parameters) = value["parameters"].as_object_mut() {
             parameters.extend(self.lab.parameters());
+            parameters.extend(self.animation.options.parameters());
+        }
+        value["animation_preview"] = self.animation_inspect_value();
+        if self.kind() == Some(Kind::GifMaker) {
+            value["sources"] = serde_json::json!(
+                self.animation
+                    .images
+                    .iter()
+                    .map(|p| serde_json::json!({"name":file_name(p)}))
+                    .collect::<Vec<_>>()
+            );
+            value["active_index"] = serde_json::json!(self.animation.active_image);
         }
         value["required_sources"] = serde_json::json!(if self.is_generator() {
             0
@@ -650,6 +713,17 @@ impl MediaTools {
         }
     }
     fn output_extension(&self) -> &'static str {
+        if self.is_animation() {
+            return if self.kind() == Some(Kind::GifFrames) {
+                if self.animation.options.extract_all {
+                    "zip"
+                } else {
+                    "png"
+                }
+            } else {
+                "gif"
+            };
+        }
         if self.is_generator() || self.is_finish() || self.kind() == Some(Kind::Normalize) {
             return "wav";
         }
@@ -689,7 +763,10 @@ impl MediaTools {
     }
     fn operation(&self) -> Result<core::Operation, String> {
         Ok(match self.kind().ok_or("Choose a media tool first.")? {
-            Kind::Normalize
+            Kind::GifFrames
+            | Kind::GifMaker
+            | Kind::VideoGif
+            | Kind::Normalize
             | Kind::Reverse
             | Kind::RemoveSilence
             | Kind::Noise
@@ -848,6 +925,8 @@ impl MediaTools {
                 ctx.request_repaint();
             })
             .map_err(|e| format!("Could not start media task: {e}"))?;
+        self.animation.playing = false;
+        self.animation.next_frame = None;
         self.job = Some(Job { cancel, receiver });
         self.notice = None;
         self.status = status.into();
@@ -855,6 +934,7 @@ impl MediaTools {
     }
     pub fn tick(&mut self, ctx: &egui::Context) {
         self.playback.tick();
+        self.tick_animation(ctx);
         let events: Vec<_> = self
             .job
             .as_ref()
@@ -863,6 +943,9 @@ impl MediaTools {
         let mut picked = None;
         for event in events {
             match event {
+                Event::Animation(key, preview, info) => {
+                    self.receive_animation(key, preview, info, ctx)
+                }
                 Event::Info(index, info) => {
                     if let Some(source) = self.sources.get_mut(index) {
                         source.info = Some(info);
@@ -956,7 +1039,7 @@ impl MediaTools {
         if let Some(paths) = picked {
             if let Err(e) = self.add_paths(paths) {
                 self.notice = Some(e);
-            } else if !self.sources.is_empty() {
+            } else if !self.sources.is_empty() || !self.animation.images.is_empty() {
                 let _ = self.start_inspect(ctx);
             }
         }
@@ -965,6 +1048,9 @@ impl MediaTools {
         }
     }
     pub fn start_inspect(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        if self.is_animation() {
+            return self.start_animation_preview(ctx);
+        }
         self.ensure_idle()?;
         if self.sources.is_empty() {
             return Err("Choose a media file first.".into());
@@ -1004,6 +1090,9 @@ impl MediaTools {
         })
     }
     pub fn start_thumbnail(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        if self.is_animation() {
+            return self.start_animation_preview(ctx);
+        }
         if self.kind() == Some(Kind::Spectrogram) {
             return self.start_spectrogram(ctx);
         }
@@ -1191,14 +1280,20 @@ impl MediaTools {
         {
             let dialog = rfd::AsyncFileDialog::new()
                 .set_parent(frame)
-                .set_title("Choose media files")
-                .add_filter(
+                .set_title("Choose media files");
+            let dialog = match self.kind() {
+                Some(Kind::GifMaker) => {
+                    dialog.add_filter("Still images", &["png", "jpg", "jpeg", "webp"])
+                }
+                Some(Kind::GifFrames) => dialog.add_filter("GIF animation", &["gif"]),
+                _ => dialog.add_filter(
                     "Media",
                     &[
                         "mp4", "mov", "mkv", "webm", "avi", "mp3", "wav", "m4a", "aac", "flac",
                         "ogg", "opus",
                     ],
-                );
+                ),
+            };
             self.spawn(ctx, "Choosing media files…", move |tx, cancel| {
                 if let Some(files) = pollster::block_on(dialog.pick_files()) {
                     if !cancel.load(Ordering::Relaxed) {
@@ -1221,6 +1316,8 @@ impl MediaTools {
         let extension = self.output_extension();
         let source = if self.is_generator() {
             None
+        } else if self.is_animation() {
+            self.animation_paths()?.into_iter().next()
         } else {
             self.paths()?.into_iter().next()
         };
@@ -1331,3 +1428,7 @@ mod audio_lab_tests;
 #[cfg(test)]
 #[path = "media_tools_audio_finish_tests.rs"]
 mod audio_finish_tests;
+
+#[cfg(test)]
+#[path = "media_tools_animation_tests.rs"]
+mod animation_tests;
