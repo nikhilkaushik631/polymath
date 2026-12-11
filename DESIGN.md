@@ -89,6 +89,15 @@ Use explicit **Update preview** and separate Original/Result frame panels;
 source identity and settings determine whether a result is current. Preserve a
 matching original while showing a clear stale-result prompt after edits.
 
+Keep Media spacing local: 36-point desktop controls and 44-point narrow
+controls, with the existing 125% desktop scale. Single-source identity,
+metadata and file actions share a compact desktop row; joins retain their
+ordered queue and explicit move controls. Place transform preview time and
+Update preview above the frame comparison. Show Original and Result side by
+side when the preview panel is at least 350 points wide; stack below that.
+Keep the save/cancel footer compact and persistent. Busy states disable edits
+without hiding cancellation; checkbox outlines remain visible at rest.
+
 Frame tools share a named Current / Many / Sheet selector. Show frame count and
 sheet columns only when relevant; explain ZIP output and the 12-frame contact
 preview limit beside the preview. Full-resolution Current/Many exports must not

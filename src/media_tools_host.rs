@@ -147,20 +147,33 @@ impl Polymath {
                 .rect_filled(ui.available_rect_before_wrap(), 0, colors.canvas);
             ui.scope(|ui| {
                 *ui.visuals_mut() = crate::ui_kit::host_visuals(self.dark);
+                ui.spacing_mut().item_spacing = egui::vec2(6.0, 4.0);
+                ui.spacing_mut().button_padding = egui::vec2(12.0, 6.0);
                 egui::Frame::new()
                     .fill(colors.canvas)
-                    .inner_margin(egui::Margin::symmetric(12, 6))
+                    .inner_margin(egui::Margin::symmetric(12, 4))
                     .show(ui, |ui| {
                         ui.set_min_width(ui.available_width());
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             for (name, tools) in [("Video timeline", false), ("Media tools", true)]
                             {
+                                let active = self.media_tools_visible == tools;
+                                let accent = Workspace::Video.accent(self.dark);
                                 if ui
                                     .add(
                                         egui::Button::new(name)
-                                            .selected(self.media_tools_visible == tools)
-                                            .min_size(egui::vec2(112.0, 34.0))
+                                            .selected(active)
+                                            .fill(if active {
+                                                accent.gamma_multiply(0.14)
+                                            } else {
+                                                colors.surface
+                                            })
+                                            .stroke(egui::Stroke::new(
+                                                1.0,
+                                                if active { accent } else { colors.line },
+                                            ))
+                                            .min_size(egui::vec2(112.0, 36.0))
                                             .corner_radius(7),
                                     )
                                     .clicked()

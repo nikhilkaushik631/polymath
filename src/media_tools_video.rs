@@ -1,5 +1,5 @@
 //! Focused native Video forms; rendering and export share the core option types.
-use super::presentation::{dropdown_layer, duration, fit, info_ui, row, scalar, seconds};
+use super::presentation::{checkbox, dropdown_layer, duration, fit, info_ui, row, scalar, seconds};
 use super::*;
 
 impl MediaTools {
@@ -175,9 +175,9 @@ impl MediaTools {
                 })
                 .response
                 .labelled_by(label.id);
-            video_checkbox(ui, &mut self.video_options.remove_audio, "Remove audio");
+            checkbox(ui, &mut self.video_options.remove_audio, "Remove audio");
             let mut trim = self.video_options.start.is_some() || self.video_options.end.is_some();
-            if video_checkbox(ui, &mut trim, "Trim video range").changed() {
+            if checkbox(ui, &mut trim, "Trim video range").changed() {
                 if trim {
                     self.video_options.start = Some(0.0);
                     self.video_options.end = self.selected_duration();
@@ -225,7 +225,8 @@ impl MediaTools {
                     .color(ui_kit::chrome(dark).muted),
             );
         }
-        ui.add_space(8.0);
+    }
+    fn video_preview_controls_ui(&mut self, ui: &mut egui::Ui) {
         let start = self.video_options.start.unwrap_or(0.0);
         let end = self
             .video_options
@@ -233,29 +234,37 @@ impl MediaTools {
             .or(self.selected_duration())
             .unwrap_or(21600.0)
             .max(start);
-        seconds(
-            ui,
-            "Preview time (mm:ss)",
-            &mut self.preview_seconds,
-            start..=(end - 0.001).max(start),
-        );
-        if ui
-            .add_enabled(
-                !self.sources.is_empty(),
-                egui::Button::new("Update preview"),
-            )
-            .clicked()
-        {
-            if let Err(e) = self.start_video_preview(ui.ctx()) {
-                self.notice = Some(e);
+        let busy = self.is_busy();
+        let mut update = false;
+        ui.add_enabled_ui(!busy, |ui| {
+            let controls = |ui: &mut egui::Ui, seconds_value: &mut f64| {
+                seconds(ui, "Preview time (mm:ss)", seconds_value,
+                    start..=(end - 0.001).max(start));
+            };
+            if ui.available_width() >= 350.0 {
+                ui.horizontal(|ui| {
+                    ui.allocate_ui_with_layout(vec2(170.0, 0.0),
+                        egui::Layout::top_down(egui::Align::Min), |ui| {
+                            controls(ui, &mut self.preview_seconds);
+                        });
+                    update = ui.add_enabled(!self.sources.is_empty(),
+                        egui::Button::new("Update preview"))
+                        .on_hover_text("Preview uses the selected source time. Saving processes the whole selected range.")
+                        .clicked();
+                });
+            } else {
+                controls(ui, &mut self.preview_seconds);
+                update = ui.add_enabled(!self.sources.is_empty(),
+                    egui::Button::new("Update preview"))
+                    .on_hover_text("Preview uses the selected source time. Saving processes the whole selected range.")
+                    .clicked();
+            }
+        });
+        if update {
+            if let Err(error) = self.start_video_preview(ui.ctx()) {
+                self.notice = Some(error);
             }
         }
-        ui.label(
-            RichText::new(
-                "Preview uses the selected source time. Saving processes the whole selected range.",
-            )
-            .small(),
-        );
     }
     fn frames_controls_ui(&mut self, ui: &mut egui::Ui) {
         let label = ui.label("Frame output");
@@ -392,12 +401,12 @@ impl MediaTools {
             })
             .response
             .labelled_by(label.id);
-        video_checkbox(
+        checkbox(
             ui,
             &mut self.video_options.flip_horizontal,
             "Flip horizontal",
         );
-        video_checkbox(ui, &mut self.video_options.flip_vertical, "Flip vertical");
+        checkbox(ui, &mut self.video_options.flip_vertical, "Flip vertical");
     }
     fn video_speed_ui(&mut self, ui: &mut egui::Ui) {
         scalar(
@@ -473,6 +482,9 @@ impl MediaTools {
     }
     pub(super) fn video_result_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
         ui.label(RichText::new("Frame preview").strong());
+        if self.is_video_transform() {
+            self.video_preview_controls_ui(ui);
+        }
         if let Some(preview) = self
             .video_preview
             .as_ref()
@@ -490,36 +502,49 @@ impl MediaTools {
                 );
             }
             let current = preview.key == self.video_key();
-            ui.label("Original frame");
-            ui.add(
-                egui::Image::new(&preview.original)
-                    .alt_text("Original video frame")
-                    .fit_to_exact_size(fit(
-                        preview.original.size_vec2(),
-                        vec2(ui.available_width(), 150.0),
-                    )),
-            );
-            ui.add_space(8.0);
-            ui.label(if self.is_frame_tool() {
-                "Frame output preview"
-            } else {
-                "Result frame"
-            });
-            if let Some(texture) = preview.result.as_ref().filter(|_| current) {
+            let original = |ui: &mut egui::Ui| {
+                ui.label("Original frame");
                 ui.add(
-                    egui::Image::new(texture)
-                        .alt_text("Processed video preview")
+                    egui::Image::new(&preview.original)
+                        .alt_text("Original video frame")
                         .fit_to_exact_size(fit(
-                            texture.size_vec2(),
-                            vec2(ui.available_width(), 180.0),
+                            preview.original.size_vec2(),
+                            vec2(ui.available_width(), 150.0),
                         )),
                 );
+            };
+            let result = |ui: &mut egui::Ui| {
+                ui.label(if self.is_frame_tool() {
+                    "Frame output preview"
+                } else {
+                    "Result frame"
+                });
+                if let Some(texture) = preview.result.as_ref().filter(|_| current) {
+                    ui.add(
+                        egui::Image::new(texture)
+                            .alt_text("Processed video preview")
+                            .fit_to_exact_size(fit(
+                                texture.size_vec2(),
+                                vec2(ui.available_width(), 180.0),
+                            )),
+                    );
+                } else {
+                    ui.label(
+                        RichText::new("Settings changed. Update preview to see the result.")
+                            .small()
+                            .color(ui_kit::chrome(dark).muted),
+                    );
+                }
+            };
+            if ui.available_width() >= 350.0 {
+                ui.columns(2, |columns| {
+                    original(&mut columns[0]);
+                    result(&mut columns[1]);
+                });
             } else {
-                ui.label(
-                    RichText::new("Settings changed. Update preview to see the result.")
-                        .small()
-                        .color(ui_kit::chrome(dark).muted),
-                );
+                original(ui);
+                ui.add_space(8.0);
+                result(ui);
             }
         } else {
             ui.label("Update preview to compare the source and result.");
@@ -675,15 +700,4 @@ pub(super) fn validate_options(o: &core::VideoOptions) -> Result<(), String> {
         return Err("Video frame rate must be 24, 30 or 60.".into());
     }
     Ok(())
-}
-
-// Scope the resting boundary to video options; keep native hover/focus styling.
-fn video_checkbox(ui: &mut egui::Ui, value: &mut bool, label: &str) -> egui::Response {
-    ui.scope(|ui| {
-        let shade = if ui.visuals().dark_mode { 160 } else { 96 };
-        ui.visuals_mut().widgets.inactive.bg_stroke =
-            egui::Stroke::new(1.0, egui::Color32::from_gray(shade));
-        ui.checkbox(value, label)
-    })
-    .inner
 }

@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-11",
+  "status": "component_and_quick_passed_native_build_storage_blocked",
+  "scope": "Original Polymath Media layout refinement across 23 source tasks; no engine changes or new accepted IDs.",
+  "acceptance": {
+    "baseline": 202,
+    "inventory": 548,
+    "registeredUtilities": 242,
+    "registeredMediaTools": 23,
+    "unchanged": true,
+    "newDmg": false,
+    "newApk": false
+  },
+  "design": {
+    "originalPolymath": true,
+    "referenceScope": "Capability inventory only; no reference UI, code, assets or branding copied.",
+    "skills": [
+      "frontend-design",
+      "ui-ux-pro-max",
+      "taste-design",
+      "design-taste-frontend",
+      "impeccable",
+      "shadcn"
+    ],
+    "changes": [
+      "Compact desktop source identity/metadata/actions with larger narrow targets.",
+      "Persistent compact save/cancel footer and tighter library spacing.",
+      "Transform preview time and Update preview above Original/Result comparison.",
+      "Side-by-side comparison at sufficient panel width, stacked on narrow windows.",
+      "Shared visible resting checkbox outlines and coral host mode selection."
+    ],
+    "reviewDocuments": [
+      "docs/testing/media-density-desktop-review.md",
+      "docs/testing/media-density-narrow-review.md"
+    ],
+    "reviewStatus": "all308_component_states_reviewed_with_documented_caveats",
+    "reviewEvidence": [
+      {
+        "path": "docs/testing/media-density-desktop-review.md",
+        "sha256": "76d082f4ca8a2113f6efe9a0ffc4370602a2c63eea625838516f9fe288075432"
+      },
+      {
+        "path": "docs/testing/media-density-narrow-review.md",
+        "sha256": "4f3801c130aed1c4a8d517a1694927312d1d5fd21be8fd351f16b3d3eb811bed"
+      }
+    ],
+    "desktop": {
+      "states": 154,
+      "individuallyViewedFinal": 89,
+      "exactHashReuse": 65
+    },
+    "narrow": {
+      "states": 154,
+      "individuallyViewedFinal": 56,
+      "exactHashReuse": 98
+    },
+    "remainingPolish": [
+      "Join queue retains its internal scroll area; lower reorder actions may need scrolling.",
+      "Longer advanced forms and narrow previews remain scrollable.",
+      "Dropdown rows are denser than primary controls; native blue selection is a cosmetic inconsistency.",
+      "Color popovers can cover footer temporarily while Done remains visible."
+    ]
+  },
+  "component": {
+    "path": "artifacts/media-density-component/run-eygsm435/report.json",
+    "sha256": "de60c8545e2a5721c24fc6d88a9b37dbb687f67666d8875e90080bb6975b0753",
+    "status": "passed_pending_visual_review",
+    "passedTests": 53,
+    "ignoredTests": 2,
+    "gpuCaptures": 308,
+    "captureBytes": 25733162,
+    "sources": {
+      "tests/media_tools_component.rs": "50e9099338920058ef442fbaf9c0ae84746ce355716af4e88582d347749d5ecb",
+      "tests/media_tools_component.py": "ebb2d5f8f469f3f95cabbf30102e8cb7f632a50f4fec4472f71e1b28071bae53",
+      "tests/media_tools_smoke.py": "cf838ee3d9cedb1ac0245357ff9f7597a246f4b708bedbac590903585fb73168",
+      "tests/media_audio_oracle.py": "e3508233ca0c16566d344b1eea3ad7accdc35c657f8532852c5210b5616768f6",
+      "tests/media_video_oracle.py": "24c9c5a1ec0428030dce8a21442a9ff4a360e8968cb8927a073bb6b592b5d3b2",
+      "tests/image_tools_component.py": "bfce5ca892900167775ac85c979d48788c0c00a77ccedd6ea9e913470928710a",
+      "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+      "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+      "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+      "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+      "Cargo.toml": "0046d7ec3f463b8fe6dbb13c1d1442da0f87101128940d52b5e74b299d32c47c",
+      "Cargo.lock": "01a42d1bf67e58a24d345626f2bb4cf9aa9c18732c0adfec6a699938f2ceaa7e",
+      "src/media_tools.rs": "0304595ad64c628f3dfe7789114624d7da0da1b01c7a5c3fa88169065ce369cb",
+      "src/media_tools_config.rs": "891b00e347af3fc6772d6b672f6d7e223ebe8ef50ee556b5d5b1823a608a614c",
+      "src/media_tools_core.rs": "26d9a58f866138b5a685d010f04d41c2c0316d07c98ea42de92c434c3e5d86cf",
+      "src/media_tools_host.rs": "8ce8e87b372b5a03cdaa1f881e98fcc4b253449e59837be4dc4a59e56eb37b8a",
+      "src/media_tools_playback.rs": "11fe2761d285e9958e75fe4a8e5f4c1090a9e832d1fde7411cb2a03d8889a2ef",
+      "src/media_tools_presentation.rs": "08c81042a3f74b86ee40c4723647c10d0128171c397e08c022dfc5e853fffa3a",
+      "src/media_tools_tests.rs": "d30a5db88a57712a519517503417e2387364e0bca7b8450ff3e616d510f99119",
+      "src/media_tools_video.rs": "582b7b0eaffdf8392948a9445b4843b0421e1cac34d3ec26592305259af6cff6",
+      "src/media_tools_core/process.rs": "e1c360b4afd479e0f95036903a3d3c744a8421139b1726ceb0611ebd43899ef7",
+      "src/media_tools_core/tests.rs": "cd92d34ad44944571eb517d21e207dd7dfd137d3be9060da1812da8009f8f417",
+      "src/media_tools_core/video.rs": "7bb3f017810e3edc377fc0ada77c15e187129e2fbba44c3dcd362f84a261a3f3"
+    },
+    "sourceHashesMatchedCurrent": true,
+    "binaryRetired": "Own completed test executable removed; dependency cache untouched",
+    "coverage": [
+      "All six transforms keep primary settings, Preview time, Update preview and processed image inside the initial desktop viewport.",
+      "Transform preview controls disabled while processing.",
+      "Narrow action targets and accessible long filenames.",
+      "Multi-source selection resets stream/range/result without discarding files.",
+      "Ordered Join endpoints, moves and busy cancellation.",
+      "First two dashboard rows visible under actual host spacing."
+    ]
+  },
+  "inheritedEngineEvidence": {
+    "receipt": "docs/testing/video-tools-validation.json",
+    "receipt_sha256": "2148fdc32303f34396b4d25b8f9a9188b174cc4d1ad6c3f85d847c8c48fe85f2",
+    "artifact": "artifacts/video-tools-component/run-ymz023o9/report.json",
+    "artifact_sha256": "3ae8fdd5700cd6b63aefdf15bdcbd2332de214c895ebb989558b311b06b504a9",
+    "matched_sources": {
+      "src/media_tools_core.rs": "26d9a58f866138b5a685d010f04d41c2c0316d07c98ea42de92c434c3e5d86cf",
+      "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+      "tests/media_tools_component.rs": "50e9099338920058ef442fbaf9c0ae84746ce355716af4e88582d347749d5ecb",
+      "tests/media_tools_smoke.py": "cf838ee3d9cedb1ac0245357ff9f7597a246f4b708bedbac590903585fb73168",
+      "tests/media_audio_oracle.py": "e3508233ca0c16566d344b1eea3ad7accdc35c657f8532852c5210b5616768f6",
+      "tests/media_video_oracle.py": "24c9c5a1ec0428030dce8a21442a9ff4a360e8968cb8927a073bb6b592b5d3b2",
+      "src/media_tools_core/process.rs": "e1c360b4afd479e0f95036903a3d3c744a8421139b1726ceb0611ebd43899ef7",
+      "src/media_tools_core/tests.rs": "cd92d34ad44944571eb517d21e207dd7dfd137d3be9060da1812da8009f8f417",
+      "src/media_tools_core/video.rs": "7bb3f017810e3edc377fc0ada77c15e187129e2fbba44c3dcd362f84a261a3f3",
+      "Cargo.toml": "0046d7ec3f463b8fe6dbb13c1d1442da0f87101128940d52b5e74b299d32c47c",
+      "Cargo.lock": "01a42d1bf67e58a24d345626f2bb4cf9aa9c18732c0adfec6a699938f2ceaa7e"
+    },
+    "scope": "45 baseline,52 audio and81 video cases reused by exact engine/dependency hashes; not rerun in this UI-only pass"
+  },
+  "quick": {
+    "path": "artifacts/media-density-quick/run-3uqnfa0a/report.json",
+    "sha256": "054cc9f228a62e815bb48042ec324688959a04c62dc2ae623a8727a5cf95677a",
+    "status": "passed",
+    "seconds": 62.6,
+    "sourceHashesMatchedCurrent": true
+  },
+  "native": {
+    "status": "not_run_current_source",
+    "reason": "Both complete Cargo links stopped at disk reserves before success. No current candidate claimed.",
+    "previousSourceEvidence": "docs/testing/video-tools-validation.json",
+    "previousScope": "23 running-app workflows passed before these layout changes; not current layout acceptance."
+  },
+  "buildAttempts": [
+    {
+      "path": "artifacts/media-density-build/run-ysa_g_qt/report.json",
+      "sha256": "c1e48c452a1e07365fbe64d73060d373ba6446540aec2c35b5e795e019aa7d86",
+      "status": "failed",
+      "error": "2.5 GiB storage reserve",
+      "elapsedSeconds": 55.1,
+      "reserveBytes": 2684354560
+    },
+    {
+      "path": "artifacts/media-density-build/run-z05yw1vm/report.json",
+      "sha256": "f487b302d785c6463918300f192300a129455619269e8ccba0ddcc62c41c308f",
+      "status": "failed",
+      "error": "2.0 GiB storage reserve",
+      "elapsedSeconds": 51.72,
+      "reserveBytes": 2147483648
+    }
+  ],
+  "storage": {
+    "freeBytesAtReceipt": 4587122688,
+    "partialExecutablesRetired": [
+      {
+        "path": "artifacts/media-density-build/run-ysa_g_qt/partial-binary-retirement.json",
+        "sha256": "b6fa7ab864b4788855f43e1ea13c6769f11e5e20c397dba07f95541768983024",
+        "retiredBytes": 1095574824
+      },
+      {
+        "path": "artifacts/media-density-build/run-z05yw1vm/partial-binary-retirement.json",
+        "sha256": "575af67894031f77f1a3bc5e8cf6dbf7bd157d09f2abf3a6d913be33f202f3e1",
+        "retiredBytes": 1095574824
+      }
+    ],
+    "completedCaptureDeduplication": {
+      "path": "artifacts/media-density-storage/completed-capture-deduplication.json",
+      "sha256": "97cff9ff2d4933762f9949fd59967b4d5c1d06205672e58ec57c345ffd7a0676"
+    },
+    "preserved": [
+      "User documents and media",
+      "Installed apps and packages",
+      "Shared Reader dependency cache",
+      "All evidence paths and bytes"
+    ]
+  },
+  "remaining": [
+    "Complete Mac link with sufficient disk/memory headroom, then running-app density comparison and all23 host workflows.",
+    "Native file-picker, physical keyboard/mouse/trackpad, screen-reader and listening acceptance.",
+    "Packaged Mac release and final security audit; Android delivery is separate.",
+    "Broader 548-ID implementation/acceptance goal remains active."
+  ]
+}

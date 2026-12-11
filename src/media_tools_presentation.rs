@@ -37,67 +37,225 @@ impl MediaTools {
         }
         let colors = ui_kit::chrome(dark);
         ui.painter().rect_filled(ui.max_rect(), 0, colors.canvas);
-        egui::Frame::new().fill(colors.canvas).inner_margin(egui::Margin::symmetric(16,12)).show(ui,|ui|{
-            ui.spacing_mut().interact_size.y=44.0;
-            ui.visuals_mut().selection.bg_fill=crate::Workspace::Video.accent(dark).gamma_multiply(0.14);
-            ui.visuals_mut().selection.stroke=Stroke::new(1.0,colors.ink);
-            #[cfg(target_os="android")]{ui.heading("Media tools");ui.label("This local file workflow is currently available on desktop.");return;}
-            let Some(index)=self.selected else{self.library_ui(ui,dark);return;};
-            let tool=&TOOLS[index];let compact=mobile||ui.available_width()<680.0;
-            egui::Panel::bottom("media-tools-actions").resizable(false).show(ui,|ui|{
-                ui.add_space(6.0);
-                if self.is_busy(){ui.horizontal_wrapped(|ui|{ui.spinner();ui.label(if self.playback.is_busy(){self.playback.status()}else{&self.status});if ui.button("Cancel task").clicked(){let _=self.cancel();}});}
-                else {ui.horizontal_wrapped(|ui|{
-                    if ui.add_enabled(!self.sources.is_empty(),egui::Button::new(if tool.kind==Kind::Join{"Inspect files"}else{"Inspect media"})).clicked(){if let Err(e)=self.start_inspect(ui.ctx()){self.notice=Some(e);}}
-                    let can_save=if tool.kind==Kind::Join{self.sources.len()>=2}else{!self.sources.is_empty()};
-                    if ui.add_enabled(can_save,egui::Button::new(RichText::new(self.save_action_label()).color(if dark{egui::Color32::BLACK}else{egui::Color32::WHITE})).fill(crate::Workspace::Video.accent(dark))).clicked(){if let Err(e)=self.save_copy(frame,ui.ctx()){self.notice=Some(e);}}
-                });}
-                ui.label(RichText::new(if compact{"New copies · sources kept"}else{"Your sources stay unchanged. Existing destination files are never replaced."}).small().color(colors.muted));ui.add_space(4.0);
-            });
-            egui::ScrollArea::vertical().id_salt("media-tools-body").auto_shrink([false,false]).show(ui,|ui|{
-                ui.with_layout(egui::Layout::top_down(egui::Align::Min),|ui|{
-                    if compact {
-                        if ui.add_enabled(!self.is_busy(),egui::Button::new("All media tools")).clicked(){let _=self.browse();}
-                        ui.add_space(6.0);
-                        ui.label(RichText::new(tool.name).size(25.0).strong());
-                    } else {
-                        ui.horizontal_wrapped(|ui|{
-                            if ui.add_enabled(!self.is_busy(),egui::Button::new("All media tools")).clicked(){let _=self.browse();}
-                            ui.label(RichText::new(tool.name).size(25.0).strong());
-                        });
-                    }
-                    ui.label(RichText::new(tool.detail).color(colors.muted));ui.add_space(12.0);
-                    if let Some(notice)=&self.notice{
-                        egui::Frame::new().fill(colors.surface).stroke(Stroke::new(1.0,ui.visuals().error_fg_color)).corner_radius(9).inner_margin(12).show(ui,|ui|{
-                            ui.label(RichText::new("Task needs attention").strong());ui.label(notice);
-                        });ui.add_space(10.0);
-                    }
-                    self.sources_ui(ui,frame,dark);ui.add_space(12.0);
-                    let before=self.settings_key();
-                    if ui.available_width()>=760.0{
-                        ui.columns(2,|columns|{
-                            columns[0].with_layout(egui::Layout::top_down(egui::Align::Min),|ui|{ui.add_enabled_ui(!self.is_busy(),|ui|self.options_ui(ui,tool,dark));});
-                            columns[1].with_layout(egui::Layout::top_down(egui::Align::Min),|ui|self.result_ui(ui,tool,dark));
-                        });
-                    }else{
-                        ui.add_enabled_ui(!self.is_busy(),|ui|self.options_ui(ui,tool,dark));ui.add_space(12.0);self.result_ui(ui,tool,dark);
-                    }
-                    if before!=self.settings_key(){self.invalidate();}
-                    if self.is_single_audio_task() || tool.kind==Kind::AudioInspect{
-                        ui.add_space(8.0);
-                        ui.horizontal_wrapped(|ui|{
-                            if self.playback.is_busy(){if ui.button("Stop playback").clicked(){self.stop_playback();}}
-                            else {
-                                if ui.add_enabled(!self.is_busy()&&!self.sources.is_empty(),egui::Button::new("Play original")).clicked(){if let Err(e)=self.play_original(){self.notice=Some(e);}}
-                                if self.is_audio_export() && ui.add_enabled(!self.is_busy()&&!self.sources.is_empty(),egui::Button::new(if matches!(tool.kind,Kind::Fade|Kind::Channels|Kind::Convert|Kind::Speed|Kind::Tempo|Kind::Pitch){"Play result"}else{"Play selection"})).on_hover_text("Listen to the result with these settings").clicked(){if let Err(e)=self.play_selection(){self.notice=Some(e);}}
+        egui::Frame::new()
+            .fill(colors.canvas)
+            .inner_margin(egui::Margin::symmetric(16, 12))
+            .show(ui, |ui| {
+                let compact = mobile || ui.available_width() < 680.0;
+                ui.spacing_mut().interact_size.y = if compact { 44.0 } else { 36.0 };
+                ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
+                ui.spacing_mut().button_padding = if compact {
+                    vec2(8.0, 6.0)
+                } else {
+                    vec2(10.0, 6.0)
+                };
+                ui.visuals_mut().selection.bg_fill =
+                    crate::Workspace::Video.accent(dark).gamma_multiply(0.14);
+                ui.visuals_mut().selection.stroke = Stroke::new(1.0, colors.ink);
+                #[cfg(target_os = "android")]
+                {
+                    ui.heading("Media tools");
+                    ui.label("This local file workflow is currently available on desktop.");
+                    return;
+                }
+                let Some(index) = self.selected else {
+                    self.library_ui(ui, dark);
+                    return;
+                };
+                let tool = &TOOLS[index];
+                self.actions_ui(ui, frame, tool, dark, compact);
+                egui::ScrollArea::vertical()
+                    .id_salt("media-tools-body")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                            if compact {
+                                if ui
+                                    .add_enabled(
+                                        !self.is_busy(),
+                                        egui::Button::new("All media tools"),
+                                    )
+                                    .clicked()
+                                {
+                                    let _ = self.browse();
+                                }
+                                ui.add_space(2.0);
+                                ui.label(RichText::new(tool.name).size(25.0).strong());
+                            } else {
+                                ui.horizontal_wrapped(|ui| {
+                                    if ui
+                                        .add_enabled(
+                                            !self.is_busy(),
+                                            egui::Button::new("All media tools"),
+                                        )
+                                        .clicked()
+                                    {
+                                        let _ = self.browse();
+                                    }
+                                    ui.label(RichText::new(tool.name).size(25.0).strong());
+                                });
                             }
-                            ui.label(RichText::new("Space · preview up to 30 seconds").small().color(colors.muted));
+                            ui.label(RichText::new(tool.detail).color(colors.muted));
+                            ui.add_space(6.0);
+                            if let Some(notice) = &self.notice {
+                                egui::Frame::new()
+                                    .fill(colors.surface)
+                                    .stroke(Stroke::new(1.0, ui.visuals().error_fg_color))
+                                    .corner_radius(9)
+                                    .inner_margin(12)
+                                    .show(ui, |ui| {
+                                        ui.label(RichText::new("Task needs attention").strong());
+                                        ui.label(notice);
+                                    });
+                                ui.add_space(10.0);
+                            }
+                            self.sources_ui(ui, frame, dark);
+                            ui.add_space(6.0);
+                            let before = self.settings_key();
+                            if ui.available_width() >= 760.0 {
+                                ui.columns(2, |columns| {
+                                    columns[0].with_layout(
+                                        egui::Layout::top_down(egui::Align::Min),
+                                        |ui| {
+                                            ui.add_enabled_ui(!self.is_busy(), |ui| {
+                                                self.options_ui(ui, tool, dark)
+                                            });
+                                        },
+                                    );
+                                    columns[1].with_layout(
+                                        egui::Layout::top_down(egui::Align::Min),
+                                        |ui| self.result_ui(ui, tool, dark),
+                                    );
+                                });
+                            } else {
+                                ui.add_enabled_ui(!self.is_busy(), |ui| {
+                                    self.options_ui(ui, tool, dark)
+                                });
+                                ui.add_space(8.0);
+                                self.result_ui(ui, tool, dark);
+                            }
+                            if before != self.settings_key() {
+                                self.invalidate();
+                            }
+                            if self.is_single_audio_task() || tool.kind == Kind::AudioInspect {
+                                ui.add_space(8.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    if self.playback.is_busy() {
+                                        if ui.button("Stop playback").clicked() {
+                                            self.stop_playback();
+                                        }
+                                    } else {
+                                        if ui
+                                            .add_enabled(
+                                                !self.is_busy() && !self.sources.is_empty(),
+                                                egui::Button::new("Play original"),
+                                            )
+                                            .clicked()
+                                        {
+                                            if let Err(e) = self.play_original() {
+                                                self.notice = Some(e);
+                                            }
+                                        }
+                                        if self.is_audio_export()
+                                            && ui
+                                                .add_enabled(
+                                                    !self.is_busy() && !self.sources.is_empty(),
+                                                    egui::Button::new(
+                                                        if matches!(
+                                                            tool.kind,
+                                                            Kind::Fade
+                                                                | Kind::Channels
+                                                                | Kind::Convert
+                                                                | Kind::Speed
+                                                                | Kind::Tempo
+                                                                | Kind::Pitch
+                                                        ) {
+                                                            "Play result"
+                                                        } else {
+                                                            "Play selection"
+                                                        },
+                                                    ),
+                                                )
+                                                .on_hover_text(
+                                                    "Listen to the result with these settings",
+                                                )
+                                                .clicked()
+                                        {
+                                            if let Err(e) = self.play_selection() {
+                                                self.notice = Some(e);
+                                            }
+                                        }
+                                    }
+                                    ui.label(
+                                        RichText::new("Space · preview up to 30 seconds")
+                                            .small()
+                                            .color(colors.muted),
+                                    );
+                                });
+                            }
                         });
+                    });
+            });
+    }
+    fn actions_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        compact: bool,
+    ) {
+        let colors = ui_kit::chrome(dark);
+        egui::Panel::bottom("media-tools-actions")
+            .resizable(false)
+            .show(ui, |ui| {
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    if self.is_busy() {
+                        ui.spinner();
+                        ui.label(if self.playback.is_busy() {
+                            self.playback.status()
+                        } else {
+                            &self.status
+                        });
+                        if ui.button("Cancel task").clicked() {
+                            let _ = self.cancel();
+                        }
+                    } else {
+                        if ui.add_enabled(!self.sources.is_empty(), egui::Button::new(
+                            if tool.kind == Kind::Join { "Inspect files" } else { "Inspect media" }
+                        )).clicked() {
+                            if let Err(e) = self.start_inspect(ui.ctx()) { self.notice = Some(e); }
+                        }
+                        let can_save = if tool.kind == Kind::Join {
+                            self.sources.len() >= 2
+                        } else {
+                            !self.sources.is_empty()
+                        };
+                        if ui.add_enabled(can_save, egui::Button::new(
+                            RichText::new(self.save_action_label()).color(
+                                if dark { egui::Color32::BLACK } else { egui::Color32::WHITE }
+                            )
+                        ).fill(crate::Workspace::Video.accent(dark))).clicked() {
+                            if let Err(e) = self.save_copy(frame, ui.ctx()) { self.notice = Some(e); }
+                        }
+                    }
+                    if !compact {
+                        ui.label(RichText::new("New copies · originals kept").small().color(colors.muted))
+                            .on_hover_text("Source files stay unchanged. Existing destination files are never replaced.");
                     }
                 });
+                if compact {
+                    ui.scope(|ui| {
+                        ui.spacing_mut().interact_size.y = 0.0;
+                        ui.label(RichText::new("New copies · originals kept").small().color(colors.muted))
+                            .on_hover_text("Source files stay unchanged. Existing destination files are never replaced.");
+                    });
+                }
+                ui.add_space(2.0);
             });
-        });
     }
+
     fn library_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
         let colors = ui_kit::chrome(dark);
         egui::ScrollArea::vertical()
@@ -109,16 +267,16 @@ impl MediaTools {
                     RichText::new("23 local tasks · edit a copy, keep your source")
                         .color(colors.muted),
                 );
-                ui.add_space(14.0);
+                ui.add_space(6.0);
                 let label = ui.label("Search media tools");
                 ui.add_sized(
-                    [ui.available_width(), 44.0],
+                    [ui.available_width(), ui.spacing().interact_size.y],
                     egui::TextEdit::singleline(&mut self.query)
                         .hint_text("Trim, audio, metadata…")
                         .char_limit(100),
                 )
                 .labelled_by(label.id);
-                ui.add_space(8.0);
+                ui.add_space(2.0);
                 ui.horizontal_wrapped(|ui| {
                     for group in ["All tools", "Video", "Audio", "Inspect"] {
                         let active = if group == "All tools" {
@@ -183,9 +341,9 @@ impl MediaTools {
                         continue;
                     }
                     count += filtered.len();
-                    ui.add_space(18.0);
-                    ui.label(RichText::new(group).size(18.0).strong());
                     ui.add_space(8.0);
+                    ui.label(RichText::new(group).size(18.0).strong());
+                    ui.add_space(2.0);
                     let columns = if ui.available_width() >= 680.0 { 2 } else { 1 };
                     for pair in filtered.chunks(columns) {
                         ui.columns(columns, |uis| {
@@ -222,6 +380,10 @@ impl MediaTools {
     fn sources_ui(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool) {
         let colors = ui_kit::chrome(dark);
         let join = self.kind() == Some(Kind::Join);
+        if !join && self.sources.len() == 1 {
+            self.single_source_ui(ui, frame, dark);
+            return;
+        }
         panel(ui, dark, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(if join { "Clip order" } else { "Source files" }).strong());
@@ -286,7 +448,10 @@ impl MediaTools {
                                             },
                                         ))
                                         .wrap()
-                                        .min_size(vec2(ui.available_width(), 44.0)),
+                                        .min_size(vec2(
+                                            ui.available_width(),
+                                            ui.spacing().interact_size.y,
+                                        )),
                                 )
                                 .clicked()
                             {
@@ -361,6 +526,96 @@ impl MediaTools {
             }
         });
     }
+    fn single_source_ui(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool) {
+        let colors = ui_kit::chrome(dark);
+        let compact = ui.spacing().interact_size.y >= 44.0;
+        let busy = self.is_busy();
+        let source = &self.sources[0];
+        let path = source.path.clone();
+        let name = file_name(&path);
+        let metadata = source
+            .info
+            .as_ref()
+            .map(|info| format!("{} · {}", duration(info.duration), bytes(info.size_bytes)))
+            .unwrap_or_else(|| "Not inspected".into());
+        let mut add = false;
+        let mut open = false;
+        let mut remove = false;
+        egui::Frame::new()
+            .fill(colors.surface)
+            .stroke(Stroke::new(1.0, colors.line))
+            .corner_radius(11)
+            .inner_margin(10)
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                let identity = |ui: &mut egui::Ui| {
+                    ui.scope(|ui| {
+                        ui.spacing_mut().interact_size.y = 0.0;
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new("Source files").small().strong());
+                            ui.label(RichText::new(&metadata).small().color(colors.muted));
+                        });
+                    });
+                    let height = ui.spacing().interact_size.y;
+                    ui.add_enabled_ui(!busy, |ui| {
+                        ui.add_sized(
+                            [ui.available_width(), height],
+                            egui::Button::new(&name)
+                                .selected(true)
+                                .truncate()
+                                .fill(crate::Workspace::Video.accent(dark).gamma_multiply(0.14))
+                                .stroke(Stroke::new(1.0, crate::Workspace::Video.accent(dark))),
+                        )
+                        .on_hover_text(path.display().to_string());
+                    });
+                };
+                let mut actions = |ui: &mut egui::Ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        add = ui
+                            .add_enabled(!busy, egui::Button::new("Add files…"))
+                            .clicked();
+                        open = ui
+                            .add_enabled(!busy, egui::Button::new("Open source"))
+                            .clicked();
+                        remove = ui.add_enabled(!busy, egui::Button::new("Remove")).clicked();
+                    });
+                };
+                if compact {
+                    identity(ui);
+                    ui.scope(|ui| {
+                        ui.spacing_mut().button_padding.x = 4.0;
+                        ui.spacing_mut().item_spacing.x = 6.0;
+                        actions(ui);
+                    });
+                } else {
+                    ui.horizontal(|ui| {
+                        let identity_width = (ui.available_width() - 304.0).max(180.0);
+                        ui.allocate_ui_with_layout(
+                            vec2(identity_width, 0.0),
+                            egui::Layout::top_down(egui::Align::Min),
+                            identity,
+                        );
+                        ui.allocate_ui_with_layout(
+                            vec2(ui.available_width(), 36.0),
+                            egui::Layout::left_to_right(egui::Align::Center),
+                            |ui| actions(ui),
+                        );
+                    });
+                }
+            });
+        if add {
+            if let Err(e) = self.pick_files(frame, ui.ctx()) {
+                self.notice = Some(e);
+            }
+        }
+        if open {
+            self.open_result = Some(path);
+        }
+        if remove {
+            self.remove_source(0);
+        }
+    }
+
     fn options_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool) {
         panel(ui, dark, |ui| {
             ui.label(
@@ -494,7 +749,7 @@ impl MediaTools {
                         " dB",
                     );
                     let mut mono = self.channels == 1;
-                    if ui.checkbox(&mut mono, "Mix to mono").changed() {
+                    if checkbox(ui, &mut mono, "Mix to mono").changed() {
                         self.channels = if mono { 1 } else { 2 };
                     }
                 }
@@ -561,7 +816,7 @@ impl MediaTools {
                 return;
             }
             if self.is_single_audio_task() && tool.kind != Kind::AudioTrim {
-                ui.checkbox(&mut self.trim_enabled, "Use a time range");
+                checkbox(ui, &mut self.trim_enabled, "Use a time range");
             }
             if matches!(tool.kind, Kind::VideoTrim | Kind::AudioTrim) || self.trim_enabled {
                 let before = (self.start_seconds, self.end_seconds);
@@ -1490,4 +1745,15 @@ pub(super) fn dropdown_layer(ui: &egui::Ui, label: &str) {
     });
     #[cfg(not(test))]
     let _ = (ui, label);
+}
+
+// Scope the resting boundary to media options; keep native hover/focus styling.
+pub(super) fn checkbox(ui: &mut egui::Ui, value: &mut bool, label: &str) -> egui::Response {
+    ui.scope(|ui| {
+        let shade = if ui.visuals().dark_mode { 160 } else { 96 };
+        ui.visuals_mut().widgets.inactive.bg_stroke =
+            egui::Stroke::new(1.0, egui::Color32::from_gray(shade));
+        ui.checkbox(value, label)
+    })
+    .inner
 }

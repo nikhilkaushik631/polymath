@@ -1,7 +1,10 @@
 //! Synthetic component checks; no user files, native dialogs or audible playback.
 use super::*;
 use egui::accesskit::Role;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::{
+    Harness,
+    kittest::{NodeT, Queryable},
+};
 struct Fixture {
     tools: MediaTools,
     dark: bool,
@@ -764,9 +767,47 @@ fn media_tool_layout_captures() {
             h.key_press(egui::Key::Escape);
             h.run_steps(3);
         }
+        // Two targeted additions per profile; the established 304 states above
+        // remain intact. These inherit host spacing, rather than default egui.
+        h = density_fixture(width, height, dark);
+        populated(&mut h, "video-resize");
+        if profile == "narrow-dark" {
+            let path = PathBuf::from(
+                "/synthetic/exports/A long original recording filename with a distinguishable ending session-B.mp4",
+            );
+            h.state_mut().tools.sources[0].path = path.clone();
+            h.state_mut().tools.sources[0].info = Some(info(path.to_str().unwrap(), 12.0));
+        }
+        seed_video_preview(&mut h);
+        let name = format!("{profile}-single-source-density.png");
+        let path = output.join(&name);
+        h.render().unwrap().save(&path).unwrap();
+        let size = std::fs::metadata(path).unwrap().len();
+        total += size;
+        assert!(total < 28 * 1024 * 1024);
+        rows.push(serde_json::json!({"file":name,"profile":profile,"tool":"video-resize","state":"host-spacing-density","bytes":size,"review":"pending"}));
+
+        populated(&mut h, "audio-joiner");
+        h.ctx.memory_mut(|m| m.data.clear());
+        let (tx, receiver) = mpsc::channel();
+        h.state_mut().tools.job = Some(Job {
+            cancel: Arc::new(AtomicBool::new(false)),
+            receiver,
+        });
+        h.state_mut().tools.status = "Rendering synthetic task…".into();
+        h.run_steps(3);
+        let name = format!("{profile}-join-busy-density.png");
+        let path = output.join(&name);
+        h.render().unwrap().save(&path).unwrap();
+        let size = std::fs::metadata(path).unwrap().len();
+        total += size;
+        assert!(total < 28 * 1024 * 1024);
+        rows.push(serde_json::json!({"file":name,"profile":profile,"tool":"audio-joiner","state":"host-spacing-busy","bytes":size,"review":"pending"}));
+        tx.send(Event::Finished).unwrap();
+        h.run_steps(3);
     }
     assert!(
-        rows.len() <= 304,
+        rows.len() <= 308,
         "Capture count must stay within deliberate storage budget"
     );
     let manifest_name = requested_profile
@@ -1522,4 +1563,328 @@ fn frame_image_export_actions_are_distinct_from_waveform_and_report_actions() {
         h.run_steps(3);
         h.get_by_role_and_label(Role::Button, "Save waveform…");
     }
+}
+
+// Deliberately inherit the host's roomy defaults: a local layout must not pass
+// only because the standalone harness starts with tighter egui spacing.
+fn density_fixture(width: f32, height: f32, dark: bool) -> Harness<'static, Fixture> {
+    let mut h = fixture(width, height, dark);
+    h.ctx.global_style_mut(|style| {
+        style.spacing.item_spacing = vec2(10.0, 10.0);
+        style.spacing.button_padding = vec2(12.0, 8.0);
+        style.spacing.interact_size.y = 44.0;
+    });
+    h.ctx.set_zoom_factor(1.25);
+    h.run_steps(3);
+    h
+}
+
+#[test]
+fn compact_desktop_source_keeps_main_control_and_processed_preview_above_actions() {
+    let mut h = density_fixture(1100.0, 780.0, false);
+    for (id, role, control) in [
+        ("video-resize", Role::Slider, "Video size (%)"),
+        ("video-crop", Role::ComboBox, "Crop ratio"),
+        ("video-rotate", Role::ComboBox, "Clockwise rotation"),
+        ("video-speed", Role::Slider, "Video speed multiplier"),
+        ("video-converter", Role::ComboBox, "Video format"),
+        ("video-compress", Role::ComboBox, "Video quality"),
+    ] {
+        populated(&mut h, id);
+        h.ctx.memory_mut(|m| m.data.clear());
+        seed_video_preview(&mut h);
+        let content = h.ctx.content_rect();
+        let save = h.get_by_role_and_label(Role::Button, "Save a copy…").rect();
+        let setting = h.get_by_role_and_label(role, control).rect();
+        let preview_time = h
+            .get_by_role_and_label(Role::SpinButton, "Preview time (mm:ss)")
+            .rect();
+        let update_preview = h
+            .get_by_role_and_label(Role::Button, "Update preview")
+            .rect();
+        let original = h.get_by_label("Original video frame").rect();
+        let processed = h.get_by_label("Processed video preview").rect();
+        for (name, rect) in [
+            ("main setting", setting),
+            ("preview time", preview_time),
+            ("update preview", update_preview),
+            ("original", original),
+            ("processed", processed),
+        ] {
+            assert!(
+                content.contains_rect(rect),
+                "{id}: {name} outside initial viewport: {rect:?}"
+            );
+            assert!(
+                rect.bottom() < save.top(),
+                "{id}: {name} overlaps fixed actions"
+            );
+            assert!(rect.width() > 0.0 && rect.height() > 0.0);
+        }
+        assert!(
+            save.height() >= 35.5,
+            "36 logical points provide a 45-pixel target at 125%"
+        );
+        assert!(
+            setting.top() < content.height() * 0.48,
+            "source summary consumes the working area"
+        );
+        let parameters = h.state().tools.inspect()["parameters"].clone();
+        let (tx, receiver) = mpsc::channel();
+        h.state_mut().tools.job = Some(Job {
+            cancel: Arc::new(AtomicBool::new(false)),
+            receiver,
+        });
+        h.state_mut().tools.status = "Rendering synthetic task…".into();
+        h.run_steps(3);
+        for (role, label) in [
+            (Role::SpinButton, "Preview time (mm:ss)"),
+            (Role::Button, "Update preview"),
+        ] {
+            assert!(
+                h.get_by_role_and_label(role, label)
+                    .accesskit_node()
+                    .is_disabled(),
+                "{id}: relocated {label} must stay disabled while busy"
+            );
+        }
+        assert_eq!(h.state().tools.inspect()["parameters"], parameters);
+        assert_eq!(h.state().tools.inspect()["video_preview"]["result"], true);
+        let cancel = h.get_by_role_and_label(Role::Button, "Cancel task");
+        assert!(h.ctx.content_rect().contains_rect(cancel.rect()));
+        tx.send(Event::Finished).unwrap();
+        h.run_steps(3);
+        assert!(!h.state().tools.is_busy());
+    }
+}
+
+#[test]
+fn compact_library_keeps_two_card_rows_visible_with_host_spacing() {
+    let h = density_fixture(1100.0, 780.0, false);
+    let content = h.ctx.content_rect();
+    for label in [
+        "Trim video",
+        "Remove video audio",
+        "Resize video",
+        "Crop video",
+    ] {
+        let rect = h.get_by_role_and_label(Role::Button, label).rect();
+        assert!(
+            content.contains_rect(rect),
+            "library task below initial viewport: {label}"
+        );
+        assert!(rect.height() >= 35.5);
+    }
+    let search = h
+        .get_by_role_and_label(Role::TextInput, "Search media tools")
+        .rect();
+    assert!(content.contains_rect(search));
+}
+
+#[test]
+fn compact_narrow_actions_and_long_filename_preserve_bounds_and_source_access() {
+    let mut h = density_fixture(360.0, 640.0, true);
+    let long_path = PathBuf::from(
+        "/synthetic/projects/Original exports/Very long recording name with meaningful words and a final distinguishing suffix 2026-12-11 session-B.mp4",
+    );
+    for id in ["video-resize", "video-frames", "video-thumbnails"] {
+        populated(&mut h, id);
+        h.state_mut().tools.sources[0].path = long_path.clone();
+        h.state_mut().tools.sources[0].info = Some(info(long_path.to_str().unwrap(), 12.0));
+        h.ctx.memory_mut(|m| m.data.clear());
+        h.run_steps(3);
+        let label = file_name(&long_path);
+        let source = h.get_by_role_and_label(Role::Button, &label);
+        let source_rect = source.rect();
+        assert!(source_rect.left() >= h.ctx.content_rect().left());
+        assert!(source_rect.right() <= h.ctx.content_rect().right());
+        let save_label = h.state().tools.save_action_label();
+        for action in ["Inspect media", save_label] {
+            let rect = h.get_by_role_and_label(Role::Button, action).rect();
+            assert!(h.ctx.content_rect().contains_rect(rect), "{id}: {action}");
+            assert!(
+                rect.height() >= 43.5,
+                "narrow action target fell below 44 logical points"
+            );
+        }
+        h.get_by_role_and_label(Role::Button, "Open source")
+            .scroll_to_me();
+        h.run_steps(4);
+        let open = h.get_by_role_and_label(Role::Button, "Open source");
+        assert!(h.ctx.content_rect().contains_rect(open.rect()));
+        open.click();
+        h.run_steps(3);
+        assert_eq!(
+            h.state_mut().tools.take_open_result(),
+            Some(long_path.clone())
+        );
+        assert_eq!(h.state().tools.sources[0].path, long_path);
+    }
+}
+
+#[test]
+fn compact_multi_source_selection_resets_source_specific_state_without_removing_files() {
+    let mut h = density_fixture(1100.0, 780.0, false);
+    populated(&mut h, "video-resize");
+    seed_video_preview(&mut h);
+    h.state_mut().tools.sources.push(Source {
+        path: PathBuf::from("other-recording.mp4"),
+        info: Some(info("other-recording.mp4", 5.0)),
+    });
+    h.state_mut().tools.range_touched = true;
+    h.state_mut().tools.stream_index = Some(1);
+    h.state_mut().tools.result = Some(core::Report {
+        output: PathBuf::from("old-copy.mp4"),
+        info: info("old-copy.mp4", 12.0),
+        source_count: 1,
+        warnings: Vec::new(),
+    });
+    h.run_steps(3);
+    h.get_by_role_and_label(Role::Button, "other-recording.mp4")
+        .scroll_to_me();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Button, "other-recording.mp4")
+        .click();
+    h.run_steps(3);
+    assert_eq!(h.state().tools.active, 1);
+    assert_eq!(h.state().tools.sources.len(), 2);
+    assert_eq!(
+        h.state().tools.sources[0].path,
+        PathBuf::from("synthetic-media.mp4")
+    );
+    assert_eq!(h.state().tools.stream_index, None);
+    assert!(!h.state().tools.range_touched);
+    assert!(h.state().tools.result.is_none());
+    assert_eq!(
+        h.state().tools.inspect()["video_preview"]["original"],
+        false
+    );
+    assert_eq!(h.state().tools.inspect()["video_preview"]["result"], false);
+}
+
+#[test]
+fn compact_join_rows_reorder_selected_clip_and_busy_state_preserves_queue() {
+    let mut h = density_fixture(1100.0, 780.0, false);
+    populated(&mut h, "audio-joiner");
+    h.get_by_role_and_label(Role::Button, "2. second-clip.wav")
+        .scroll_to_me();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Button, "2. second-clip.wav")
+        .click();
+    h.run_steps(3);
+    assert_eq!(h.state().tools.active, 1);
+    h.query_all_by_role_and_label(Role::Button, "Move up")
+        .find(|node| !node.accesskit_node().is_disabled())
+        .unwrap()
+        .scroll_to_me();
+    h.run_steps(4);
+    h.query_all_by_role_and_label(Role::Button, "Move up")
+        .find(|node| !node.accesskit_node().is_disabled())
+        .unwrap()
+        .click();
+    h.run_steps(3);
+    assert_eq!(h.state().tools.active, 0);
+    assert_eq!(
+        h.state().tools.sources[0].path,
+        PathBuf::from("second-clip.wav")
+    );
+    assert_eq!(
+        h.state()
+            .tools
+            .request(PathBuf::from("joined.wav"))
+            .unwrap()
+            .sources,
+        vec![
+            PathBuf::from("second-clip.wav"),
+            PathBuf::from("synthetic-media.mp4")
+        ]
+    );
+    for label in ["Move up", "Move down"] {
+        let nodes: Vec<_> = h.query_all_by_role_and_label(Role::Button, label).collect();
+        assert_eq!(nodes.len(), 2);
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.accesskit_node().is_disabled())
+                .count(),
+            1,
+            "only the corresponding list endpoint is disabled while idle"
+        );
+    }
+    let before: Vec<_> = h
+        .state()
+        .tools
+        .sources
+        .iter()
+        .map(|s| s.path.clone())
+        .collect();
+    let parameters = h.state().tools.inspect()["parameters"].clone();
+    let (tx, receiver) = mpsc::channel();
+    let cancel = Arc::new(AtomicBool::new(false));
+    h.state_mut().tools.job = Some(Job {
+        cancel: cancel.clone(),
+        receiver,
+    });
+    h.state_mut().tools.status = "Rendering synthetic task…".into();
+    h.run_steps(3);
+    for label in [
+        "All media tools",
+        "Add files…",
+        "Clear files",
+        "Move up",
+        "Move down",
+        "Remove",
+        "Open source",
+    ] {
+        let nodes: Vec<_> = h.query_all_by_role_and_label(Role::Button, label).collect();
+        assert!(!nodes.is_empty(), "missing busy control: {label}");
+        assert!(
+            nodes.iter().all(|node| node.accesskit_node().is_disabled()),
+            "busy control enabled: {label}"
+        );
+    }
+    assert!(h.state_mut().tools.browse().is_err());
+    assert!(h.state_mut().tools.clear_queue().is_err());
+    assert!(
+        h.state_mut()
+            .tools
+            .add_paths(vec![PathBuf::from("third.wav")])
+            .is_err()
+    );
+    assert!(
+        h.state_mut()
+            .tools
+            .configure(serde_json::json!({"source_order":[1,0]}))
+            .is_err()
+    );
+    h.state_mut().tools.move_source(0, 1);
+    h.state_mut().tools.remove_source(0);
+    assert_eq!(
+        h.state()
+            .tools
+            .sources
+            .iter()
+            .map(|s| s.path.clone())
+            .collect::<Vec<_>>(),
+        before
+    );
+    assert_eq!(h.state().tools.inspect()["parameters"], parameters);
+    assert_eq!(h.state().tools.active, 0);
+    let cancel_button = h.get_by_role_and_label(Role::Button, "Cancel task");
+    assert!(h.ctx.content_rect().contains_rect(cancel_button.rect()));
+    cancel_button.click();
+    h.run_steps(3);
+    assert!(cancel.load(Ordering::Relaxed));
+    tx.send(Event::Finished).unwrap();
+    h.run_steps(3);
+    assert!(!h.state().tools.is_busy());
+    assert_eq!(
+        h.state()
+            .tools
+            .sources
+            .iter()
+            .map(|s| s.path.clone())
+            .collect::<Vec<_>>(),
+        before
+    );
 }

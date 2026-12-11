@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-11",
+  "status": "Requirements inventory and proposed implementation plan only; no implementation or acceptance claim",
+  "scope": {
+    "ids": [
+      "normalize-audio",
+      "audio-spectrogram",
+      "tone-generator",
+      "binaural-beats",
+      "dtmf-generator",
+      "frequency-sweep",
+      "metronome"
+    ],
+    "count": 7,
+    "baseline": "No completion counts or progress statuses changed.",
+    "primary_deliverable": "Current density patch remains separate and in progress."
+  },
+  "method": [
+    "Read docs/TOOLS_PROGRESS.md, docs/research/jellykit catalogue and prior audio-tools-reference-options.json before browsing.",
+    "Opened all seven public primary pages and inspected live rendered control values, options and selected state.",
+    "Normalize and Spectrogram received only a browser-generated 2-second 48 kHz PCM16 stereo 440 Hz synthetic WAV, amplitude approximately 0.25; no personal files supplied.",
+    "Clicked C4 preset only for a fractional-frequency observation. No playback started, reference audio exported or local media process invoked.",
+    "No reference implementation scripts, code, designs or assets copied; DOM-derived values record capability requirements only."
+  ],
+  "common": {
+    "generator_navigation_observed": [
+      "Tone",
+      "Noise",
+      "Sweep",
+      "Binaural",
+      "DTMF",
+      "Metronome"
+    ],
+    "scope_note": "Noise appears in shared navigation but is outside the seven requested IDs.",
+    "local_claim": "Pages label processing as local/browser-side. This inventory does not audit their network or security behavior.",
+    "generator_export_unknown": "Save WAV action observed; sample rate, bit depth, channels, PCM bytes and audible behavior remain unverified.",
+    "generator_level": "All five generator pages show Volume 1–100%, default 30%; duration 1–300 seconds, default 10 where applicable.",
+    "safety": "Generators expose Play explicitly; do not auto-play on open or editing. Reference cautions to start quietly; original UI should retain concise level guidance without health claims."
+  },
+  "tools": [
+    {
+      "id": "normalize-audio",
+      "title": "Normalize Audio",
+      "public_claim": "Adjust the audio peak level locally and save WAV.",
+      "observed_controls": {
+        "input_accept": "audio/*,video/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus,.mp4,.webm,.mov",
+        "target_peak_dbfs": {
+          "label": "Target peak",
+          "default": -1,
+          "min": -12,
+          "max": 0,
+          "step": 0.5,
+          "source": "Live DOM control values"
+        },
+        "wav_precision": {
+          "choices": [
+            "PCM16",
+            "PCM24",
+            "Float32"
+          ],
+          "default": "PCM16"
+        },
+        "playback": [
+          "Original",
+          "Result"
+        ],
+        "feedback": [
+          "Original and result duration",
+          "Estimated WAV bytes",
+          "Channel count",
+          "Sample rate"
+        ],
+        "effect_switcher": [
+          "Speed",
+          "Tempo (keep pitch)",
+          "Pitch",
+          "Reverse",
+          "Normalize",
+          "Remove silence",
+          "Channels",
+          "Convert / resample"
+        ],
+        "export": "Save WAV",
+        "source_rate_observation": "48 kHz stereo fixture remains 48 kHz, 2 channels in result readout."
+      },
+      "uncertain": [
+        "Peak versus true-peak/inter-sample measurement algorithm is not established.",
+        "Whether channels share one gain or are normalized independently is unverified.",
+        "Silence, nonfinite float samples, clipping and maximum input size/duration behavior are unverified.",
+        "Output bytes and PCM header not downloaded; precision choices observed only.",
+        "Other effect-switcher workflows are not included in this seven-tool scope."
+      ],
+      "url": "https://jellykit.site/tools/normalize-audio/",
+      "inventory_status": "planned in docs/TOOLS_PROGRESS.md; unchanged"
+    },
+    {
+      "id": "audio-spectrogram",
+      "title": "Audio Spectrogram",
+      "public_claim": "Display audio frequencies over time locally.",
+      "observed_controls": {
+        "input_accept": "audio/*,video/*,.mp3,.wav,.flac,.ogg,.m4a,.opus",
+        "frequency_axis": {
+          "choices": [
+            "Logarithmic",
+            "Linear"
+          ],
+          "default": "Logarithmic"
+        },
+        "quality": {
+          "choices": [
+            "Fast",
+            "Balanced",
+            "Fine"
+          ],
+          "default": "Balanced"
+        },
+        "noise_floor_db": {
+          "label": "Noise floor",
+          "default": -90,
+          "min": -140,
+          "max": -30,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "export": "PNG",
+        "feedback": [
+          "Duration",
+          "Sample rate",
+          "Approximate strongest frequency"
+        ],
+        "fixture_observation": "2 seconds, 48 kHz stereo 440 Hz sine displayed strongest frequency approximately 439 Hz; frequency axis labeled through 20 kHz."
+      },
+      "uncertain": [
+        "FFT size, hop, window, averaging and quality preset definitions are not exposed by the controls.",
+        "Channel mixing, color mapping, dB normalization and strongest-frequency estimator are not inferred.",
+        "PNG dimensions, metadata, source limits and silence behavior not established; no export downloaded."
+      ],
+      "url": "https://jellykit.site/tools/audio-spectrogram/",
+      "inventory_status": "planned in docs/TOOLS_PROGRESS.md; unchanged"
+    },
+    {
+      "id": "tone-generator",
+      "title": "Tone Generator",
+      "public_claim": "Generate sine, square, sawtooth and triangle tones.",
+      "observed_controls": {
+        "frequency_hz": {
+          "label": "Frequency (Hz)",
+          "default": 440,
+          "min": 1,
+          "max": 22000,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "frequency_slider": {
+          "raw_min": 0,
+          "raw_max": 1000,
+          "raw_step": 1,
+          "raw_default": 447,
+          "display_default_hz": 440,
+          "mapping": "Not inferred; number field is the semantic frequency control."
+        },
+        "frequency_presets": [
+          {
+            "label": "A4",
+            "hz": 440
+          },
+          {
+            "label": "C4",
+            "hz": 261.63,
+            "observation": "Clicked C4; number input became 261.63 despite its step=1 attribute."
+          },
+          {
+            "label": "Hum 50",
+            "hz": 50
+          },
+          {
+            "label": "Hum 60",
+            "hz": 60
+          },
+          {
+            "label": "1 kHz",
+            "hz": 1000
+          },
+          {
+            "label": "Mosquito 17k",
+            "hz": 17000
+          }
+        ],
+        "waveform": {
+          "choices": [
+            "Sine",
+            "Square",
+            "Sawtooth",
+            "Triangle"
+          ],
+          "default": "Sine"
+        },
+        "volume_percent": {
+          "label": "Volume (%)",
+          "default": 30,
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "saved_duration_seconds": {
+          "label": "Length when saved (seconds)",
+          "default": 10,
+          "min": 1,
+          "max": 300,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "feedback": [
+          "Frequency",
+          "Musical-note label"
+        ],
+        "playback": "Play",
+        "export": "Save WAV"
+      },
+      "uncertain": [
+        "Generator sample rate, channels and PCM precision are not shown; no export downloaded.",
+        "Anti-aliasing, phase, fade ramps, level normalization and live playback duration are unverified.",
+        "Preset values other than C4/A4 are indicated by their names, not independently clicked.",
+        "No hearing-test calibration or health effect is established."
+      ],
+      "url": "https://jellykit.site/tools/tone-generator/",
+      "inventory_status": "planned in docs/TOOLS_PROGRESS.md; unchanged"
+    },
+    {
+      "id": "binaural-beats",
+      "title": "Binaural Beats",
+      "public_claim": "Generate different left/right ear tones with a frequency offset.",
+      "observed_controls": {
+        "base_frequency_hz": {
+          "label": "Frequency (Hz)",
+          "default": 440,
+          "min": 1,
+          "max": 22000,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "frequency_presets": [
+          "A4",
+          "C4",
+          "Hum 50",
+          "Hum 60",
+          "1 kHz",
+          "Mosquito 17k"
+        ],
+        "beat_offset_hz": {
+          "label": "Beat frequency (right ear offset)",
+          "default": 10,
+          "min": 1,
+          "max": 40,
+          "step": 0.5,
+          "source": "Live DOM control values"
+        },
+        "volume_percent": {
+          "label": "Volume (%)",
+          "default": 30,
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "saved_duration_seconds": {
+          "label": "Length when saved (seconds)",
+          "default": 10,
+          "min": 1,
+          "max": 300,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "feedback": "Default text states left ear 440 Hz and right ear 450 Hz; headphones needed.",
+        "playback": "Play",
+        "export": "Save WAV"
+      },
+      "uncertain": [
+        "Right-channel frequency handling at maximum base plus offset is unverified.",
+        "Waveform, envelope, generator sample rate and WAV precision are not exposed.",
+        "No therapeutic or cognitive efficacy is established."
+      ],
+      "url": "https://jellykit.site/tools/binaural-beats/",
+      "inventory_status": "planned in docs/TOOLS_PROGRESS.md; unchanged"
+    },
+    {
+      "id": "dtmf-generator",
+      "title": "DTMF Tone Generator",
+      "public_claim": "Generate telephone keypad tone sequences.",
+      "observed_controls": {
+        "digits": {
+          "default": "555-0123",
+          "recognized_characters": "0–9, *, #, A–D",
+          "other_characters": "Displayed help says other characters are pauses.",
+          "html_max_length": null,
+          "html_pattern": null
+        },
+        "volume_percent": {
+          "label": "Volume (%)",
+          "default": 30,
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "playback": "Play",
+        "export": "Save WAV",
+        "duration_control": "None shown; no length slider in this mode."
+      },
+      "uncertain": [
+        "Tone duration, inter-digit gap, pause duration, case handling, Unicode handling and practical maximum sequence length are unverified.",
+        "Tone-frequency table, twist, level normalization, envelope and sample format are not inferred from the UI.",
+        "HTML has no maxlength, which does not prove unbounded accepted input."
+      ],
+      "url": "https://jellykit.site/tools/dtmf-generator/",
+      "inventory_status": "planned in docs/TOOLS_PROGRESS.md; unchanged"
+    },
+    {
+      "id": "frequency-sweep",
+      "title": "Frequency Sweep",
+      "public_claim": "Generate a tone sweeping between two frequencies.",
+      "observed_controls": {
+        "from_hz": {
+          "label": "From (Hz)",
+          "default": 20,
+          "min": 1,
+          "max": 22000,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "to_hz": {
+          "label": "To (Hz)",
+          "default": 20000,
+          "min": 1,
+          "max": 22000,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "volume_percent": {
+          "label": "Volume (%)",
+          "default": 30,
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "saved_duration_seconds": {
+          "label": "Length when saved (seconds)",
+          "default": 10,
+          "min": 1,
+          "max": 300,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "playback": "Play",
+        "export": "Save WAV",
+        "curve_control": "No curve selector shown."
+      },
+      "uncertain": [
+        "Linear/logarithmic frequency interpolation is not exposed and was not inferred.",
+        "Descending/equal endpoints, phase continuity, fade ramps and playback looping are unverified.",
+        "Sample rate, channels and WAV precision are not exposed."
+      ],
+      "url": "https://jellykit.site/tools/frequency-sweep/",
+      "inventory_status": "planned in docs/TOOLS_PROGRESS.md; unchanged"
+    },
+    {
+      "id": "metronome",
+      "title": "Metronome",
+      "public_claim": "Generate a beat at a selected tempo and meter.",
+      "observed_controls": {
+        "tempo_bpm": {
+          "label": "Tempo",
+          "default": 120,
+          "min": 30,
+          "max": 260,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "meter": {
+          "choices": [
+            "2/4",
+            "3/4",
+            "4/4",
+            "5/4",
+            "6/4",
+            "7/4"
+          ],
+          "default": "4/4"
+        },
+        "volume_percent": {
+          "label": "Volume (%)",
+          "default": 30,
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "saved_duration_seconds": {
+          "label": "Length when saved (seconds)",
+          "default": 10,
+          "min": 1,
+          "max": 300,
+          "step": 1,
+          "source": "Live DOM control values"
+        },
+        "playback": "Play",
+        "export": "Save WAV"
+      },
+      "uncertain": [
+        "Click sound, accent difference, exact beat start alignment and partial-final-beat treatment are unverified.",
+        "No tap-tempo, subdivision, swing or custom click selector was observed.",
+        "Sample rate, channels and WAV precision are not exposed."
+      ],
+      "url": "https://jellykit.site/tools/metronome/",
+      "inventory_status": "planned in docs/TOOLS_PROGRESS.md; unchanged"
+    }
+  ],
+  "proposed_original_rust_plan": {
+    "status": "Proposal for root approval; numerical contract must be frozen with independent QA before implementation.",
+    "integration": [
+      "Extend existing Video → Media tools with an Audio generators subgroup and analysis cards, preserving current source-based tasks.",
+      "Generators need no source-file chooser; show meaningful typed controls, waveform/time summary, explicit Play/Stop and new-copy WAV export.",
+      "Normalization uses existing sample-rate/precision, source identity, preview and no-clobber publication flow. Spectrogram uses the same source queue, bounded PNG preview/export and explicit labels.",
+      "Keep the current density contract: 36-point desktop controls, 44-point narrow controls, scoped spacing, native neutral themes and coral selection."
+    ],
+    "core": [
+      "Use a separate typed GenerateRequest for source-free synthesis; do not overload file-source Request with a fabricated path.",
+      "Write original chunked Rust oscillators into PCM WAV with explicit fixed 48 kHz/PCM16 output initially; stereo only for binaural, mono for other generators. These are proposed product choices, not reference equivalence.",
+      "Allow fractional tone/base frequency so the observed C4 preset remains valid. Validate finite numbers, positive duration, Nyquist and all computed frame/byte counts before allocation; reject nonfinite/overflow values.",
+      "Propose 300-second cap for generator WAV, 4096-sample chunks, checked RIFF size, per-chunk cancellation, 30-second explicit preview cap and existing private staging/atomic no-clobber export.",
+      "Tone: analytical sine plus original band-limited square/saw/triangle implementation; document amplitude and alias-control choices. Binaural: independent left f and right f+offset sine channels, validate both below Nyquist.",
+      "Sweep: select and document an original linear-frequency phase-integral formula unless product chooses a labeled alternative. Do not assert the reference uses that curve.",
+      "DTMF: use the standard row/column frequency pairs, explicit documented tone/gap/pause durations and bounded sequence length; unknown reference timings must not become silent equivalence claims. Freeze case and Unicode policy with QA.",
+      "Metronome: sample-accurate beat indices from BPM, explicit original accented/unaccented click design, documented onset and end behavior; no timer-driven synthesis.",
+      "Normalization: measure a common absolute peak across selected channels, apply gain=10^(target_dbfs/20)/peak, preserve inter-channel balance and source rate; silence remains silence. Define float headroom/nonfinite handling and clipping explicitly.",
+      "Spectrogram: bounded streaming mono PCM decode using installed local FFmpeg, with original Rust windowed FFT and time-bin aggregation. Avoid capturing entire decoded PCM or spawning unconstrained threads. Reuse cached PNG/image dependency; no new large dependency.",
+      "Propose a maximum 2048×1024 spectrogram with documented axes/window/dB reference and original palette; map Fast/Balanced/Fine to explicit FFT/hop presets after benchmarking. Bound processing time, streaming samples and image allocation; report unsupported oversized work clearly."
+    ],
+    "independent_test_plan": [
+      "Exact WAV header, frame count, sample rate, channels, duration and file bounds; deterministic byte replay, cancellation, collision/no-clobber and source hash preservation.",
+      "Tone frequency and amplitude from independent DFT/zero crossing; square/saw/triangle harmonics and high-frequency alias behavior, fractional C4 preset and all parameter edges.",
+      "Binaural left/right frequency difference, no unintended channel mixing, level and duration; no therapeutic acceptance claim.",
+      "DTMF independent row/column DFT peaks per digit, gap/pause silence, sequence ordering, A–D/case/Unicode policy and maximum length.",
+      "Sweep instantaneous frequency at start/middle/end and phase continuity; ascending, descending and equal endpoints against the documented original formula.",
+      "Metronome onset intervals across 30/120/260 BPM, accent period for each meter, sample-aligned timing and bounded partial final click.",
+      "Normalization unequal stereo peaks with one common gain, silence, float headroom, target extremes, all WAV precisions, preview/full equality over shared samples.",
+      "Spectrogram known single-tone horizontal ridge, sweep diagonal, two-channel tone mixture, silence/noise floor, strongest-frequency estimate, linear/log axis placement and PNG dimensions; tolerance stated before implementation.",
+      "Native controls/defaults and accessible labels, keyboard editing, busy/cancel, no source picker on generators, preview invalidation, saved output reopen and narrow/light/dark density checks. Tests do not require audible playback on the user's Mac."
+    ]
+  }
+}

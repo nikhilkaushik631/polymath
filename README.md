@@ -57,14 +57,14 @@ Original Polymath cards group the tasks; dedicated forms provide waveform ranges
 frame previews, Original/Result playback and safe new-copy exports. The existing
 Video timeline retains its own session.
 
-The current snapshot passed 48 component tests, 178 independent media jobs,
-304 rendered form states, quick verification and a complete Mac development
-build. All 23 running-app export workflows, previews, Reader transitions and
-silent playback/cancellation passed. Reviewed native screens identify a remaining
-layout-density improvement: compact the source panel and footer to expose more
-controls and previews. Native input/listening and packaged release acceptance
-remain pending. See [Media tools](docs/MEDIA_TOOLS.md),
-[current evidence](docs/testing/video-tools-validation.json) and the
+The current layout pass compacts source rows and footers, groups preview controls
+with the frame comparison, and improves checkbox visibility. It passed 53
+component tests, 308 rendered states and quick verification. The unchanged
+processing engine inherits 178 independent output checks by exact hashes.
+Two bounded Mac link attempts stopped at disk-space reserves; their partial
+executables were removed. Running-app layout verification, physical input/listening
+and packaged release acceptance remain pending. See [Media tools](docs/MEDIA_TOOLS.md),
+[current evidence](docs/testing/media-density-validation.json) and the
 [video contract](docs/testing/video-tools-contract.md). The accepted-tool count
 and installed packages are unchanged.
 

@@ -3,12 +3,15 @@
 Media tools is an original Polymath library for focused local audio and video
 tasks. Open **Utilities → Media tools**, or **Video → Media tools**. The adjacent
 **Video timeline** keeps its clips, edits and undo history when you switch modes.
-The source library contains 23 desktop tasks. The current snapshot passed 48
-component tests, 178 independent jobs, quick verification, a complete Mac build
-and all 23 running-app workflows. Component visual review covers the new forms;
-native review identifies source-panel/footer density as a follow-up. These are
-not a new DMG or Android delivery. See the
-[current validation](testing/video-tools-validation.json),
+The source library contains 23 desktop tasks. The current layout pass compacts
+source rows and fixed actions, moves transform preview controls beside the
+comparison, and preserves larger controls on narrow windows. It passes 53
+component tests with 308 rendered states. The unchanged processing engine reuses
+178 independent output checks by exact source/dependency hashes; those cases
+were not rerun for layout-only changes. Running-app and release status is recorded
+in [current validation](testing/media-density-validation.json). These changes do
+not update the installed DMG or APK. See the
+[density contract](testing/media-density-contract.md),
 [video contract](testing/video-tools-contract.md),
 [audio contract](testing/audio-tools-contract.md) and [tool progress](TOOLS_PROGRESS.md).
 
@@ -142,6 +145,10 @@ Run one compiler at a time from the app checkout:
 - `python3 tests/media_tools_component.py --capture`: compile the actual Media
   sources, run focused tests and independent output checks, then capture light
   and narrow dark forms in separate processes. Review the generated images.
+- For layout-only changes, add `--ui-only`: this requires exact engine, fixture,
+  dependency and Cargo hashes matching the previous successful output receipt.
+  It reruns component tests and requested captures while explicitly inheriting
+  prior output checks. Changed processing sources require the full command.
 - `./packaging/verify.sh quick`: repository formatting, whitespace and offline
   incremental checks.
 - `python3 tests/media_tools_native.py --binary /absolute/path/to/polymath`:
