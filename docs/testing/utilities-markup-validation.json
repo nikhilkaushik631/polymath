@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-11T00:38:40.971806+00:00",
+  "status": "source_core_host_gpu_runtime_and_two_native_run_checks_passed_release_pending",
+  "draft": false,
+  "tools": [
+    "markdown-link-extractor",
+    "strip-html-tags"
+  ],
+  "counts": {
+    "registered_source_tools": 238,
+    "new_tools": 2,
+    "new_positive_fixtures": 40,
+    "new_negative_fixtures": 9,
+    "accepted_inventory_baseline_unchanged": 202,
+    "reference_inventory_total": 548
+  },
+  "scope": "Mac-first source candidate. Core tests, differing host-test snapshots, headless GPU captures, final debug compilation, runtime API fixtures and two native Run clicks are separately recorded. This is not a release or complete native interaction receipt.",
+  "fixtures": {
+    "path": "docs/testing/utilities-markup-tools.json",
+    "sha256": "935254a1c28ffb1a4b9f91a4331fee2ccc4ccde7dd835e34bed8d1a3b780e271"
+  },
+  "contract": {
+    "path": "docs/testing/markup-tools-contract.md",
+    "sha256": "fb6cc64c6b272b66bcf73089af5159ffe5ca09d8704d9f3f0f9fbaf17d38e955"
+  },
+  "source_snapshot": {
+    "archive": {
+      "path": "artifacts/utilities-markup-verification/final-source-hashes.json",
+      "sha256": "4e563068694a8d7d0807ab9ab57a2410f54b5e2b62bd31828f069165b1e9237f"
+    },
+    "sha256": {
+      "Cargo.lock": "00eeadec67061d635d5ba01d12269409aa3bcf4abf7a8f21434a98e8895a8f4b",
+      "crates/local-tools/Cargo.toml": "8b6ec9b461301ab6bc3819d8b61f73ac8d0925f888a85bd1d9905ec66b37418e",
+      "crates/local-tools/src/lib.rs": "7d31debe3907a7c2edb35c203ee06da57139b4b8afc2b5bd9b7300bda791b77a",
+      "crates/local-tools/src/html_text.rs": "61b741c9e16b9e282cb0fac205ee1ae09b9d2f56a3b51a8c8132250f5781ca8f",
+      "crates/local-tools/src/markdown_links.rs": "6709772eed364b83e7febf253f8f83342ae441a7b314ea7ecf5d4673822a11d3",
+      "src/utilities.rs": "1265fcc99d2c2eee4c09f1582fce585a771363c0388db6763f3acf868e63eb0f",
+      "src/utilities_form_style.rs": "ceabb374c44d2d724a142a13957d8a42ea96edc9995d19a2a98ef4a14b3d7254",
+      "src/utilities_markup_tests.rs": "4a1d8d311b587411380b13c6c885e476dcd57ee9995f738a9414832fa7aee4e0",
+      "docs/testing/utilities-markup-tools.json": "935254a1c28ffb1a4b9f91a4331fee2ccc4ccde7dd835e34bed8d1a3b780e271"
+    },
+    "all_archived_entries_match_current_files": true,
+    "gpu_manifest_source_mismatches": {},
+    "limitation": "Final source hashes and GPU manifest bind the final snapshot. Earlier host-tests-1 did not archive a matching complete source map and must not be treated as the final snapshot."
+  },
+  "core": {
+    "path": "artifacts/utilities-markup-verification/core-3.json",
+    "sha256": "45330266de7bd5a7d4b43588b293a8ac903a1bc95cdd19facf3c3070b5227921",
+    "log": {
+      "path": "artifacts/utilities-markup-verification/core-3.log",
+      "sha256": "1adb7277eac24b33adc2be0b1e0766cad5ce8cf119ab77696625ea08600c6470"
+    },
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "polymath-local-tools",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit": 0,
+    "seconds": 14.06,
+    "status": "passed",
+    "unit_tests_passed": 190,
+    "integration_tests_passed": 11,
+    "markup_unit_tests_passed": 23,
+    "markup_catalogue_tests_passed": 2,
+    "positive_fixture_assertions": 40,
+    "negative_fixture_assertions": 9
+  },
+  "host_first_snapshot": {
+    "path": "artifacts/utilities-markup-verification/host-tests-1.json",
+    "sha256": "2c8490998b930e1c68c55ca3b17401c26177d904e92f8b824fdb442ae6ca9ea0",
+    "log": {
+      "path": "artifacts/utilities-markup-verification/host-tests-1.log",
+      "sha256": "50e8a77ef54b860fcd0ea5dedcedc11070c4e43b5f517857a952336d549f7cca"
+    },
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--lib",
+      "utilities",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit": 101,
+    "seconds": 462.05,
+    "status": "failed_retained",
+    "passed": 77,
+    "failed": 1,
+    "ignored": 2,
+    "all_registered_forms": {
+      "desktop_light": "passed",
+      "narrow_dark": "passed",
+      "source_tool_count": 238,
+      "form_instances": 476
+    },
+    "failure": "Markdown test queried Images without a unique scope; both the workspace route and choice matched. This failure is retained, not relabeled passed.",
+    "limitation": "All-form tests passed on this earlier snapshot; final host rerun deliberately skipped them."
+  },
+  "host_final_focused_snapshot": {
+    "path": "artifacts/utilities-markup-verification/host-tests-2.json",
+    "sha256": "2f15e32a1c3d8ac3d1b371d22bb85c3b17f960e1bff534e43461adc3b0cda896",
+    "log": {
+      "path": "artifacts/utilities-markup-verification/host-tests-2.log",
+      "sha256": "44529b98dc61c935fdf9d735c72597f779bed0d3b8c430a422ee607c77b1db61"
+    },
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--lib",
+      "utilities",
+      "--",
+      "--test-threads=1",
+      "--skip",
+      "every_registered_desktop_form_runs_and_exposes_its_result_actions",
+      "--skip",
+      "every_registered_narrow_dark_form_runs_and_exposes_its_result_actions"
+    ],
+    "exit": 0,
+    "seconds": 88.37,
+    "status": "passed",
+    "passed": 78,
+    "failed": 0,
+    "ignored": 2,
+    "markup_tests_passed": 3,
+    "all_registered_form_tests": "Two explicitly skipped; do not claim a final-snapshot 476-form rerun."
+  },
+  "gpu": {
+    "path": "artifacts/utilities-markup-verification/gpu.json",
+    "sha256": "2770d59ff44cc6b32720a200daea41552eb1737bb86c382a38936b63f1f85dac",
+    "log": {
+      "path": "artifacts/utilities-markup-verification/gpu.log",
+      "sha256": "7c0cbf3457a50078fb30ba767bf14615e590aac0c38808a643af0ba9befe88bc"
+    },
+    "command": [
+      "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-605165cd1037369d",
+      "utilities::ui_tests::all_forms::visual::rendered_registered_forms_desktop_light_and_narrow_dark",
+      "--ignored",
+      "--exact",
+      "--test-threads=1"
+    ],
+    "exit": 0,
+    "seconds": 12.19,
+    "status": "passed",
+    "tests_passed": 1,
+    "manifest": {
+      "path": "artifacts/utilities-markup-visual/manifest.json",
+      "sha256": "17d5f9cb086e58b15845864f856567be27223fcf93dcd58800610c50bdadf889"
+    },
+    "test_executable_sha256": "cdb34e839b84541e878aec26e997e933414b57687f9adca762ad03323d58897e",
+    "cases": 4,
+    "unique_pngs": 12,
+    "profiles": [
+      "desktop-light",
+      "narrow-dark"
+    ],
+    "scope": "Synthetic fixture state; real GPU pixels and UI Run. Not native OS input, all option combinations, error states, file export, native HTML previews or human visual approval.",
+    "manifest_review_status_note": "Raw manifest retains rendered_pending_human_review. Separate image-review receipts record subsequent agent visual inspection."
+  },
+  "visual_reviews": [
+    {
+      "path": "docs/testing/utilities-markup-desktop-review.json",
+      "sha256": "c43442519f1756c3628ecb306e3537d6ee579b762ee591b548dda8562e30e78a"
+    },
+    {
+      "path": "docs/testing/utilities-markup-narrow-review.json",
+      "sha256": "402c9a5d2178c81f89f405681d7e37b8645dd496438499e94167825f88b47f5c"
+    }
+  ],
+  "earlier_failures_preserved": [
+    {
+      "path": "artifacts/utilities-markup-verification/core-1.json",
+      "sha256": "ff1350686da26e71e56c7b9c6c84c3fad1588bb3b882299acdca2198be80de2a"
+    },
+    {
+      "path": "artifacts/utilities-markup-verification/markup-goldens-1.json",
+      "sha256": "9879b3ffc5720ead11326df26dec45912aee58bc9ff386ebb79671d6c0b77750"
+    }
+  ],
+  "app_compilation": {
+    "unstripped_attempt": {
+      "path": "artifacts/utilities-markup-verification/app-build.json",
+      "sha256": "599cb1e48feccdf08bc891b0f19a1b04b9614d2996ed5097bfbbbcd6de52f36e",
+      "log": {
+        "path": "artifacts/utilities-markup-verification/app-build.log",
+        "sha256": "6888e6f84ff4fa39b91feda735a492e0193f3c2e2c820153adb9a0ddec0cb150"
+      },
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "exit": -15,
+      "seconds": 42.2,
+      "status": "stopped_by_storage_guard",
+      "guard": "storage reserve"
+    },
+    "interrupted_artifact_cleanup": {
+      "path": "artifacts/utilities-markup-verification/retired-interrupted-app.json",
+      "sha256": "27acb46f3aeb0518c6d2c0c2cc335355f6e886d273adc5e4fd9b16a4c2cf11d5"
+    },
+    "final_stripped_debug_attempt": {
+      "path": "artifacts/utilities-markup-verification/app-build-stripped.json",
+      "sha256": "08bedc7a446dddea5bae040e5dd33370c4162bee26bfd80e75d629365f011187",
+      "log": {
+        "path": "artifacts/utilities-markup-verification/app-build-stripped.log",
+        "sha256": "4c61207ff042daa689588f9fc61e89d66a41b3f91fa398158ade76951745e0a4"
+      },
+      "command": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath",
+        "--",
+        "-C",
+        "strip=debuginfo"
+      ],
+      "exit": 0,
+      "seconds": 26.1,
+      "status": "compiled",
+      "limitation": "Successful dev-profile compile with final executable debuginfo stripped; no release installer or runtime acceptance implied."
+    }
+  },
+  "completed_test_artifact_cleanup": {
+    "path": "artifacts/utilities-markup-verification/retired-final-tests.json",
+    "sha256": "253508a79d4bb16afb6d686fe3d48caeb338024a402bc9d2e9dfc103b2ec111a"
+  },
+  "pending": [
+    "Native input editing, option interaction, clipboard and file import/export acceptance",
+    "Broader native interaction and cross-platform acceptance",
+    "Mac release packaging/signature/DMG verification",
+    "Requested post-build security audit"
+  ],
+  "limitations": [
+    "Reference web forms remained dynamic Loading tool; exact original defaults/options were not verified. Contract documents deliberate bounded local behavior and explicit Run.",
+    "The runtime corpus covers positive API dispatch fixtures. The two native checks use API-filled fields and native Run clicks, not native typing or every option.",
+    "Earlier headless Markdown JSON captures are partial; the parent reviewed complete short-fixture JSON in the final desktop native screenshot. This does not cover arbitrary large output.",
+    "Lint/AST/JSON results are attributed to the parent report without a separately archived log.",
+    "No audit clearance, installed-app/DMG delivery or accepted-count promotion."
+  ],
+  "final_debug_binary": {
+    "path": "artifacts/utilities-markup-verification/final-binary.json",
+    "sha256": "3baf75251951cdbbcbf6ce6e05b05bcb3a233b52c814bd7563f7347039bb9f20",
+    "binary_sha256": "2e6225c4f68918b5302a4900fec09f12d5d20618d02b3a7a9dec1add986baab8",
+    "bytes": 1067405904,
+    "signature_scope": "Recorded signature inspection: ad-hoc linker-signed Mach-O arm64. Not a Developer ID bundle, notarization, DMG signature or audit clearance."
+  },
+  "runtime": {
+    "path": "artifacts/utilities-markup-runtime/run-dhenj4dx/report.json",
+    "sha256": "eac9282f2b659a5dc4a3eb3ee14b8223988072312987aff6f243bea1b1bfb304",
+    "status": "passed",
+    "binary_sha256": "2e6225c4f68918b5302a4900fec09f12d5d20618d02b3a7a9dec1add986baab8",
+    "binary_unchanged_after": true,
+    "harness_sha256": "8ab43b831e8345a2773ba8c6a4bf61b6306b1d7bff1b35b68e46ffe285f9c683",
+    "passed_cases": 443,
+    "passed_unique_tools": 238,
+    "catalogues": 19,
+    "operation_calls": 444,
+    "extra_roundtrip_calls": 1,
+    "reset_calls": 444,
+    "seconds": 55.354,
+    "limitations": [
+      "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+      "No Android/Windows acceptance or security-audit clearance.",
+      "Synthetic local fixture inputs; no clipboard or external-network tool actions."
+    ]
+  },
+  "native_run": {
+    "path": "artifacts/utilities-markup-native/run-y4e2o8rf/report.json",
+    "sha256": "2128059fe907a7fb921554b8c0499be92c6c67dc5bb3d6d21a0e901f646f71fa",
+    "status": "passed",
+    "binary_sha256": "2e6225c4f68918b5302a4900fec09f12d5d20618d02b3a7a9dec1add986baab8",
+    "binary_unchanged_after": true,
+    "harness_sha256": "73ccd1b1fa2889bfb7c0123d3b084b43ce538dca81d37081513e739ec10b0199",
+    "activation_helper_sha256": "edc97311fa149d99d8d0e725f5ce69696ad79a727a8389ab7cc818ad10abf165",
+    "passed_forms": 2,
+    "failed_forms": 0,
+    "not_run_forms": 0,
+    "native_run_calls": 2,
+    "api_run_calls": 0,
+    "event_counts": {
+      "click": 2
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 932
+    },
+    "theme": "light",
+    "seconds": 14.871,
+    "target_routes": {
+      "markdown-link-extractor": "stable-ocr",
+      "strip-html-tags": "accessibility"
+    },
+    "fixture_population": "API populated synthetic inputs/options; Run itself used a native click.",
+    "limitations": [
+      "One positive fixture per tool; inputs/options are populated by API, not edited natively.",
+      "Native scrolling and clicking prove Run reachability and fixture output, not every field or option.",
+      "One desktop viewport/theme per run; no Android, Windows, keyboard or screen-reader acceptance.",
+      "No clipboard, file picker, installed application, external network or security-audit acceptance.",
+      "A few retained screenshots require review; no claim of visual review for every form."
+    ],
+    "retained_visual_reviews": [
+      {
+        "path": "artifacts/utilities-markup-native/run-y4e2o8rf/representative-001.png",
+        "sha256": "a614dde837943c7d13517b3c941d8a1d81f821c7251c6cfbf184bcb0889c717e",
+        "tool": "markdown-link-extractor",
+        "bytes": 472975,
+        "pixels": [
+          2560,
+          1864
+        ],
+        "reviewer": "Parent agent /root",
+        "review_method": "Parent reports individually opening the retained PNG with view_image",
+        "finding": "Wide side-by-side input and result; Markdown complete fixture JSON is visible, with a clear overview and whole Copy/Save labels.",
+        "blocking_layout_issue_observed": false,
+        "limitation": "Lower options require scrolling; this screenshot is not visual acceptance of every option."
+      },
+      {
+        "path": "artifacts/utilities-markup-native/run-y4e2o8rf/representative-002.png",
+        "sha256": "f27c631da5161819375fd721b6cc9a80d627ed30c0dfbd203c59acad46c27615",
+        "tool": "strip-html-tags",
+        "bytes": 369859,
+        "pixels": [
+          2560,
+          1864
+        ],
+        "reviewer": "Parent agent /root",
+        "review_method": "Parent reports individually opening the retained PNG with view_image",
+        "finding": "Wide side-by-side input and result; complete three-line HTML plain-text output is readable.",
+        "blocking_layout_issue_observed": false,
+        "limitation": "Lower options require scrolling; this screenshot is not visual acceptance of every option."
+      }
+    ]
+  },
+  "static_checks": {
+    "status": "passed_reported_by_parent",
+    "command": "./packaging/verify.sh lint",
+    "exit": 0,
+    "additional_checks": [
+      "Python AST parsing",
+      "Markup fixture JSON parsing"
+    ],
+    "provenance": "Parent agent /root reported successful checks; no separate archived log/receipt was provided to this reviewer."
+  }
+}

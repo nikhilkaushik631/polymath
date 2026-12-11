@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 403 shared positive cases / 236 Utilities IDs in one Mac candidate.
+"""Exercise all 443 shared positive cases / 238 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -30,10 +30,10 @@ CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools",
 )
-EXPECTED_CASES = 403
-EXPECTED_TOOLS = 236
+EXPECTED_CASES = 443
+EXPECTED_TOOLS = 238
 MAX_RESPONSE = 8 * 1024 * 1024
 
 

@@ -10,6 +10,8 @@ mod developer;
 mod everyday_helpers;
 mod everyday_numbers;
 mod financial_math;
+mod html_text;
+mod markdown_links;
 mod mock_data;
 mod network_extra;
 mod network_random;
@@ -112,6 +114,8 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(business_metrics::TOOLS)
         .chain(financial_math::TOOLS)
         .chain(request_tools::TOOLS)
+        .chain(html_text::TOOLS)
+        .chain(markdown_links::TOOLS)
 }
 
 pub fn find(id: &str) -> Option<&'static Tool> {
@@ -179,6 +183,10 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         financial_math::run(id, input, params)
     } else if request_tools::TOOLS.iter().any(|t| t.id == id) {
         request_tools::run(id, input, params)
+    } else if markdown_links::TOOLS.iter().any(|t| t.id == id) {
+        markdown_links::run(id, input, params)
+    } else if html_text::TOOLS.iter().any(|t| t.id == id) {
+        html_text::run(id, input, params)
     } else {
         security::run(id, input, params)
     }?;

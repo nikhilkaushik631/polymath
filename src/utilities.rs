@@ -1501,7 +1501,7 @@ fn standard_result_ui(
                         output_id, egui::accesskit::Action::ScrollIntoView));
                     let output_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "output-scroll")).min_scrolled_height(if output.text.lines().count() > 8 { 160.0 } else { 100.0 }).max_height(340.0).show(ui, |ui| {
                         let response = ui.add(egui::TextEdit::multiline(&mut text).id(output_id)
-                            .font(egui::TextStyle::Monospace).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
+                            .font(form_style::output_font(ui, tool)).desired_rows(output.text.lines().count().clamp(2, 8)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                             .labelled_by(result_label.id);
                         input_outline(ui, &response, dark);
                     });

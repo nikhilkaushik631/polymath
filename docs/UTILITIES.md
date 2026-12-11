@@ -2,8 +2,8 @@
 
 ## Availability and rollout
 
-The current egui source registers **236 native Rust utilities**. The detailed
-catalogue below records the 198-tool acceptance baseline; 38 additional
+The current egui source registers **238 native Rust utilities**. The detailed
+catalogue below records the 198-tool acceptance baseline; 40 additional
 source candidates are listed separately below, as of 11 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
@@ -14,13 +14,13 @@ sensitive-copy metadata and whole-host save/reopen checks also passed. Native Ut
 The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 236 source tool IDs match the 548-item reference inventory: **312 IDs remain outside
+All 238 source tool IDs match the 548-item reference inventory: **310 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
 before it counts in this catalogue.
 
-The following tables describe the **198-tool baseline**, before the 38 candidates.
+The following tables describe the **198-tool baseline**, before the 40 candidates.
 
 | Registry group | Baseline implementations |
 | --- | ---: |
@@ -33,7 +33,7 @@ The following tables describe the **198-tool baseline**, before the 38 candidate
 | Business | 10 |
 | **Total** | **198** |
 
-The inventory IDs outside the **current 236-tool source registry**, grouped by
+The inventory IDs outside the **current 238-tool source registry**, grouped by
 their original primary category, are:
 
 | Category | Not in this registry |
@@ -48,11 +48,11 @@ their original primary category, are:
 | Pdf | 61 |
 | Security | 9 |
 | Social | 17 |
-| Text | 10 |
+| Text | 8 |
 | Utilities | 23 |
-| **Total** | **312** |
+| **Total** | **310** |
 
-### Additional source candidates (38)
+### Additional source candidates (40)
 
 These use the existing Utilities workspace; no new installer or completed count
 is claimed. Design previews use local generated content and CSS. Text codecs
@@ -66,11 +66,46 @@ and Business calculators use bounded Rust operations without a runtime download.
 | Calculators (7) | Simple/compound interest, CAGR, inflation scenario, Rule of 72, savings goal, monthly investment | Registered; [232-tool core suite](testing/utilities-232-core-receipt.json) passed. [Headless form checks](testing/utilities-232-ui-receipt.json) passed; native/package acceptance pending. [Fields, formulas and limits](testing/next-financial-math-batch.md). |
 | Developer (6) | cURL, fetch, Axios, HTTPie generators; GitHub URL parser; URL cleaner | Registered; [232-tool core suite](testing/utilities-232-core-receipt.json) passed. Generated snippets are text only; [headless form checks](testing/utilities-232-ui-receipt.json) passed; native/package acceptance pending. [Fields, quoting and limits](testing/next-request-tools-batch.md). |
 | Calculators (4) | Calendar age, amount in words, clock/duration arithmetic, supplied-rate tax | Registered source candidates; [integrated core/UI/GPU and Mac debug checks](testing/utilities-236-integration-receipt.json) passed. Native export/reopen and package validation remain pending. [Contracts and bounds](testing/next-everyday-helpers-batch.md); [39 fixtures](testing/utilities-everyday-helpers.json). |
+| Text (2) | Markdown Link Extractor; HTML to plain text (`strip-html-tags`) | Registered source candidates. Final locked, offline core run: 190 unit and 11 integration tests passed, including [40 positive goldens and nine rejection cases](testing/utilities-markup-tools.json). Final focused host checks passed 78 tests; four GPU cases/12 reviewed images and all 443 runtime cases across 238 IDs passed. Two native Run clicks passed with API-populated fixtures; both captures reviewed. Native field editing/import-export, packaging and audit remain pending; [validation record](testing/utilities-markup-validation.json). |
 
-Current fixture schema validation covers **18 catalogues, 403 cases and 236 IDs**.
+Current fixture schema validation covers **19 catalogues, 443 positive cases and 238 IDs**.
+The [markup validation receipt](testing/utilities-markup-validation.json) separates
+these snapshots and checks:
+
+- Final core run: **190 unit and 11 integration tests passed**, including the
+  40 new positive goldens and nine rejection cases.
+- Initial host run: both complete **238-tool desktop/narrow suites passed**
+  (476 form instances), but an ambiguous test selector caused one separate
+  markup test to fail. This preceded the final summary/font polish.
+- Final focused host run: **78 passed, zero failed, two ignored**; the two
+  exhaustive form suites were explicitly skipped, not rerun on that snapshot.
+- Final GPU run: **four cases and 12 unique reviewed PNGs**, covering both new
+  forms in desktop light and narrow dark. This is not every-option visual proof.
+- The rebuilt Mac debug app passed **443 runtime cases across all 238 IDs**.
+  Its SHA-256 is `2e6225c4f68918b5302a4900fec09f12d5d20618d02b3a7a9dec1add986baab8`.
+  The successful build requested `-C strip=debuginfo` for the final executable
+  after an earlier build stopped at the storage reserve. Dependency caches were
+  preserved; this is not a claim of substantial app-size reduction.
+
+Two native Run clicks passed, one per new tool; both retained desktop-light
+captures were reviewed. Inputs/options were populated through the API, so these
+checks establish Run reachability and fixture output, not native field editing
+or every option. Lint checks also passed. Native import/export, packaging,
+Android/Windows and the requested security audit remain separate gates; no new
+DMG is claimed.
+
+The earlier 236-tool schema covered 18 catalogues and 403 cases. All 236-tool
+receipts and screenshots below remain evidence for that snapshot, not the two
+new markup tools.
+
+| Inventory ID → Utilities → Text label | Processing and options | Explicit limits and exclusions |
+| --- | --- | --- |
+| `markdown-link-extractor` → Markdown Link Extractor | CommonMark links, images, autolinks and resolved references; visible label/alt text, title, destination, syntax and UTF-8 byte spans in JSON, plus effective reference definitions. Filter All/Links/Images; retain duplicates or keep the first exact destination; JSON or URL lines. | 1 MiB input/options; 10,000 combined records; 64 KiB per field; 2 MiB copied strings; 64 nested links/images. Reference URL/title expansion is bounded by `max(input bytes, 100,000)` and exhaustion returns an error, never a partial inventory. Excludes raw HTML links, bare URLs, unresolved references and code outside links. Destinations remain inert; URL-line output rejects embedded CR/LF. |
+| `strip-html-tags` → HTML to plain text | HTML5 tokenization and entity decoding. Readable lines, Single line or Preserve text; include image alt text or omit images. | 1 MiB input/options; 4 MiB output; 200,000 tokens; bounded tag/attribute preflight. Omits head, script, style and template contents. Does not render HTML, evaluate CSS visibility, run scripts or serve as a sanitizer. |
+
 The [236-tool integration receipt](testing/utilities-236-integration-receipt.json) records 167 core unit tests, nine integration tests, 67 focused UI checks and eight GPU form cases for the new four tools. All 39 independent full-JSON goldens passed through public dispatch. Quick verification and Mac debug build passed. [Visual review](testing/utilities-236-form-visual-review.json) inspected 16 actual images; native/export/package acceptance remains pending. Amount in Words offers **Copy words** for the phrase while retaining complete JSON under Copy/Save result.
 
-The shared form redesign now applies to all **236 registered tools**: compact
+At the preceding snapshot, the shared form redesign applied to all **236 registered tools**: compact
 scalar/URL fields, bounded text/code editors, wrapping option groups, a fixed
 Run footer, and labelled calculator/business summaries above exact output.
 The subsequent scoped Utilities run passed **69 tests** (including empty-result
@@ -130,8 +165,8 @@ reviewed. A preceding same-binary
 [blob-readiness timeout](testing/utilities-layout-design-startup-timeout.json) is
 retained; its cause is unproven. Mouse/keyboard, divider dragging, clipboard and
 file-picker workflows remain unaccepted. These checks do not establish visual
-acceptance of every form, every option, or new DMG/APK delivery. The **202/548** baseline, **236 Utilities registrations** and
-**27 separately tracked image candidates** are unchanged.
+acceptance of every form, every option, or new DMG/APK delivery. At that snapshot, counts were **202/548** accepted, **236 Utilities registrations**
+and **27 separately tracked image candidates**.
 
 The current visual refinement adds actual Inter Medium/Semibold faces for
 headings and action labels, compact category-card headers, and a search icon
@@ -163,11 +198,12 @@ Earlier isolated dashboard/form GPU fixtures used egui’s default fonts rather
 than the Inter faces installed by the running host. The corrected fixture now
 installs host Inter before its first frame. Historical screenshots still document
 their captured layouts, but do not establish production Inter metrics or verify
-this refinement. No new completion or package claim is made: **236 Utilities,
-27 image candidates and the 202/548 accepted baseline** are unchanged.
+this refinement. That polish evidence covers **236 Utilities**. Current source
+counts are **238 Utilities and 27 image candidates**, with the **202/548 accepted
+baseline** unchanged; no new package claim is made.
 
 The following 232-tool receipts describe the preceding snapshot, not validation
-of the four newly registered tools.
+of the six subsequently registered tools.
 
 The previous [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests. The [232-tool headless UI suite](testing/utilities-232-ui-receipt.json) passed 45 tests, including 464 form cases across desktop light and narrow dark layouts, plus sensitive-copy and request-editor boundary regressions. Shared fixture validation confirms 17 catalogues, 364 cases and 232 unique IDs. The [Mac debug build and quick verification](testing/utilities-232-host-build-receipt.json) passed, followed by all 364 [host catalogue cases](testing/utilities-232-host-catalogue-receipt.json) across 232 IDs. These are dispatch/result checks; native acceptance of those 13 additions and a new DMG remain pending.
 
@@ -197,10 +233,10 @@ Earlier font-failure receipts remain available. The [219-tool Mac debug build](t
 and quick verification passed; native acceptance and package delivery remain
 pending.
 
-Current source group totals are Text 65, Data 29, Developer 34, Calculators 54,
-Design 22, Security 15 and Business 17: **236**. The acceptance baseline remains
+Current source group totals are Text 67, Data 29, Developer 34, Calculators 54,
+Design 22, Security 15 and Business 17: **238**. The acceptance baseline remains
 198 Utilities plus four separately validated PDF Tools operations (**202/548**).
-The 312 IDs outside Utilities include those PDF workflows; this is not a count
+The 310 IDs outside Utilities include those PDF workflows; this is not a count
 of tasks with no implementation anywhere in Polymath.
 
 The next rollout steps are remaining native text/data/developer operations,

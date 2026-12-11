@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check native Run buttons for all 236 Utilities, or an explicit subset.
+"""Check native Run buttons for all 238 Utilities, or an explicit subset.
 
 Inputs/options are supplied through the owned candidate's API; execution uses
 only a real native pointer click on the visible Run tool button. This does not
@@ -36,6 +36,7 @@ SAFE_REPRESENTATIVES = {
     "url-parser", "date-calculator", "xml-formatter",
     "conversion-rate", "revenue-calculator", "binary-converter",
     "bold-text-generator", "fancy-text-generator",
+    "markdown-link-extractor", "strip-html-tags",
 }
 MAX_RETAINED_BYTES = 64 * 1024 * 1024
 MAX_CAPTURE_BYTES = 16 * 1024 * 1024

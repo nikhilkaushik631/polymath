@@ -147,7 +147,16 @@ pub(super) fn section_heading(ui: &mut egui::Ui, label: &str, dark: bool) -> egu
 }
 
 pub(super) fn input_font(ui: &egui::Ui, tool: &Tool) -> egui::FontId {
-    if tool.category == "Text" {
+    if tool.category == "Text" && !matches!(tool.id, "markdown-link-extractor" | "strip-html-tags")
+    {
+        egui::TextStyle::Body.resolve(ui.style())
+    } else {
+        egui::TextStyle::Monospace.resolve(ui.style())
+    }
+}
+
+pub(super) fn output_font(ui: &egui::Ui, tool: &Tool) -> egui::FontId {
+    if tool.id == "strip-html-tags" {
         egui::TextStyle::Body.resolve(ui.style())
     } else {
         egui::TextStyle::Monospace.resolve(ui.style())
@@ -355,8 +364,115 @@ fn summary_rows(tool: &Tool, output: &Output) -> Vec<(String, String)> {
         .collect()
 }
 
+#[derive(Debug, PartialEq)]
+struct MarkdownOverview {
+    count: usize,
+    references: usize,
+    rows: Vec<(String, String)>,
+}
+
+fn excerpt(text: &str, limit: usize) -> String {
+    let mut chars = text.chars();
+    let mut result: String = chars.by_ref().take(limit).collect();
+    if chars.next().is_some() {
+        result.push('…');
+    }
+    result
+}
+
+fn markdown_overview(tool: &Tool, output: &Output) -> Option<MarkdownOverview> {
+    if tool.id != "markdown-link-extractor"
+        || output.extension != "json"
+        || output.text.len() > 64 * 1024
+    {
+        return None;
+    }
+    let value: serde_json::Value = serde_json::from_str(&output.text).ok()?;
+    let items = value.get("items")?.as_array()?;
+    let references = value.get("reference_definitions")?.as_array()?.len();
+    if value.get("count")?.as_u64()? != items.len() as u64 {
+        return None;
+    }
+    let rows = items
+        .iter()
+        .take(3)
+        .map(|item| {
+            let text = item.get("text")?.as_str()?;
+            let kind = item.get("kind")?.as_str()?;
+            let text = if text.is_empty() {
+                if kind == "image" { "Image" } else { "Link" }
+            } else {
+                text
+            };
+            Some((
+                excerpt(text, 96),
+                excerpt(item.get("destination")?.as_str()?, 192),
+            ))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(MarkdownOverview {
+        count: items.len(),
+        references,
+        rows,
+    })
+}
+
+fn markdown_overview_ui(ui: &mut egui::Ui, overview: MarkdownOverview, dark: bool) {
+    let colors = ui_kit::chrome(dark);
+    ui.add(
+        egui::Label::new(
+            weighted(
+                ui,
+                format!(
+                    "{} extracted {} · {} reference {}",
+                    overview.count,
+                    if overview.count == 1 { "item" } else { "items" },
+                    overview.references,
+                    if overview.references == 1 {
+                        "definition"
+                    } else {
+                        "definitions"
+                    }
+                ),
+                13.0,
+                true,
+            )
+            .color(colors.ink),
+        )
+        .wrap(),
+    );
+    ui.add_space(4.0);
+    for (label, destination) in overview.rows {
+        ui.add(
+            egui::Label::new(weighted(ui, label, 13.0, false).color(colors.ink))
+                .wrap()
+                .selectable(true),
+        );
+        // Destinations are selectable text, never browser actions or live links.
+        ui.add(
+            egui::Label::new(RichText::new(destination).monospace().color(colors.muted))
+                .wrap()
+                .selectable(true),
+        );
+        ui.add_space(4.0);
+    }
+    ui.add(
+        egui::Label::new(
+            RichText::new("Up to 3 shortened entries shown. Complete JSON is below.")
+                .small()
+                .color(colors.muted),
+        )
+        .wrap(),
+    );
+    ui.add_space(8.0);
+}
+
 /// A short read-only overview; the caller must retain the complete raw result.
 pub(super) fn result_overview(ui: &mut egui::Ui, tool: &Tool, output: &Output, dark: bool) -> bool {
+    if let Some(overview) = markdown_overview(tool, output) {
+        markdown_overview_ui(ui, overview, dark);
+        return true;
+    }
     let rows = summary_rows(tool, output);
     if rows.is_empty() {
         return false;
@@ -459,6 +575,42 @@ mod tests {
 
     fn tool(id: &str) -> &'static Tool {
         core::find(id).expect("registered tool")
+    }
+
+    #[test]
+    fn markdown_overview_is_bounded_inert_data_and_preserves_complete_json() {
+        let output = Output::json(&serde_json::json!({
+            "count":4, "items":(0..4).map(|i| serde_json::json!({
+                "kind":"link", "text":format!("Item {i}"),
+                "destination":if i == 0 { "javascript:alert".to_owned() } else { "é".repeat(300) }
+            })).collect::<Vec<_>>(), "reference_definitions":[{"label":"source"}]
+        }))
+        .unwrap();
+        let before = output.clone();
+        let summary = markdown_overview(tool("markdown-link-extractor"), &output).unwrap();
+        assert_eq!(
+            (summary.count, summary.references, summary.rows.len()),
+            (4, 1, 3)
+        );
+        assert_eq!(
+            summary.rows[0],
+            ("Item 0".into(), "javascript:alert".into())
+        );
+        assert_eq!(summary.rows[1].1.chars().count(), 193);
+        assert!(summary.rows[1].1.ends_with('…'));
+        assert_eq!(output, before);
+        for invalid in [
+            Output::text("https://example.com"),
+            Output {
+                text: " ".repeat(64 * 1024 + 1),
+                extension: "json",
+            },
+            Output::json(&serde_json::json!({"count":2,"items":[],"reference_definitions":[]}))
+                .unwrap(),
+        ] {
+            assert!(markdown_overview(tool("markdown-link-extractor"), &invalid).is_none());
+        }
+        assert!(markdown_overview(tool("strip-html-tags"), &output).is_none());
     }
 
     #[test]

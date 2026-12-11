@@ -19,7 +19,7 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings **236 registered native Rust operations** into the shared app.
+Utilities brings **238 registered native Rust operations** into the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
 design, security and privacy, and business arithmetic. Its tool-library overview
 has readable category cards, brief summaries and registry-derived counts. A
@@ -37,9 +37,20 @@ switching tools, with confirmation before reset or replacement. Only favorites
 and recent tool IDs enter preferences; inputs, outputs and secrets do not.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**. Thirty-eight additional Utilities are registered source candidates.
-The newest four provide calendar age, English currency wording with Indian
+(202/548)**. Forty additional Utilities are registered source candidates.
+The preceding four-helper batch provides calendar age, English currency wording with Indian
 grouping, clock/duration arithmetic and supplied-rate tax. Their [core/UI/GPU checks and Mac debug build](docs/testing/utilities-236-integration-receipt.json) passed; native/export/package validation remains pending. Currency wording has a prominent wrapped phrase and a **Copy words** action alongside complete JSON export.
+The two newest Text candidates extract CommonMark links/images/reference definitions
+or HTML plain text with entity decoding and optional image alt text. Both are
+local, bounded text transformations; they never open extracted destinations or
+execute markup. Their final locked, offline core run passed 190 unit and 11 integration
+tests, including 40 new goldens and nine rejection cases after the HTML safety
+checks. Final focused host checks passed 78 tests; four GPU cases and 12 reviewed
+images cover both new forms. The rebuilt Mac debug app passed all 443 runtime
+cases across 238 tools. Two native Run clicks passed with API-populated inputs
+and both captures reviewed. Native field editing/import-export, packaging and the
+security audit remain separate gates; see the [markup validation record](docs/testing/utilities-markup-validation.json).
+The 236-tool results above remain evidence for that earlier snapshot only.
 Earlier core, scoped native and file-panel results do not establish native
 acceptance of the new dashboard or every tool option. This source description
 is not a newly delivered installer/APK or a feature-parity claim. The

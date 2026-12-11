@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-11T00:37:13.287696+00:00",
+  "status": "reviewed_no_blocking_layout_issue_observed",
+  "scope": "Four unique desktop-light GPU PNGs for two markup tools. Source-candidate visual review only.",
+  "manifest": {
+    "path": "artifacts/utilities-markup-visual/manifest.json",
+    "sha256": "17d5f9cb086e58b15845864f856567be27223fcf93dcd58800610c50bdadf889"
+  },
+  "test_executable_sha256": "cdb34e839b84541e878aec26e997e933414b57687f9adca762ad03323d58897e",
+  "logical_viewport": [
+    960,
+    760
+  ],
+  "pixels_per_point": 1.25,
+  "reviewed_unique_images": 4,
+  "images": [
+    {
+      "tool": "strip-html-tags",
+      "path": "artifacts/utilities-markup-visual/desktop-light-strip-html-tags-00.png",
+      "sha256": "31ae38534d35ef6322e2a34d99cd089e5c30f497295887f1f319dc30e9b5f963",
+      "pixels": [
+        1200,
+        950
+      ],
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Clear tool title and HTML source label; monospace input stays inside its surface. Whitespace and Images controls align in two columns with readable values. Run remains visible in its fixed footer. The empty result continues below the body viewport.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "strip-html-tags",
+      "path": "artifacts/utilities-markup-visual/desktop-light-strip-html-tags-03.png",
+      "sha256": "f93983e7af7711d734e6ee14e98c9461ab537f6a0de8f3f60c54e3320b176ad6",
+      "pixels": [
+        1200,
+        950
+      ],
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Scrolled result anchor shows both options, whole Copy result and Save result labels, and all three output lines (Hello world!, Next, line). Output surface fits above the Run footer without overlap.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "markdown-link-extractor",
+      "path": "artifacts/utilities-markup-visual/desktop-light-markdown-link-extractor-00.png",
+      "sha256": "98e9981ec6d95dbadb57f1807df896d97aeb85f644de54af4e0df049974ab2a6",
+      "pixels": [
+        1200,
+        950
+      ],
+      "anchors": [
+        "form-top",
+        "primary-input",
+        "run-action"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Title, description and source label fit. Include and Duplicates align in two columns; Output format spans the content width. Input and Import text file are clear; pinned Run stays reachable while result content is below the viewport.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "markdown-link-extractor",
+      "path": "artifacts/utilities-markup-visual/desktop-light-markdown-link-extractor-03.png",
+      "sha256": "369a2749f4c93141c81544a901ff71d60f7cf238bfd454aed719ec9d1b70e0cd",
+      "pixels": [
+        1200,
+        950
+      ],
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Result summary clearly shows one extracted item and zero reference definitions, followed by Read more and its destination. Copy result and Save result labels fit on one line. The JSON editor fits above the footer but displays a scrolled lower segment; complete output is not visually verified.",
+      "blocking_layout_issue_observed": false
+    }
+  ],
+  "limitations": [
+    "Headless egui_kittest GPU pixels; no native WindowServer input or full running-app acceptance.",
+    "Only the shown synthetic inputs and anchors were reviewed; no open menus, file picker/export, error states or all option combinations.",
+    "Markdown raw JSON is a partial nested-scroll view; its beginning and end are not both visible.",
+    "No APK, DMG, release signing, security audit or delivered-tool count promotion."
+  ],
+  "source_changes": false
+}

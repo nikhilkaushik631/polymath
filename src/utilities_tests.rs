@@ -1149,3 +1149,6 @@ mod form_layout;
 
 #[path = "utilities_everyday_helpers_tests.rs"]
 mod everyday_helpers;
+
+#[path = "utilities_markup_tests.rs"]
+mod markup;

@@ -41,19 +41,35 @@ delivered DMG or APK. The 548-tool acceptance baseline remains unchanged.
 
 ## Native utilities in development
 
-The current egui source registers **236 local Rust utilities** for text, structured
+The current egui source registers **238 local Rust utilities** for text, structured
 data, calculations, design, business and security tasks. The
 [Utilities catalogue](docs/UTILITIES.md) lists operations, options and limits.
-All 236 IDs match the 548-item reference inventory; **312 remain outside this
+All 238 IDs match the 548-item reference inventory; **310 remain outside this
 Utilities registry**, including separately tracked PDF/editor workflows. The
 acceptance baseline remains **198 Utilities plus four PDF tools (202/548)**.
-The 38 additional source candidates comprise eight Design generators, six text
-codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools and four calendar, amount-in-words, clock and supplied-rate tax helpers; they are not added to that completed count. The previous [232-tool core suite](docs/testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; the [232-tool headless UI suite](docs/testing/utilities-232-ui-receipt.json) passed 45 tests, including 464 form cases across desktop light and narrow dark layouts. The [Mac debug build and quick verification](docs/testing/utilities-232-host-build-receipt.json) passed, and the [candidate catalogue](docs/testing/utilities-232-host-catalogue-receipt.json) passed all 364 cases across 232 tools. Native acceptance of those 13 additions and package delivery remain pending.
+The 40 additional source candidates comprise eight Design generators, six text
+codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, and two markup extractors; they are not added to that completed count. The previous [232-tool core suite](docs/testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; the [232-tool headless UI suite](docs/testing/utilities-232-ui-receipt.json) passed 45 tests, including 464 form cases across desktop light and narrow dark layouts. The [Mac debug build and quick verification](docs/testing/utilities-232-host-build-receipt.json) passed, and the [candidate catalogue](docs/testing/utilities-232-host-catalogue-receipt.json) passed all 364 cases across 232 tools. Native acceptance of those 13 additions and package delivery remain pending.
 
-The newest four helpers are registered in **Utilities → Calculators**: calendar
+The preceding four-helper batch is registered in **Utilities → Calculators**: calendar
 age with explicit leap-day policy, currency amounts in English/Indian grouping,
 clock/duration arithmetic, and inclusive/exclusive supplied-rate tax. Schema
-validation covers **18 catalogues, 403 cases and 236 IDs**. The [236-tool integration checks](docs/testing/utilities-236-integration-receipt.json) passed 167 core unit tests, nine integration tests, 67 focused UI tests, all 39 new independent goldens and eight new GPU form cases, plus quick verification and the Mac debug build. The four forms received [scoped visual review](docs/testing/utilities-236-form-visual-review.json). Native export/reopen and packaging remain pending. The 232-tool receipts below describe the preceding snapshot.
+validation for that snapshot covered **18 catalogues, 403 cases and 236 IDs**. The [236-tool integration checks](docs/testing/utilities-236-integration-receipt.json) passed 167 core unit tests, nine integration tests, 67 focused UI tests, all 39 new independent goldens and eight new GPU form cases, plus quick verification and the Mac debug build. The four forms received [scoped visual review](docs/testing/utilities-236-form-visual-review.json). Native export/reopen and packaging remain pending. The 232-tool receipts below describe the preceding snapshot.
+
+The two newest source candidates are **Utilities → Text → Markdown Link Extractor**
+and **HTML to plain text** (`strip-html-tags`). They extract CommonMark links,
+images and reference definitions, or HTML text with decoded entities and optional
+image alt text. They do not load URLs or execute imported markup. Current fixtures
+cover **19 catalogues, 443 positive cases and 238 IDs**. The final locked, offline core run
+passed 190 unit tests and 11 integration tests, including 40 new goldens and
+nine rejection cases after the HTML safety checks. Final focused host checks
+passed 78 tests; four GPU form cases produced 12 reviewed images. All 443 runtime
+cases passed across 238 tools on the rebuilt Mac debug app. The [markup validation
+receipt](docs/testing/utilities-markup-validation.json) distinguishes these checks
+from the earlier exhaustive 238-form suites, which passed before the final form
+polish. Two real native Run clicks passed with API-populated fixtures; both
+captured results were reviewed. Native field editing/import-export remain
+unverified; this is not a new DMG or security-audit clearance.
+The following 236-tool UI evidence is historical and does not validate the additions.
 
 The current visual refinement uses real Inter Medium/Semibold weights, compact
 category-card headers, and a search icon with a visible focus outline. Narrow

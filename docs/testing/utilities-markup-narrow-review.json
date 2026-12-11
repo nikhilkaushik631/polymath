@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "status": "reviewed_no_blocking_layout_issue_observed",
+  "scope": "Actual retained GPU PNG review: two markup tools, narrow-dark profile only, eight unique images. Source candidate evidence, not release acceptance.",
+  "manifest": "artifacts/utilities-markup-visual/manifest.json",
+  "manifest_sha256": "17d5f9cb086e58b15845864f856567be27223fcf93dcd58800610c50bdadf889",
+  "test_executable_sha256": "cdb34e839b84541e878aec26e997e933414b57687f9adca762ad03323d58897e",
+  "logical_viewport": [
+    360,
+    640
+  ],
+  "pixels_per_point": 1.25,
+  "reviewed_unique_images": 8,
+  "images": [
+    {
+      "tool": "markdown-link-extractor",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-markdown-link-extractor-00.png",
+      "sha256": "0995ad8ba7a46c8d6a05b63c3a892fb24d599ae9357d0750a3eafa91e4ddabef",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "form-top"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Header actions wrap as whole controls; title fits; Markdown source is visibly monospace and stays inside the input surface. Options continue below the body viewport; Run remains separate and visible.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "markdown-link-extractor",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-markdown-link-extractor-01.png",
+      "sha256": "39ef5d2ff143bf6c1258239d0293ef5b1e61ca33c8824f45d014e2150c0d78c4",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "primary-input"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Scrolled input and first option are legible. Include control fits the content width. Duplicates is partly below the fixed footer in this anchor and becomes fully visible in the next capture.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "markdown-link-extractor",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-markdown-link-extractor-02.png",
+      "sha256": "fc5304c415c9bc69b150cb9841fce5ef60ac6c3b7fb48b3bb1f109fdbb3e95c5",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "field:duplicates",
+        "run-action"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Include, Duplicates and Output format controls are fully visible, aligned and contained. Empty-result guidance begins below them. Run stays unobstructed.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "markdown-link-extractor",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-markdown-link-extractor-04.png",
+      "sha256": "6a34fe5a44e5f34072fb84f7f5c2504390ecc0f1429130cc421e455d7291559a",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Result overview shows one extracted item and zero reference definitions, with visible label and plain destination text. Copy result and Save result remain single-line, separate controls. JSON preview shows a bounded scrolled segment, not its full beginning and end.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "strip-html-tags",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-strip-html-tags-00.png",
+      "sha256": "29a79d2930515e4db3d34589293a1cb17bef78d1eb80809607ec1377651ecdea",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "form-top"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Title and source label are readable. HTML source uses monospace and wraps inside its surface. Import and pinned Run fit; lower options require scrolling.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "strip-html-tags",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-strip-html-tags-01.png",
+      "sha256": "7dd72160e71a8109d53ad0a133b5a41a451b81e177c3d22c80ab43c547049f91",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "primary-input"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Scrolled source, import action and Whitespace control fit. Images control is partly below the footer in this anchor and becomes fully visible in the next capture.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "strip-html-tags",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-strip-html-tags-02.png",
+      "sha256": "d4e1d42c8b9b2eae3b70a483b09f0eae978cbbbda1fdf6916428d53cc80b339a",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "field:images",
+        "run-action"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Both Whitespace and Images controls are visible and aligned. Empty-result guidance fits its card; the fixed Run footer does not cover the visible controls.",
+      "blocking_layout_issue_observed": false
+    },
+    {
+      "tool": "strip-html-tags",
+      "path": "artifacts/utilities-markup-visual/narrow-dark-strip-html-tags-04.png",
+      "sha256": "1da877c636a04e9b2d25de51f1a52d933d9a61dab7386ec16cd0d6aa49a0cff6",
+      "pixels": [
+        450,
+        800
+      ],
+      "anchors": [
+        "result",
+        "result-actions"
+      ],
+      "review_method": "Individually opened with view_image",
+      "finding": "Both option controls, Copy result and Save result fit. The complete short fixture output Hello world!/Next/line is visibly proportional text, with preserved line breaks and no overlap.",
+      "blocking_layout_issue_observed": false
+    }
+  ],
+  "observations": [
+    "No horizontal overflow, overlapping labels or broken button text observed in the reviewed anchors.",
+    "The header retains touch-sized actions and wraps Reset onto a second row; option access uses vertical scrolling.",
+    "Markdown destinations look like plain selectable text rather than browser links. Click behavior is covered separately by host tests, not inferred from pixels."
+  ],
+  "limitations": [
+    "No native WindowServer input, open menu choices, keyboard interaction or actual Save dialog/export tested by this image review.",
+    "Only the first synthetic positive fixture for each tool is shown; this is not coverage of every option, error state, large input or all238 tools.",
+    "Markdown raw JSON is a partial nested-scroll preview; these PNGs do not visually verify the complete output.",
+    "No Android APK, phone-device, installed app, DMG or platform acceptance claim."
+  ],
+  "source_changes": false
+}
