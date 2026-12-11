@@ -40,6 +40,9 @@ mod codes;
 #[path = "utilities_scanner.rs"]
 mod scanner;
 
+#[path = "utilities_developer.rs"]
+mod developer;
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Preferences {
@@ -61,6 +64,7 @@ struct Session {
     reference: reference::State,
     codes: codes::State,
     scanner: scanner::State,
+    developer: developer::State,
     pending_mime_file: Option<std::path::PathBuf>,
 }
 
@@ -68,9 +72,14 @@ impl Session {
     fn has_input_work(&self, tool: &Tool) -> bool {
         self.input != initial_input(tool)
             || tool.fields.iter().any(|field| {
-                self.parameters
-                    .get(field.key)
-                    .is_some_and(|value| value != field.default)
+                self.parameters.get(field.key).is_some_and(|value| {
+                    value
+                        != if tool.id == "cron-helper" && field.key == "timezone" {
+                            ""
+                        } else {
+                            field.default
+                        }
+                })
             })
     }
 
@@ -270,7 +279,7 @@ impl Utilities {
             .sessions
             .get_mut(tool.id)
             .ok_or("This tool has no open session.")?;
-        *session = Self::new_session(tool);
+        Self::clear_session(session, tool);
         if self
             .design_cache
             .as_ref()
@@ -283,8 +292,16 @@ impl Utilities {
         Ok(())
     }
 
+    fn clear_session(session: &mut Session, tool: &Tool) {
+        // Never reuse an in-flight job's revision when replacing a draft. Dropping
+        // the old session also cancels scanner work and releases its camera.
+        let next_revision = session.revision.wrapping_add(1);
+        *session = Self::new_session(tool);
+        session.revision = next_revision;
+    }
+
     fn new_session(tool: &Tool) -> Session {
-        Session {
+        let mut session = Session {
             input: initial_input(tool).into(),
             parameters: tool
                 .fields
@@ -292,7 +309,11 @@ impl Utilities {
                 .map(|field| (field.key.into(), field.default.into()))
                 .collect(),
             ..Default::default()
+        };
+        if tool.id == "cron-helper" {
+            session.parameters.insert("timezone".into(), String::new());
         }
+        session
     }
 
     pub fn set_input(&mut self, input: String, parameters: Parameters) -> Result<(), String> {
@@ -369,7 +390,7 @@ impl Utilities {
             serde_json::json!({
                 "view": if self.design_view == DesignView::Preview { "preview" } else { "code" },
                 "content": content,
-                "stale": session.is_some_and(|session| session.revision > 0 && session.output.is_none()),
+                "stale": session.is_some_and(|session| session.unsaved && session.output.is_none()),
                 "visible": self.design_preview_visible && cache.is_some(),
                 "key": cache.map(|cache| &cache.key),
                 "canvas": self.design_canvas.map(|rect| serde_json::json!({"x":rect.min.x,"y":rect.min.y,"width":rect.width(),"height":rect.height()})),
@@ -501,7 +522,7 @@ impl Utilities {
             let changed = self
                 .sessions
                 .get(tool.id)
-                .is_some_and(|session| session.revision > 0);
+                .is_some_and(|session| session.unsaved);
             ui.label(if changed {
                 "Inputs changed. Run tool again to update the preview and code."
             } else {
@@ -669,11 +690,22 @@ impl Utilities {
             return;
         }
         let input = session.input.clone();
-        let parameters = session.parameters.clone();
+        let mut parameters = session.parameters.clone();
         self.spawn(ctx, id, move || {
-            core::run(id, &input, &parameters)
-                .map(Event::Output)
-                .map(Some)
+            let context = if id == "cron-helper" {
+                developer::prepare_cron(&mut parameters)
+            } else {
+                String::new()
+            };
+            let mut output = core::run(id, &input, &parameters)?;
+            if !context.is_empty() {
+                let mut result: serde_json::Value =
+                    serde_json::from_str(&output.text).map_err(|error| error.to_string())?;
+                result["hostContext"] = context.into();
+                output.text =
+                    serde_json::to_string_pretty(&result).map_err(|error| error.to_string())?;
+            }
+            Ok(Some(Event::Output(output)))
         });
     }
 
@@ -842,9 +874,14 @@ impl Utilities {
         {
             let dialog = rfd::AsyncFileDialog::new()
                 .set_parent(frame)
-                .set_title("Save utility result")
-                .set_file_name(format!("{id}.{}", output.extension))
-                .add_filter("Result", &[output.extension]);
+                .set_title("Save utility result");
+            let dialog = if id == "gitignore-generator" {
+                dialog.set_file_name(".gitignore")
+            } else {
+                dialog
+                    .set_file_name(format!("{id}.{}", output.extension))
+                    .add_filter("Result", &[output.extension])
+            };
             self.spawn(ctx, id, move || {
                 let Some(file) = pollster::block_on(dialog.save_file()) else {
                     return Ok(None);
@@ -1019,7 +1056,7 @@ impl Utilities {
                 clear = form_style::secondary_button(ui, "Clear results", dark, mobile).clicked();
             });
             if clear {
-                *session = Self::new_session(tool);
+                Self::clear_session(session, tool);
             }
         }
         if let Some(error) = &session.error {
@@ -1066,6 +1103,83 @@ impl Utilities {
                     }
                 }
             }
+        }
+    }
+
+    fn developer_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some(tool.id) {
+            return;
+        }
+        let busy = self.job.is_some();
+        let Some(session) = self.sessions.get_mut(tool.id) else {
+            return;
+        };
+        let actions = egui::ScrollArea::vertical()
+            .id_salt((tool.id, "developer-workspace"))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if session.confirm_clear {
+                    ui.label("Restore this tool's defaults and clear its result?");
+                    ui.horizontal_wrapped(|ui| {
+                        if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() {
+                            session.confirm_clear = false;
+                        }
+                        if ui
+                            .add_enabled_ui(!busy, |ui| {
+                                form_style::secondary_button(ui, "Clear tool", dark, mobile)
+                            })
+                            .inner
+                            .clicked()
+                        {
+                            Self::clear_session(session, tool);
+                        }
+                    });
+                }
+                ui.add_space(8.0);
+                let actions = ui
+                    .add_enabled_ui(!busy, |ui| developer::show(ui, tool, session, dark, mobile))
+                    .inner;
+                if let Some(error) = &session.error {
+                    ui.colored_label(
+                        ui_kit::theme(dark, Workspace::Utilities)
+                            .palette
+                            .destructive,
+                        preview(error),
+                    );
+                }
+                if let Some(note) = &session.note {
+                    ui.label(note);
+                }
+                ui.add_space(12.0);
+                actions
+            })
+            .inner;
+        if actions.run {
+            self.start(ui.ctx());
+        }
+        if actions.save {
+            self.export(ui.ctx(), frame, tool.id);
+        }
+        if let Some(text) = actions.copy {
+            #[cfg(test)]
+            ui.ctx().data_mut(|data| {
+                data.insert_temp(egui::Id::unique("developer-exact-copy"), text.clone())
+            });
+            self.spawn(ui.ctx(), tool.id, move || {
+                #[cfg(not(test))]
+                clipboard::copy_sensitive(text)?;
+                #[cfg(test)]
+                let _ = text;
+                Ok(Some(Event::Copied(false)))
+            });
         }
     }
 
@@ -1147,6 +1261,10 @@ impl Utilities {
         let mut run = false;
         if tool.id == "qr-scanner" {
             self.scanner_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
+        if developer::supports(tool.id) {
+            self.developer_ui(ui, frame, tool, dark, mobile);
             return;
         }
         if reference::supports(tool.id) && !mobile {
@@ -1439,7 +1557,7 @@ impl Utilities {
                         ui.label(if design_generator(tool.id) { "Restore the sample input and default options, and clear this result?" } else { "Clear this tool's input, options and result?" });
                         ui.horizontal_wrapped(|ui| {
                             if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() { session.confirm_clear = false; }
-                            if form_style::secondary_button(ui, if design_generator(tool.id) { "Restore defaults" } else { "Clear tool" }, dark, mobile).clicked() { *session = Self::new_session(tool); }
+                            if form_style::secondary_button(ui, if design_generator(tool.id) { "Restore defaults" } else { "Clear tool" }, dark, mobile).clicked() { Self::clear_session(session, tool); }
                         });
                     }
                     ui.add_space(if reference::supports(tool.id) { 4.0 } else { 12.0 });
@@ -1823,7 +1941,9 @@ fn design_generator(id: &str) -> bool {
 }
 
 fn initial_input(tool: &Tool) -> &'static str {
-    if design_generator(tool.id) {
+    if tool.id == "cron-helper" {
+        "0 9 * * 1-5"
+    } else if design_generator(tool.id) {
         tool.input_hint
     } else {
         ""
@@ -1986,7 +2106,13 @@ fn standard_result_ui(
 }
 
 fn run_label(id: &str) -> &'static str {
-    if reference::supports(id) {
+    if id == "git-commands" {
+        "Find commands"
+    } else if id == "gitignore-generator" {
+        "Generate .gitignore"
+    } else if id == "cron-helper" {
+        "Calculate next runs"
+    } else if reference::supports(id) {
         "Search references"
     } else if codes::supports(id) {
         "Generate code"
@@ -2005,6 +2131,11 @@ fn sensitive_tool(tool: &Tool) -> bool {
 }
 
 fn input_within_limits(id: &str, input_bytes: usize, parameters: &Parameters) -> bool {
+    if (id == "git-commands" && input_bytes > developer::GIT_QUERY_BYTES)
+        || (id == "gitignore-generator" && input_bytes > developer::CUSTOM_RULE_BYTES)
+    {
+        return false;
+    }
     if reference::supports(id) && input_bytes > 4096 {
         return false;
     }
@@ -2047,7 +2178,11 @@ fn input_limit(id: &str) -> usize {
 }
 
 fn input_limit_message(id: &str) -> &'static str {
-    if reference::supports(id) {
+    if id == "git-commands" {
+        "Git command searches must fit within 1 KiB."
+    } else if id == "gitignore-generator" {
+        "Custom ignore rules must fit within 64 KiB."
+    } else if reference::supports(id) {
         "Reference queries must fit within 4 KiB."
     } else if design_generator(id) {
         "Design input and options must fit within 4 KiB."

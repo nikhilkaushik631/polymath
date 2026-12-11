@@ -198,3 +198,14 @@ existing image and Lightcraft codec dependencies. Independent test images are
 original synthetic fixtures generated with ZXing-C++ 3.2.2; that test encoder is
 not bundled in Polymath. The camera helper is original Polymath code using macOS
 AVFoundation and keeps transient frames local.
+
+### Offline calendar previews
+
+Cron previews use Jiff 0.2.46 and jiff-tzdb 0.1.10 by Andrew Gallant and
+contributors (Unlicense OR MIT). The latter bundles IANA time-zone data version
+2026f; named-zone resolution reads that bundled data. The host discovers its
+local zone through the existing iana-time-zone 0.1.65 dependency (MIT OR
+Apache-2.0). Packaging preserves Jiff's COPYING, UNLICENSE and LICENSE-MIT
+files under `licenses/bundled-dependencies/`. The cron parser, native controls,
+Git command explanations and Gitignore template assemblies are original
+Polymath code; command syntax and template capabilities are documented facts.

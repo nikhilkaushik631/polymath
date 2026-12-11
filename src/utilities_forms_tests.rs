@@ -16,6 +16,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-developer-references.json"),
         include_str!("../docs/testing/utilities-code-generators.json"),
         include_str!("../docs/testing/utilities-qr-scanner.json"),
+        include_str!("../docs/testing/utilities-developer-workflows.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -49,7 +50,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        253,
+        256,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -168,6 +169,33 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             "Run must keep the chosen tool"
         );
         check_fixture_result(&id, &case, &state, output);
+        if matches!(
+            id.as_str(),
+            "git-commands" | "gitignore-generator" | "cron-helper"
+        ) {
+            let actions: &[&str] = match id.as_str() {
+                "git-commands" => &["Copy command"],
+                "gitignore-generator" => &["Copy result", "Save .gitignore"],
+                _ => &["Copy expression"],
+            };
+            for label in actions {
+                visible_control(&mut harness, Role::Button, label);
+                assert!(
+                    !harness
+                        .get_by_role_and_label(Role::Button, label)
+                        .accesskit_node()
+                        .is_disabled(),
+                    "{id}: {label} must be usable after success"
+                );
+            }
+            if id == "gitignore-generator" {
+                let result =
+                    harness.get_by_role_and_label(Role::MultilineTextInput, "Generated .gitignore");
+                assert!(result.accesskit_node().data().is_read_only());
+                assert_eq!(result.value().as_deref(), Some(output));
+            }
+            continue;
+        }
         if id == "qr-scanner" {
             visible_control(&mut harness, Role::Button, "Copy content");
             assert!(

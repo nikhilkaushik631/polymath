@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "signed-candidate-runtime-and-scoped-native-checks-passed",
+  "scope": "Mac development candidate: core, focused host, reviewed UI, runtime and 10 scoped native checks passed. Installed-app delivery, DMG and other-platform acceptance remain separate.",
+  "registry": {
+    "registeredUtilities": 256,
+    "catalogues": 24,
+    "positiveCases": 695,
+    "acceptedInventoryBaseline": 202,
+    "inventoryTotal": 548
+  },
+  "fixtures": {
+    "path": "docs/testing/utilities-developer-workflows.json",
+    "sha256": "181e85648a6329cfa9f87e76a316eb2452761a534e7831eb106d6d7355c1c1c7",
+    "positiveCases": 75,
+    "rejectionCases": 27,
+    "generator": "docs/testing/developer-workflow-goldens.py",
+    "independence": "Literal command/template expectations and independent Python calendar/zoneinfo calculations; not Rust output snapshots"
+  },
+  "core": {
+    "status": "passed",
+    "unitPassed": 253,
+    "integrationPassed": 34,
+    "receipt": "artifacts/developer-workflows-verification/core-final.json",
+    "log": "artifacts/developer-workflows-verification/core-final.log",
+    "finalCorrections": [
+      "Bound the preview by an exact eight-calendar-year end instant.",
+      "Collect globally ordered UTC instants across historical midnight rollbacks, including future occurrences on the prior civil date."
+    ]
+  },
+  "host": {
+    "status": "final-focused-and-reset-checks-passed",
+    "interruptedCargoAttempt": {
+      "status": "failed",
+      "reason": "3 GiB storage reserve reached",
+      "receipt": "artifacts/developer-workflows-verification/host-tests.json",
+      "log": "artifacts/developer-workflows-verification/host-tests.log",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities::ui_tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "reserveBytes": 3221225472,
+      "minimumFreeBytes": 2902237184,
+      "note": "Cargo was stopped when the storage reserve was reached. Running its already-linked executable afterward does not turn this build attempt into a pass."
+    },
+    "baselineDirect": {
+      "status": "passed",
+      "passed": 78,
+      "failed": 0,
+      "ignored": 5,
+      "scope": "Direct execution of the pre-polish linked host test binary; includes all 256 desktop/narrow Utilities form sweeps. This does not validate the final Developer UI polish or packaged runtime.",
+      "receipt": "artifacts/developer-workflows-verification/host-direct.json",
+      "log": "artifacts/developer-workflows-verification/host-direct.log",
+      "sourceSnapshot": "artifacts/developer-workflows-verification/host-initial-source.json",
+      "binary": "../../reader/target/debug/deps/polymath_app-19058b4aca58ad6f",
+      "elapsedSeconds": 422.41
+    },
+    "finalFocused": {
+      "status": "passed",
+      "passed": 12,
+      "ignored": 1,
+      "receipt": "artifacts/developer-workflows-verification/host-corrected.json",
+      "log": "artifacts/developer-workflows-verification/host-corrected.log"
+    },
+    "runtime": {
+      "status": "passed",
+      "passedCases": 695,
+      "uniqueTools": 256,
+      "catalogues": 24,
+      "receipt": "artifacts/developer-workflows-verification/runtime-final/run-8bnyxxeu/report.json",
+      "sha256": "5fe3c6491cf894a0cba064143964acc32800120db3ca55e59c399bda12237085"
+    },
+    "sharedResetRegressions": {
+      "status": "passed",
+      "passed": 7,
+      "receipt": "artifacts/developer-workflows-verification/reset-regressions.json",
+      "log": "artifacts/developer-workflows-verification/reset-regressions.log"
+    },
+    "corrections": [
+      "Trim and stably deduplicate template IDs for checked state and toggling.",
+      "Prevent clearing a busy Developer session and invalidate stale worker generations on all reset paths.",
+      "Keep clean Design defaults non-stale after reset."
+    ],
+    "quickCheck": {
+      "status": "passed",
+      "receipt": "artifacts/developer-workflows-verification/quick-corrected.json"
+    },
+    "precedingRuntime": {
+      "status": "passed",
+      "passedCases": 695,
+      "uniqueTools": 256,
+      "receipt": "artifacts/developer-workflows-verification/runtime/run-236m55_k/report.json",
+      "sha256": "e9eb69593b1a6492cbfccd3d0cce2553cdea7c8ab49143cc0927e7fc1d5a8dfb",
+      "scope": "Before adding iana-time-zone notice files and re-signing; retained historical pass. Final signed hash rerun also passed."
+    }
+  },
+  "visual": {
+    "initialPass": {
+      "captures": 24,
+      "reviewed": 24,
+      "path": "artifacts/developer-workflows-verification/visual-final",
+      "findings": "No blocking layout defect; narrow Git help wrapping and redundant Cron error hint corrected."
+    },
+    "finalPass": {
+      "captures": 24,
+      "status": "passed",
+      "path": "artifacts/developer-workflows-verification/visual-corrected",
+      "reviewed": 24,
+      "individuallyReviewedChanged": 8,
+      "byteIdenticalReusedReviews": 16,
+      "receipt": "artifacts/developer-workflows-verification/visual-corrected/review.json"
+    }
+  },
+  "nativeInputs": {
+    "status": "passed-across-scoped-runs",
+    "passedNamedChecks": [
+      "native-cron-copy-expression",
+      "native-cron-preset-timezone-and-calculate",
+      "native-git-copy-command",
+      "native-git-copy-example",
+      "native-git-search-edit-and-category",
+      "native-gitignore-copy-complete-file",
+      "native-gitignore-reopen-unchanged",
+      "native-gitignore-save-cancel-keeps-state",
+      "native-gitignore-save-exact-byte-integrity",
+      "native-gitignore-template-and-custom-edit"
+    ],
+    "receipt": "artifacts/developer-workflows-verification/native-summary.json",
+    "binarySha256": "5fe3c6491cf894a0cba064143964acc32800120db3ca55e59c399bda12237085",
+    "scope": "10 native behavioral checks across scoped runs on one final signed binary. Earlier all-tool attempts retain their input-driver, dialog, geometry and focus-guard failures. Save and reopen passed in separate app sessions using the same exact synthetic file.",
+    "gitReceipt": "artifacts/developer-workflows-verification/native/run-hd686x4t/report.json",
+    "gitignoreSaveReceipt": "artifacts/developer-workflows-verification/native/run-d3xtrcg4/report.json",
+    "gitignoreReopenReceipt": "artifacts/developer-workflows-verification/native/run-y_x72e4e/report.json",
+    "cronReceipt": "artifacts/developer-workflows-verification/native/run-i1mlkgv7/report.json",
+    "dotfileConfirmation": "Observed macOS warning, exact enabled default Use \u201c.\u201d and one guarded Return after verifying the synthetic destination."
+  },
+  "signedCandidate": {
+    "sha256": "5fe3c6491cf894a0cba064143964acc32800120db3ca55e59c399bda12237085",
+    "version": "0.9.3",
+    "build": "71",
+    "strictDeepSignaturePassed": true,
+    "status": "built-signed-and-verified",
+    "receipt": "artifacts/developer-workflows-verification/signed-candidate.json",
+    "localSigningNotNotarization": true
+  },
+  "dmg": "pending",
+  "limitations": [
+    "No Android or Windows acceptance for this batch.",
+    "Source registration and fixture coverage do not promote the accepted inventory baseline.",
+    "Cron previews a documented dialect; no commands, scheduler or repository mutations.",
+    "Full requested release security audit remains pending."
+  ],
+  "largeMedia": {
+    "status": "passed",
+    "receipt": "artifacts/media-large-native/run-zbnmtj9v/report.json",
+    "sha256": "5fe3c6491cf894a0cba064143964acc32800120db3ca55e59c399bda12237085",
+    "scope": "513 MiB PCM WAV and sparse 5 GiB MP4; app.open/app.preview; muted playback, seek and resume; synthetic files retired, no OS input."
+  },
+  "storage": {
+    "freeAfterBytes": 5473234944,
+    "runtimeReserveBytes": 3221225472,
+    "cleanupReceipts": [
+      "artifacts/developer-workflows-verification/core-test-cleanup.json",
+      "artifacts/developer-workflows-verification/obsolete-host-test-cleanup.json",
+      "artifacts/developer-workflows-verification/reviewed-host-test-cleanup.json",
+      "artifacts/developer-workflows-verification/corrected-host-cleanup.json",
+      "artifacts/developer-workflows-verification/unsigned-app-cleanup.json"
+    ],
+    "retained": "Signed candidate, shared current libraries/engine/dependency cache, installed apps and delivered DMG/APK. APFS clone logical sizes are not physical reclamation claims."
+  }
+}

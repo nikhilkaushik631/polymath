@@ -451,7 +451,10 @@ def main():
             require(state.get("selected") == tool_id and state.get("running") is False
                     and state.get("output") is None and state.get("error") is None,
                     "Fresh form was not prepared without execution")
-            label = "Generate code" if tool_id in CODE_GENERATORS else "Search references" if tool_id in {"ascii-table", "http-status", "http-headers-reference", "mime-lookup"} else "Run tool"
+            label = {"git-commands": "Find commands", "gitignore-generator": "Generate .gitignore",
+                     "cron-helper": "Calculate next runs"}.get(tool_id)
+            if label is None:
+                label = "Generate code" if tool_id in CODE_GENERATORS else "Search references" if tool_id in {"ascii-table", "http-status", "http-headers-reference", "mime-lookup"} else "Run tool"
             detail.update(native.click_run(label))
             report["nativeRunCalls"] += 1
             native.phase = "await-run-result"

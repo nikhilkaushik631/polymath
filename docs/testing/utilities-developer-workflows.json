@@ -1,0 +1,1639 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent command/configuration facts and explicit calendar goldens; no Rust output used.",
+  "provenance": {
+    "generator": "docs/testing/developer-workflow-goldens.py",
+    "generatorSha256": "2336a1d3e9a4f67c03c89b9d5819441ba3eef6240bc3850e7b0f1bd0db993f63",
+    "researchManifestSha256": "984c214dba1443310a4e4a0717df0adc2031726f4d2601057440f50572cd6d61",
+    "calendarMethod": "stdlib datetime/zoneinfo absolute-instant iteration with literal predicates; sparse dates manually specified",
+    "timezoneScope": "2026 US/Lord Howe and 2010 St Johns cross-date rollback; system zoneinfo used independently of Jiff",
+    "acceptance": "Fixtures only; core/native/release verification is separate"
+  },
+  "cases": [
+    {
+      "name": "single command for native Copy smoke",
+      "id": "git-commands",
+      "input": "git status",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/command": "git status",
+          "/rows/0/copyValue": "git status"
+        }
+      }
+    },
+    {
+      "name": "all 38 command capabilities",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 38,
+          "/rows/0/command": "git init",
+          "/rows/1/command": "git clone <url>",
+          "/rows/2/command": "git config --global user.name \"Name\"",
+          "/rows/3/command": "git status",
+          "/rows/4/command": "git add <path>",
+          "/rows/5/command": "git commit -m \"msg\"",
+          "/rows/6/command": "git commit --amend",
+          "/rows/7/command": "git diff",
+          "/rows/8/command": "git log --oneline --graph --decorate",
+          "/rows/9/command": "git show <commit>",
+          "/rows/10/command": "git blame <file>",
+          "/rows/11/command": "git branch",
+          "/rows/12/command": "git switch -c <branch>",
+          "/rows/13/command": "git switch <branch>",
+          "/rows/14/command": "git merge <branch>",
+          "/rows/15/command": "git rebase <branch>",
+          "/rows/16/command": "git rebase -i HEAD~3",
+          "/rows/17/command": "git cherry-pick <commit>",
+          "/rows/18/command": "git fetch",
+          "/rows/19/command": "git pull --rebase",
+          "/rows/20/command": "git push -u origin <branch>",
+          "/rows/21/command": "git push --force-with-lease",
+          "/rows/22/command": "git remote -v",
+          "/rows/23/command": "git stash",
+          "/rows/24/command": "git restore <file>",
+          "/rows/25/command": "git reset --soft HEAD~1",
+          "/rows/26/command": "git reset --hard <commit>",
+          "/rows/27/command": "git revert <commit>",
+          "/rows/28/command": "git reflog",
+          "/rows/29/command": "git clean -fd",
+          "/rows/30/command": "git tag -a v1.2.0 -m \"msg\"",
+          "/rows/31/command": "git bisect start",
+          "/rows/32/command": "git worktree add ../dir <branch>",
+          "/rows/33/command": "git sparse-checkout set <dir>",
+          "/rows/34/command": "git submodule update --init --recursive",
+          "/rows/35/command": "git shortlog -sn",
+          "/rows/36/command": "git grep <pattern>",
+          "/rows/37/command": "git archive -o out.zip HEAD"
+        }
+      }
+    },
+    {
+      "name": "category Start",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Start"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 3,
+          "/rows/0/command": "git init",
+          "/rows/0/category": "Start",
+          "/rows/1/command": "git clone <url>",
+          "/rows/1/category": "Start",
+          "/rows/2/command": "git config --global user.name \"Name\"",
+          "/rows/2/category": "Start"
+        }
+      }
+    },
+    {
+      "name": "category Everyday",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Everyday"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 4,
+          "/rows/0/command": "git status",
+          "/rows/0/category": "Everyday",
+          "/rows/1/command": "git add <path>",
+          "/rows/1/category": "Everyday",
+          "/rows/2/command": "git commit -m \"msg\"",
+          "/rows/2/category": "Everyday",
+          "/rows/3/command": "git commit --amend",
+          "/rows/3/category": "Everyday"
+        }
+      }
+    },
+    {
+      "name": "category Inspect",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Inspect"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 7,
+          "/rows/0/command": "git diff",
+          "/rows/0/category": "Inspect",
+          "/rows/1/command": "git log --oneline --graph --decorate",
+          "/rows/1/category": "Inspect",
+          "/rows/2/command": "git show <commit>",
+          "/rows/2/category": "Inspect",
+          "/rows/3/command": "git blame <file>",
+          "/rows/3/category": "Inspect",
+          "/rows/4/command": "git bisect start",
+          "/rows/4/category": "Inspect",
+          "/rows/5/command": "git shortlog -sn",
+          "/rows/5/category": "Inspect",
+          "/rows/6/command": "git grep <pattern>",
+          "/rows/6/category": "Inspect"
+        }
+      }
+    },
+    {
+      "name": "category Branches",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Branches"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 6,
+          "/rows/0/command": "git branch",
+          "/rows/0/category": "Branches",
+          "/rows/1/command": "git switch -c <branch>",
+          "/rows/1/category": "Branches",
+          "/rows/2/command": "git switch <branch>",
+          "/rows/2/category": "Branches",
+          "/rows/3/command": "git merge <branch>",
+          "/rows/3/category": "Branches",
+          "/rows/4/command": "git rebase <branch>",
+          "/rows/4/category": "Branches",
+          "/rows/5/command": "git cherry-pick <commit>",
+          "/rows/5/category": "Branches"
+        }
+      }
+    },
+    {
+      "name": "category Rewrite",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Rewrite"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 1,
+          "/rows/0/command": "git rebase -i HEAD~3",
+          "/rows/0/category": "Rewrite"
+        }
+      }
+    },
+    {
+      "name": "category Remote",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Remote"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 5,
+          "/rows/0/command": "git fetch",
+          "/rows/0/category": "Remote",
+          "/rows/1/command": "git pull --rebase",
+          "/rows/1/category": "Remote",
+          "/rows/2/command": "git push -u origin <branch>",
+          "/rows/2/category": "Remote",
+          "/rows/3/command": "git push --force-with-lease",
+          "/rows/3/category": "Remote",
+          "/rows/4/command": "git remote -v",
+          "/rows/4/category": "Remote"
+        }
+      }
+    },
+    {
+      "name": "category Save work",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Save work"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 1,
+          "/rows/0/command": "git stash",
+          "/rows/0/category": "Save work"
+        }
+      }
+    },
+    {
+      "name": "category Undo",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Undo"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 6,
+          "/rows/0/command": "git restore <file>",
+          "/rows/0/category": "Undo",
+          "/rows/1/command": "git reset --soft HEAD~1",
+          "/rows/1/category": "Undo",
+          "/rows/2/command": "git reset --hard <commit>",
+          "/rows/2/category": "Undo",
+          "/rows/3/command": "git revert <commit>",
+          "/rows/3/category": "Undo",
+          "/rows/4/command": "git reflog",
+          "/rows/4/category": "Undo",
+          "/rows/5/command": "git clean -fd",
+          "/rows/5/category": "Undo"
+        }
+      }
+    },
+    {
+      "name": "category Release",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Release"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 2,
+          "/rows/0/command": "git tag -a v1.2.0 -m \"msg\"",
+          "/rows/0/category": "Release",
+          "/rows/1/command": "git archive -o out.zip HEAD",
+          "/rows/1/category": "Release"
+        }
+      }
+    },
+    {
+      "name": "category Advanced",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Advanced"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/total": 38,
+          "/count": 3,
+          "/rows/0/command": "git worktree add ../dir <branch>",
+          "/rows/0/category": "Advanced",
+          "/rows/1/command": "git sparse-checkout set <dir>",
+          "/rows/1/category": "Advanced",
+          "/rows/2/command": "git submodule update --init --recursive",
+          "/rows/2/category": "Advanced"
+        }
+      }
+    },
+    {
+      "name": "trimmed case-insensitive command",
+      "id": "git-commands",
+      "input": "  GIT STATUS  ",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 1,
+          "/rows/0/command": "git status",
+          "/rows/0/copyValue": "git status"
+        }
+      }
+    },
+    {
+      "name": "no command matches",
+      "id": "git-commands",
+      "input": "zzzz-no-such-command",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      }
+    },
+    {
+      "name": "category and query intersect",
+      "id": "git-commands",
+      "input": "git status",
+      "parameters": {
+        "category": "Remote"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/count": 0,
+          "/rows": []
+        }
+      }
+    },
+    {
+      "name": "default four templates",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {},
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Node.js\nnode_modules/\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\npnpm-debug.log*\n.pnpm-store/\n.npm/\n.yarn/cache\n.eslintcache\n*.tsbuildinfo\ncoverage/\n.env\n.env*.local\ndist/\n\n# Next.js\n.next/\nout/\nnext-env.d.ts\n.vercel\n*.pem\n\n# macOS\n.DS_Store\n.AppleDouble\n.LSOverride\n._*\n.Spotlight-V100\n.Trashes\n.fseventsd\n\n# VS Code\n.vscode/*\n!.vscode/settings.json\n!.vscode/tasks.json\n!.vscode/launch.json\n!.vscode/extensions.json\n*.code-workspace\n.history/\n"
+      }
+    },
+    {
+      "name": "template node",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "node"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Node.js\nnode_modules/\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\npnpm-debug.log*\n.pnpm-store/\n.npm/\n.yarn/cache\n.eslintcache\n*.tsbuildinfo\ncoverage/\n.env\n.env*.local\ndist/\n"
+      }
+    },
+    {
+      "name": "template nextjs",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "nextjs"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Next.js\n.next/\nout/\nnext-env.d.ts\n.vercel\n*.pem\n"
+      }
+    },
+    {
+      "name": "template react",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "react"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# React (Vite / CRA)\nbuild/\ndist/\ndist-ssr/\n*.local\n"
+      }
+    },
+    {
+      "name": "template python",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "python"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Python\n__pycache__/\n*.py[cod]\n*$py.class\n*.so\n.Python\nbuild/\ndist/\n*.egg-info/\n.eggs/\n.venv/\nvenv/\nenv/\n.pytest_cache/\n.mypy_cache/\n.ruff_cache/\n.coverage\nhtmlcov/\n.ipynb_checkpoints\n.env\n"
+      }
+    },
+    {
+      "name": "template go",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "go"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Go\n*.exe\n*.exe~\n*.dll\n*.so\n*.dylib\n*.test\n*.out\ngo.work\ngo.work.sum\nvendor/\nbin/\n"
+      }
+    },
+    {
+      "name": "template rust",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "rust"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Rust\ntarget/\n**/*.rs.bk\n*.pdb\n"
+      }
+    },
+    {
+      "name": "template java",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "java"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Java / Gradle / Maven\n*.class\n*.jar\n*.war\n*.ear\n*.log\ntarget/\n.gradle/\nbuild/\n!gradle/wrapper/gradle-wrapper.jar\n.mvn/wrapper/maven-wrapper.jar\nhs_err_pid*\n"
+      }
+    },
+    {
+      "name": "template dotnet",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "dotnet"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# .NET\nbin/\nobj/\n*.user\n*.suo\n.vs/\n*.nupkg\nTestResults/\n"
+      }
+    },
+    {
+      "name": "template ruby",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "ruby"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Ruby / Rails\n*.gem\n.bundle/\nvendor/bundle\nlog/*.log\ntmp/\ncoverage/\n.byebug_history\n/storage/*\n/public/assets\n"
+      }
+    },
+    {
+      "name": "template php",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "php"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# PHP / Composer\nvendor/\ncomposer.phar\n.phpunit.result.cache\n.env\n"
+      }
+    },
+    {
+      "name": "template swift",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "swift"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Swift / Xcode\nbuild/\nDerivedData/\n*.xcuserstate\nxcuserdata/\n*.ipa\n*.dSYM.zip\n*.dSYM\n.build/\nPods/\nCarthage/Build/\n"
+      }
+    },
+    {
+      "name": "template android",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "android"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Android\n*.apk\n*.aab\n*.ap_\n.gradle/\nlocal.properties\nbuild/\ncaptures/\n.externalNativeBuild\n.cxx/\n*.keystore\n"
+      }
+    },
+    {
+      "name": "template terraform",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "terraform"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Terraform\n**/.terraform/*\n*.tfstate\n*.tfstate.*\ncrash.log\n*.tfvars\noverride.tf\n.terraformrc\n"
+      }
+    },
+    {
+      "name": "template docker",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "docker"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Docker\n.docker/\ndocker-compose.override.yml\n"
+      }
+    },
+    {
+      "name": "template macos",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "macos"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# macOS\n.DS_Store\n.AppleDouble\n.LSOverride\n._*\n.Spotlight-V100\n.Trashes\n.fseventsd\n"
+      }
+    },
+    {
+      "name": "template windows",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "windows"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Windows\nThumbs.db\nehthumbs.db\nDesktop.ini\n$RECYCLE.BIN/\n*.lnk\n"
+      }
+    },
+    {
+      "name": "template linux",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "linux"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Linux\n*~\n.fuse_hidden*\n.directory\n.Trash-*\n.nfs*\n"
+      }
+    },
+    {
+      "name": "template vscode",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "vscode"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# VS Code\n.vscode/*\n!.vscode/settings.json\n!.vscode/tasks.json\n!.vscode/launch.json\n!.vscode/extensions.json\n*.code-workspace\n.history/\n"
+      }
+    },
+    {
+      "name": "template jetbrains",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "jetbrains"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# JetBrains IDEs\n.idea/\n*.iml\n*.iws\nout/\n.idea_modules/\n"
+      }
+    },
+    {
+      "name": "template vim",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "vim"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Vim / Emacs\n*.swp\n*.swo\nSession.vim\n*~\n\\#*\\#\n.\\#*\n"
+      }
+    },
+    {
+      "name": "empty file",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": ""
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": ""
+      }
+    },
+    {
+      "name": "selection order and template duplicates preserved",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "python,node"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Python\n__pycache__/\n*.py[cod]\n*$py.class\n*.so\n.Python\nbuild/\ndist/\n*.egg-info/\n.eggs/\n.venv/\nvenv/\nenv/\n.pytest_cache/\n.mypy_cache/\n.ruff_cache/\n.coverage\nhtmlcov/\n.ipynb_checkpoints\n.env\n\n# Node.js\nnode_modules/\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\npnpm-debug.log*\n.pnpm-store/\n.npm/\n.yarn/cache\n.eslintcache\n*.tsbuildinfo\ncoverage/\n.env\n.env*.local\ndist/\n"
+      }
+    },
+    {
+      "name": "custom repeated negations and escaped markers",
+      "id": "gitignore-generator",
+      "input": "target/\n!target/keep\ntarget/\n\\#literal\n\\!literal\n",
+      "parameters": {
+        "templates": "rust"
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Rust\ntarget/\n**/*.rs.bk\n*.pdb\n\n# Custom rules\ntarget/\n!target/keep\ntarget/\n\\#literal\n\\!literal\n"
+      }
+    },
+    {
+      "name": "custom significant spaces and missing final LF",
+      "id": "gitignore-generator",
+      "input": "  leading\ntrailing  \nend\\",
+      "parameters": {
+        "templates": ""
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Custom rules\n  leading\ntrailing  \nend\\\n"
+      }
+    },
+    {
+      "name": "custom CRLF and Unicode",
+      "id": "gitignore-generator",
+      "input": "# café\r\n資料/\r\n\r\n!資料/keep.txt\r\n",
+      "parameters": {
+        "templates": ""
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Custom rules\n# café\n資料/\n\n!資料/keep.txt\n"
+      }
+    },
+    {
+      "name": "custom whitespace-only retained",
+      "id": "gitignore-generator",
+      "input": " \t\n",
+      "parameters": {
+        "templates": ""
+      },
+      "expectedExtension": "gitignore",
+      "expected": {
+        "type": "exact",
+        "text": "# Generated by Polymath\n# Review project-specific rules before saving.\n\n# Custom rules\n \t\n"
+      }
+    },
+    {
+      "name": "five-minute sample",
+      "id": "cron-helper",
+      "input": "*/5 * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-12T00:05:00Z",
+          "/nextRuns/1/utc": "2026-12-12T00:10:00Z",
+          "/nextRuns/2/utc": "2026-12-12T00:15:00Z"
+        }
+      }
+    },
+    {
+      "name": "hourly sample",
+      "id": "cron-helper",
+      "input": "0 * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-12T01:00:00Z",
+          "/nextRuns/1/utc": "2026-12-12T02:00:00Z",
+          "/nextRuns/2/utc": "2026-12-12T03:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "weekday sample",
+      "id": "cron-helper",
+      "input": "0 9 * * 1-5",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-14T09:00:00Z",
+          "/nextRuns/1/utc": "2026-12-15T09:00:00Z",
+          "/nextRuns/2/utc": "2026-12-16T09:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Sunday sample",
+      "id": "cron-helper",
+      "input": "30 2 * * 0",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-13T02:30:00Z",
+          "/nextRuns/1/utc": "2026-12-20T02:30:00Z",
+          "/nextRuns/2/utc": "2026-12-27T02:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "six-hour sample",
+      "id": "cron-helper",
+      "input": "0 */6 * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-12T06:00:00Z",
+          "/nextRuns/1/utc": "2026-12-12T12:00:00Z",
+          "/nextRuns/2/utc": "2026-12-12T18:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "bare start step",
+      "id": "cron-helper",
+      "input": "5/15 * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-12T00:05:00Z",
+          "/nextRuns/1/utc": "2026-12-12T00:20:00Z",
+          "/nextRuns/2/utc": "2026-12-12T00:35:00Z"
+        }
+      }
+    },
+    {
+      "name": "named weekday",
+      "id": "cron-helper",
+      "input": "0 9 * * mon",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-14T09:00:00Z",
+          "/nextRuns/1/utc": "2026-12-21T09:00:00Z",
+          "/nextRuns/2/utc": "2026-12-28T09:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Sunday aliases deduplicate",
+      "id": "cron-helper",
+      "input": "0 0 * * 0,7",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-13T00:00:00Z",
+          "/nextRuns/1/utc": "2026-12-20T00:00:00Z",
+          "/nextRuns/2/utc": "2026-12-27T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "day-of-month OR weekday",
+      "id": "cron-helper",
+      "input": "0 0 1 * MON",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-14T00:00:00Z",
+          "/nextRuns/1/utc": "2026-12-21T00:00:00Z",
+          "/nextRuns/2/utc": "2026-12-28T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "stepped day dialect OR",
+      "id": "cron-helper",
+      "input": "0 0 */2 * MON",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-13T00:00:00Z",
+          "/nextRuns/1/utc": "2026-12-14T00:00:00Z",
+          "/nextRuns/2/utc": "2026-12-15T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "question mark wildcard extension",
+      "id": "cron-helper",
+      "input": "? * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-12T00:01:00Z",
+          "/nextRuns/1/utc": "2026-12-12T00:02:00Z",
+          "/nextRuns/2/utc": "2026-12-12T00:03:00Z"
+        }
+      }
+    },
+    {
+      "name": "range and list steps",
+      "id": "cron-helper",
+      "input": "1-5/2,10 * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-12T00:01:00Z",
+          "/nextRuns/1/utc": "2026-12-12T00:03:00Z",
+          "/nextRuns/2/utc": "2026-12-12T00:05:00Z"
+        }
+      }
+    },
+    {
+      "name": "seconds sample",
+      "id": "cron-helper",
+      "input": "*/10 * * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00.500Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-12T00:00:10Z",
+          "/nextRuns/1/utc": "2026-12-12T00:00:20Z",
+          "/nextRuns/2/utc": "2026-12-12T00:00:30Z"
+        }
+      }
+    },
+    {
+      "name": "half-hour local offset",
+      "id": "cron-helper",
+      "input": "0 9 * * 1-5",
+      "parameters": {
+        "start": "2026-12-11T03:30:00Z",
+        "timezone": "Asia/Kolkata",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "Asia/Kolkata",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-14T03:30:00Z",
+          "/nextRuns/1/utc": "2026-12-15T03:30:00Z",
+          "/nextRuns/2/utc": "2026-12-16T03:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "spring forward gap",
+      "id": "cron-helper",
+      "input": "30 2 * * *",
+      "parameters": {
+        "start": "2026-03-07T07:30:00Z",
+        "timezone": "America/New_York",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "America/New_York",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-03-09T06:30:00Z",
+          "/nextRuns/1/utc": "2026-03-10T06:30:00Z",
+          "/nextRuns/2/utc": "2026-03-11T06:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "fall back two distinct instants",
+      "id": "cron-helper",
+      "input": "30 1 * * *",
+      "parameters": {
+        "start": "2026-11-01T04:00:00Z",
+        "timezone": "America/New_York",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "America/New_York",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-11-01T05:30:00Z",
+          "/nextRuns/1/utc": "2026-11-01T06:30:00Z",
+          "/nextRuns/2/utc": "2026-11-02T06:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "half-hour DST repeated time",
+      "id": "cron-helper",
+      "input": "45 1 * * *",
+      "parameters": {
+        "start": "2026-04-04T13:00:00Z",
+        "timezone": "Australia/Lord_Howe",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "Australia/Lord_Howe",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-04-04T14:45:00Z",
+          "/nextRuns/1/utc": "2026-04-04T15:15:00Z",
+          "/nextRuns/2/utc": "2026-04-05T15:15:00Z"
+        }
+      }
+    },
+    {
+      "name": "cross-date rollback before midnight",
+      "id": "cron-helper",
+      "input": "0,30 0,23 * * *",
+      "parameters": {
+        "start": "2010-11-07T01:40:00Z",
+        "timezone": "America/St_Johns",
+        "count": "5"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "America/St_Johns",
+          "/count": 5,
+          "/nextRuns/0/utc": "2010-11-07T02:00:00Z",
+          "/nextRuns/1/utc": "2010-11-07T02:30:00Z",
+          "/nextRuns/2/utc": "2010-11-07T03:00:00Z",
+          "/nextRuns/3/utc": "2010-11-07T03:30:00Z",
+          "/nextRuns/4/utc": "2010-11-07T04:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "cross-date rollback at first midnight",
+      "id": "cron-helper",
+      "input": "0,30 0,23 * * *",
+      "parameters": {
+        "start": "2010-11-07T02:30:00Z",
+        "timezone": "America/St_Johns",
+        "count": "5"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "America/St_Johns",
+          "/count": 5,
+          "/nextRuns/0/utc": "2010-11-07T03:00:00Z",
+          "/nextRuns/1/utc": "2010-11-07T03:30:00Z",
+          "/nextRuns/2/utc": "2010-11-07T04:00:00Z",
+          "/nextRuns/3/utc": "2010-11-08T02:30:00Z",
+          "/nextRuns/4/utc": "2010-11-08T03:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "cross-date rollback late-minute order",
+      "id": "cron-helper",
+      "input": "0,59 0,23 * * *",
+      "parameters": {
+        "start": "2010-11-07T02:29:30Z",
+        "timezone": "America/St_Johns",
+        "count": "5"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "America/St_Johns",
+          "/count": 5,
+          "/nextRuns/0/utc": "2010-11-07T02:30:00Z",
+          "/nextRuns/1/utc": "2010-11-07T03:29:00Z",
+          "/nextRuns/2/utc": "2010-11-07T03:30:00Z",
+          "/nextRuns/3/utc": "2010-11-07T04:29:00Z",
+          "/nextRuns/4/utc": "2010-11-08T02:30:00Z"
+        }
+      }
+    },
+    {
+      "name": "exact eight-year horizon excludes late final day",
+      "id": "cron-helper",
+      "input": "0 23 1 1 *",
+      "parameters": {
+        "start": "2026-01-01T12:00:00Z",
+        "timezone": "UTC",
+        "count": "32"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 8,
+          "/nextRuns/0/utc": "2026-01-01T23:00:00Z",
+          "/nextRuns/1/utc": "2027-01-01T23:00:00Z",
+          "/nextRuns/2/utc": "2028-01-01T23:00:00Z",
+          "/nextRuns/3/utc": "2029-01-01T23:00:00Z",
+          "/nextRuns/4/utc": "2030-01-01T23:00:00Z",
+          "/nextRuns/5/utc": "2031-01-01T23:00:00Z",
+          "/nextRuns/6/utc": "2032-01-01T23:00:00Z",
+          "/nextRuns/7/utc": "2033-01-01T23:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "monthly sample",
+      "id": "cron-helper",
+      "input": "0 0 1 * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2027-01-01T00:00:00Z",
+          "/nextRuns/1/utc": "2027-02-01T00:00:00Z",
+          "/nextRuns/2/utc": "2027-03-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "two month dates sample",
+      "id": "cron-helper",
+      "input": "15 14 1,15 * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "3"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 3,
+          "/nextRuns/0/utc": "2026-12-15T14:15:00Z",
+          "/nextRuns/1/utc": "2027-01-01T14:15:00Z",
+          "/nextRuns/2/utc": "2027-01-15T14:15:00Z"
+        }
+      }
+    },
+    {
+      "name": "named month and leap day",
+      "id": "cron-helper",
+      "input": "0 0 29 FEB *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "2"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 2,
+          "/nextRuns/0/utc": "2028-02-29T00:00:00Z",
+          "/nextRuns/1/utc": "2032-02-29T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "impossible February date",
+      "id": "cron-helper",
+      "input": "0 0 31 2 *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 0,
+          "/nextRuns": []
+        }
+      }
+    },
+    {
+      "name": "macro @hourly",
+      "id": "cron-helper",
+      "input": "@hourly",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2026-12-12T01:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro @daily",
+      "id": "cron-helper",
+      "input": "@daily",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2026-12-13T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro @midnight",
+      "id": "cron-helper",
+      "input": "@midnight",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2026-12-13T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro @weekly",
+      "id": "cron-helper",
+      "input": "@weekly",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2026-12-13T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro @monthly",
+      "id": "cron-helper",
+      "input": "@monthly",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2027-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro @yearly",
+      "id": "cron-helper",
+      "input": "@yearly",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2027-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro @annually",
+      "id": "cron-helper",
+      "input": "@annually",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2027-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "macro @DAILY",
+      "id": "cron-helper",
+      "input": "@DAILY",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC",
+        "count": "1"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/timezone": "UTC",
+          "/count": 1,
+          "/nextRuns/0/utc": "2026-12-13T00:00:00Z"
+        }
+      }
+    }
+  ],
+  "invalidCases": [
+    {
+      "name": "unknown category",
+      "id": "git-commands",
+      "input": "",
+      "parameters": {
+        "category": "Missing"
+      }
+    },
+    {
+      "name": "unknown template",
+      "id": "gitignore-generator",
+      "input": "",
+      "parameters": {
+        "templates": "unknown"
+      }
+    },
+    {
+      "name": "custom NUL",
+      "id": "gitignore-generator",
+      "input": "foo\u0000bar",
+      "parameters": {
+        "templates": ""
+      }
+    },
+    {
+      "name": "invalid expression ''",
+      "id": "cron-helper",
+      "input": "",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '@reboot'",
+      "id": "cron-helper",
+      "input": "@reboot",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '@daily extra'",
+      "id": "cron-helper",
+      "input": "@daily extra",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '* * * *'",
+      "id": "cron-helper",
+      "input": "* * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 0 1 1 * 2027'",
+      "id": "cron-helper",
+      "input": "0 0 0 1 1 * 2027",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '61 * * * *'",
+      "id": "cron-helper",
+      "input": "61 * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 24 * * *'",
+      "id": "cron-helper",
+      "input": "0 24 * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 0 * *'",
+      "id": "cron-helper",
+      "input": "0 0 0 * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 * 13 *'",
+      "id": "cron-helper",
+      "input": "0 0 * 13 *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 * * 8'",
+      "id": "cron-helper",
+      "input": "0 0 * * 8",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '*/0 * * * *'",
+      "id": "cron-helper",
+      "input": "*/0 * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '*/-1 * * * *'",
+      "id": "cron-helper",
+      "input": "*/-1 * * * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 1, * *'",
+      "id": "cron-helper",
+      "input": "0 0 1, * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 * * FRI-MON'",
+      "id": "cron-helper",
+      "input": "0 0 * * FRI-MON",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 L * *'",
+      "id": "cron-helper",
+      "input": "0 0 L * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 15W * *'",
+      "id": "cron-helper",
+      "input": "0 0 15W * *",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 * * MON#2'",
+      "id": "cron-helper",
+      "input": "0 0 * * MON#2",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid expression '0 0 * * * echo'",
+      "id": "cron-helper",
+      "input": "0 0 * * * echo",
+      "parameters": {
+        "start": "2026-12-12T00:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "unknown zone",
+      "id": "cron-helper",
+      "input": "* * * * *",
+      "parameters": {
+        "timezone": "Not/A_Zone",
+        "start": "2026-12-12T00:00:00Z"
+      }
+    },
+    {
+      "name": "missing start",
+      "id": "cron-helper",
+      "input": "* * * * *",
+      "parameters": {
+        "timezone": "UTC"
+      }
+    },
+    {
+      "name": "invalid start",
+      "id": "cron-helper",
+      "input": "* * * * *",
+      "parameters": {
+        "timezone": "UTC",
+        "start": "2026-02-30T00:00:00Z"
+      }
+    },
+    {
+      "name": "start missing offset",
+      "id": "cron-helper",
+      "input": "* * * * *",
+      "parameters": {
+        "timezone": "UTC",
+        "start": "2026-12-12T00:00:00"
+      }
+    },
+    {
+      "name": "count zero",
+      "id": "cron-helper",
+      "input": "* * * * *",
+      "parameters": {
+        "timezone": "UTC",
+        "start": "2026-12-12T00:00:00Z",
+        "count": "0"
+      }
+    },
+    {
+      "name": "count too large",
+      "id": "cron-helper",
+      "input": "* * * * *",
+      "parameters": {
+        "timezone": "UTC",
+        "start": "2026-12-12T00:00:00Z",
+        "count": "33"
+      }
+    }
+  ]
+}

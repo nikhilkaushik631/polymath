@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-12",
+  "status": "reference-controls-and-synthetic-behavior-observed",
+  "purpose": "Capability facts for original native implementation; no copied descriptions, source or visual design",
+  "acceptedBaseline": 202,
+  "inventoryTotal": 548,
+  "browserMethod": {
+    "background": true,
+    "isolatedContext": "polymath-developer-workflow-contract",
+    "realClipboardAccessed": false,
+    "downloadsPerformed": false,
+    "gitCommandsExecuted": false,
+    "pagesClosed": false,
+    "clipboardMethod": "writeText intercepted in memory; no system clipboard mutation",
+    "downloadMethod": "createObjectURL and anchor.click intercepted; no file saved",
+    "cleanup": "Two owned pages closed; browser refused to close its last page, which was navigated to about:blank."
+  },
+  "gitCommands": {
+    "url": "https://jellykit.site/tools/git-commands/",
+    "entries": [
+      {
+        "command": "git init",
+        "category": "START",
+        "example": []
+      },
+      {
+        "command": "git clone <url>",
+        "category": "START",
+        "example": [
+          "git clone git@github.com:org/repo.git"
+        ]
+      },
+      {
+        "command": "git config --global user.name \"Name\"",
+        "category": "START",
+        "example": []
+      },
+      {
+        "command": "git status",
+        "category": "EVERYDAY",
+        "example": []
+      },
+      {
+        "command": "git add <path>",
+        "category": "EVERYDAY",
+        "example": [
+          "git add -p"
+        ]
+      },
+      {
+        "command": "git commit -m \"msg\"",
+        "category": "EVERYDAY",
+        "example": [
+          "git commit -m \"fix: handle empty input\""
+        ]
+      },
+      {
+        "command": "git commit --amend",
+        "category": "EVERYDAY",
+        "example": []
+      },
+      {
+        "command": "git diff",
+        "category": "INSPECT",
+        "example": []
+      },
+      {
+        "command": "git log --oneline --graph --decorate",
+        "category": "INSPECT",
+        "example": []
+      },
+      {
+        "command": "git show <commit>",
+        "category": "INSPECT",
+        "example": []
+      },
+      {
+        "command": "git blame <file>",
+        "category": "INSPECT",
+        "example": [
+          "git blame -L 10,40 src/app.ts"
+        ]
+      },
+      {
+        "command": "git branch",
+        "category": "BRANCHES",
+        "example": []
+      },
+      {
+        "command": "git switch -c <branch>",
+        "category": "BRANCHES",
+        "example": [
+          "git switch -c feature/login"
+        ]
+      },
+      {
+        "command": "git switch <branch>",
+        "category": "BRANCHES",
+        "example": []
+      },
+      {
+        "command": "git merge <branch>",
+        "category": "BRANCHES",
+        "example": []
+      },
+      {
+        "command": "git rebase <branch>",
+        "category": "BRANCHES",
+        "example": []
+      },
+      {
+        "command": "git rebase -i HEAD~3",
+        "category": "REWRITE",
+        "example": []
+      },
+      {
+        "command": "git cherry-pick <commit>",
+        "category": "BRANCHES",
+        "example": []
+      },
+      {
+        "command": "git fetch",
+        "category": "REMOTE",
+        "example": []
+      },
+      {
+        "command": "git pull --rebase",
+        "category": "REMOTE",
+        "example": []
+      },
+      {
+        "command": "git push -u origin <branch>",
+        "category": "REMOTE",
+        "example": []
+      },
+      {
+        "command": "git push --force-with-lease",
+        "category": "REMOTE",
+        "example": []
+      },
+      {
+        "command": "git remote -v",
+        "category": "REMOTE",
+        "example": []
+      },
+      {
+        "command": "git stash",
+        "category": "SAVE WORK",
+        "example": []
+      },
+      {
+        "command": "git restore <file>",
+        "category": "UNDO",
+        "example": []
+      },
+      {
+        "command": "git reset --soft HEAD~1",
+        "category": "UNDO",
+        "example": []
+      },
+      {
+        "command": "git reset --hard <commit>",
+        "category": "UNDO",
+        "example": []
+      },
+      {
+        "command": "git revert <commit>",
+        "category": "UNDO",
+        "example": []
+      },
+      {
+        "command": "git reflog",
+        "category": "UNDO",
+        "example": []
+      },
+      {
+        "command": "git clean -fd",
+        "category": "UNDO",
+        "example": []
+      },
+      {
+        "command": "git tag -a v1.2.0 -m \"msg\"",
+        "category": "RELEASE",
+        "example": []
+      },
+      {
+        "command": "git bisect start",
+        "category": "INSPECT",
+        "example": []
+      },
+      {
+        "command": "git worktree add ../dir <branch>",
+        "category": "ADVANCED",
+        "example": []
+      },
+      {
+        "command": "git sparse-checkout set <dir>",
+        "category": "ADVANCED",
+        "example": []
+      },
+      {
+        "command": "git submodule update --init --recursive",
+        "category": "ADVANCED",
+        "example": []
+      },
+      {
+        "command": "git shortlog -sn",
+        "category": "INSPECT",
+        "example": []
+      },
+      {
+        "command": "git grep <pattern>",
+        "category": "INSPECT",
+        "example": []
+      },
+      {
+        "command": "git archive -o out.zip HEAD",
+        "category": "RELEASE",
+        "example": []
+      }
+    ],
+    "search": "Trimmed case-insensitive contiguous substring of command and description, not categories or example text",
+    "categories": [
+      "All",
+      "Start",
+      "Everyday",
+      "Inspect",
+      "Branches",
+      "Rewrite",
+      "Remote",
+      "Save work",
+      "Undo",
+      "Release",
+      "Advanced"
+    ],
+    "categoryCounts": {
+      "START": 3,
+      "EVERYDAY": 4,
+      "INSPECT": 7,
+      "BRANCHES": 6,
+      "REWRITE": 1,
+      "REMOTE": 5,
+      "SAVE WORK": 1,
+      "UNDO": 6,
+      "RELEASE": 2,
+      "ADVANCED": 3
+    },
+    "copy": "Concrete example where present, otherwise command syntax",
+    "downloadObserved": false,
+    "observations": [
+      {
+        "query": "  stash  ",
+        "commands": [
+          "git stash"
+        ]
+      },
+      {
+        "query": "feature/login",
+        "commands": []
+      },
+      {
+        "query": "undo commit",
+        "commands": []
+      },
+      {
+        "category": "Undo",
+        "count": 6
+      }
+    ]
+  },
+  "gitignore": {
+    "url": "https://jellykit.site/tools/gitignore-generator/",
+    "defaults": [
+      "Node.js",
+      "Next.js",
+      "macOS",
+      "VS Code"
+    ],
+    "templates": [
+      {
+        "name": "Node.js",
+        "rules": [
+          "node_modules/",
+          "npm-debug.log*",
+          "yarn-debug.log*",
+          "yarn-error.log*",
+          "pnpm-debug.log*",
+          ".pnpm-store/",
+          ".npm/",
+          ".yarn/cache",
+          ".eslintcache",
+          "*.tsbuildinfo",
+          "coverage/",
+          ".env",
+          ".env*.local",
+          "dist/"
+        ],
+        "proposedNativeKey": "node"
+      },
+      {
+        "name": "Next.js",
+        "rules": [
+          ".next/",
+          "out/",
+          "next-env.d.ts",
+          ".vercel",
+          "*.pem"
+        ],
+        "proposedNativeKey": "nextjs"
+      },
+      {
+        "name": "React (Vite / CRA)",
+        "rules": [
+          "build/",
+          "dist/",
+          "dist-ssr/",
+          "*.local"
+        ],
+        "proposedNativeKey": "react"
+      },
+      {
+        "name": "Python",
+        "rules": [
+          "__pycache__/",
+          "*.py[cod]",
+          "*$py.class",
+          "*.so",
+          ".Python",
+          "build/",
+          "dist/",
+          "*.egg-info/",
+          ".eggs/",
+          ".venv/",
+          "venv/",
+          "env/",
+          ".pytest_cache/",
+          ".mypy_cache/",
+          ".ruff_cache/",
+          ".coverage",
+          "htmlcov/",
+          ".ipynb_checkpoints",
+          ".env"
+        ],
+        "proposedNativeKey": "python"
+      },
+      {
+        "name": "Go",
+        "rules": [
+          "*.exe",
+          "*.exe~",
+          "*.dll",
+          "*.so",
+          "*.dylib",
+          "*.test",
+          "*.out",
+          "go.work",
+          "go.work.sum",
+          "vendor/",
+          "bin/"
+        ],
+        "proposedNativeKey": "go"
+      },
+      {
+        "name": "Rust",
+        "rules": [
+          "target/",
+          "**/*.rs.bk",
+          "*.pdb"
+        ],
+        "proposedNativeKey": "rust"
+      },
+      {
+        "name": "Java / Gradle / Maven",
+        "rules": [
+          "*.class",
+          "*.jar",
+          "*.war",
+          "*.ear",
+          "*.log",
+          "target/",
+          ".gradle/",
+          "build/",
+          "!gradle/wrapper/gradle-wrapper.jar",
+          ".mvn/wrapper/maven-wrapper.jar",
+          "hs_err_pid*"
+        ],
+        "proposedNativeKey": "java"
+      },
+      {
+        "name": ".NET",
+        "rules": [
+          "bin/",
+          "obj/",
+          "*.user",
+          "*.suo",
+          ".vs/",
+          "*.nupkg",
+          "TestResults/"
+        ],
+        "proposedNativeKey": "dotnet"
+      },
+      {
+        "name": "Ruby / Rails",
+        "rules": [
+          "*.gem",
+          ".bundle/",
+          "vendor/bundle",
+          "log/*.log",
+          "tmp/",
+          "coverage/",
+          ".byebug_history",
+          "/storage/*",
+          "/public/assets"
+        ],
+        "proposedNativeKey": "ruby"
+      },
+      {
+        "name": "PHP / Composer",
+        "rules": [
+          "vendor/",
+          "composer.phar",
+          ".phpunit.result.cache",
+          ".env"
+        ],
+        "proposedNativeKey": "php"
+      },
+      {
+        "name": "Swift / Xcode",
+        "rules": [
+          "build/",
+          "DerivedData/",
+          "*.xcuserstate",
+          "xcuserdata/",
+          "*.ipa",
+          "*.dSYM.zip",
+          "*.dSYM",
+          ".build/",
+          "Pods/",
+          "Carthage/Build/"
+        ],
+        "proposedNativeKey": "swift"
+      },
+      {
+        "name": "Android",
+        "rules": [
+          "*.apk",
+          "*.aab",
+          "*.ap_",
+          ".gradle/",
+          "local.properties",
+          "build/",
+          "captures/",
+          ".externalNativeBuild",
+          ".cxx/",
+          "*.keystore"
+        ],
+        "proposedNativeKey": "android"
+      },
+      {
+        "name": "Terraform",
+        "rules": [
+          "**/.terraform/*",
+          "*.tfstate",
+          "*.tfstate.*",
+          "crash.log",
+          "*.tfvars",
+          "override.tf",
+          ".terraformrc"
+        ],
+        "proposedNativeKey": "terraform"
+      },
+      {
+        "name": "Docker",
+        "rules": [
+          ".docker/",
+          "docker-compose.override.yml"
+        ],
+        "proposedNativeKey": "docker"
+      },
+      {
+        "name": "macOS",
+        "rules": [
+          ".DS_Store",
+          ".AppleDouble",
+          ".LSOverride",
+          "._*",
+          ".Spotlight-V100",
+          ".Trashes",
+          ".fseventsd"
+        ],
+        "proposedNativeKey": "macos"
+      },
+      {
+        "name": "Windows",
+        "rules": [
+          "Thumbs.db",
+          "ehthumbs.db",
+          "Desktop.ini",
+          "$RECYCLE.BIN/",
+          "*.lnk"
+        ],
+        "proposedNativeKey": "windows"
+      },
+      {
+        "name": "Linux",
+        "rules": [
+          "*~",
+          ".fuse_hidden*",
+          ".directory",
+          ".Trash-*",
+          ".nfs*"
+        ],
+        "proposedNativeKey": "linux"
+      },
+      {
+        "name": "VS Code",
+        "rules": [
+          ".vscode/*",
+          "!.vscode/settings.json",
+          "!.vscode/tasks.json",
+          "!.vscode/launch.json",
+          "!.vscode/extensions.json",
+          "*.code-workspace",
+          ".history/"
+        ],
+        "proposedNativeKey": "vscode"
+      },
+      {
+        "name": "JetBrains IDEs",
+        "rules": [
+          ".idea/",
+          "*.iml",
+          "*.iws",
+          "out/",
+          ".idea_modules/"
+        ],
+        "proposedNativeKey": "jetbrains"
+      },
+      {
+        "name": "Vim / Emacs",
+        "rules": [
+          "*.swp",
+          "*.swo",
+          "Session.vim",
+          "*~",
+          "\\#*\\#",
+          ".\\#*"
+        ],
+        "proposedNativeKey": "vim"
+      }
+    ],
+    "defaultKeys": [
+      "node",
+      "nextjs",
+      "macos",
+      "vscode"
+    ],
+    "defaultRuleCount": 33,
+    "templateSearchObserved": false,
+    "selectionOrder": "Insertion order; Python then Node remains Python first",
+    "templateDuplicates": "Reference globally removes identical template rules; native preserves order/duplicates deliberately because negation precedence matters",
+    "customRules": "Reference preserves duplicate lines, appends after templates, normalizes CRLF to LF; trims full block (native preserves significant whitespace)",
+    "copy": "Complete generated text",
+    "download": {
+      "observedFilename": "gitignore",
+      "observedMime": "text/plain;charset=utf-8",
+      "sameBytesAsCopy": true,
+      "nativeFilename": ".gitignore"
+    }
+  },
+  "cron": {
+    "url": "https://jellykit.site/tools/cron-helper/",
+    "defaultExpression": "0 9 * * 1-5",
+    "controls": [
+      "expression input",
+      "Copy expression",
+      "eight example buttons"
+    ],
+    "builderObserved": false,
+    "timezoneSelectorObserved": false,
+    "downloadObserved": false,
+    "referenceTimezone": "Asia/Calcutta",
+    "referenceResultCount": 8,
+    "referenceHorizonYears": 5,
+    "examples": [
+      "*/5 * * * *",
+      "0 * * * *",
+      "0 9 * * 1-5",
+      "30 2 * * 0",
+      "0 0 1 * *",
+      "0 */6 * * *",
+      "15 14 1,15 * *",
+      "@daily"
+    ],
+    "supported": [
+      "five fields",
+      "six leading-seconds fields",
+      "wildcard * or ?",
+      "lists",
+      "ascending ranges",
+      "positive steps including a/n",
+      "case-insensitive month/weekday abbreviations",
+      "Sunday 0 or7"
+    ],
+    "macros": [
+      "@hourly",
+      "@daily",
+      "@midnight",
+      "@weekly",
+      "@monthly",
+      "@yearly",
+      "@annually"
+    ],
+    "rejected": [
+      "@reboot",
+      "L",
+      "W",
+      "#",
+      "7fields",
+      "backwards range",
+      "empty list component",
+      "step0",
+      "out-of-range"
+    ],
+    "observedSpecials": [
+      {
+        "expression": "0 0 31 2 *",
+        "result": "Valid fields, no runs in next five years"
+      },
+      {
+        "expression": "0 0 1 * MON",
+        "result": "First day OR Monday"
+      },
+      {
+        "expression": "0 0 */2 * MON",
+        "result": "Odd month date OR Monday; intentionally differs from Cronie star handling"
+      },
+      {
+        "expression": "5/15 * * * *",
+        "minuteValues": [
+          5,
+          20,
+          35,
+          50
+        ]
+      }
+    ],
+    "nativeExtensions": [
+      "explicit IANA timezone/reference timestamp",
+      "configurable1..32 rows",
+      "eight-year bounded horizon"
+    ],
+    "nativeDaylightPolicy": "Skip nonexistent local times; include both chronological instants of repeated wall times; not physically exercised in reference"
+  },
+  "authoritativeSources": [
+    {
+      "url": "https://git-scm.com/docs",
+      "role": "Official Git command meanings; write original descriptions"
+    },
+    {
+      "url": "https://git-scm.com/docs/gitignore",
+      "role": "Pattern ordering/negation/escaped markers; tracked files unaffected"
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+      "role": "Field ranges, OR day policy, DST gaps/folds; reference wildcard-step dialect differs"
+    },
+    {
+      "url": "https://github.com/github/gitignore/blob/main/LICENSE",
+      "role": "CC0 notice if upstream templates are reused; not copied by research"
+    },
+    {
+      "url": "https://docs.rs/jiff/0.2.46/jiff/tz/struct.TimeZone.html",
+      "role": "Planned local cached timezone API",
+      "webRead": "Tool fetch failed; cached implementation and parent dependency audit establish availability"
+    }
+  ],
+  "dependencies": {
+    "jiff": "0.2.46",
+    "jiff-tzdb": "0.1.10",
+    "ianaVersion": "2026f",
+    "dependencyEvidence": "Parent checked cached tzname.rs VERSION and prepared license notices",
+    "cronParserCached": false,
+    "networkRuntimeRequired": false
+  },
+  "limitations": [
+    "Browser actions are synthetic, not native input acceptance.",
+    "No source script or visual design was copied.",
+    "No repository, shell command, scheduler or system clipboard was accessed.",
+    "Reference DST hardware/local clock transitions were not manipulated.",
+    "Core, native/UI, export and package gates remain separate; accepted202/548 unchanged."
+  ]
+}

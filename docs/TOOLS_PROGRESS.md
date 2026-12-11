@@ -2,6 +2,13 @@
 
 ## Scope and status
 
+The current source adds three [Developer workflows](DEVELOPER_WORKFLOWS.md):
+Git command reference, Gitignore generator and Cron helper. The registry now has
+**256 IDs**, with **695 positive cases in 24 catalogues**. All 695 cases passed
+on the signed development candidate, together with focused native editing, copy,
+save and reopen checks. See the [verification record](testing/developer-workflows-validation.json);
+DMG acceptance remains pending and the accepted baseline stays **202/548**.
+
 The QR scanner is a new source candidate: **253 Utilities IDs, 23 catalogues and
 620 positive cases**. Image, explicit paste and camera controls use a dedicated
 workspace. The signed Mac development candidate passed all 620 runtime cases,
@@ -132,7 +139,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **55 additional tools are registered in source (253 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators and a QR scanner.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **58 additional tools are registered in source (256 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner and three Git/Cron workflows.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -226,13 +233,13 @@ establishes complete cross-platform parity or a delivered installer/APK.
 | implemented, core + scoped Mac passed; acceptance incomplete | 10 | Core tests and one documented Mac case per tool passed, with narrow light/dark form review and outer scrolling; see the [latest-form receipt](testing/utilities-198-native-receipt.json). |
 | implemented, core passed; acceptance incomplete | 188 | Core checks passed. The [earlier representative Mac receipt](testing/utilities-native-receipt.json) and [file-panel receipt](testing/utilities-files-native-receipt.json) cover selected workflows, not all 188 forms. |
 | implemented, focused + scoped Mac passed; acceptance incomplete | 4 | PDF Tools batch: extraction subsets, geometry, fixed date, lossless WebP. Combined-app compilation, 123 focused tests and a full scoped Mac native sequence passed; [broader acceptance and packages remain pending](testing/pdf-tools-batch-validation.md). |
-| implemented source; acceptance pending | 55 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner; registered source, with validation recorded per batch, excluded from the completed baseline. |
+| implemented source; acceptance pending | 58 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner plus three Git/Cron workflows; registered source, with validation recorded per batch, excluded from the completed baseline. |
 | existing capability / unverified | 180 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 111 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 108 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 55 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 38, Calculators 54, Design 29, Security 15 and Business 17 (253 total).
+All 198 baseline IDs and 58 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 41, Calculators 54, Design 29, Security 15 and Business 17 (256 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -253,7 +260,7 @@ registry with their own contracts and fixtures.
 
 ## Implementation order and completion gates
 
-1. **Complete acceptance for the 198-tool baseline and 55 source candidates:** retain the passing core
+1. **Complete acceptance for the 198-tool baseline and 58 source candidates:** retain the passing core
    receipt, shared-UI and representative macOS native receipts; finish remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
    a tested Mac/Windows installer or Android APK.
 2. **Complete native text/data/developer helpers:** add bounded Rust operations
@@ -338,15 +345,15 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **253 Utilities source registrations**, including 55 candidates.
-It does not increase the completed 202/548 baseline. The 295 IDs outside Utilities
+This table counts the **256 Utilities source registrations**, including 58 candidates.
+It does not increase the completed 202/548 baseline. The 292 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
 | --- | ---: | ---: | ---: | --- |
 | Text | 61 | 53 | 8 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
-| Developer | 91 | 66 | 25 | Utilities / Reader |
+| Developer | 91 | 69 | 22 | Utilities / Reader |
 | Utilities | 79 | 63 | 16 | Utilities |
 | Design | 33 | 22 | 11 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
@@ -356,7 +363,7 @@ include the four validated PDF tools and other existing editor capabilities.
 | Files | 12 | 0 | 12 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **253** | **295** | |
+| **Total** | **548** | **256** | **292** | |
 
 ## Per-tool ledger
 
@@ -475,7 +482,7 @@ in this pass.
 | chmod Calculator<br>`chmod-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Code to Image<br>`code-to-image` | Utilities | planned | No standalone Code to Image workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Conventional Commit Builder<br>`conventional-commit` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| Cron Expression Helper<br>`cron-helper` | Utilities | planned | No standalone Cron Expression Helper workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Cron Expression Helper<br>`cron-helper` | Utilities / Developer | implemented source; acceptance pending | [Native workflow guide](DEVELOPER_WORKFLOWS.md), [behavior contract](testing/developer-workflow-contract.md), and [independent fixtures](testing/utilities-developer-workflows.json). Core, reviewed UI and scoped signed-candidate native checks passed; [verification](testing/developer-workflows-validation.json). Final DMG acceptance pending. |
 | CSS Formatter<br>`css-formatter` | Utilities | planned | No standalone CSS Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | CSS Minifier<br>`css-minifier` | Utilities | planned | No standalone CSS Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | CSS Playground<br>`css-playground` | Utilities | planned | No standalone CSS Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
@@ -485,9 +492,9 @@ in this pass.
 | Diff Checker<br>`diff-checker` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/tools/compare.rs); Writer compares documents or supplied revised plain text and creates revisions; no arbitrary-code/JSON side-by-side diff utility. Markdown source semantics are not preserved by rich-document comparison. |
 | fetch() Code Generator<br>`fetch-generator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
 | Git Branch Name Generator<br>`git-branch-name` | Utilities | implemented, core + scoped Mac passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_extra.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
-| Git Command Reference<br>`git-commands` | Utilities | planned | No standalone Git Command Reference workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Git Command Reference<br>`git-commands` | Utilities / Developer | implemented source; acceptance pending | [Native workflow guide](DEVELOPER_WORKFLOWS.md), [behavior contract](testing/developer-workflow-contract.md), and [independent fixtures](testing/utilities-developer-workflows.json). Core, reviewed UI and scoped signed-candidate native checks passed; [verification](testing/developer-workflows-validation.json). Final DMG acceptance pending. |
 | GitHub URL Parser<br>`github-url-parser` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
-| Gitignore Generator<br>`gitignore-generator` | Utilities | planned | No standalone Gitignore Generator workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| Gitignore Generator<br>`gitignore-generator` | Utilities / Developer | implemented source; acceptance pending | [Native workflow guide](DEVELOPER_WORKFLOWS.md), [behavior contract](testing/developer-workflow-contract.md), and [independent fixtures](testing/utilities-developer-workflows.json). Core, reviewed UI and scoped signed-candidate native checks passed; [verification](testing/developer-workflows-validation.json). Final DMG acceptance pending. |
 | Hash Generator<br>`hash-generator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Hex Decoder<br>`hex-decoder` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Hex Encoder<br>`hex-encoder` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |

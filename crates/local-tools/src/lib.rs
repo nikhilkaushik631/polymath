@@ -9,6 +9,7 @@ mod data;
 mod design_generators;
 mod developer;
 mod developer_references;
+mod developer_workflows;
 pub mod documents;
 mod everyday_helpers;
 mod everyday_numbers;
@@ -31,6 +32,10 @@ mod xml;
 
 pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
 pub use developer_references::{MAX_MIME_PREFIX_BYTES, inspect_mime_bytes};
+pub use developer_workflows::{
+    GitignoreTemplate, cron_current_utc, gitignore_templates, supported_timezone_ids,
+    validate_cron_timezone,
+};
 pub use qr_scanner::{
     MAX_SCAN_BYTES, MAX_SCAN_CODES, MAX_SCAN_EDGE, MAX_SCAN_PIXELS, SCAN_PREVIEW_EDGE,
     ScanDiagnostic, ScanImage, ScanPoint, ScanResult, ScanSegment, ScannedCode, scan_gray,
@@ -131,6 +136,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(markdown_links::TOOLS)
         .chain(social::TOOLS)
         .chain(developer_references::TOOLS)
+        .chain(developer_workflows::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -210,6 +216,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         qr_scanner::run(id, input, params)
     } else if code_generators::TOOLS.iter().any(|t| t.id == id) {
         code_generators::run(id, input, params)
+    } else if developer_workflows::TOOLS.iter().any(|t| t.id == id) {
+        developer_workflows::run(id, input, params)
     } else if developer_references::TOOLS.iter().any(|t| t.id == id) {
         developer_references::run(id, input, params)
     } else {

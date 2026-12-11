@@ -42,8 +42,8 @@ tracks core checks, first-result visibility, scoped native actions and release g
 
 ## Availability and rollout
 
-The current egui source registers **253 native Rust utilities**. The detailed
-catalogue below records the 198-tool acceptance baseline; 55 additional
+The current egui source registers **256 native Rust utilities**. The detailed
+catalogue below records the 198-tool acceptance baseline; 58 additional
 source candidates are listed separately below, as of 11 December 2026. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
@@ -54,13 +54,13 @@ sensitive-copy metadata and whole-host save/reopen checks also passed. Native Ut
 The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 253 source tool IDs match the 548-item reference inventory: **295 IDs remain outside
+All 256 source tool IDs match the 548-item reference inventory: **292 IDs remain outside
 this registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
 cover some of those tasks; a task needs its own implementation and validation
 before it counts in this catalogue.
 
-The following tables describe the **198-tool baseline**, before the 55 candidates.
+The following tables describe the **198-tool baseline**, before the 58 candidates.
 
 | Registry group | Baseline implementations |
 | --- | ---: |
@@ -73,7 +73,7 @@ The following tables describe the **198-tool baseline**, before the 55 candidate
 | Business | 10 |
 | **Total** | **198** |
 
-The inventory IDs outside the **current 253-tool source registry**, grouped by
+The inventory IDs outside the **current 256-tool source registry**, grouped by
 their original primary category, are:
 
 | Category | Not in this registry |
@@ -81,7 +81,7 @@ their original primary category, are:
 | Business | 10 |
 | Data | 4 |
 | Design | 11 |
-| Developer | 25 |
+| Developer | 22 |
 | Files | 12 |
 | Images | 86 |
 | Media | 40 |
@@ -90,9 +90,9 @@ their original primary category, are:
 | Social | 13 |
 | Text | 8 |
 | Utilities | 16 |
-| **Total** | **295** |
+| **Total** | **292** |
 
-### Additional source candidates (55)
+### Additional source candidates (58)
 
 These use the existing Utilities workspace; no new installer or completed count
 is claimed. Design previews use local generated content and CSS. Text codecs
@@ -111,8 +111,9 @@ and Business calculators use bounded Rust operations without a runtime download.
 | Design (6) | QR Code Generator; WiFi QR Code; Contact QR Code; Barcode Generator; EAN-13 Barcode; UPC-A Barcode | Dedicated native previews and SVG/PNG exports; eight QR payload modes and five linear formats. [Guide](CODE_GENERATORS.md) and [contract](testing/code-generators-contract.md). Core/image checks and native/package gates are tracked separately. |
 | Developer (4) | ASCII Table, HTTP Status Codes, HTTP Headers Reference, MIME Type Lookup | Native structured references with independent query/byte-signature checks. MIME inspection reads a bounded prefix and never trusts filename hints as content detection. [User guide](DEVELOPER_REFERENCES.md); [contract and evidence scope](testing/developer-reference-contract.md). |
 | Text (4) | Caption Formatter; Line Break Formatter; Hashtag Formatter; Thread Splitter | Registered source candidates; [70 positive/14 negative fixtures](testing/utilities-social-tools.json) and 19 Social unit tests passed within the 209-unit/15-integration core run. Host checks passed 86 tests with two ignored, including all 242 desktop/narrow forms. Three final focused workflow/visibility checks passed using the recovered test executable after a Cargo storage-guard interruption, not a Cargo pass. [Final GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images; the thread preview and singular post count are corrected. Mac development build/quick check, all 513 runtime fixtures and six scoped native Run clicks passed. Release/DMG/audit and broader native editing/file-panel acceptance remain pending. [Contracts](testing/social-tools-contract.md); [batch evidence](testing/utilities-social-validation.json). Caption/line-break share one engine; thread modes have explicit counting limits rather than blanket publishing compatibility. |
+| Developer (3) | Git Command Reference, Gitignore Generator, Cron Expression Helper | Dedicated source workflows: 38 commands, 20 templates, five/six-field cron with bundled IANA zones. [Guide](DEVELOPER_WORKFLOWS.md), [contract](testing/developer-workflow-contract.md) and [75 positive/27 rejection fixtures](testing/utilities-developer-workflows.json). [Signed-candidate runtime and scoped native checks](testing/developer-workflows-validation.json) passed; final DMG acceptance pending. |
 
-Current source fixtures comprise **23 catalogues, 620 positive cases and 253 IDs**.
+Current source fixtures comprise **24 catalogues, 695 positive cases and 256 IDs**.
 The four new social-text forms retain local import, explicit Run and complete result
 copy/save. Thread results expose per-post copy and counts; Threads/Bluesky modes
 follow composer graphemes, while X, Mastodon and SMS use their declared weighted
@@ -311,8 +312,8 @@ Earlier font-failure receipts remain available. The [219-tool Mac debug build](t
 and quick verification passed; native acceptance and package delivery remain
 pending.
 
-Current source group totals are Text 71, Data 29, Developer 38, Calculators 54,
-Design 29, Security 15 and Business 17: **253**. The acceptance baseline remains
+Current source group totals are Text 71, Data 29, Developer 41, Calculators 54,
+Design 29, Security 15 and Business 17: **256**. The acceptance baseline remains
 198 Utilities plus four separately validated PDF Tools operations (**202/548**).
 The 296 IDs outside Utilities include those PDF workflows; this is not a count
 of tasks with no implementation anywhere in Polymath.

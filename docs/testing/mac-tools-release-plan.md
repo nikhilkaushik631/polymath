@@ -7,8 +7,8 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **253 Utilities**,
-including **55 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **256 Utilities**,
+including **58 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
@@ -16,7 +16,16 @@ No registration or headless pass alone promotes a tool to packaged acceptance.
 
 The QR/barcode batch adds six source routes with eight QR modes and five barcode
 formats; [contract](code-generators-contract.md). The current fixture corpus has
-23 sets, 620 positive cases and 253 IDs. Final package acceptance remains pending.
+24 sets, 695 positive cases and 256 IDs, including the Git/Cron workflow batch.
+Final package acceptance remains pending.
+
+The [Developer workflow receipt](developer-workflows-validation.json) records
+253 core unit and 34 integration tests, 12 final Developer UI tests, seven reset
+regressions, 24 reviewed GPU states, all 695 runtime cases and 10 scoped native
+checks on the signed development candidate. Gitignore saving and reopening were
+verified in separate app sessions; earlier harness and focus-guard failures are
+retained. The same final binary passed the large audio/video regression.
+Installed apps, DMG delivery and the full release audit remain pending.
 
 The [QR scanner candidate receipt](qr-scanner-validation.json) records all 620
 passing runtime cases on the signed development bundle, native PNG import, exact

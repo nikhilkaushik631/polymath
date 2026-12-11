@@ -19,7 +19,7 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings **253 registered native Rust operations** into the shared app.
+Utilities brings **256 registered native Rust operations** into the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
 design, security and privacy, and business arithmetic. Its tool-library overview
 has readable category cards, brief summaries and registry-derived counts. A
@@ -37,9 +37,16 @@ switching tools, with confirmation before reset or replacement. Only favorites
 and recent tool IDs enter preferences; inputs, outputs and secrets do not.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**. Fifty-five additional Utilities are registered source candidates.
-The current fixture corpus contains **23 catalogues, 620 positive cases and
-253 IDs**; registration and fixture coverage do not establish packaged acceptance.
+(202/548)**. Fifty-eight additional Utilities are registered source candidates.
+The current fixture corpus contains **24 catalogues, 695 positive cases and
+256 IDs**; registration and fixture coverage do not establish packaged acceptance.
+
+The [Developer workflows](docs/DEVELOPER_WORKFLOWS.md) add a categorized Git
+command reference, a 20-template Gitignore generator and a Cron calendar preview.
+Copy acts on the displayed command, example, ignore file or expression. Saved
+ignore files use a chosen destination; no repository or scheduler is changed.
+Cron uses bundled timezone data and preserves explicit reference instants.
+Native and package verification are tracked separately from source registration.
 
 Six [QR and barcode generators](docs/CODE_GENERATORS.md) live under Utilities →
 Design. Eight QR modes encode links, text, WiFi, email, phone, SMS, contacts and
@@ -62,7 +69,7 @@ belongs to that earlier development candidate.
 ### Earlier Utilities verification snapshots
 
 The following counts and checks describe their recorded batches, not the current
-253-tool registry or a newly delivered installer. Later source changes require
+256-tool registry or a newly delivered installer. Later source changes require
 their own validation.
 
 The preceding four-helper batch provides calendar age, English currency wording with Indian
