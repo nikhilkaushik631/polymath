@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "status": "scoped_checks_and_visual_review_passed_current_native_build_deferred_by_storage",
+  "status": "component_visual_and_current_native_workflows_passed_release_pending",
   "ids": [
     "gif-frames",
     "gif-maker-media",
@@ -250,20 +250,23 @@
     "sourceHashesMatchedCurrent": true
   },
   "macBuild": {
-    "path": "artifacts/gif-lld-build/run-ungm4a60/report.json",
-    "sha256": "eacf5da4e2db49be94b281b44373e4d3ef32cee6175cd8433586a608dd545e9e",
-    "status": "deferred_before_cargo_started",
-    "reason": "Need 6 GiB free before the stripped executable link",
-    "freeBytesAtPreflight": 4589273088,
-    "minimumFreeBytes": 6442450944,
-    "reserveBytes": 3221225472,
-    "previousWorkingDebugBinaryPreserved": true
+    "report": "artifacts/media-large-build/run-6in7mji_/report.json",
+    "sha256": "ba15385c5bd5bd9459b67e36afaec22c08cfe6e396b6a7762292c843e569040e",
+    "status": "passed_debug_build",
+    "binary": {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+      "sha256": "0dceac036a4670a692093dcccbcb570d3b64c3f25acc5f9ec2dae5422f6b0f59",
+      "bytes": 751776480
+    }
   },
   "native": {
-    "status": "not_run_for_36_tool_candidate",
-    "reason": "No current full executable: the guarded build preflight stopped before Cargo. The previous 33-tool binary is not current GIF evidence.",
-    "plannedWorkflows": 36,
-    "physicalInputAndAudibility": false
+    "report": "artifacts/media-tools-native/run-qt8lur15/report.json",
+    "sha256": "915eb76e1d801fd9e3ab2011bc720dace2eae806c378d00acd5656789bf24160",
+    "status": "passed_host_workflows_visual_not_run",
+    "registeredTools": 36,
+    "workflowChecks": 36,
+    "visualRequested": false,
+    "binarySha256": "0dceac036a4670a692093dcccbcb570d3b64c3f25acc5f9ec2dae5422f6b0f59"
   },
   "packagingNotices": {
     "path": "artifacts/gif-notices/run-n497c5a9/report.json",
@@ -298,9 +301,40 @@
     "note": "APFS may share physical blocks already; logical bytes retired/deduplicated are not a guarantee of physical space reclaimed."
   },
   "remaining": [
-    "Build the current full Mac executable when the storage guard permits; run 36 authenticated host workflows and foreground visual review.",
+    "Foreground native visual review and physical input/listening; current debug build and all 36 authenticated Media workflows passed.",
     "Physical mouse/keyboard/picker/listening acceptance; Reader currently shows GIFs as still images.",
     "Final signed DMG and security audit; Android is outside this Mac-first pass.",
     "Complete all 548 inventory IDs; accepted baseline remains 202."
-  ]
+  ],
+  "priorStorageBlockedBuild": {
+    "path": "artifacts/gif-lld-build/run-ungm4a60/report.json",
+    "sha256": "eacf5da4e2db49be94b281b44373e4d3ef32cee6175cd8433586a608dd545e9e",
+    "status": "deferred_before_cargo_started",
+    "reason": "Need 6 GiB free before the stripped executable link",
+    "freeBytesAtPreflight": 4589273088,
+    "minimumFreeBytes": 6442450944,
+    "reserveBytes": 3221225472,
+    "previousWorkingDebugBinaryPreserved": true
+  },
+  "developmentBundle": {
+    "report": "artifacts/media-large-bundle/run-e3lqbg4e/report.json",
+    "sha256": "1fe417e7d1c46c03c1db1c061a2d0675f3d81987401261c4f29fcf5dc2db81a0",
+    "status": "passed_signed_development_candidate",
+    "candidate": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+    "profile": "unoptimized Mac development candidate; not a release DMG",
+    "freeBefore": 5740630016,
+    "inputBinarySha256": "0dceac036a4670a692093dcccbcb570d3b64c3f25acc5f9ec2dae5422f6b0f59",
+    "scriptSha256": "a27303f74312b966d31e6ce12e9b0453122d266e60f8a2d2bd75f48e6cfe2cb1",
+    "exitCode": 0,
+    "sourceBinaryUnchanged": true,
+    "candidateBinarySha256": "9a6ba8bbbc739c1047e942885b3389b30f4095f3e716561791b02632f093ae7c",
+    "logicalBytes": 1538692742,
+    "seconds": 26.48,
+    "freeAfter": 4911026176
+  },
+  "currentSourceSnapshot": {
+    "report": "upstream/verification.json",
+    "sha256": "4b2e46b4d42648c5473c28f0192443e5aed61e7e6c4a460fd6389ce7e3ef0196",
+    "manifestSha256": "7d98c95ae037a970736cda5d7958c3148b2d40067b3d202e48170f1d62ab6eab"
+  }
 }

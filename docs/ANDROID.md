@@ -233,11 +233,37 @@ Only run the tools bootstrap if the local toolchain is missing. Cargo shares
 time. See the platform guide for signature and 16 KB alignment checks.
 
 Android Studio is optional; the command-line SDK/NDK and Gradle build this app.
-For actual Android UI checks, an ARM64 API 35 AOSP emulator is now installed
-locally (emulator 37.3.10, system-image revision 2). Its hardware-acceleration
-check passed; **focused 0.8.9 runtime checks are recorded** above. Emulator
-tools and images occupy approximately 2.9 GiB before guest data. Keep AVD data
-under `.toolchains`, and stop Cargo before booting the emulator on this 8 GB Mac.
+The ARM64 API 35 AOSP emulator used for the recorded runtime checks was retired
+on 2026-12-11 to make room for Mac development. Only its emulator package, system
+image and disposable synthetic test device were removed. SDK/NDK, Gradle, APKs,
+test fixtures and validation receipts remain. Device configuration was archived;
+the generated virtual disk was **not** backed up. Free space rose from 2.36 to
+6.70 GiB during cleanup; this is an observed filesystem change, not a fixed
+package-size estimate. See the local receipt at
+`artifacts/emulator-retirement/run-m63vkjpj/report.json`.
+
+To recreate the test device when Android testing resumes, run from this checkout
+(allow at least 5 GiB for these packages and guest data, beyond build headroom):
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME="$PWD/.toolchains/android-sdk"
+export ANDROID_USER_HOME="$PWD/.toolchains/android-user"
+export ANDROID_AVD_HOME="$PWD/.toolchains/android-avd"
+mkdir -p "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME"
+"$ANDROID_HOME/cmdline-tools/12.0/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+  emulator 'system-images;android-35;default;arm64-v8a'
+"$ANDROID_HOME/cmdline-tools/12.0/bin/avdmanager" create avd \
+  --name polymath-api35 --package 'system-images;android-35;default;arm64-v8a' \
+  --path "$ANDROID_AVD_HOME/polymath-api35.avd"
+"$ANDROID_HOME/emulator/emulator" -avd polymath-api35 -no-snapshot
+```
+
+Answer “no” to a custom hardware profile unless needed. Stop Cargo before booting
+the emulator on this 8 GB Mac. The previous emulator was 37.3.10 with system-image
+revision 2; SDK Manager may install newer versions, so record and revalidate them.
+Reinstall the saved APK and reseed fixtures with the helper below; prior guest
+state is not restored. Keep all future AVD data under `.toolchains`.
 
 `tests/android_portrait_smoke.py` installs the exact candidate on an explicitly
 named ARM64 emulator and seeds original PDF, EPUB, text, office, image and video

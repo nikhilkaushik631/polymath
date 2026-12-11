@@ -102,8 +102,11 @@ The [original contract](testing/gif-tools-contract-draft.md) records formats,
 limits and unresolved capability research. [Validation](testing/gif-tools-validation.json)
 records 90 component tests, 417 independent output cases, 486 reviewed states,
 33 codec tests and production/test Clippy checks, plus quick verification.
-The current full app build was deferred before Cargo at the free-space guard;
-36 host workflows, native input and package acceptance remain pending.
+The current Mac debug build and all 36 authenticated host workflows now pass.
+A signed development bundle is available at `dist/Polymath.app`. Foreground native
+input/listening and release DMG acceptance remain pending; see the
+[large-media validation](testing/media-large-files-validation.json) for exact build
+and bundle evidence.
 
 To rerun locally with the current cached dependencies, use
 `python3 tests/media_tools_component.py --capture` for all Media checks, or

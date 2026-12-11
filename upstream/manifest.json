@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-11T14:46:27.101037+00:00",
+  "generated_utc": "2026-12-11T15:40:45.238002+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -3063,8 +3063,8 @@
       "revision": "62b8306b698c32e449de443e35c8223c6b579365",
       "patch": {
         "path": "patches/slides.patch",
-        "sha256": "8b79f533789a3eddf731450462daf8300acec0386bc0e08e4d4459bf8007cb87",
-        "bytes": 144616
+        "sha256": "d5c9136a804330fa2dd739e9591ed74a234117cb9af6f67fe215b018d46efa70",
+        "bytes": 207287
       },
       "overlay": [
         {
@@ -3208,6 +3208,20 @@
           "bytes": 3801
         },
         {
+          "path": "crates/media/src/source.rs",
+          "source": "overlays/slides/crates/media/src/source.rs",
+          "mode": "100644",
+          "sha256": "6853764063c3d4a7240339f2e99eaac4e89612fd86039735d9ed3f5be187efbb",
+          "bytes": 4999
+        },
+        {
+          "path": "crates/media/tests/it/file_source.rs",
+          "source": "overlays/slides/crates/media/tests/it/file_source.rs",
+          "mode": "100644",
+          "sha256": "71516cc4d136f78cd7274db716c15283242df524c28d13e80b056b8d06310616",
+          "bytes": 5524
+        },
+        {
           "path": "crates/ui-egui/src/local_folders.rs",
           "source": "overlays/slides/crates/ui-egui/src/local_folders.rs",
           "mode": "100644",
@@ -3276,8 +3290,8 @@
           "path": "Cargo.toml",
           "state": "modified",
           "mode": "100644",
-          "sha256": "2c297dc9301f02c7f6f4c8829517cdc41b123480a2627877ff4490e6605fd4a0",
-          "bytes": 7734
+          "sha256": "15a57206d7d7708b238eae9ccc994d001890f76f63a80049c2b2699ad53dba72",
+          "bytes": 7751
         },
         {
           "path": "DESIGN.md",
@@ -3605,25 +3619,81 @@
           "bytes": 25013
         },
         {
+          "path": "crates/media/src/audio.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "4b2c3b7e99fc8041416946a6c92462b8df15d621dfdc3b8d9a37debba3b76256",
+          "bytes": 37024
+        },
+        {
+          "path": "crates/media/src/feed.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "5bd9af758033009db84bbf18d0cdf35061c7a71ffd59326541520638afe7d3f2",
+          "bytes": 9166
+        },
+        {
           "path": "crates/media/src/lib.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "774927aa6459a17110b9fa30bf7eb89353328de1d9d73cf77b65acaceb8db980",
-          "bytes": 5718
+          "sha256": "ff2a8e773327d3440c864c23da3e22ec769c0ebcdbc8e8ef0e6f0352c5e9c435",
+          "bytes": 5789
+        },
+        {
+          "path": "crates/media/src/mp4guard.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "1d7e8a181b29fb5a258071c7bacdd7f43b9605e8f80913db65b22e2f67b9f053",
+          "bytes": 11751
         },
         {
           "path": "crates/media/src/player.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "9e3a80a6de57298895b79f114d5e9c4e00fe4c28e61c74a4e810efa456520f6f",
-          "bytes": 19904
+          "sha256": "bca0818af9a60e835dabb85a413e4ecef12f8f27ede0412bcde4ca87547a4f53",
+          "bytes": 26870
+        },
+        {
+          "path": "crates/media/src/player/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "241fdfbdd0b49176cd146a13b310d6ca58803a5683f61d5c3da77c395e811d6b",
+          "bytes": 19993
         },
         {
           "path": "crates/media/src/probe.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "1315f0b8dc5d28e6ba2f72c08f0358ea8f8f4b66f84b87c6ae6aa359866becf1",
-          "bytes": 11935
+          "sha256": "469e888ac2dd95d27bf9ecff42e43f89b70af6b5b51a3e0b38079ff88ac3cedb",
+          "bytes": 12627
+        },
+        {
+          "path": "crates/media/src/source.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "6853764063c3d4a7240339f2e99eaac4e89612fd86039735d9ed3f5be187efbb",
+          "bytes": 4999
+        },
+        {
+          "path": "crates/media/src/video.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e040b0f05f541f7d569a81a2eddcd06384ee2921ab2afc4e53c64c7e4a8d3ea3",
+          "bytes": 19588
+        },
+        {
+          "path": "crates/media/tests/it/file_source.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "71516cc4d136f78cd7274db716c15283242df524c28d13e80b056b8d06310616",
+          "bytes": 5524
+        },
+        {
+          "path": "crates/media/tests/it/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "665c452240e3d83e9b94650992f4738b663334c18ea2703412d5891b26a9d747",
+          "bytes": 66
         },
         {
           "path": "crates/model/src/lib.rs",
@@ -3970,7 +4040,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "eedcec91d38fbe7a4d6cd61f1641749c7647da4c"
+      "result_tree": "3010910c8a94efed0f685070dba0f52a0a5c73b4"
     },
     {
       "path": "lightcraft",
@@ -4594,8 +4664,8 @@
       "revision": "0b8bbaf4c842da2d47de7b3fddd7170ba6115541",
       "patch": {
         "path": "patches/framework-craft-libs.patch",
-        "sha256": "e7b5d7638480293e13d9ea39a1bd76f6c758222d328fdaa4666797236b7209bf",
-        "bytes": 44037
+        "sha256": "8b8409cdca7db6f041709be551b3cebf099ba3c145f4290794241dbfa8201217",
+        "bytes": 52109
       },
       "overlay": [
         {
@@ -4607,6 +4677,27 @@
         }
       ],
       "changes": [
+        {
+          "path": "crates/audio/src/read/mod.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b474e0e7eb2b6bb2b79c41e5946551d4ad2548c61ccb62d18b8d5d031580097c",
+          "bytes": 26462
+        },
+        {
+          "path": "crates/audio/src/read/native.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "a20aef3d018ea51ea31db4f17b54d1ff3518d9b4589287f44581b0375b6c8c2f",
+          "bytes": 75197
+        },
+        {
+          "path": "crates/audio/src/track.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "143ef97a8a9f0473c9e3e78b0abd55da197c2967aed7ff4661841bb320b2cde6",
+          "bytes": 58948
+        },
         {
           "path": "crates/gif/src/frames.rs",
           "state": "modified",
@@ -4707,7 +4798,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "9b4ce90fcf23f556c56e90ea5449d563d26052cc"
+      "result_tree": "5fb636f45f15a891f90130ddfaab6ceeae26704e"
     },
     {
       "path": "framework/craft-libs-legacy",

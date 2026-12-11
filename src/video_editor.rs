@@ -689,7 +689,11 @@ impl VideoEditor {
             return Err("Move the playhead inside the selected segment, at least 0.25 seconds from either edge.".into());
         }
         if let Some(id) = self.selected_audio {
-            let index = self.audios.iter().position(|track| track.id == id).unwrap();
+            let index = self
+                .audios
+                .iter()
+                .position(|track| track.id == id)
+                .ok_or_else(|| "Select an audio segment to split.".to_string())?;
             let offset = self.playhead - self.audios[index].start;
             let mut right = self.audios[index].clone();
             right.id = self.next_audio_id;
@@ -702,7 +706,9 @@ impl VideoEditor {
             self.audios.insert(index + 1, right);
             self.selected_audio = Some(self.next_audio_id - 1);
         } else {
-            let index = self.selected_index().unwrap();
+            let index = self
+                .selected_index()
+                .ok_or_else(|| "Select a video segment to split.".to_string())?;
             let source_cut =
                 self.clips[index].start + self.playhead - self.selected_timeline_start();
             let original_id = self.clips[index].id;

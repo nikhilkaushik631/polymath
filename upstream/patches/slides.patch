@@ -273,7 +273,7 @@ index 638e22eae6e646bf76dbca3c170b6a3169f21bbe..ebe6b0e27d48964faa477b82112d7c1a
 +
 +- `assets/polymath-icon.png`: original Polymath application icon, from `../polymath/assets/icons/polymath-1024.png`; MIT OR Apache-2.0.
 diff --git a/Cargo.toml b/Cargo.toml
-index 8e804ae3693f9c09c37a3351dacb1f222b473926..f755679c966b4509f3f5f7752cdd2f85bb8859e7 100644
+index 8e804ae3693f9c09c37a3351dacb1f222b473926..d5f2a97c445d8ef4600053517060fa34731fdcb9 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -12,17 +12,17 @@ repository = "https://github.com/storytold/deckcraft"
@@ -315,7 +315,7 @@ index 8e804ae3693f9c09c37a3351dacb1f222b473926..f755679c966b4509f3f5f7752cdd2f85
 +craft-deckcraft-format = { path = "../framework/craft-libs/crates/deckcraft-format", version = "=0.1.0" }
 +craft-rtf = { path = "../framework/craft-libs/crates/rtf", version = "=0.1.0" }
 +craft-media = { path = "../framework/craft-libs/crates/media", version = "=0.1.0", default-features = false }
-+craft-audio = { path = "../framework/craft-libs/crates/audio", version = "=0.1.0", default-features = false, features = ["opus-decode"] }
++craft-audio = { path = "../framework/craft-libs/crates/audio", version = "=0.1.0", default-features = false, features = ["opus-decode", "decode-native"] }
  # H.264, HEVC, VP9 and AV1 decoders.
 -craft-video = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21", version = "=0.1.0", default-features = false, features = ["h264-decode", "hevc-decode", "vp9-decode", "av1-decode", "threads"] }
 +craft-video = { path = "../framework/craft-libs/crates/video", version = "=0.1.0", default-features = false, features = ["h264-decode", "hevc-decode", "vp9-decode", "av1-decode", "threads"] }
@@ -690,8 +690,596 @@ index d09b2a439459276d8a85dbfd846ee537d535bbcb..4ce6660114d3a4f8a5f6e7bd269351b5
          tool(
              "call_app",
              "Call app method",
+diff --git a/crates/media/src/audio.rs b/crates/media/src/audio.rs
+index 9f4ab3275a3e9108e5e9c6106d1d8177ffb9fe55..ed2a2432430d803a59c9ed794811a96bf81ca1b8 100644
+--- a/crates/media/src/audio.rs
++++ b/crates/media/src/audio.rs
+@@ -266,13 +266,24 @@ fn decode_symphonia(bytes: &Bytes, ext: &str) -> Result<Pcm> {
+ 
+ /// Sample rate, channels and frame count from symphonia's container probe (no decoding).
+ pub(crate) fn probe_symphonia(bytes: &Bytes, ext: &str) -> Option<(String, u32, u16, Option<u64>)> {
+-    let mss = MediaSourceStream::new(Box::new(Cursor::new(Shared(bytes.clone()))), MediaSourceStreamOptions::default());
++    probe_symphonia_source(&crate::Source::bytes(bytes.clone()), ext)
++}
++
++pub(crate) fn probe_symphonia_source(source: &crate::Source, ext: &str) -> Option<(String, u32, u16, Option<u64>)> {
++    if matches!(source.container().ok()?, Container::Mp4 | Container::Unknown | Container::Mp3) && !crate::mp4guard::source_fits(source).ok()? {
++        return None;
++    }
++    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| probe_source_inner(source, ext))).ok().flatten()
++}
++
++fn probe_source_inner(source: &crate::Source, ext: &str) -> Option<(String, u32, u16, Option<u64>)> {
++    let mss = MediaSourceStream::new(Box::new(source.reader()), MediaSourceStreamOptions::default());
+     let mut hint = Hint::new();
+     if ext != "unknown" {
+         hint.with_extension(ext);
+     }
+     let opts = FormatOptions { enable_gapless: true, ..Default::default() };
+-    let probed = symphonia::default::get_probe().format(&hint, mss, &opts, &MetadataOptions::default()).ok()?;
++    let probed = symphonia::default::get_probe().format(&hint, mss, &opts, &playback_metadata_options()).ok()?;
+     let codecs = symphonia::default::get_codecs();
+     let t = probed.format.tracks().iter().find(|t| t.codec_params.codec != CODEC_TYPE_NULL)?;
+     let p = &t.codec_params;
+@@ -323,3 +334,529 @@ mod tests {
+         assert!(matches!(decode(&std::sync::Arc::new(b)), Err(MediaError::Unsupported(_))));
+     }
+ }
++
++// File playback retains at most two PCM windows, plus one codec packet. All file reads and
++// decoding happen on this worker; the output callback only samples published immutable windows.
++const STREAM_WINDOW_SAMPLES: usize = 512 * 1024;
++const STREAM_PACKET_SAMPLES: usize = 1024 * 1024;
++
++pub(crate) struct AudioWindow {
++    pub start: u64,
++    pub pcm: Pcm,
++}
++impl AudioWindow {
++    fn end(&self) -> u64 {
++        self.start.saturating_add(self.pcm.frames() as u64)
++    }
++    pub fn contains(&self, seconds: f64) -> bool {
++        let frame = sample_position(seconds, self.pcm.rate);
++        frame >= self.start as f64 && frame < self.end() as f64
++    }
++}
++pub(crate) fn sample_position(seconds: f64, rate: u32) -> f64 {
++    let value = seconds * f64::from(rate);
++    if (value - value.round()).abs() < 1e-6 { value.round() } else { value }
++}
++#[derive(Clone)]
++pub(crate) struct StreamSnapshot {
++    pub windows: Vec<std::sync::Arc<AudioWindow>>,
++    pub error: Option<String>,
++    pub duration: f64,
++    pub eof: bool,
++}
++impl StreamSnapshot {
++    pub fn window(&self, position: f64) -> Option<&AudioWindow> {
++        self.windows.iter().find(|w| w.contains(position)).map(|w| w.as_ref())
++    }
++    pub fn sample(&self, frame: u64, channel: usize) -> Option<f32> {
++        self.windows.iter().find(|w| frame >= w.start && frame < w.end()).map(|w| w.pcm.at((frame - w.start) as usize, channel))
++    }
++}
++#[derive(Default)]
++struct StreamState {
++    position: f64,
++    windows: std::collections::VecDeque<std::sync::Arc<AudioWindow>>,
++    error: Option<String>,
++    duration: f64,
++    eof: bool,
++}
++struct StreamShared {
++    state: std::sync::Mutex<StreamState>,
++    wake: std::sync::Condvar,
++    cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
++}
++pub(crate) struct StreamingAudio {
++    shared: std::sync::Arc<StreamShared>,
++}
++impl Drop for StreamingAudio {
++    fn drop(&mut self) {
++        self.shared.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
++        self.shared.wake.notify_one();
++    }
++}
++impl StreamingAudio {
++    pub fn new(source: crate::Source, position: f64) -> Self {
++        let shared = std::sync::Arc::new(StreamShared {
++            state: std::sync::Mutex::new(StreamState { position: position.max(0.0), ..Default::default() }),
++            wake: std::sync::Condvar::new(),
++            cancel: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
++        });
++        let worker = shared.clone();
++        let error_shared = shared.clone();
++        let run = move || {
++            let result = contained(|| stream_worker(source, &worker));
++            if let Err(error) = result {
++                let mut state = worker.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++                state.error = Some(error.to_string());
++            }
++        };
++        if std::thread::Builder::new().name("polymath-audio-stream".into()).spawn(run).is_err() {
++            error_shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).error =
++                Some("couldn't start the audio streaming worker".into());
++        }
++        Self { shared }
++    }
++    /// Never blocks the output callback. A contended worker publication is an underrun, not
++    /// permission to advance past unheard audio. The next callback retries the same position.
++    pub fn window(&self, position: f64) -> Option<std::sync::Arc<AudioWindow>> {
++        let mut state = self.shared.state.try_lock().ok()?;
++        if position.is_finite() {
++            state.position = position.max(0.0);
++        }
++        let result = state.windows.iter().find(|w| w.contains(position)).cloned();
++        self.shared.wake.notify_one();
++        result
++    }
++    pub fn snapshot(&self, position: f64) -> Option<StreamSnapshot> {
++        let mut state = self.shared.state.try_lock().ok()?;
++        if position.is_finite() {
++            state.position = position.max(0.0);
++        }
++        self.shared.wake.notify_one();
++        Some(StreamSnapshot {
++            windows: state.windows.iter().cloned().collect(),
++            error: state.error.clone(),
++            duration: state.duration,
++            eof: state.eof,
++        })
++    }
++    pub fn loading(&self, position: f64) -> bool {
++        if self.window(position).is_some() {
++            return false;
++        }
++        let Ok(state) = self.shared.state.try_lock() else {
++            return true;
++        };
++        state.error.is_none() && !(state.eof && position >= state.duration)
++    }
++    pub fn duration(&self) -> f64 {
++        self.shared.state.try_lock().map(|s| s.duration).unwrap_or(0.0)
++    }
++    pub fn error(&self) -> Option<String> {
++        self.shared.state.try_lock().ok().and_then(|s| s.error.clone())
++    }
++    #[cfg(test)]
++    pub fn buffered_samples(&self) -> usize {
++        self.shared.state.lock().unwrap().windows.iter().map(|w| w.pcm.samples.len()).sum()
++    }
++}
++
++fn stream_worker(source: crate::Source, shared: &StreamShared) -> Result<()> {
++    use std::sync::atomic::Ordering;
++    if shared.cancel.load(Ordering::Relaxed) {
++        return Ok(());
++    }
++    let mut decoder = WindowDecoder::open(&source, shared.cancel.clone())?;
++    {
++        let mut state = shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++        state.duration = decoder.duration;
++    }
++    loop {
++        if shared.cancel.load(Ordering::Relaxed) {
++            return Ok(());
++        }
++        let (start, seek) = {
++            let mut state = shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++            let position = state.position;
++            let current = state.windows.iter().any(|w| w.contains(position));
++            let end = state.windows.back().map(|w| w.end()).unwrap_or(0);
++            let holding_current_and_ahead = state.windows.len() == 2 && state.windows.front().is_some_and(|w| w.contains(position));
++            let enough = current && (holding_current_and_ahead || state.eof);
++            if enough || (state.eof && position >= state.duration) {
++                let _ = shared.wake.wait_timeout(state, std::time::Duration::from_millis(50));
++                continue;
++            }
++            if current {
++                (end, false)
++            } else {
++                state.windows.clear();
++                state.eof = false;
++                ((position * f64::from(decoder.rate)).floor() as u64, true)
++            }
++        };
++        if seek {
++            decoder.seek(start)?;
++        }
++        let window = decoder.window(start, &shared.cancel)?;
++        if shared.cancel.load(Ordering::Relaxed) {
++            return Ok(());
++        }
++        if decoder.eof && start == 0 && window.pcm.frames() == 0 {
++            return Err(MediaError::Corrupt("no audio could be decoded".into()));
++        }
++        let mut state = shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++        let requested = state.position;
++        // A seek arrived while decoding: do not publish a stale chunk into the new timeline.
++        if !window.contains(requested)
++            && !state.windows.iter().any(|w| w.contains(requested))
++            && (requested * f64::from(decoder.rate)).floor() as u64 != start
++        {
++            continue;
++        }
++        state.eof = decoder.eof;
++        if decoder.eof {
++            state.duration = window.end() as f64 / f64::from(decoder.rate);
++        }
++        if window.pcm.frames() > 0 {
++            while state.windows.len() >= 2 {
++                state.windows.pop_front();
++            }
++            state.windows.push_back(std::sync::Arc::new(window));
++        }
++    }
++}
++
++struct AudioPacket {
++    start: u64,
++    pcm: Pcm,
++}
++
++// Cancel during demuxer construction/index scans too, not just between decoded packets.
++struct CancelSource {
++    source: crate::Source,
++    cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
++}
++impl craft_media::source::ByteSource for CancelSource {
++    fn len(&self) -> u64 {
++        self.source.len()
++    }
++    fn read_at(&self, offset: u64, bytes: &mut [u8]) -> std::io::Result<()> {
++        check_stream_cancel(&self.cancel)?;
++        craft_media::source::ByteSource::read_at(&self.source, offset, bytes)
++    }
++}
++struct CancelReader<R> {
++    inner: R,
++    cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
++}
++impl<R: std::io::Read> std::io::Read for CancelReader<R> {
++    fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
++        check_stream_cancel(&self.cancel)?;
++        self.inner.read(bytes)
++    }
++}
++impl<R: std::io::Seek> std::io::Seek for CancelReader<R> {
++    fn seek(&mut self, from: std::io::SeekFrom) -> std::io::Result<u64> {
++        check_stream_cancel(&self.cancel)?;
++        self.inner.seek(from)
++    }
++}
++impl<R: symphonia::core::io::MediaSource> symphonia::core::io::MediaSource for CancelReader<R> {
++    fn is_seekable(&self) -> bool {
++        self.inner.is_seekable()
++    }
++    fn byte_len(&self) -> Option<u64> {
++        self.inner.byte_len()
++    }
++}
++fn check_stream_cancel(cancel: &std::sync::atomic::AtomicBool) -> std::io::Result<()> {
++    if cancel.load(std::sync::atomic::Ordering::Relaxed) { Err(std::io::Error::other("audio playback cancelled")) } else { Ok(()) }
++}
++fn playback_metadata_options() -> MetadataOptions {
++    MetadataOptions {
++        limit_metadata_bytes: symphonia::core::meta::Limit::Maximum(1024 * 1024),
++        limit_visual_bytes: symphonia::core::meta::Limit::Maximum(4 * 1024 * 1024),
++    }
++}
++enum BlockDecoder {
++    Symph {
++        format: Box<dyn symphonia::core::formats::FormatReader>,
++        decoder: Box<dyn symphonia::core::codecs::Decoder>,
++        track: u32,
++        time_base: symphonia::core::units::TimeBase,
++        next: Option<u64>,
++    },
++    Native {
++        decoder: craft_audio::Decoder<'static>,
++        next: u64,
++    },
++}
++struct WindowDecoder {
++    source: crate::Source,
++    cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
++    started: bool,
++    inner: BlockDecoder,
++    rate: u32,
++    channels: u16,
++    duration: f64,
++    pending: Option<AudioPacket>,
++    eof: bool,
++}
++impl WindowDecoder {
++    fn open(source: &crate::Source, cancel: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Result<Self> {
++        if matches!(source.container()?, Container::Mp4 | Container::Unknown | Container::Mp3) && !crate::mp4guard::source_fits(source)? {
++            return Err(MediaError::Corrupt("the MP4's sample tables do not fit the file".into()));
++        }
++        let container = source.container()?;
++        // Keep the existing Opus decoder. Force-native is essential: feature unification may
++        // enable craft-audio's fallback, whose legacy path copies the entire encoded source.
++        if matches!(container, Container::Ogg | Container::Matroska) {
++            if let Ok(decoder) = craft_audio::Decoder::open_native(
++                CancelSource { source: source.clone(), cancel: cancel.clone() },
++                Some(container.name()),
++                &craft_audio::DecodeOptions::default(),
++            ) {
++                if decoder.info().codec == craft_audio::CodecId::Opus {
++                    let info = decoder.info();
++                    let (rate, channels, duration) = (info.sample_rate, info.channels, info.duration_secs());
++                    check_stream_spec(rate, channels)?;
++                    return Ok(Self {
++                        source: source.clone(),
++                        cancel: cancel.clone(),
++                        started: false,
++                        inner: BlockDecoder::Native { decoder, next: 0 },
++                        rate,
++                        channels,
++                        duration,
++                        pending: None,
++                        eof: false,
++                    });
++                }
++            }
++        }
++        let mss =
++            MediaSourceStream::new(Box::new(CancelReader { inner: source.reader(), cancel: cancel.clone() }), MediaSourceStreamOptions::default());
++        let mut hint = Hint::new();
++        if container != Container::Unknown {
++            hint.with_extension(container.name());
++        }
++        let opts = FormatOptions { enable_gapless: true, ..Default::default() };
++        let probed = symphonia::default::get_probe().format(&hint, mss, &opts, &playback_metadata_options()).map_err(sym_err)?;
++        let mut format = probed.format;
++        let (track, mut decoder) = format
++            .tracks()
++            .iter()
++            .filter(|t| t.codec_params.codec != CODEC_TYPE_NULL)
++            .find_map(|t| symphonia::default::get_codecs().make(&t.codec_params, &DecoderOptions::default()).ok().map(|d| (t, d)))
++            .ok_or(MediaError::Missing("audio track we can decode"))?;
++        let mut rate = track.codec_params.sample_rate.unwrap_or(0);
++        let mut channels = track.codec_params.channels.map(|c| c.count() as u16).unwrap_or(0);
++        let frame_count = track.codec_params.n_frames;
++        let declared_time_base = track.codec_params.time_base;
++        let id = track.id;
++        let mut pending = None;
++        // AAC and other elementary streams can announce their layout only in a decoded packet.
++        // Keep that packet: probing the spec must not eat the beginning of playback.
++        if rate == 0 || channels == 0 {
++            for _ in 0..100_000 {
++                if cancel.load(std::sync::atomic::Ordering::Relaxed) {
++                    return Err(MediaError::Corrupt("audio playback cancelled".into()));
++                }
++                let packet = format.next_packet().map_err(sym_err)?;
++                if packet.track_id() != id {
++                    continue;
++                }
++                if packet.data.len() > 64 * 1024 * 1024 {
++                    return Err(MediaError::Corrupt("audio packet exceeds playback memory budget".into()));
++                }
++                let decoded = match decoder.decode(&packet) {
++                    Ok(decoded) => decoded,
++                    Err(SymError::DecodeError(_)) => continue,
++                    Err(e) => return Err(sym_err(e)),
++                };
++                let spec = *decoded.spec();
++                rate = spec.rate;
++                channels = spec.channels.count() as u16;
++                check_stream_spec(rate, channels)?;
++                if decoded.capacity().saturating_mul(usize::from(channels)) > STREAM_PACKET_SAMPLES {
++                    return Err(MediaError::Corrupt("decoded audio packet exceeds playback memory budget".into()));
++                }
++                let mut buf = SampleBuffer::<f32>::new(decoded.capacity() as u64, spec);
++                buf.copy_interleaved_ref(decoded);
++                pending = Some(AudioPacket { start: 0, pcm: Pcm { rate, channels, samples: buf.samples().to_vec() } });
++                break;
++            }
++        }
++        check_stream_spec(rate, channels)?;
++        let duration = frame_count.unwrap_or(0) as f64 / f64::from(rate);
++        let time_base = declared_time_base.unwrap_or(symphonia::core::units::TimeBase::new(1, rate));
++        let next = Some(pending.as_ref().map_or(0, |p| p.pcm.frames() as u64));
++        Ok(Self {
++            source: source.clone(),
++            cancel,
++            started: false,
++            inner: BlockDecoder::Symph { format, decoder, track: id, time_base, next },
++            rate,
++            channels,
++            duration,
++            pending,
++            eof: false,
++        })
++    }
++    fn seek(&mut self, frame: u64) -> Result<()> {
++        if !self.started && frame == 0 {
++            self.started = true;
++            return Ok(());
++        }
++        if matches!(self.inner, BlockDecoder::Symph { .. }) && frame <= u64::from(self.rate) {
++            // Ogg seek(0) can land after priming data. Reopening the retained handle (not the
++            // filename) restores the same codec/container start state as initial playback.
++            let mut fresh = Self::open(&self.source, self.cancel.clone())?;
++            fresh.started = true;
++            *self = fresh;
++            return Ok(());
++        }
++        self.started = true;
++        self.pending = None;
++        self.eof = false;
++        match &mut self.inner {
++            BlockDecoder::Native { decoder, next } => {
++                *next = decoder.seek(frame).map_err(|e| MediaError::Corrupt(e.to_string()))?;
++            }
++            BlockDecoder::Symph { format, decoder, track, next, .. } => {
++                // Transform codecs need preceding packets to restore overlap/filter history.
++                // Request one second of pre-roll before the requested output window.
++                let time = (frame as f64 / f64::from(self.rate) - 1.0).max(0.0);
++                format
++                    .seek(
++                        symphonia::core::formats::SeekMode::Accurate,
++                        symphonia::core::formats::SeekTo::Time {
++                            time: symphonia::core::units::Time::new(time as u64, time.fract()),
++                            track_id: Some(*track),
++                        },
++                    )
++                    .map_err(sym_err)?;
++                decoder.reset();
++                // Empty overlap-priming packets consume encoded time without PCM. Anchor to
++                // the first nonempty packet's timestamp, not the demux seek landing packet.
++                *next = None;
++            }
++        }
++        Ok(())
++    }
++    fn next(&mut self, cancel: &std::sync::atomic::AtomicBool) -> Result<Option<AudioPacket>> {
++        if let Some(packet) = self.pending.take() {
++            return Ok(Some(packet));
++        }
++        for _ in 0..100_000 {
++            if cancel.load(std::sync::atomic::Ordering::Relaxed) {
++                return Ok(None);
++            }
++            match &mut self.inner {
++                BlockDecoder::Native { decoder, next } => {
++                    let Some(block) = decoder.next_block().map_err(|e| MediaError::Corrupt(e.to_string()))? else {
++                        return Ok(None);
++                    };
++                    if block.channels.len() != usize::from(self.channels) || block.sample_rate != self.rate {
++                        return Err(MediaError::Corrupt("audio format changed during playback".into()));
++                    }
++                    let frames = block.frames();
++                    if frames.saturating_mul(usize::from(self.channels)) > STREAM_PACKET_SAMPLES {
++                        return Err(MediaError::Corrupt("audio packet exceeds playback memory budget".into()));
++                    }
++                    let mut samples = Vec::with_capacity(frames * usize::from(self.channels));
++                    for frame in 0..frames {
++                        for channel in &block.channels {
++                            samples.push(channel.get(frame).copied().unwrap_or(0.0));
++                        }
++                    }
++                    let start = *next;
++                    *next = next.saturating_add(frames as u64);
++                    return Ok(Some(AudioPacket { start, pcm: Pcm { rate: self.rate, channels: self.channels, samples } }));
++                }
++                BlockDecoder::Symph { format, decoder, track, time_base, next } => {
++                    let packet = match format.next_packet() {
++                        Ok(p) => p,
++                        Err(SymError::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(None),
++                        Err(e) => return Err(sym_err(e)),
++                    };
++                    if packet.track_id() != *track {
++                        continue;
++                    }
++                    if packet.data.len() > 64 * 1024 * 1024 {
++                        return Err(MediaError::Corrupt("audio packet exceeds playback memory budget".into()));
++                    }
++                    let decoded = match decoder.decode(&packet) {
++                        Ok(decoded) => decoded,
++                        Err(SymError::DecodeError(_)) => continue,
++                        Err(e) => return Err(sym_err(e)),
++                    };
++                    let spec = *decoded.spec();
++                    if spec.rate != self.rate || spec.channels.count() != usize::from(self.channels) {
++                        return Err(MediaError::Corrupt("audio format changed during playback".into()));
++                    }
++                    if decoded.capacity().saturating_mul(usize::from(self.channels)) > STREAM_PACKET_SAMPLES {
++                        return Err(MediaError::Corrupt("decoded audio packet exceeds playback memory budget".into()));
++                    }
++                    let mut buf = SampleBuffer::<f32>::new(decoded.capacity() as u64, spec);
++                    buf.copy_interleaved_ref(decoded);
++                    if buf.samples().is_empty() {
++                        continue;
++                    }
++                    // Decoder overlap and gapless trimming need not match demux packet durations.
++                    // Consecutive decoded samples form one continuous timeline, like byte playback.
++                    // A real seek reanchors the first nonempty packet to its demux timestamp.
++                    let start = next.unwrap_or_else(|| {
++                        let time = time_base.calc_time(packet.ts());
++                        ((time.seconds as f64 + time.frac) * f64::from(self.rate)).round() as u64
++                    });
++                    *next = Some(start.saturating_add((buf.samples().len() / usize::from(self.channels)) as u64));
++                    return Ok(Some(AudioPacket { start, pcm: Pcm { rate: self.rate, channels: self.channels, samples: buf.samples().to_vec() } }));
++                }
++            }
++        }
++        Err(MediaError::Corrupt("too many packets without playable audio".into()))
++    }
++    fn window(&mut self, start: u64, cancel: &std::sync::atomic::AtomicBool) -> Result<AudioWindow> {
++        let channels = usize::from(self.channels);
++        let frames = (self.rate as usize * 2).min(STREAM_WINDOW_SAMPLES / channels);
++        let mut samples = Vec::with_capacity(frames * channels);
++        while samples.len() / channels < frames {
++            if cancel.load(std::sync::atomic::Ordering::Relaxed) {
++                break;
++            }
++            let Some(packet) = self.next(cancel)? else {
++                self.eof = true;
++                break;
++            };
++            let position = start + (samples.len() / channels) as u64;
++            let packet_end = packet.start.saturating_add(packet.pcm.frames() as u64);
++            if packet_end <= position {
++                continue;
++            }
++            if packet.start > position {
++                let gap = (packet.start - position).min((frames - samples.len() / channels) as u64) as usize;
++                samples.resize(samples.len() + gap * channels, 0.0);
++            }
++            let position = start + (samples.len() / channels) as u64;
++            let skip = position.saturating_sub(packet.start).min(packet.pcm.frames() as u64) as usize;
++            let take = (packet.pcm.frames() - skip).min(frames - samples.len() / channels);
++            if let Some(part) = packet.pcm.samples.get(skip * channels..(skip + take) * channels) {
++                samples.extend_from_slice(part);
++            }
++            if skip + take < packet.pcm.frames() {
++                self.pending = Some(packet);
++            }
++        }
++        if samples.iter().any(|s| !s.is_finite()) {
++            return Err(MediaError::Corrupt("audio contains non-finite samples".into()));
++        }
++        Ok(AudioWindow { start, pcm: Pcm { rate: self.rate, channels: self.channels, samples } })
++    }
++}
++fn check_stream_spec(rate: u32, channels: u16) -> Result<()> {
++    if rate == 0 || rate > 768_000 || channels == 0 || channels > 32 {
++        return Err(MediaError::Unsupported("audio sample rate or channel count".into()));
++    }
++    Ok(())
++}
+diff --git a/crates/media/src/feed.rs b/crates/media/src/feed.rs
+index f4b5fce4427097ae75d0b7d6433265c01be6ff8c..f123bea5f51bde1f7ffe76ae1e35369736584fe9 100644
+--- a/crates/media/src/feed.rs
++++ b/crates/media/src/feed.rs
+@@ -5,7 +5,7 @@
+ use std::sync::Arc;
+ 
+ use crate::video::{Frame, VideoDecoder};
+-use crate::{Bytes, Result};
++use crate::{Bytes, Result, Source};
+ 
+ /// Frames decoded ahead of the clock.
+ #[cfg(not(target_arch = "wasm32"))]
+@@ -35,7 +35,12 @@ pub struct VideoFeed {
+ 
+ impl VideoFeed {
+     pub fn new(bytes: Bytes) -> Result<VideoFeed> {
+-        let dec = VideoDecoder::open(bytes)?;
++        Self::from_source(Source::bytes(bytes))
++    }
++
++    /// Decode ahead from a retained local file or embedded bytes.
++    pub fn from_source(source: Source) -> Result<VideoFeed> {
++        let dec = VideoDecoder::open_source(source)?;
+         let size = dec.size();
+         #[cfg(not(target_arch = "wasm32"))]
+         {
 diff --git a/crates/media/src/lib.rs b/crates/media/src/lib.rs
-index 1f924820c52ea79d21711e945ee92936955b99c2..a8f615c93e5a43d4df3ade2d42e257e7f6f03215 100644
+index 1f924820c52ea79d21711e945ee92936955b99c2..2147f7ec1bf19739d94e077a160c87826bd4e117 100644
 --- a/crates/media/src/lib.rs
 +++ b/crates/media/src/lib.rs
 @@ -1,4 +1,4 @@
@@ -700,11 +1288,184 @@ index 1f924820c52ea79d21711e945ee92936955b99c2..a8f615c93e5a43d4df3ade2d42e257e7
  //!
  //! - [`probe`]: container, duration, audio channels / sample rate, video size / frame rate.
  //! - [`audio::decode`]: every common audio format to interleaved f32 [`audio::Pcm`] — MP3, AAC
+@@ -22,6 +22,7 @@ pub mod feed;
+ mod mp4guard;
+ pub mod player;
+ pub mod probe;
++mod source;
+ pub mod video;
+ mod yuv;
+ 
+@@ -31,8 +32,9 @@ pub use audio::Pcm;
+ pub use clip::ClipParams;
+ pub use feed::VideoFeed;
+ pub use player::{AudioOut, PlayState, Player, VoiceSpec, VoiceStatus};
+-pub use probe::{AudioInfo, MediaInfo, VideoInfo, probe, probe_headers};
+-pub use video::{Frame, VideoDecoder, poster_frame, poster_png};
++pub use probe::{AudioInfo, MediaInfo, VideoInfo, probe, probe_headers, probe_source};
++pub use source::Source;
++pub use video::{Frame, VideoDecoder, poster_frame, poster_frame_source, poster_png};
+ 
+ /// Shared media bytes (the model's `MediaItem::data`).
+ pub type Bytes = Arc<Vec<u8>>;
+diff --git a/crates/media/src/mp4guard.rs b/crates/media/src/mp4guard.rs
+index 45d62f52282700127e24a87b26a5b8b0a9f0467a..e5dcbafa0d2ae324bdac7e1ff5865009ab6cb8c5 100644
+--- a/crates/media/src/mp4guard.rs
++++ b/crates/media/src/mp4guard.rs
+@@ -124,3 +124,142 @@ mod tests {
+         assert!(!tables_fit(&[&ftyp[..], &100u32.to_be_bytes(), b"moov"].concat()));
+     }
+ }
++
++/// Apply the same table-shape checks to a seekable input without materializing its boxes.
++/// File-backed playback also bounds individual packets and table counts before a third-party
++/// demuxer can reserve from their values. These are decoded structure limits, not file limits.
++pub(crate) fn source_fits(source: &crate::Source) -> crate::Result<bool> {
++    if let Some(bytes) = source.embedded() {
++        return Ok(probe_fits(bytes));
++    }
++    use craft_media::source::ByteSource;
++    let mut base = 0u64;
++    let mut tags = 0usize;
++    loop {
++        let mut header = [0u8; 10];
++        if source.len().saturating_sub(base) < header.len() as u64 {
++            break;
++        }
++        source.read_at(base, &mut header).map_err(|e| crate::MediaError::Corrupt(e.to_string()))?;
++        if !header.starts_with(b"ID3") {
++            break;
++        }
++        tags += 1;
++        if tags > 100_000 {
++            return Ok(false);
++        }
++        let size = header[6..10].iter().fold(0u64, |size, byte| (size << 7) | u64::from(byte & 0x7f));
++        let Some(next) = base.checked_add(10 + size).filter(|next| *next <= source.len()) else { return Ok(false) };
++        base = next;
++    }
++    let mut head = vec![0; source.len().saturating_sub(base).min((PROBE_SEARCH_LIMIT + 16) as u64) as usize];
++    source.read_at(base, &mut head).map_err(|e| crate::MediaError::Corrupt(e.to_string()))?;
++    let start = if source.container()? == crate::Container::Mp4 {
++        Some(0)
++    } else {
++        head.windows(4).position(|word| word == b"ftyp").map(|at| base + at.saturating_sub(4) as u64)
++    };
++    match start {
++        Some(start) => boxes_fit_source(source, start, source.len(), 0, &mut 100_000),
++        None => Ok(true),
++    }
++}
++
++fn boxes_fit_source(source: &crate::Source, mut at: u64, end: u64, depth: usize, boxes_left: &mut usize) -> crate::Result<bool> {
++    use craft_media::source::ByteSource;
++    const MAX_ENTRIES: u64 = 1_000_000;
++    const MAX_PACKET_BYTES: u64 = 64 * 1024 * 1024;
++    if depth > 16 {
++        return Ok(false);
++    }
++    let read = |offset, bytes: &mut [u8]| source.read_at(offset, bytes).map_err(|e| crate::MediaError::Corrupt(e.to_string()));
++    while end.saturating_sub(at) >= 8 {
++        if *boxes_left == 0 {
++            return Ok(false);
++        }
++        *boxes_left -= 1;
++        let mut header = [0u8; 16];
++        read(at, &mut header[..8])?;
++        let size32 = u32::from_be_bytes([header[0], header[1], header[2], header[3]]);
++        let kind = [header[4], header[5], header[6], header[7]];
++        let (size, header_size) = match size32 {
++            0 => (end - at, 8),
++            1 if end - at >= 16 => {
++                read(at + 8, &mut header[8..])?;
++                (u64::from_be_bytes([header[8], header[9], header[10], header[11], header[12], header[13], header[14], header[15]]), 16)
++            }
++            1 => return Ok(false),
++            size => (u64::from(size), 8),
++        };
++        if size < header_size {
++            return Ok(false);
++        }
++        let Some(next) = at.checked_add(size).filter(|next| *next <= end) else {
++            return Ok(depth == 0 && !matches!(&kind, b"moov" | b"moof"));
++        };
++        let body = at + header_size;
++        let length = next - body;
++        if matches!(&kind, b"moov" | b"moof") && length > 64 * 1024 * 1024 {
++            return Ok(false);
++        }
++        if CONTAINERS.contains(&&kind) || &kind == b"meta" {
++            let mut start = body;
++            if &kind == b"meta" && length >= 4 {
++                let mut version = [0u8; 4];
++                read(body, &mut version)?;
++                if version == [0; 4] {
++                    start += 4;
++                }
++            }
++            if !boxes_fit_source(source, start, next, depth + 1, boxes_left)? {
++                return Ok(false);
++            }
++        } else if matches!(&kind, b"stts" | b"ctts" | b"co64" | b"stsc" | b"stco" | b"stss" | b"stsz") {
++            let mut fields = [0u8; 12];
++            let required = if &kind == b"stsz" { 12 } else { 8 };
++            if length < required {
++                return Ok(false);
++            }
++            read(body, &mut fields[..required as usize])?;
++            let word = |index: usize| u64::from(u32::from_be_bytes([fields[index], fields[index + 1], fields[index + 2], fields[index + 3]]));
++            if &kind == b"stsz" {
++                let (size, count) = (word(4), word(8));
++                if count > MAX_ENTRIES || size > source.len().min(MAX_PACKET_BYTES) {
++                    return Ok(false);
++                }
++                if size == 0 {
++                    if count > (length - 12) / 4 {
++                        return Ok(false);
++                    }
++                    let mut samples = [0u8; 4096];
++                    let mut done = 0;
++                    while done < count {
++                        let n = (count - done).min((samples.len() / 4) as u64) as usize;
++                        read(body + 12 + done * 4, &mut samples[..n * 4])?;
++                        if samples[..n * 4]
++                            .as_chunks::<4>()
++                            .0
++                            .iter()
++                            .any(|sample| u64::from(u32::from_be_bytes(*sample)) > source.len().min(MAX_PACKET_BYTES))
++                        {
++                            return Ok(false);
++                        }
++                        done += n as u64;
++                    }
++                }
++            } else {
++                let entry_size = match &kind {
++                    b"stts" | b"ctts" | b"co64" => 8,
++                    b"stsc" => 12,
++                    _ => 4,
++                };
++                let count = word(4);
++                if count > MAX_ENTRIES || count > (length - 8) / entry_size {
++                    return Ok(false);
++                }
++            }
++        }
++        at = next;
++    }
++    Ok(true)
++}
 diff --git a/crates/media/src/player.rs b/crates/media/src/player.rs
-index 6770b191c96cf22512a524cfa8bfd899f915453c..8e82c04b45d2cc95a2ad7d3dcd64764451e3fa09 100644
+index 6770b191c96cf22512a524cfa8bfd899f915453c..1fec7318ad50dc06379b418bd2c89dcace038934 100644
 --- a/crates/media/src/player.rs
 +++ b/crates/media/src/player.rs
-@@ -90,6 +90,7 @@ struct Voice {
+@@ -87,9 +87,13 @@ struct Voice {
+     /// Identity of the bytes this voice is playing. A different key replaces `audio`.
+     media_key: u64,
+     audio: Option<Slot>,
++    stream: Option<Arc<crate::audio::StreamingAudio>>,
++    file_source: Option<crate::Source>,
++    stream_snapshot: Option<crate::audio::StreamSnapshot>,
      spec: VoiceSpec,
      t: f64,
      state: PlayState,
@@ -712,24 +1473,186 @@ index 6770b191c96cf22512a524cfa8bfd899f915453c..8e82c04b45d2cc95a2ad7d3dcd647644
  }
  
  impl Voice {
-@@ -129,6 +130,7 @@ impl Mixer {
-             if v.state != PlayState::Playing || v.loading() {
+@@ -97,6 +101,9 @@ impl Voice {
+         if self.spec.duration > 0.0 {
+             return self.spec.duration;
+         }
++        if let Some(stream) = &self.stream {
++            return stream.duration();
++        }
+         match self.audio.as_ref().and_then(|s| s.get()) {
+             Some(Ok(p)) => p.duration(),
+             _ => 0.0,
+@@ -106,6 +113,9 @@ impl Voice {
+         self.audio.as_ref().and_then(|s| s.get()).and_then(|r| r.as_ref().ok())
+     }
+     fn loading(&self) -> bool {
++        if let Some(stream) = &self.stream {
++            return stream.loading(self.t);
++        }
+         self.audio.as_ref().is_some_and(|s| s.get().is_none())
+     }
+ }
+@@ -126,14 +136,79 @@ impl Mixer {
+         let step = 1.0 / rate.max(1) as f64;
+         let channels = channels.max(1);
+         for v in &mut self.voices {
+-            if v.state != PlayState::Playing || v.loading() {
++            if v.state != PlayState::Playing || (v.stream.is_none() && v.loading()) {
                  continue;
              }
 +            let step = step * v.speed;
              let dur = v.duration();
              let (start, end) = v.spec.clip.range(dur);
              if v.t < start {
-@@ -315,7 +317,7 @@ impl Player {
+                 v.t = start;
+             }
++            if let Some(stream) = v.stream.clone() {
++                if let Some(snapshot) = stream.snapshot(v.t) {
++                    v.stream_snapshot = Some(snapshot);
++                }
++                let Some(snapshot) = &v.stream_snapshot else {
++                    continue;
++                };
++                let dur = if v.spec.duration > 0.0 { v.spec.duration } else { snapshot.duration };
++                let (start, end) = v.spec.clip.range(dur);
++                if snapshot.error.is_some() && dur <= 0.0 {
++                    v.state = PlayState::Ended;
++                    continue;
++                }
++                if snapshot.error.is_none() {
++                    for f in 0..frames {
++                        if v.t >= end {
++                            if v.spec.looping && end - start > 1e-3 {
++                                v.t = start;
++                            } else {
++                                v.t = end;
++                                v.state = PlayState::Ended;
++                                break;
++                            }
++                        }
++                        let Some(window) = snapshot.window(v.t) else {
++                            if snapshot.eof && v.t >= snapshot.duration {
++                                v.t += step;
++                                continue;
++                            }
++                            break;
++                        };
++                        let x = crate::audio::sample_position(v.t, window.pcm.rate);
++                        let frame = x as u64;
++                        let fraction = (x - frame as f64) as f32;
++                        if fraction > 0.0
++                            && snapshot.sample(frame + 1, 0).is_none()
++                            && !(snapshot.eof && (frame + 1) as f64 >= snapshot.duration * f64::from(window.pcm.rate))
++                        {
++                            break;
++                        }
++                        if let Some(o) = out.as_deref_mut() {
++                            let gain = v.spec.clip.gain(v.t, dur);
++                            for c in 0..channels {
++                                let sc = if window.pcm.channels == 1 {
++                                    0
++                                } else if c < usize::from(window.pcm.channels) {
++                                    c
++                                } else {
++                                    continue;
++                                };
++                                let a = snapshot.sample(frame, sc).unwrap_or(0.0);
++                                let b = snapshot.sample(frame + 1, sc).unwrap_or(a);
++                                if let Some(sample) = o.get_mut(f * channels + c) {
++                                    *sample += (a + (b - a) * fraction) * gain;
++                                }
++                            }
++                        }
++                        v.t += step;
++                    }
++                    // Request upcoming data once per callback, not once per output sample.
++                    stream.window(v.t);
++                    continue;
++                }
++            }
+             let pcm = v.pcm().cloned();
+             match (&mut out, pcm) {
+                 (Some(o), Some(pcm)) => {
+@@ -297,6 +372,9 @@ impl Player {
+         self.with(|m| {
+             if let Some(v) = m.voices.iter_mut().find(|v| v.key == key) {
+                 let same = v.media_key == media_key;
++                v.stream = None;
++                v.file_source = None;
++                v.stream_snapshot = None;
+                 v.media_key = media_key;
+                 v.spec = spec;
+                 if same {
+@@ -315,7 +393,66 @@ impl Player {
                  v.state = PlayState::Playing;
              } else {
                  let t = from.unwrap_or_else(|| spec.clip.range(spec.duration).0);
 -                m.voices.push(Voice { key, media_key, audio, spec, t, state: PlayState::Playing });
-+                m.voices.push(Voice { key, media_key, audio, spec, t, state: PlayState::Playing, speed: 1.0 });
++                m.voices.push(Voice {
++                    key,
++                    media_key,
++                    audio,
++                    stream: None,
++                    file_source: None,
++                    stream_snapshot: None,
++                    spec,
++                    t,
++                    state: PlayState::Playing,
++                    speed: 1.0,
++                });
++            }
++        });
++        self.ensure_stream();
++    }
++
++    /// Play retained local input without buffering the encoded file or its entire audio.
++    /// Embedded inputs retain the older cache path. File workers are voice-owned and cancelled
++    /// on replacement/stop/drop; a missing window holds the clock until it is ready.
++    pub fn play_source(&mut self, key: u64, media_key: u64, source: &crate::Source, spec: VoiceSpec, from: Option<f64>) {
++        if let Some(bytes) = source.embedded() {
++            self.play(key, media_key, bytes, spec, from);
++            return;
++        }
++        self.with(|m| {
++            if let Some(v) = m.voices.iter_mut().find(|v| v.key == key) {
++                let same = v.media_key == media_key && v.file_source.as_ref().is_some_and(|s| s.identity() == source.identity());
++                v.spec = spec;
++                if !same || from.is_some() || v.state == PlayState::Ended {
++                    v.t = from.unwrap_or_else(|| spec.clip.range(spec.duration).0).max(0.0);
++                }
++                if !same || (spec.audio && v.stream.is_none()) {
++                    v.stream_snapshot = None;
++                    v.stream = spec.audio.then(|| Arc::new(crate::audio::StreamingAudio::new(source.clone(), v.t)));
++                } else if !spec.audio {
++                    v.stream = None;
++                }
++                v.audio = None;
++                v.media_key = media_key;
++                v.file_source = Some(source.clone());
++                v.state = PlayState::Playing;
++                if let Some(stream) = &v.stream {
++                    stream.window(v.t);
++                }
++            } else {
++                let t = from.unwrap_or_else(|| spec.clip.range(spec.duration).0).max(0.0);
++                let stream = spec.audio.then(|| Arc::new(crate::audio::StreamingAudio::new(source.clone(), t)));
++                m.voices.push(Voice {
++                    key,
++                    media_key,
++                    audio: None,
++                    stream,
++                    file_source: Some(source.clone()),
++                    stream_snapshot: None,
++                    spec,
++                    t,
++                    state: PlayState::Playing,
++                    speed: 1.0,
++                });
              }
          });
          self.ensure_stream();
-@@ -357,6 +359,20 @@ impl Player {
+@@ -357,6 +494,20 @@ impl Player {
          });
      }
  
@@ -750,11 +1673,270 @@ index 6770b191c96cf22512a524cfa8bfd899f915453c..8e82c04b45d2cc95a2ad7d3dcd647644
      /// Remove voice `key`.
      pub fn stop(&mut self, key: u64) {
          self.with(|m| m.voices.retain(|v| v.key != key));
+@@ -372,6 +523,9 @@ impl Player {
+             if let Some(v) = m.voices.iter_mut().find(|v| v.key == key) {
+                 let (s, e) = v.spec.clip.range(v.duration());
+                 v.t = t.clamp(s, if e.is_finite() { e } else { f64::MAX });
++                if let Some(stream) = &v.stream {
++                    stream.window(v.t);
++                }
+                 if v.state == PlayState::Ended {
+                     v.state = PlayState::Paused;
+                 }
+@@ -385,7 +539,11 @@ impl Player {
+                 state: if v.state == PlayState::Playing && v.loading() { PlayState::Loading } else { v.state },
+                 position: v.t,
+                 duration: v.duration(),
+-                error: v.audio.as_ref().and_then(|s| s.get()).and_then(|r| r.as_ref().err().cloned()),
++                error: v
++                    .stream
++                    .as_ref()
++                    .and_then(|s| s.error())
++                    .or_else(|| v.audio.as_ref().and_then(|s| s.get()).and_then(|r| r.as_ref().err().cloned())),
+             })
+         })
+     }
+@@ -474,6 +632,19 @@ impl Player {
+ 
+     /// Block until voice `key`'s audio has decoded (tests, offline rendering).
+     pub fn wait_loaded(&self, key: u64, timeout: std::time::Duration) -> bool {
++        let streaming = self.with(|m| m.voices.iter().any(|v| v.key == key && v.stream.is_some()));
++        if streaming {
++            let t0 = web_now();
++            loop {
++                if self.with(|m| m.voices.iter().find(|v| v.key == key).is_none_or(|v| !v.loading())) {
++                    return true;
++                }
++                if web_now() - t0 > timeout.as_secs_f64() || !crate::THREADS {
++                    return false;
++                }
++                std::thread::sleep(std::time::Duration::from_millis(1));
++            }
++        }
+         let slot = self.with(|m| m.voices.iter().find(|v| v.key == key).and_then(|v| v.audio.clone()));
+         let Some(slot) = slot else { return true };
+         let t0 = web_now();
+diff --git a/crates/media/src/player/tests.rs b/crates/media/src/player/tests.rs
+index 0e2f85b0b07414a2dda2576660ac5e0d0eaf8d43..1df19511f16efd8420b90a16147494795ec02087 100644
+--- a/crates/media/src/player/tests.rs
++++ b/crates/media/src/player/tests.rs
+@@ -60,9 +60,13 @@ fn mixer_applies_volume_fade_and_channel_mapping() {
+             key: 1,
+             media_key: 1,
+             audio: Some(slot),
++            stream: None,
++            file_source: None,
++            stream_snapshot: None,
+             spec: VoiceSpec { clip, looping: false, duration: 1.0, audio: true },
+             t: 0.0,
+             state: PlayState::Playing,
++            speed: 1.0,
+         }],
+     };
+     let mut buf = vec![0.0f32; 2 * 12];
+@@ -304,3 +308,189 @@ fn repeated_failures_give_up_on_the_device() {
+     p.tick(now + 0.2);
+     assert!(pos(&p, 1) > before);
+ }
++
++#[cfg(not(target_arch = "wasm32"))]
++struct LocalAudio {
++    path: std::path::PathBuf,
++    source: crate::Source,
++}
++#[cfg(not(target_arch = "wasm32"))]
++impl LocalAudio {
++    fn new(bytes: &[u8]) -> Self {
++        use std::io::Write;
++        static NEXT: AtomicU64 = AtomicU64::new(0);
++        let path = std::env::temp_dir().join(format!("polymath-stream-{}-{}.wav", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
++        let mut file = std::fs::OpenOptions::new().create_new(true).write(true).open(&path).unwrap();
++        file.write_all(bytes).unwrap();
++        drop(file);
++        let source = crate::Source::file(&path).unwrap();
++        Self { path, source }
++    }
++}
++#[cfg(not(target_arch = "wasm32"))]
++impl Drop for LocalAudio {
++    fn drop(&mut self) {
++        let _ = std::fs::remove_file(&self.path);
++    }
++}
++
++#[test]
++#[cfg(not(target_arch = "wasm32"))]
++fn file_stream_matches_pcm_across_windows_backseek_pause_and_same_key_replacement() {
++    let mut bytes = (*wav_level(6.0, 0.0)).clone();
++    for (index, pair) in bytes[44..].chunks_exact_mut(2).enumerate() {
++        let value = ((index % 997) as i16 - 498) * 30;
++        pair.copy_from_slice(&value.to_le_bytes());
++    }
++    let file = LocalAudio::new(&bytes);
++    let expected = crate::audio::decode(&Arc::new(bytes)).unwrap();
++    let mut player = Player::new(None);
++    player.play_source(1, 77, &file.source, audible(0.0), None);
++    for start in (0..expected.frames()).step_by(128) {
++        assert!(player.wait_loaded(1, std::time::Duration::from_secs(5)));
++        let count = 128.min(expected.frames() - start);
++        let mut actual = vec![0.0; count];
++        player.render(&mut actual, 1, 8000);
++        for (i, sample) in actual.iter().enumerate() {
++            assert!((sample - expected.at(start + i, 0)).abs() < 1e-5, "frame {}: {} vs {}", start + i, sample, expected.at(start + i, 0));
++        }
++        let retained = player.with(|m| m.voices[0].stream.as_ref().unwrap().buffered_samples());
++        assert!(retained <= 2 * 512 * 1024);
++    }
++    player.seek(1, 0.125);
++    assert!(player.wait_loaded(1, std::time::Duration::from_secs(5)));
++    player.play_source(1, 77, &file.source, audible(0.0), None);
++    let mut actual = [0.0; 16];
++    player.render(&mut actual, 1, 8000);
++    assert!((actual[0] - expected.at(1000, 0)).abs() < 1e-5);
++    player.pause(1);
++    let position = player.status(1).unwrap().position;
++    player.render(&mut actual, 1, 8000);
++    assert_eq!(actual, [0.0; 16]);
++    assert_eq!(player.status(1).unwrap().position, position);
++    let replacement = LocalAudio::new(&wav_level(0.5, 0.25));
++    player.play_source(1, 77, &replacement.source, audible(0.0), None);
++    assert!((first_sample(&player, 1) - 0.25).abs() < 0.001);
++    assert!(player.cache.is_empty(), "file playback must not enter the whole-PCM cache");
++    player.stop_all();
++    assert!(player.keys().is_empty());
++}
++
++#[test]
++#[cfg(not(target_arch = "wasm32"))]
++fn file_audio_eof_keeps_video_clock_running_through_silent_tail_and_loops() {
++    let file = LocalAudio::new(&wav_level(0.02, 0.25));
++    let mut player = Player::new(None);
++    let mut spec = audible(0.08);
++    spec.looping = true;
++    player.play_source(3, 1, &file.source, spec, None);
++    assert!(player.wait_loaded(3, std::time::Duration::from_secs(5)));
++    let mut samples = vec![0.0; 480];
++    player.render(&mut samples, 1, 8000);
++    assert!((samples[0] - 0.25).abs() < 0.001);
++    assert!(samples[200..].iter().all(|s| *s == 0.0));
++    assert!((player.status(3).unwrap().position - 0.06).abs() < 1e-8);
++    for _ in 0..3 {
++        assert!(player.wait_loaded(3, std::time::Duration::from_secs(5)));
++        player.render(&mut [0.0; 80], 1, 8000);
++    }
++    assert!(player.status(3).unwrap().position < 0.03);
++    assert_eq!(player.status(3).unwrap().state, PlayState::Playing);
++}
++
++#[test]
++#[cfg(not(target_arch = "wasm32"))]
++fn file_empty_audio_surfaces_error_and_does_not_run_forever() {
++    let file = LocalAudio::new(&wav_level(0.0, 0.0));
++    let mut player = Player::new(None);
++    player.play_source(4, 1, &file.source, audible(0.0), None);
++    assert!(player.wait_loaded(4, std::time::Duration::from_secs(5)));
++    player.render(&mut [0.0; 80], 1, 8000);
++    let status = player.status(4).unwrap();
++    assert!(status.error.is_some());
++    assert_eq!(status.state, PlayState::Ended);
++}
++
++#[cfg(not(target_arch = "wasm32"))]
++fn assert_retained_file_codec_parity(name: &str, bytes: &[u8]) {
++    let file = LocalAudio::new(bytes);
++    let expected = crate::audio::decode(&Arc::new(bytes.to_vec())).unwrap();
++    let channels = usize::from(expected.channels);
++    let mut player = Player::new(None);
++    player.play_source(9, 1, &file.source, audible(0.0), None);
++    assert!(player.wait_loaded(9, std::time::Duration::from_secs(5)), "{name} loading");
++    assert!(player.status(9).unwrap().error.is_none(), "{name}: {:?}", player.status(9));
++    let count = expected.frames().min(4096);
++    let mut actual = vec![0.0; count * channels];
++    player.render(&mut actual, channels, expected.rate);
++    let max_error = actual.iter().zip(&expected.samples).map(|(a, b)| (a - b).abs()).fold(0.0_f32, f32::max);
++    assert!(max_error < 1e-4, "{name} initial PCM differs: {max_error}");
++    // Start a new worker at an uncached time, so this exercises demuxer seeking rather than
++    // serving a position already held in the first window. Allow codec preroll to settle.
++    let seek = 0.25;
++    let frame = (seek * f64::from(expected.rate)) as usize;
++    player.stop_all();
++    player.play_source(9, 1, &file.source, audible(0.0), Some(seek));
++    assert!(player.wait_loaded(9, std::time::Duration::from_secs(5)), "{name} seek loading");
++    assert!(player.status(9).unwrap().error.is_none(), "{name} seek: {:?}", player.status(9));
++    let count = 4096.min(expected.frames() - frame);
++    let mut actual = vec![0.0; count * channels];
++    player.render(&mut actual, channels, expected.rate);
++    let skip = 2048.min(count / 2) * channels;
++    let error = actual[skip..].iter().zip(&expected.samples[frame * channels + skip..]).map(|(a, b)| (a - b).abs()).fold(0.0_f32, f32::max);
++    assert!(error < 0.005, "{name} settled seek PCM differs: {error}");
++    player.stop_all();
++}
++
++#[test]
++#[cfg(not(target_arch = "wasm32"))]
++fn file_stream_fractional_resampling_interpolates_across_window_boundaries() {
++    let mut bytes = (*wav_level(5.0, 0.0)).clone();
++    for (index, pair) in bytes[44..].chunks_exact_mut(2).enumerate() {
++        let value = ((index % 997) as i16 - 498) * 30;
++        pair.copy_from_slice(&value.to_le_bytes());
++    }
++    let file = LocalAudio::new(&bytes);
++    let expected = crate::audio::decode(&Arc::new(bytes)).unwrap();
++    let mut player = Player::new(None);
++    player.play_source(10, 1, &file.source, audible(0.0), None);
++    // A fractional source-sample step places samples on both sides of each two-second
++    // buffer boundary. The expected interpolation is calculated from complete original PCM.
++    let output_rate = 11027;
++    for start in (0..output_rate as usize * 5 - 128).step_by(128) {
++        assert!(player.wait_loaded(10, std::time::Duration::from_secs(5)));
++        let mut actual = [0.0; 128];
++        player.render(&mut actual, 1, output_rate);
++        for (offset, sample) in actual.into_iter().enumerate() {
++            let position = (start + offset) as f64 * 8000.0 / f64::from(output_rate);
++            let index = position.floor() as usize;
++            let fraction = position.fract() as f32;
++            let a = expected.at(index, 0);
++            let b = expected.at(index + 1, 0);
++            let target = a + (b - a) * fraction;
++            assert!((sample - target).abs() < 1e-5, "output frame {}: {sample} vs {target}", start + offset);
++        }
++    }
++    player.stop_all();
++}
++
++#[cfg(not(target_arch = "wasm32"))]
++macro_rules! retained_codec_parity {
++    ($name:ident, $fixture:literal) => {
++        #[test]
++        fn $name() {
++            assert_retained_file_codec_parity(stringify!($name), include_bytes!($fixture));
++        }
++    };
++}
++#[cfg(not(target_arch = "wasm32"))]
++mod retained_codec_tests {
++    use super::*;
++    retained_codec_parity!(mp3_file_matches_existing_decoder_and_seek, "../../tests/fixtures/tone.mp3");
++    retained_codec_parity!(aac_file_matches_existing_decoder_and_seek, "../../tests/fixtures/tone.m4a");
++    retained_codec_parity!(adts_file_matches_existing_decoder_and_seek, "../../tests/fixtures/tone.aac");
++    retained_codec_parity!(alac_file_matches_existing_decoder_and_seek, "../../tests/fixtures/tone-alac.m4a");
++    retained_codec_parity!(flac_file_matches_existing_decoder_and_seek, "../../tests/fixtures/tone.flac");
++    retained_codec_parity!(vorbis_file_matches_existing_decoder_and_seek, "../../tests/fixtures/tone.ogg");
++    retained_codec_parity!(opus_file_matches_existing_decoder_and_seek, "../../tests/fixtures/tone.opus");
++}
 diff --git a/crates/media/src/probe.rs b/crates/media/src/probe.rs
-index 5a7da2aee67821935cc8e8293218424ca55cb9b5..8d9c814232cb85228d66227af4cba43d61642f7e 100644
+index 5a7da2aee67821935cc8e8293218424ca55cb9b5..31211aab6ad7138ce12f05b83cb1257bfb368d24 100644
 --- a/crates/media/src/probe.rs
 +++ b/crates/media/src/probe.rs
-@@ -9,7 +9,7 @@ pub struct AudioInfo {
+@@ -2,14 +2,14 @@
+ //! (except for audio files whose container doesn't state a length).
+ 
+ use crate::video::{codec_name, mkv_codec_name};
+-use crate::{ASF_HEADER, Bytes, Container, MediaError, Result};
++use crate::{ASF_HEADER, Bytes, Container, MediaError, Result, Source};
+ 
+ #[derive(Clone, Debug, Default, PartialEq)]
+ pub struct AudioInfo {
      pub codec: String,
      pub sample_rate: u32,
      pub channels: u16,
@@ -763,6 +1945,176 @@ index 5a7da2aee67821935cc8e8293218424ca55cb9b5..8d9c814232cb85228d66227af4cba43d
      pub decodable: bool,
  }
  
+@@ -61,24 +61,37 @@ pub fn probe(bytes: &Bytes) -> Result<MediaInfo> {
+ /// [`probe`] from the headers alone, without decoding: a raw MP3 or ADTS stream without an
+ /// index reports a `duration_ms` of 0.
+ pub fn probe_headers(bytes: &Bytes) -> Result<MediaInfo> {
+-    let c = Container::sniff(bytes);
++    probe_source(&Source::bytes(bytes.clone()))
++}
++
++/// Probe a retained file or embedded buffer without reading the complete encoded file.
++/// Raw formats without a header duration report zero rather than decoding the entire track.
++pub fn probe_source(bytes: &Source) -> Result<MediaInfo> {
++    let c = bytes.container()?;
++    if c == Container::Mp4 && bytes.embedded().is_none() && !crate::mp4guard::source_fits(bytes)? {
++        return Err(MediaError::Corrupt("the MP4 metadata or packet tables exceed safe decoding bounds".into()));
++    }
+     let mut info = match c {
+         Container::Mp4 => probe_mp4(bytes)?,
+         Container::Matroska => probe_mkv(bytes)?,
+-        Container::Asf => probe_asf(bytes)?,
++        Container::Asf => match bytes.embedded() {
++            Some(embedded) => probe_asf(embedded)?,
++            None => probe_asf(&bytes.header(4 * 1024 * 1024)?)?,
++        },
+         Container::Ogg => probe_ogg(bytes).unwrap_or_else(|| MediaInfo { container: "ogg", ..Default::default() }),
+         _ => MediaInfo { container: c.name(), ..Default::default() },
+     };
+     if info.audio.is_none() && info.video.is_none() || info.audio.as_ref().is_some_and(|a| a.sample_rate == 0) {
+         // Plain audio files (and anything our demuxers didn't describe): symphonia's probe.
+         // Symphonia opens an MP4 wherever its probe finds an `ftyp` (after leading ID3v2 tags too); other known containers (a WAV's audio bytes can spell an `ftyp`) skip the check.
+-        if matches!(c, Container::Mp4 | Container::Unknown | Container::Mp3) && !crate::mp4guard::probe_fits(bytes) {
++        if matches!(c, Container::Mp4 | Container::Unknown | Container::Mp3) && !crate::mp4guard::source_fits(bytes)? {
+             return Err(MediaError::Corrupt("the MP4's sample tables do not fit the file".into()));
+         }
+-        let (codec, rate, channels, frames) = std::panic::catch_unwind(|| crate::audio::probe_symphonia(bytes, c.name()))
+-            .ok()
+-            .flatten()
+-            .ok_or_else(|| MediaError::Unsupported("this kind of media file".into()))?;
++        let (codec, rate, channels, frames) =
++            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::audio::probe_symphonia_source(bytes, c.name())))
++                .ok()
++                .flatten()
++                .ok_or_else(|| MediaError::Unsupported("this kind of media file".into()))?;
+         info.audio = Some(AudioInfo { codec: codec_label(&codec), sample_rate: rate, channels, decodable: true });
+         if info.duration_ms == 0
+             && let Some(n) = frames
+@@ -105,9 +118,9 @@ fn codec_label(short: &str) -> String {
+     }
+ }
+ 
+-fn probe_mp4(bytes: &Bytes) -> Result<MediaInfo> {
++fn probe_mp4(bytes: &Source) -> Result<MediaInfo> {
+     use craft_media::isobmff::{CodecConfig, TrackKind};
+-    let src: &[u8] = bytes;
++    let src = bytes;
+     let f = craft_media::isobmff::open(src).map_err(|e| MediaError::Corrupt(e.to_string()))?;
+     let mut info = MediaInfo { container: if f.is_quicktime { "mov" } else { "mp4" }, ..Default::default() };
+     let mut dur = if f.timescale > 0 { f.duration as f64 / f.timescale as f64 } else { 0.0 };
+@@ -145,9 +158,9 @@ fn probe_mp4(bytes: &Bytes) -> Result<MediaInfo> {
+     Ok(info)
+ }
+ 
+-fn probe_mkv(bytes: &Bytes) -> Result<MediaInfo> {
++fn probe_mkv(bytes: &Source) -> Result<MediaInfo> {
+     use craft_media::matroska::{Codec, TrackKind};
+-    let src: &[u8] = bytes;
++    let src = bytes;
+     let f = craft_media::matroska::open(src).map_err(|e| MediaError::Corrupt(e.to_string()))?;
+     let mut info = MediaInfo { container: if f.is_webm() { "webm" } else { "matroska" }, ..Default::default() };
+     let dur = f.duration_ns().map(|n| n as f64 / 1e9).unwrap_or(0.0);
+@@ -177,8 +190,8 @@ fn probe_mkv(bytes: &Bytes) -> Result<MediaInfo> {
+     Ok(info)
+ }
+ 
+-fn probe_ogg(bytes: &Bytes) -> Option<MediaInfo> {
+-    let src: &[u8] = bytes;
++fn probe_ogg(bytes: &Source) -> Option<MediaInfo> {
++    let src = bytes;
+     let f = craft_media::ogg::open(src).ok()?;
+     let s = f.stream_of(craft_media::ogg::Codec::Opus)?;
+     let st = f.streams.get(s)?;
+diff --git a/crates/media/src/video.rs b/crates/media/src/video.rs
+index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..d322e554739edad6fe8944f4fba6f2e07e7fd142 100644
+--- a/crates/media/src/video.rs
++++ b/crates/media/src/video.rs
+@@ -7,7 +7,7 @@ use craft_media::isobmff::CodecConfig;
+ use craft_media::matroska::Codec as MkvCodec;
+ 
+ use crate::yuv::{self, Matrix, Planes};
+-use crate::{Bytes, Container, MediaError, Result};
++use crate::{Bytes, Container, MediaError, Result, Source};
+ 
+ /// A decoded picture, RGBA8 (straight alpha, always opaque), with its presentation time.
+ #[derive(Clone, Debug, PartialEq)]
+@@ -262,7 +262,16 @@ enum Demux {
+ }
+ 
+ impl Demux {
+-    fn read(&self, bytes: &[u8], i: usize) -> Result<Vec<u8>> {
++    fn read(&self, bytes: &Source, i: usize) -> Result<Vec<u8>> {
++        if bytes.embedded().is_none() {
++            let size = match self {
++                Demux::Mp4(file, track) => file.tracks.get(*track).and_then(|track| track.samples.get(i)).map(|sample| sample.size),
++                Demux::Mkv(file, track) => file.tracks.get(*track).and_then(|track| track.samples.get(i)).map(|sample| sample.size),
++            };
++            if size.is_none_or(|size| size > 64 * 1024 * 1024) {
++                return Err(MediaError::Corrupt("the video packet exceeds safe decoding bounds".into()));
++            }
++        }
+         match self {
+             Demux::Mp4(f, t) => f.read_sample(bytes, *t, i).map_err(dec_err),
+             Demux::Mkv(f, t) => f.read_sample(bytes, *t, i).map_err(dec_err),
+@@ -270,9 +279,12 @@ impl Demux {
+     }
+ }
+ 
+-fn open_track(bytes: &[u8]) -> Result<(Demux, Track, Box<dyn Codec>)> {
+-    match Container::sniff(bytes) {
++fn open_track(bytes: &Source) -> Result<(Demux, Track, Box<dyn Codec>)> {
++    match bytes.container()? {
+         Container::Mp4 => {
++            if bytes.embedded().is_none() && !crate::mp4guard::source_fits(bytes)? {
++                return Err(MediaError::Corrupt("the MP4 metadata or packet tables exceed safe decoding bounds".into()));
++            }
+             let f = craft_media::isobmff::open(bytes).map_err(dec_err)?;
+             let ti = f.track_of_kind(craft_media::isobmff::TrackKind::Video).ok_or(MediaError::Missing("video track"))?;
+             let t = &f.tracks[ti];
+@@ -368,7 +380,7 @@ pub(crate) fn mkv_codec_name(c: &MkvCodec) -> String {
+ 
+ /// Decodes the video track of a file, frame by frame in presentation order.
+ pub struct VideoDecoder {
+-    bytes: Bytes,
++    bytes: Source,
+     demux: Demux,
+     track: Track,
+     codec: Box<dyn Codec>,
+@@ -384,6 +396,11 @@ pub struct VideoDecoder {
+ 
+ impl VideoDecoder {
+     pub fn open(bytes: Bytes) -> Result<VideoDecoder> {
++        Self::open_source(Source::bytes(bytes))
++    }
++
++    /// Decode a local file or embedded bytes without loading the encoded file into memory.
++    pub fn open_source(bytes: Source) -> Result<VideoDecoder> {
+         let (demux, track, codec) = open_track(&bytes)?;
+         Ok(VideoDecoder { bytes, demux, track, codec, next: 0, ready: VecDeque::new(), skip_before: f64::NEG_INFINITY, eos: false, errors: 0 })
+     }
+@@ -466,7 +483,12 @@ impl VideoDecoder {
+ 
+ /// The frame shown at `t` seconds (the first frame when `t` is 0).
+ pub fn poster_frame(bytes: &Bytes, t: f64) -> Result<Frame> {
+-    let mut d = VideoDecoder::open(bytes.clone())?;
++    poster_frame_source(&Source::bytes(bytes.clone()), t)
++}
++
++/// A poster frame from the same retained input used for playback.
++pub fn poster_frame_source(source: &Source, t: f64) -> Result<Frame> {
++    let mut d = VideoDecoder::open_source(source.clone())?;
+     if t > 0.0 {
+         d.seek(t);
+     }
+diff --git a/crates/media/tests/it/main.rs b/crates/media/tests/it/main.rs
+index 810e17956244c0858610257476f803237401a8d1..f5701c85e86d882cef9bfb8b357cb7dd1676cd18 100644
+--- a/crates/media/tests/it/main.rs
++++ b/crates/media/tests/it/main.rs
+@@ -1 +1,4 @@
+ mod decode;
++
++#[cfg(not(target_arch = "wasm32"))]
++mod file_source;
 diff --git a/crates/model/src/lib.rs b/crates/model/src/lib.rs
 index 713cc7b62693f33fb1652c208b71908d26a244e3..6a3a74bc74b09d81f46da2c0739f92d40831a361 100644
 --- a/crates/model/src/lib.rs

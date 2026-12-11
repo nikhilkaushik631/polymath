@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-11",
+  "status": "passed_component_build_native_and_signed_development_bundle",
+  "scope": "Mac audio/video opening and playback; no Android rebuild or installed-app replacement",
+  "change": "Remove the 512 MiB opening and folder-queue gates; retain file handles and decode audio into bounded windows instead of whole-file/whole-PCM allocation.",
+  "component": {
+    "report": "artifacts/media-large-component/run-ko6i_arj/report.json",
+    "sha256": "fab045c58c1f927770753c3cf65122a9a07de3373fde0184196f5bb5d9e79703",
+    "unitTests": 36,
+    "integrationTests": 24,
+    "queueTests": 2,
+    "longCodecChecks": 9,
+    "longCodecMaxSampleError": 0,
+    "driverPeakRssBytes": 16138240,
+    "fixtures": {
+      "large.wav": {
+        "logical_bytes": 538047540,
+        "physical_bytes": 147456,
+        "first_64k_sha256": "b882b6e65f24580bf49510016d64e5ab831495416d246b6d50d21ea01c93267f",
+        "last_256k_sha256": "e0422ac351f62f4a962b3015ae8c777d090de40d7f394e207402497b12258e39"
+      },
+      "large.mp4": {
+        "logical_bytes": 537928391,
+        "physical_bytes": 28672,
+        "first_64k_sha256": "aaee6f7152647b147dd06a90e3ba34ad37b7a6eb9cb55f523697de9426158a69",
+        "last_256k_sha256": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90"
+      }
+    },
+    "sourcesUnchanged": true,
+    "binariesAndFixturesRetired": true
+  },
+  "coverage": [
+    "Sparse valid WAV and MP4 beyond 512 MiB; queue retains large files",
+    "Full video decode, seeking, frame feed, retained inode and source preservation",
+    "Known PCM samples, forward/backward seeks, pause, loop, source replacement and silent video tail",
+    "Fractional resampling across playback-window boundaries",
+    "MP3, AAC/M4A, ADTS, ALAC, FLAC, Vorbis and Opus initial and seek comparisons",
+    "Six-second ADTS, Vorbis and Opus fixtures at start, 0.25 and 3.25 seconds",
+    "Malformed media tables, nonregular and empty inputs; explicit native decoder avoids whole-input fallback"
+  ],
+  "memory": {
+    "queuedPcmBytesAtMost": 4194304,
+    "windowSecondsAtMost": 2,
+    "note": "Callback snapshots may retain two older windows; worker construction, packet buffers, metadata, decoder allocations and host UI are additional. This is not a process-memory ceiling.",
+    "cancellation": "Stop/drop signals worker and read/seek wrappers check cancellation; in-flight OS reads and codec CPU work are cooperative, not forcibly interrupted."
+  },
+  "limits": [
+    "Physical audio listening and hardware playback acceptance not established by synthetic callbacks.",
+    "New framework-internal unit regressions were added but the entire framework audio test target was not run; fresh public APIs are exercised by the component driver.",
+    "Unified Symphonia 0.6.1 feature test not run: dependency not cached; no dependency downloads.",
+    "Full sibling-workspace CI/wasm checks not run; scoped actual-source engine checks and host checks are separate.",
+    "Signed release DMG and final broad security audit remain pending."
+  ],
+  "storage": {
+    "retired": "Inactive project-local Android emulator packages and synthetic test AVD",
+    "configurationArchiveOnly": true,
+    "virtualDiskBackedUp": false,
+    "receipt": "artifacts/emulator-retirement/run-m63vkjpj/report.json",
+    "freeBeforeBytes": 2528894976,
+    "freeAfterBytes": 7192256512,
+    "preserved": "SDK/NDK, Gradle, APKs, source, models, current installers, installed apps and shared Reader cache"
+  },
+  "inventory": {
+    "acceptedBaseline": 202,
+    "total": 548,
+    "changedByThisFix": false
+  },
+  "quickAndClippy": {
+    "path": "artifacts/media-large-quick/run-g5agx0pw/corrected-report.json",
+    "sha256": "d660c9eb0e06a5d6037efdcbe2e108a2e1e4ab8e784175b6732a518be6a1caad"
+  },
+  "sourceSnapshot": {
+    "manifest": "upstream/manifest.json",
+    "sha256": "7d98c95ae037a970736cda5d7958c3148b2d40067b3d202e48170f1d62ab6eab",
+    "repositories": 13,
+    "offlineTreesVerified": true
+  },
+  "build": {
+    "report": "artifacts/media-large-build/run-6in7mji_/report.json",
+    "sha256": "ba15385c5bd5bd9459b67e36afaec22c08cfe6e396b6a7762292c843e569040e",
+    "status": "passed_debug_build",
+    "binary": {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+      "sha256": "0dceac036a4670a692093dcccbcb570d3b64c3f25acc5f9ec2dae5422f6b0f59",
+      "bytes": 751776480
+    }
+  },
+  "native": {
+    "report": "artifacts/media-large-native/run-rlck69r7/report.json",
+    "sha256": "c27d732bafea71c4c598404f924c1eb046e782e9b0e8cbdb8c90b5e2a1876b8e",
+    "status": "passed",
+    "checks": [
+      {
+        "file": "large-audio.wav",
+        "method": "app.open",
+        "duration": 2801.664,
+        "seekSeconds": 2800.664,
+        "status": "passed"
+      },
+      {
+        "file": "large-audio.wav",
+        "method": "app.preview",
+        "duration": 2801.664,
+        "seekSeconds": 2800.664,
+        "status": "passed"
+      },
+      {
+        "file": "large-video.mp4",
+        "method": "app.open",
+        "duration": 0.523,
+        "seekSeconds": 0.2615,
+        "status": "passed"
+      },
+      {
+        "file": "large-video.mp4",
+        "method": "app.preview",
+        "duration": 0.523,
+        "seekSeconds": 0.2615,
+        "status": "passed"
+      }
+    ],
+    "peakSampledRssBytes": 307429376,
+    "fixtureBytes": {
+      "large-audio.wav": 537919488,
+      "large-video.mp4": 5368709120
+    },
+    "fixturesRetired": true,
+    "scope": "Check large local media in an owned Mac candidate through its private bridge.\n\nOriginal sparse fixtures cross 512 MiB with <1 MiB allocated each. The MP4 also\ncrosses 4 GiB to check 64-bit file offsets. No OS input,\nwindow activation, user files or audible playback. Records sampled RSS, not an\nOS-enforced memory limit. Codec sample accuracy is covered by component tests.\n"
+  },
+  "bundle": {
+    "report": "artifacts/media-large-bundle/run-e3lqbg4e/report.json",
+    "sha256": "1fe417e7d1c46c03c1db1c061a2d0675f3d81987401261c4f29fcf5dc2db81a0",
+    "status": "passed_signed_development_candidate",
+    "candidate": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+    "profile": "unoptimized Mac development candidate; not a release DMG",
+    "freeBefore": 5740630016,
+    "inputBinarySha256": "0dceac036a4670a692093dcccbcb570d3b64c3f25acc5f9ec2dae5422f6b0f59",
+    "scriptSha256": "a27303f74312b966d31e6ce12e9b0453122d266e60f8a2d2bd75f48e6cfe2cb1",
+    "exitCode": 0,
+    "sourceBinaryUnchanged": true,
+    "candidateBinarySha256": "9a6ba8bbbc739c1047e942885b3389b30f4095f3e716561791b02632f093ae7c",
+    "logicalBytes": 1538692742,
+    "seconds": 26.48,
+    "freeAfter": 4911026176
+  },
+  "packagedNative": {
+    "report": "artifacts/media-large-native/run-kudqinxz/report.json",
+    "sha256": "cb96fa9258e664afa5fffa8cb8155930a732d7042588d50479251350db436003",
+    "status": "passed",
+    "binarySha256": "9a6ba8bbbc739c1047e942885b3389b30f4095f3e716561791b02632f093ae7c",
+    "checks": [
+      {
+        "file": "large-audio.wav",
+        "method": "app.open",
+        "duration": 2801.664,
+        "seekSeconds": 2800.664,
+        "status": "passed"
+      },
+      {
+        "file": "large-audio.wav",
+        "method": "app.preview",
+        "duration": 2801.664,
+        "seekSeconds": 2800.664,
+        "status": "passed"
+      },
+      {
+        "file": "large-video.mp4",
+        "method": "app.open",
+        "duration": 0.523,
+        "seekSeconds": 0.2615,
+        "status": "passed"
+      },
+      {
+        "file": "large-video.mp4",
+        "method": "app.preview",
+        "duration": 0.523,
+        "seekSeconds": 0.2615,
+        "status": "passed"
+      }
+    ],
+    "peakSampledRssBytes": 280788992,
+    "fixturesRetired": true,
+    "seconds": 11.95
+  },
+  "mediaToolWorkflows": {
+    "report": "artifacts/media-tools-native/run-qt8lur15/report.json",
+    "sha256": "915eb76e1d801fd9e3ab2011bc720dace2eae806c378d00acd5656789bf24160",
+    "status": "passed_host_workflows_visual_not_run",
+    "registeredTools": 36,
+    "workflowChecks": 36,
+    "visualRequested": false,
+    "binarySha256": "0dceac036a4670a692093dcccbcb570d3b64c3f25acc5f9ec2dae5422f6b0f59"
+  }
+}

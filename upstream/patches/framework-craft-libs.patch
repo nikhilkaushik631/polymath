@@ -1,3 +1,162 @@
+diff --git a/crates/audio/src/read/mod.rs b/crates/audio/src/read/mod.rs
+index fad1841efd57499eebbfc20cab68af9cd1a4cd33..fd661a5df44047cc907bb4777c1b326fba8ce27a 100644
+--- a/crates/audio/src/read/mod.rs
++++ b/crates/audio/src/read/mod.rs
+@@ -248,6 +248,21 @@ impl Decoder<'static> {
+     pub fn open(source: impl SharedSource, ext_hint: Option<&str>, opts: &DecodeOptions) -> Result<Decoder<'static>> {
+         Decoder::from_src(Src::Shared(Arc::new(source)), ext_hint, opts)
+     }
++
++    /// Open only with the native, offset-reading decoders. Unlike [`Decoder::open`], this
++    /// never falls back to the whole-input Symphonia adapter, even when the `symphonia`
++    /// feature is enabled by another dependency. A caller can supply its own streaming
++    /// fallback after [`AudioError::Unsupported`]. Packet and container parsing limits still
++    /// apply; this is not a bound on all decoder memory.
++    pub fn open_native(source: impl SharedSource, ext_hint: Option<&str>, opts: &DecodeOptions) -> Result<Decoder<'static>> {
++        let src = Src::Shared(Arc::new(source));
++        let head = src.head_checked()?;
++        let container = detect_container(&head, ext_hint);
++        match Native::open(&src, container, opts.track) {
++            Some(result) => Ok(Decoder { inner: Inner::Native(Box::new(result?)) }),
++            None => Err(AudioError::Unsupported("no native streaming decoder for this audio format".into())),
++        }
++    }
+ }
+ 
+ impl<'a> Decoder<'a> {
+@@ -558,3 +573,39 @@ fn not_built(src: &Src<'_>) -> AudioError {
+         None => AudioError::Unsupported("not a recognized audio format".into()),
+     }
+ }
++
++#[cfg(test)]
++mod native_source_tests {
++    use super::*;
++    use std::sync::atomic::{AtomicUsize, Ordering};
++
++    struct CountedCaf(Arc<AtomicUsize>);
++    impl crate::ByteSource for CountedCaf {
++        fn len(&self) -> u64 {
++            128 * 1024
++        }
++        fn read_at(&self, offset: u64, bytes: &mut [u8]) -> std::io::Result<()> {
++            self.0.fetch_max(bytes.len(), Ordering::Relaxed);
++            bytes.fill(0);
++            let header = b"caff\0\x01\0\0";
++            for (index, byte) in bytes.iter_mut().enumerate() {
++                if let Some(value) = usize::try_from(offset).ok().and_then(|offset| offset.checked_add(index)).and_then(|at| header.get(at)) {
++                    *byte = *value;
++                }
++            }
++            Ok(())
++        }
++    }
++
++    #[test]
++    fn explicit_native_open_never_reads_the_whole_unsupported_source() {
++        // CAF intentionally needs the fallback. The source is larger than the header probe,
++        // so accidentally calling the unified-feature fallback observes a whole-file read.
++        // No encoded fixture or large allocation is needed to distinguish the two paths.
++        let largest = Arc::new(AtomicUsize::new(0));
++        let result = Decoder::open_native(CountedCaf(largest.clone()), Some("caf"), &DecodeOptions::default());
++        assert!(matches!(result, Err(AudioError::Unsupported(_))));
++        assert!(largest.load(Ordering::Relaxed) <= 64 * 1024);
++        assert!(largest.load(Ordering::Relaxed) > 0);
++    }
++}
+diff --git a/crates/audio/src/read/native.rs b/crates/audio/src/read/native.rs
+index a42aec6d47c1eb082585458a5b6fe2e88edbf8b9..ab907fe73021b2f4c7a31e3cf240835b980dcb9c 100644
+--- a/crates/audio/src/read/native.rs
++++ b/crates/audio/src/read/native.rs
+@@ -1490,3 +1490,61 @@ mod ac3_tests {
+         assert!(peak > 1e-5, "the target decodes with the first syncframe's exponents, not as silence");
+     }
+ }
++
++#[cfg(test)]
++mod opus_seek_tests {
++    use crate::{DecodeOptions, Decoder};
++    use craft_media::ogg;
++    use std::sync::Arc;
++
++    fn long_original_opus() -> Vec<u8> {
++        // The repository's contributor-original tiny tone supplies compressed packets. Repeat
++        // those packets in one newly timed logical stream: no external encoder or large asset.
++        // Sequential decoding remains the independent timing/state reference for every seek.
++        let original = include_bytes!("../../tests/fixtures/tone.opus");
++        let file = ogg::open(original.as_slice()).expect("owned Opus fixture");
++        let index = file.stream_of(ogg::Codec::Opus).expect("Opus track");
++        let stream = &file.streams[index];
++        let mut writer = ogg::PageWriter::new(81);
++        let mut bytes = Vec::new();
++        for header in &stream.headers {
++            bytes.extend(writer.header(header));
++        }
++        let mut granule = 0i64;
++        for _ in 0..80 {
++            for (packet_index, packet) in stream.packets.iter().enumerate() {
++                let data = file.read_packet(original.as_slice(), index, packet_index).expect("original packet");
++                granule += i64::from(ogg::opus_packet_samples(packet.prefix, packet.size).expect("valid duration"));
++                bytes.extend(writer.packet(&data, granule));
++            }
++        }
++        bytes.extend(writer.finish(None));
++        bytes
++    }
++
++    #[test]
++    fn hybrid_opus_seeks_preserve_settled_pcm_beyond_the_preroll_window() {
++        let source = Arc::new(long_original_opus());
++        let mut decoder = Decoder::open_native(source, Some("opus"), &DecodeOptions::default()).expect("native source");
++        let mut original = Vec::new();
++        while let Some(block) = decoder.next_block().expect("sequential decode") {
++            original.extend_from_slice(&block.channels[0]);
++        }
++        assert!(original.len() > 6 * 48_000);
++        for seconds in [0.25, 3.25, 4.75] {
++            let target = (seconds * 48_000.0) as usize;
++            assert_eq!(decoder.seek(target as u64).expect("seek"), target as u64);
++            let mut actual = Vec::new();
++            while actual.len() < 4096 {
++                let block = decoder.next_block().expect("seek decode").expect("audio after seek");
++                actual.extend_from_slice(&block.channels[0]);
++            }
++            let error = actual[2048..4096]
++                .iter()
++                .zip(&original[target + 2048..target + 4096])
++                .map(|(actual, original)| (actual - original).abs())
++                .fold(0.0f32, f32::max);
++            assert!(error < 0.005, "seek {seconds}s differs from sequential PCM by {error}");
++        }
++    }
++}
+diff --git a/crates/audio/src/track.rs b/crates/audio/src/track.rs
+index cc1d9d70795e2c24c5e616a2848a46d03f79b65f..8075a544ba92a81511bbf8b6c691e987fcbed7c0 100644
+--- a/crates/audio/src/track.rs
++++ b/crates/audio/src/track.rs
+@@ -574,10 +574,11 @@ impl TrackDecoder {
+     }
+ 
+     /// Frames to decode before a seek target and drop, so the decoder has settled when the target
+-    /// is reached: two AAC frames, 80 ms of Opus (RFC 7845 §4.6), one AC-3 or MP1/MP2 frame
++    /// is reached: two AAC frames, one second of Opus, one AC-3 or MP1/MP2 frame
+     /// (their filter banks overlap one frame), for MP3 the frames its bit reservoir can reach back
+     /// over and two more, none for ALAC (its packets decode independently)
+-    /// and PCM. E-AC-3 syncframes of fewer than six blocks may reuse exponents from any syncframe
++    /// and PCM. Opus uses more than RFC 7845 §4.6's minimum 80 ms so hybrid SILK/CELT
++    /// predictor history settles before output resumes after a seek. E-AC-3 syncframes of fewer than six blocks may reuse exponents from any syncframe
+     /// before them, so once one has been read the stream decodes from its start (`usize::MAX`).
+     pub fn preroll(&self) -> usize {
+         match &self.inner {
+@@ -592,7 +593,7 @@ impl TrackDecoder {
+             #[cfg(feature = "ac3-decode")]
+             Inner::Ac3(..) => AC3_FRAME_SAMPLES,
+             #[cfg(feature = "opus-decode")]
+-            Inner::Opus { .. } => 3840,
++            Inner::Opus { .. } => 48_000,
+             #[cfg(feature = "mpa-decode")]
+             Inner::Mpa { .. } => self.last_frames.max(1152),
+             // the bit reservoir reaches up to 511 bytes back: as many frames as that takes
 diff --git a/crates/gif/src/frames.rs b/crates/gif/src/frames.rs
 index 526598576d5241a0afe9a9369d293d247ddcc949..0045604ca796e76157eda8743dac7f77ee93d602 100644
 --- a/crates/gif/src/frames.rs

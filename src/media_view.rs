@@ -1,7 +1,7 @@
 //! Local audio and video playback inside Reader. Decoding begins only after a file is opened.
 use crate::audio::CpalOut;
 use crate::media_queue::{Kind, Queue, Sort};
-use deckcraft_media::{Bytes, ClipParams, MediaInfo, PlayState, Player, VideoFeed, VoiceSpec};
+use deckcraft_media::{ClipParams, MediaInfo, PlayState, Player, Source, VideoFeed, VoiceSpec};
 use egui::{
     Color32, ColorImage, Rect, Sense, Stroke, TextureHandle, TextureOptions, Vec2, pos2, vec2,
 };
@@ -17,11 +17,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-const MAX_MEDIA_BYTES: u64 = 512 * 1024 * 1024;
 const VOICE: u64 = 1;
 
 struct Loaded {
-    bytes: Bytes,
+    source: Source,
     info: MediaInfo,
     feed: Option<VideoFeed>,
     texture: Option<TextureHandle>,
@@ -29,7 +28,7 @@ struct Loaded {
 }
 
 enum State {
-    Loading(Receiver<Result<(Bytes, MediaInfo), String>>),
+    Loading(Receiver<Result<(Source, MediaInfo), String>>),
     Ready(Loaded),
     Error(String),
 }
@@ -97,22 +96,22 @@ impl MediaView {
         if !metadata.is_file() {
             return Err("Choose a media file.".into());
         }
-        if metadata.len() > MAX_MEDIA_BYTES {
-            return Err("This file is over the 512 MB in-app playback limit.".into());
+        if metadata.len() == 0 {
+            return Err("This media file is empty.".into());
         }
         let file = path.to_path_buf();
         let (tx, rx) = mpsc::channel();
         std::thread::Builder::new()
             .name("polymath-media-open".into())
             .spawn(move || {
-                let result = std::fs::read(&file)
-                    .map(Arc::new)
-                    .map_err(|e| format!("Could not read media: {e}"))
-                    .and_then(|bytes| {
-                        deckcraft_media::probe(&bytes)
+                // Keep an open file-backed source; do not copy the entire media into RAM.
+                let result = Source::file(&file)
+                    .map_err(|e| e.to_string())
+                    .and_then(|source| {
+                        deckcraft_media::probe_source(&source)
                             .map_err(|e| e.to_string())
                             .and_then(|info| {
-                                info.playable().then_some((bytes, info)).ok_or_else(|| {
+                                info.playable().then_some((source, info)).ok_or_else(|| {
                                     "This audio or video codec is not supported yet.".into()
                                 })
                             })
@@ -146,7 +145,8 @@ impl MediaView {
             }
             State::Ready(loaded) => serde_json::json!({
                 "kind":"media","path":self.path,"state":status.as_ref().map_or("ready", |s| s.state.name()),
-                "position":status.as_ref().map_or(0.0, |s| s.position),"duration":loaded.info.duration(),
+                "position":status.as_ref().map_or(0.0, |s| s.position),"duration":effective_media_duration(loaded.info.duration(), status.as_ref()),
+                "error":status.as_ref().and_then(|s|s.error.as_deref()),"frameTime":loaded.frame_time,
                 "container":loaded.info.container,"audio":loaded.info.audio.as_ref().map(|a| &a.codec),
                 "video":loaded.info.video.as_ref().map(|v| &v.codec),"readOnly":true,"queue":queue,
             }),
@@ -239,7 +239,8 @@ impl MediaView {
             return Err("Media is still opening.".into());
         };
         if loaded.feed.is_none() && loaded.info.video.as_ref().is_some_and(|v| v.decodable) {
-            loaded.feed = Some(VideoFeed::new(loaded.bytes.clone()).map_err(|e| e.to_string())?);
+            loaded.feed =
+                Some(VideoFeed::from_source(loaded.source.clone()).map_err(|e| e.to_string())?);
         }
         if let Some(start) = first_start
             && start > 0.0
@@ -247,10 +248,10 @@ impl MediaView {
         {
             feed.seek(start);
         }
-        self.player.play(
+        self.player.play_source(
             VOICE,
             VOICE,
-            &loaded.bytes,
+            &loaded.source,
             VoiceSpec {
                 clip: ClipParams::default(),
                 looping: false,
@@ -326,7 +327,13 @@ impl MediaView {
         if !seconds.is_finite() || seconds < 0.0 {
             return Err("Seek time must be a nonnegative number.".into());
         }
-        let position = seconds.min(loaded.info.duration());
+        let duration =
+            effective_media_duration(loaded.info.duration(), self.player.status(VOICE).as_ref());
+        let position = if duration > 0.0 {
+            seconds.min(duration)
+        } else {
+            seconds
+        };
         self.seek_to = position;
         if self.player.status(VOICE).is_some() {
             self.player.seek(VOICE, position);
@@ -345,9 +352,9 @@ impl MediaView {
         let mut loaded_now = false;
         if let State::Loading(rx) = &self.state {
             match rx.try_recv() {
-                Ok(Ok((bytes, info))) => {
+                Ok(Ok((source, info))) => {
                     self.state = State::Ready(Loaded {
-                        bytes,
+                        source,
                         info,
                         feed: None,
                         texture: None,
@@ -369,6 +376,24 @@ impl MediaView {
             self.notice = self.play().err();
         }
         self.player.tick(ctx.input(|i| i.time));
+        if let Some(status) = self.player.status(VOICE) {
+            if let State::Ready(loaded) = &mut self.state {
+                if loaded.info.duration_ms == 0
+                    && status.duration.is_finite()
+                    && status.duration > 0.0
+                {
+                    loaded.info.duration_ms = (status.duration * 1000.0).round() as u64;
+                }
+            }
+            if let Some(error) = status.error {
+                if self.notice.as_deref() != Some(error.as_str()) {
+                    self.notice = Some(error);
+                }
+                if matches!(status.state, PlayState::Playing | PlayState::Loading) {
+                    self.player.pause(VOICE);
+                }
+            }
+        }
         if self
             .player
             .status(VOICE)
@@ -636,7 +661,10 @@ impl MediaView {
                                     matches!(s.state, PlayState::Playing | PlayState::Loading)
                                 });
                                 let position = status.as_ref().map_or(self.seek_to, |s| s.position);
-                                let duration = loaded.info.duration();
+                                let duration = effective_media_duration(
+                                    loaded.info.duration(),
+                                    status.as_ref(),
+                                );
                                 let height = if video {
                                     (width / video_aspect).min(stage_height_budget).max(120.0)
                                 } else if width < 620.0 {
@@ -994,7 +1022,9 @@ impl MediaView {
             .is_some_and(|s| matches!(s.state, PlayState::Playing | PlayState::Loading));
         let position = status.as_ref().map_or(self.seek_to, |s| s.position);
         let duration = match &self.state {
-            State::Ready(loaded) => loaded.info.duration(),
+            State::Ready(loaded) => {
+                effective_media_duration(loaded.info.duration(), status.as_ref())
+            }
             _ => 0.0,
         };
         let mut action = None;
@@ -2148,6 +2178,17 @@ fn paint_audio_art(
     }
 }
 
+fn effective_media_duration(header: f64, status: Option<&deckcraft_media::VoiceStatus>) -> f64 {
+    if header.is_finite() && header > 0.0 {
+        header
+    } else {
+        status
+            .map(|s| s.duration)
+            .filter(|duration| duration.is_finite() && *duration > 0.0)
+            .unwrap_or(0.0)
+    }
+}
+
 fn timestamp(seconds: f64) -> String {
     let total = seconds.max(0.0) as u64;
     format!("{:02}:{:02}", total / 60, total % 60)
@@ -2236,5 +2277,98 @@ mod phone_control_tests {
         harness.run_steps(2);
         drop(harness);
         assert!(matches!(action, Some(Action::Fullscreen(true))));
+    }
+}
+
+#[cfg(test)]
+mod local_media_file_tests {
+    use super::*;
+    use std::{
+        fs::{self, File},
+        io::{Seek, SeekFrom, Write},
+        path::PathBuf,
+    };
+
+    struct TestDirectory(PathBuf);
+    impl TestDirectory {
+        fn new() -> Self {
+            let stamp = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let path = std::env::temp_dir().join(format!(
+                "polymath-media-path-{}-{stamp}",
+                std::process::id()
+            ));
+            fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+    impl Drop for TestDirectory {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn local_media_rejects_missing_directories_and_empty_files() {
+        let temp = TestDirectory::new();
+        let empty = temp.0.join("empty.wav");
+        File::create(&empty).unwrap();
+        assert!(MediaView::load_state(&temp.0).is_err());
+        assert!(MediaView::load_state(&temp.0.join("missing.wav")).is_err());
+        assert!(MediaView::load_state(&empty).is_err());
+    }
+
+    #[test]
+    fn local_sparse_wav_over_512_mib_opens_file_backed_without_autoplay() {
+        let temp = TestDirectory::new();
+        let path = temp.0.join("large.wav");
+        // A legal seekable JUNK chunk keeps physical test storage tiny; data is eight silent samples.
+        let junk_bytes = 513_u32 * 1024 * 1024;
+        let data_bytes = 16_u32;
+        let mut file = File::create(&path).unwrap();
+        file.write_all(b"RIFF").unwrap();
+        file.write_all(&(44 + junk_bytes + data_bytes).to_le_bytes())
+            .unwrap();
+        file.write_all(b"WAVEfmt ").unwrap();
+        file.write_all(&16_u32.to_le_bytes()).unwrap();
+        file.write_all(&1_u16.to_le_bytes()).unwrap();
+        file.write_all(&1_u16.to_le_bytes()).unwrap();
+        file.write_all(&8000_u32.to_le_bytes()).unwrap();
+        file.write_all(&16000_u32.to_le_bytes()).unwrap();
+        file.write_all(&2_u16.to_le_bytes()).unwrap();
+        file.write_all(&16_u16.to_le_bytes()).unwrap();
+        file.write_all(b"JUNK").unwrap();
+        file.write_all(&junk_bytes.to_le_bytes()).unwrap();
+        file.seek(SeekFrom::Current(i64::from(junk_bytes))).unwrap();
+        file.write_all(b"data").unwrap();
+        file.write_all(&data_bytes.to_le_bytes()).unwrap();
+        file.write_all(&[0_u8; 16]).unwrap();
+        drop(file);
+        let metadata = fs::metadata(&path).unwrap();
+        assert!(metadata.len() > 512 * 1024 * 1024);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            assert!(
+                metadata.blocks() * 512 < 1024 * 1024,
+                "Fixture must remain sparse"
+            );
+        }
+        let view = MediaView::open(&path).unwrap();
+        assert!(!view.auto_play_when_ready);
+        assert!(view.player.status(VOICE).is_none());
+        let State::Loading(receiver) = &view.state else {
+            panic!("Expected asynchronous media probe");
+        };
+        let (source, info) = receiver
+            .recv_timeout(Duration::from_secs(5))
+            .unwrap()
+            .unwrap();
+        assert_eq!(source.len(), metadata.len());
+        assert!(info.playable());
+        let audio = info.audio.unwrap();
+        assert_eq!((audio.sample_rate, audio.channels), (8000, 1));
     }
 }

@@ -1787,6 +1787,8 @@ name = "craft-audio"
 version = "0.1.0"
 dependencies = [
  "craft-media 0.1.0",
+ "craft-xml 0.1.0",
+ "log",
  "thiserror 2.0.21",
 ]
 

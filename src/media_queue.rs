@@ -12,7 +12,6 @@ use symphonia::core::{
 };
 
 const MAX_ITEMS: usize = 5_000;
-const MAX_FILE_BYTES: u64 = 512 * 1024 * 1024;
 const AUDIO: &[&str] = &[
     "mp3", "m4a", "aac", "wav", "aiff", "aif", "caf", "flac", "ogg", "opus",
 ];
@@ -119,10 +118,7 @@ impl Queue {
                         {
                             continue;
                         }
-                        if !entry
-                            .metadata()
-                            .is_ok_and(|meta| meta.len() <= MAX_FILE_BYTES)
-                        {
+                        if !entry.metadata().is_ok_and(|meta| meta.len() > 0) {
                             continue;
                         }
                         let mut item = Item::from_path(path);
@@ -294,5 +290,39 @@ mod tests {
         assert_eq!(queue.items[0].path, PathBuf::from("b.mp3"));
         assert_eq!(queue.index(Path::new("a.mp3")), Some(1));
         assert_eq!(queue.adjacent(Path::new("a.mp3"), 1), None);
+    }
+    #[test]
+    fn folder_queue_includes_large_sparse_media_and_skips_empty_or_nonfiles() {
+        use std::time::{Duration, SystemTime, UNIX_EPOCH};
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let folder = std::env::temp_dir().join(format!(
+            "polymath-queue-large-{}-{stamp}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&folder).unwrap();
+        let current = folder.join("current.mp4");
+        let large = folder.join("large.mp4");
+        std::fs::write(&current, b"fixture").unwrap();
+        File::create(&large)
+            .unwrap()
+            .set_len(513 * 1024 * 1024)
+            .unwrap();
+        File::create(folder.join("empty.mp4")).unwrap();
+        std::fs::create_dir(folder.join("directory.mp4")).unwrap();
+        std::fs::write(folder.join("unrelated.txt"), b"text").unwrap();
+        let mut queue = Queue::new(&current);
+        let items = queue
+            .receiver
+            .take()
+            .unwrap()
+            .recv_timeout(Duration::from_secs(3))
+            .unwrap();
+        assert_eq!(items.len(), 2);
+        assert!(items.iter().any(|item| item.path == current));
+        assert!(items.iter().any(|item| item.path == large));
+        std::fs::remove_dir_all(folder).unwrap();
     }
 }
