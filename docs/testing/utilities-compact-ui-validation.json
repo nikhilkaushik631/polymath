@@ -1,0 +1,112 @@
+{
+  "scope": "Original Polymath Utilities density and hierarchy refinement; 242 registered utilities, no rollout count promotion.",
+  "source": [
+    {
+      "path": "src/utilities.rs",
+      "sha256": "f02f2f0a764737a072fe07928b97f9bae3e2c7c54461a32fcc53478140cc21c5"
+    },
+    {
+      "path": "src/utilities_dashboard.rs",
+      "sha256": "1a95bbe327f2278a9bb6e3a342a56d3ea472728193d148f67926b4227b067ab2"
+    },
+    {
+      "path": "src/utilities_form_style.rs",
+      "sha256": "b8b347324a20114489735fdc81c8c4e11a6efa4f213deda02cecf24670582cf0"
+    },
+    {
+      "path": "tests/utilities_dashboard_native.py",
+      "sha256": "120b36bae2358e5445e5cc9820330e15840d4a57a7b19d686e0ac3d2e696658b"
+    }
+  ],
+  "candidate": {
+    "path": "../../reader/target/debug/polymath",
+    "sha256": "381fec5b31f6a0178518cd9da5e0bf7f9c685dd1ffd6fb60ceef6ba0512e18e9",
+    "bytes": 1090632088,
+    "strictCodeSignature": "passed",
+    "status": "Recovered complete signed linker output; Cargo build stopped by storage guard. Not a packaged release."
+  },
+  "checks": {
+    "quick": "Passed before final one-line header spacing correction; final signed executable includes the correction.",
+    "finalRuntime": {
+      "status": "passed",
+      "cases": 513,
+      "toolIds": 242,
+      "receipt": {
+        "path": "artifacts/utilities-compact-ui/final-runtime/run-8x2t6gtt/report.json",
+        "sha256": "f961f6b2385770dd3942bb3ba5f4fa5efe63e38b624d98cf3c3775c6e3333b2b"
+      }
+    },
+    "preCorrectionNativeDashboard": {
+      "status": "passed",
+      "nativeRunCalls": 1,
+      "capturesReviewed": 6,
+      "receipt": {
+        "path": "artifacts/utilities-compact-ui/dashboard/run-f8cxu706/report.json",
+        "sha256": "2a9ac4e8a91c491769f56b4aac79208e08465f0ac9953fc545a1bdd199a94f5f"
+      }
+    },
+    "preCorrectionNativeForms": {
+      "passed": 2,
+      "failedBeforeClick": 1,
+      "receipt": {
+        "path": "artifacts/utilities-compact-ui/forms-light/run-p9_ke7r6/report.json",
+        "sha256": "fc62d42eadf3e6c7ca8de4156a66efae4af9fb15dea4547c755afabee702f457"
+      },
+      "finding": "Header Reset wrapped on desktop; fixed by using remaining width before wrap instead of full wrapping row width."
+    },
+    "finalNativeForms": {
+      "status": "not accepted",
+      "nativeRunCalls": 0,
+      "receipt": {
+        "path": "artifacts/utilities-compact-ui/final-forms-light/run-xhz575fr/report.json",
+        "sha256": "920589322c68e72341de2cb3c1e06bd72ba9821cfb9019b820590af51c753689"
+      },
+      "reason": "Owned window disappeared or moved between screens; input guards refused actions. Two visible form captures reviewed and show the header correction."
+    },
+    "backgroundCaptures": {
+      "status": "rejected during review",
+      "receipt": {
+        "path": "artifacts/utilities-compact-ui/run-2horbu_w/report.json",
+        "sha256": "d34cee1c007ecefed3c26d0e3d9638fb24a794a7f5b112c8a2c7283d72eec2f3"
+      },
+      "reason": "All six images have identical hashes and show the dashboard despite requested themes/tools. No final light/dark result-view acceptance claimed."
+    }
+  },
+  "reviewedFinalHeaderCaptures": [
+    {
+      "path": "artifacts/utilities-compact-ui/final-forms-light/run-xhz575fr/failure-001.png",
+      "sha256": "1f3cd48062e06a767c85a55a38512d9cf3c5bcb47c137c8f26d96a4019ebd3aa"
+    },
+    {
+      "path": "artifacts/utilities-compact-ui/final-forms-light/run-xhz575fr/failure-002.png",
+      "sha256": "8a9889853c3b7e60817ed4f512ad970a1c1ad79ed16a906fac3cbe7681caa2ab"
+    }
+  ],
+  "buildAttempts": [
+    {
+      "path": "artifacts/utilities-compact-ui/app-build.json",
+      "sha256": "97dd24c850fc5b1f69a8636a62a3111d50ef74697b8cdcb4de1e83a103d749ad"
+    },
+    {
+      "path": "artifacts/utilities-compact-ui/corrected-build.json",
+      "sha256": "0e97c9b49c8b2a98b4ce00bda8b69638093fdc4592b67263d3ff5ad2d5dbf8ca"
+    },
+    {
+      "path": "artifacts/utilities-compact-ui/final-build.json",
+      "sha256": "ae4506cb6f2b0c98418055bfbb30854b1418837e3bff6debca78745f044d02b6"
+    }
+  ],
+  "storage": {
+    "freeBytes": 3967954944,
+    "reserveDuringBuildBytes": 3221225472,
+    "retiredOnlyVerifiedGeneratedExecutables": true,
+    "currentRootAndDepsUseOneHardlinkedFile": true,
+    "installedAppsInstallersAndSharedLibrariesPreserved": true
+  },
+  "limitations": [
+    "No successful Cargo build exit in this pass; complete signed final linker output passed runtime fixtures.",
+    "No newly packaged DMG, Android APK, Windows build or final release audit.",
+    "Full native field editing, all option combinations and final dark result views remain unverified.",
+    "Previous 87 host tests remain historical; they were not rerun for this small presentation-only pass."
+  ]
+}

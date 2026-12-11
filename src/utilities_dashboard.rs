@@ -349,7 +349,13 @@ impl Utilities {
                                 RichText::new("Browse categories").font(library_heading(ui, 18.0)),
                             );
                             ui.add_space(12.0);
-                            let columns = if ui.available_width() >= 540.0 { 2 } else { 1 };
+                            let columns = if ui.available_width() >= 960.0 {
+                                3
+                            } else if ui.available_width() >= 540.0 {
+                                2
+                            } else {
+                                1
+                            };
                             for chunk in GROUPS.chunks(columns) {
                                 ui.columns(columns, |uis| {
                                     let height = uis
@@ -617,37 +623,20 @@ impl Utilities {
             .galley(rect.min + vec2(56.0, title_y), title, colors.ink);
         ui.painter()
             .galley(rect.min + vec2(14.0, detail_y), detail, colors.muted);
-        // The footer separates navigation from the description and stops long
-        // category names competing with the count for the same header line.
-        let footer_y = rect.bottom() - 30.0;
-        ui.painter().line_segment(
-            [
-                egui::pos2(rect.left() + 14.0, footer_y - 7.0),
-                egui::pos2(rect.right() - 14.0, footer_y - 7.0),
-            ],
-            Stroke::new(1.0, colors.line),
-        );
-        let count_rect = Rect::from_min_size(
-            egui::pos2(rect.left() + 14.0, footer_y),
-            vec2(count_label.size().x + 14.0, 20.0),
-        );
-        ui.painter().rect_filled(count_rect, 5, colors.hover);
+        // Keep the registry count as quiet metadata. The full tile is the
+        // destination; it does not need a second footer styled like a button.
         ui.painter().galley(
-            count_rect.min + vec2(7.0, (20.0 - count_label.size().y) * 0.5),
+            egui::pos2(
+                rect.left() + 14.0,
+                rect.bottom() - 12.0 - count_label.size().y,
+            ),
             count_label,
             colors.muted,
-        );
-        ui.painter().text(
-            egui::pos2(rect.right() - 34.0, footer_y + 10.0),
-            Align2::RIGHT_CENTER,
-            "Explore",
-            library_medium(ui, 11.0),
-            accent,
         );
         crate::icons::paint(
             ui,
             Rect::from_center_size(
-                egui::pos2(rect.right() - 21.0, footer_y + 10.0),
+                egui::pos2(rect.right() - 21.0, rect.top() + 14.0 + header_height * 0.5),
                 vec2(14.0, 14.0),
             ),
             "chevron-right",
@@ -678,7 +667,7 @@ fn group_card_layout(ui: &egui::Ui, group: &Group, dark: bool) -> GroupCardLayou
         group.title.into(),
         library_heading(ui, 15.0),
         colors.ink,
-        (ui.available_width() - 70.0).max(1.0),
+        (ui.available_width() - 94.0).max(1.0),
     );
     let detail = ui.painter().layout(
         group.detail.into(),
@@ -687,8 +676,13 @@ fn group_card_layout(ui: &egui::Ui, group: &Group, dark: bool) -> GroupCardLayou
         (ui.available_width() - 28.0).max(1.0),
     );
     let header_height = title.size().y.max(32.0);
-    let detail_y = 14.0 + header_height + 8.0;
-    let height = detail_y + detail.size().y + 48.0;
+    let detail_y = 14.0 + header_height + 6.0;
+    let count_height = ui
+        .painter()
+        .layout_no_wrap("0 tools".into(), library_medium(ui, 11.0), colors.muted)
+        .size()
+        .y;
+    let height = detail_y + detail.size().y + 6.0 + count_height + 12.0;
     GroupCardLayout {
         title,
         detail,

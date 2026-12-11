@@ -53,6 +53,8 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/utilities-dashboard-native")
     parser.add_argument("--timeout", type=int, default=160)
     parser.add_argument("--capture-only", action="store_true")
+    parser.add_argument("--desktop-width", type=int, choices=(1280, 1600), default=1280,
+                        help="1600 exercises the three-column category layout at125%% scale")
     args = parser.parse_args()
     if sys.platform != "darwin" or not 60 <= args.timeout <= 165:
         parser.error("Requires macOS and timeout60–165seconds; cleanup is separately bounded")
@@ -258,7 +260,7 @@ def main():
         uppercase = next(tool for tool in tools if tool["id"] == "uppercase")
         report["toolCount"] = len(tools)
         candidate.call("app.utilities.browse", {"category": ""})
-        for width, height, constrained, layout in [(1280, 900, False, "desktop"), (800, 650, True, "narrow-request")]:
+        for width, height, constrained, layout in [(args.desktop_width, 900, False, "desktop"), (800, 650, True, "narrow-request")]:
             resize(width, height, constrained)
             for dark in (False, True):
                 candidate.call("app.theme", {"dark": dark})
@@ -267,7 +269,7 @@ def main():
         if args.capture_only:
             report["status"] = "captures-only"
         else:
-            resize(1280, 900)
+            resize(args.desktop_width, 900)
             candidate.call("app.theme", {"dark": False})
             click_button("Text")
             wait(lambda: inspect().get("browse", {}).get("category") == "Text", "Native category click did not filter Text")
@@ -289,6 +291,7 @@ def main():
                 return state if not state.get("running") and state.get("output") == "POLYMATH CAFÉ" else None
 
             original = wait(completed, "Native Run did not produce the expected uppercase result")
+            capture("tool-workspace", ("Uppercase", "Reset tool", "Result"))
             native.scroll(2000)
             click_button("All utilities")
             wait(lambda: inspect().get("selected") is None, "All utilities did not return to the dashboard")

@@ -128,6 +128,23 @@ reading actions. Validate 320, 360, 390 and 412 point portrait widths.
 
 ## Utilities workspace
 
+### Original Polymath direction
+
+Treat external tool catalogues as capability inventories only. The Utilities
+interface is an original native workbench within Polymath: shared application
+chrome, a narrow task rail, searchable launchers, preserved scratch work, and
+focused input/result panes. Do not reproduce reference-site layouts, branding,
+illustrations, icons, or wording. Reuse Polymath's licensed Inter/Lucide assets
+and semantic neutral/teal tokens. Prefer useful density and measured wrapping
+over landing-page heroes, decorative statistics, or repeated promotional cards.
+
+Apply the six design skills through this native product contract: intentional
+hierarchy and identity from frontend-design/design-taste-frontend; keyboard,
+contrast and responsive guidance from ui-ux-pro-max; explicit reusable rules
+from taste-design; critique and live review from impeccable; consistent controls
+from the existing egui-shadcn port. Native conventions and this repository's
+125% scale take precedence over web-specific CSS, font swaps or animation recipes.
+
 ### Image task workspace
 
 Images keeps a compact **Photo editor / Image tools** switch. Entering Images
@@ -164,8 +181,10 @@ clickable. Individual tools use separate bordered tiles with an icon badge,
 name, short description and trailing chevron, rather than bare text links.
 Wide tool directories use two columns above 660 points of content width, with
 equal-height cards per row measured from wrapped text. Narrow directories use
-one natural-height column. Category cards give the icon and title one measured header, followed by the
-description and a compact count/Explore footer. Counts never squeeze long titles. On narrow overview screens, omit the duplicate category
+one natural-height column. Category cards use three columns above 960 points of content width,
+two above 540 and one below. Give the icon and title one measured header with a trailing
+chevron, followed by the description and plain count metadata. Avoid repeated footer
+dividers or a second Explore action inside an already clickable card. Counts never squeeze long titles. On narrow overview screens, omit the duplicate category
 shortcut row; the category tiles are the navigation. Provide visible hover, pressed and keyboard-focus
 states and an accessible button name. Search and filter controls retain visible outlines in both themes. Their
 names are Text & writing, Structured data, Code & web, Math & conversions,

@@ -785,6 +785,12 @@ impl Utilities {
             if form_style::header_button(ui, "All utilities", dark, mobile, true).clicked() {
                 self.back();
             }
+            // Keep navigation separate from actions without changing keyboard order.
+            // Narrow forms wrap naturally instead of reserving an empty toolbar.
+            let remaining = ui.available_rect_before_wrap().width();
+            if !mobile && remaining >= 520.0 {
+                ui.add_space((remaining - 310.0).max(0.0));
+            }
             if form_style::header_button(
                 ui,
                 if favorite {
@@ -807,9 +813,9 @@ impl Utilities {
             }
             reset = form_style::header_button(ui, "Reset tool", dark, mobile, !busy).clicked();
         });
-        ui.add_space(8.0);
+        ui.add_space(4.0);
         form_style::tool_heading(ui, tool, dark);
-        ui.add_space(8.0);
+        ui.add_space(4.0);
         ui.separator();
         if reset && let Some(session) = self.sessions.get_mut(tool.id) {
             session.confirm_clear = true;
@@ -888,7 +894,7 @@ impl Utilities {
             let width=ui.available_width();
             let panel=egui::Panel::right(("utilities-result-side",tool.id))
                 .resizable(true).default_size(width*0.53).min_size(360.0).max_size(width-320.0)
-                .frame(egui::Frame::new().fill(colors.surface).inner_margin(16))
+                .frame(egui::Frame::new().fill(colors.canvas).inner_margin(16))
                 .show(ui,|ui|{
                     let rect=ui.available_rect_before_wrap();
                     ui.take_available_space();

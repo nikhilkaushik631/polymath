@@ -30,7 +30,7 @@ pub(super) fn secondary_button(
     mobile: bool,
 ) -> egui::Response {
     let colors = ui_kit::chrome(dark);
-    let text = weighted(ui, label, if mobile { 14.0 } else { 13.0 }, false).color(colors.ink);
+    let text = weighted(ui, label, if mobile { 14.0 } else { 12.0 }, false).color(colors.ink);
     let icon = match label {
         "Copy result" | "Copy words" => Some("copy"),
         "Save result" => Some("file-down"),
@@ -117,7 +117,7 @@ pub(super) fn tool_heading(ui: &mut egui::Ui, tool: &Tool, dark: bool) {
         crate::icons::paint(ui, rect, icon, 18.0, Workspace::Utilities.accent(dark));
         ui.add_space(4.0);
         ui.vertical(|ui| {
-            ui.add(egui::Label::new(weighted(ui, tool.name, 22.0, true).color(colors.ink)).wrap());
+            ui.add(egui::Label::new(weighted(ui, tool.name, 20.0, true).color(colors.ink)).wrap());
         });
     });
     let summary = tool
@@ -709,30 +709,33 @@ pub(super) fn result_overview(ui: &mut egui::Ui, tool: &Tool, output: &Output, d
         return false;
     }
     let colors = ui_kit::chrome(dark);
-    ui.label(RichText::new("Overview").small().color(colors.muted));
     ui.scope(|ui| {
         ui.spacing_mut().interact_size.y = 18.0;
         ui.spacing_mut().item_spacing.y = 4.0;
         let primary = primary_metric(tool.id).map(readable_key);
         for (label, value) in rows {
-            if tool.id == "amount-in-words" && label == "Words" {
+            if (tool.id == "amount-in-words" && label == "Words")
+                || primary.as_ref() == Some(&label)
+            {
                 ui.label(RichText::new(label).color(colors.muted));
                 ui.add(
-                    egui::Label::new(RichText::new(value).strong().size(22.0).color(colors.ink))
+                    egui::Label::new(weighted(ui, value, 24.0, true).color(colors.ink))
                         .wrap()
+                        .selectable(true)
                         .halign(egui::Align::Min),
                 );
                 ui.add_space(8.0);
+                ui.separator();
+                ui.add_space(4.0);
                 continue;
             }
             ui.columns(2, |columns| {
                 columns[0].label(RichText::new(&label).color(colors.muted));
-                let value = RichText::new(value).strong().color(colors.ink);
-                columns[1].label(if primary.as_ref() == Some(&label) {
-                    value.size(22.0)
-                } else {
-                    value
-                });
+                columns[1].add(
+                    egui::Label::new(RichText::new(value).strong().color(colors.ink))
+                        .wrap()
+                        .selectable(true),
+                );
             });
         }
         ui.add_space(4.0);

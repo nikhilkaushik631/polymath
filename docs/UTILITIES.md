@@ -3,17 +3,33 @@
 ## Tool workspace layout
 
 The library groups tools into seven task categories, with distinct clickable tiles,
-registry-derived counts and an Explore action. Favorites, recent tools and file
+registry-derived counts and a trailing navigation chevron. Category tiles use
+three columns on wide canvases, two on medium canvases and one on narrow screens.
+Favorites, recent tools and file
 workspaces remain in the desktop navigation rail. Search and category filters
 preserve in-progress tool drafts.
 
 Wide desktop forms place one title above aligned input and result panes, with
-space beside the resize divider. Short windows keep the header scrollable.
+space beside the resize divider. Navigation sits before trailing favorite/reset
+actions; a compact title keeps more room for the task. Both panes share the same
+neutral canvas, with raised input and result editors. Short windows keep the header scrollable.
 Import, Copy, Save and reuse controls pair labels with Lucide icons; text-writing
 results use a reading font, while code and structured results stay monospaced.
-Run remains in its fixed footer. Compact layouts retain 48-point touch targets.
+Calculator summaries emphasize the main value before supporting details; complete
+output remains available below. Run remains in its fixed footer. Compact layouts
+retain 48-point touch targets.
 
-The [UI polish verification](testing/utilities-ui-polish-validation.json) records
+The [compact workbench verification](testing/utilities-compact-ui-validation.json)
+records 513 passing runtime fixtures across all 242 tools on the final signed
+development executable. The initial dashboard navigation check passed; screenshot
+review caught and corrected a wrapping header action. Final native input checks
+were refused when the window moved between screens. Background captures were
+rejected as stale, so final dark-result visual acceptance remains pending.
+The executable was recovered after the build storage guard stopped Cargo; this
+is not a successful Cargo build or a new installer. The original native design
+direction and six-skill application are recorded in [DESIGN.md](../DESIGN.md).
+
+The preceding [UI polish verification](testing/utilities-ui-polish-validation.json) records
 87 passing host tests (including all 242 desktop and narrow forms), 28 reviewed
 GPU images, six native dashboard captures, and four native form captures across
 three tools. Five native Run clicks passed in total, including the dashboard
