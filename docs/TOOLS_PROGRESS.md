@@ -63,7 +63,7 @@ reserve after linking; the strictly verified signed executable was tested separa
 Native mouse/picker, listening-quality and packaged-release gates remain pending;
 accepted IDs and installed packages are unchanged.
 
-Eight Video candidates now extend the Media library to 23 source tasks: resize,
+The preceding eight Video candidates extended the Media library to 23 source tasks: resize,
 crop, rotate, speed, conversion, compression, frame archives and thumbnail sheets.
 The original native forms share typed transforms, source/result previews and
 progressive controls. [Contracts](testing/video-tools-contract.md),
@@ -79,9 +79,18 @@ stopped at storage reserves, and their partial executables were retired. Native
 layout verification, physical input/listening and release gates remain pending.
 The accepted baseline and installed packages are unchanged.
 
-The next seven Audio analysis/generator candidates have a
-[control inventory and fixture plan](testing/audio-generators-reference-options.json).
-They are planned work, not implemented or accepted additions.
+Seven Audio analysis/generator candidates now extend the source library to 30:
+normalize, spectrogram, tone, binaural, keypad, sweep and metronome tools.
+The [control inventory](testing/audio-generators-reference-options.json),
+[numerical contract](testing/audio-lab-contract.md) and
+[validation](testing/audio-lab-validation.json) distinguish original signal choices
+from observed capabilities. 66 component tests and 107 new independent output
+cases passed; all 178 earlier Media output cases reran successfully. The real
+300-second synthesis benchmark passed in about 1.29 seconds. Final UI verification
+reran 66 tests and 388 captures; both desktop and narrow reviews passed with
+documented limitations. A single-threaded LLD Mac link also hit the disk reserve;
+its incomplete executable was retired. Current running-app/package acceptance
+remains pending; the accepted-tool baseline is unchanged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
 The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **44 additional tools are registered in source (242 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
@@ -829,23 +838,23 @@ not packaged-platform test results.
 | Audio Fade In / Out<br>`audio-fade` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Audio Inspector<br>`audio-inspector` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Audio Joiner<br>`audio-joiner` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
-| Audio Spectrogram<br>`audio-spectrogram` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Audio Spectrogram<br>`audio-spectrogram` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
 | Audio to WAV Converter<br>`audio-converter` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Audio Trimmer<br>`audio-trimmer` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
-| Binaural Beats<br>`binaural-beats` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Binaural Beats<br>`binaural-beats` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
 | Change Audio Speed<br>`audio-speed` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Change Audio Volume<br>`audio-volume` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Change Tempo (Keep Pitch)<br>`audio-tempo` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Change Video Speed<br>`video-speed` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |
 | Compress Video<br>`video-compress` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |
 | Crop Video<br>`video-crop` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |
-| DTMF Tone Generator<br>`dtmf-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| DTMF Tone Generator<br>`dtmf-generator` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
 | Extract Audio from Video<br>`extract-audio` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
-| Frequency Sweep<br>`frequency-sweep` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Frequency Sweep<br>`frequency-sweep` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
 | GIF Frame Extractor<br>`gif-frames` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Images to GIF<br>`gif-maker-media` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Metronome<br>`metronome` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Normalize Audio<br>`normalize-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Metronome<br>`metronome` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
+| Normalize Audio<br>`normalize-audio` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
 | Pitch Shifter<br>`audio-pitch` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Remove Audio from Video<br>`mute-video` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Remove Silence<br>`remove-silence` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
@@ -854,7 +863,7 @@ not packaged-platform test results.
 | Rotate / Flip Video<br>`video-rotate` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |
 | Screen Recorder<br>`screen-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Stereo ↔ Mono<br>`stereo-to-mono` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
-| Tone Generator<br>`tone-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Tone Generator<br>`tone-generator` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
 | Trim Video<br>`video-trim` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
 | Video Converter (WebM / MP4)<br>`video-converter` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |
 | Video Frame Extractor<br>`video-frames` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |

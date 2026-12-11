@@ -9,6 +9,8 @@ use std::{
         mpsc,
     },
 };
+#[path = "media_tools_audio_lab.rs"]
+mod audio_lab;
 #[path = "media_tools_config.rs"]
 mod configuration;
 #[path = "media_tools_playback.rs"]
@@ -43,6 +45,13 @@ enum Kind {
     VideoCompress,
     VideoFrames,
     VideoThumbnails,
+    Normalize,
+    Spectrogram,
+    Tone,
+    Binaural,
+    Dtmf,
+    Sweep,
+    Metronome,
 }
 struct Tool {
     id: &'static str,
@@ -237,6 +246,62 @@ const TOOLS: &[Tool] = &[
         icon: "film",
         kind: Kind::VideoThumbnails,
     },
+    Tool {
+        id: "normalize-audio",
+        name: "Normalize audio",
+        group: "Audio",
+        detail: "Set a shared peak level while preserving channel balance.",
+        icon: "headphones",
+        kind: Kind::Normalize,
+    },
+    Tool {
+        id: "audio-spectrogram",
+        name: "View audio spectrogram",
+        group: "Inspect",
+        detail: "See frequency energy over time and save a labeled image.",
+        icon: "headphones",
+        kind: Kind::Spectrogram,
+    },
+    Tool {
+        id: "tone-generator",
+        name: "Generate a tone",
+        group: "Generate",
+        detail: "Choose a frequency and waveform for a new sound.",
+        icon: "headphones",
+        kind: Kind::Tone,
+    },
+    Tool {
+        id: "binaural-beats",
+        name: "Generate stereo beats",
+        group: "Generate",
+        detail: "Set separate left and right tones with a frequency offset.",
+        icon: "headphones",
+        kind: Kind::Binaural,
+    },
+    Tool {
+        id: "dtmf-generator",
+        name: "Generate keypad tones",
+        group: "Generate",
+        detail: "Turn a keypad sequence into a WAV recording.",
+        icon: "headphones",
+        kind: Kind::Dtmf,
+    },
+    Tool {
+        id: "frequency-sweep",
+        name: "Generate a frequency sweep",
+        group: "Generate",
+        detail: "Move smoothly between two frequencies.",
+        icon: "headphones",
+        kind: Kind::Sweep,
+    },
+    Tool {
+        id: "metronome",
+        name: "Generate a metronome",
+        group: "Generate",
+        detail: "Create an accented beat with a selected tempo and meter.",
+        icon: "headphones",
+        kind: Kind::Metronome,
+    },
 ];
 struct Source {
     path: PathBuf,
@@ -274,6 +339,7 @@ struct Job {
 enum Event {
     Info(usize, core::MediaInfo),
     Exported(core::Report),
+    Spectrogram(PathBuf, String, FramePixels, core::MediaInfo, Vec<String>),
     Frame(PathBuf, f64, usize, usize, Vec<u8>),
     VideoPreview(PathBuf, String, f64, FramePixels, FramePixels),
     Wave(PathBuf, Option<u32>, core::Waveform),
@@ -283,6 +349,14 @@ enum Event {
     Finished,
 }
 pub struct MediaTools {
+    lab: audio_lab::LabSettings,
+    spectrogram_preview: Option<(
+        PathBuf,
+        String,
+        egui::TextureHandle,
+        core::MediaInfo,
+        Vec<String>,
+    )>,
     selected: Option<usize>,
     query: String,
     group: String,
@@ -335,6 +409,8 @@ pub struct MediaTools {
 impl Default for MediaTools {
     fn default() -> Self {
         Self {
+            lab: audio_lab::LabSettings::default(),
+            spectrogram_preview: None,
             selected: None,
             query: String::new(),
             group: String::new(),
@@ -408,7 +484,7 @@ impl MediaTools {
         serde_json::Value::Array(
             TOOLS
                 .iter()
-                .map(|tool| serde_json::json!({"id":tool.id,"name":tool.name,"group":tool.group}))
+                .map(|tool| serde_json::json!({"id":tool.id,"name":tool.name,"group":tool.group,"required_sources":if audio_lab::generator_kind(tool.kind).is_some(){0}else if tool.kind==Kind::Join{2}else{1}}))
                 .collect(),
         )
     }
@@ -439,7 +515,8 @@ impl MediaTools {
             preview.result = None;
         }
         self.result = None;
-        self.dirty = !self.sources.is_empty();
+        self.spectrogram_preview = None;
+        self.dirty = self.is_generator() || !self.sources.is_empty();
         self.notice = None;
         self.status = "Ready · settings changed".into();
     }
@@ -512,6 +589,25 @@ impl MediaTools {
                 parameters.extend(video.clone());
             }
         }
+        if let Some(parameters) = value["parameters"].as_object_mut() {
+            parameters.extend(self.lab.parameters());
+        }
+        value["required_sources"] = serde_json::json!(if self.is_generator() {
+            0
+        } else if self.kind() == Some(Kind::Join) {
+            2
+        } else {
+            1
+        });
+        value["generator_summary"] = self.generator_summary_value();
+        value["spectrogram_preview"] = serde_json::json!(
+            self.spectrogram_preview
+                .as_ref()
+                .is_some_and(
+                    |(p, k, _, _, _)| self.active_source_matches(p) && *k == self.lab_key()
+                )
+        );
+        value["spectrogram_details"] = self.spectrogram_preview.as_ref().filter(|(p,k,_,_,_)|self.active_source_matches(p)&&*k==self.lab_key()).map(|(_,_,_,info,warnings)|serde_json::json!({"tags":info.tags,"warnings":warnings})).unwrap_or(serde_json::Value::Null);
         value["video_summary"] = self.video_summary_value();
         value["video_preview"] = serde_json::json!({"original":self.video_preview.as_ref().is_some_and(|p|self.active_source_matches(&p.path)),"result":self.video_preview.as_ref().is_some_and(|p|self.active_source_matches(&p.path)&&p.result.is_some()&&p.key==self.video_key())});
         value
@@ -527,6 +623,12 @@ impl MediaTools {
         }
     }
     fn output_extension(&self) -> &'static str {
+        if self.is_generator() || self.kind() == Some(Kind::Normalize) {
+            return "wav";
+        }
+        if self.kind() == Some(Kind::Spectrogram) {
+            return "png";
+        }
         if self.is_video_transform() {
             return self.video_options.format.extension();
         }
@@ -560,6 +662,13 @@ impl MediaTools {
     }
     fn operation(&self) -> Result<core::Operation, String> {
         Ok(match self.kind().ok_or("Choose a media tool first.")? {
+            Kind::Normalize
+            | Kind::Spectrogram
+            | Kind::Tone
+            | Kind::Binaural
+            | Kind::Dtmf
+            | Kind::Sweep
+            | Kind::Metronome => return Err("This tool uses its dedicated typed request.".into()),
             Kind::VideoResize
             | Kind::VideoCrop
             | Kind::VideoRotate
@@ -776,6 +885,25 @@ impl MediaTools {
                     });
                     self.status = "Waveform ready".into();
                 }
+                Event::Spectrogram(path, key, pixels, info, warnings) => {
+                    if self.active_source_matches(&path) && key == self.lab_key() {
+                        self.spectrogram_preview = Some((
+                            path,
+                            key,
+                            ctx.load_texture(
+                                "media-spectrogram",
+                                egui::ColorImage::from_rgba_unmultiplied(
+                                    [pixels.width, pixels.height],
+                                    &pixels.rgba,
+                                ),
+                                egui::TextureOptions::LINEAR,
+                            ),
+                            info,
+                            warnings,
+                        ));
+                        self.status = "Spectrogram ready".into();
+                    }
+                }
                 Event::Exported(report) => {
                     self.result = Some(report);
                     self.dirty = false;
@@ -838,14 +966,17 @@ impl MediaTools {
     }
     pub fn start_export(&mut self, path: PathBuf, ctx: &egui::Context) -> Result<(), String> {
         self.ensure_idle()?;
-        let request = self.request(path)?;
+        let request = self.export_request(path)?;
         self.spawn(ctx, "Creating a new copy…", move |tx, cancel| {
-            let report = core::execute(&request, &cancel)?;
+            let report = request.execute(&cancel)?;
             let _ = tx.send(Event::Exported(report));
             Ok(())
         })
     }
     pub fn start_thumbnail(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        if self.kind() == Some(Kind::Spectrogram) {
+            return self.start_spectrogram(ctx);
+        }
         if self.is_video_transform() || self.is_frame_tool() {
             return self.start_video_preview(ctx);
         }
@@ -893,7 +1024,20 @@ impl MediaTools {
     }
     pub fn play_selection(&mut self) -> Result<(), String> {
         self.ensure_idle()?;
-        if matches!(self.kind(), Some(Kind::AudioInspect | Kind::Waveform)) {
+        if self.is_generator() {
+            return self
+                .playback
+                .start_generator(self.generate_request(PathBuf::new())?);
+        }
+        if self.kind() == Some(Kind::Normalize) {
+            return self
+                .playback
+                .start_normalize(self.normalize_request(PathBuf::new())?);
+        }
+        if matches!(
+            self.kind(),
+            Some(Kind::AudioInspect | Kind::Waveform | Kind::Spectrogram)
+        ) {
             return self.play_original();
         }
         if !self.is_single_audio_task() {
@@ -919,7 +1063,9 @@ impl MediaTools {
             self.paths()?,
             PathBuf::new(),
         );
-        if (self.is_audio_export() && self.trim_enabled) || self.kind() == Some(Kind::AudioTrim) {
+        if (self.is_audio_export() && self.kind() != Some(Kind::Normalize) && self.trim_enabled)
+            || self.kind() == Some(Kind::AudioTrim)
+        {
             request.audio_start = Some(self.start_seconds);
             request.audio_end = Some(self.end_seconds);
         }
@@ -958,6 +1104,8 @@ impl MediaTools {
                     | Kind::Speed
                     | Kind::Tempo
                     | Kind::Pitch
+                    | Kind::Normalize
+                    | Kind::Spectrogram
             )
         )
     }
@@ -973,7 +1121,8 @@ impl MediaTools {
         }
     }
     fn is_audio_export(&self) -> bool {
-        (self.is_single_audio_task() && self.kind() != Some(Kind::Waveform))
+        (self.is_single_audio_task()
+            && !matches!(self.kind(), Some(Kind::Waveform | Kind::Spectrogram)))
             || self.kind() == Some(Kind::Join)
     }
     fn wav_encoding_name(&self) -> &'static str {
@@ -1030,20 +1179,21 @@ impl MediaTools {
     fn save_copy(&mut self, frame: &eframe::Frame, ctx: &egui::Context) -> Result<(), String> {
         self.ensure_idle()?;
         let extension = self.output_extension();
-        let source = self
-            .paths()?
-            .into_iter()
-            .next()
-            .ok_or("Choose a source first.")?;
+        let source = if self.is_generator() {
+            None
+        } else {
+            self.paths()?.into_iter().next()
+        };
         let stem = source
-            .file_stem()
+            .as_ref()
+            .and_then(|p| p.file_stem())
             .and_then(|s| s.to_str())
             .unwrap_or("media");
         let id = self
             .selected
             .map(|i| TOOLS[i].id)
             .ok_or("Choose a media tool.")?;
-        let request = self.request(PathBuf::new())?;
+        let request = self.export_request(PathBuf::new())?;
         #[cfg(not(target_os = "android"))]
         {
             let dialog = rfd::AsyncFileDialog::new()
@@ -1063,9 +1213,9 @@ impl MediaTools {
                         return Err("Save cancelled.".into());
                     }
                     let mut request = request;
-                    request.output = file.path().to_path_buf();
+                    request.set_output(file.path().to_path_buf());
                     let _ = tx.send(Event::Status("Creating a new copy…".into()));
-                    let report = core::execute(&request, &cancel)?;
+                    let report = request.execute(&cancel)?;
                     let _ = tx.send(Event::Exported(report));
                 }
                 Ok(())
@@ -1107,7 +1257,9 @@ fn source_duration(info: &core::MediaInfo, kind: Option<Kind>, stream_index: Opt
             | Kind::Convert
             | Kind::Speed
             | Kind::Tempo
-            | Kind::Pitch,
+            | Kind::Pitch
+            | Kind::Normalize
+            | Kind::Spectrogram,
         ) => "audio",
         _ => return info.duration,
     };
@@ -1129,3 +1281,7 @@ fn file_name(path: &Path) -> String {
 #[cfg(test)]
 #[path = "media_tools_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "media_tools_audio_lab_tests.rs"]
+mod audio_lab_tests;

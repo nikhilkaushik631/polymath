@@ -119,7 +119,149 @@ mod independent_exchange {
         Ok(core::FrameOptions { mode, format })
     }
 
+    // JSON strings for nonfinite values are confined to this QA transport. They
+    // exercise the typed core API without writing invalid JSON or weakening it.
+    fn lab_number(job: &Value, name: &str, default: f64) -> f64 {
+        match job[name].as_str() {
+            Some("NaN") => f64::NAN,
+            Some("Infinity") => f64::INFINITY,
+            Some("-Infinity") => f64::NEG_INFINITY,
+            _ => number(job, name, default),
+        }
+    }
+
+    fn audio_lab_execute(job: &Value, cancel: &AtomicBool) -> Result<Value, String> {
+        let output = PathBuf::from(job["output"].as_str().ok_or("QA output missing")?);
+        let action = job["action"].as_str().unwrap_or("export");
+        if job["tool"].as_str() == Some("generate-audio") {
+            let value = &job["generator"];
+            let kind = match value["kind"].as_str().unwrap_or("tone") {
+                "tone" => core::GeneratorKind::Tone,
+                "binaural" => core::GeneratorKind::Binaural,
+                "dtmf" => core::GeneratorKind::Dtmf,
+                "sweep" => core::GeneratorKind::Sweep,
+                "metronome" => core::GeneratorKind::Metronome,
+                _ => return Err("Unknown QA generator kind".into()),
+            };
+            let waveform = match value["waveform"].as_str().unwrap_or("sine") {
+                "sine" => core::GeneratorWaveform::Sine,
+                "square" => core::GeneratorWaveform::Square,
+                "sawtooth" => core::GeneratorWaveform::Sawtooth,
+                "triangle" => core::GeneratorWaveform::Triangle,
+                _ => return Err("Unknown QA generator waveform".into()),
+            };
+            let options = core::GeneratorOptions {
+                frequency_hz: lab_number(value, "frequency_hz", 440.0),
+                waveform,
+                beat_hz: lab_number(value, "beat_hz", 10.0),
+                sweep_start_hz: lab_number(value, "from_hz", 20.0),
+                sweep_end_hz: lab_number(value, "to_hz", 20000.0),
+                bpm: value["tempo_bpm"]
+                    .as_u64()
+                    .unwrap_or(120)
+                    .try_into()
+                    .map_err(|_| "QA tempo exceeds u16")?,
+                beats_per_bar: value["meter"]
+                    .as_u64()
+                    .unwrap_or(4)
+                    .try_into()
+                    .map_err(|_| "QA meter exceeds u8")?,
+                digits: value["sequence"].as_str().unwrap_or("555-0123").into(),
+                duration_seconds: lab_number(job, "duration_seconds", 10.0),
+                volume_percent: job["volume_percent"]
+                    .as_u64()
+                    .unwrap_or(30)
+                    .try_into()
+                    .map_err(|_| "QA volume exceeds u8")?,
+            };
+            let request = core::GenerateRequest {
+                kind,
+                output,
+                options,
+                preview_seconds: if action == "preview" {
+                    Some(lab_number(job, "preview_seconds", 30.0))
+                } else {
+                    None
+                },
+            };
+            if action == "summary" {
+                return serde_json::to_value(core::validate_generate(&request)?)
+                    .map_err(|e| e.to_string());
+            }
+            return serde_json::to_value(core::generate(&request, cancel)?)
+                .map_err(|e| e.to_string());
+        }
+        let source = PathBuf::from(job["sources"][0].as_str().ok_or("QA source missing")?);
+        let stream_index = job["stream_index"]
+            .as_u64()
+            .map(u32::try_from)
+            .transpose()
+            .map_err(|_| "QA stream index exceeds u32")?;
+        if job["tool"].as_str() == Some("normalize-audio") {
+            let wav_encoding = match job["wav_encoding"].as_str().unwrap_or("pcm16") {
+                "pcm16" => core::WavEncoding::Pcm16,
+                "pcm24" => core::WavEncoding::Pcm24,
+                "float32" => core::WavEncoding::Float32,
+                _ => return Err("Unknown QA WAV encoding".into()),
+            };
+            let request = core::NormalizeRequest {
+                source,
+                output,
+                stream_index,
+                wav_encoding,
+                target_dbfs: lab_number(job, "target_dbfs", -1.0),
+            };
+            let report = if action == "preview" {
+                core::normalize_preview(&request, cancel)?
+            } else {
+                core::normalize(&request, cancel)?
+            };
+            return serde_json::to_value(report).map_err(|e| e.to_string());
+        }
+        let value = &job["spectrogram_options"];
+        let axis = match value["axis"].as_str().unwrap_or("logarithmic") {
+            "logarithmic" => core::FrequencyAxis::Logarithmic,
+            "linear" => core::FrequencyAxis::Linear,
+            _ => return Err("Unknown QA frequency axis".into()),
+        };
+        let quality = match value["quality"].as_str().unwrap_or("balanced") {
+            "fast" => core::SpectrogramQuality::Fast,
+            "balanced" => core::SpectrogramQuality::Balanced,
+            "fine" => core::SpectrogramQuality::Fine,
+            _ => return Err("Unknown QA spectrogram quality".into()),
+        };
+        let request = core::SpectrogramRequest {
+            source,
+            output: output.clone(),
+            stream_index,
+            options: core::SpectrogramOptions {
+                axis,
+                quality,
+                noise_floor_db: lab_number(value, "noise_floor_db", -90.0),
+            },
+        };
+        if action == "preview" {
+            let bytes = core::spectrogram_preview(&request, cancel)?;
+            use std::io::Write;
+            std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&output)
+                .map_err(|e| e.to_string())?
+                .write_all(&bytes)
+                .map_err(|e| e.to_string())?;
+            return Ok(json!({"output":output,"bytes":bytes.len()}));
+        }
+        serde_json::to_value(core::spectrogram(&request, cancel)?).map_err(|e| e.to_string())
+    }
+
     fn execute(job: &Value, cancel: &AtomicBool) -> Result<Value, String> {
+        if matches!(
+            job["tool"].as_str(),
+            Some("generate-audio" | "normalize-audio" | "audio-spectrogram")
+        ) {
+            return audio_lab_execute(job, cancel);
+        }
         let sources: Vec<PathBuf> =
             serde_json::from_value(job["sources"].clone()).map_err(|e| e.to_string())?;
         let first = sources.first().ok_or("QA job has no source")?;

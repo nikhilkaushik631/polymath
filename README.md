@@ -48,25 +48,34 @@ acceptance baseline is unchanged.
 
 ## Native utilities in development
 
-The **Video → Media tools** source library has **23 desktop tasks**: video trim,
+The **Video → Media tools** source library has **30 desktop tasks**: video trim,
 audio removal/extraction, audio trim/join/volume/fades/channel conversion,
 inspection, waveform PNGs, WAV precision/resampling, speed, tempo and pitch;
 eight new video candidates add resizing, cropping, rotation, speed changes,
 MP4/WebM conversion, compression, frame extraction and thumbnail sheets.
+Seven Audio lab candidates add normalization, spectrograms, tones, binaural
+channels, keypad tones, frequency sweeps and a metronome. Generators need no
+source file and use explicit preview/save actions.
 Original Polymath cards group the tasks; dedicated forms provide waveform ranges,
 frame previews, Original/Result playback and safe new-copy exports. The existing
 Video timeline retains its own session.
 
-The current layout pass compacts source rows and footers, groups preview controls
+The preceding layout pass compacts source rows and footers, groups preview controls
 with the frame comparison, and improves checkbox visibility. It passed 53
 component tests, 308 rendered states and quick verification. The unchanged
 processing engine inherits 178 independent output checks by exact hashes.
 Three bounded Mac link attempts stopped at disk-space reserves; their partial
 executables were removed. Running-app layout verification, physical input/listening
 and packaged release acceptance remain pending. See [Media tools](docs/MEDIA_TOOLS.md),
-[current evidence](docs/testing/media-density-validation.json) and the
+[density evidence](docs/testing/media-density-validation.json) and the
 [video contract](docs/testing/video-tools-contract.md). The accepted-tool count
 and installed packages are unchanged.
+
+The Audio lab source passes 66 component tests and 107 independent new output
+cases, with all 178 earlier Media output cases rerun successfully. A real
+300-second square-wave WAV rendered in about 1.29 seconds on this Mac.
+See [Audio lab validation](docs/testing/audio-lab-validation.json) for visual
+review and remaining running-app/package gates. These are source candidates.
 
 The Mac source also adds an original **Business documents** workspace with ten
 document types, editable item rows, preserved drafts, exact decimal totals,

@@ -310,7 +310,8 @@ def native_timeline(endpoint, sources, output):
               "audio-fade","stereo-to-mono","audio-inspector","audio-waveform",
               "audio-converter","audio-speed","audio-tempo","audio-pitch",
               "video-resize","video-crop","video-rotate","video-speed","video-converter",
-              "video-compress","video-frames","video-thumbnails"}
+              "video-compress","video-frames","video-thumbnails","normalize-audio","audio-spectrogram",
+              "tone-generator","binaural-beats","dtmf-generator","frequency-sweep","metronome"}
     assert {t["id"] for t in call("app.media_tools.list")["tools"]}==tool_ids
     def state():
         inspected=call("app.media_tools.inspect")
@@ -517,6 +518,52 @@ def native_timeline(endpoint, sources, output):
     call("app.media_tools.export",{"path":str(collision)})
     assert wait(allow_error=True)["notice"]
     assert digest(collision)==original_hash
+    # New source-free generators and source-based analysis use the actual host
+    # worker/Reader routes. No generated sound is played automatically here.
+    for tool, source_name, options, duration in [
+        ("normalize-audio","constant.wav",{"normalize_target_dbfs":-1,"wav_encoding":"pcm16","stream_index":None},None),
+        ("audio-spectrogram","stereo.wav",{"spectrogram_axis":"linear","spectrogram_quality":"balanced","spectrogram_noise_floor_db":-90},None),
+        ("tone-generator",None,{"generator_frequency_hz":261.63,"generator_waveform":"sine"},1),
+        ("binaural-beats",None,{"generator_frequency_hz":440,"generator_beat_hz":10},1),
+        ("dtmf-generator",None,{"generator_digits":"1A#"},.54),
+        ("frequency-sweep",None,{"generator_sweep_start_hz":100,"generator_sweep_end_hz":1000},1),
+        ("metronome",None,{"generator_bpm":120,"generator_beats_per_bar":4},1),
+    ]:
+        call("app.media_tools.open",{"id":tool})
+        call("app.media_tools.clear")
+        if source_name:
+            call("app.media_tools.add",{"paths":[str(sources[source_name])]})
+            call("app.media_tools.probe")
+            wait()
+        call("app.media_tools.configure",{"generator_duration_seconds":1,"generator_volume_percent":30}|options)
+        if tool=="audio-spectrogram":
+            call("app.media_tools.thumbnail")
+            assert wait()["spectrogram_preview"]
+        extension="png" if tool=="audio-spectrogram" else "wav"
+        target=output/f"native-{tool}.{extension}"
+        call("app.media_tools.export",{"path":str(target)})
+        exported=wait()
+        assert Path(exported["result"]["output"])==target
+        stream=ffprobe(target)["streams"][0]
+        if extension=="png":
+            assert (stream["width"],stream["height"])==(1536,768)
+        elif source_name:
+            original=ffprobe(sources[source_name])["streams"][0]
+            assert (stream["sample_rate"],stream["channels"])==(original["sample_rate"],original["channels"])
+            assert abs(max(abs(x) for x in pcm(target))-round(32768*10**(-1/20)))<=2
+        else:
+            assert stream["codec_name"]=="pcm_s16le" and int(stream["sample_rate"])==48000
+            assert stream["channels"]==(2 if tool=="binaural-beats" else 1)
+            assert abs(float(ffprobe(target)["format"]["duration"])-duration)<1/48000
+            assert not state()["sources"]
+        capture=output/(tool+"-native.png")
+        call("ui.screenshot",{"path":str(capture)})
+        assert capture.is_file() and capture.stat().st_size<8*1024**2
+        captures.append({"tool":tool,"path":capture.name,"sha256":digest(capture),"review":"pending"})
+        call("app.open",{"path":str(target)})
+        call("app.workspace",{"workspace":"video"})
+        assert call("app.video.inspect")["clips"]==before
+        records.append({"tool":tool,"output":target.name,"sha256":digest(target),"timeline_preserved":True})
     # Real local playback lifecycle, intentionally silent: no audible fixture.
     preview_tmp=Path(os.environ["POLYMATH_MEDIA_QA_TMPDIR"]).resolve()
     assert preview_tmp.is_dir(),"Owned app preview TMPDIR must exist"
@@ -572,7 +619,7 @@ def native_timeline(endpoint, sources, output):
             "before":before,"after":after,"collision_preserved":True,"inspector_png_sha256":digest(inspector_png),"frames_zip_sha256":digest(frames_zip),
             "silent_playback":{"finished_states":play_states,"cancelled_states":cancel_states,"original_states":original_states,
                                "temporary_directory_clean":True,"physical_audibility_tested":False},
-            "scope":"All twenty-three authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance"}
+            "scope":"All thirty authenticated host/schema workflows, waveform/frame/spectrogram jobs, queue reorder, Reader transitions and real silent afplay lifecycle; generator audio is not played; not mouse/keyboard/picker or physical audibility acceptance"}
 
 
 def main():

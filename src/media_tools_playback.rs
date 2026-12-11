@@ -167,11 +167,72 @@ impl MediaPlayback {
         }
     }
     pub fn start(&mut self, mut request: core::Request) -> Result<(), String> {
+        self.start_render(move |output, cancel| {
+            let source = request
+                .sources
+                .first()
+                .ok_or("Choose a media file to preview.")?;
+            let info = core::probe(source, cancel)?;
+            let selected_stream = match request.operation {
+                core::Operation::ExtractAudio { stream_index, .. }
+                | core::Operation::AudioTrim { stream_index, .. }
+                | core::Operation::AudioVolume { stream_index, .. }
+                | core::Operation::AudioProcess { stream_index, .. } => stream_index,
+                _ => None,
+            };
+            let duration = info
+                .streams
+                .iter()
+                .find(|stream| {
+                    stream.kind == "audio"
+                        && selected_stream.is_none_or(|index| stream.index == index)
+                })
+                .and_then(|stream| stream.duration)
+                .unwrap_or(info.duration);
+            let shortened = selection_window(&mut request, duration)?;
+            request.output = output;
+            core::execute_preview(&request, cancel)?;
+            Ok(shortened)
+        })
+    }
+    pub fn start_generator(&mut self, mut request: core::GenerateRequest) -> Result<(), String> {
+        core::generator_summary(request.kind, &request.options)?;
+        self.start_render(move |output, cancel| {
+            let full = core::generator_summary(request.kind, &request.options)?;
+            request.output = output;
+            request.preview_seconds = Some(PREVIEW_SECONDS);
+            core::generate(&request, cancel)?;
+            Ok(full.duration_seconds > PREVIEW_SECONDS)
+        })
+    }
+    pub fn start_normalize(&mut self, mut request: core::NormalizeRequest) -> Result<(), String> {
+        self.start_render(move |output, cancel| {
+            request.output = output;
+            let info = core::probe(&request.source, cancel)?;
+            let duration = info
+                .streams
+                .iter()
+                .find(|stream| {
+                    stream.kind == "audio"
+                        && request
+                            .stream_index
+                            .is_none_or(|index| index == stream.index)
+                })
+                .and_then(|stream| stream.duration)
+                .unwrap_or(info.duration);
+            core::normalize_preview(&request, cancel)?;
+            Ok(duration > PREVIEW_SECONDS)
+        })
+    }
+    fn start_render(
+        &mut self,
+        render: impl FnOnce(PathBuf, &AtomicBool) -> Result<bool, String> + Send + 'static,
+    ) -> Result<(), String> {
         if self.is_busy() {
             return Err("Stop the current preview before starting another.".into());
         }
         if !cfg!(target_os = "macos") {
-            return Err("Inline selection playback is currently available on Mac. Open an exported copy in Reader to listen.".into());
+            return Err("Inline playback is currently available on Mac. Open an exported copy in Reader to listen.".into());
         }
         let cancel = Arc::new(AtomicBool::new(false));
         let worker_cancel = Arc::clone(&cancel);
@@ -180,36 +241,14 @@ impl MediaPlayback {
             .name("media-selection-playback".into())
             .spawn(move || {
                 let result = (|| {
-                    let source = request
-                        .sources
-                        .first()
-                        .ok_or("Choose a media file to preview.")?;
-                    let info = core::probe(source, &worker_cancel)?;
-                    let selected_stream = match request.operation {
-                        core::Operation::ExtractAudio { stream_index, .. }
-                        | core::Operation::AudioTrim { stream_index, .. }
-                        | core::Operation::AudioVolume { stream_index, .. }
-                        | core::Operation::AudioProcess { stream_index, .. } => stream_index,
-                        _ => None,
-                    };
-                    let duration = info
-                        .streams
-                        .iter()
-                        .find(|stream| {
-                            stream.kind == "audio"
-                                && selected_stream.is_none_or(|index| stream.index == index)
-                        })
-                        .and_then(|stream| stream.duration)
-                        .unwrap_or(info.duration);
-                    let shortened = selection_window(&mut request, duration)?;
                     let directory = TemporaryPreview::create()?;
-                    request.output = directory.0.join("selection.wav");
-                    core::execute_preview(&request, &worker_cancel)?;
+                    let output = directory.0.join("selection.wav");
+                    let shortened = render(output.clone(), &worker_cancel)?;
                     if worker_cancel.load(Ordering::Relaxed) {
                         return Err("Preview stopped.".into());
                     }
                     let mut player = crate::external_tools::command("/usr/bin/afplay")
-                        .arg(&request.output)
+                        .arg(&output)
                         .stdin(std::process::Stdio::null())
                         .stdout(std::process::Stdio::null())
                         .stderr(std::process::Stdio::null())
@@ -249,7 +288,7 @@ impl MediaPlayback {
             receiver,
             started: Instant::now(),
         });
-        self.status = "Preparing selection preview…".into();
+        self.status = "Preparing audio preview…".into();
         Ok(())
     }
 }

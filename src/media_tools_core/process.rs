@@ -168,6 +168,151 @@ pub(super) fn write_json(path: &Path, bytes: &[u8], cancel: &AtomicBool) -> Resu
         .map_err(|e| format!("Cannot save metadata output: {e}"))
 }
 
+/// Decode bounded float PCM incrementally. The callback cannot accumulate
+/// unbounded pipe data; cancellation and deadlines remain monitored while a
+/// decoder or its stdout reader is blocked.
+pub(super) fn stream_pcm(
+    command: &mut Command,
+    cancel: &AtomicBool,
+    timeout: Duration,
+    max_samples: u64,
+    mut consume: impl FnMut(&[f32]) -> Result<(), String> + Send,
+) -> Result<(), String> {
+    cancelled(cancel)?;
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Cannot start PCM decoder: {e}"))?;
+    let Some(mut stdout) = child.stdout.take() else {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err("PCM decoder stdout unavailable.".into());
+    };
+    let Some(stderr) = child.stderr.take() else {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err("PCM decoder diagnostics unavailable.".into());
+    };
+    let failed = AtomicBool::new(false);
+    thread::scope(|scope| {
+        let flag = &failed;
+        let reader = thread::Builder::new()
+            .name("media-pcm".into())
+            .spawn_scoped(scope, move || {
+                let result: Result<(), String> = (|| {
+                    let mut bytes = [0u8; 16384];
+                    let mut pending = 0;
+                    let mut count = 0u64;
+                    let mut samples = Vec::with_capacity(4096);
+                    loop {
+                        cancelled(cancel)?;
+                        let read = stdout
+                            .read(&mut bytes[pending..])
+                            .map_err(|e| format!("Cannot read PCM: {e}"))?;
+                        if read == 0 {
+                            return if pending == 0 {
+                                Ok(())
+                            } else {
+                                Err("Truncated float PCM sample.".into())
+                            };
+                        }
+                        let length = pending + read;
+                        let complete = length / 4 * 4;
+                        count = count
+                            .checked_add((complete / 4) as u64)
+                            .ok_or("PCM sample count overflow.")?;
+                        if count > max_samples {
+                            return Err("Decoded audio exceeds its sample budget.".into());
+                        }
+                        samples.clear();
+                        for chunk in bytes[..complete].chunks_exact(4) {
+                            let sample =
+                                f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
+                            if !sample.is_finite() {
+                                return Err("Audio contains nonfinite samples.".into());
+                            }
+                            samples.push(sample);
+                        }
+                        consume(&samples)?;
+                        bytes.copy_within(complete..length, 0);
+                        pending = length - complete;
+                    }
+                })();
+                if result.is_err() {
+                    flag.store(true, Ordering::Relaxed);
+                }
+                result
+            });
+        let reader = match reader {
+            Ok(r) => r,
+            Err(e) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("Cannot start PCM reader: {e}"));
+            }
+        };
+        let flag = &failed;
+        let diagnostics = thread::Builder::new()
+            .name("media-pcm-errors".into())
+            .spawn_scoped(scope, move || capture(stderr, STDERR_LIMIT, flag));
+        let diagnostics = match diagnostics {
+            Ok(r) => r,
+            Err(e) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = reader.join();
+                return Err(format!("Cannot read PCM diagnostics: {e}"));
+            }
+        };
+        let start = Instant::now();
+        let status = loop {
+            let error = if cancel.load(Ordering::Relaxed) {
+                Some("Media operation cancelled.")
+            } else if start.elapsed() >= timeout {
+                Some("Audio analysis exceeded its time limit.")
+            } else if failed.load(Ordering::Relaxed) {
+                Some("PCM reader rejected the decoded data.")
+            } else {
+                None
+            };
+            if let Some(error) = error {
+                let _ = child.kill();
+                let _ = child.wait();
+                break Err(error.to_owned());
+            }
+            match child.try_wait() {
+                Ok(Some(status)) => break Ok(status),
+                Ok(None) => thread::sleep(Duration::from_millis(25)),
+                Err(e) => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break Err(format!("Cannot monitor PCM decoder: {e}"));
+                }
+            }
+        };
+        reader
+            .join()
+            .map_err(|_| "PCM reader failed.".to_owned())??;
+        let diagnostic = diagnostics
+            .join()
+            .map_err(|_| "PCM diagnostics reader failed.".to_owned())??;
+        let status = status?;
+        cancelled(cancel)?;
+        if !status.success() {
+            return Err(format!(
+                "Cannot decode audio: {}",
+                String::from_utf8_lossy(&diagnostic)
+                    .chars()
+                    .take(600)
+                    .collect::<String>()
+            ));
+        }
+        Ok(())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

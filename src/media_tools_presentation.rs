@@ -3,7 +3,11 @@ use super::*;
 use egui::{FontId, Rect, Role, Sense, Stroke, StrokeKind, WidgetInfo};
 impl MediaTools {
     pub(super) fn save_action_label(&self) -> &'static str {
-        if self.is_frame_tool() && self.output_extension() != "zip" {
+        if self.is_generator() || self.kind() == Some(Kind::Normalize) {
+            "Save WAV…"
+        } else if self.kind() == Some(Kind::Spectrogram) {
+            "Save image…"
+        } else if self.is_frame_tool() && self.output_extension() != "zip" {
             "Save image…"
         } else if self.output_extension() == "png"
             && matches!(
@@ -21,7 +25,9 @@ impl MediaTools {
 
     pub fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool, mobile: bool) {
         self.tick(ui.ctx());
-        if (self.is_single_audio_task() || self.kind() == Some(Kind::AudioInspect))
+        if (self.is_generator()
+            || self.is_single_audio_task()
+            || self.kind() == Some(Kind::AudioInspect))
             && !ui.ctx().egui_wants_keyboard_input()
             && !egui::Popup::is_any_open(ui.ctx())
             && !ui.ctx().memory(|m| m.top_modal_layer().is_some())
@@ -109,7 +115,9 @@ impl MediaTools {
                                     });
                                 ui.add_space(10.0);
                             }
-                            self.sources_ui(ui, frame, dark);
+                            if !self.is_generator() {
+                                self.sources_ui(ui, frame, dark);
+                            }
                             ui.add_space(6.0);
                             let before = self.settings_key();
                             if ui.available_width() >= 760.0 {
@@ -145,36 +153,40 @@ impl MediaTools {
                                             self.stop_playback();
                                         }
                                     } else {
-                                        if ui
-                                            .add_enabled(
-                                                !self.is_busy() && !self.sources.is_empty(),
-                                                egui::Button::new("Play original"),
-                                            )
-                                            .clicked()
+                                        if !self.is_generator()
+                                            && ui
+                                                .add_enabled(
+                                                    !self.is_busy() && !self.sources.is_empty(),
+                                                    egui::Button::new("Play original"),
+                                                )
+                                                .clicked()
                                         {
                                             if let Err(e) = self.play_original() {
                                                 self.notice = Some(e);
                                             }
                                         }
-                                        if self.is_audio_export()
+                                        if (self.is_generator() || self.is_audio_export())
                                             && ui
                                                 .add_enabled(
-                                                    !self.is_busy() && !self.sources.is_empty(),
-                                                    egui::Button::new(
-                                                        if matches!(
-                                                            tool.kind,
-                                                            Kind::Fade
-                                                                | Kind::Channels
-                                                                | Kind::Convert
-                                                                | Kind::Speed
-                                                                | Kind::Tempo
-                                                                | Kind::Pitch
-                                                        ) {
-                                                            "Play result"
-                                                        } else {
-                                                            "Play selection"
-                                                        },
-                                                    ),
+                                                    !self.is_busy()
+                                                        && (self.is_generator()
+                                                            || !self.sources.is_empty()),
+                                                    egui::Button::new(if self.is_generator() {
+                                                        "Play"
+                                                    } else if matches!(
+                                                        tool.kind,
+                                                        Kind::Normalize
+                                                            | Kind::Fade
+                                                            | Kind::Channels
+                                                            | Kind::Convert
+                                                            | Kind::Speed
+                                                            | Kind::Tempo
+                                                            | Kind::Pitch
+                                                    ) {
+                                                        "Play result"
+                                                    } else {
+                                                        "Play selection"
+                                                    }),
                                                 )
                                                 .on_hover_text(
                                                     "Listen to the result with these settings",
@@ -218,16 +230,17 @@ impl MediaTools {
                         } else {
                             &self.status
                         });
-                        if ui.button("Cancel task").clicked() {
+                        if ui.button(if self.is_generator() && self.playback.is_busy(){"Stop playback"}else{"Cancel task"}).clicked() {
                             let _ = self.cancel();
                         }
                     } else {
-                        if ui.add_enabled(!self.sources.is_empty(), egui::Button::new(
+                        if self.is_generator() && ui.add_enabled(self.generate_request(PathBuf::new()).is_ok(),egui::Button::new("Play")).on_hover_text("Listen to the first 30 seconds; playback never starts automatically").clicked() {if let Err(e)=self.play_selection(){self.notice=Some(e);}}
+                        if !self.is_generator() && ui.add_enabled(!self.sources.is_empty(), egui::Button::new(
                             if tool.kind == Kind::Join { "Inspect files" } else { "Inspect media" }
                         )).clicked() {
                             if let Err(e) = self.start_inspect(ui.ctx()) { self.notice = Some(e); }
                         }
-                        let can_save = if tool.kind == Kind::Join {
+                        let can_save = if self.is_generator() { self.generate_request(PathBuf::new()).is_ok() } else if tool.kind == Kind::Join {
                             self.sources.len() >= 2
                         } else {
                             !self.sources.is_empty()
@@ -241,14 +254,14 @@ impl MediaTools {
                         }
                     }
                     if !compact {
-                        ui.label(RichText::new("New copies · originals kept").small().color(colors.muted))
+                        ui.label(RichText::new(if self.is_generator(){"New WAV · existing files kept"}else{"New copies · originals kept"}).small().color(colors.muted))
                             .on_hover_text("Source files stay unchanged. Existing destination files are never replaced.");
                     }
                 });
                 if compact {
                     ui.scope(|ui| {
                         ui.spacing_mut().interact_size.y = 0.0;
-                        ui.label(RichText::new("New copies · originals kept").small().color(colors.muted))
+                        ui.label(RichText::new(if self.is_generator(){"New WAV · existing files kept"}else{"New copies · originals kept"}).small().color(colors.muted))
                             .on_hover_text("Source files stay unchanged. Existing destination files are never replaced.");
                     });
                 }
@@ -264,8 +277,11 @@ impl MediaTools {
             .show(ui, |ui| {
                 ui.heading("Media tools");
                 ui.label(
-                    RichText::new("23 local tasks · edit a copy, keep your source")
-                        .color(colors.muted),
+                    RichText::new(format!(
+                        "{} local tasks · create, inspect and edit",
+                        TOOLS.len()
+                    ))
+                    .color(colors.muted),
                 );
                 ui.add_space(6.0);
                 let label = ui.label("Search media tools");
@@ -278,7 +294,7 @@ impl MediaTools {
                 .labelled_by(label.id);
                 ui.add_space(2.0);
                 ui.horizontal_wrapped(|ui| {
-                    for group in ["All tools", "Video", "Audio", "Inspect"] {
+                    for group in ["All tools", "Video", "Audio", "Generate", "Inspect"] {
                         let active = if group == "All tools" {
                             self.group.is_empty()
                         } else {
@@ -322,7 +338,7 @@ impl MediaTools {
                 let query = self.query.to_lowercase();
                 let words: Vec<_> = query.split_whitespace().collect();
                 let mut count = 0;
-                for group in ["Video", "Audio", "Inspect"] {
+                for group in ["Video", "Audio", "Generate", "Inspect"] {
                     if !self.group.is_empty() && self.group != group {
                         continue;
                     }
@@ -371,9 +387,11 @@ impl MediaTools {
                 }
                 ui.add_space(12.0);
                 ui.label(
-                    RichText::new("Uses your local FFmpeg installation. Files stay on this Mac.")
-                        .small()
-                        .color(colors.muted),
+                    RichText::new(
+                        "Sound generators run locally in Rust. File processing uses local FFmpeg.",
+                    )
+                    .small()
+                    .color(colors.muted),
                 );
             });
     }
@@ -627,6 +645,10 @@ impl MediaTools {
                 .strong(),
             );
             ui.add_space(8.0);
+            if self.is_lab() {
+                self.lab_controls_ui(ui);
+                return;
+            }
             if self.is_video_transform() || self.is_frame_tool() {
                 self.video_controls_ui(ui, tool.kind, dark);
                 return;
@@ -1235,7 +1257,7 @@ impl MediaTools {
         )
     }
 
-    fn stream_ui(&mut self, ui: &mut egui::Ui) {
+    pub(super) fn stream_ui(&mut self, ui: &mut egui::Ui) {
         let tracks: Vec<_> = self
             .sources
             .get(self.active)
@@ -1293,6 +1315,10 @@ impl MediaTools {
         }
     }
     fn result_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool) {
+        if self.is_generator() || self.kind() == Some(Kind::Spectrogram) {
+            panel(ui, dark, |ui| self.lab_result_ui(ui, dark));
+            return;
+        }
         if self.is_video_transform() || self.is_frame_tool() {
             panel(ui, dark, |ui| self.video_result_ui(ui, dark));
             return;
@@ -1461,6 +1487,21 @@ pub(super) fn info_ui(
     dark: bool,
     selected_stream: Option<u32>,
 ) {
+    info_ui_with_caption(
+        ui,
+        info,
+        dark,
+        selected_stream,
+        "Inspected locally · source not modified",
+    );
+}
+pub(super) fn info_ui_with_caption(
+    ui: &mut egui::Ui,
+    info: &core::MediaInfo,
+    dark: bool,
+    selected_stream: Option<u32>,
+    caption: &str,
+) {
     row(ui, "Duration", duration(info.duration));
     row(ui, "Size", bytes(info.size_bytes));
     row(ui, "Container", &info.container);
@@ -1539,7 +1580,7 @@ pub(super) fn info_ui(
             });
     }
     ui.label(
-        RichText::new("Inspected locally · source not modified")
+        RichText::new(caption)
             .small()
             .color(ui_kit::chrome(dark).muted),
     );

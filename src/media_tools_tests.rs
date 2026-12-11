@@ -5,8 +5,8 @@ use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
 };
-struct Fixture {
-    tools: MediaTools,
+pub(super) struct Fixture {
+    pub(super) tools: MediaTools,
     dark: bool,
     mobile: bool,
 }
@@ -18,7 +18,7 @@ impl eframe::App for Fixture {
         self.tools.show(ui, frame, self.dark, self.mobile);
     }
 }
-fn fixture(width: f32, height: f32, dark: bool) -> Harness<'static, Fixture> {
+pub(super) fn fixture(width: f32, height: f32, dark: bool) -> Harness<'static, Fixture> {
     let mut h = Harness::builder()
         .with_size(vec2(width, height))
         .build_eframe(move |_| Fixture {
@@ -32,7 +32,7 @@ fn fixture(width: f32, height: f32, dark: bool) -> Harness<'static, Fixture> {
     h.run_steps(3);
     h
 }
-fn info(name: &str, duration: f64) -> core::MediaInfo {
+pub(super) fn info(name: &str, duration: f64) -> core::MediaInfo {
     core::MediaInfo {
         path: PathBuf::from(name),
         size_bytes: 1024 * 1024,
@@ -87,7 +87,7 @@ fn info(name: &str, duration: f64) -> core::MediaInfo {
         ],
     }
 }
-fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
+pub(super) fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
     h.state_mut().tools = MediaTools::default();
     h.state_mut().tools.select(id).unwrap();
     h.state_mut().tools.sources.push(Source {
@@ -114,10 +114,10 @@ fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
     h.run_steps(3);
 }
 #[test]
-fn media_catalog_has_twenty_three_unique_native_cards_and_each_route_opens() {
+fn media_catalog_has_thirty_unique_native_cards_and_each_route_opens() {
     let mut h = fixture(1100.0, 780.0, false);
     let ids: std::collections::BTreeSet<_> = TOOLS.iter().map(|t| t.id).collect();
-    assert_eq!(ids.len(), 23);
+    assert_eq!(ids.len(), 30);
     for tool in TOOLS {
         h.get_by_role_and_label(Role::Button, tool.name)
             .scroll_to_me();
@@ -269,12 +269,24 @@ fn media_cancel_button_signals_only_its_worker_and_returns_to_tool() {
     assert!(!h.state().tools.is_busy());
     assert_eq!(h.state().tools.inspect()["tool"], "video-trim");
 }
+fn original_media_tool(tool: &&Tool) -> bool {
+    !matches!(
+        tool.kind,
+        Kind::Normalize
+            | Kind::Spectrogram
+            | Kind::Tone
+            | Kind::Binaural
+            | Kind::Dtmf
+            | Kind::Sweep
+            | Kind::Metronome
+    )
+}
 #[test]
 fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
     for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
         let mut h = fixture(width, height, dark);
         h.ctx.set_zoom_factor(1.25);
-        for tool in TOOLS {
+        for tool in TOOLS.iter().filter(original_media_tool) {
             populated(&mut h, tool.id);
             let save = if matches!(tool.kind, Kind::VideoFrames | Kind::VideoThumbnails) {
                 "Save image…"
@@ -312,6 +324,7 @@ fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
                 Kind::VideoConvert => "Video format",
                 Kind::VideoCompress => "Video quality",
                 Kind::VideoFrames | Kind::VideoThumbnails => "Frame output",
+                _ => unreachable!("Audio lab controls have a separate focused suite"),
             };
             let rect = scroll_form_anchor(&mut h, anchor);
             assert!(
@@ -410,7 +423,7 @@ fn media_tool_layout_captures() {
         let path = output.join(format!("{profile}-library.png"));
         h.render().unwrap().save(&path).unwrap();
         rows.push(serde_json::json!({"file":path.file_name().unwrap().to_string_lossy(),"profile":profile,"tool":"library","state":"top"}));
-        for tool in TOOLS {
+        for tool in TOOLS.iter().filter(original_media_tool) {
             populated(&mut h, tool.id);
             h.ctx.memory_mut(|m| m.data.clear());
             h.run_steps(3);
@@ -494,6 +507,7 @@ fn media_tool_layout_captures() {
                             Kind::VideoConvert => "Video format",
                             Kind::VideoCompress => "Video quality",
                             Kind::VideoFrames | Kind::VideoThumbnails => "Frame output",
+                            _ => unreachable!("Audio lab controls have a separate focused suite"),
                         };
                         scroll_form_anchor(&mut h, label);
                     }

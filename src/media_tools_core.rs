@@ -11,10 +11,23 @@ use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
+#[path = "media_tools_core/analysis.rs"]
+mod analysis;
+#[path = "media_tools_core/generate.rs"]
+mod generate;
 #[path = "media_tools_core/process.rs"]
 mod process;
 #[path = "media_tools_core/video.rs"]
 mod video;
+pub use analysis::{
+    FrequencyAxis, NormalizeRequest, SpectrogramOptions, SpectrogramQuality, SpectrogramRequest,
+    normalize, normalize_preview, spectrogram, spectrogram_analysis, spectrogram_preview,
+    validate_normalize, validate_spectrogram,
+};
+pub use generate::{
+    GENERATOR_SAMPLE_RATE, GenerateRequest, GeneratorKind, GeneratorOptions, GeneratorSummary,
+    GeneratorWaveform, generate, generator_summary, validate_generate,
+};
 pub use video::{
     FrameFormat, FrameMode, FrameOptions, VideoCrop, VideoFormat, VideoOptions, VideoQuality,
     VideoSummary, frames_thumbnail, transformed_thumbnail, video_summary,

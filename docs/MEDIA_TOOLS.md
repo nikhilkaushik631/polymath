@@ -3,22 +3,29 @@
 Media tools is an original Polymath library for focused local audio and video
 tasks. Open **Utilities → Media tools**, or **Video → Media tools**. The adjacent
 **Video timeline** keeps its clips, edits and undo history when you switch modes.
-The source library contains 23 desktop tasks. The current layout pass compacts
-source rows and fixed actions, moves transform preview controls beside the
-comparison, and preserves larger controls on narrow windows. It passes 53
-component tests with 308 rendered states. The unchanged processing engine reuses
-178 independent output checks by exact source/dependency hashes; those cases
-were not rerun for layout-only changes. Running-app and release status is recorded
-in [current validation](testing/media-density-validation.json). These changes do
-not update the installed DMG or APK. See the
-[density contract](testing/media-density-contract.md),
-[video contract](testing/video-tools-contract.md),
-[audio contract](testing/audio-tools-contract.md) and [tool progress](TOOLS_PROGRESS.md).
+The source library contains 30 desktop tasks. Seven Audio lab candidates add
+normalization, spectrograms and five source-free generators. The current source
+passes 66 component tests, 107 new independent output cases and all 178 earlier
+Media output cases. It generated 388 visual states and passed quick verification;
+review details and remaining gates are in [current validation](testing/audio-lab-validation.json).
+No installed DMG or APK is updated by these source checks.
+
+The compact source rows, fixed actions and comparison previews follow the
+[density contract](testing/media-density-contract.md). Exact signal behavior and
+bounds are recorded in the [Audio lab contract](testing/audio-lab-contract.md),
+[Video contract](testing/video-tools-contract.md) and [tool progress](TOOLS_PROGRESS.md).
 
 ## Choose a task
 
 | Tool | Result |
 | --- | --- |
+| Normalize audio | A WAV with one shared sample-peak gain, preserving source rate and channel balance. |
+| Audio spectrogram | A labeled PNG showing sampled frequency energy over time, with linear or logarithmic spacing. |
+| Generate a tone | A 48 kHz mono WAV with sine, square, sawtooth or triangle tone. |
+| Binaural tones | A stereo WAV with separately specified base and right-channel offset frequencies. |
+| Keypad tones | A DTMF sequence with explicit tone, gap and pause timing. |
+| Frequency sweep | A mono WAV with a linear frequency sweep; ascending, descending and equal endpoints work. |
+| Metronome | A sample-timed beat with selectable tempo and accented meter. |
 | Trim video | A new MP4 containing the selected interval, with audio when present. |
 | Remove video audio | A new MP4 with no audio stream. Video is copied without re-encoding when compatible with MP4. |
 | Extract audio | A selected soundtrack as WAV or M4A, with optional trimming, fades, level and channel changes. |
@@ -120,6 +127,33 @@ waveform exports explicitly identify their source-media metadata.
 These eight additions are source candidates awaiting component, media-engine,
 visual and running-app verification. The Utilities registry remains 242 and the
 accepted inventory baseline remains 202/548; this section is not release acceptance.
+
+## Audio analysis and generators
+
+The **Generate** group needs no input file. Choose the signal, set its controls,
+then explicitly **Play** a preview or **Save WAV**. Preview is at most 30 seconds
+of the same full-length signal; changing a sweep's export duration changes its
+slope, while previewing does not. Output is 48 kHz PCM16, mono except stereo
+binaural tones. Volume defaults to 30%; playback never starts automatically.
+Tone presets retain fractional frequencies such as C4 at 261.63 Hz.
+
+Generators support 1–300 seconds. Keypad tones instead derive length from up to
+1024 ASCII characters: 120 ms tone plus 60 ms gap for 0–9, *, # and A–D;
+other ASCII characters are 180 ms pauses. Metronome meter is 2–7 beats per bar
+at 30–260 BPM. These are explicit Polymath signal choices.
+
+Normalization measures every decoded sample and applies one gain across all
+channels, targeting −12 to 0 dBFS. Silence stays silent. WAV precision can be
+PCM16, PCM24 or Float32; source sample rate and channels are preserved. This is
+sample-peak normalization, not true-peak or loudness normalization.
+
+Spectrograms offer linear/log frequency axes, Fast/Balanced/Fine resolution and
+a −140 to −30 dBFS floor. **Update spectrogram** shows the actual image, source
+duration/rate and strongest measured frequency. PNG exports are 1536 × 768 with
+labeled axes and a color legend. Up to 1424 Hann-window spectra cover the source;
+long recordings show a warning because brief events between windows may be
+missed. Channel power is averaged so opposite-phase channels remain visible.
+See the [numerical contract](testing/audio-lab-contract.md) for exact semantics.
 
 ## Runtime and bounds
 

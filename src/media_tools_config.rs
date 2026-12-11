@@ -57,6 +57,7 @@ impl MediaTools {
         {
             return Err("Media options must be a JSON object of at most 8 KiB.".into());
         }
+        let (next_lab, value) = self.lab.configure(value)?;
         let video_start_set = value.get("video_start").is_some();
         let video_end_set = value.get("video_end").is_some();
         let stream_set = value.get("stream_index").is_some();
@@ -310,6 +311,7 @@ impl MediaTools {
         if let Some(format) = format {
             self.format = format;
         }
+        self.lab = next_lab;
         self.foreground_hex = presentation::color_hex(self.waveform_foreground);
         self.background_hex = presentation::color_hex(self.waveform_background);
         self.invalidate();

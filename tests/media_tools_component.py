@@ -32,7 +32,7 @@ def main():
     parser.add_argument("--output-parent", type=Path, default=ROOT / "artifacts/media-tools-component")
     args = parser.parse_args()
     sources = ["tests/media_tools_component.rs", "tests/media_tools_component.py", "tests/media_tools_smoke.py",
-               "tests/media_audio_oracle.py", "tests/media_video_oracle.py",
+               "tests/media_audio_oracle.py", "tests/media_video_oracle.py", "tests/media_audio_lab_oracle.py",
                "tests/image_tools_component.py", "src/external_tools.rs", "src/ui_kit.rs", "src/workspace.rs",
                "src/icons.rs", "src/icon_data.rs", "src/home_fonts.rs", "Cargo.toml", "Cargo.lock"]
     sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("media_tools*.rs"))
@@ -78,30 +78,44 @@ def main():
             libraries[name] = matching_dependency(anchor, "lightcraft_engine", name)
         report["libraries"] = {name: {"path":str(path),"sha256":sha(path)} for name,path in libraries.items()}
         if args.ui_only:
-            receipt_path = ROOT / "docs/testing/video-tools-validation.json"
+            receipt_path = ROOT / "docs/testing/audio-lab-validation.json"
             receipt = json.loads(receipt_path.read_text())
             prior_path = ROOT / receipt["component"]["artifact"] / "report.json"
             if sha(prior_path) != receipt["component"]["reportSha256"]:
                 raise RuntimeError("Prior engine receipt hash mismatch")
             prior = json.loads(prior_path.read_text())
-            required_steps = {"smoke", "audio-oracle", "video-oracle"}
+            required_steps = {"smoke", "audio-oracle", "video-oracle", "audio-lab-oracle", "generator-max-duration"}
+            # A later layout-only receipt points back to the immutable full
+            # output run; do not treat its skipped output steps as new passes.
+            for _ in range(4):
+                if required_steps <= {s["label"] for s in prior["steps"] if s.get("exit_code") == 0}:
+                    break
+                inherited = prior.get("inherited_engine_evidence", {})
+                if not inherited:
+                    break
+                prior_path = ROOT / inherited["artifact"]
+                if sha(prior_path) != inherited["artifact_sha256"]:
+                    raise RuntimeError("Inherited output report hash mismatch")
+                prior = json.loads(prior_path.read_text())
             passed_steps = {step["label"] for step in prior["steps"] if step.get("exit_code") == 0}
             if not required_steps <= passed_steps:
                 raise RuntimeError("Prior independent output checks did not all pass")
             engine_sources = ["src/media_tools_core.rs", "src/external_tools.rs", "tests/media_tools_component.rs",
-                              "tests/media_tools_smoke.py", "tests/media_audio_oracle.py", "tests/media_video_oracle.py"]
+                              "tests/media_tools_smoke.py", "tests/media_audio_oracle.py", "tests/media_video_oracle.py", "tests/media_audio_lab_oracle.py", "Cargo.toml", "Cargo.lock"]
             engine_sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT/"src/media_tools_core").glob("*.rs"))
+            if any(name not in prior["sources"] for name in engine_sources):
+                raise RuntimeError("New engine sources require the full output-check lane")
             expected = {name:prior["sources"][name] for name in engine_sources}
-            expected.update({name:receipt["quick"]["sources"][name] for name in ("Cargo.toml", "Cargo.lock")})
             if any(sha(ROOT/name) != value for name,value in expected.items()):
                 raise RuntimeError("Engine input changed; use the full output-check lane")
             for name in ("serde", "serde_json", "image", "zip"):
                 if report["libraries"][name]["sha256"] != prior["libraries"][name]["sha256"]:
                     raise RuntimeError("Engine dependency changed; use the full output-check lane")
-            report["inherited_engine_evidence"] = {"receipt":str(receipt_path.relative_to(ROOT)),
+            shutil.copyfile(receipt_path, output/"engine-receipt.json")
+            report["inherited_engine_evidence"] = {"receipt":str(receipt_path.relative_to(ROOT)), "receipt_snapshot":"engine-receipt.json",
                 "receipt_sha256":sha(receipt_path), "artifact":str(prior_path.relative_to(ROOT)),
                 "artifact_sha256":sha(prior_path), "matched_sources":expected,
-                "scope":"45 baseline,52 audio and81 video cases reused by exact engine/dependency hashes; not rerun in this UI-only pass"}
+                "scope":"45 baseline,52 earlier audio,81 video,107 Audio lab cases and300-second generator benchmark reused by exact engine/dependency hashes; not rerun in this UI-only pass"}
         command = ["rustc", "--edition=2024", "--test", "tests/media_tools_component.rs",
                    "-C", "debuginfo=0", "-C", "strip=debuginfo", "-L", f"dependency={TARGET/'deps'}"]
         for name,path in libraries.items():
@@ -125,9 +139,11 @@ def main():
         report["binary"] = {"bytes":binary.stat().st_size,"sha256":sha(binary)}
         run([str(binary),"media_tools","--test-threads=1","--nocapture"],"tests",env)
         if not args.ui_only:
+            run([str(binary),"media_tools_core::generate::tests::generator_max_duration_square_benchmark","--exact","--ignored","--test-threads=1","--nocapture"],"generator-max-duration",env)
             run([sys.executable,"tests/media_tools_smoke.py","--binary",str(binary),"--output",str(output/"smoke")],"smoke",env)
             run([sys.executable,"tests/media_audio_oracle.py","--binary",str(binary),"--output",str(output/"audio-oracle")],"audio-oracle",env)
             run([sys.executable,"tests/media_video_oracle.py","--binary",str(binary),"--output",str(output/"video-oracle")],"video-oracle",env)
+            run([sys.executable,"tests/media_audio_lab_oracle.py","--binary",str(binary),"--output",str(output/"audio-lab-oracle")],"audio-lab-oracle",env)
         if args.capture:
             rows = []
             for profile in ("desktop-light", "narrow-dark"):
@@ -138,6 +154,15 @@ def main():
             if len(names) != 308 or len(set(names)) != len(names) or captured_bytes > 28*1024**2:
                 raise RuntimeError("Combined capture coverage or storage budget mismatch")
             (output/"captures/manifest.json").write_text(json.dumps({"scope":"Separate process per profile to bound GPU memory; synthetic component views, not native input acceptance","captures":rows,"bytes":captured_bytes},indent=2)+"\n")
+            lab_rows = []
+            for profile in ("desktop-light", "narrow-dark"):
+                run([str(binary),"media_tools::audio_lab_tests::media_audio_lab_layout_captures","--exact","--ignored","--test-threads=1","--nocapture"],"audio-lab-captures-"+profile,{**env,"MEDIA_TOOL_CAPTURE_PROFILE":profile,"MEDIA_AUDIO_LAB_CAPTURE_DIR":str(output/"audio-lab-captures")})
+                lab_rows.extend(json.loads((output/"audio-lab-captures"/f"audio-lab-manifest-{profile}.json").read_text())["captures"])
+            lab_names = [row["file"] for row in lab_rows]
+            lab_bytes = sum((output/"audio-lab-captures"/name).stat().st_size for name in lab_names)
+            if len(lab_names) != 80 or len(set(lab_names)) != 80 or lab_bytes > 8*1024**2:
+                raise RuntimeError("Audio lab capture coverage or storage budget mismatch")
+            (output/"audio-lab-captures/audio-lab-manifest.json").write_text(json.dumps({"captures":lab_rows,"bytes":lab_bytes},indent=2)+"\n")
         if report["sources"] != {name:sha(ROOT/name) for name in sources}:
             raise RuntimeError("Source changed during run; receipt is not current")
         report["status"] = "passed_pending_visual_review" if args.capture else "passed"
