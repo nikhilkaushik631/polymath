@@ -15,6 +15,8 @@ mod configuration;
 mod playback;
 #[path = "media_tools_presentation.rs"]
 mod presentation;
+#[path = "media_tools_video.rs"]
+mod video;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -33,6 +35,14 @@ enum Kind {
     Speed,
     Tempo,
     Pitch,
+    VideoResize,
+    VideoCrop,
+    VideoRotate,
+    VideoSpeed,
+    VideoConvert,
+    VideoCompress,
+    VideoFrames,
+    VideoThumbnails,
 }
 struct Tool {
     id: &'static str,
@@ -163,6 +173,70 @@ const TOOLS: &[Tool] = &[
         icon: "sliders-horizontal",
         kind: Kind::Pitch,
     },
+    Tool {
+        id: "video-resize",
+        name: "Resize video",
+        group: "Video",
+        detail: "Scale a video down while keeping its proportions.",
+        icon: "film",
+        kind: Kind::VideoResize,
+    },
+    Tool {
+        id: "video-crop",
+        name: "Crop video",
+        group: "Video",
+        detail: "Choose an aspect ratio and position the visible area.",
+        icon: "film",
+        kind: Kind::VideoCrop,
+    },
+    Tool {
+        id: "video-rotate",
+        name: "Rotate video",
+        group: "Video",
+        detail: "Turn or mirror a video in a new copy.",
+        icon: "film",
+        kind: Kind::VideoRotate,
+    },
+    Tool {
+        id: "video-speed",
+        name: "Change video speed",
+        group: "Video",
+        detail: "Change playback speed while preserving audio pitch.",
+        icon: "sliders-horizontal",
+        kind: Kind::VideoSpeed,
+    },
+    Tool {
+        id: "video-converter",
+        name: "Convert video",
+        group: "Video",
+        detail: "Save a compatible MP4 or WebM copy.",
+        icon: "film",
+        kind: Kind::VideoConvert,
+    },
+    Tool {
+        id: "video-compress",
+        name: "Compress video",
+        group: "Video",
+        detail: "Balance dimensions and quality for a smaller copy.",
+        icon: "sliders-horizontal",
+        kind: Kind::VideoCompress,
+    },
+    Tool {
+        id: "video-frames",
+        name: "Extract video frames",
+        group: "Video",
+        detail: "Save one frame or a collection of evenly spaced stills.",
+        icon: "film",
+        kind: Kind::VideoFrames,
+    },
+    Tool {
+        id: "video-thumbnails",
+        name: "Make a thumbnail sheet",
+        group: "Video",
+        detail: "Create a contact sheet to scan a video at a glance.",
+        icon: "film",
+        kind: Kind::VideoThumbnails,
+    },
 ];
 struct Source {
     path: PathBuf,
@@ -181,6 +255,18 @@ struct WavePreview {
     peak_dbfs: Option<f64>,
     rms_dbfs: Option<f64>,
 }
+struct FramePixels {
+    width: usize,
+    height: usize,
+    rgba: Vec<u8>,
+}
+struct VideoPreview {
+    path: PathBuf,
+    key: String,
+    seconds: f64,
+    original: egui::TextureHandle,
+    result: Option<egui::TextureHandle>,
+}
 struct Job {
     cancel: Arc<AtomicBool>,
     receiver: mpsc::Receiver<Event>,
@@ -189,6 +275,7 @@ enum Event {
     Info(usize, core::MediaInfo),
     Exported(core::Report),
     Frame(PathBuf, f64, usize, usize, Vec<u8>),
+    VideoPreview(PathBuf, String, f64, FramePixels, FramePixels),
     Wave(PathBuf, Option<u32>, core::Waveform),
     Picked(Vec<PathBuf>),
     Status(String),
@@ -228,6 +315,13 @@ pub struct MediaTools {
     join_gap: f64,
     join_crossfade: f64,
     preview_seconds: f64,
+    video_options: core::VideoOptions,
+    frames_mode: String,
+    frames_seconds: f64,
+    frames_count: u16,
+    frames_columns: u8,
+    frames_format: core::FrameFormat,
+    video_preview: Option<VideoPreview>,
     frame_preview: Option<FramePreview>,
     waveform: Option<WavePreview>,
     playback: playback::MediaPlayback,
@@ -273,6 +367,13 @@ impl Default for MediaTools {
             join_gap: 0.0,
             join_crossfade: 0.0,
             preview_seconds: 0.0,
+            video_options: core::VideoOptions::default(),
+            frames_mode: "current".into(),
+            frames_seconds: 0.0,
+            frames_count: 12,
+            frames_columns: 4,
+            frames_format: core::FrameFormat::Jpeg,
+            video_preview: None,
             frame_preview: None,
             waveform: None,
             playback: playback::MediaPlayback::default(),
@@ -334,6 +435,9 @@ impl MediaTools {
         self.selected.map(|i| TOOLS[i].kind)
     }
     fn invalidate(&mut self) {
+        if let Some(preview) = &mut self.video_preview {
+            preview.result = None;
+        }
         self.result = None;
         self.dirty = !self.sources.is_empty();
         self.notice = None;
@@ -347,6 +451,7 @@ impl MediaTools {
             .ok_or("Unknown media tool.")?;
         if self.selected != Some(i) {
             self.selected = Some(i);
+            self.reset_video_preset(TOOLS[i].kind);
             if TOOLS[i].kind == Kind::Channels {
                 self.channels = if self.channel_mode == "mono_to_stereo"
                     || self.channel_mode == "swap_stereo"
@@ -370,6 +475,7 @@ impl MediaTools {
         self.ensure_idle()?;
         self.sources.clear();
         self.frame_preview = None;
+        self.video_preview = None;
         self.waveform = None;
         self.active = 0;
         self.result = None;
@@ -397,10 +503,18 @@ impl MediaTools {
         Ok(())
     }
     pub fn inspect(&self) -> serde_json::Value {
-        serde_json::json!({"tool":self.selected.map(|i|TOOLS[i].id),"busy":self.is_busy(),"dirty":self.dirty(),"active_index":self.active,
+        let mut value = serde_json::json!({"tool":self.selected.map(|i|TOOLS[i].id),"busy":self.is_busy(),"dirty":self.dirty(),"active_index":self.active,
             "status":self.status,"notice":self.notice,"sources":self.sources.iter().map(|s|serde_json::json!({"name":file_name(&s.path),"info":s.info})).collect::<Vec<_>>(),
             "parameters":{"start_seconds":self.start_seconds,"end_seconds":self.end_seconds,"trim_enabled":self.trim_enabled,"stream_index":self.stream_index,"format":self.format_name(),"gain_percent":self.gain_percent,"gain_db":self.gain_db,"channels":self.channels,"fade_in":self.fade_in,"fade_out":self.fade_out,"join_gap":self.join_gap,"join_crossfade":self.join_crossfade,"preview_seconds":self.preview_seconds,"speed_factor":self.speed_factor,"tempo_factor":self.tempo_factor,"pitch_semitones":self.pitch_semitones,"output_sample_rate":self.output_sample_rate,"wav_encoding":self.wav_encoding_name(),"channel_mode":self.channel_mode,"waveform_width":self.waveform_width,"waveform_height":self.waveform_height,"waveform_foreground":self.waveform_foreground,"waveform_background":self.waveform_background,"inspector_export":self.inspector_export},
-            "result":self.result,"frame_preview":self.frame_preview.is_some(),"waveform":self.waveform.is_some(),"waveform_details":self.waveform.as_ref().map(|w|serde_json::json!({"duration":w.duration,"peak_dbfs":w.peak_dbfs,"rms_dbfs":w.rms_dbfs,"bin_count":w.peaks.len()})),"playback_status":self.playback.status(),"playback_busy":self.playback.is_busy()})
+            "result":self.result,"frame_preview":self.frame_preview.is_some(),"waveform":self.waveform.is_some(),"waveform_details":self.waveform.as_ref().map(|w|serde_json::json!({"duration":w.duration,"peak_dbfs":w.peak_dbfs,"rms_dbfs":w.rms_dbfs,"bin_count":w.peaks.len()})),"playback_status":self.playback.status(),"playback_busy":self.playback.is_busy()});
+        if let Some(parameters) = value["parameters"].as_object_mut() {
+            if let Some(video) = self.video_parameters().as_object() {
+                parameters.extend(video.clone());
+            }
+        }
+        value["video_summary"] = self.video_summary_value();
+        value["video_preview"] = serde_json::json!({"original":self.video_preview.as_ref().is_some_and(|p|self.active_source_matches(&p.path)),"result":self.video_preview.as_ref().is_some_and(|p|self.active_source_matches(&p.path)&&p.result.is_some()&&p.key==self.video_key())});
+        value
     }
     fn selected_duration(&self) -> Option<f64> {
         let info = self.sources.get(self.active)?.info.as_ref()?;
@@ -413,6 +527,16 @@ impl MediaTools {
         }
     }
     fn output_extension(&self) -> &'static str {
+        if self.is_video_transform() {
+            return self.video_options.format.extension();
+        }
+        if self.is_frame_tool() {
+            return if self.frames_mode == "many" {
+                "zip"
+            } else {
+                self.frames_format.extension()
+            };
+        }
         match self.kind() {
             Some(Kind::VideoTrim | Kind::Mute) => "mp4",
             Some(Kind::Waveform) => "png",
@@ -436,6 +560,17 @@ impl MediaTools {
     }
     fn operation(&self) -> Result<core::Operation, String> {
         Ok(match self.kind().ok_or("Choose a media tool first.")? {
+            Kind::VideoResize
+            | Kind::VideoCrop
+            | Kind::VideoRotate
+            | Kind::VideoSpeed
+            | Kind::VideoConvert
+            | Kind::VideoCompress => core::Operation::VideoTransform {
+                options: self.video_options.clone(),
+            },
+            Kind::VideoFrames | Kind::VideoThumbnails => core::Operation::VideoFrames {
+                options: self.frame_options(),
+            },
             Kind::VideoTrim => core::Operation::VideoTrim {
                 start: self.start_seconds,
                 end: self.end_seconds,
@@ -610,6 +745,26 @@ impl MediaTools {
                     });
                     self.status = "Frame ready".into();
                 }
+                Event::VideoPreview(path, key, seconds, original, result) => {
+                    let load = |name: &str, pixels: FramePixels| {
+                        ctx.load_texture(
+                            name,
+                            egui::ColorImage::from_rgba_unmultiplied(
+                                [pixels.width, pixels.height],
+                                &pixels.rgba,
+                            ),
+                            egui::TextureOptions::LINEAR,
+                        )
+                    };
+                    self.video_preview = Some(VideoPreview {
+                        path,
+                        key,
+                        seconds,
+                        original: load("media-video-original", original),
+                        result: Some(load("media-video-result", result)),
+                    });
+                    self.status = "Video preview ready".into();
+                }
                 Event::Wave(path, stream_index, wave) => {
                     self.waveform = Some(WavePreview {
                         path,
@@ -691,6 +846,9 @@ impl MediaTools {
         })
     }
     pub fn start_thumbnail(&mut self, ctx: &egui::Context) -> Result<(), String> {
+        if self.is_video_transform() || self.is_frame_tool() {
+            return self.start_video_preview(ctx);
+        }
         self.ensure_idle()?;
         let path = self
             .sources
@@ -925,7 +1083,18 @@ pub fn tools() -> serde_json::Value {
 }
 fn source_duration(info: &core::MediaInfo, kind: Option<Kind>, stream_index: Option<u32>) -> f64 {
     let wanted = match kind {
-        Some(Kind::VideoTrim | Kind::Mute) => "video",
+        Some(
+            Kind::VideoTrim
+            | Kind::Mute
+            | Kind::VideoResize
+            | Kind::VideoCrop
+            | Kind::VideoRotate
+            | Kind::VideoSpeed
+            | Kind::VideoConvert
+            | Kind::VideoCompress
+            | Kind::VideoFrames
+            | Kind::VideoThumbnails,
+        ) => "video",
         Some(
             Kind::Extract
             | Kind::AudioTrim

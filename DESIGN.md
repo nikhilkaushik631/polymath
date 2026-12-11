@@ -81,6 +81,22 @@ Keep metadata behind readable disclosures and never make a technical option look
 like a required step for unrelated tools. On narrow windows stack these sections
 without shrinking input targets or covering the fixed action footer.
 
+The source Media catalogue has 23 tasks; the latest eight Video additions are
+verification candidates. Video forms lead with size, crop, rotation, speed,
+format or quality, then disclose shared settings under **More video settings**.
+Keep the predicted output dimensions and duration close to these controls.
+Use explicit **Update preview** and separate Original/Result frame panels;
+source identity and settings determine whether a result is current. Preserve a
+matching original while showing a clear stale-result prompt after edits.
+
+Frame tools share a named Current / Many / Sheet selector. Show frame count and
+sheet columns only when relevant; explain ZIP output and the 12-frame contact
+preview limit beside the preview. Full-resolution Current/Many exports must not
+be confused with bounded display previews. Label saved image/ZIP metadata as
+output properties, while inspector/waveform source properties remain explicit.
+Retain scrolling bodies, fixed save actions, keyboard controls and readable
+light/dark layouts at 125% scale. New source counts do not imply verified delivery.
+
 ## Compress workspace
 
 Compress uses a single batch queue for PDF, Office, image, audio and video files. A compact quality selector and destination choice sit above the queue. Each row shows type, original size, progress or an error; completed rows show the new size and percentage saved. Neutral surfaces and restrained teal accent connect it to the rest of Polymath. Compression runs only on request, keeps originals, and publishes new copies only when smaller.

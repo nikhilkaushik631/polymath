@@ -54,6 +54,7 @@ fn info(name: &str, duration: f64) -> core::MediaInfo {
                 channel_layout: None,
                 bit_rate: Some(628000),
                 duration: Some(duration),
+                start_time: None,
                 sample_format: None,
                 bits_per_sample: None,
                 bits_per_raw_sample: None,
@@ -74,6 +75,7 @@ fn info(name: &str, duration: f64) -> core::MediaInfo {
                 channel_layout: Some("stereo".into()),
                 bit_rate: Some(192000),
                 duration: Some(duration),
+                start_time: None,
                 sample_format: None,
                 bits_per_sample: None,
                 bits_per_raw_sample: None,
@@ -109,10 +111,10 @@ fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
     h.run_steps(3);
 }
 #[test]
-fn media_catalog_has_fifteen_unique_native_cards_and_each_route_opens() {
+fn media_catalog_has_twenty_three_unique_native_cards_and_each_route_opens() {
     let mut h = fixture(1100.0, 780.0, false);
     let ids: std::collections::BTreeSet<_> = TOOLS.iter().map(|t| t.id).collect();
-    assert_eq!(ids.len(), 15);
+    assert_eq!(ids.len(), 23);
     for tool in TOOLS {
         h.get_by_role_and_label(Role::Button, tool.name)
             .scroll_to_me();
@@ -271,7 +273,9 @@ fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
         h.ctx.set_zoom_factor(1.25);
         for tool in TOOLS {
             populated(&mut h, tool.id);
-            let save = if tool.kind == Kind::Waveform {
+            let save = if matches!(tool.kind, Kind::VideoFrames | Kind::VideoThumbnails) {
+                "Save image…"
+            } else if tool.kind == Kind::Waveform {
                 "Save waveform…"
             } else if matches!(tool.kind, Kind::Inspect | Kind::AudioInspect) {
                 "Save report…"
@@ -298,6 +302,13 @@ fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
                 Kind::Speed => "Speed multiplier",
                 Kind::Tempo => "Tempo multiplier",
                 Kind::Pitch => "Pitch shift (semitones)",
+                Kind::VideoResize => "Video size (%)",
+                Kind::VideoCrop => "Crop ratio",
+                Kind::VideoRotate => "Clockwise rotation",
+                Kind::VideoSpeed => "Video speed multiplier",
+                Kind::VideoConvert => "Video format",
+                Kind::VideoCompress => "Video quality",
+                Kind::VideoFrames | Kind::VideoThumbnails => "Frame output",
             };
             let rect = scroll_form_anchor(&mut h, anchor);
             assert!(
@@ -310,11 +321,15 @@ fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
 }
 fn scroll_form_anchor(h: &mut Harness<'_, Fixture>, label: &str) -> egui::Rect {
     let role = match label {
-        "Volume (dB)" | "Speed multiplier" | "Tempo multiplier" | "Pitch shift (semitones)" => {
-            Some(Role::Slider)
-        }
+        "Volume (dB)"
+        | "Speed multiplier"
+        | "Tempo multiplier"
+        | "Pitch shift (semitones)"
+        | "Video size (%)"
+        | "Video speed multiplier" => Some(Role::Slider),
         "Waveform color (hex)" | "Background color (hex)" => Some(Role::TextInput),
-        "Channel operation" | "Save as" | "Sample rate" => Some(Role::ComboBox),
+        "Channel operation" | "Save as" | "Sample rate" | "Crop ratio" | "Clockwise rotation"
+        | "Video format" | "Video quality" | "Frame output" => Some(Role::ComboBox),
         _ => None,
     };
     if let Some(role) = role {
@@ -373,10 +388,19 @@ fn media_tool_layout_captures() {
     std::fs::create_dir_all(&output).unwrap();
     let mut rows = Vec::new();
     let mut total = 0;
+    let requested_profile = std::env::var("MEDIA_TOOL_CAPTURE_PROFILE").ok();
+    assert!(
+        requested_profile
+            .as_deref()
+            .is_none_or(|p| matches!(p, "desktop-light" | "narrow-dark"))
+    );
     for (profile, width, height, dark) in [
         ("desktop-light", 1100.0, 780.0, false),
         ("narrow-dark", 360.0, 640.0, true),
     ] {
+        if requested_profile.as_deref().is_some_and(|p| p != profile) {
+            continue;
+        }
         let mut h = fixture(width, height, dark);
         h.ctx.set_zoom_factor(1.25);
         h.run_steps(3);
@@ -400,7 +424,16 @@ fn media_tool_layout_captures() {
                     texture,
                 });
             }
+            if h.state().tools.is_video_transform() || h.state().tools.is_frame_tool() {
+                seed_video_preview(&mut h);
+            }
             let mut states = vec!["top", "controls"];
+            if h.state().tools.is_video_transform() {
+                states.push("more-video");
+            }
+            if h.state().tools.is_video_transform() || h.state().tools.is_frame_tool() {
+                states.push("video-preview");
+            }
             if matches!(
                 tool.kind,
                 Kind::Extract
@@ -451,8 +484,34 @@ fn media_tool_layout_captures() {
                             Kind::Speed => "Speed multiplier",
                             Kind::Tempo => "Tempo multiplier",
                             Kind::Pitch => "Pitch shift (semitones)",
+                            Kind::VideoResize => "Video size (%)",
+                            Kind::VideoCrop => "Crop ratio",
+                            Kind::VideoRotate => "Clockwise rotation",
+                            Kind::VideoSpeed => "Video speed multiplier",
+                            Kind::VideoConvert => "Video format",
+                            Kind::VideoCompress => "Video quality",
+                            Kind::VideoFrames | Kind::VideoThumbnails => "Frame output",
                         };
                         scroll_form_anchor(&mut h, label);
+                    }
+                    "more-video" => {
+                        h.get_by_label("More video settings").scroll_to_me();
+                        h.run_steps(3);
+                        h.get_by_label("More video settings").click();
+                        h.run_steps(3);
+                        h.get_by_label("Remove audio").scroll_to_me();
+                        h.run_steps(4);
+                    }
+                    "video-preview" => {
+                        h.get_by_role_and_label(Role::Image, "Processed video preview")
+                            .scroll_to_me();
+                        h.run_steps(4);
+                        assert!(
+                            h.ctx.content_rect().contains_rect(
+                                h.get_by_role_and_label(Role::Image, "Processed video preview")
+                                    .rect()
+                            )
+                        );
                     }
                     "audio-options" => {
                         h.get_by_label("Audio options").scroll_to_me();
@@ -522,6 +581,47 @@ fn media_tool_layout_captures() {
                             stream.bit_rate = Some(u64::from(rate * channels * bits));
                             result_info.bit_rate = stream.bit_rate;
                             result_info.size_bytes = h.state().tools.wav_size_estimate().unwrap();
+                        } else if h.state().tools.is_video_transform() {
+                            let v = &h.state().tools.video_options;
+                            let summary =
+                                core::video_summary(&info("synthetic-media.mp4", 12.0), v).unwrap();
+                            result_info.container = v.format.extension().into();
+                            result_info.duration = summary.output_duration;
+                            result_info.streams[0].width = Some(summary.width);
+                            result_info.streams[0].height = Some(summary.height);
+                            result_info.streams[0].display_width = Some(summary.width);
+                            result_info.streams[0].display_height = Some(summary.height);
+                            result_info.streams[0].codec = if v.format == core::VideoFormat::Mp4 {
+                                "h264"
+                            } else {
+                                "vp9"
+                            }
+                            .into();
+                            result_info.streams[0].fps = Some(f64::from(v.fps));
+                            for stream in &mut result_info.streams {
+                                stream.duration = Some(summary.output_duration);
+                            }
+                            if v.remove_audio {
+                                result_info.streams.retain(|s| s.kind != "audio");
+                            }
+                        } else if h.state().tools.is_frame_tool() {
+                            result_info.container = extension.into();
+                            result_info.duration = 0.0;
+                            result_info.size_bytes = 32000;
+                            result_info.bit_rate = None;
+                            result_info.streams.retain(|s| s.kind == "video");
+                            let stream = &mut result_info.streams[0];
+                            stream.kind = "image".into();
+                            stream.codec = extension.into();
+                            stream.fps = None;
+                            stream.duration = None;
+                            stream.bit_rate = None;
+                            if h.state().tools.frames_mode == "sheet" {
+                                stream.width = Some(1320);
+                                stream.height = Some(572);
+                                stream.display_width = stream.width;
+                                stream.display_height = stream.height;
+                            }
                         } else if tool.kind == Kind::Mute {
                             result_info.streams.retain(|stream| stream.kind == "video");
                         } else if matches!(
@@ -555,7 +655,7 @@ fn media_tool_layout_captures() {
                 h.render().unwrap().save(&path).unwrap();
                 let size = std::fs::metadata(path).unwrap().len();
                 total += size;
-                assert!(total < 16 * 1024 * 1024);
+                assert!(total < 28 * 1024 * 1024);
                 rows.push(serde_json::json!({"file":name,"profile":profile,"tool":tool.id,"state":state,"bytes":size,"review":"pending"}));
             }
         }
@@ -570,7 +670,7 @@ fn media_tool_layout_captures() {
             h.render().unwrap().save(&path).unwrap();
             let size = std::fs::metadata(&path).unwrap().len();
             total += size;
-            assert!(total < 16 * 1024 * 1024);
+            assert!(total < 28 * 1024 * 1024);
             rows.push(serde_json::json!({"file":name,"profile":profile,"tool":"extract-audio","state":suffix,"bytes":size,"review":"pending"}));
             h.key_press(egui::Key::Escape);
             h.run_steps(3);
@@ -581,18 +681,72 @@ fn media_tool_layout_captures() {
             ("audio-converter", "WAV precision", "precision-popup"),
             ("stereo-to-mono", "Channel operation", "channels-popup"),
             ("audio-inspector", "Save as", "save-popup"),
+            ("video-crop", "Crop ratio", "crop-popup"),
+            ("video-rotate", "Clockwise rotation", "rotation-popup"),
+            ("video-converter", "Video format", "video-format-popup"),
+            ("video-compress", "Video quality", "quality-popup"),
+            ("video-frames", "Frame output", "mode-popup"),
+            ("video-thumbnails", "Image format", "image-format-popup"),
+            ("video-converter", "Frame rate", "fps-popup"),
         ] {
             populated(&mut h, id);
+            if label == "Frame rate" {
+                h.get_by_label("More video settings").scroll_to_me();
+                h.run_steps(3);
+                h.get_by_label("More video settings").click();
+                h.run_steps(3);
+            }
             open_dropdown(&mut h, label);
             let name = format!("{profile}-{id}-{suffix}.png");
             let path = output.join(&name);
             h.render().unwrap().save(&path).unwrap();
             let size = std::fs::metadata(path).unwrap().len();
             total += size;
-            assert!(total < 16 * 1024 * 1024);
+            assert!(total < 28 * 1024 * 1024);
             rows.push(serde_json::json!({"file":name,"profile":profile,"tool":id,"state":suffix,"bytes":size,"review":"pending"}));
             h.key_press(egui::Key::Escape);
             h.run_steps(3);
+        }
+        populated(&mut h, "video-frames");
+        h.state_mut()
+            .tools
+            .configure(serde_json::json!({"frames_mode":"many"}))
+            .unwrap();
+        seed_video_preview(&mut h);
+        h.run_steps(3);
+        h.get_by_role_and_label(Role::SpinButton, "Frame count")
+            .scroll_to_me();
+        h.run_steps(4);
+        let name = format!("{profile}-video-frames-many.png");
+        let path = output.join(&name);
+        h.render().unwrap().save(&path).unwrap();
+        let size = std::fs::metadata(path).unwrap().len();
+        total += size;
+        assert!(total < 28 * 1024 * 1024);
+        rows.push(serde_json::json!({"file":name,"profile":profile,"tool":"video-frames","state":"many","bytes":size,"review":"pending"}));
+        for id in ["video-frames", "video-thumbnails"] {
+            populated(&mut h, id);
+            h.state_mut()
+                .tools
+                .configure(serde_json::json!({"frames_format":"png"}))
+                .unwrap();
+            seed_video_preview(&mut h);
+            h.run_steps(3);
+            h.get_by_role_and_label(Role::ComboBox, "Image format")
+                .scroll_to_me();
+            h.run_steps(4);
+            assert!(
+                h.ctx
+                    .content_rect()
+                    .contains_rect(h.get_by_role_and_label(Role::Button, "Save image…").rect())
+            );
+            let name = format!("{profile}-{id}-png-selected.png");
+            let path = output.join(&name);
+            h.render().unwrap().save(&path).unwrap();
+            let size = std::fs::metadata(path).unwrap().len();
+            total += size;
+            assert!(total < 28 * 1024 * 1024);
+            rows.push(serde_json::json!({"file":name,"profile":profile,"tool":id,"state":"png-selected","bytes":size,"review":"pending"}));
         }
         for (label, suffix) in [
             ("Waveform color (hex)", "foreground-popup"),
@@ -605,13 +759,20 @@ fn media_tool_layout_captures() {
             h.render().unwrap().save(&path).unwrap();
             let size = std::fs::metadata(path).unwrap().len();
             total += size;
-            assert!(total < 16 * 1024 * 1024);
+            assert!(total < 28 * 1024 * 1024);
             rows.push(serde_json::json!({"file":name,"profile":profile,"tool":"audio-waveform","state":suffix,"bytes":size,"review":"pending"}));
             h.key_press(egui::Key::Escape);
             h.run_steps(3);
         }
     }
-    std::fs::write(output.join("manifest.json"),serde_json::to_vec_pretty(&serde_json::json!({"scope":"Synthetic GPU components; no native picker, playback or package acceptance","captures":rows,"bytes":total})).unwrap()).unwrap();
+    assert!(
+        rows.len() <= 304,
+        "Capture count must stay within deliberate storage budget"
+    );
+    let manifest_name = requested_profile
+        .map(|p| format!("manifest-{p}.json"))
+        .unwrap_or_else(|| "manifest.json".into());
+    std::fs::write(output.join(manifest_name),serde_json::to_vec_pretty(&serde_json::json!({"scope":"Synthetic GPU components; no native picker, playback or package acceptance","captures":rows,"bytes":total})).unwrap()).unwrap();
 }
 
 #[test]
@@ -1006,5 +1167,359 @@ fn waveform_and_inspector_saved_results_identify_source_properties_separately() 
                 .content_rect()
                 .contains_rect(h.get_by_label("Source media").rect())
         );
+    }
+}
+
+fn seed_video_preview(h: &mut Harness<'_, Fixture>) {
+    let original = h.ctx.load_texture(
+        "synthetic-video-original",
+        egui::ColorImage::new(
+            [160, 90],
+            vec![egui::Color32::from_rgb(44, 112, 136); 160 * 90],
+        ),
+        egui::TextureOptions::LINEAR,
+    );
+    let tools = &h.state().tools;
+    let (width, height) = if tools.is_video_transform() {
+        let summary = core::video_summary(
+            tools.sources[0].info.as_ref().unwrap(),
+            &tools.video_options,
+        )
+        .unwrap();
+        let factor = (320.0 / summary.width.max(summary.height) as f32).min(1.0);
+        (
+            (summary.width as f32 * factor).round().max(1.0) as usize,
+            (summary.height as f32 * factor).round().max(1.0) as usize,
+        )
+    } else if tools.frames_mode == "current" {
+        (160, 90)
+    } else {
+        (320, 135)
+    };
+    let mut pixels = vec![egui::Color32::from_rgb(166, 76, 65); width * height];
+    if tools.is_frame_tool() && tools.frames_mode != "current" {
+        for y in 0..height {
+            for x in 0..width {
+                if (x / (width / 4).max(1) + y / (height / 3).max(1)) % 2 == 0 {
+                    pixels[y * width + x] = egui::Color32::from_rgb(44, 112, 136);
+                }
+            }
+        }
+    }
+    let result = h.ctx.load_texture(
+        "synthetic-video-result",
+        egui::ColorImage::new([width, height], pixels),
+        egui::TextureOptions::LINEAR,
+    );
+    let key = h.state().tools.video_key();
+    let path = h.state().tools.sources[0].path.clone();
+    h.state_mut().tools.video_preview = Some(VideoPreview {
+        path,
+        key,
+        seconds: 0.0,
+        original,
+        result: Some(result),
+    });
+    h.run_steps(3);
+}
+#[test]
+fn video_presets_map_native_operations_and_preserve_audio_drafts() {
+    let mut h = fixture(1100.0, 780.0, false);
+    populated(&mut h, "audio-speed");
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"speed_factor":1.5,"gain_percent":135}))
+        .unwrap();
+    for (id, scale, crop, rotation, speed, quality) in [
+        (
+            "video-resize",
+            50,
+            core::VideoCrop::Original,
+            0,
+            1.0,
+            core::VideoQuality::Medium,
+        ),
+        (
+            "video-crop",
+            100,
+            core::VideoCrop::Square,
+            0,
+            1.0,
+            core::VideoQuality::High,
+        ),
+        (
+            "video-rotate",
+            100,
+            core::VideoCrop::Original,
+            90,
+            1.0,
+            core::VideoQuality::High,
+        ),
+        (
+            "video-speed",
+            100,
+            core::VideoCrop::Original,
+            0,
+            2.0,
+            core::VideoQuality::High,
+        ),
+        (
+            "video-converter",
+            100,
+            core::VideoCrop::Original,
+            0,
+            1.0,
+            core::VideoQuality::High,
+        ),
+        (
+            "video-compress",
+            50,
+            core::VideoCrop::Original,
+            0,
+            1.0,
+            core::VideoQuality::Medium,
+        ),
+    ] {
+        h.state_mut().tools.select(id).unwrap();
+        let r = h.state().tools.request("new.webm".into()).unwrap();
+        let core::Operation::VideoTransform { options } = r.operation else {
+            panic!("Wrong transform route")
+        };
+        assert_eq!(options.scale_percent, scale);
+        assert_eq!(options.crop, crop);
+        assert_eq!(options.rotation, rotation);
+        assert_eq!(options.speed, speed);
+        assert_eq!(options.quality, quality);
+        assert_eq!(options.format, core::VideoFormat::WebM);
+        assert_eq!(r.audio_gain, 1.0);
+        assert_eq!(r.transform, core::AudioTransform::Identity);
+        assert_eq!(h.state().tools.inspect()["parameters"]["speed_factor"], 1.5);
+        assert_eq!(h.state().tools.gain_percent, 135);
+    }
+    h.state_mut().tools.select("video-frames").unwrap();
+    assert!(matches!(
+        h.state().tools.operation().unwrap(),
+        core::Operation::VideoFrames {
+            options: core::FrameOptions {
+                mode: core::FrameMode::Current { seconds: 0.0 },
+                ..
+            }
+        }
+    ));
+    assert_eq!(h.state().tools.output_extension(), "jpg");
+    h.state_mut()
+        .tools
+        .configure(
+            serde_json::json!({"frames_mode":"many","frames_count":300,"frames_format":"png"}),
+        )
+        .unwrap();
+    assert_eq!(h.state().tools.output_extension(), "zip");
+    h.state_mut().tools.select("video-thumbnails").unwrap();
+    assert!(matches!(
+        h.state().tools.operation().unwrap(),
+        core::Operation::VideoFrames {
+            options: core::FrameOptions {
+                mode: core::FrameMode::Sheet {
+                    count: 12,
+                    columns: 4
+                },
+                ..
+            }
+        }
+    ));
+}
+#[test]
+fn video_configuration_rejects_every_invalid_value_without_mutation() {
+    let mut h = fixture(1100.0, 780.0, false);
+    populated(&mut h, "video-crop");
+    seed_video_preview(&mut h);
+    let before = h.state().tools.inspect();
+    for bad in [
+        serde_json::json!({"video_start":-1,"video_crop":"original"}),
+        serde_json::json!({"video_start":2,"video_end":2.01}),
+        serde_json::json!({"video_end":21601}),
+        serde_json::json!({"video_crop":"circle"}),
+        serde_json::json!({"video_crop_x":101}),
+        serde_json::json!({"video_crop_y":101}),
+        serde_json::json!({"video_rotation":45}),
+        serde_json::json!({"video_scale_percent":19}),
+        serde_json::json!({"video_scale_percent":51}),
+        serde_json::json!({"video_speed":1.1}),
+        serde_json::json!({"video_speed":4.25}),
+        serde_json::json!({"video_quality":"low"}),
+        serde_json::json!({"video_fps":25}),
+        serde_json::json!({"video_format":"avi"}),
+        serde_json::json!({"frames_mode":"all"}),
+        serde_json::json!({"frames_seconds":-1}),
+        serde_json::json!({"frames_count":301}),
+        serde_json::json!({"frames_count":1}),
+        serde_json::json!({"frames_columns":0}),
+        serde_json::json!({"frames_columns":11}),
+        serde_json::json!({"frames_format":"gif"}),
+    ] {
+        assert!(h.state_mut().tools.configure(bad).is_err());
+        assert_eq!(h.state().tools.inspect(), before);
+    }
+    h.state_mut().tools.configure(serde_json::json!({"video_start":1,"video_end":6,"video_crop":"portrait_9_16","video_crop_x":0,"video_crop_y":100,"video_rotation":270,"video_flip_horizontal":true,"video_flip_vertical":true,"video_scale_percent":75,"video_speed":1.75,"video_quality":"small","video_fps":60,"video_remove_audio":true,"video_format":"mp4"})).unwrap();
+    assert_eq!(h.state().tools.output_extension(), "mp4");
+    assert_eq!(h.state().tools.inspect()["video_preview"]["original"], true);
+    assert_eq!(h.state().tools.inspect()["video_preview"]["result"], false);
+    h.state_mut()
+        .tools
+        .configure(serde_json::json!({"video_start":null,"video_end":null}))
+        .unwrap();
+    assert!(h.state().tools.video_options.start.is_none());
+    assert!(h.state().tools.video_options.end.is_none());
+}
+#[test]
+fn video_slider_keyboard_changes_invalidate_processed_side_preserve_source_preview() {
+    let mut h = fixture(360.0, 640.0, true);
+    h.ctx.set_zoom_factor(1.25);
+    for (id, label, key) in [
+        ("video-resize", "Video size (%)", "video_scale_percent"),
+        ("video-crop", "Horizontal position (%)", "video_crop_x"),
+        ("video-speed", "Video speed multiplier", "video_speed"),
+    ] {
+        populated(&mut h, id);
+        seed_video_preview(&mut h);
+        let before = h.state().tools.inspect()["parameters"][key]
+            .as_f64()
+            .unwrap();
+        h.get_by_role_and_label(Role::Slider, label).scroll_to_me();
+        h.run_steps(4);
+        h.get_by_role_and_label(Role::Slider, label).focus();
+        h.run_steps(2);
+        h.key_press(egui::Key::ArrowRight);
+        h.run_steps(3);
+        assert!(
+            h.state().tools.inspect()["parameters"][key]
+                .as_f64()
+                .unwrap()
+                > before
+        );
+        assert_eq!(h.state().tools.inspect()["video_preview"]["original"], true);
+        assert_eq!(h.state().tools.inspect()["video_preview"]["result"], false);
+        h.state_mut().tools.sources[0].path = "different.mp4".into();
+        assert_eq!(
+            h.state().tools.inspect()["video_preview"]["original"],
+            false
+        );
+    }
+}
+#[test]
+fn frame_modes_expose_relevant_count_columns_and_seek_without_overflow() {
+    let mut h = fixture(360.0, 640.0, true);
+    h.ctx.set_zoom_factor(1.25);
+    for mode in ["current", "many", "sheet"] {
+        populated(&mut h, "video-frames");
+        h.state_mut()
+            .tools
+            .configure(serde_json::json!({"frames_mode":mode,"frames_count":24,"frames_columns":6}))
+            .unwrap();
+        h.run_steps(3);
+        let seek_label = if mode == "current" {
+            "Seek video"
+        } else {
+            "Seek original preview"
+        };
+        h.get_by_role_and_label(Role::Slider, seek_label)
+            .scroll_to_me();
+        h.run_steps(4);
+        assert!(
+            h.ctx
+                .content_rect()
+                .contains_rect(h.get_by_role_and_label(Role::Slider, seek_label).rect())
+        );
+        if mode != "current" {
+            h.get_by_role_and_label(Role::SpinButton, "Frame count")
+                .scroll_to_me();
+            h.run_steps(4);
+            assert!(
+                h.ctx.content_rect().contains_rect(
+                    h.get_by_role_and_label(Role::SpinButton, "Frame count")
+                        .rect()
+                )
+            );
+        }
+        if mode == "sheet" {
+            h.get_by_role_and_label(Role::SpinButton, "Sheet columns")
+                .scroll_to_me();
+            h.run_steps(4);
+            assert!(
+                h.ctx.content_rect().contains_rect(
+                    h.get_by_role_and_label(Role::SpinButton, "Sheet columns")
+                        .rect()
+                )
+            );
+        }
+    }
+}
+#[test]
+fn new_video_menus_fit_and_escape_preserves_the_selected_task() {
+    for (w, h, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
+        let mut h = fixture(w, h, dark);
+        h.ctx.set_zoom_factor(1.25);
+        for (id, label) in [
+            ("video-crop", "Crop ratio"),
+            ("video-rotate", "Clockwise rotation"),
+            ("video-converter", "Video format"),
+            ("video-compress", "Video quality"),
+            ("video-frames", "Frame output"),
+            ("video-thumbnails", "Image format"),
+            ("video-converter", "Frame rate"),
+        ] {
+            populated(&mut h, id);
+            if label == "Frame rate" {
+                h.get_by_label("More video settings").scroll_to_me();
+                h.run_steps(3);
+                h.get_by_label("More video settings").click();
+                h.run_steps(3);
+            }
+            let before = h.state().tools.inspect()["parameters"].clone();
+            open_dropdown(&mut h, label);
+            h.key_press(egui::Key::Escape);
+            h.run_steps(3);
+            assert!(!egui::Popup::is_any_open(&h.ctx));
+            assert_eq!(h.state().tools.inspect()["parameters"], before);
+        }
+    }
+}
+
+#[test]
+fn frame_image_export_actions_are_distinct_from_waveform_and_report_actions() {
+    for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
+        let mut h = fixture(width, height, dark);
+        h.ctx.set_zoom_factor(1.25);
+        for id in ["video-frames", "video-thumbnails"] {
+            populated(&mut h, id);
+            for format in ["png", "jpeg"] {
+                h.state_mut()
+                    .tools
+                    .configure(serde_json::json!({"frames_format":format}))
+                    .unwrap();
+                h.run_steps(3);
+                assert!(
+                    h.ctx
+                        .content_rect()
+                        .contains_rect(h.get_by_role_and_label(Role::Button, "Save image…").rect())
+                );
+            }
+            h.state_mut()
+                .tools
+                .configure(serde_json::json!({"frames_mode":"many","frames_format":"png"}))
+                .unwrap();
+            h.run_steps(3);
+            h.get_by_role_and_label(Role::Button, "Save a copy…");
+        }
+        populated(&mut h, "audio-waveform");
+        h.get_by_role_and_label(Role::Button, "Save waveform…");
+        populated(&mut h, "audio-inspector");
+        h.get_by_role_and_label(Role::Button, "Save report…");
+        h.state_mut()
+            .tools
+            .configure(serde_json::json!({"inspector_export":"png"}))
+            .unwrap();
+        h.run_steps(3);
+        h.get_by_role_and_label(Role::Button, "Save waveform…");
     }
 }

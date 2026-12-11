@@ -48,21 +48,25 @@ acceptance baseline is unchanged.
 
 ## Native utilities in development
 
-The **Video → Media tools** library has 15 desktop task candidates: video trim,
+The **Video → Media tools** source library has **23 desktop tasks**: video trim,
 audio removal/extraction, audio trim/join/volume/fades/channel conversion,
-inspection, waveform PNGs, WAV precision/resampling, speed, tempo and pitch.
+inspection, waveform PNGs, WAV precision/resampling, speed, tempo and pitch;
+eight new video candidates add resizing, cropping, rotation, speed changes,
+MP4/WebM conversion, compression, frame extraction and thumbnail sheets.
 Original Polymath cards group the tasks; dedicated forms provide waveform ranges,
 frame previews, Original/Result playback and safe new-copy exports. The existing
 Video timeline retains its own session.
 
-Current verification passed 33 component tests, 97 media/audio jobs and all 15
-running-app export workflows, including silent playback/cancellation. Desktop and
-narrow forms and both native light/dark dashboards were reviewed. Quick checks
-passed; Cargo stopped at its disk reserve after linking, and the strictly verified
-signed executable was tested separately. Native input/listening and packaged
-release acceptance remain pending. This is not a new installer delivery. See
-[Media tools](docs/MEDIA_TOOLS.md), [current evidence](docs/testing/audio-tools-validation.json)
-and the [audio contract](docs/testing/audio-tools-contract.md).
+The current snapshot passed 48 component tests, 178 independent media jobs,
+304 rendered form states, quick verification and a complete Mac development
+build. All 23 running-app export workflows, previews, Reader transitions and
+silent playback/cancellation passed. Reviewed native screens identify a remaining
+layout-density improvement: compact the source panel and footer to expose more
+controls and previews. Native input/listening and packaged release acceptance
+remain pending. See [Media tools](docs/MEDIA_TOOLS.md),
+[current evidence](docs/testing/video-tools-validation.json) and the
+[video contract](docs/testing/video-tools-contract.md). The accepted-tool count
+and installed packages are unchanged.
 
 The Mac source also adds an original **Business documents** workspace with ten
 document types, editable item rows, preserved drafts, exact decimal totals,

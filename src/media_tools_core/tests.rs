@@ -31,6 +31,7 @@ fn audio_info(rate: u32, channels: u32, duration: f64) -> MediaInfo {
             channel_layout: None,
             bit_rate: None,
             duration: Some(duration),
+            start_time: None,
             sample_format: Some("s16".into()),
             bits_per_sample: Some(16),
             bits_per_raw_sample: None,

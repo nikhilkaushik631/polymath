@@ -3,6 +3,26 @@ use super::*;
 #[derive(serde::Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 struct Configuration {
+    video_start: Option<f64>,
+    video_end: Option<f64>,
+    video_crop: Option<String>,
+    video_crop_x: Option<u8>,
+    video_crop_y: Option<u8>,
+    video_rotation: Option<u16>,
+    video_flip_horizontal: Option<bool>,
+    video_flip_vertical: Option<bool>,
+    video_scale_percent: Option<u8>,
+    video_speed: Option<f64>,
+    video_quality: Option<String>,
+    video_fps: Option<u32>,
+    video_remove_audio: Option<bool>,
+    video_format: Option<String>,
+    frames_mode: Option<String>,
+    frames_seconds: Option<f64>,
+    frames_count: Option<u16>,
+    frames_columns: Option<u8>,
+    frames_format: Option<String>,
+
     start_seconds: Option<f64>,
     end_seconds: Option<f64>,
     trim_enabled: Option<bool>,
@@ -37,6 +57,8 @@ impl MediaTools {
         {
             return Err("Media options must be a JSON object of at most 8 KiB.".into());
         }
+        let video_start_set = value.get("video_start").is_some();
+        let video_end_set = value.get("video_end").is_some();
         let stream_set = value.get("stream_index").is_some();
         let rate_set = value.get("output_sample_rate").is_some();
         let c: Configuration =
@@ -139,7 +161,79 @@ impl MediaTools {
             Some("m4a" | "M4A") => Some(core::AudioFormat::M4a),
             _ => return Err("format must be wav or m4a.".into()),
         };
+        let mut video = self.video_options.clone();
+        if video_start_set {
+            video.start = c.video_start;
+        }
+        if video_end_set {
+            video.end = c.video_end;
+        }
+        if let Some(value) = &c.video_crop {
+            video.crop = video::parse_crop(value)?;
+        }
+        if let Some(value) = &c.video_quality {
+            video.quality = video::parse_quality(value)?;
+        }
+        if let Some(value) = &c.video_format {
+            video.format = video::parse_format(value)?;
+        }
+        if let Some(value) = c.video_crop_x {
+            video.crop_x = value;
+        }
+        if let Some(value) = c.video_crop_y {
+            video.crop_y = value;
+        }
+        if let Some(value) = c.video_rotation {
+            video.rotation = value;
+        }
+        if let Some(value) = c.video_flip_horizontal {
+            video.flip_horizontal = value;
+        }
+        if let Some(value) = c.video_flip_vertical {
+            video.flip_vertical = value;
+        }
+        if let Some(value) = c.video_scale_percent {
+            video.scale_percent = value;
+        }
+        if let Some(value) = c.video_speed {
+            video.speed = value;
+        }
+        if let Some(value) = c.video_fps {
+            video.fps = value;
+        }
+        if let Some(value) = c.video_remove_audio {
+            video.remove_audio = value;
+        }
+        video::validate_options(&video)?;
+        if c.frames_mode
+            .as_deref()
+            .is_some_and(|m| !matches!(m, "current" | "many" | "sheet"))
+        {
+            return Err("frames_mode must be current, many or sheet.".into());
+        }
+        if c.frames_seconds
+            .is_some_and(|n| !n.is_finite() || !(0.0..=21600.0).contains(&n))
+        {
+            return Err("frames_seconds must be finite and between 0 and 21600.".into());
+        }
+        if c.frames_count.is_some_and(|n| !(2..=300).contains(&n)) {
+            return Err("frames_count must be 2 to 300.".into());
+        }
+        if c.frames_columns.is_some_and(|n| !(1..=10).contains(&n)) {
+            return Err("frames_columns must be 1 to 10.".into());
+        }
+        let frames_format = match c.frames_format.as_deref() {
+            None => None,
+            Some("jpeg") => Some(core::FrameFormat::Jpeg),
+            Some("png") => Some(core::FrameFormat::Png),
+            _ => return Err("frames_format must be jpeg or png.".into()),
+        };
         // No mutation before all fields have been validated.
+        self.video_options = video;
+        if let Some(value) = frames_format {
+            self.frames_format = value;
+        }
+
         if let Some(order) = c.source_order {
             let next_active = order
                 .iter()
@@ -177,7 +271,11 @@ impl MediaTools {
             fade_out,
             join_gap,
             join_crossfade,
-            preview_seconds
+            preview_seconds,
+            frames_mode,
+            frames_seconds,
+            frames_count,
+            frames_columns
         );
         if let Some(active) = c.active_index {
             if active != self.active {

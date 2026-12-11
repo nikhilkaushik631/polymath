@@ -13,6 +13,12 @@ use std::time::Duration;
 
 #[path = "media_tools_core/process.rs"]
 mod process;
+#[path = "media_tools_core/video.rs"]
+mod video;
+pub use video::{
+    FrameFormat, FrameMode, FrameOptions, VideoCrop, VideoFormat, VideoOptions, VideoQuality,
+    VideoSummary, frames_thumbnail, transformed_thumbnail, video_summary,
+};
 
 pub const MAX_INPUT_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 pub const MAX_OUTPUT_BYTES: u64 = 2 * 1024 * 1024 * 1024;
@@ -179,6 +185,12 @@ pub enum Operation {
     WaveformExport {
         stream_index: Option<u32>,
     },
+    VideoTransform {
+        options: VideoOptions,
+    },
+    VideoFrames {
+        options: FrameOptions,
+    },
     Inspect,
 }
 
@@ -241,6 +253,7 @@ pub struct MediaStream {
     pub channel_layout: Option<String>,
     pub bit_rate: Option<u64>,
     pub duration: Option<f64>,
+    pub start_time: Option<f64>,
     pub sample_format: Option<String>,
     pub bits_per_sample: Option<u32>,
     pub bits_per_raw_sample: Option<u32>,
@@ -524,6 +537,20 @@ fn parse_info(path: PathBuf, size_bytes: u64, bytes: &[u8]) -> Result<MediaInfo,
             .as_array()
             .and_then(|items| items.iter().find_map(|v| number(&v["rotation"])))
             .or_else(|| number(&row["tags"]["rotate"]));
+        let sar = row["sample_aspect_ratio"]
+            .as_str()
+            .and_then(|s| s.split_once(':'))
+            .and_then(|(n, d)| Some((n.parse::<f64>().ok()?, d.parse::<f64>().ok()?)))
+            .map(|(n, d)| n / d)
+            .filter(|r| r.is_finite() && *r > 0.0)
+            .unwrap_or(1.0);
+        let normalized_width = width
+            .map(|w| (f64::from(w) * sar).round())
+            .filter(|w| w.is_finite() && *w >= 1.0 && *w <= 8192.0)
+            .map(|w| w as u32);
+        if width.is_some() && normalized_width.is_none() {
+            return Err("Video pixel aspect ratio exceeds the supported display width.".into());
+        }
         let swapped = rotation.is_some_and(|r| (r.abs().rem_euclid(180.0) - 90.0).abs() < 0.01);
         let fps = row["avg_frame_rate"].as_str().and_then(|rate| {
             let (n, d) = rate.split_once('/')?;
@@ -538,8 +565,8 @@ fn parse_info(path: PathBuf, size_bytes: u64, bytes: &[u8]) -> Result<MediaInfo,
             codec: text(&row["codec_name"]).unwrap_or_else(|| "unknown".into()),
             width,
             height,
-            display_width: if swapped { height } else { width },
-            display_height: if swapped { width } else { height },
+            display_width: if swapped { height } else { normalized_width },
+            display_height: if swapped { normalized_width } else { height },
             rotation,
             fps,
             sample_rate: unsigned(&row["sample_rate"]).and_then(|v| u32::try_from(v).ok()),
@@ -547,6 +574,7 @@ fn parse_info(path: PathBuf, size_bytes: u64, bytes: &[u8]) -> Result<MediaInfo,
             channel_layout: text(&row["channel_layout"]),
             bit_rate: unsigned(&row["bit_rate"]),
             duration: number(&row["duration"]).filter(|v| *v > 0.0),
+            start_time: number(&row["start_time"]),
             sample_format: text(&row["sample_fmt"]),
             bits_per_sample: unsigned(&row["bits_per_sample"])
                 .and_then(|v| u32::try_from(v).ok())
@@ -577,53 +605,23 @@ pub fn probe(path: &Path, cancel: &AtomicBool) -> Result<MediaInfo, String> {
     cancelled(cancel)?;
     let (path, size) = local_source(path)?;
     let mut command = command("ffprobe")?;
-    command.args(["-show_entries", "format=format_name,duration,bit_rate:format_tags:stream=index,codec_type,codec_name,width,height,avg_frame_rate,duration,sample_rate,channels,channel_layout,bit_rate,sample_fmt,bits_per_sample,bits_per_raw_sample:stream_tags:stream_side_data=rotation", "-of", "json"]);
+    command.args(["-show_entries", "format=format_name,duration,bit_rate:format_tags:stream=index,codec_type,codec_name,width,height,sample_aspect_ratio,avg_frame_rate,duration,start_time,sample_rate,channels,channel_layout,bit_rate,sample_fmt,bits_per_sample,bits_per_raw_sample:stream_tags:stream_side_data=rotation", "-of", "json"]);
     input(&mut command, &path);
     let bytes = process::run(&mut command, cancel, PROBE_TIMEOUT, None)?;
-    parse_info(path, size, &bytes)
+    let mut info = parse_info(path, size, &bytes)?;
+    video::refine_video_duration(&mut info, cancel)?;
+    Ok(info)
 }
 
 pub fn thumbnail(path: &Path, seconds: f64, cancel: &AtomicBool) -> Result<Vec<u8>, String> {
-    if !seconds.is_finite() || seconds < 0.0 {
-        return Err("Choose a nonnegative frame time.".into());
-    }
-    let info = probe(path, cancel)?;
-    let video = info
-        .streams
-        .iter()
-        .find(|s| s.kind == "video")
-        .ok_or("Choose a file containing video.")?;
-    if seconds >= stream_duration(&info, video.index) {
-        return Err("Choose a frame time inside a file containing video.".into());
-    }
-    let mut command = command("ffmpeg")?;
-    command
-        .args(["-nostdin", "-threads", "1", "-ss"])
-        .arg(format!("{seconds:.6}"));
-    input(&mut command, &info.path);
-    command.args([
-        "-map",
-        "0:v:0",
-        "-an",
-        "-sn",
-        "-dn",
-        "-frames:v",
-        "1",
-        "-vf",
-        "scale=w='min(640,iw)':h='min(640,ih)':force_original_aspect_ratio=decrease",
-        "-threads",
-        "1",
-        "-f",
-        "image2pipe",
-        "-c:v",
-        "png",
-        "pipe:1",
-    ]);
-    let bytes = process::run(&mut command, cancel, PROBE_TIMEOUT, None)?;
-    if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-        return Err("Media worker returned no PNG frame.".into());
-    }
-    Ok(bytes)
+    frames_thumbnail(
+        path,
+        &FrameOptions {
+            mode: FrameMode::Current { seconds },
+            format: FrameFormat::Png,
+        },
+        cancel,
+    )
 }
 
 fn audio_format(operation: &Operation) -> Option<AudioFormat> {
@@ -638,6 +636,11 @@ fn audio_format(operation: &Operation) -> Option<AudioFormat> {
 }
 
 fn validate_request(request: &Request) -> Result<(), String> {
+    match &request.operation {
+        Operation::VideoTransform { options } => video::validate_video(options)?,
+        Operation::VideoFrames { options } => video::validate_frames(options)?,
+        _ => {}
+    }
     request.transform.output_duration(1.0)?;
     if request.transform != AudioTransform::Identity
         && !matches!(request.operation, Operation::AudioProcess { .. })
@@ -745,7 +748,11 @@ fn validate_request(request: &Request) -> Result<(), String> {
     {
         return Err("Audio interval values must be finite and nonnegative.".into());
     }
-    let extension = if matches!(request.operation, Operation::WaveformExport { .. }) {
+    let extension = if let Operation::VideoTransform { options } = &request.operation {
+        options.format.extension()
+    } else if let Operation::VideoFrames { options } = &request.operation {
+        options.extension()
+    } else if matches!(request.operation, Operation::WaveformExport { .. }) {
         "png"
     } else if matches!(request.operation, Operation::Inspect) {
         "json"
@@ -901,6 +908,15 @@ fn execute_impl(request: &Request, cancel: &AtomicBool, preview: bool) -> Result
         .and_then(|v| v.to_str())
         .ok_or("Choose an output extension.")?;
     let staged = work.0.join(format!("result.{extension}"));
+    match &request.operation {
+        Operation::VideoTransform { options } => {
+            return video::execute_transform(source, options, &staged, &output, cancel);
+        }
+        Operation::VideoFrames { options } => {
+            return video::execute_frames(source, options, &work.0, &staged, &output, cancel);
+        }
+        _ => {}
+    }
     if matches!(request.operation, Operation::Inspect) {
         let bytes = serde_json::to_vec_pretty(source).map_err(|e| e.to_string())?;
         process::write_json(&staged, &bytes, cancel)?;

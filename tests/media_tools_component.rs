@@ -34,6 +34,91 @@ mod independent_exchange {
         job[name].as_f64().unwrap_or(default)
     }
 
+    fn video_options(job: &Value) -> Result<core::VideoOptions, String> {
+        let value = &job["video_options"];
+        let mut options = core::VideoOptions::default();
+        options.start = value["start"].as_f64();
+        options.end = value["end"].as_f64();
+        options.crop = match value["crop"].as_str().unwrap_or("original") {
+            "original" => core::VideoCrop::Original,
+            "1:1" => core::VideoCrop::Square,
+            "9:16" => core::VideoCrop::Portrait9x16,
+            "4:5" => core::VideoCrop::Portrait4x5,
+            "16:9" => core::VideoCrop::Landscape16x9,
+            "4:3" => core::VideoCrop::Landscape4x3,
+            _ => return Err("Unknown QA video crop".into()),
+        };
+        options.crop_x = value["position_x_percent"]
+            .as_u64()
+            .unwrap_or(50)
+            .try_into()
+            .map_err(|_| "QA crop x exceeds u8")?;
+        options.crop_y = value["position_y_percent"]
+            .as_u64()
+            .unwrap_or(50)
+            .try_into()
+            .map_err(|_| "QA crop y exceeds u8")?;
+        options.rotation = value["rotation_degrees"]
+            .as_u64()
+            .unwrap_or(0)
+            .try_into()
+            .map_err(|_| "QA rotation exceeds u16")?;
+        options.flip_horizontal = value["flip_horizontal"].as_bool().unwrap_or(false);
+        options.flip_vertical = value["flip_vertical"].as_bool().unwrap_or(false);
+        options.scale_percent = value["scale_percent"]
+            .as_u64()
+            .unwrap_or(100)
+            .try_into()
+            .map_err(|_| "QA scale exceeds u8")?;
+        options.speed = number(value, "speed", 1.0);
+        options.fps = value["fps"]
+            .as_u64()
+            .unwrap_or(30)
+            .try_into()
+            .map_err(|_| "QA fps exceeds u32")?;
+        options.remove_audio = value["remove_audio"].as_bool().unwrap_or(false);
+        options.quality = match value["quality"].as_str().unwrap_or("high") {
+            "high" => core::VideoQuality::High,
+            "medium" => core::VideoQuality::Medium,
+            "small" => core::VideoQuality::Small,
+            _ => return Err("Unknown QA video quality".into()),
+        };
+        options.format = match value["format"].as_str().unwrap_or("webm") {
+            "mp4" => core::VideoFormat::Mp4,
+            "webm" => core::VideoFormat::WebM,
+            _ => return Err("Unknown QA video format".into()),
+        };
+        Ok(options)
+    }
+
+    fn frame_options(job: &Value) -> Result<core::FrameOptions, String> {
+        let value = &job["frame_options"];
+        let count = value["count"]
+            .as_u64()
+            .unwrap_or(12)
+            .try_into()
+            .map_err(|_| "QA frame count exceeds u16")?;
+        let columns = value["columns"]
+            .as_u64()
+            .unwrap_or(4)
+            .try_into()
+            .map_err(|_| "QA columns exceed u8")?;
+        let mode = match value["mode"].as_str().unwrap_or("current") {
+            "current" => core::FrameMode::Current {
+                seconds: number(value, "seconds", 0.0),
+            },
+            "many" => core::FrameMode::Many { count },
+            "sheet" => core::FrameMode::Sheet { count, columns },
+            _ => return Err("Unknown QA frame mode".into()),
+        };
+        let format = match value["format"].as_str().unwrap_or("jpeg") {
+            "jpeg" => core::FrameFormat::Jpeg,
+            "png" => core::FrameFormat::Png,
+            _ => return Err("Unknown QA frame format".into()),
+        };
+        Ok(core::FrameOptions { mode, format })
+    }
+
     fn execute(job: &Value, cancel: &AtomicBool) -> Result<Value, String> {
         let sources: Vec<PathBuf> =
             serde_json::from_value(job["sources"].clone()).map_err(|e| e.to_string())?;
@@ -49,8 +134,24 @@ mod independent_exchange {
                 return serde_json::to_value(core::probe(first, cancel)?)
                     .map_err(|e| e.to_string());
             }
-            "thumbnail" => {
-                let png = core::thumbnail(first, number(job, "seconds", 0.0), cancel)?;
+            "video-summary" => {
+                let info = core::probe(first, cancel)?;
+                return serde_json::to_value(core::video_summary(&info, &video_options(job)?)?)
+                    .map_err(|e| e.to_string());
+            }
+            "thumbnail" | "transformed-thumbnail" | "frames-thumbnail" => {
+                let png = match job["action"].as_str() {
+                    Some("transformed-thumbnail") => core::transformed_thumbnail(
+                        first,
+                        &video_options(job)?,
+                        number(job, "seconds", 0.0),
+                        cancel,
+                    )?,
+                    Some("frames-thumbnail") => {
+                        core::frames_thumbnail(first, &frame_options(job)?, cancel)?
+                    }
+                    _ => core::thumbnail(first, number(job, "seconds", 0.0), cancel)?,
+                };
                 use std::io::Write;
                 let mut file = std::fs::OpenOptions::new()
                     .create_new(true)
@@ -74,6 +175,12 @@ mod independent_exchange {
                 end: number(job, "end", 1.0),
             },
             "mute-video" => core::Operation::MuteVideo,
+            "video-transform" => core::Operation::VideoTransform {
+                options: video_options(job)?,
+            },
+            "video-frames" => core::Operation::VideoFrames {
+                options: frame_options(job)?,
+            },
             "extract-audio" => core::Operation::ExtractAudio {
                 stream_index,
                 format,
@@ -177,7 +284,7 @@ mod independent_exchange {
         let bytes = std::fs::read(input).unwrap();
         assert!(bytes.len() <= 1024 * 1024);
         let jobs: Vec<Value> = serde_json::from_slice(&bytes).unwrap();
-        assert!(jobs.len() <= 64);
+        assert!(jobs.len() <= 128);
         let mut outcomes = Vec::new();
         for job in jobs {
             let cancel = Arc::new(AtomicBool::new(job["cancel"].as_bool().unwrap_or(false)));

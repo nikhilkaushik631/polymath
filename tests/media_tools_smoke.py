@@ -308,7 +308,9 @@ def native_timeline(endpoint, sources, output):
     before=call("app.video.inspect")["clips"]
     tool_ids={"video-trim","mute-video","extract-audio","audio-trimmer","audio-joiner","audio-volume","video-inspector",
               "audio-fade","stereo-to-mono","audio-inspector","audio-waveform",
-              "audio-converter","audio-speed","audio-tempo","audio-pitch"}
+              "audio-converter","audio-speed","audio-tempo","audio-pitch",
+              "video-resize","video-crop","video-rotate","video-speed","video-converter",
+              "video-compress","video-frames","video-thumbnails"}
     assert {t["id"] for t in call("app.media_tools.list")["tools"]}==tool_ids
     def state():
         inspected=call("app.media_tools.inspect")
@@ -323,6 +325,7 @@ def native_timeline(endpoint, sources, output):
             assert time.monotonic()<deadline
             time.sleep(.05)
     records=[]
+    captures=[]
     plans=[
         ("video-trim",["source.mp4"],"mp4",{"start_seconds":.5,"end_seconds":1.5}),
         ("mute-video",["source.mp4"],"mp4",{}),
@@ -340,6 +343,14 @@ def native_timeline(endpoint, sources, output):
         ("audio-speed",["stereo.wav"],"wav",{"speed_factor":2}),
         ("audio-tempo",["stereo.wav"],"wav",{"tempo_factor":.5}),
         ("audio-pitch",["stereo.wav"],"wav",{"pitch_semitones":12}),
+        ("video-resize",["source.mp4"],"mp4",{"video_scale_percent":50}),
+        ("video-crop",["source.mp4"],"mp4",{"video_crop":"square","video_crop_x":100}),
+        ("video-rotate",["source.mp4"],"mp4",{"video_rotation":90}),
+        ("video-speed",["source.mp4"],"mp4",{"video_speed":2}),
+        ("video-converter",["source.mp4"],"webm",{"video_format":"webm"}),
+        ("video-compress",["source.mp4"],"mp4",{"video_scale_percent":50,"video_quality":"small","video_fps":24}),
+        ("video-frames",["source.mp4"],"png",{"frames_mode":"current","frames_seconds":1.25,"frames_format":"png"}),
+        ("video-thumbnails",["source.mp4"],"png",{"frames_mode":"sheet","frames_count":4,"frames_columns":2,"frames_format":"png"}),
     ]
     for tool,inputs,extension,options in plans:
         call("app.media_tools.browse")
@@ -357,7 +368,12 @@ def native_timeline(endpoint, sources, output):
                "tempo_factor":1,"pitch_semitones":0,"output_sample_rate":None,
                "wav_encoding":"pcm16","channel_mode":"mono_mix","inspector_export":"json",
                "waveform_width":1280,"waveform_height":320,"waveform_foreground":[17,17,17],
-               "waveform_background":[255,255,255]}
+               "waveform_background":[255,255,255],
+               "video_start":None,"video_end":None,"video_crop":"original","video_crop_x":50,"video_crop_y":50,
+               "video_rotation":0,"video_flip_horizontal":False,"video_flip_vertical":False,
+               "video_scale_percent":100,"video_speed":1,"video_quality":"high","video_fps":30,
+               "video_remove_audio":False,"video_format":"mp4","frames_mode":"current",
+               "frames_seconds":0,"frames_count":12,"frames_columns":4,"frames_format":"jpeg"}
         call("app.media_tools.configure",reset|options)
         if tool=="stereo-to-mono":
             # A stale generic layout must not override the named extraction preset.
@@ -373,6 +389,11 @@ def native_timeline(endpoint, sources, output):
         if tool=="video-inspector":
             call("app.media_tools.thumbnail")
             assert wait()["frame_preview"]
+        elif tool in ("video-resize","video-crop","video-rotate","video-speed","video-converter",
+                       "video-compress","video-frames","video-thumbnails"):
+            call("app.media_tools.thumbnail")
+            previewed=wait()
+            assert previewed.get("video_preview",{}).get("original") and previewed["video_preview"].get("result"),tool
         prior_parameters=state()["parameters"]
         try:
             call("app.media_tools.configure",{"gain_percent":401,"channels":1})
@@ -429,17 +450,58 @@ def native_timeline(endpoint, sources, output):
             frequency=440 if tool=="audio-tempo" else 880
             decoded=check_audio(target,duration,tolerance=.09)
             assert tone_amplitude(frames(decoded,.2,.7),frequency)>6000
+        elif tool in ("video-resize","video-crop","video-rotate","video-speed","video-converter","video-compress"):
+            details=ffprobe(target)
+            video=next(x for x in details["streams"] if x["codec_type"]=="video")
+            expected_size={"video-resize":(48,32),"video-crop":(64,64),"video-rotate":(64,96),
+                           "video-speed":(96,64),"video-converter":(96,64),"video-compress":(48,32)}[tool]
+            assert (video["width"],video["height"])==expected_size,(tool,video)
+            assert video["codec_name"]==("vp9" if tool=="video-converter" else "h264")
+            assert any(x["codec_type"]=="audio" for x in details["streams"])
+            assert abs(float(details["format"]["duration"])-(1 if tool=="video-speed" else 2))<.15
+            if tool=="video-speed":assert tone_amplitude(frames(pcm(target),.15,.4),440)>7000
+        elif tool in ("video-frames","video-thumbnails"):
+            frame=ffprobe(target)["streams"][0]
+            assert frame["codec_name"]=="png"
+            if tool=="video-frames":
+                assert (frame["width"],frame["height"])==(96,64) and rgb(target)[2]>180
+            else:
+                assert frame["width"]>96 and frame["height"]>64
+                raw=ffmpeg("-i",target,"-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","pipe:1")
+                assert any(raw[i]>180 and raw[i+2]<80 for i in range(0,len(raw),3))
+                assert any(raw[i+2]>180 and raw[i]<80 for i in range(0,len(raw),3))
         else:
             metadata=json.loads(target.read_text())
             name="stereo.wav" if tool=="audio-inspector" else "source.mp4"
             assert metadata["size_bytes"]==sources[name].stat().st_size
             assert len(metadata["streams"])==(1 if tool=="audio-inspector" else 3)
+        if tool in {"video-resize","video-crop","video-rotate","video-speed","video-converter","video-compress","video-frames","video-thumbnails"}:
+            capture=output/(tool+"-native.png")
+            call("ui.screenshot",{"path":str(capture)})
+            assert capture.is_file() and capture.stat().st_size<8*1024**2
+            captures.append({"tool":tool,"path":capture.name,"sha256":digest(capture),"review":"pending"})
         # Every result uses the app's existing Reader route, then returns to Video.
         call("app.open",{"path":str(target)})
         call("app.workspace",{"workspace":"video"})
         assert call("app.video.inspect")["clips"]==before,tool
         records.append({"tool":tool,"output":target.name,"sha256":digest(target),
                         "parameters":prior_parameters,"timeline_preserved":True})
+    # Many frames shares the frame tool, exports an archive and stays out of the timeline.
+    call("app.media_tools.open",{"id":"video-frames"})
+    call("app.media_tools.configure",{"frames_mode":"many","frames_count":4,"frames_format":"jpeg"})
+    frames_zip=output/"native-video-frames.zip"
+    call("app.media_tools.export",{"path":str(frames_zip)})
+    assert Path(wait()["result"]["output"])==frames_zip
+    import zipfile
+    with zipfile.ZipFile(frames_zip) as archive:
+        members=archive.namelist()
+        stills=[n for n in members if n.lower().endswith((".jpg",".jpeg"))]
+        assert len(stills)==4 and len(stills)==len(set(stills))
+        assert all(not n.startswith("/") and ".." not in n.split("/") for n in members)
+        assert all(archive.read(n).startswith(b"\xff\xd8") for n in stills)
+    call("app.open",{"path":str(frames_zip)})
+    call("app.workspace",{"workspace":"video"})
+    assert call("app.video.inspect")["clips"]==before
     # Audio Inspector's separate waveform-image export uses the same safe destination flow.
     call("app.media_tools.open",{"id":"audio-inspector"})
     call("app.media_tools.configure",{"inspector_export":"png"})
@@ -506,11 +568,11 @@ def native_timeline(endpoint, sources, output):
     assert not state()["sources"] and not state()["result"]
     after=call("app.video.inspect")["clips"]
     assert after==before
-    return {"status":"passed","registered_tools":sorted(tool_ids),"checks":records,
-            "before":before,"after":after,"collision_preserved":True,"inspector_png_sha256":digest(inspector_png),
+    return {"status":"passed","registered_tools":sorted(tool_ids),"checks":records,"captures":captures,
+            "before":before,"after":after,"collision_preserved":True,"inspector_png_sha256":digest(inspector_png),"frames_zip_sha256":digest(frames_zip),
             "silent_playback":{"finished_states":play_states,"cancelled_states":cancel_states,"original_states":original_states,
                                "temporary_directory_clean":True,"physical_audibility_tested":False},
-            "scope":"All fifteen authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance"}
+            "scope":"All twenty-three authenticated host/schema workflows, waveform/frame jobs, queue reorder, Reader transitions and real silent afplay lifecycle; not mouse/keyboard/picker or physical audibility acceptance"}
 
 
 def main():

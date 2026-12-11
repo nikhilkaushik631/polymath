@@ -62,18 +62,18 @@ Full engine/control references remain in the sibling projects:
 | `app.image_tools.inspect` | `{}` | Inspect visibility, selected task, queue statuses, saved basenames, preview presence and busy/dirty state |
 | `app.image_tools.cancel` | `{}` | Request cancellation; already published folder outputs remain; unpublished ZIP staging is removed |
 | `app.image_tools.clear` | `{}` | Explicitly discard the queued draft and preview; leaves source/exported files and options intact; refuses while busy |
-| `app.media_tools.list` | `{}` | List the fifteen desktop Media tools and their categories; separate from the Video timeline |
+| `app.media_tools.list` | `{}` | List the 23 source Media tools and their categories (scoped Mac checks passed; packaging remains pending); separate from the Video timeline |
 | `app.media_tools.browse` | `{}` | Open Video → Media tools while preserving the timeline and its undo history |
 | `app.media_tools.open` | `{id}` | Select a Media tool; does not render or write a file |
 | `app.media_tools.add` | `{paths:[string]}` | Stage explicitly supplied local media paths; up to 32 for joining; no folder enumeration |
-| `app.media_tools.configure` | typed option object | Atomically set `start_seconds`, `end_seconds`, `trim_enabled`, absolute `stream_index` (or null), `format` (`wav`/`m4a`), `gain_percent` (0–400), `channels` (1/2), `fade_in`, `fade_out`, `join_gap`, `join_crossfade`, `preview_seconds`, `active_index` or `source_order`; audio extensions include `gain_db`, `speed_factor`, `tempo_factor`, `pitch_semitones`, `output_sample_rate` (null preserves source), `wav_encoding` (`pcm16`/`pcm24`/`float32`), `channel_mode`, `inspector_export` (`json`/`png`), `waveform_width`, `waveform_height`, `waveform_foreground`/`waveform_background` (RGB arrays); unknown/invalid options fail |
+| `app.media_tools.configure` | typed option object | Atomically set `start_seconds`, `end_seconds`, `trim_enabled`, absolute `stream_index` (or null), `format` (`wav`/`m4a`), `gain_percent` (0–400), `channels` (1/2), `fade_in`, `fade_out`, `join_gap`, `join_crossfade`, `preview_seconds`, `active_index` or `source_order`; audio extensions include `gain_db`, `speed_factor`, `tempo_factor`, `pitch_semitones`, `output_sample_rate` (null preserves source), `wav_encoding` (`pcm16`/`pcm24`/`float32`), `channel_mode`, `inspector_export` (`json`/`png`), `waveform_width`, `waveform_height`, `waveform_foreground`/`waveform_background` (RGB arrays); video/frame keys are listed below; unknown/invalid options fail |
 | `app.media_tools.probe` | `{}` | Start background inspection; poll inspect until `busy` is false |
-| `app.media_tools.thumbnail` | `{}` | Render a bounded frame at `preview_seconds`; inspect the reported frame state |
+| `app.media_tools.thumbnail` | `{}` | Render a bounded frame at `preview_seconds`; new video tasks generate Original/Result comparison, while frame tools use `frames_seconds` and the selected Current/Many/Sheet mode |
 | `app.media_tools.waveform` | `{}` | Build a bounded waveform for the selected audio stream; poll until complete |
 | `app.media_tools.play` | `{}` | On Mac, render and play up to 30 seconds of the current audio selection; poll `playback_busy` and `playback_status`; cancel also stops playback |
 | `app.media_tools.play_original` | `{}` | On Mac, audition the selected source/range without processing effects; same bounded playback lifecycle |
 | `app.media_tools.export` | `{path}` | Start a local export to a new destination; never overwrite existing files; poll inspect and check its result |
-| `app.media_tools.inspect` | `{}` | Return visibility and state, including parameters, selected sources, inspection, job status and errors |
+| `app.media_tools.inspect` | `{}` | Return visibility and state, including parameters, selected sources, inspection, job status and errors; new video tasks add `video_preview.original`/`result` booleans and `video_summary` (null for frame tools) |
 | `app.media_tools.cancel` | `{}` | Request cancellation of the active probe/export; wait for the worker to stop before another mutation |
 | `app.media_tools.clear` | `{}` | Clear the Media tools draft, preserving source/exported files and the separate Video timeline; refuses while busy |
 | `app.video.inspect` | `{}` | Inspect the Video editor timeline, audio choice and export state |
@@ -119,6 +119,35 @@ Full engine/control references remain in the sibling projects:
 | `app.window.show` | `{}` | Restore and focus the hidden main window |
 | `app.quit.cancel` | `{}` | Dismiss the shared quit prompt |
 | `ui.screenshot` | `{path}` | PNG of the whole Polymath window |
+
+### Video Media tool options (source candidates)
+
+The eight IDs are `video-resize`, `video-crop`, `video-rotate`, `video-speed`,
+`video-converter`, `video-compress`, `video-frames` and `video-thumbnails`.
+Their verification is pending; the existing accepted inventory remains 202/548.
+
+| Configure keys | Values |
+| --- | --- |
+| `video_start`, `video_end` | Source seconds or null; both null retain full source. Explicit range minimum 0.05 seconds. |
+| `video_crop` | `original`, `square`, `portrait_9_16`, `portrait_4_5`, `landscape_16_9`, `landscape_4_3` |
+| `video_crop_x`, `video_crop_y` | Integer 0–100; centered at 50 |
+| `video_rotation` | 0, 90, 180 or 270 |
+| `video_flip_horizontal`, `video_flip_vertical`, `video_remove_audio` | Boolean |
+| `video_scale_percent` | 20–100, multiples of 5 |
+| `video_speed` | 0.25–4, multiples of 0.25; audio pitch preserved |
+| `video_quality`, `video_fps`, `video_format` | `high`/`medium`/`small`; 24/30/60; `mp4`/`webm` |
+| `frames_mode`, `frames_seconds` | `current`/`many`/`sheet`; source time before the track endpoint |
+| `frames_count`, `frames_columns`, `frames_format` | 2–300; 1–10; `jpeg`/`png` |
+
+Configure rejects invalid values atomically. Selecting a video task initializes
+its documented preset; see [Media tools](MEDIA_TOOLS.md). `thumbnail` does not
+export: Current/Many exports preserve full source resolution, whereas contact
+previews sample at most 12 requested frames. Only a matching source/settings
+snapshot makes `video_preview.result` true. Poll `busy` until false, then check
+errors and preview flags before treating the preview as current. `video_summary`
+contains source range, source/output duration, output width/height and audio
+presence. Many exports require a new `.zip` destination; Current/Sheet use
+`.jpg` or `.png` matching `frames_format`.
 
 ### Native utility automation
 

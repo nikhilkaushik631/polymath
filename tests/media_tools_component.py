@@ -31,7 +31,7 @@ def main():
     parser.add_argument("--output-parent", type=Path, default=ROOT / "artifacts/media-tools-component")
     args = parser.parse_args()
     sources = ["tests/media_tools_component.rs", "tests/media_tools_component.py", "tests/media_tools_smoke.py",
-               "tests/media_audio_oracle.py",
+               "tests/media_audio_oracle.py", "tests/media_video_oracle.py",
                "tests/image_tools_component.py", "src/external_tools.rs", "src/ui_kit.rs", "src/workspace.rs",
                "src/icons.rs", "src/icon_data.rs", "src/home_fonts.rs"]
     sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("media_tools*.rs"))
@@ -69,7 +69,7 @@ def main():
         if report["free_before"] < RESERVE + 512 * 1024**2:
             raise RuntimeError("Need 3 GiB reserve plus 512 MiB link headroom")
         crates = ["egui", "eframe", "egui_extras", "egui_kittest", "egui_shadcn", "craft",
-                  "polymath_mobile_ui", "rfd", "pollster", "image", "resvg", "getrandom", "rustix"]
+                  "polymath_mobile_ui", "rfd", "pollster", "image", "resvg", "getrandom", "rustix", "zip"]
         libraries = {name: latest(name) for name in crates}
         # Match serde's exact instance used by existing app structures.
         anchor = latest("lightcraft_engine")
@@ -100,8 +100,17 @@ def main():
         run([str(binary),"media_tools","--test-threads=1","--nocapture"],"tests",env)
         run([sys.executable,"tests/media_tools_smoke.py","--binary",str(binary),"--output",str(output/"smoke")],"smoke",env)
         run([sys.executable,"tests/media_audio_oracle.py","--binary",str(binary),"--output",str(output/"audio-oracle")],"audio-oracle",env)
+        run([sys.executable,"tests/media_video_oracle.py","--binary",str(binary),"--output",str(output/"video-oracle")],"video-oracle",env)
         if args.capture:
-            run([str(binary),"media_tools::tests::media_tool_layout_captures","--ignored","--test-threads=1","--nocapture"],"captures",env)
+            rows = []
+            for profile in ("desktop-light", "narrow-dark"):
+                run([str(binary),"media_tools::tests::media_tool_layout_captures","--ignored","--test-threads=1","--nocapture"],"captures-"+profile,{**env,"MEDIA_TOOL_CAPTURE_PROFILE":profile})
+                rows.extend(json.loads((output/"captures"/f"manifest-{profile}.json").read_text())["captures"])
+            names = [row["file"] for row in rows]
+            captured_bytes = sum((output/"captures"/name).stat().st_size for name in names)
+            if len(names) != 304 or len(set(names)) != len(names) or captured_bytes > 28*1024**2:
+                raise RuntimeError("Combined capture coverage or storage budget mismatch")
+            (output/"captures/manifest.json").write_text(json.dumps({"scope":"Separate process per profile to bound GPU memory; synthetic component views, not native input acceptance","captures":rows,"bytes":captured_bytes},indent=2)+"\n")
         if report["sources"] != {name:sha(ROOT/name) for name in sources}:
             raise RuntimeError("Source changed during run; receipt is not current")
         report["status"] = "passed_pending_visual_review" if args.capture else "passed"

@@ -3,10 +3,13 @@
 Media tools is an original Polymath library for focused local audio and video
 tasks. Open **Utilities → Media tools**, or **Video → Media tools**. The adjacent
 **Video timeline** keeps its clips, edits and undo history when you switch modes.
-All 15 desktop tasks have passing component and scoped Mac workflow checks.
-The audio follow-up passed 33 tests, 97 media jobs and all 15 running-app exports,
-with reviewed desktop/narrow forms and light/dark dashboards. These are not yet a
-new DMG or Android delivery. See the [current validation](testing/audio-tools-validation.json),
+The source library contains 23 desktop tasks. The current snapshot passed 48
+component tests, 178 independent jobs, quick verification, a complete Mac build
+and all 23 running-app workflows. Component visual review covers the new forms;
+native review identifies source-panel/footer density as a follow-up. These are
+not a new DMG or Android delivery. See the
+[current validation](testing/video-tools-validation.json),
+[video contract](testing/video-tools-contract.md),
 [audio contract](testing/audio-tools-contract.md) and [tool progress](TOOLS_PROGRESS.md).
 
 ## Choose a task
@@ -28,6 +31,14 @@ new DMG or Android delivery. See the [current validation](testing/audio-tools-va
 | Change audio speed | A new file with faster/slower timing and pitch following the speed. |
 | Change audio tempo | Faster/slower timing with pitch retained. |
 | Shift audio pitch | Change semitones while retaining the duration. |
+| Resize video | Scale a video to 20–100% of its normalized display size. |
+| Crop video | Choose an aspect ratio and horizontal/vertical crop position. |
+| Rotate video | Quarter-turn rotation and horizontal/vertical flips. |
+| Change video speed | Change timing while preserving the soundtrack's pitch. |
+| Convert video | Encode a new MP4 or WebM with selected quality and frame rate. |
+| Compress video | Combine smaller dimensions and encoding quality; size reduction depends on the source. |
+| Extract video frames | Save the current frame, an ordered ZIP of frames or a thumbnail sheet. |
+| Create video thumbnails | Build a sheet, with optional current-frame or ZIP output. |
 
 ## Work with a file
 
@@ -65,6 +76,48 @@ are refused. Export stages beside the destination, validates the result, then
 publishes the new file. Cancel removes unpublished staging. Inspection JSON
 contains the local source path; review it before sharing.
 
+## Video settings and frame previews
+
+The six video processing forms put their main setting first. **More video
+settings** contains the shared options: optional source-time trim, crop ratio and
+position, 0°/90°/180°/270° rotation, flips, 20–100% scale in 5% steps, 0.25–4×
+speed in 0.25× steps, High/Medium/Small quality, 24/30/60 fps, audio removal and
+MP4/WebM. Speed changes preserve audio pitch. Read the predicted dimensions and
+duration before saving. Explicit video trims require at least 0.05 seconds;
+leaving trim off retains the full source, including shorter clips.
+
+| Task | Initial settings |
+| --- | --- |
+| Resize / Compress | 50% scale, Medium quality |
+| Crop | Square crop, centered |
+| Rotate | 90° clockwise |
+| Speed | 2× |
+| Convert | Original geometry, 1× |
+| Extract frames | Current frame at 0 seconds, JPEG |
+| Thumbnails | Sheet of 12 frames in 4 columns, JPEG |
+
+Unless overridden above, video defaults are full source, original ratio,
+centered crop, no rotation/flips, 100% scale, 1× speed, High quality, 30 fps,
+audio retained and WebM. Choosing another video task loads that task's defaults.
+
+**Update preview** compares the Original frame with the Result at a chosen
+source time. A preview belongs to its source and settings: changing options
+invalidates the processed side, and changing sources hides mismatched previews.
+Saving is separate from preview generation.
+
+Frame tools offer **Current frame**, **Many frames · ZIP**, and **Thumbnail
+sheet**, with JPEG/PNG output, 2–300 frames and 1–10 sheet columns. Current and
+Many preserve full normalized source-frame resolution. Sheets use bounded tiles
+and gaps. Contact previews sample at most 12 requested frames, including the
+first and last; the export contains the complete requested count. Preview images
+are bounded to 640 pixels on their longest edge and do not establish export
+resolution. Saved frame outputs report image or ZIP properties; inspection and
+waveform exports explicitly identify their source-media metadata.
+
+These eight additions are source candidates awaiting component, media-engine,
+visual and running-app verification. The Utilities registry remains 242 and the
+accepted inventory baseline remains 202/548; this section is not release acceptance.
+
 ## Runtime and bounds
 
 FFmpeg and ffprobe must already be installed locally; Polymath checks standard
@@ -81,3 +134,20 @@ The [independent contract](testing/media-tools-contract.md) and verification
 receipts distinguish engine tests, rendered forms, running-app checks, native
 input and release acceptance. A component test does not establish phone audio,
 native file-picker behavior or packaged delivery.
+
+## Development checks
+
+Run one compiler at a time from the app checkout:
+
+- `python3 tests/media_tools_component.py --capture`: compile the actual Media
+  sources, run focused tests and independent output checks, then capture light
+  and narrow dark forms in separate processes. Review the generated images.
+- `./packaging/verify.sh quick`: repository formatting, whitespace and offline
+  incremental checks.
+- `python3 tests/media_tools_native.py --binary /absolute/path/to/polymath`:
+  exercise all 23 tools through an owned, authenticated local app, validate
+  exported files and capture the running interface. This uses synthetic files;
+  native file pickers, physical listening and signed installers are separate checks.
+
+Runners enforce storage reserves and evidence limits. A stopped run remains a
+failure in its receipt; inspect the cause before retrying.

@@ -2,6 +2,23 @@
 use super::*;
 use egui::{FontId, Rect, Role, Sense, Stroke, StrokeKind, WidgetInfo};
 impl MediaTools {
+    pub(super) fn save_action_label(&self) -> &'static str {
+        if self.is_frame_tool() && self.output_extension() != "zip" {
+            "Save image…"
+        } else if self.output_extension() == "png"
+            && matches!(
+                self.kind(),
+                Some(Kind::Waveform | Kind::AudioInspect | Kind::Inspect)
+            )
+        {
+            "Save waveform…"
+        } else if matches!(self.kind(), Some(Kind::Inspect | Kind::AudioInspect)) {
+            "Save report…"
+        } else {
+            "Save a copy…"
+        }
+    }
+
     pub fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool, mobile: bool) {
         self.tick(ui.ctx());
         if (self.is_single_audio_task() || self.kind() == Some(Kind::AudioInspect))
@@ -33,7 +50,7 @@ impl MediaTools {
                 else {ui.horizontal_wrapped(|ui|{
                     if ui.add_enabled(!self.sources.is_empty(),egui::Button::new(if tool.kind==Kind::Join{"Inspect files"}else{"Inspect media"})).clicked(){if let Err(e)=self.start_inspect(ui.ctx()){self.notice=Some(e);}}
                     let can_save=if tool.kind==Kind::Join{self.sources.len()>=2}else{!self.sources.is_empty()};
-                    if ui.add_enabled(can_save,egui::Button::new(RichText::new(if self.output_extension()=="png"{"Save waveform…"}else if matches!(tool.kind,Kind::Inspect|Kind::AudioInspect){"Save report…"}else{"Save a copy…"}).color(if dark{egui::Color32::BLACK}else{egui::Color32::WHITE})).fill(crate::Workspace::Video.accent(dark))).clicked(){if let Err(e)=self.save_copy(frame,ui.ctx()){self.notice=Some(e);}}
+                    if ui.add_enabled(can_save,egui::Button::new(RichText::new(self.save_action_label()).color(if dark{egui::Color32::BLACK}else{egui::Color32::WHITE})).fill(crate::Workspace::Video.accent(dark))).clicked(){if let Err(e)=self.save_copy(frame,ui.ctx()){self.notice=Some(e);}}
                 });}
                 ui.label(RichText::new(if compact{"New copies · sources kept"}else{"Your sources stay unchanged. Existing destination files are never replaced."}).small().color(colors.muted));ui.add_space(4.0);
             });
@@ -89,7 +106,7 @@ impl MediaTools {
             .show(ui, |ui| {
                 ui.heading("Media tools");
                 ui.label(
-                    RichText::new("15 local tasks · edit a copy, keep your source")
+                    RichText::new("23 local tasks · edit a copy, keep your source")
                         .color(colors.muted),
                 );
                 ui.add_space(14.0);
@@ -355,6 +372,10 @@ impl MediaTools {
                 .strong(),
             );
             ui.add_space(8.0);
+            if self.is_video_transform() || self.is_frame_tool() {
+                self.video_controls_ui(ui, tool.kind, dark);
+                return;
+            }
             if tool.kind == Kind::Inspect {
                 seconds(
                     ui,
@@ -1017,6 +1038,10 @@ impl MediaTools {
         }
     }
     fn result_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool) {
+        if self.is_video_transform() || self.is_frame_tool() {
+            panel(ui, dark, |ui| self.video_result_ui(ui, dark));
+            return;
+        }
         panel(ui, dark, |ui| {
             ui.label(
                 RichText::new(if self.result.is_some() {
@@ -1102,7 +1127,12 @@ fn panel<R>(ui: &mut egui::Ui, dark: bool, content: impl FnOnce(&mut egui::Ui) -
         })
         .inner
 }
-fn seconds(ui: &mut egui::Ui, name: &str, value: &mut f64, range: std::ops::RangeInclusive<f64>) {
+pub(super) fn seconds(
+    ui: &mut egui::Ui,
+    name: &str,
+    value: &mut f64,
+    range: std::ops::RangeInclusive<f64>,
+) {
     let label = ui.label(name);
     ui.add(
         egui::DragValue::new(value)
@@ -1138,7 +1168,7 @@ pub(super) fn parse_time(text: &str) -> Option<f64> {
     };
     (value.is_finite() && (0.0..=21600.0).contains(&value)).then_some(value)
 }
-fn duration(seconds: f64) -> String {
+pub(super) fn duration(seconds: f64) -> String {
     if !seconds.is_finite() || seconds < 0.0 {
         return "Unknown duration".into();
     }
@@ -1155,12 +1185,12 @@ fn bytes(value: u64) -> String {
         format!("{:.1} MiB", value as f64 / (1024.0 * 1024.0))
     }
 }
-fn fit(size: egui::Vec2, bounds: egui::Vec2) -> egui::Vec2 {
+pub(super) fn fit(size: egui::Vec2, bounds: egui::Vec2) -> egui::Vec2 {
     size * (bounds.x / size.x.max(1.0))
         .min(bounds.y / size.y.max(1.0))
         .min(1.0)
 }
-fn row(ui: &mut egui::Ui, label: &str, value: impl ToString) {
+pub(super) fn row(ui: &mut egui::Ui, label: &str, value: impl ToString) {
     ui.scope(|ui| {
         // Metadata is static text; retain full-sized targets for actual controls.
         ui.spacing_mut().interact_size.y = 0.0;
@@ -1170,7 +1200,12 @@ fn row(ui: &mut egui::Ui, label: &str, value: impl ToString) {
         });
     });
 }
-fn info_ui(ui: &mut egui::Ui, info: &core::MediaInfo, dark: bool, selected_stream: Option<u32>) {
+pub(super) fn info_ui(
+    ui: &mut egui::Ui,
+    info: &core::MediaInfo,
+    dark: bool,
+    selected_stream: Option<u32>,
+) {
     row(ui, "Duration", duration(info.duration));
     row(ui, "Size", bytes(info.size_bytes));
     row(ui, "Container", &info.container);
@@ -1433,7 +1468,7 @@ fn parse_color_hex(text: &str) -> Option<[u8; 3]> {
         u8::from_str_radix(&text[4..6], 16).ok()?,
     ])
 }
-fn scalar(
+pub(super) fn scalar(
     ui: &mut egui::Ui,
     label: &str,
     value: &mut f64,
@@ -1445,7 +1480,7 @@ fn scalar(
     ui.add(egui::Slider::new(value, range).step_by(step).suffix(suffix))
         .labelled_by(text.id);
 }
-fn dropdown_layer(ui: &egui::Ui, label: &str) {
+pub(super) fn dropdown_layer(ui: &egui::Ui, label: &str) {
     #[cfg(test)]
     ui.ctx().data_mut(|data| {
         data.insert_temp(
