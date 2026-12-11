@@ -4,7 +4,8 @@
 Injects Reader's file-drop control through the combined host, then exercises visible
 front/back controls and native confirmation. Separate raw-input regressions check
 host routing. With --save-reopen, native Save As/Open panels write a fresh copy
-and reopen it; built-in macOS PDFKit verifies all six saved page labels. This is
+and reopen it; built-in macOS PDFKit verifies every saved page label. Separate
+--scenario runs cover forward/reversed backs and both unequal remainder roles. This is
 not an OS/Finder drag test.
 Screenshots need visual review; no Android or installed-app acceptance is implied.
 """
@@ -15,6 +16,7 @@ import ctypes as ct
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import stat
@@ -26,12 +28,76 @@ from urllib.parse import unquote, urlsplit
 
 from native_ui_helper import Native
 from utilities_native import ROOT, HELPERS, digest, executable
-from utilities_files_native import Accessibility
+from utilities_files_native import Accessibility, require_stable_control
 
 MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
 MAX_PDF_BYTES = 1024 * 1024
-EXPECTED_LABELS = ["A - front 1", "B - back 1", "C - front 2",
-                   "D - back 2", "E - front 3", "F - back 3"]
+# These physical-page oracles are authored explicitly, not derived with the
+# application's interleave planner. Each scenario gets a fresh process/directory.
+SCENARIOS = {
+    "forward": {
+        "fronts": ["A - front 1", "C - front 2", "E - front 3"],
+        "backs": ["B - back 1", "D - back 2", "F - back 3"],
+        "reverse": False, "append": False,
+        "expected": ["A - front 1", "B - back 1", "C - front 2", "D - back 2", "E - front 3", "F - back 3"],
+        "preview": "Front 1 → Back 1 → Front 2 → Back 2 → Front 3 → Back 3",
+    },
+    "reverse": {
+        "fronts": ["A - front 1", "C - front 2", "E - front 3"],
+        "backs": ["F - back 3", "D - back 2", "B - back 1"],
+        "reverse": True, "append": False,
+        "expected": ["A - front 1", "B - back 1", "C - front 2", "D - back 2", "E - front 3", "F - back 3"],
+        "preview": "Front 1 → Back 3 → Front 2 → Back 2 → Front 3 → Back 1",
+    },
+    "unequal-reject": {
+        "fronts": ["A - front 1", "C - front 2", "E - unmatched front"],
+        "backs": ["B - back 1", "D - back 2"],
+        "reverse": False, "append": False, "expected": None, "preview": None,
+    },
+    "append-front": {
+        "fronts": ["A - front 1", "C - front 2", "E - unmatched front"],
+        "backs": ["B - back 1", "D - back 2"],
+        "reverse": False, "append": True,
+        "expected": ["A - front 1", "B - back 1", "C - front 2", "D - back 2", "E - unmatched front"],
+        "preview": "Front 1 → Back 1 → Front 2 → Back 2 → Front 3",
+    },
+    "append-back": {
+        "fronts": ["A - front 1", "C - front 2"],
+        "backs": ["E - unmatched back", "D - back 2", "B - back 1"],
+        "reverse": True, "append": True,
+        "expected": ["A - front 1", "B - back 1", "C - front 2", "D - back 2", "E - unmatched back"],
+        "preview": "Front 1 → Back 3 → Front 2 → Back 2 → Back 1",
+    },
+}
+
+
+def verify_extracted_pages(extracted, expected):
+    """Independent exact page count/order, allowing only outer extractor newlines."""
+    pages = extracted.get("pages")
+    if (not isinstance(pages, list) or extracted.get("pageCount") != len(expected)
+            or len(pages) != len(expected)
+            or any(not isinstance(text, str) or len(text) > 4096 for text in pages)):
+        raise AssertionError("PDFKit returned an unexpected page schema")
+    labels = [text.strip() for text in pages]
+    if labels != expected:
+        raise AssertionError("Saved PDF page labels are missing, duplicated or out of order")
+    return labels
+
+
+def verify_blocked_state(snapshot, files):
+    combine = snapshot.get("combine", {})
+    if (snapshot.get("documents") != [] or snapshot.get("active") is not None
+            or combine.get("files") != files or combine.get("running") is not False
+            or combine.get("append_remainder") is not False
+            or combine.get("order_preview") is not None
+            or not isinstance(combine.get("error"), str)
+            or "choose matching ranges or enable Append remaining pages" not in combine["error"]):
+        raise AssertionError("Unequal inputs were not blocked without changing the document session")
+
+
+def exact_control_boxes(rows, label):
+    key = re.sub(r"\s+", "", label.casefold())
+    return [row for row in rows if re.sub(r"\s+", "", row["text"].casefold()) == key]
 
 # macOS ships these frameworks and JXA; no dependency download/helper build.
 # The sole argument is the synthetic saved PDF inside this owned run directory.
@@ -43,7 +109,7 @@ function run(argv) {
     const doc = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath($(argv[0])));
     if (!doc || doc.isNil()) throw new Error("Saved PDF could not be reopened");
     const count = Number(doc.pageCount);
-    if (count !== 6) throw new Error("Saved PDF must contain six pages");
+    if (count < 1 || count > 8) throw new Error("Synthetic PDF page count outside 1..8");
     const pages = [];
     for (let index = 0; index < count; index++) {
         const text = ObjC.unwrap(doc.pageAtIndex(index).string);
@@ -56,7 +122,7 @@ function run(argv) {
 '''
 
 
-def saved_page_text(path):
+def saved_page_text(path, expected):
     metadata = path.lstat()
     if not stat.S_ISREG(metadata.st_mode) or not 0 < metadata.st_size <= MAX_PDF_BYTES:
         raise AssertionError("Saved synthetic PDF must be a regular file of at most 1 MiB")
@@ -65,13 +131,7 @@ def saved_page_text(path):
     if result.returncode or len(result.stdout.encode("utf-8")) > 128 * 1024:
         raise AssertionError("Bounded PDFKit saved-page extraction failed")
     extracted = json.loads(result.stdout)
-    if extracted.get("pageCount") != 6 or not isinstance(extracted.get("pages"), list):
-        raise AssertionError("PDFKit returned an unexpected page schema")
-    # PDF text extractors may add line terminators around a page's sole label.
-    labels = [text.strip() for text in extracted["pages"]]
-    if labels != EXPECTED_LABELS:
-        raise AssertionError("Saved PDF page labels are missing, duplicated or out of order")
-    return labels
+    return verify_extracted_pages(extracted, expected)
 
 
 def fixture(path, labels):
@@ -96,7 +156,8 @@ def fixture(path, labels):
     for offset in offsets[1:]:
         data.extend(f"{offset:010d} 00000 n \n".encode())
     data.extend(f"trailer << /Root 1 0 R /Size {len(offsets)} >>\nstartxref\n{start}\n%%EOF\n".encode())
-    path.write_bytes(data)
+    with path.open("xb") as stream:
+        stream.write(data)
 
 
 class InterleaveAccessibility(Accessibility):
@@ -111,6 +172,9 @@ class InterleaveAccessibility(Accessibility):
         ]:
             function = getattr(self.cf, name)
             function.argtypes, function.restype = arguments, result
+        self.ax.AXUIElementSetMessagingTimeout.argtypes = [ct.c_void_p, ct.c_float]
+        self.ax.AXUIElementSetMessagingTimeout.restype = ct.c_int
+        self.ax.AXUIElementSetMessagingTimeout(self.app, 0.1)
         self.picker_diagnostic = {}
 
     def same(self, first, second):
@@ -260,6 +324,7 @@ def main():
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/pdf-interleave-native")
     parser.add_argument("--activation-helper", type=Path, default=HELPERS / "activate-owned")
+    parser.add_argument("--scenario", choices=tuple(SCENARIOS), default="reverse")
     parser.add_argument("--save-reopen", action="store_true", help="Also test owned native Save As/Open panels and saved page order")
     args = parser.parse_args()
     if sys.platform != "darwin":
@@ -274,14 +339,20 @@ def main():
     endpoint = output / "control.json"
     front, back = output / "fronts.pdf", output / "backs.pdf"
     destination = output / "Interleaved.pdf"
-    fixture(front, ["A - front 1", "C - front 2", "E - front 3"])
-    fixture(back, ["F - back 3", "D - back 2", "B - back 1"])
+    scenario = SCENARIOS[args.scenario]
+    fixture(front, scenario["fronts"])
+    fixture(back, scenario["backs"])
+    expected = scenario["expected"]
     source_hashes = {p.name: digest(p) for p in (front, back)}
     spec = importlib.util.spec_from_file_location("interleave_bridge", ROOT / "packaging/agent_bridge.py")
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)
-    report = {"status": "running", "binarySha256": digest(binary), "checks": [],
-              "activationHelperSha256": digest(activation_helper), "saveReopenRequested": args.save_reopen,
+    report = {"status": "running", "scenario": args.scenario, "expectedPhysicalLabels": expected,
+              "harnessSha256": digest(Path(__file__)), "binarySha256": digest(binary), "checks": [],
+              "activationHelperSha256": digest(activation_helper), "inputHelperSha256": digest(helper),
+              "saveReopenRequested": args.save_reopen,
+              "sharedHelperSha256": {name: digest(ROOT / "tests" / name) for name in
+                                      ("native_ui_helper.py", "utilities_files_native.py", "utilities_native.py")},
               "sourceSha256": source_hashes, "visualReview": "pending",
               "limits": {"totalSeconds": 300, "artifactBytes": MAX_ARTIFACT_BYTES,
                          "savedPdfBytes": MAX_PDF_BYTES, "pdfKitSeconds": 20, "pdfKitCharactersPerPage": 4096},
@@ -290,6 +361,8 @@ def main():
               "limitations": ["English native panels only; unfamiliar panel structures fail without guessing.",
                                "Picker confirmation requires canonical folder/file URL and focus metadata; unavailable metadata fails before acceptance.",
                                "Saved-page text is independently checked with macOS PDFKit, not Reader's extraction API.",
+                               "Sources are staged by Reader control, not a Finder drop or native input picker.",
+                               "Native controls/save/open are separate from retained core permission/form/link tests.",
                                "No Android, Windows or screen-reader acceptance."]}
     if not args.save_reopen:
         report["limitations"].append("Native Save As/reopen was not requested; engine tests separately verify saved content.")
@@ -326,9 +399,6 @@ def main():
             time.sleep(.15)
         raise AssertionError(f"Timed out: {label}")
 
-    def setting(key, value):
-        return call("ui.set", {"workspace": "tools", "key": key, "value": value})
-
     class InterleaveNative(Native):
         def _activate(self, raise_window):
             if panel_active:
@@ -350,6 +420,30 @@ def main():
 
     native = InterleaveNative(binary, helper, output, report)
     native.window_title = "Polymath — PDF Tools"
+
+    def click_control(label):
+        """One event after two exact, unique, stable owned captures; no click retry."""
+        if panel_active:
+            raise AssertionError("Cannot click a parent control while a native panel is active")
+        native.raise_window()
+        _, rows = native.shot("control-locate")
+        matches = exact_control_boxes(rows, label)
+        if len(matches) != 1:
+            raise AssertionError("Expected one visible exact control: " + label)
+        before, first = native.window, matches[0]
+        _, fresh_rows = native.shot("control-confirm")
+        fresh = exact_control_boxes(fresh_rows, label)
+        if len(fresh) != 1:
+            raise AssertionError("Control no longer uniquely visible: " + label)
+        point = require_stable_control(before, native.window, first, fresh[0], native.window_title)
+        report.setdefault("controlGeometryChecks", []).append({
+            "label": label, "windowId": native.window["id"], "bounds": native.window["bounds"],
+            "status": "two-stable-owned-captures"})
+        native.event("click", *point)
+
+    def verify_sources():
+        if {p.name: digest(p) for p in (front, back)} != source_hashes:
+            raise AssertionError("An interleave source file changed")
 
     def panel_event(kind, *values):
         if not panel_active:
@@ -398,16 +492,21 @@ def main():
             return matching[0] if len(matching) == 1 and not matching[0].get("dirty") else None
 
         saved = wait(saved_document, "clean saved copy with the exact output path", 45)
-        if saved.get("pages") != 6:
+        if saved.get("pages") != len(expected):
             raise AssertionError("Saved copy lost pages")
-        labels = saved_page_text(destination)
+        labels = saved_page_text(destination, expected)
         saved_hash = digest(destination)
         report["checks"].append({"name": "native-save-as-exact-page-order", "status": "passed",
                                  "output": destination.name, "sha256": saved_hash, "pages": labels,
                                  "extractor": "macOS PDFKit/JXA", "savedDocument": saved})
         native.shot("saved-interleaved-output")
-        native.click_text("Close PDF", exact=True)
+        before_close = state()
+        if before_close.get("active", {}).get("doc") != saved.get("doc"):
+            raise AssertionError("Native close requires the exact clean saved document to be active")
+        native.raise_window()
+        native.event("keymod", 13, "cmd")  # Reader file.close; never send when no active PDF.
         wait(lambda: not state().get("documents"), "saved document closed without quitting", 20)
+        call("app.workspace", {"workspace": "tools"})
         native.raise_window()
         native.event("keymod", 31, "cmd")
         panel_active = True
@@ -416,18 +515,18 @@ def main():
         wait(lambda: not accessibility.panel("Open"), "native Open panel completion", 20)
         panel_active = False
         reopened = wait(saved_document, "native reopened copy path and clean state", 45)
-        if reopened.get("pages") != 6 or digest(destination) != saved_hash:
+        if reopened.get("pages") != len(expected) or digest(destination) != saved_hash:
             raise AssertionError("Native reopening changed saved bytes or lost pages")
-        if {p.name: digest(p) for p in (front, back)} != source_hashes:
-            raise AssertionError("Saving or reopening changed a source file")
+        verify_sources()
+        reopened_labels = saved_page_text(destination, expected)
         # Global Cmd-O can route to Reader. Return to the same Tools view for the
         # screenshot only; this does not open or save any document.
         call("app.workspace", {"workspace": "tools"})
         native.shot("reopened-interleaved-output")
         report["checks"].append({"name": "native-open-saved-copy", "status": "passed",
-                                 "document": reopened, "savedBytesUnchanged": True, "sourceFilesUnchanged": True})
+                                 "document": reopened, "pages": reopened_labels, "savedBytesUnchanged": True, "sourceFilesUnchanged": True})
     env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG", "LC_CTYPE") if k in os.environ}
-    env.update(POLYMATH_NO_PREFS="1", PDFCRAFT_SYSTEM_FONTS="0", POLYMATH_DATA_DIR=str(output / "app-data"))
+    env.update(POLYMATH_NO_PREFS="1", POLYMATH_DATA_DIR=str(output / "app-data"))
     def total_timeout(_signum, _frame):
         raise TimeoutError("Interleave acceptance exceeded its 300-second budget")
     signal.signal(signal.SIGALRM, total_timeout)
@@ -436,6 +535,7 @@ def main():
         with (output / "app.log").open("w") as log:
             process = subprocess.Popen([str(binary), "--control", str(endpoint)], env=env, stdout=log, stderr=log)
         native.process, native.endpoint = process, endpoint
+        report["pid"] = process.pid
 
         def ready():
             try:
@@ -489,32 +589,60 @@ def main():
         if initial["documents"]:
             raise AssertionError("Dropping scans opened document tabs instead of staging files")
         report["checks"].append({"name": "injected-reader-drop-to-combine", "status": "passed"})
-        setting("combine-reverse-back", True)
-        wait(lambda: state()["combine"].get("reverse_back"), "reverse-back option")
+        controls = initial["combine"]
+        if controls.get("reverse_back") is not False or controls.get("append_remainder") is not False:
+            raise AssertionError("Fresh Interleave options do not use the safe defaults")
+        if len(scenario["fronts"]) != len(scenario["backs"]):
+            verify_blocked_state(initial, [front.name, back.name])
+            native.expect("unequal-blocked", "matching ranges", "fronts.pdf", "backs.pdf")
+            click_control("Interleave")
+            # A disabled native click must neither start a job nor create a tab.
+            # Read for a bounded interval after posting once; never invoke the API operation.
+            until = time.monotonic() + 1.5
+            while time.monotonic() < until:
+                verify_blocked_state(state(), [front.name, back.name])
+                time.sleep(.15)
+            verify_sources()
+            report["checks"].append({"name": "native-unequal-default-refusal", "status": "passed",
+                                     "noDocumentCreated": True, "sourceFilesUnchanged": True})
+        if scenario["reverse"]:
+            click_control("Reverse back pages")
+            wait(lambda: state()["combine"].get("reverse_back") is True, "native reverse-back option")
+            report["checks"].append({"name": "native-reverse-back-checkbox", "status": "passed"})
+        if scenario["append"]:
+            click_control("Append remaining pages")
+            wait(lambda: state()["combine"].get("append_remainder") is True, "native explicit remainder consent")
+            report["checks"].append({"name": "native-append-remainder-checkbox", "status": "passed"})
         report["readyState"] = state()
         ready = report["readyState"]["combine"]
-        expected_order = "Front 1 → Back 3 → Front 2 → Back 2 → Front 3 → Back 1"
-        if ready.get("order_preview") != expected_order or ready.get("error") is not None:
-            raise AssertionError("Displayed order does not match the selected reverse-back option")
-        for dark in (False, True):
-            call("app.theme", {"dark": dark})
-            native.expect(f"interleave-{'dark' if dark else 'light'}", "Reverse", "fronts.pdf", "backs.pdf")
-        native.click_text("Interleave", exact=True)
-        result = wait(lambda: (s if (s := state()).get("active") and s["documents"] else None), "interleaved document", 60)
-        active_id = result["active"]["doc"]
-        document = next(d for d in result["documents"] if d["doc"] == active_id)
-        if document["pages"] != 6:
-            raise AssertionError(f"Expected six pages: {document}")
-        if not document["dirty"] or document.get("path") is not None:
-            raise AssertionError("Expected a new unsaved document")
-        if {p.name: digest(p) for p in (front, back)} != source_hashes:
-            raise AssertionError("Interleaving changed a source file")
-        report["checks"].append({"name": "native-interleave-confirm", "status": "passed", "outputPages": 6,
-                                 "sourceFilesUnchanged": True})
-        report["resultState"] = result
-        native.shot("interleaved-output")
-        if args.save_reopen:
-            native_save_reopen()
+        if expected is None:
+            verify_blocked_state(report["readyState"], [front.name, back.name])
+            if destination.exists():
+                raise AssertionError("Rejected interleave wrote an output file")
+            report["saveReopenApplicable"] = False
+        else:
+            if ready.get("order_preview") != scenario["preview"] or ready.get("error") is not None:
+                raise AssertionError("Displayed order does not match the independent scenario oracle")
+            for dark in (False, True):
+                call("app.theme", {"dark": dark})
+                native.expect(f"interleave-{'dark' if dark else 'light'}", "Reverse", "fronts.pdf", "backs.pdf")
+            click_control("Interleave")
+            result = wait(lambda: (s if (s := state()).get("active") and s["documents"] else None), "interleaved document", 60)
+            active_id = result["active"]["doc"]
+            document = next(d for d in result["documents"] if d["doc"] == active_id)
+            if document["pages"] != len(expected) or len(result["documents"]) != 1:
+                raise AssertionError("Expected exactly one new document with every selected page")
+            if not document["dirty"] or document.get("path") is not None:
+                raise AssertionError("Expected a new unsaved document")
+            verify_sources()
+            report["checks"].append({"name": "native-interleave-confirm", "status": "passed",
+                                     "outputPages": len(expected), "sourceFilesUnchanged": True})
+            report["resultState"] = result
+            native.shot("interleaved-output")
+            if args.save_reopen:
+                native_save_reopen()
+        verify_sources()
+        report["finalSourceSha256"] = {p.name: digest(p) for p in (front, back)}
         report["status"] = "passed"
     except Exception as error:
         report.update(status="failed", error=str(error))
@@ -529,6 +657,10 @@ def main():
                 report["diagnosticError"] = str(diagnostic)
     finally:
         signal.alarm(0)
+        report["finalSourceSha256"] = {p.name: digest(p) for p in (front, back)}
+        report["sourceFilesUnchanged"] = report["finalSourceSha256"] == source_hashes
+        if not report["sourceFilesUnchanged"]:
+            report.update(status="failed", error="An interleave source changed")
         if accessibility is not None:
             accessibility.close()
         if process is not None and process.poll() is None:

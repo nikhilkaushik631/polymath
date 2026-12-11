@@ -1,0 +1,90 @@
+{
+  "status": "insufficient_space_for_documented_release_gates",
+  "observed_free_bytes": 5312380928,
+  "release_cache_present": false,
+  "basis": "Read-only local release preflight, with staging formula independently checked in source. No build, deletion, reserve reduction or package acceptance.",
+  "known_payload_lower_bound_bytes": 786798621,
+  "payload_excludes": [
+    "main executable",
+    "additional Swift helpers",
+    "additional notices",
+    "cold release cache",
+    "entry allowance",
+    "other transients"
+  ],
+  "dmg_after_candidate_lower_bound_bytes": 5752854557,
+  "before_minimal_bundle_lower_bound_bytes": 6539653178,
+  "cold_release_space_estimate_gib": [
+    20,
+    22
+  ],
+  "estimate_not_measurement": true,
+  "sources": [
+    {
+      "path": "packaging/stage_dmg.py",
+      "sha256": "4edf2b1d16f61a787071269d7fd27d8383d4f1a06096f3d5fcb580851c7736ef"
+    },
+    {
+      "path": "packaging/build-dmg.sh",
+      "sha256": "b5879317ca3aadeac0a76b6a06eb3536ad4a85b8ed63f2188f88803849a172c6"
+    },
+    {
+      "path": "packaging/bundle.sh",
+      "sha256": "e337c614fa1d8535ca86f81ddf42ea20951610671b42423433a8fb2563abd7dd"
+    },
+    {
+      "path": "docs/testing/mac-release-storage-plan.md",
+      "sha256": "1a35f8dabe4e9b409d1ee155b53681cc352565170f9850b155d726addbdce838"
+    }
+  ],
+  "goal_status": "active; native acceptance can continue on retained debug candidate",
+  "candidate_binary_sha256": "d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38",
+  "measured_payload": [
+    {
+      "path": "../../speech-engine/models/ggml-small-q5_1.bin",
+      "files": 1,
+      "bytes": 190085487
+    },
+    {
+      "path": "../speech-engine/build/bin/whisper-cli",
+      "files": 1,
+      "bytes": 2547896
+    },
+    {
+      "path": "../../installers/voicebox/voicebox-server-0.7.0-polymath-lean",
+      "files": 1,
+      "bytes": 491204352
+    },
+    {
+      "path": "../../installers/pocket-tts/pocket-tts-3.3.0",
+      "files": 1,
+      "bytes": 20048208
+    },
+    {
+      "path": "../../installers/tectonic/tectonic",
+      "files": 1,
+      "bytes": 53998928
+    },
+    {
+      "path": "../../installers/tectonic/resources.zip",
+      "files": 1,
+      "bytes": 13488237
+    },
+    {
+      "path": "../../reader/assets/models",
+      "files": 5,
+      "bytes": 12268000
+    },
+    {
+      "path": "../../installers/voicebox/voicebox-0.7.0-polymath-lean-licenses",
+      "files": 394,
+      "bytes": 2872655
+    },
+    {
+      "path": "../../installers/tectonic/licenses",
+      "files": 6,
+      "bytes": 284858
+    }
+  ],
+  "formula": "reserve=9*1024**3//2; after_candidate=reserve+payload+128*1024**2; before_candidate=reserve+2*payload+128*1024**2. Both exclude entry allowance and compilation."
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "five_pure_harness_tests_passed_native_execution_pending",
+  "scope": "No app launch, OS input, Accessibility inspection, PDFKit, Cargo or build was run.",
+  "command": [
+    "python3",
+    "tests/pdf_interleave_native_tests.py"
+  ],
+  "exit_code": 0,
+  "passed": 5,
+  "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nOK\n",
+  "source_sha256": {
+    "tests/pdf_interleave_native.py": "3ba79fb97e48bfb27e60bf9e6c2651ca181b071eb93dcc33f95b74488bcd3fae",
+    "tests/pdf_interleave_native_tests.py": "7357252bf4192d53b20501577b40c75840b74bb0de0055c7dd352892e67addfb",
+    "tests/native_ui_helper.py": "9d48d6ba86d981148b95626775d1439d6894399de77182b5513f14d01f024c81",
+    "tests/utilities_files_native.py": "2bfe021606d8d20f906bdd0e46f5cc22c1eebf216ea27688ed0bb10edc482506"
+  },
+  "syntax_check": {
+    "command": [
+      "python3",
+      "-m",
+      "py_compile",
+      "tests/pdf_interleave_native.py",
+      "tests/pdf_interleave_native_tests.py"
+    ],
+    "status": "passed"
+  },
+  "native_scenarios": [
+    "forward",
+    "reverse",
+    "unequal-reject",
+    "append-front",
+    "append-back"
+  ],
+  "acceptance_promotions": 0,
+  "historical_evidence": [
+    "docs/testing/pdf-interleave-focused-receipt.json",
+    "docs/testing/host-tool-regressions-receipt.json",
+    "docs/testing/pdf-interleave-native-receipt.json"
+  ]
+}

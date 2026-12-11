@@ -127,3 +127,54 @@ nested-scrolling contract violation in Combine; bounded collection viewports
 retain internal scrolling. These use the eframe input hook, not a real Finder
 drag. The native harness separately injects Reader’s drop control and exercises
 the visible confirmation. The focused total is now 30; native acceptance is pending.
+
+## Expanded native acceptance harness (prepared; not yet run)
+
+The current `tests/pdf_interleave_native.py` has five bounded scenarios. Each
+uses a fresh owned process, private run directory and synthetic front/back PDFs:
+
+| `--scenario` | Native action and independent physical-page oracle |
+| --- | --- |
+| `forward` | Default options; A, B, C, D, E, F from two forward scans. |
+| `reverse` (default) | Click Reverse back pages; physically stored F, D, B backs produce A, B, C, D, E, F. |
+| `unequal-reject` | Click the disabled Interleave control for 3 fronts/2 backs; observe the blocker, no job/tab and unchanged sources. |
+| `append-front` | First check unequal refusal, then click Append remaining pages; A, B, C, D, unmatched front E. |
+| `append-back` | First check unequal refusal, then click reversal and explicit append; A, B, C, D, unmatched back E, physically first in the back source. |
+
+Use `--save-reopen` for every successful scenario. The harness drives native
+Save As, closes the exact clean saved document with Cmd-W, and reopens it through
+the native Open panel. PDFKit independently checks every physical page label
+both after saving and after reopening. Reader must report the expected path,
+page count and clean state; output hashes and both source hashes must remain
+unchanged. The refusal scenario has no output to save and records that explicitly.
+Each run is limited to 300 seconds, 64 MiB of artifacts and a 1 MiB saved PDF.
+Normal system fonts remain enabled. Two stable owned captures locate each exact
+native control; ambiguous/moved controls fail without posting or retrying a click.
+Picker confirmation still requires one owned panel, in-panel focus, exact
+canonical destination metadata and a nonexisting Save destination. Missing AX
+metadata fails diagnostically rather than weakening the guard.
+
+Coordinator-only commands, sequentially with no other native automation running:
+
+```sh
+python3 tests/pdf_interleave_native.py --binary "$CANDIDATE" --scenario forward --save-reopen
+python3 tests/pdf_interleave_native.py --binary "$CANDIDATE" --scenario reverse --save-reopen
+python3 tests/pdf_interleave_native.py --binary "$CANDIDATE" --scenario unequal-reject
+python3 tests/pdf_interleave_native.py --binary "$CANDIDATE" --scenario append-front --save-reopen
+python3 tests/pdf_interleave_native.py --binary "$CANDIDATE" --scenario append-back --save-reopen
+```
+
+`$CANDIDATE` must be the coordinator's existing development executable, never an
+installed app. The [harness preflight receipt](pdf-interleave-harness-preflight.json)
+records **five passing pure Python checks** for explicit scenario oracles,
+PDFKit-result rejection, disabled-state validation, unique-control selection and
+nonoverwriting PDF fixtures. They do not run the app, PDFKit or AX and are not
+new workflow acceptance. Existing 30 Rust/host checks and earlier native receipts
+remain historical, separate evidence.
+
+Remaining scope is explicit: source staging still uses Reader's control drop,
+not Finder or a native input picker. Saved-page text does not prove complex
+forms, links, fonts or appearance fidelity. This harness does not exercise
+password dialogs, cancellation, native range editing, narrow keyboard traversal,
+all locales, installed apps or a signed/mounted DMG. Retain and inspect new
+reports/screenshots before changing the acceptance ledger.

@@ -1,0 +1,65 @@
+{
+  "status": "historical_scoped_native_run_coverage",
+  "binarySha256": "d89b925595e7b70dad7b43c08cb0631636be8954dcb506795a2ecf2203461f38",
+  "coveredTools": 68,
+  "registeredTools": 242,
+  "failureHistory": [
+    {
+      "report": "artifacts/utilities-242-native-batch-02/run-_rp893rh/report.json",
+      "catalogue": "text-security",
+      "caseIndex": 36,
+      "id": "extract-phone-numbers",
+      "error": "Accessible Run geometry changed before input",
+      "lastPhase": "find-run",
+      "nativeRunRecorded": false,
+      "view": {
+        "theme": "light",
+        "viewport": {
+          "width": 1280,
+          "height": 932
+        },
+        "systemFontsEnabled": true
+      },
+      "laterSameFixturePasses": [
+        "artifacts/utilities-242-native-batch-02-followup/run-hdfn4u05/report.json"
+      ]
+    },
+    {
+      "report": "artifacts/utilities-242-native-batch-02/run-_rp893rh/report.json",
+      "catalogue": "text-security",
+      "caseIndex": 62,
+      "id": "jwt-inspect",
+      "error": "Accessible Run geometry changed before input",
+      "lastPhase": "find-run",
+      "nativeRunRecorded": false,
+      "view": {
+        "theme": "light",
+        "viewport": {
+          "width": 1280,
+          "height": 932
+        },
+        "systemFontsEnabled": true
+      },
+      "laterSameFixturePasses": [
+        "artifacts/utilities-242-native-batch-02-followup/run-hdfn4u05/report.json"
+      ]
+    }
+  ],
+  "unresolvedFailures": 0,
+  "report": {
+    "path": "artifacts/utilities-ui-polish/prior-native-coverage.json",
+    "sha256": "9c9fef62071c616403e85a39608802bf62f6e0104aca779b375d419db55c11ab"
+  },
+  "auditor": {
+    "path": "tests/utilities_native_coverage.py",
+    "sha256": "3d9d7818b85fe292bdb2d2ca022fc9e82eb37a0004dca3256ca977d07516498c"
+  },
+  "tests": {
+    "file": {
+      "path": "tests/test_utilities_native_coverage.py",
+      "sha256": "38a69ba322eafd6a1ab43397515a30f72bee25fc5a612b8b5eeb2f1a6be64082"
+    },
+    "passed": 11
+  },
+  "scope": "Prior candidate only; not inherited by newer UI build. One positive fixture per covered tool; API populated fields and native Run clicks. Both geometry failures retained with follow-up references; cause not proven. No all-options/editing/clipboard/export or release acceptance."
+}
