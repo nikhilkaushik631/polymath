@@ -92,6 +92,19 @@ documented limitations. A single-threaded LLD Mac link also hit the disk reserve
 its incomplete executable was retired. Current running-app/package acceptance
 remains pending; the accepted-tool baseline is unchanged.
 
+Three more Media candidates extend the source library to 33: `reverse-audio`,
+`remove-silence` and `noise-generator`. The [original signal contract](testing/audio-finish-contract.md)
+fixes frame/channel preservation, silence-run rules and deterministic noise.
+The [capability inventory](testing/audio-finish-reference-options.json) explicitly
+leaves unobserved reference controls unknown. The [current validation](testing/audio-finish-validation.json)
+records 79 final component tests, 340 independent output cases (55 new) and
+426 reviewed states. The final UI-only pass reused unchanged engine evidence by
+exact hashes; quick verification passed. Real 300-second square/pink-noise WAVs
+rendered in about 1.18/2.35 seconds. The signed Mac debug build and all 33
+authenticated host workflows passed. Full native visual review still needs an
+idle foreground session; physical input/listening and package acceptance remain
+pending. These IDs are not newly accepted or packaged.
+
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
 The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **44 additional tools are registered in source (242 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors and four social-text tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
@@ -857,9 +870,9 @@ not packaged-platform test results.
 | Normalize Audio<br>`normalize-audio` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-lab-validation.json): 66 component tests, 107 new independent cases, 178 earlier cases rerun, real 300-second synthesis benchmark. Native and packaged acceptance pending. |
 | Pitch Shifter<br>`audio-pitch` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Remove Audio from Video<br>`mute-video` | Video → Media tools | source candidate / scoped checks passed; acceptance pending | [Media tools](MEDIA_TOOLS.md); dedicated original native form and bounded local engine. [Validation](testing/media-tools-validation.json) records component, decoded output, rendered forms and seven host workflows; native input/package acceptance remains separate. |
-| Remove Silence<br>`remove-silence` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Remove Silence<br>`remove-silence` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-finish-validation.json): 79 component tests, 340 independent output cases, 426 reviewed states and quick verification. Native/package gates are recorded separately. |
 | Resize Video<br>`video-resize` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |
-| Reverse Audio<br>`reverse-audio` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Reverse Audio<br>`reverse-audio` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-finish-validation.json): 79 component tests, 340 independent output cases, 426 reviewed states and quick verification. Native/package gates are recorded separately. |
 | Rotate / Flip Video<br>`video-rotate` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/video-tools-validation.json); 48 component tests, 178 independent jobs, reviewed forms and 23 running-app workflows. [Density changes](testing/media-density-validation.json) pass component checks; native layout, physical input and packaged acceptance remain pending. |
 | Screen Recorder<br>`screen-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Stereo ↔ Mono<br>`stereo-to-mono` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
@@ -874,7 +887,7 @@ not packaged-platform test results.
 | Waveform Viewer<br>`audio-waveform` | Video → Media tools | source candidate / scoped checks passed | [Current validation](testing/audio-tools-validation.json); 33 tests, 97 media/audio jobs, reviewed forms and all 15 Mac host exports passed. Native input/listening and package acceptance remain pending. |
 | Webcam Photo<br>`webcam-photo` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Webcam Recorder<br>`webcam-recorder` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| White / Pink / Brown Noise<br>`noise-generator` | Video / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| White / Pink / Brown Noise<br>`noise-generator` | Video → Media tools | source candidate / scoped checks passed | [Validation](testing/audio-finish-validation.json): 79 component tests, 340 independent output cases, 426 reviewed states and quick verification. Native/package gates are recorded separately. |
 
 ### Files
 

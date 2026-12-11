@@ -60,7 +60,13 @@ def stop_owned_group(process, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
+    parser.add_argument('--activation-helper', type=Path,
+                        help='Optional existing helper to raise only the owned candidate once')
+    parser.add_argument('--no-captures', action='store_true',
+                        help='Check host workflows without raising the app or claiming visual acceptance')
     args = parser.parse_args()
+    if args.no_captures and args.activation_helper:
+        parser.error('--no-captures does not activate or raise a window')
     binary = args.binary.resolve(strict=True)
     parent = ROOT / 'artifacts/media-tools-native'
     parent.mkdir(parents=True, exist_ok=True)
@@ -72,7 +78,8 @@ def main():
     report = {'status': 'running', 'scope': __doc__, 'binarySha256': digest(binary),
               'scriptSha256': digest(Path(__file__)),
               'smokeSha256': digest(ROOT / 'tests/media_tools_smoke.py'),
-              'freeBefore': shutil.disk_usage(ROOT).free, 'captures': []}
+              'freeBefore': shutil.disk_usage(ROOT).free, 'captures': [],
+              'visualRequested': not args.no_captures}
     proc = worker = None
     started = time.monotonic()
     signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError('240-second native deadline')))
@@ -93,9 +100,32 @@ def main():
             require(proc.poll() is None and time.monotonic() - started < 30, 'Owned candidate starts')
             time.sleep(.1)
         candidate.record()
+        # Show only our authenticated candidate once. A background/occluded
+        # macOS window may not render the frames needed by ui.screenshot.
+        if not args.no_captures:
+            candidate.call('app.window.show')
+            report['ownedWindowShown'] = True
+        if args.activation_helper:
+            helper = args.activation_helper.resolve(strict=True)
+            require(helper.is_file() and os.access(helper, os.X_OK), 'Existing activation helper')
+            candidate.call('app.workspace', {'workspace': 'video'})
+            activated = subprocess.run([str(helper), str(proc.pid), 'Polymath — Video'],
+                                       capture_output=True, text=True, timeout=10)
+            report['activation'] = {'helperSha256': digest(helper),
+                                    'exitCode': activated.returncode,
+                                    'result': json.loads(activated.stdout)}
+            require(activated.returncode == 0 and report['activation']['result']['status'] == 'ready',
+                    'Owned candidate must be foreground and unobscured')
+        # Fail before exports if this session cannot capture a rendered frame.
+        if not args.no_captures:
+            startup = out / 'startup.png'
+            candidate.call('ui.screenshot', {'path': str(startup)})
+            require(startup.is_file(), 'Owned candidate renders before workflows')
+            report['startupCaptureSha256'] = digest(startup)
         with (out / 'smoke.log').open('xb') as log:
             worker = subprocess.Popen([sys.executable, str(ROOT / 'tests/media_tools_smoke.py'),
-                                       '--endpoint', str(endpoint), '--output', str(out / 'smoke')],
+                                       '--endpoint', str(endpoint), '--output', str(out / 'smoke'),
+                                       *(['--no-captures'] if args.no_captures else [])],
                                       cwd=ROOT, env={**os.environ, 'POLYMATH_MEDIA_QA_TMPDIR': str(out / 'tmp')},
                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             while worker.poll() is None:
@@ -106,14 +136,15 @@ def main():
                 time.sleep(.1)
             require(worker.returncode == 0, 'Native media checks pass; see smoke.log/smoke-report.json')
         report['checks'] = json.loads((out / 'smoke/smoke-report.json').read_text())
-        for dark in (False, True):
+        for dark in (() if args.no_captures else (False, True)):
             candidate.call('app.theme', {'dark': dark})
             candidate.call('app.media_tools.browse')
             path = out / f"media-library-{'dark' if dark else 'light'}.png"
             candidate.call('ui.screenshot', {'path': str(path)})
             require(path.is_file(), 'Actual app dashboard captured')
             report['captures'].append({'path': path.name, 'sha256': digest(path), 'review': 'pending'})
-        report['status'] = 'passed_pending_visual_review'
+        report['status'] = ('passed_host_workflows_visual_not_run' if args.no_captures
+                            else 'passed_pending_visual_review')
     except Exception as error:
         report.update(status='failed', error=f'{type(error).__name__}: {error}')
     finally:

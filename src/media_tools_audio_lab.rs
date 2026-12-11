@@ -5,6 +5,8 @@ pub(super) struct LabSettings {
     pub generator: core::GeneratorOptions,
     pub normalize_target_dbfs: f64,
     pub spectrogram: core::SpectrogramOptions,
+    pub silence: core::SilenceOptions,
+    pub noise_seed_draft: String,
 }
 impl Default for LabSettings {
     fn default() -> Self {
@@ -12,6 +14,8 @@ impl Default for LabSettings {
             generator: core::GeneratorOptions::default(),
             normalize_target_dbfs: -1.0,
             spectrogram: core::SpectrogramOptions::default(),
+            silence: core::SilenceOptions::default(),
+            noise_seed_draft: "1".into(),
         }
     }
 }
@@ -22,13 +26,14 @@ pub(super) fn generator_kind(kind: Kind) -> Option<core::GeneratorKind> {
         Kind::Dtmf => core::GeneratorKind::Dtmf,
         Kind::Sweep => core::GeneratorKind::Sweep,
         Kind::Metronome => core::GeneratorKind::Metronome,
+        Kind::Noise => core::GeneratorKind::Noise,
         _ => return None,
     })
 }
 impl LabSettings {
     pub fn parameters(&self) -> serde_json::Map<String, serde_json::Value> {
         let g = &self.generator;
-        serde_json::json!({"normalize_target_dbfs":self.normalize_target_dbfs,"spectrogram_axis":match self.spectrogram.axis {core::FrequencyAxis::Logarithmic=>"logarithmic",core::FrequencyAxis::Linear=>"linear"},"spectrogram_quality":match self.spectrogram.quality {core::SpectrogramQuality::Fast=>"fast",core::SpectrogramQuality::Balanced=>"balanced",core::SpectrogramQuality::Fine=>"fine"},"spectrogram_noise_floor_db":self.spectrogram.noise_floor_db,"generator_frequency_hz":g.frequency_hz,"generator_waveform":match g.waveform {core::GeneratorWaveform::Sine=>"sine",core::GeneratorWaveform::Square=>"square",core::GeneratorWaveform::Sawtooth=>"sawtooth",core::GeneratorWaveform::Triangle=>"triangle"},"generator_beat_hz":g.beat_hz,"generator_sweep_start_hz":g.sweep_start_hz,"generator_sweep_end_hz":g.sweep_end_hz,"generator_bpm":g.bpm,"generator_beats_per_bar":g.beats_per_bar,"generator_digits":g.digits,"generator_duration_seconds":g.duration_seconds,"generator_volume_percent":g.volume_percent}).as_object().cloned().unwrap_or_default()
+        serde_json::json!({"silence_threshold_dbfs":self.silence.threshold_dbfs,"silence_minimum_ms":self.silence.minimum_ms,"silence_padding_ms":self.silence.padding_ms,"generator_noise_color":match g.noise_color {core::NoiseColor::White=>"white",core::NoiseColor::Pink=>"pink",core::NoiseColor::Brown=>"brown"},"generator_noise_seed":g.noise_seed,"normalize_target_dbfs":self.normalize_target_dbfs,"spectrogram_axis":match self.spectrogram.axis {core::FrequencyAxis::Logarithmic=>"logarithmic",core::FrequencyAxis::Linear=>"linear"},"spectrogram_quality":match self.spectrogram.quality {core::SpectrogramQuality::Fast=>"fast",core::SpectrogramQuality::Balanced=>"balanced",core::SpectrogramQuality::Fine=>"fine"},"spectrogram_noise_floor_db":self.spectrogram.noise_floor_db,"generator_frequency_hz":g.frequency_hz,"generator_waveform":match g.waveform {core::GeneratorWaveform::Sine=>"sine",core::GeneratorWaveform::Square=>"square",core::GeneratorWaveform::Sawtooth=>"sawtooth",core::GeneratorWaveform::Triangle=>"triangle"},"generator_beat_hz":g.beat_hz,"generator_sweep_start_hz":g.sweep_start_hz,"generator_sweep_end_hz":g.sweep_end_hz,"generator_bpm":g.bpm,"generator_beats_per_bar":g.beats_per_bar,"generator_digits":g.digits,"generator_duration_seconds":g.duration_seconds,"generator_volume_percent":g.volume_percent}).as_object().cloned().unwrap_or_default()
     }
     pub fn configure(
         &self,
@@ -98,6 +103,31 @@ impl LabSettings {
                 }
             };
         }
+        number!(
+            "silence_threshold_dbfs",
+            next.silence.threshold_dbfs,
+            -80.0,
+            -10.0
+        );
+        if next.silence.threshold_dbfs.fract() != 0.0 {
+            return Err("Quiet threshold uses whole-decibel steps.".into());
+        }
+        integer!("silence_minimum_ms", next.silence.minimum_ms, 10, 10000);
+        integer!("silence_padding_ms", next.silence.padding_ms, 0, 1000);
+        if let Some(v) = object.remove("generator_noise_seed") {
+            next.generator.noise_seed = v
+                .as_u64()
+                .ok_or("Noise seed must be an unsigned 64-bit integer.")?;
+            next.noise_seed_draft = next.generator.noise_seed.to_string();
+        }
+        if let Some(v) = object.remove("generator_noise_color") {
+            next.generator.noise_color = match v.as_str() {
+                Some("white") => core::NoiseColor::White,
+                Some("pink") => core::NoiseColor::Pink,
+                Some("brown") => core::NoiseColor::Brown,
+                _ => return Err("Choose white, pink or brown noise.".into()),
+            };
+        }
         integer!("generator_bpm", next.generator.bpm, 30, 260);
         integer!(
             "generator_beats_per_bar",
@@ -163,6 +193,7 @@ pub(super) enum ExportRequest {
     Normalize(core::NormalizeRequest),
     Spectrogram(core::SpectrogramRequest),
     Generate(core::GenerateRequest),
+    Finish(core::FinishRequest),
 }
 impl ExportRequest {
     pub fn execute(&self, cancel: &AtomicBool) -> Result<core::Report, String> {
@@ -171,6 +202,7 @@ impl ExportRequest {
             Self::Normalize(r) => core::normalize(r, cancel),
             Self::Spectrogram(r) => core::spectrogram(r, cancel),
             Self::Generate(r) => core::generate(r, cancel),
+            Self::Finish(r) => core::finish(r, cancel),
         }
     }
     pub fn set_output(&mut self, path: PathBuf) {
@@ -179,6 +211,7 @@ impl ExportRequest {
             Self::Normalize(r) => r.output = path,
             Self::Spectrogram(r) => r.output = path,
             Self::Generate(r) => r.output = path,
+            Self::Finish(r) => r.output = path,
         }
     }
 }
@@ -186,14 +219,27 @@ impl MediaTools {
     pub(super) fn is_generator(&self) -> bool {
         self.kind().and_then(generator_kind).is_some()
     }
+    pub(super) fn is_finish(&self) -> bool {
+        matches!(self.kind(), Some(Kind::Reverse | Kind::RemoveSilence))
+    }
     pub(super) fn is_lab(&self) -> bool {
-        self.is_generator() || matches!(self.kind(), Some(Kind::Normalize | Kind::Spectrogram))
+        self.is_generator()
+            || self.is_finish()
+            || matches!(self.kind(), Some(Kind::Normalize | Kind::Spectrogram))
     }
     pub(super) fn lab_key(&self) -> String {
         serde_json::Value::Object(self.lab.parameters()).to_string()
             + &format!("{:?}", self.stream_index)
+            + if self.kind() == Some(Kind::Noise) {
+                &self.lab.noise_seed_draft
+            } else {
+                ""
+            }
     }
     pub(super) fn generator_summary_value(&self) -> serde_json::Value {
+        if self.kind() == Some(Kind::Noise) && self.lab.noise_seed_draft.parse::<u64>().is_err() {
+            return serde_json::Value::Null;
+        }
         self.kind()
             .and_then(generator_kind)
             .and_then(|kind| core::generator_summary(kind, &self.lab.generator).ok())
@@ -204,6 +250,12 @@ impl MediaTools {
         &self,
         output: PathBuf,
     ) -> Result<core::GenerateRequest, String> {
+        if self.kind() == Some(Kind::Noise) {
+            self.lab
+                .noise_seed_draft
+                .parse::<u64>()
+                .map_err(|_| "Enter a whole seed from 0 to 18446744073709551615.")?;
+        }
         let request = core::GenerateRequest {
             kind: self
                 .kind()
@@ -235,6 +287,24 @@ impl MediaTools {
         }
         Ok(request)
     }
+    pub(super) fn finish_request(&self, output: PathBuf) -> Result<core::FinishRequest, String> {
+        let request = core::FinishRequest {
+            kind: match self.kind() {
+                Some(Kind::Reverse) => core::FinishKind::Reverse,
+                Some(Kind::RemoveSilence) => core::FinishKind::RemoveSilence,
+                _ => return Err("Choose Reverse audio or Remove silence.".into()),
+            },
+            source: self.paths()?.remove(0),
+            output,
+            stream_index: self.stream_index,
+            wav_encoding: self.wav_encoding,
+            silence: self.lab.silence.clone(),
+        };
+        if !request.output.as_os_str().is_empty() {
+            core::validate_finish(&request)?;
+        }
+        Ok(request)
+    }
     pub(super) fn spectrogram_request(
         &self,
         output: PathBuf,
@@ -256,6 +326,9 @@ impl MediaTools {
         } else {
             match self.kind() {
                 Some(Kind::Normalize) => ExportRequest::Normalize(self.normalize_request(output)?),
+                Some(Kind::Reverse | Kind::RemoveSilence) => {
+                    ExportRequest::Finish(self.finish_request(output)?)
+                }
                 Some(Kind::Spectrogram) => {
                     ExportRequest::Spectrogram(self.spectrogram_request(output)?)
                 }
@@ -291,6 +364,10 @@ impl MediaTools {
         })
     }
     pub(super) fn lab_controls_ui(&mut self, ui: &mut egui::Ui) {
+        if self.is_finish() {
+            self.finish_controls_ui(ui);
+            return;
+        }
         if self.kind() == Some(Kind::Normalize) {
             slider(
                 ui,
@@ -524,6 +601,63 @@ impl MediaTools {
                 ui.small("0–9, *, # and A–D produce tones; other ASCII characters are pauses.");
                 ui.small("120 ms tone + 60 ms gap; pauses take 180 ms. Maximum 1024 characters.");
             }
+            Some(Kind::Noise) => {
+                let label = ui.label("Noise color");
+                egui::ComboBox::from_id_salt("generator-noise-color")
+                    .selected_text(match g.noise_color {
+                        core::NoiseColor::White => "White",
+                        core::NoiseColor::Pink => "Pink",
+                        core::NoiseColor::Brown => "Brown",
+                    })
+                    .show_ui(ui, |ui| {
+                        for (value, name) in [
+                            (core::NoiseColor::White, "White"),
+                            (core::NoiseColor::Pink, "Pink"),
+                            (core::NoiseColor::Brown, "Brown"),
+                        ] {
+                            ui.selectable_value(&mut g.noise_color, value, name);
+                        }
+                        presentation::dropdown_layer(ui, "Noise color");
+                    })
+                    .response
+                    .labelled_by(label.id);
+                ui.small(match g.noise_color {
+                    core::NoiseColor::White => {
+                        "Even energy across frequencies; a bright, steady hiss."
+                    }
+                    core::NoiseColor::Pink => {
+                        "Less high-frequency energy; a softer, balanced sound."
+                    }
+                    core::NoiseColor::Brown => "More low-frequency energy; a deeper rumble.",
+                });
+                ui.collapsing("Advanced", |ui| {
+                    let label = ui.label("Seed");
+                    ui.scope(|ui| {
+                        let shade = if ui.visuals().dark_mode { 160 } else { 96 };
+                        ui.visuals_mut().widgets.inactive.bg_stroke =
+                            egui::Stroke::new(1.0, egui::Color32::from_gray(shade));
+                        let response = ui
+                            .add(
+                                egui::TextEdit::singleline(&mut self.lab.noise_seed_draft)
+                                    .char_limit(20)
+                                    .desired_width(ui.available_width()),
+                            )
+                            .labelled_by(label.id);
+                        if response.changed() {
+                            if let Ok(seed) = self.lab.noise_seed_draft.parse::<u64>() {
+                                g.noise_seed = seed;
+                            }
+                        }
+                    });
+                    ui.small("The same seed and settings reproduce the same sound.");
+                });
+                if self.lab.noise_seed_draft.parse::<u64>().is_err() {
+                    ui.colored_label(
+                        ui.visuals().error_fg_color,
+                        "Enter a whole seed from 0 to 18446744073709551615.",
+                    );
+                }
+            }
             Some(Kind::Metronome) => {
                 let label = ui.label("Tempo (BPM)");
                 ui.add(egui::Slider::new(&mut g.bpm, 30..=260))
@@ -556,6 +690,64 @@ impl MediaTools {
         }
         ui.small("Start quietly. Playback begins only when you press Play.");
     }
+    fn finish_controls_ui(&mut self, ui: &mut egui::Ui) {
+        if self.kind() == Some(Kind::RemoveSilence) {
+            finish_control(ui, "Quiet threshold (dBFS)", |ui| {
+                ui.add(
+                    egui::Slider::new(&mut self.lab.silence.threshold_dbfs, -80.0..=-10.0)
+                        .step_by(1.0),
+                )
+            });
+            finish_control(ui, "Minimum quiet time (ms)", |ui| {
+                ui.add(egui::Slider::new(
+                    &mut self.lab.silence.minimum_ms,
+                    10..=10000,
+                ))
+            });
+            finish_control(ui, "Padding (ms)", |ui| {
+                ui.add(egui::Slider::new(
+                    &mut self.lab.silence.padding_ms,
+                    0..=1000,
+                ))
+            });
+            ui.small("Remove quiet runs that meet the minimum; keep padding beside sound.");
+        } else {
+            ui.label("Reverse the whole selected track, including any silence.");
+        }
+        self.stream_ui(ui);
+        let label = ui.label("WAV precision");
+        egui::ComboBox::from_id_salt("finish-precision")
+            .selected_text(match self.wav_encoding {
+                core::WavEncoding::Pcm16 => "16-bit PCM",
+                core::WavEncoding::Pcm24 => "24-bit PCM",
+                core::WavEncoding::Float32 => "32-bit float",
+            })
+            .show_ui(ui, |ui| {
+                for (value, name) in [
+                    (core::WavEncoding::Pcm16, "16-bit PCM"),
+                    (core::WavEncoding::Pcm24, "24-bit PCM"),
+                    (core::WavEncoding::Float32, "32-bit float"),
+                ] {
+                    ui.selectable_value(&mut self.wav_encoding, value, name);
+                }
+                presentation::dropdown_layer(ui, "WAV precision");
+            })
+            .response
+            .labelled_by(label.id);
+        ui.small("Source sample rate and channels are preserved. No fades are added.");
+        if let Some(duration) = self.selected_duration() {
+            ui.label(format!(
+                "Source duration: {}",
+                presentation::duration(duration)
+            ));
+            if self.kind() == Some(Kind::Reverse) {
+                ui.small("Result duration is unchanged. Preview starts at the original ending.");
+            } else {
+                ui.small("Result duration is measured after quiet gaps are removed.");
+            }
+        }
+        ui.small("For large files, use Trim audio first. Up to 256 MiB of decoded audio can be processed.");
+    }
     pub(super) fn lab_result_ui(&mut self, ui: &mut egui::Ui, dark: bool) {
         ui.strong(if self.result.is_some() {
             "Saved result"
@@ -565,11 +757,15 @@ impl MediaTools {
             "Spectrogram"
         });
         if self.is_generator() {
-            match self
-                .kind()
-                .and_then(generator_kind)
-                .map(|k| core::generator_summary(k, &self.lab.generator))
-            {
+            match self.kind().and_then(generator_kind).map(|k| {
+                if self.kind() == Some(Kind::Noise)
+                    && self.lab.noise_seed_draft.parse::<u64>().is_err()
+                {
+                    Err("Enter a valid seed to calculate and save this sound.".into())
+                } else {
+                    core::generator_summary(k, &self.lab.generator)
+                }
+            }) {
                 Some(Ok(summary)) => {
                     ui.label(format!("Duration {:.2} seconds", summary.duration_seconds));
                     ui.label(format!(
@@ -642,6 +838,24 @@ impl MediaTools {
                 );
             }
         }
+    }
+}
+fn finish_control(
+    ui: &mut egui::Ui,
+    label: &str,
+    control: impl FnOnce(&mut egui::Ui) -> egui::Response,
+) {
+    if ui.available_width() >= 360.0 {
+        ui.horizontal(|ui| {
+            let label = ui.add_sized(
+                [160.0, ui.spacing().interact_size.y],
+                egui::Label::new(label).wrap(),
+            );
+            control(ui).labelled_by(label.id);
+        });
+    } else {
+        let label = ui.label(label);
+        control(ui).labelled_by(label.id);
     }
 }
 fn slider(

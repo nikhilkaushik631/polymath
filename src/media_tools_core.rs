@@ -13,6 +13,8 @@ use std::time::Duration;
 
 #[path = "media_tools_core/analysis.rs"]
 mod analysis;
+#[path = "media_tools_core/finish.rs"]
+mod finish;
 #[path = "media_tools_core/generate.rs"]
 mod generate;
 #[path = "media_tools_core/process.rs"]
@@ -24,9 +26,12 @@ pub use analysis::{
     normalize, normalize_preview, spectrogram, spectrogram_analysis, spectrogram_preview,
     validate_normalize, validate_spectrogram,
 };
+pub use finish::{
+    FinishKind, FinishRequest, SilenceOptions, finish, finish_preview, validate_finish,
+};
 pub use generate::{
     GENERATOR_SAMPLE_RATE, GenerateRequest, GeneratorKind, GeneratorOptions, GeneratorSummary,
-    GeneratorWaveform, generate, generator_summary, validate_generate,
+    GeneratorWaveform, NoiseColor, generate, generator_summary, validate_generate,
 };
 pub use video::{
     FrameFormat, FrameMode, FrameOptions, VideoCrop, VideoFormat, VideoOptions, VideoQuality,

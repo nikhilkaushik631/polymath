@@ -48,14 +48,22 @@ acceptance baseline is unchanged.
 
 ## Native utilities in development
 
-The **Video → Media tools** source library has **30 desktop tasks**: video trim,
+The **Video → Media tools** source library has **33 desktop tasks**: video trim,
 audio removal/extraction, audio trim/join/volume/fades/channel conversion,
 inspection, waveform PNGs, WAV precision/resampling, speed, tempo and pitch;
 eight new video candidates add resizing, cropping, rotation, speed changes,
 MP4/WebM conversion, compression, frame extraction and thumbnail sheets.
 Seven Audio lab candidates add normalization, spectrograms, tones, binaural
 channels, keypad tones, frequency sweeps and a metronome. Generators need no
-source file and use explicit preview/save actions.
+source file and use explicit preview/save actions. Three further candidates add
+whole-stream reversal, configurable silence removal and seeded white/pink/brown
+noise. Their [signal contract](docs/testing/audio-finish-contract.md) and
+[capability inventory](docs/testing/audio-finish-reference-options.json) separate
+original behavior from unverified reference controls. The final component pass has
+79 tests and 426 reviewed visual states; 340 independent output cases pass,
+including 55 new cases. See [current validation](docs/testing/audio-finish-validation.json)
+for the successful signed Mac debug build and all 33 authenticated host workflows.
+Full native visual review, physical input/listening and installer acceptance remain pending.
 Original Polymath cards group the tasks; dedicated forms provide waveform ranges,
 frame previews, Original/Result playback and safe new-copy exports. The existing
 Video timeline retains its own session.
@@ -71,7 +79,7 @@ and packaged release acceptance remain pending. See [Media tools](docs/MEDIA_TOO
 [video contract](docs/testing/video-tools-contract.md). The accepted-tool count
 and installed packages are unchanged.
 
-The Audio lab source passes 66 component tests and 107 independent new output
+The preceding 30-tool Audio lab source passed 66 component tests and 107 independent new output
 cases, with all 178 earlier Media output cases rerun successfully. A real
 300-second square-wave WAV rendered in about 1.29 seconds on this Mac.
 See [Audio lab validation](docs/testing/audio-lab-validation.json) for visual

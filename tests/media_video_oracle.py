@@ -389,13 +389,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--reserve-gib", type=int, choices=(2,3), default=3, help="Explicit reserve for bounded component tests; default3GiB")
     args = parser.parse_args()
+    reserve = args.reserve_gib * 1024**3
     output = args.output.resolve()
     output.mkdir(parents=True,exist_ok=False)
     report = {"status":"running","checks":[],"free_before":shutil.disk_usage(ROOT).free}
     started = time.monotonic()
+    report["reserve_bytes"] = reserve
     try:
-        assert report["free_before"] >= RESERVE+CAP,"3GiB reserve plus96MiB evidence headroom required"
+        assert report["free_before"] >= reserve+CAP,"Configured reserve plus96MiB evidence headroom required"
         sources = fixtures(output/"sources")
         hashes = {name:helpers.digest(path) for name,path in sources.items()}
         plan = jobs(sources,output)
@@ -422,7 +425,7 @@ def main():
         assert before=={str(p):helpers.digest(p) for p in sentinels}
         assert not [p for p in output.rglob("*") if p.is_dir() and p.name.startswith(".polymath")]
         assert sum(p.stat().st_size for p in output.rglob("*") if p.is_file())<=CAP
-        assert shutil.disk_usage(ROOT).free>=RESERVE
+        assert shutil.disk_usage(ROOT).free>=reserve
         assert time.monotonic()-started<300,"Video oracle exceeded300-second budget"
         report.update(status="passed",jobs=len(plan),source_hashes=hashes)
         report["checks"].append("Invalid controls, audio-only input, collision/sourcealias/pre-cancel preserve source/destination bytes; staging retired; storage bounded")

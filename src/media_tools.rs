@@ -52,6 +52,9 @@ enum Kind {
     Dtmf,
     Sweep,
     Metronome,
+    Reverse,
+    RemoveSilence,
+    Noise,
 }
 struct Tool {
     id: &'static str,
@@ -245,6 +248,30 @@ const TOOLS: &[Tool] = &[
         detail: "Create a contact sheet to scan a video at a glance.",
         icon: "film",
         kind: Kind::VideoThumbnails,
+    },
+    Tool {
+        id: "reverse-audio",
+        name: "Reverse audio",
+        group: "Audio",
+        detail: "Play a whole audio track backwards and save a WAV copy.",
+        icon: "headphones",
+        kind: Kind::Reverse,
+    },
+    Tool {
+        id: "remove-silence",
+        name: "Remove silence",
+        group: "Audio",
+        detail: "Shorten quiet gaps while keeping padding around the sound.",
+        icon: "scissors",
+        kind: Kind::RemoveSilence,
+    },
+    Tool {
+        id: "noise-generator",
+        name: "Generate noise",
+        group: "Generate",
+        detail: "Create repeatable white, pink or brown noise as a WAV file.",
+        icon: "headphones",
+        kind: Kind::Noise,
     },
     Tool {
         id: "normalize-audio",
@@ -623,7 +650,7 @@ impl MediaTools {
         }
     }
     fn output_extension(&self) -> &'static str {
-        if self.is_generator() || self.kind() == Some(Kind::Normalize) {
+        if self.is_generator() || self.is_finish() || self.kind() == Some(Kind::Normalize) {
             return "wav";
         }
         if self.kind() == Some(Kind::Spectrogram) {
@@ -663,6 +690,9 @@ impl MediaTools {
     fn operation(&self) -> Result<core::Operation, String> {
         Ok(match self.kind().ok_or("Choose a media tool first.")? {
             Kind::Normalize
+            | Kind::Reverse
+            | Kind::RemoveSilence
+            | Kind::Noise
             | Kind::Spectrogram
             | Kind::Tone
             | Kind::Binaural
@@ -1029,6 +1059,11 @@ impl MediaTools {
                 .playback
                 .start_generator(self.generate_request(PathBuf::new())?);
         }
+        if self.is_finish() {
+            return self
+                .playback
+                .start_finish(self.finish_request(PathBuf::new())?);
+        }
         if self.kind() == Some(Kind::Normalize) {
             return self
                 .playback
@@ -1063,7 +1098,10 @@ impl MediaTools {
             self.paths()?,
             PathBuf::new(),
         );
-        if (self.is_audio_export() && self.kind() != Some(Kind::Normalize) && self.trim_enabled)
+        if (self.is_audio_export()
+            && self.kind() != Some(Kind::Normalize)
+            && !self.is_finish()
+            && self.trim_enabled)
             || self.kind() == Some(Kind::AudioTrim)
         {
             request.audio_start = Some(self.start_seconds);
@@ -1105,6 +1143,8 @@ impl MediaTools {
                     | Kind::Tempo
                     | Kind::Pitch
                     | Kind::Normalize
+                    | Kind::Reverse
+                    | Kind::RemoveSilence
                     | Kind::Spectrogram
             )
         )
@@ -1259,6 +1299,8 @@ fn source_duration(info: &core::MediaInfo, kind: Option<Kind>, stream_index: Opt
             | Kind::Tempo
             | Kind::Pitch
             | Kind::Normalize
+            | Kind::Reverse
+            | Kind::RemoveSilence
             | Kind::Spectrogram,
         ) => "audio",
         _ => return info.duration,
@@ -1285,3 +1327,7 @@ mod tests;
 #[cfg(test)]
 #[path = "media_tools_audio_lab_tests.rs"]
 mod audio_lab_tests;
+
+#[cfg(test)]
+#[path = "media_tools_audio_finish_tests.rs"]
+mod audio_finish_tests;

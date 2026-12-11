@@ -3,7 +3,7 @@ use super::*;
 use egui::{FontId, Rect, Role, Sense, Stroke, StrokeKind, WidgetInfo};
 impl MediaTools {
     pub(super) fn save_action_label(&self) -> &'static str {
-        if self.is_generator() || self.kind() == Some(Kind::Normalize) {
+        if self.is_generator() || self.is_finish() || self.kind() == Some(Kind::Normalize) {
             "Save WAV…"
         } else if self.kind() == Some(Kind::Spectrogram) {
             "Save image…"
@@ -176,6 +176,8 @@ impl MediaTools {
                                                     } else if matches!(
                                                         tool.kind,
                                                         Kind::Normalize
+                                                            | Kind::Reverse
+                                                            | Kind::RemoveSilence
                                                             | Kind::Fade
                                                             | Kind::Channels
                                                             | Kind::Convert
@@ -1341,6 +1343,25 @@ impl MediaTools {
                 for warning in &result.warnings {
                     ui.label(warning);
                 }
+                if tool.kind == Kind::RemoveSilence {
+                    let removed = result
+                        .info
+                        .tags
+                        .get("removed_seconds")
+                        .and_then(|value| value.parse::<f64>().ok())
+                        .filter(|value| value.is_finite() && *value >= 0.0);
+                    let regions = result
+                        .info
+                        .tags
+                        .get("removed_regions")
+                        .and_then(|value| value.parse::<u64>().ok());
+                    if let (Some(seconds), Some(count)) = (removed, regions) {
+                        let noun = if count == 1 { "pause" } else { "pauses" };
+                        ui.label(format!(
+                            "Removed {seconds:.2} seconds across {count} {noun}."
+                        ));
+                    }
+                }
                 if matches!(
                     tool.kind,
                     Kind::Inspect | Kind::AudioInspect | Kind::Waveform
@@ -1392,7 +1413,11 @@ impl MediaTools {
         });
     }
     fn settings_key(&self) -> String {
-        self.inspect()["parameters"].to_string()
+        let mut key = self.inspect()["parameters"].to_string();
+        if self.kind() == Some(Kind::Noise) {
+            key.push_str(&self.lab.noise_seed_draft);
+        }
+        key
     }
 }
 fn panel<R>(ui: &mut egui::Ui, dark: bool, content: impl FnOnce(&mut egui::Ui) -> R) -> R {

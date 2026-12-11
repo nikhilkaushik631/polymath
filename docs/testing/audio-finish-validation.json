@@ -1,0 +1,384 @@
+{
+  "date": "2026-12-11",
+  "status": "scoped_checks_and_33_mac_host_workflows_passed_full_native_visual_and_package_acceptance_pending",
+  "ids": [
+    "reverse-audio",
+    "remove-silence",
+    "noise-generator"
+  ],
+  "registeredMediaTools": 33,
+  "acceptance": {
+    "baseline": 202,
+    "inventory": 548,
+    "unchanged": true,
+    "newDmg": false,
+    "newApk": false
+  },
+  "design": {
+    "originalPolymath": true,
+    "skills": [
+      "frontend-design",
+      "ui-ux-pro-max",
+      "taste-design",
+      "design-taste-frontend",
+      "impeccable",
+      "shadcn"
+    ],
+    "referenceScope": "Published capability inventory only; unknown controls remain unknown. No reference interface/code/assets copied.",
+    "reviewStatus": "passed_both_profiles_with_documented_limits",
+    "reviews": {
+      "desktop": {
+        "path": "docs/testing/audio-finish-desktop-review.md",
+        "sha256": "fad356aa1aa73fab3d30dcb196bb966d556722c8a097067112ebd32413836364",
+        "states": 213,
+        "individuallyViewedFinalDelta": 13,
+        "exactHashReused": 200
+      },
+      "narrow": {
+        "path": "docs/testing/audio-finish-narrow-review.md",
+        "sha256": "05c7d009090fed257f7613539b124774c7dd88ac55e6a697c64119b231fae482",
+        "states": 213,
+        "individuallyViewedFinalDelta": 8,
+        "exactHashReused": 205
+      }
+    }
+  },
+  "component": {
+    "artifact": "artifacts/audio-finish-component/run-86r8smo4",
+    "reportSha256": "c9c68b1479d802f6726b394ce853864dd3a1df059e95478d2fe7dd2e12e3f92f",
+    "status": "passed_with_visual_review",
+    "passedTests": 79,
+    "ignoredTests": 6,
+    "filteredTests": 7,
+    "totalIndependentJobs": 340,
+    "newJobs": 55,
+    "newSuccesses": 32,
+    "newRejections": 23,
+    "inheritedEvidence": true,
+    "gpuCaptures": 426,
+    "newToolCaptures": 38,
+    "sources": {
+      "tests/media_tools_component.rs": "89ad35d59ff6907e69688fc10680365c29a6a988ee2719ceeab246c23b62595f",
+      "tests/media_tools_component.py": "64d7d5b5cc7fad1c46f09d292a57fc1300c313e21c84658fdfa6712a7a2f2951",
+      "tests/media_tools_smoke.py": "6e5cc3a4da4ccd3e61f030f4a7499eeb6f30b4ea983d0c4d79b87d7ecb64f6b1",
+      "tests/media_audio_oracle.py": "05a8657cc64d221f51d8ae42d089a2cf2acef3bca3598df0ece73b1395d1b122",
+      "tests/media_video_oracle.py": "a2c19b12f067f54adc0f0a81553e35d084f7a1a568ae5b686723accfcbea6b80",
+      "tests/media_audio_lab_oracle.py": "5b12a33f4d02a73afd621a262caf1f21bba846b77804e51f0f71036b80809897",
+      "tests/media_audio_finish_oracle.py": "41540e7cac787b9e3a8dcf454b76922386a9fc2e300a146ad4276ce41da9e318",
+      "tests/image_tools_component.py": "bfce5ca892900167775ac85c979d48788c0c00a77ccedd6ea9e913470928710a",
+      "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+      "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+      "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+      "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+      "Cargo.toml": "0046d7ec3f463b8fe6dbb13c1d1442da0f87101128940d52b5e74b299d32c47c",
+      "Cargo.lock": "01a42d1bf67e58a24d345626f2bb4cf9aa9c18732c0adfec6a699938f2ceaa7e",
+      "src/media_tools.rs": "97963c837b576d68191db9fec97464b71846df9c8b8d9dacd564128995a6751b",
+      "src/media_tools_audio_finish_tests.rs": "607f2c3abcccdf30164ee8cb7e24f380f08187ada34ce7aa45d0623c0fac907f",
+      "src/media_tools_audio_lab.rs": "49ea6b3034b62176e908d3e092681f96f315ba4c32067f03c0b01db1af29f572",
+      "src/media_tools_audio_lab_tests.rs": "164841b4096359aec30ae9ebfde08bfb2154add42739731f9e0dab74d05fe0a0",
+      "src/media_tools_config.rs": "6f0103d530dd2f728ac682a5c88a6598a459ff469b8863f176a64b1241e018ec",
+      "src/media_tools_core.rs": "7b16851e6bf40316688929644579ef91787adb6fe50833d03494290eac74004e",
+      "src/media_tools_host.rs": "8ce8e87b372b5a03cdaa1f881e98fcc4b253449e59837be4dc4a59e56eb37b8a",
+      "src/media_tools_playback.rs": "c89fee74e035e8734bd8cb98e4dd9263fd64c715f6f33390f98bf879e3971e02",
+      "src/media_tools_presentation.rs": "18286c2bccbe5ead789a0481dc076b0747b3e1a5aca19f3e6ec2a4e8efc496b6",
+      "src/media_tools_tests.rs": "5c47348e0f4f8c22234a1e2b6fc84922850c911f0eeec31dd0f791f420cc9a74",
+      "src/media_tools_video.rs": "582b7b0eaffdf8392948a9445b4843b0421e1cac34d3ec26592305259af6cff6",
+      "src/media_tools_core/analysis.rs": "fb976ff1b6b6c3db45636234128bff27cd51b10aa91c99a8a048324062835437",
+      "src/media_tools_core/finish.rs": "4669755540040d8b0fbcace9548974390c14c9c7b3e8afab3f22c2442598d987",
+      "src/media_tools_core/generate.rs": "9b3b6ad644e4521d6399128b63aceadfaefc3c1723478c719d866fa3b35b70d7",
+      "src/media_tools_core/noise.rs": "c28248e15bfe6582e947adbd77b16f3c65d390150732e930b528f51c63e403b6",
+      "src/media_tools_core/process.rs": "d527517467619267f923cc9c4f38062ad32b29dddaa2ac2343762213b6cfbf30",
+      "src/media_tools_core/tests.rs": "cd92d34ad44944571eb517d21e207dd7dfd137d3be9060da1812da8009f8f417",
+      "src/media_tools_core/video.rs": "7bb3f017810e3edc377fc0ada77c15e187129e2fbba44c3dcd362f84a261a3f3"
+    },
+    "sourceHashesMatchedCurrent": false,
+    "binaryRetired": "Own completed test executable removed; dependency cache untouched",
+    "sourceScope": "Historical full-output source; final UI-only run verifies UI changes against unchanged engine and oracle hashes.",
+    "engineEvidence": {
+      "receipt": "docs/testing/audio-finish-validation.json",
+      "receipt_snapshot": "engine-receipt.json",
+      "receipt_sha256": "b1bad28f1d0a6a768aec3cdad438b4fb29330a94c1131d48173ae65cd8e785c6",
+      "artifact": "artifacts/audio-finish-component/run-567yk029/report.json",
+      "artifact_sha256": "e8b4b9a299a72f8e9a841a32db15ad8a18ed81a26463c7f3f3f8c749829678ff",
+      "matched_sources": {
+        "src/media_tools_core.rs": "7b16851e6bf40316688929644579ef91787adb6fe50833d03494290eac74004e",
+        "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+        "tests/media_tools_component.rs": "89ad35d59ff6907e69688fc10680365c29a6a988ee2719ceeab246c23b62595f",
+        "tests/media_tools_smoke.py": "6e5cc3a4da4ccd3e61f030f4a7499eeb6f30b4ea983d0c4d79b87d7ecb64f6b1",
+        "tests/media_audio_oracle.py": "05a8657cc64d221f51d8ae42d089a2cf2acef3bca3598df0ece73b1395d1b122",
+        "tests/media_video_oracle.py": "a2c19b12f067f54adc0f0a81553e35d084f7a1a568ae5b686723accfcbea6b80",
+        "tests/media_audio_lab_oracle.py": "5b12a33f4d02a73afd621a262caf1f21bba846b77804e51f0f71036b80809897",
+        "tests/media_audio_finish_oracle.py": "41540e7cac787b9e3a8dcf454b76922386a9fc2e300a146ad4276ce41da9e318",
+        "Cargo.toml": "0046d7ec3f463b8fe6dbb13c1d1442da0f87101128940d52b5e74b299d32c47c",
+        "Cargo.lock": "01a42d1bf67e58a24d345626f2bb4cf9aa9c18732c0adfec6a699938f2ceaa7e",
+        "src/media_tools_core/analysis.rs": "fb976ff1b6b6c3db45636234128bff27cd51b10aa91c99a8a048324062835437",
+        "src/media_tools_core/finish.rs": "4669755540040d8b0fbcace9548974390c14c9c7b3e8afab3f22c2442598d987",
+        "src/media_tools_core/generate.rs": "9b3b6ad644e4521d6399128b63aceadfaefc3c1723478c719d866fa3b35b70d7",
+        "src/media_tools_core/noise.rs": "c28248e15bfe6582e947adbd77b16f3c65d390150732e930b528f51c63e403b6",
+        "src/media_tools_core/process.rs": "d527517467619267f923cc9c4f38062ad32b29dddaa2ac2343762213b6cfbf30",
+        "src/media_tools_core/tests.rs": "cd92d34ad44944571eb517d21e207dd7dfd137d3be9060da1812da8009f8f417",
+        "src/media_tools_core/video.rs": "7bb3f017810e3edc377fc0ada77c15e187129e2fbba44c3dcd362f84a261a3f3"
+      },
+      "scope": "Earlier 285 Media output cases, new Audio finish cases and both 300-second generator benchmarks reused by exact engine/dependency hashes; not rerun in this UI-only pass"
+    },
+    "changesSinceRun": {
+      "tests/media_tools_smoke.py": {
+        "beforeSha256": "6e5cc3a4da4ccd3e61f030f4a7499eeb6f30b4ea983d0c4d79b87d7ecb64f6b1",
+        "currentSha256": "4f54c936a76ff709589ee64222241be3637c1937311305a30d8ec44c4f6eb8cf",
+        "scope": "Only native no-captures routing/CLI guard and count description changed. Reversing those exact edits reconstructs the previously tested file SHA. Component request_jobs/output checks and all Rust engine sources are unchanged.",
+        "exactPriorFileReconstructionVerified": true
+      }
+    }
+  },
+  "independentReports": {
+    "baselineMedia": {
+      "path": "artifacts/audio-finish-component/run-567yk029/smoke/smoke-report.json",
+      "sha256": "f6a5f854a658d0961cae00d68b84f487322ce70afc0f7c664b8bc749750be820",
+      "status": "passed",
+      "jobs": 45
+    },
+    "earlierAudio": {
+      "path": "artifacts/audio-finish-component/run-567yk029/audio-oracle/audio-oracle-report.json",
+      "sha256": "eb80ba1f0fad056f7ed48a8539126985611fe10c16d870453a833f9cadc6433d",
+      "status": "passed",
+      "jobs": 52
+    },
+    "earlierVideo": {
+      "path": "artifacts/audio-finish-component/run-567yk029/video-oracle/video-oracle-report.json",
+      "sha256": "97899b688c4d12a519670f3cba35ffefd389e5bee9452b5437094112a276c0f0",
+      "status": "passed",
+      "jobs": 81
+    },
+    "audioLab": {
+      "path": "artifacts/audio-finish-component/run-567yk029/audio-lab-oracle/audio-lab-oracle-report.json",
+      "sha256": "e4a0143d2d03a8c5610753e9b825192ba3136158482209093d420847e9f97a28",
+      "status": "passed",
+      "jobs": 107
+    },
+    "audioFinish": {
+      "path": "artifacts/audio-finish-component/run-567yk029/audio-finish-oracle/audio-finish-oracle-report.json",
+      "sha256": "ef45f6d9c721898f7a914f96a492d4e8a69ae96b56cfa49643a422360540feeb",
+      "status": "passed",
+      "jobs": 55
+    }
+  },
+  "maximumDurationBenchmarks": [
+    {
+      "log": "artifacts/audio-finish-component/run-567yk029/generator-max-duration.log",
+      "sha256": "9a77b5c1be8af6c833ac2d4e5202dac9697a7a45e66803a8b0d8747b580a62c9",
+      "seconds": 1.179736333,
+      "durationSeconds": 300,
+      "outputBytes": 28800044,
+      "scope": "Actual file rendered and length checked; output removed; no physical listening benchmark."
+    },
+    {
+      "log": "artifacts/audio-finish-component/run-567yk029/noise-max-duration.log",
+      "sha256": "9969841ae38c00d4ca019350baf1059656b209ba7a742c3b30635ee6a15729d0",
+      "seconds": 2.349674834,
+      "durationSeconds": 300,
+      "outputBytes": 28800044,
+      "scope": "Actual file rendered and length checked; output removed; no physical listening benchmark."
+    }
+  ],
+  "quick": {
+    "status": "passed",
+    "report": "artifacts/audio-finish-quick/run-p2rtjfkc/report.json",
+    "sha256": "9f0247da0abc3e2213dde7970b83041dafea65bad2aa043a630ca7799c325f5a",
+    "sourceHashesMatchedCurrent": true
+  },
+  "native": {
+    "status": "passed_host_workflows_visual_not_run",
+    "report": "artifacts/media-tools-native/run-2pxfwuyx/report.json",
+    "sha256": "c96f9e965c6e652f7510c330ef5d7d219bd7b0af565315b5ceee6cb3c707fca2",
+    "binarySha256": "1145090b51aa49e0eb939e9e0442293bbc48e128bd3cbbc2dae4100012df235b",
+    "hostWorkflows": 33,
+    "registeredTools": [
+      "audio-converter",
+      "audio-fade",
+      "audio-inspector",
+      "audio-joiner",
+      "audio-pitch",
+      "audio-spectrogram",
+      "audio-speed",
+      "audio-tempo",
+      "audio-trimmer",
+      "audio-volume",
+      "audio-waveform",
+      "binaural-beats",
+      "dtmf-generator",
+      "extract-audio",
+      "frequency-sweep",
+      "metronome",
+      "mute-video",
+      "noise-generator",
+      "normalize-audio",
+      "remove-silence",
+      "reverse-audio",
+      "stereo-to-mono",
+      "tone-generator",
+      "video-compress",
+      "video-converter",
+      "video-crop",
+      "video-frames",
+      "video-inspector",
+      "video-resize",
+      "video-rotate",
+      "video-speed",
+      "video-thumbnails",
+      "video-trim"
+    ],
+    "timelinePreserved": true,
+    "collisionPreserved": true,
+    "silentPlayback": {
+      "finished_states": [
+        "Preparing audio preview\u2026",
+        "Playing selection",
+        "Preview finished"
+      ],
+      "cancelled_states": [
+        "Stopping preview\u2026",
+        "Media operation cancelled."
+      ],
+      "original_states": [
+        "Preparing audio preview\u2026",
+        "Playing selection",
+        "Preview finished"
+      ],
+      "temporary_directory_clean": true,
+      "physical_audibility_tested": false
+    },
+    "visualStatus": "not_run_explicit_no_captures",
+    "seconds": 42.57,
+    "artifactBytes": 7701100,
+    "scope": "All 33 authenticated host exports, independent decoded output checks, Reader transitions, timeline preservation and real silent playback/cancellation. No OS pointer/key/picker, physical listening or full current-app visual acceptance.",
+    "failedVisualAttempts": [
+      {
+        "report": "artifacts/media-tools-native/run-duh_gbuq/report.json",
+        "sha256": "2bb6ad93ae46b2975098a951902bf2343e699cc4f58b7c09bd3f3df2369cf65a",
+        "status": "failed",
+        "error": "CheckFailure: Native media checks pass; see smoke.log/smoke-report.json",
+        "seconds": 44.19,
+        "artifactBytes": 5998289
+      },
+      {
+        "report": "artifacts/media-tools-native/run-o_s3rzna/report.json",
+        "sha256": "24d81a0cdd5a395fe8b2ffbebebc530c59e9efcd8e300e925278282162381c90",
+        "status": "failed",
+        "error": "CheckFailure: Native media checks pass; see smoke.log/smoke-report.json",
+        "seconds": 34.94,
+        "artifactBytes": 5998289
+      },
+      {
+        "report": "artifacts/media-tools-native/run-0d7rjov1/report.json",
+        "sha256": "3c2a00b6157c7a924c51244baf8e1fac34ec8766094622eb31f39a294d3b6076",
+        "status": "failed",
+        "error": "CheckFailure: Native media checks pass; see smoke.log/smoke-report.json",
+        "seconds": 34.89,
+        "artifactBytes": 6404604
+      }
+    ],
+    "screenshotDiagnosis": {
+      "path": "docs/testing/audio-finish-screenshot-diagnosis.md",
+      "sha256": "2495fb5071b9a7ef4f4e169585a4a354f43405c15e03c4cd6a3ec18d02bc93ee",
+      "finding": "Foreground loss explains timeout; four guarded renderer captures succeeded with owned candidate continuously foreground. Reader transition is not established as a cause.",
+      "fullSuiteVisualReview": "pending_idle_foreground_session"
+    }
+  },
+  "storage": {
+    "freeBytesAtReceipt": 8884625408,
+    "componentEvidenceBytes": 101110619,
+    "testExecutableRemoved": true,
+    "reserveBytes": 3221225472,
+    "sharedDependencyCachePreserved": true,
+    "finalUiEvidenceBytes": 36698542,
+    "fullBuildReserveBytes": 3221225472,
+    "screenshotDedup": {
+      "receipt": "artifacts/audio-finish-component/run-86r8smo4/screenshot-storage-dedup.json",
+      "sha256": "b4a5b1456209568d164c8ba4edf257295e0a796d247de919586ce877d6e62d36",
+      "filesLinked": 796,
+      "duplicateLogicalBytes": 66712173,
+      "pathsAndBytesPreserved": true
+    },
+    "retainedCurrentDebugBinaryBytes": 749241392
+  },
+  "remaining": [
+    "Complete full current-app visual review in an idle foreground session.",
+    "Physical mouse/keyboard/picker/listening and packaged acceptance.",
+    "Final packaged release and security audit.",
+    "The complete 548-ID objective remains incomplete."
+  ],
+  "fullOutputRun": {
+    "artifact": "artifacts/audio-finish-component/run-567yk029",
+    "reportSha256": "e8b4b9a299a72f8e9a841a32db15ad8a18ed81a26463c7f3f3f8c749829678ff",
+    "status": "passed_pending_visual_review",
+    "passedTests": 78,
+    "ignoredTests": 6,
+    "filteredTests": 7,
+    "totalIndependentJobs": 340,
+    "newJobs": 55,
+    "newSuccesses": 32,
+    "newRejections": 23,
+    "inheritedEvidence": false,
+    "gpuCaptures": 424,
+    "newToolCaptures": 36,
+    "sources": {
+      "tests/media_tools_component.rs": "89ad35d59ff6907e69688fc10680365c29a6a988ee2719ceeab246c23b62595f",
+      "tests/media_tools_component.py": "4882ce4aa082a7d08b5e5bc069f319f698df9b06fc4611a1157fede7d7910afb",
+      "tests/media_tools_smoke.py": "6e5cc3a4da4ccd3e61f030f4a7499eeb6f30b4ea983d0c4d79b87d7ecb64f6b1",
+      "tests/media_audio_oracle.py": "05a8657cc64d221f51d8ae42d089a2cf2acef3bca3598df0ece73b1395d1b122",
+      "tests/media_video_oracle.py": "a2c19b12f067f54adc0f0a81553e35d084f7a1a568ae5b686723accfcbea6b80",
+      "tests/media_audio_lab_oracle.py": "5b12a33f4d02a73afd621a262caf1f21bba846b77804e51f0f71036b80809897",
+      "tests/media_audio_finish_oracle.py": "41540e7cac787b9e3a8dcf454b76922386a9fc2e300a146ad4276ce41da9e318",
+      "tests/image_tools_component.py": "bfce5ca892900167775ac85c979d48788c0c00a77ccedd6ea9e913470928710a",
+      "src/external_tools.rs": "393ce8113df219b072db33bb18280db8757a3efc291545fd3c3c61717e735891",
+      "src/ui_kit.rs": "a1e142e4861b76c50f0581f9d528694d2961c7391d61912eccb576b85547bb1f",
+      "src/workspace.rs": "da9c7a826a6281cbfe63724637e3b5e5894fe39ea440d900680f77a232daf715",
+      "src/icons.rs": "ed8eedbf709c390cfc94e7128324b4420f48cda9ea96c48b930fc1debf109f84",
+      "src/icon_data.rs": "408b77f2522660b510802c3bd3825dd0a00b2803c827f18e8bf80ffa0b97b75b",
+      "src/home_fonts.rs": "cc0d09a2e6f1b8d99df5b748762b6e4dc3db84cd95f5501e91a99f54136f2569",
+      "Cargo.toml": "0046d7ec3f463b8fe6dbb13c1d1442da0f87101128940d52b5e74b299d32c47c",
+      "Cargo.lock": "01a42d1bf67e58a24d345626f2bb4cf9aa9c18732c0adfec6a699938f2ceaa7e",
+      "src/media_tools.rs": "97963c837b576d68191db9fec97464b71846df9c8b8d9dacd564128995a6751b",
+      "src/media_tools_audio_finish_tests.rs": "21954894ec682cc1ad50ccb122e750bd3530d2924ae6786d7b31ae9adf9c6656",
+      "src/media_tools_audio_lab.rs": "f3560255157143a401ece0df5545b5d8e5acbf064ce51a23d1ff98cf19efb3d3",
+      "src/media_tools_audio_lab_tests.rs": "164841b4096359aec30ae9ebfde08bfb2154add42739731f9e0dab74d05fe0a0",
+      "src/media_tools_config.rs": "6f0103d530dd2f728ac682a5c88a6598a459ff469b8863f176a64b1241e018ec",
+      "src/media_tools_core.rs": "7b16851e6bf40316688929644579ef91787adb6fe50833d03494290eac74004e",
+      "src/media_tools_host.rs": "8ce8e87b372b5a03cdaa1f881e98fcc4b253449e59837be4dc4a59e56eb37b8a",
+      "src/media_tools_playback.rs": "c89fee74e035e8734bd8cb98e4dd9263fd64c715f6f33390f98bf879e3971e02",
+      "src/media_tools_presentation.rs": "c627e348563d113f11bfbb7c42b8594153e1db793c53f82aafb17e56f699deca",
+      "src/media_tools_tests.rs": "5c47348e0f4f8c22234a1e2b6fc84922850c911f0eeec31dd0f791f420cc9a74",
+      "src/media_tools_video.rs": "582b7b0eaffdf8392948a9445b4843b0421e1cac34d3ec26592305259af6cff6",
+      "src/media_tools_core/analysis.rs": "fb976ff1b6b6c3db45636234128bff27cd51b10aa91c99a8a048324062835437",
+      "src/media_tools_core/finish.rs": "4669755540040d8b0fbcace9548974390c14c9c7b3e8afab3f22c2442598d987",
+      "src/media_tools_core/generate.rs": "9b3b6ad644e4521d6399128b63aceadfaefc3c1723478c719d866fa3b35b70d7",
+      "src/media_tools_core/noise.rs": "c28248e15bfe6582e947adbd77b16f3c65d390150732e930b528f51c63e403b6",
+      "src/media_tools_core/process.rs": "d527517467619267f923cc9c4f38062ad32b29dddaa2ac2343762213b6cfbf30",
+      "src/media_tools_core/tests.rs": "cd92d34ad44944571eb517d21e207dd7dfd137d3be9060da1812da8009f8f417",
+      "src/media_tools_core/video.rs": "7bb3f017810e3edc377fc0ada77c15e187129e2fbba44c3dcd362f84a261a3f3"
+    },
+    "sourceHashesMatchedCurrent": false,
+    "binaryRetired": "Own completed test executable removed; dependency cache untouched",
+    "sourceScope": "Historical full-output source; final UI-only run verifies UI changes against unchanged engine and oracle hashes."
+  },
+  "coreReview": {
+    "status": "no_blocking_findings",
+    "note": "Generator deadline checks are cooperative at chunk boundaries; final flush/publication has cancellation checks but no final elapsed-time recheck. This is a small hardening follow-up, not a physical real-time guarantee."
+  },
+  "macBuild": {
+    "status": "passed_debug_build",
+    "report": "artifacts/audio-finish-lld-build/run-5cnfflb2/report.json",
+    "sha256": "dabdbccaaf2e60430df59b209a288e0aac261b15408385758c9ae79753339a9a",
+    "binary": {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+      "sha256": "1145090b51aa49e0eb939e9e0442293bbc48e128bd3cbbc2dae4100012df235b",
+      "bytes": 749241392
+    },
+    "sourceHashesMatchedCurrent": true,
+    "signatureVerificationExit": 0,
+    "seconds": 85.68,
+    "reserveBytes": 3221225472
+  }
+}

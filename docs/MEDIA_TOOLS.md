@@ -3,11 +3,11 @@
 Media tools is an original Polymath library for focused local audio and video
 tasks. Open **Utilities → Media tools**, or **Video → Media tools**. The adjacent
 **Video timeline** keeps its clips, edits and undo history when you switch modes.
-The source library contains 30 desktop tasks. Seven Audio lab candidates add
-normalization, spectrograms and five source-free generators. The current source
-passes 66 component tests, 107 new independent output cases and all 178 earlier
+The source library contains 33 desktop tasks. Seven Audio lab candidates add
+normalization, spectrograms and five source-free generators. The preceding 30-tool source
+passed 66 component tests, 107 new independent output cases and all 178 earlier
 Media output cases. It generated 388 visual states and passed quick verification;
-review details and remaining gates are in [current validation](testing/audio-lab-validation.json).
+review details for that snapshot are in [Audio lab validation](testing/audio-lab-validation.json).
 No installed DMG or APK is updated by these source checks.
 
 The compact source rows, fixed actions and comparison previews follow the
@@ -15,10 +15,25 @@ The compact source rows, fixed actions and comparison previews follow the
 bounds are recorded in the [Audio lab contract](testing/audio-lab-contract.md),
 [Video contract](testing/video-tools-contract.md) and [tool progress](TOOLS_PROGRESS.md).
 
+Three further source candidates add whole-stream reversal, silence removal and
+seeded white/pink/brown noise. See their [original contract](testing/audio-finish-contract.md).
+The final component pass has 79 tests and 426 reviewed states across desktop/light
+and narrow/dark layouts. All 340 independent output cases passed on the same
+engine, including 55 new cases; the final UI-only pass reused those outputs by
+exact source/dependency hashes. Quick verification passed. See the
+[current receipt](testing/audio-finish-validation.json): the signed Mac debug build
+and all 33 authenticated host workflows passed, including decoded exports, Reader
+reopening, timeline preservation and silent playback/cancellation. The full native
+visual suite stopped on focus loss; four guarded diagnostic captures succeeded.
+Full native visual, physical-input/listening and package gates remain pending.
+
 ## Choose a task
 
 | Tool | Result |
 | --- | --- |
+| Reverse audio | Reverse the complete selected audio stream while preserving channel order and sample rate. |
+| Remove silence | Remove sufficiently quiet pauses with explicit threshold, minimum duration and retained padding. |
+| Generate noise | Repeatable white, pink or brown mono WAV recordings with a selectable seed. |
 | Normalize audio | A WAV with one shared sample-peak gain, preserving source rate and channel balance. |
 | Audio spectrogram | A labeled PNG showing sampled frequency energy over time, with linear or logarithmic spacing. |
 | Generate a tone | A 48 kHz mono WAV with sine, square, sawtooth or triangle tone. |
@@ -192,3 +207,21 @@ Run one compiler at a time from the app checkout:
 
 Runners enforce storage reserves and evidence limits. A stopped run remains a
 failure in its receipt; inspect the cause before retrying.
+
+## Reverse, remove silence and generate noise
+
+Reverse processes the whole selected audio stream. Choose WAV precision, compare
+Original/Result playback, then save a new file. Its 30-second preview begins at
+the end of the source, exactly as the complete reversed recording does.
+
+Silence removal measures each frame's loudest channel. Set the threshold in dBFS,
+minimum quiet-run length and padding retained beside sound. All-quiet input
+returns an error; it does not create an empty recording. No hidden fades or gain
+changes are applied, so cuts can click. Both source-based operations preserve
+sample rate/channel order and cap their private decoded working file at 256 MiB.
+
+Noise offers White, Pink and Brown. Duration is 1–300 seconds and volume is 1–100%.
+Advanced exposes an exact repeatable seed, including zero. Volume sets gain;
+instantaneous peaks vary. Playback starts only with Play, and Save WAV creates a
+new 48 kHz mono PCM16 recording. Reusing a seed repeats the output; it is not a
+cryptographic random source.

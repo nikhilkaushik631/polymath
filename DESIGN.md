@@ -81,9 +81,8 @@ Keep metadata behind readable disclosures and never make a technical option look
 like a required step for unrelated tools. On narrow windows stack these sections
 without shrinking input targets or covering the fixed action footer.
 
-The source Media catalogue has 30 tasks; the eight Video additions and seven
-Audio lab additions are
-verification candidates. Video forms lead with size, crop, rotation, speed,
+The source Media catalogue has 33 tasks; the eight Video, seven Audio lab and
+three audio-finishing additions remain verification candidates. Video forms lead with size, crop, rotation, speed,
 format or quality, then disclose shared settings under **More video settings**.
 Keep the predicted output dimensions and duration close to these controls.
 Use explicit **Update preview** and separate Original/Result frame panels;
@@ -98,6 +97,14 @@ Update preview above the frame comparison. Show Original and Result side by
 side when the preview panel is at least 350 points wide; stack below that.
 Keep the save/cancel footer compact and persistent. Busy states disable edits
 without hiding cancellation; checkbox outlines remain visible at rest.
+
+Reverse and silence-removal forms keep whole-stream scope visible beside WAV
+precision. Label the silence threshold, minimum quiet run and retained padding
+with their units; explain that quieter audio may be removed without suggesting
+speech recognition. Show output duration and removed time after completion.
+Noise uses three named color choices, duration and volume; move the exact seed
+under Advanced while retaining visible validation and keyboard access. Play and
+Save stay separate; never start sound on selection or configuration changes.
 
 Audio generators use a **Generate** group with source-free forms: meaningful
 frequency, waveform, timing or meter controls, a measured/estimated output summary,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent decoded-output baseline and fifteen native Media workflows.
+"""Independent decoded-output baseline and registered native Media workflows.
 
 Generates only tiny synthetic tones, constant PCM and color clips. Invokes the
 actual Rust core through the component exchange, then independently checks
@@ -104,7 +104,7 @@ def make_wav(path, seconds, rate, functions):
 
 def fixtures(directory):
     directory.mkdir()
-    paths = {name:directory/name for name in ("tone-a.wav","tone-b.wav","tone-44100.wav","stereo.wav","constant.wav","dc-a.wav","dc-b.wav","long-preview.wav","source.mp4","malformed.mp4")}
+    paths = {name:directory/name for name in ("tone-a.wav","tone-b.wav","tone-44100.wav","stereo.wav","constant.wav","dc-a.wav","dc-b.wav","long-preview.wav","source.mp4","malformed.mp4","paused-audio.wav")}
     make_wav(paths["tone-a.wav"],1.25,48000,[lambda t:4096*math.sin(2*math.pi*440*t)])
     make_wav(paths["tone-b.wav"],.75,32000,[lambda t:6000*math.sin(2*math.pi*880*t)])
     make_wav(paths["tone-44100.wav"],1,44100,[lambda t:5000*math.sin(2*math.pi*330*t)])
@@ -113,6 +113,7 @@ def fixtures(directory):
     make_wav(paths["dc-a.wav"],1.25,48000,[lambda t:12000])
     make_wav(paths["dc-b.wav"],.75,32000,[lambda t:4000,lambda t:4000])
     make_wav(paths["long-preview.wav"],120,8000,[lambda t:12000])
+    make_wav(paths["paused-audio.wav"],2,48000,[lambda t:10000 if .25<=t<.75 or 1.25<=t<1.75 else 0,lambda t:-5000 if .25<=t<.75 or 1.25<=t<1.75 else 0])
     ffmpeg("-f","lavfi","-i","color=c=red:s=96x64:r=24:d=1",
            "-f","lavfi","-i","color=c=blue:s=96x64:r=24:d=1",
            "-i",str(paths["stereo.wav"]),"-f","lavfi","-i","sine=frequency=880:sample_rate=32000:duration=2",
@@ -290,7 +291,7 @@ def verify(sources, output, outcomes, checks):
     check("fades: independent linear envelopes on extraction, trim, join and gain outputs")
 
 
-def native_timeline(endpoint, sources, output):
+def native_timeline(endpoint, sources, output, capture=True):
     spec=importlib.util.spec_from_file_location("media_bridge",ROOT/"packaging/agent_bridge.py")
     module=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -311,7 +312,8 @@ def native_timeline(endpoint, sources, output):
               "audio-converter","audio-speed","audio-tempo","audio-pitch",
               "video-resize","video-crop","video-rotate","video-speed","video-converter",
               "video-compress","video-frames","video-thumbnails","normalize-audio","audio-spectrogram",
-              "tone-generator","binaural-beats","dtmf-generator","frequency-sweep","metronome"}
+              "tone-generator","binaural-beats","dtmf-generator","frequency-sweep","metronome",
+              "reverse-audio","remove-silence","noise-generator"}
     assert {t["id"] for t in call("app.media_tools.list")["tools"]}==tool_ids
     def state():
         inspected=call("app.media_tools.inspect")
@@ -476,11 +478,11 @@ def native_timeline(endpoint, sources, output):
             name="stereo.wav" if tool=="audio-inspector" else "source.mp4"
             assert metadata["size_bytes"]==sources[name].stat().st_size
             assert len(metadata["streams"])==(1 if tool=="audio-inspector" else 3)
-        if tool in {"video-resize","video-crop","video-rotate","video-speed","video-converter","video-compress","video-frames","video-thumbnails"}:
-            capture=output/(tool+"-native.png")
-            call("ui.screenshot",{"path":str(capture)})
-            assert capture.is_file() and capture.stat().st_size<8*1024**2
-            captures.append({"tool":tool,"path":capture.name,"sha256":digest(capture),"review":"pending"})
+        if capture and tool in {"video-resize","video-crop","video-rotate","video-speed","video-converter","video-compress","video-frames","video-thumbnails"}:
+            capture_path=output/(tool+"-native.png")
+            call("ui.screenshot",{"path":str(capture_path)})
+            assert capture_path.is_file() and capture_path.stat().st_size<8*1024**2
+            captures.append({"tool":tool,"path":capture_path.name,"sha256":digest(capture_path),"review":"pending"})
         # Every result uses the app's existing Reader route, then returns to Video.
         call("app.open",{"path":str(target)})
         call("app.workspace",{"workspace":"video"})
@@ -528,6 +530,9 @@ def native_timeline(endpoint, sources, output):
         ("dtmf-generator",None,{"generator_digits":"1A#"},.54),
         ("frequency-sweep",None,{"generator_sweep_start_hz":100,"generator_sweep_end_hz":1000},1),
         ("metronome",None,{"generator_bpm":120,"generator_beats_per_bar":4},1),
+        ("reverse-audio","stereo.wav",{"wav_encoding":"pcm16","stream_index":None},2),
+        ("remove-silence","paused-audio.wav",{"wav_encoding":"pcm16","stream_index":None,"silence_threshold_dbfs":-40,"silence_minimum_ms":250,"silence_padding_ms":50},1.2),
+        ("noise-generator",None,{"generator_noise_color":"pink","generator_noise_seed":18446744073709551615},1),
     ]:
         call("app.media_tools.open",{"id":tool})
         call("app.media_tools.clear")
@@ -550,16 +555,28 @@ def native_timeline(endpoint, sources, output):
         elif source_name:
             original=ffprobe(sources[source_name])["streams"][0]
             assert (stream["sample_rate"],stream["channels"])==(original["sample_rate"],original["channels"])
-            assert abs(max(abs(x) for x in pcm(target))-round(32768*10**(-1/20)))<=2
+            actual=pcm(target)
+            if tool=="normalize-audio":
+                assert abs(max(abs(x) for x in actual)-round(32768*10**(-1/20)))<=2
+            elif tool=="reverse-audio":
+                original_pcm=pcm(sources[source_name])
+                assert list(actual[0::2])==list(original_pcm[0::2][::-1])
+                assert list(actual[1::2])==list(original_pcm[1::2][::-1])
+            elif tool=="remove-silence":
+                original_pcm=pcm(sources[source_name])
+                expected=original_pcm[round(.2*48000)*2:round(.8*48000)*2]+original_pcm[round(1.2*48000)*2:round(1.8*48000)*2]
+                assert actual==expected
+                assert abs(float(ffprobe(target)["format"]["duration"])-duration)<1/48000
         else:
             assert stream["codec_name"]=="pcm_s16le" and int(stream["sample_rate"])==48000
             assert stream["channels"]==(2 if tool=="binaural-beats" else 1)
             assert abs(float(ffprobe(target)["format"]["duration"])-duration)<1/48000
             assert not state()["sources"]
-        capture=output/(tool+"-native.png")
-        call("ui.screenshot",{"path":str(capture)})
-        assert capture.is_file() and capture.stat().st_size<8*1024**2
-        captures.append({"tool":tool,"path":capture.name,"sha256":digest(capture),"review":"pending"})
+        if capture:
+            capture_path=output/(tool+"-native.png")
+            call("ui.screenshot",{"path":str(capture_path)})
+            assert capture_path.is_file() and capture_path.stat().st_size<8*1024**2
+            captures.append({"tool":tool,"path":capture_path.name,"sha256":digest(capture_path),"review":"pending"})
         call("app.open",{"path":str(target)})
         call("app.workspace",{"workspace":"video"})
         assert call("app.video.inspect")["clips"]==before
@@ -616,10 +633,11 @@ def native_timeline(endpoint, sources, output):
     after=call("app.video.inspect")["clips"]
     assert after==before
     return {"status":"passed","registered_tools":sorted(tool_ids),"checks":records,"captures":captures,
+            "visual_status":"captured_pending_review" if capture else "not_run_explicit_no_captures",
             "before":before,"after":after,"collision_preserved":True,"inspector_png_sha256":digest(inspector_png),"frames_zip_sha256":digest(frames_zip),
             "silent_playback":{"finished_states":play_states,"cancelled_states":cancel_states,"original_states":original_states,
                                "temporary_directory_clean":True,"physical_audibility_tested":False},
-            "scope":"All thirty authenticated host/schema workflows, waveform/frame/spectrogram jobs, queue reorder, Reader transitions and real silent afplay lifecycle; generator audio is not played; not mouse/keyboard/picker or physical audibility acceptance"}
+            "scope":"All 33 authenticated host/schema workflows, waveform/frame/spectrogram jobs, queue reorder, Reader transitions and real silent afplay lifecycle; generator audio is not played; not mouse/keyboard/picker or physical audibility acceptance"}
 
 
 def main():
@@ -627,12 +645,15 @@ def main():
     parser.add_argument("--binary",type=Path)
     parser.add_argument("--endpoint",type=Path)
     parser.add_argument("--fixtures-only",action="store_true")
+    parser.add_argument("--no-captures",action="store_true",help="Endpoint lane only: skip visual capture without claiming UI acceptance")
     parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--reserve-gib",type=int,choices=(2,3),default=3,help="Component reserve only; native reserve remains2.5GiB")
     args=parser.parse_args()
     assert sum((bool(args.binary),bool(args.endpoint),args.fixtures_only))==1,"Choose exactly one lane"
+    assert not args.no_captures or args.endpoint,"--no-captures requires an endpoint"
     output=args.output.resolve()
     output.mkdir(parents=True,exist_ok=False)
-    reserve=int(2.5*1024**3) if args.endpoint else RESERVE
+    reserve=int(2.5*1024**3) if args.endpoint else args.reserve_gib*1024**3
     headroom=MAX_BYTES if args.endpoint else 64*1024**2
     report={"status":"running","scope":__doc__.strip(),"checks":[],"free_before":shutil.disk_usage(ROOT).free,
             "reserve_bytes":reserve,"evidence_budget_bytes":MAX_BYTES}
@@ -668,7 +689,7 @@ def main():
             verify(sources,output,outcomes,report["checks"])
             report["checks"].append("Actual invalid ranges/streams/media/gain/fades/join modes rejected; collision and source aliases protected; pre/in-flight probe cancellation leaves no output")
         elif args.endpoint:
-            report["native_timeline"]=native_timeline(args.endpoint,sources,output)
+            report["native_timeline"]=native_timeline(args.endpoint,sources,output,capture=not args.no_captures)
         else:
             report["checks"].append("Synthetic fixtures generated only; application/core not executed")
         assert hashes=={name:digest(path) for name,path in sources.items()},"Source bytes changed"

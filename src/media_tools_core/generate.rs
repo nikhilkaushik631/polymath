@@ -15,6 +15,11 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
+#[path = "noise.rs"]
+mod noise;
+pub use noise::NoiseColor;
+use noise::NoiseSignal;
+
 pub const GENERATOR_SAMPLE_RATE: u32 = 48_000;
 const CHUNK_FRAMES: u64 = 4096;
 const MAX_BYTES: u64 = 64 * 1024 * 1024;
@@ -30,6 +35,7 @@ pub enum GeneratorKind {
     Dtmf,
     Sweep,
     Metronome,
+    Noise,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -52,6 +58,8 @@ pub struct GeneratorOptions {
     pub digits: String,
     pub duration_seconds: f64,
     pub volume_percent: u8,
+    pub noise_color: NoiseColor,
+    pub noise_seed: u64,
 }
 
 impl Default for GeneratorOptions {
@@ -67,6 +75,8 @@ impl Default for GeneratorOptions {
             digits: "555-0123".into(),
             duration_seconds: 10.0,
             volume_percent: 30,
+            noise_color: NoiseColor::White,
+            noise_seed: 1,
         }
     }
 }
@@ -147,6 +157,7 @@ pub fn generator_summary(
                 return Err("Tempo must be 30–260 BPM with 2–7 beats per bar.".into());
             }
         }
+        GeneratorKind::Noise => {}
         GeneratorKind::Dtmf => {
             if options.digits.is_empty()
                 || options.digits.len() > 1024
@@ -418,6 +429,15 @@ pub fn generate(request: &GenerateRequest, cancel: &AtomicBool) -> Result<Report
     } else {
         None
     };
+    let mut noise = if request.kind == GeneratorKind::Noise {
+        Some(NoiseSignal::new(
+            options.noise_color,
+            options.noise_seed,
+            cancel,
+        )?)
+    } else {
+        None
+    };
     let mut buffer = Vec::with_capacity(CHUNK_FRAMES as usize * actual.channels as usize * 2);
     let mut start = 0;
     while start < actual.frames {
@@ -453,6 +473,10 @@ pub fn generate(request: &GenerateRequest, cancel: &AtomicBool) -> Result<Report
                     let sample = dtmf_sample(frame, options.digits.as_bytes());
                     (sample, sample)
                 }
+                GeneratorKind::Noise => {
+                    let sample = noise.as_mut().map_or(0.0, NoiseSignal::sample) * ramp;
+                    (sample, sample)
+                }
                 GeneratorKind::Metronome => {
                     let sample = metronome_sample(frame, options.bpm, options.beats_per_bar);
                     (sample, sample)
@@ -478,6 +502,12 @@ pub fn generate(request: &GenerateRequest, cancel: &AtomicBool) -> Result<Report
     cancelled(cancel)?;
     publish(&staged, &output, cancel)?;
     let bit_rate = u64::from(GENERATOR_SAMPLE_RATE) * u64::from(actual.channels) * 16;
+    let mut tags = BTreeMap::new();
+    if request.kind == GeneratorKind::Noise {
+        tags.insert("noise_color".into(), format!("{:?}", options.noise_color));
+        tags.insert("noise_seed".into(), options.noise_seed.to_string());
+        tags.insert("nominal_rms_at_full_volume".into(), "0.16".into());
+    }
     let info = MediaInfo {
         path: output.clone(),
         size_bytes: actual.output_bytes,
@@ -512,7 +542,7 @@ pub fn generate(request: &GenerateRequest, cancel: &AtomicBool) -> Result<Report
             bits_per_raw_sample: Some(16),
             tags: BTreeMap::new(),
         }],
-        tags: BTreeMap::new(),
+        tags,
         metadata_truncated: false,
     };
     Ok(Report {
@@ -555,6 +585,29 @@ mod tests {
             "300-second 1 Hz square generated in {:?}",
             started.elapsed()
         );
+    }
+
+    #[test]
+    #[ignore = "bounded maximum-duration noise benchmark; run explicitly"]
+    fn generator_max_duration_noise_benchmark() {
+        let work = WorkDir::create(&std::env::temp_dir()).unwrap();
+        let request = GenerateRequest {
+            kind: GeneratorKind::Noise,
+            output: work.0.join("maximum-pink.wav"),
+            options: GeneratorOptions {
+                noise_color: NoiseColor::Pink,
+                duration_seconds: 300.0,
+                ..Default::default()
+            },
+            preview_seconds: None,
+        };
+        let started = Instant::now();
+        let report = generate(&request, &AtomicBool::new(false)).unwrap();
+        assert_eq!(report.info.duration, 300.0);
+        assert_eq!(report.info.size_bytes, 28_800_044);
+        assert_eq!(fs::metadata(&report.output).unwrap().len(), 28_800_044);
+        assert!(started.elapsed() < MAX_RENDER_TIME);
+        eprintln!("300-second pink noise generated in {:?}", started.elapsed());
     }
 
     #[test]

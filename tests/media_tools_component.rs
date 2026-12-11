@@ -141,6 +141,7 @@ mod independent_exchange {
                 "dtmf" => core::GeneratorKind::Dtmf,
                 "sweep" => core::GeneratorKind::Sweep,
                 "metronome" => core::GeneratorKind::Metronome,
+                "noise" => core::GeneratorKind::Noise,
                 _ => return Err("Unknown QA generator kind".into()),
             };
             let waveform = match value["waveform"].as_str().unwrap_or("sine") {
@@ -153,6 +154,13 @@ mod independent_exchange {
             let options = core::GeneratorOptions {
                 frequency_hz: lab_number(value, "frequency_hz", 440.0),
                 waveform,
+                noise_color: match value["noise_color"].as_str().unwrap_or("white") {
+                    "white" => core::NoiseColor::White,
+                    "pink" => core::NoiseColor::Pink,
+                    "brown" => core::NoiseColor::Brown,
+                    _ => return Err("Unknown QA noise color".into()),
+                },
+                noise_seed: value["noise_seed"].as_u64().unwrap_or(1),
                 beat_hz: lab_number(value, "beat_hz", 10.0),
                 sweep_start_hz: lab_number(value, "from_hz", 20.0),
                 sweep_end_hz: lab_number(value, "to_hz", 20000.0),
@@ -197,6 +205,49 @@ mod independent_exchange {
             .map(u32::try_from)
             .transpose()
             .map_err(|_| "QA stream index exceeds u32")?;
+        if matches!(
+            job["tool"].as_str(),
+            Some("reverse-audio" | "remove-silence")
+        ) {
+            let kind = if job["tool"].as_str() == Some("reverse-audio") {
+                core::FinishKind::Reverse
+            } else {
+                core::FinishKind::RemoveSilence
+            };
+            let wav_encoding = match job["wav_encoding"].as_str().unwrap_or("pcm16") {
+                "pcm16" => core::WavEncoding::Pcm16,
+                "pcm24" => core::WavEncoding::Pcm24,
+                "float32" => core::WavEncoding::Float32,
+                _ => return Err("Unknown QA WAV encoding".into()),
+            };
+            let value = &job["silence_options"];
+            let request = core::FinishRequest {
+                kind,
+                source,
+                output,
+                stream_index,
+                wav_encoding,
+                silence: core::SilenceOptions {
+                    threshold_dbfs: lab_number(value, "threshold_dbfs", -40.0),
+                    minimum_ms: value["minimum_ms"]
+                        .as_u64()
+                        .unwrap_or(250)
+                        .try_into()
+                        .map_err(|_| "QA quiet duration exceeds u32")?,
+                    padding_ms: value["padding_ms"]
+                        .as_u64()
+                        .unwrap_or(50)
+                        .try_into()
+                        .map_err(|_| "QA quiet padding exceeds u32")?,
+                },
+            };
+            let report = if action == "preview" {
+                core::finish_preview(&request, cancel)?
+            } else {
+                core::finish(&request, cancel)?
+            };
+            return serde_json::to_value(report).map_err(|e| e.to_string());
+        }
         if job["tool"].as_str() == Some("normalize-audio") {
             let wav_encoding = match job["wav_encoding"].as_str().unwrap_or("pcm16") {
                 "pcm16" => core::WavEncoding::Pcm16,
@@ -258,7 +309,13 @@ mod independent_exchange {
     fn execute(job: &Value, cancel: &AtomicBool) -> Result<Value, String> {
         if matches!(
             job["tool"].as_str(),
-            Some("generate-audio" | "normalize-audio" | "audio-spectrogram")
+            Some(
+                "generate-audio"
+                    | "normalize-audio"
+                    | "audio-spectrogram"
+                    | "reverse-audio"
+                    | "remove-silence"
+            )
         ) {
             return audio_lab_execute(job, cancel);
         }

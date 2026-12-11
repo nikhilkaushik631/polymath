@@ -263,12 +263,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--reserve-gib", type=int, choices=(2,3), default=3, help="Explicit reserve for bounded component tests; default3GiB")
     args = parser.parse_args()
+    reserve = args.reserve_gib * 1024**3
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     report = {"status": "running", "scope": __doc__.strip(), "checks": [], "free_before": shutil.disk_usage(ROOT).free}
+    report["reserve_bytes"] = reserve
     try:
-        assert report["free_before"] >= RESERVE + CAP, "3GiB compiler/component reserve plus96MiB evidence budget"
+        assert report["free_before"] >= reserve + CAP, "Configured reserve plus96MiB evidence budget"
         sources = fixtures(output / "sources")
         source_hashes = {name: helpers.digest(path) for name, path in sources.items()}
         plan = jobs(sources, output)
@@ -295,7 +298,7 @@ def main():
         assert sentinel_hashes == {str(path): helpers.digest(path) for path in sentinels}
         assert not [path for path in output.rglob("*") if path.is_dir() and path.name.startswith(".polymath")]
         assert sum(path.stat().st_size for path in output.rglob("*") if path.is_file()) <= CAP
-        assert shutil.disk_usage(ROOT).free >= RESERVE
+        assert shutil.disk_usage(ROOT).free >= reserve
         report.update(status="passed", jobs=len(plan), source_hashes=source_hashes)
         report["checks"].append("Invalid transforms/rates/routes/fades/PNG bounds rejected; collision/cancel/source alias protect bytes and retire staging")
     except Exception as error:

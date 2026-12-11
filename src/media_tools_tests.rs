@@ -114,10 +114,10 @@ pub(super) fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
     h.run_steps(3);
 }
 #[test]
-fn media_catalog_has_thirty_unique_native_cards_and_each_route_opens() {
+fn media_catalog_ids_are_unique_and_each_native_route_opens() {
     let mut h = fixture(1100.0, 780.0, false);
     let ids: std::collections::BTreeSet<_> = TOOLS.iter().map(|t| t.id).collect();
-    assert_eq!(ids.len(), 30);
+    assert_eq!(ids.len(), 33);
     for tool in TOOLS {
         h.get_by_role_and_label(Role::Button, tool.name)
             .scroll_to_me();
@@ -279,10 +279,14 @@ fn original_media_tool(tool: &&Tool) -> bool {
             | Kind::Dtmf
             | Kind::Sweep
             | Kind::Metronome
+            | Kind::Reverse
+            | Kind::RemoveSilence
+            | Kind::Noise
     )
 }
 #[test]
 fn all_media_forms_keep_actions_and_controls_reachable_in_both_profiles() {
+    assert_eq!(TOOLS.iter().filter(original_media_tool).count(), 23);
     for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
         let mut h = fixture(width, height, dark);
         h.ctx.set_zoom_factor(1.25);

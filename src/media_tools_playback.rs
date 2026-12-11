@@ -224,6 +224,14 @@ impl MediaPlayback {
             Ok(duration > PREVIEW_SECONDS)
         })
     }
+    pub fn start_finish(&mut self, mut request: core::FinishRequest) -> Result<(), String> {
+        self.start_render(move |output, cancel| {
+            request.output = output;
+            let report = core::finish_preview(&request, cancel)?;
+            // The core preview is already bounded after reversing or removing gaps.
+            Ok(report.info.duration >= PREVIEW_SECONDS)
+        })
+    }
     fn start_render(
         &mut self,
         render: impl FnOnce(PathBuf, &AtomicBool) -> Result<bool, String> + Send + 'static,

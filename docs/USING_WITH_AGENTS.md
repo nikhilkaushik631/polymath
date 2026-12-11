@@ -151,7 +151,7 @@ presence. Many exports require a new `.zip` destination; Current/Sheet use
 
 ### Audio lab automation
 
-`app.media_tools.list` declares `required_sources`: five generators use zero,
+`app.media_tools.list` declares `required_sources`: six generators use zero,
 join requires two, and other tools use one. Select a generator directly; do not
 fabricate or add an input file. Configure, then explicitly play or export.
 
@@ -166,12 +166,15 @@ fabricate or add an input file. Configure, then explicitly play or export.
 | `generator_bpm`, `generator_beats_per_bar` | Integer 30..260; integer 2..7 |
 | `generator_digits` | 1–1024 ASCII characters; non-keypad characters are pauses |
 | `generator_duration_seconds`, `generator_volume_percent` | 1..300 seconds; integer 1..100 percent |
+| `generator_noise_color`, `generator_noise_seed` | `white`/`pink`/`brown`; exact JSON unsigned 64-bit integer |
+| `silence_threshold_dbfs` | Whole dB, −80..−10 |
+| `silence_minimum_ms`, `silence_padding_ms` | Integer 10..10000 ms; integer 0..1000 ms |
 
 For `audio-spectrogram`, `thumbnail` starts actual spectral analysis rather than
 a video thumbnail. Poll `busy`, check errors and `spectrogram_preview`. Previews
 are tied to source and settings. `generator_summary` describes duration, frames,
-rate, channels and expected WAV bytes without creating a file. Export generators
-and normalization to a new `.wav`, spectrograms to a new `.png`. Playback is
+rate, channels and expected WAV bytes without creating a file. Export generators,
+normalization, reverse and silence removal to a new `.wav`, spectrograms to a new `.png`. Playback is
 explicit, Mac-only, bounded to 30 seconds, and cancelled through the same endpoint.
 No reference signal algorithm or physical listening acceptance is implied.
 

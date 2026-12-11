@@ -28,11 +28,15 @@ MAX_ARTIFACTS = 768 * 1024**2
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--bounded-storage", action="store_true", help="Component lane only: retain 2 GiB free, cap evidence at 256 MiB, require 384 MiB headroom; no full-app linking")
     parser.add_argument("--ui-only", action="store_true", help="Reuse prior independent output checks only when all engine inputs and libraries still match")
     parser.add_argument("--output-parent", type=Path, default=ROOT / "artifacts/media-tools-component")
     args = parser.parse_args()
+    reserve = 2 * 1024**3 if args.bounded_storage else RESERVE
+    evidence_cap = 256 * 1024**2 if args.bounded_storage else MAX_ARTIFACTS
+    headroom = (384 if args.bounded_storage else 512) * 1024**2
     sources = ["tests/media_tools_component.rs", "tests/media_tools_component.py", "tests/media_tools_smoke.py",
-               "tests/media_audio_oracle.py", "tests/media_video_oracle.py", "tests/media_audio_lab_oracle.py",
+               "tests/media_audio_oracle.py", "tests/media_video_oracle.py", "tests/media_audio_lab_oracle.py", "tests/media_audio_finish_oracle.py",
                "tests/image_tools_component.py", "src/external_tools.rs", "src/ui_kit.rs", "src/workspace.rs",
                "src/icons.rs", "src/icon_data.rs", "src/home_fonts.rs", "Cargo.toml", "Cargo.lock"]
     sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("media_tools*.rs"))
@@ -40,7 +44,8 @@ def main():
     args.output_parent.mkdir(parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix="run-", dir=args.output_parent)).resolve()
     report = {"scope": __doc__.strip(), "status": "running", "steps": [],
-              "sources": {name: sha(ROOT / name) for name in sources}, "free_before": shutil.disk_usage(ROOT).free}
+              "sources": {name: sha(ROOT / name) for name in sources}, "free_before": shutil.disk_usage(ROOT).free,
+              "storage_policy": {"reserve_bytes":reserve,"headroom_bytes":headroom,"max_artifact_bytes":evidence_cap,"scope":"Component binary and bounded synthetic fixtures only; no full-app build."}}
     binary = output / "media-component-tests"
     child = None
     deadline = time.monotonic() + 600
@@ -56,9 +61,9 @@ def main():
             while child.poll() is None:
                 if time.monotonic() > deadline:
                     raise RuntimeError("600-second component deadline reached")
-                if shutil.disk_usage(ROOT).free < RESERVE:
-                    raise RuntimeError("Stopped at the 3 GiB storage reserve")
-                if log_path.stat().st_size > 16 * 1024**2 or artifact_size(output) > MAX_ARTIFACTS:
+                if shutil.disk_usage(ROOT).free < reserve:
+                    raise RuntimeError(f"Stopped at the {reserve // 1024**3} GiB storage reserve")
+                if log_path.stat().st_size > 16 * 1024**2 or artifact_size(output) > evidence_cap:
                     raise RuntimeError("Stopped at the bounded evidence budget")
                 time.sleep(.2)
             record.update(exit_code=child.returncode, elapsed_seconds=round(time.monotonic()-start, 2), log_sha256=sha(log_path))
@@ -67,8 +72,8 @@ def main():
             raise RuntimeError(f"{label} failed; inspect {log_path}")
 
     try:
-        if report["free_before"] < RESERVE + 512 * 1024**2:
-            raise RuntimeError("Need 3 GiB reserve plus 512 MiB link headroom")
+        if report["free_before"] < reserve + headroom:
+            raise RuntimeError(f"Need {reserve // 1024**3} GiB reserve plus {headroom // 1024**2} MiB component link headroom")
         crates = ["egui", "eframe", "egui_extras", "egui_kittest", "egui_shadcn", "craft",
                   "polymath_mobile_ui", "rfd", "pollster", "image", "resvg", "getrandom", "rustix", "zip"]
         libraries = {name: latest(name) for name in crates}
@@ -78,13 +83,13 @@ def main():
             libraries[name] = matching_dependency(anchor, "lightcraft_engine", name)
         report["libraries"] = {name: {"path":str(path),"sha256":sha(path)} for name,path in libraries.items()}
         if args.ui_only:
-            receipt_path = ROOT / "docs/testing/audio-lab-validation.json"
+            receipt_path = ROOT / "docs/testing/audio-finish-validation.json"
             receipt = json.loads(receipt_path.read_text())
             prior_path = ROOT / receipt["component"]["artifact"] / "report.json"
             if sha(prior_path) != receipt["component"]["reportSha256"]:
                 raise RuntimeError("Prior engine receipt hash mismatch")
             prior = json.loads(prior_path.read_text())
-            required_steps = {"smoke", "audio-oracle", "video-oracle", "audio-lab-oracle", "generator-max-duration"}
+            required_steps = {"smoke", "audio-oracle", "video-oracle", "audio-lab-oracle", "audio-finish-oracle", "generator-max-duration", "noise-max-duration"}
             # A later layout-only receipt points back to the immutable full
             # output run; do not treat its skipped output steps as new passes.
             for _ in range(4):
@@ -101,7 +106,7 @@ def main():
             if not required_steps <= passed_steps:
                 raise RuntimeError("Prior independent output checks did not all pass")
             engine_sources = ["src/media_tools_core.rs", "src/external_tools.rs", "tests/media_tools_component.rs",
-                              "tests/media_tools_smoke.py", "tests/media_audio_oracle.py", "tests/media_video_oracle.py", "tests/media_audio_lab_oracle.py", "Cargo.toml", "Cargo.lock"]
+                              "tests/media_tools_smoke.py", "tests/media_audio_oracle.py", "tests/media_video_oracle.py", "tests/media_audio_lab_oracle.py", "tests/media_audio_finish_oracle.py", "Cargo.toml", "Cargo.lock"]
             engine_sources += sorted(str(p.relative_to(ROOT)) for p in (ROOT/"src/media_tools_core").glob("*.rs"))
             if any(name not in prior["sources"] for name in engine_sources):
                 raise RuntimeError("New engine sources require the full output-check lane")
@@ -115,7 +120,7 @@ def main():
             report["inherited_engine_evidence"] = {"receipt":str(receipt_path.relative_to(ROOT)), "receipt_snapshot":"engine-receipt.json",
                 "receipt_sha256":sha(receipt_path), "artifact":str(prior_path.relative_to(ROOT)),
                 "artifact_sha256":sha(prior_path), "matched_sources":expected,
-                "scope":"45 baseline,52 earlier audio,81 video,107 Audio lab cases and300-second generator benchmark reused by exact engine/dependency hashes; not rerun in this UI-only pass"}
+                "scope":"Earlier 285 Media output cases, new Audio finish cases and both 300-second generator benchmarks reused by exact engine/dependency hashes; not rerun in this UI-only pass"}
         command = ["rustc", "--edition=2024", "--test", "tests/media_tools_component.rs",
                    "-C", "debuginfo=0", "-C", "strip=debuginfo", "-L", f"dependency={TARGET/'deps'}"]
         for name,path in libraries.items():
@@ -139,11 +144,14 @@ def main():
         report["binary"] = {"bytes":binary.stat().st_size,"sha256":sha(binary)}
         run([str(binary),"media_tools","--test-threads=1","--nocapture"],"tests",env)
         if not args.ui_only:
+            reserve_args = ["--reserve-gib", str(reserve // 1024**3)]
             run([str(binary),"media_tools_core::generate::tests::generator_max_duration_square_benchmark","--exact","--ignored","--test-threads=1","--nocapture"],"generator-max-duration",env)
-            run([sys.executable,"tests/media_tools_smoke.py","--binary",str(binary),"--output",str(output/"smoke")],"smoke",env)
-            run([sys.executable,"tests/media_audio_oracle.py","--binary",str(binary),"--output",str(output/"audio-oracle")],"audio-oracle",env)
-            run([sys.executable,"tests/media_video_oracle.py","--binary",str(binary),"--output",str(output/"video-oracle")],"video-oracle",env)
-            run([sys.executable,"tests/media_audio_lab_oracle.py","--binary",str(binary),"--output",str(output/"audio-lab-oracle")],"audio-lab-oracle",env)
+            run([str(binary),"media_tools_core::generate::tests::generator_max_duration_noise_benchmark","--exact","--ignored","--test-threads=1","--nocapture"],"noise-max-duration",env)
+            run([sys.executable,"tests/media_tools_smoke.py","--binary",str(binary),"--output",str(output/"smoke")]+reserve_args,"smoke",env)
+            run([sys.executable,"tests/media_audio_oracle.py","--binary",str(binary),"--output",str(output/"audio-oracle")]+reserve_args,"audio-oracle",env)
+            run([sys.executable,"tests/media_video_oracle.py","--binary",str(binary),"--output",str(output/"video-oracle")]+reserve_args,"video-oracle",env)
+            run([sys.executable,"tests/media_audio_lab_oracle.py","--binary",str(binary),"--output",str(output/"audio-lab-oracle")]+reserve_args,"audio-lab-oracle",env)
+            run([sys.executable,"tests/media_audio_finish_oracle.py","--binary",str(binary),"--output",str(output/"audio-finish-oracle")]+reserve_args,"audio-finish-oracle",env)
         if args.capture:
             rows = []
             for profile in ("desktop-light", "narrow-dark"):
@@ -163,6 +171,15 @@ def main():
             if len(lab_names) != 80 or len(set(lab_names)) != 80 or lab_bytes > 8*1024**2:
                 raise RuntimeError("Audio lab capture coverage or storage budget mismatch")
             (output/"audio-lab-captures/audio-lab-manifest.json").write_text(json.dumps({"captures":lab_rows,"bytes":lab_bytes},indent=2)+"\n")
+            finish_rows = []
+            for profile in ("desktop-light", "narrow-dark"):
+                run([str(binary),"media_tools::audio_finish_tests::media_audio_finish_layout_captures","--exact","--ignored","--test-threads=1","--nocapture"],"audio-finish-captures-"+profile,{**env,"MEDIA_TOOL_CAPTURE_PROFILE":profile,"MEDIA_AUDIO_FINISH_CAPTURE_DIR":str(output/"audio-finish-captures")})
+                finish_rows.extend(json.loads((output/"audio-finish-captures"/f"audio-finish-manifest-{profile}.json").read_text())["captures"])
+            finish_names = [row["file"] for row in finish_rows]
+            finish_bytes = sum((output/"audio-finish-captures"/name).stat().st_size for name in finish_names)
+            if len(finish_names) != 38 or len(set(finish_names)) != 38 or finish_bytes > 5*1024**2:
+                raise RuntimeError("Audio finish capture coverage or storage budget mismatch")
+            (output/"audio-finish-captures/manifest.json").write_text(json.dumps({"captures":finish_rows,"bytes":finish_bytes},indent=2)+"\n")
         if report["sources"] != {name:sha(ROOT/name) for name in sources}:
             raise RuntimeError("Source changed during run; receipt is not current")
         report["status"] = "passed_pending_visual_review" if args.capture else "passed"
