@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "checks": [
+    {
+      "name": "hash-literal-copy",
+      "status": "passed",
+      "scope": null
+    },
+    {
+      "name": "file-hash-save-cancel",
+      "status": "passed",
+      "scope": null
+    },
+    {
+      "name": "file-hash-save-verified",
+      "status": "passed",
+      "scope": null
+    },
+    {
+      "name": "compare-exact-copy",
+      "status": "passed",
+      "scope": null
+    },
+    {
+      "name": "file-compare-save-cancel",
+      "status": "passed",
+      "scope": null
+    },
+    {
+      "name": "file-compare-save-verified",
+      "status": "passed",
+      "scope": null
+    },
+    {
+      "name": "compare-report-values",
+      "status": "passed",
+      "scope": null
+    }
+  ],
+  "attemptedTools": [
+    "file-hash",
+    "file-compare"
+  ],
+  "binarySha256": "626705aa0a9666ad61e350e8e0e7070ea62a1900298e8b251f669a384e0a09ec",
+  "helperSha256": "4884586f77edb5eec880a3bb664dab8cc6f94de7c7bfa1ce6ebe978cf9f33f02",
+  "activationHelperSha256": "edc97311fa149d99d8d0e725f5ce69696ad79a727a8389ab7cc818ad10abf165",
+  "selection": "hash,compare",
+  "limitations": [
+    "Empty route selection and bounded inspect only through API; no path injection, run, import, export or fake drop API.",
+    "Synthetic fixture allocated disk blocks stay <=2 MiB; a >512 MiB logical sparse file tests only bounded hex windows.",
+    "Native file pickers, actions and file-list paste use owned foreground/window guards; unfamiliar panels abort.",
+    "File-list clipboard uses one owned Finder-compatible file URL; all prior item/type data remains in RAM and is restored only while still owned.",
+    "Drop is separately requested and interactive; no Finder window control or cross-process drag guard weakening.",
+    "A filter-worker failure cannot be safely forced through public native UI. Exact Retry filter transitions remain component tests unless an actual native failure occurs.",
+    "Native source/options AX label availability is checked, never inferred from guessed offsets.",
+    "No physical multi-gigabyte transfer, race/fault injection, exhaustive archive compatibility, Android or Windows acceptance."
+  ],
+  "harness": "file-workspaces-native",
+  "harnessSha256": "459a04c77a48874d0444e94899466da292d75959821389d5832b24fb69e7ca06",
+  "sharedGuardSha256": "199071f5bf4381a1e12cee33f406071f667f13f4b726d19e3ec5b356fbe65f75",
+  "timeoutSeconds": 180,
+  "requestedScopes": "hash,compare",
+  "idleAcknowledged": true,
+  "syntheticSources": [
+    {
+      "name": "a.bin",
+      "bytes": 3,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "name": "b.bin",
+      "bytes": 3,
+      "sha256": "a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9"
+    },
+    {
+      "name": "tree",
+      "files": 2,
+      "logicalBytes": 8,
+      "emptyDirectories": 1
+    }
+  ],
+  "signatureVerified": true,
+  "systemFontPolicy": "Normal native fallback enabled; no font opt-out override",
+  "clipboardChecks": [
+    {
+      "name": "hash-literal-copy",
+      "matchesSynthetic": true,
+      "restored": true
+    },
+    {
+      "name": "compare-exact-copy",
+      "matchesSynthetic": true,
+      "restored": true
+    }
+  ],
+  "fullReport": {
+    "path": "artifacts/file-tools-native/run-9uldgyff/report.json",
+    "sha256": "b9535e8022380c766a9d0e3e61b8954a13f6ea4a8be12310c4b48a71f4b21175"
+  },
+  "exports": [
+    {
+      "tool": "file-hash",
+      "bytes": 72,
+      "sha256": "21d892f2a8d939b02c2d26b1d1c3a91a14af2ced9dd52ae1146ca66e15ab7b23",
+      "filename": "SHA256SUMS"
+    },
+    {
+      "tool": "file-compare",
+      "bytes": 368,
+      "sha256": "613062b270f6a32cb9608906689b3014524afdc3d76f2c2d7fc43ed2d9addd8f",
+      "filename": "comparison.json"
+    }
+  ],
+  "priorAttempt": {
+    "path": "artifacts/file-tools-native/run-16jwvyou/report.json",
+    "sha256": "50b786d55468b561eba86acdab636b266cb107c94403fc366a246a7664a17b2c",
+    "status": "failed-before-input",
+    "reason": "Add files matched both actual button and help prose; exact-label matching corrected the harness without changing the application."
+  },
+  "pendingScopes": [
+    "size",
+    "folder",
+    "hex",
+    "zip",
+    "paste",
+    "retention",
+    "drop"
+  ],
+  "sourcePolicy": "Private synthetic file fixtures only; no user documents or external resources. Full historical report inherited generic formatter policy; metadata corrected for future runs."
+}

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-12",
-  "status": "core-host-visual-signed-runtime-passed-native-and-release-pending",
-  "scope": "Six Mac file workspaces: production core, retained-file host, full-app UI,48 reviewed captures and1206 signed-runtime cases passed. Native OS dialogs/clipboard and release delivery remain pending.",
+  "status": "core-host-visual-signed-runtime-passed-native-partial-release-pending",
+  "scope": "Six Mac file workspaces: core, host UI, 48 reviewed captures and 1206 signed-runtime cases passed. Native Hash and Compare Copy/Save/cancellation passed; remaining native scopes and release delivery pending.",
   "productionCrate": "crates/local-file-tools",
   "package": "polymath-file-tools",
   "vendor": "vendor/zip-bounded",
@@ -129,6 +129,23 @@
       "runtimeReceipt": "artifacts/file-controller-verification/runtime-final/run-io1z_277/report.json",
       "runtimePassed": 1206,
       "registeredTools": 278
+    },
+    {
+      "name": "native Hash and Compare pickers, Copy, Save and cancellation",
+      "status": "passed",
+      "checks": 7,
+      "receipt": "docs/testing/file-tools-receipts/native-hash-compare.json",
+      "binarySha256": "626705aa0a9666ad61e350e8e0e7070ea62a1900298e8b251f669a384e0a09ec",
+      "pendingScopes": [
+        "size",
+        "folder",
+        "hex",
+        "zip",
+        "paste",
+        "retention",
+        "drop"
+      ],
+      "limitation": "Does not establish ZIP reopen, folder analysis, large-file hex, file-list paste, navigation retention or drag acceptance."
     }
   ],
   "fixtures": [

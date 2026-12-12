@@ -1,6 +1,6 @@
 # File workspaces
 
-The six Files-category routes now use the production `polymath-file-tools` crate in `crates/local-file-tools`. Production testing passed 29 file-core tests and 351 shared local-tool tests; app integration compilation and 67 focused app file-tool tests also passed. Earlier isolated checks covered 88 independent file fixtures, 37 inline API checks and eight guarded hostile-ZIP cases. The work remains a source candidate: five production-chrome interaction tests and 48 reviewed captures pass; all 1,206 signed-runtime cases pass. Native OS interactions and release acceptance remain pending. The accepted-tool count remains 202.
+The six Files-category routes now use the production `polymath-file-tools` crate in `crates/local-file-tools`. Production testing passed 29 file-core tests and 351 shared local-tool tests; app integration compilation and 67 focused app file-tool tests also passed. Earlier isolated checks covered 88 independent file fixtures, 37 inline API checks and eight guarded hostile-ZIP cases. The work remains a source candidate: five production-chrome interaction tests and 48 reviewed captures pass; all 1,206 signed-runtime cases pass. Native Hash and Compare file selection, Copy, Save and cancellation passed seven checks with independent saved-byte verification. Remaining native scopes and release acceptance are pending. The accepted-tool count remains 202.
 
 | Workspace | Core behavior |
 |---|---|

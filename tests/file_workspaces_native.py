@@ -143,7 +143,8 @@ class FileRun(MarkupRun):
         self.exports = self.output / "exports"
         self.exports.mkdir(mode=0o700)
         self.report.update(harness="file-workspaces-native", harnessSha256=digest(Path(__file__).resolve()),
-                           requestedScopes=args.only, idleAcknowledged=args.ack_idle)
+                           requestedScopes=args.only, idleAcknowledged=args.ack_idle,
+                           sourcePolicy="Private synthetic file fixtures only; no user documents or external resources")
         self.report["limitations"] = [
             "Empty route selection and bounded inspect only through API; no path injection, run, import, export or fake drop API.",
             "Synthetic fixture allocated disk blocks stay <=2 MiB; a >512 MiB logical sparse file tests only bounded hex windows.",
@@ -238,7 +239,9 @@ class FileRun(MarkupRun):
         self.mark(name)
 
     def open_picker(self, label, folder=False):
-        self.click(label)
+        # Empty-state prose also mentions Add files. Match the complete button
+        # label so explanatory text can never become a candidate click target.
+        self.click(label, exact=True)
         allowed = ("Open", "Choose") if folder else ("Open",)
         def recognized():
             actions = [action for action in allowed if self.ax.panel(action)]

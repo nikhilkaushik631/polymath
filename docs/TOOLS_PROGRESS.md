@@ -2,6 +2,8 @@
 
 ## Scope and status
 
+Native File Hash and File Compare passed seven scoped Copy/Save/cancellation checks on the signed candidate; [receipt](testing/file-tools-receipts/native-hash-compare.json). Folder, Hex, ZIP, file-list paste and retention checks remain pending.
+
 Six [file workspaces](FILE_WORKSPACES.md) bring the source registry to **278 Utilities**, with **1,206 bounded positive cases in 29 catalogues**. Production file-core/shared-tool tests passed (29 + 351), app integration compiled and 67 focused app tests passed. The narrow Hash scroll defect and reset-cleanup race are corrected. Five full-app workspace tests, eight dashboard tests, 48 reviewed captures and all 1,206 signed-runtime cases pass. Native OS workflow and release acceptance remain pending. The signed development candidate contains **278 tools**; the accepted baseline stays **202/548**. See [file validation](testing/file-tools-validation.json).
 
 Five preceding [time workspaces](TIME_WORKSPACES.md) brought the source registry to
@@ -965,7 +967,7 @@ not packaged-platform test results.
 | Batch Image Processor<br>`batch-images` | Images | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Batch image export/compression exists; ZIP-packaged results and unified resize/convert queue need new wrapper. |
 | Batch Rename<br>`batch-rename` | Files | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/manage.rs); Photo library rename exists; general file-pattern rename with ZIP download/new-copy semantics not implemented. |
 | Duplicate File Finder<br>`duplicate-files` | Files | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/similar.rs); Photo duplicate/similarity machinery may help, but arbitrary-file exact content-hash duplicate finder not established. |
-| File Compare<br>`file-compare` | Files | source candidate; native OS verification pending | Streaming full-byte comparison, first offset, differing count and both SHA-256 digests. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
+| File Compare<br>`file-compare` | Files | source candidate; scoped native checks passed; release pending | Streaming full-byte comparison, first offset, differing count and both SHA-256 digests. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
 | File Inspector<br>`file-inspector` | Files | existing capability / unverified | [Mapped source](../src/workspace.rs); Per-format detection/inspection exists, not arbitrary-file magic/hex inspector or broad content-based type utility. |
 | File Size Analyzer<br>`file-size-analyzer` | Files | source candidate; native OS verification pending | Metadata-only logical totals, largest files and type/folder grouping. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
 | File Type Detector<br>`file-type-detector` | Files | existing capability / unverified | [Mapped source](../src/workspace.rs); Per-format detection/inspection exists, not arbitrary-file magic/hex inspector or broad content-based type utility. |

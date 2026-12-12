@@ -1,6 +1,6 @@
 # Native file workspace acceptance plan
 
-`tests/file_workspaces_native.py` is prepared source, not an acceptance result. It imports the existing owned-process, foreground, stable-control, English file-panel, RAM-only clipboard, and private control-bridge guards. No app launch, screenshot, clipboard change or native input was performed while preparing this harness. AST parsing and `--help` are the preparation checks.
+`tests/file_workspaces_native.py` has passed the Hash and Compare scopes against the signed candidate; [seven-check receipt](file-tools-receipts/native-hash-compare.json). Other scopes remain pending. It imports the existing owned-process, foreground, stable-control, English file-panel, RAM-only clipboard, and private control-bridge guards. No app launch, screenshot, clipboard change or native input was performed while preparing this harness. AST parsing and `--help` are the preparation checks.
 
 Run only after a signed candidate exists and the user gives fresh idle-Mac availability. `--ack-idle` records that operator confirmation; it cannot supply permission by itself. The script verifies the existing executable's signature and SHA, launches only that owned candidate with a private loopback control endpoint, and stops on a focus/window-ownership change or unknown dialog. It does not build or change global settings.
 
@@ -24,7 +24,7 @@ Example after availability and candidate review:
 
 ```sh
 python3 tests/file_workspaces_native.py \
-  --binary dist/Polymath.app \
+  --binary dist/Polymath.app/Contents/MacOS/polymath \
   --only hash --timeout 600 --ack-idle
 ```
 
@@ -40,7 +40,7 @@ The file-list clipboard helper snapshots all available data before mutation (32 
 
 ## Review notes and honest limits
 
-- The source is unexecuted. In particular, owned AX editor labels, Open-versus-Choose folder panels and the AppKit collision sheet require actual candidate verification; there are no guessed editor or screen coordinates.
+- Hash and Compare native pickers, clipboard restoration, Save cancellation and exact output bytes passed. Folder panels, other AX editor labels and the AppKit collision sheet still require candidate verification; there are no guessed coordinates.
 - Existing native input guards cannot safely automate a drag starting in Finder and ending in Polymath. The separate interactive drop scope preserves that boundary. A future automatic drag needs a dedicated test-owned drag source and a reviewed two-window input guard.
 - A genuine display-filter worker failure has no safe deterministic public UI trigger. The harness clicks Retry filter only if a real failure occurs and marks recovery only after the expected rows return. Otherwise it does **not** claim native Retry coverage. `failed_filter_preserves_data_requires_retry_and_rejects_obsolete_errors` provides deterministic component coverage. No fake worker failure is injected through the API.
 - The sparse test establishes accepted logical size and exact bounded navigation/export, not sustained physical gigabyte throughput. The sparse path is removed on completion; its allocation evidence stays in the report.

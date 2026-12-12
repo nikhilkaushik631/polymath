@@ -203,8 +203,8 @@
     },
     {
       "path": "tests/file_workspaces_native.py",
-      "bytes": 37293,
-      "sha256": "538c7c8cf52bdc4e4a75dbd4fc413a4fbf77ac5ec4b3f763a50960f1aa8bd283"
+      "bytes": 37584,
+      "sha256": "d9eac16dafdcd20fa913356bec9c59a596eea70dd9f7a51be557070d02bf0f32"
     },
     {
       "path": "tests/utilities_catalogue_smoke.py",
