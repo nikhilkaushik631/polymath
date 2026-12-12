@@ -1,0 +1,115 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "full inventory and descriptions",
+      "result": {
+        "pass": true,
+        "categories": 12
+      }
+    },
+    {
+      "name": "keep reject and focused control",
+      "result": {
+        "pass": true
+      }
+    },
+    {
+      "name": "decisions survive reload",
+      "result": {
+        "pass": true
+      }
+    },
+    {
+      "name": "category and search filters",
+      "result": {
+        "pass": true,
+        "pdfCount": 61,
+        "matches": [
+          "pdf-interleave",
+          "pdf-merge"
+        ]
+      }
+    },
+    {
+      "name": "bulk cancel apply and undo",
+      "result": {
+        "pass": true,
+        "changed": 62
+      }
+    },
+    {
+      "name": "JSON CSV export and JSON import",
+      "result": {
+        "pass": true,
+        "jsonRows": 548,
+        "csvRows": 549
+      }
+    },
+    {
+      "name": "reject invalid import without changing choices",
+      "result": {
+        "pass": true
+      }
+    },
+    {
+      "name": "empty state and recovery",
+      "result": {
+        "pass": true
+      }
+    },
+    {
+      "name": "desktop-light no overflow",
+      "result": {
+        "pass": true,
+        "width": 1440,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "mobile-light no overflow",
+      "result": {
+        "pass": true,
+        "width": 375,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "mobile-dark no overflow",
+      "result": {
+        "pass": true,
+        "width": 375,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "desktop-dark no overflow",
+      "result": {
+        "pass": true,
+        "width": 1440,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "readable reference has all explanations",
+      "result": {
+        "pass": true
+      }
+    }
+  ],
+  "captures": [
+    "desktop-light.jpg",
+    "mobile-light.jpg",
+    "mobile-dark.jpg",
+    "desktop-dark.jpg"
+  ],
+  "date": "2026-12-12",
+  "evidence": "artifacts/tool-review-web-final/",
+  "files": {
+    "index.html": "9cb27cab967317d5afc86361aa84d0109626e0dc5db3547f41c80933e3edbaf1",
+    "style.css": "11a92cc7ed532c8aa56b3ae48bad05b14640414d4db03c6374f3463a0a7dcbd5",
+    "app.js": "7e78f379be5926267e81cc4bed8bac174d667b99fd4460859f47d22bcfa922eb",
+    "catalogue.js": "a876b08dababb7478f1049d1f4ad379c9b998e13f11d3f7f741c93c7f02235f8",
+    "all-tools.html": "06156d6d07487c774b9ef0b011317624a17f5443177e69e3bcedee2efa8c11c6"
+  }
+}

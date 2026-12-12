@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Tool Review · Polymath</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="catalogue.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to tools</a>
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="Polymath tool review"><span class="brand-mark" aria-hidden="true">P</span>Polymath<span class="brand-divider"></span><span class="brand-context">Tool review</span></a>
+    <div class="header-actions"><button id="theme-toggle" aria-label="Switch color theme">Appearance</button><label class="button import-button" for="import-file">Import choices<input id="import-file" type="file" accept=".json,application/json" class="visually-hidden"></label><button id="export-json" class="primary">Export choices <span aria-hidden="true">↗</span></button></div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Tool categories">
+      <div class="sidebar-heading">Your tool library</div>
+      <nav id="categories" aria-label="Categories"></nav>
+      <div class="review-progress">
+        <div class="progress-heading">Review progress <span aria-hidden="true">✓</span></div>
+        <progress id="progress" value="0" max="548" aria-label="Tools reviewed"></progress>
+        <p id="progress-label">0 of 548 reviewed</p>
+        <p class="quiet">Choose what you want in Polymath. You can change any decision.</p>
+      </div>
+      <div class="sidebar-foot"><span class="local-dot" aria-hidden="true"></span><span id="storage-status">Choices saved in this browser</span></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="page-heading"><div><div class="section-kicker">Make it yours</div><h1>Choose your tools.</h1><p>Keep the useful. Reject the rest. Shape your Polymath library.</p></div><a class="catalogue-note" href="all-tools.html">Full catalogue<span>548 tools, explained</span></a></div>
+      <div class="summary-row"><div id="summary" aria-label="Decision summary"></div><button id="undo" disabled>Undo last change</button></div>
+      <section class="directory" aria-label="Review tools">
+        <div class="filters">
+          <label class="search-label" for="search"><span class="visually-hidden">Search all tools</span><span class="search-symbol" aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search tools by name or category…" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+          <label class="select-label">Decision<select id="status-filter"><option value="all">All decisions</option><option value="pending">To review</option><option value="keep">Keep</option><option value="reject">Reject</option></select></label>
+          <label class="select-label">Sort by<select id="sort"><option value="name">Name A–Z</option><option value="category">Category</option></select></label>
+        </div>
+        <div class="directory-heading"><div><h2 id="section-title">All tools</h2><span id="result-count"></span></div><button id="clear-filters">Clear filters</button></div>
+        <div class="bulk-actions"><span>For the matching tools:</span><button id="keep-visible">Keep all matching</button><button id="reject-visible">Reject all matching</button></div>
+        <div id="tools" class="tool-grid"></div>
+      </section>
+      <footer class="main-footer"><p>This is a selection board. Your choices do not install or remove tools.</p><button id="export-csv">Download as CSV</button></footer>
+    </main>
+  </div>
+  <div id="announcement" class="announcement" role="status" aria-live="polite"></div>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description"><h2 id="confirm-title">Apply to matching tools?</h2><p id="confirm-description"></p><div class="dialog-actions"><button id="confirm-cancel">Cancel</button><button id="confirm-apply" class="primary">Apply choices</button></div></dialog>
+  <noscript><p class="no-script">Enable JavaScript to review the tool catalogue. No account or internet connection is required.</p></noscript>
+</body>
+</html>
