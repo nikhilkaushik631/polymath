@@ -8,7 +8,7 @@ use std::{
 static CHILD_IN_USE: AtomicBool = AtomicBool::new(false);
 pub const MAX_QUEUE_WAIT: Duration = Duration::from_secs(65);
 const POLL_INTERVAL: Duration = Duration::from_millis(5);
-pub(crate) struct ChildPermit<'a>(&'a AtomicBool);
+pub struct ChildPermit<'a>(&'a AtomicBool);
 impl Drop for ChildPermit<'_> {
     fn drop(&mut self) {
         self.0.store(false, Ordering::Release);
@@ -97,4 +97,9 @@ mod tests {
         drop(first);
         assert!(acquire(&occupied, &|| false, Duration::ZERO).is_ok());
     }
+}
+
+/// Shared SVG/icon/native-text child slot. Do not hold while calling a supervisor that acquires it.
+pub fn acquire_render_slot(cancel: &dyn Fn() -> bool) -> Result<ChildPermit<'static>> {
+    acquire_process(cancel)
 }

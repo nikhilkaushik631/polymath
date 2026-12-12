@@ -10166,6 +10166,8 @@ dependencies = [
  "polymath-android-platform",
  "polymath-asset-tools",
  "polymath-file-tools",
+ "polymath-icon-host",
+ "polymath-icon-tools",
  "polymath-local-tools",
  "polymath-macos-reopen",
  "polymath-mobile-ui",
@@ -10183,6 +10185,7 @@ dependencies = [
  "serde_json",
  "symphonia",
  "tempfile",
+ "unicode-segmentation",
  "url",
  "wordcraft-doc",
  "wordcraft-engine",
@@ -10224,6 +10227,31 @@ dependencies = [
  "serde_json",
  "sha1 0.10.7",
  "sha2 0.10.9",
+ "zip 3.0.0-polymath.1",
+]
+
+[[package]]
+name = "polymath-icon-host"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "polymath-icon-tools",
+ "polymath-svg-host",
+ "polymath-svg-tools",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "polymath-icon-tools"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "image",
+ "serde",
+ "serde_json",
+ "unicode-segmentation",
  "zip 3.0.0-polymath.1",
 ]
 

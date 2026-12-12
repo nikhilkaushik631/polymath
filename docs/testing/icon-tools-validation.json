@@ -1,0 +1,109 @@
+{
+  "status": "source-integration-in-progress",
+  "sourceRegistryCount": 291,
+  "acceptedBaseline": 202,
+  "catalogue": {
+    "catalogues": 33,
+    "positiveCases": 1308,
+    "uniqueIds": 291,
+    "schemaValidation": "passed",
+    "current291ToolAppRuntime": "pending"
+  },
+  "verification": {
+    "coreTests": 15,
+    "workerTests": 11,
+    "independentCheckerTests": 36,
+    "independentImageDecoderCases": 32,
+    "isolatedHostApiCases": 33,
+    "independentExportCases": 7,
+    "finalHelperSmoke": "passed",
+    "finalGlyphPairsIndividuallyReviewed": 8,
+    "newPopupAndDashboardRegressions": "Color-popup/overlay component regression passed; combined-host/dashboard tests compile, execution pending.",
+    "combinedAppAndTestTargets": "final locked offline compile check passed; combined-host/dashboard tests not executed",
+    "controllerTests": 27,
+    "sharedUtilitiesUnitTests": 358,
+    "catalogueIntegrationTests": 3,
+    "avifAdapterCases": 10,
+    "productionComponentCapturesIndividuallyReviewed": 4,
+    "committedAvifAdapterRegressionTests": 3
+  },
+  "evidence": [
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-core.json",
+      "sha256": "acfd0772ba5c0c8d8b01b1a49aad096407a8489f997df5a4b4e1f396776c20cb"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-host-fixed.json",
+      "sha256": "b2f30ba5f9a3c0b9dc7e214f346ae180febae3309e3d0174ce85c9b58bbf88fd"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-controller.json",
+      "sha256": "38462623c2d903ce6bc9336edaf884c7be84746af31f8f07f8ce1a103b69b301"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-publication.json",
+      "sha256": "07813ed84785eeec47467436f52d43d16adc9cb101117f2bdcf08b5f36aff925"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-exports/../production-export-check.json",
+      "sha256": "9c6e170ab7ec5268919d9812ad26fe81fafafff427efdd91b5ce01123149b76f"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/decoder/report-production.json",
+      "sha256": "2a1d8bc6b8285c3ae99be81077ef2ac300bbae053fb0c2c2efa7ca29d005b5ca"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/host-api/report-first.json",
+      "sha256": "d3c6b4f7bf80c7b610e8cd9923dc523d5682ff2d8178238a8c6b885e6573e5db"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/native-text-resolution/signed-helper-smoke.json",
+      "sha256": "9c90aed9fa4c6644e670af59fe0b5691facbb655690d756681a05f66583af578"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/emoji-pairs-resolution/root-visual-review.json",
+      "sha256": "33ebfec414b083f710fd4ee1fbd4435d9ae24366d1ceb1594dbfad60da179a3f"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/notices-known-gap/report.json",
+      "sha256": "c13d6eaa3fc28549dd393c134ed71d4af2ef21fe394cc6ccbbcee0fefdb31cf3"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-combined-check-fixed.json",
+      "sha256": "28a671bf6c1ff5e1fa6967ab45e9ba848ae2d8b43fd1b68581464e070ee105be"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-popup-fonts.json",
+      "sha256": "d7a84ca5d22365eb90cf68c8264603f73f3d07bba95612d53bb8f87c352061e7"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-registry-tests.json",
+      "sha256": "3b713b3871de4e56628b5f5f357cfca9b904bb15bcb4f0fcb09faec7ec45d386"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/avif/report-error-class-fixed.json",
+      "sha256": "88043e21916343be12326379a2078139b05e14ee038d5352be5c160097227a76"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/ui-production-final/root-visual-review.json",
+      "sha256": "a0a524a3da90de101c9dcb7c63431f26516adf85426314638e3ce169588d0284"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-final-combined-check.json",
+      "sha256": "bb68f7a3562f9ec1ef68d60cb8b468530de0289d60fd62bbe3562937b86de6fa"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/production-icon-avif-committed-regression.json",
+      "sha256": "a70023a91aab05722a0de96ee07e2e8bbc8e4b9d6238e7a4f2ecf7799314346e"
+    }
+  ],
+  "remaining": [
+    "Combined-host and dashboard regression execution",
+    "Whole-app291-tool catalogue runtime",
+    "Native Open/Paste/Copy/Save/Cancel/reopen checks",
+    "Signed app/DMG release validation and security audit"
+  ],
+  "storage": "Obsolete task test executables, app-test objects and superseded own app/prototype libraries retired. Current287 executable/library and shared engine/dependency cache retained. Approximately3.4GiB free; whole-app build reserve remains6GiB.",
+  "licenseAudit": "Exact upstream declarations/notices collected; known missing simd_helpers full license text remains disclosed. No compliance certification.",
+  "formatting": "All41 changed/new Rust files pass targeted rustfmt; shell/Python syntax and git diff whitespace checks pass."
+}

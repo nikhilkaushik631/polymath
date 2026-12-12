@@ -85,6 +85,8 @@ mod theme_button;
 mod ui_kit;
 mod utilities;
 mod utilities_design_preview;
+#[cfg(target_os = "macos")]
+mod utilities_icons_decoder;
 #[cfg(not(target_os = "android"))]
 mod utilities_regex_worker;
 mod video_editor;
@@ -223,7 +225,7 @@ impl Polymath {
         macos_window::show_later();
     }
 
-    fn time_shortcuts_allowed(&self, ctx: &egui::Context) -> bool {
+    fn utilities_interaction_allowed(&self, ctx: &egui::Context) -> bool {
         self.active == Workspace::Utilities
             && ctx.viewport_id() == egui::ViewportId::ROOT
             && ctx.input(|input| input.viewport().focused.unwrap_or(false))
@@ -237,8 +239,11 @@ impl Polymath {
             && !self.recording_reader_shortcut
             && !self.clipboard_history.recording_shortcut
             && !self.clipboard_history.recording_read_aloud_shortcut
-            && !egui::Popup::is_any_open(ctx)
             && !ctx.memory(|memory| memory.top_modal_layer().is_some())
+    }
+
+    fn time_shortcuts_allowed(&self, ctx: &egui::Context) -> bool {
+        self.utilities_interaction_allowed(ctx) && !egui::Popup::is_any_open(ctx)
     }
 
     fn reader_narration_available(&self) -> bool {
@@ -1720,6 +1725,10 @@ impl eframe::App for Polymath {
             self.active == Workspace::Utilities,
             self.time_shortcuts_allowed(ctx),
         );
+        self.utilities.set_icon_host_state(
+            self.active == Workspace::Utilities,
+            self.utilities_interaction_allowed(ctx),
+        );
         self.utilities.tick(ctx);
         #[cfg(not(target_os = "android"))]
         self.image_tools.tick(ctx);
@@ -2108,6 +2117,8 @@ impl eframe::App for Polymath {
                 Workspace::Utilities => {
                     self.utilities
                         .set_time_host_state(true, self.time_shortcuts_allowed(ui.ctx()));
+                    self.utilities
+                        .set_icon_host_state(true, self.utilities_interaction_allowed(ui.ctx()));
                     self.utilities
                         .show(ui, frame, self.dark, self.mobile.enabled);
                     #[cfg(not(target_os = "android"))]
@@ -2544,6 +2555,20 @@ pub fn run_desktop() -> eframe::Result {
     if std::env::args().nth(1).as_deref() == Some(polymath_svg_host::WORKER_FLAG) {
         if std::env::args().count() != 2
             || polymath_svg_host::serve(std::io::stdin().lock(), std::io::stdout().lock()).is_err()
+        {
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+    #[cfg(target_os = "macos")]
+    if std::env::args().nth(1).as_deref() == Some(polymath_icon_host::WORKER_FLAG) {
+        if std::env::args().count() != 2
+            || polymath_icon_host::serve_with_decoder(
+                std::io::stdin().lock(),
+                std::io::stdout().lock(),
+                Some(&utilities_icons_decoder::decode_avif),
+            )
+            .is_err()
         {
             std::process::exit(1);
         }

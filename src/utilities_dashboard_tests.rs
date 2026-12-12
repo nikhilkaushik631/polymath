@@ -74,6 +74,7 @@ fn dashboard_categories_are_real_and_launch_the_selected_tool() {
             "Developer",
             "Calculators",
             "Design",
+            "Images",
             "Security",
             "Business"
         ]
@@ -81,7 +82,15 @@ fn dashboard_categories_are_real_and_launch_the_selected_tool() {
         .collect()
     );
     for category in &categories {
-        visible_control(&mut harness, Role::Button, category);
+        visible_control(
+            &mut harness,
+            Role::Button,
+            if *category == "Images" {
+                "Image tools"
+            } else {
+                category
+            },
+        );
     }
     click_dashboard_button(&mut harness, "Text");
     assert_eq!(harness.state().utilities.category, "Text");
@@ -111,6 +120,7 @@ fn dashboard_desktop_uses_one_navigation_and_keeps_categories_near_search() {
                 "Recently used",
                 "PDF Tools",
                 "Images",
+                "Image tools",
                 if cfg!(target_os = "android") {
                     "Video"
                 } else {
@@ -352,6 +362,7 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
             "Developer",
             "Calculators",
             "Design",
+            "Images",
             "Security",
             "Business",
         ] {
@@ -378,10 +389,19 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
             "Developer",
             "Calculators",
             "Design",
+            "Images",
             "Security",
             "Business",
         ] {
-            visible_control(&mut harness, Role::Button, category);
+            visible_control(
+                &mut harness,
+                Role::Button,
+                if category == "Images" {
+                    "Image tools"
+                } else {
+                    category
+                },
+            );
         }
         let name = core::find("uppercase").unwrap().name;
         visible_control(&mut harness, Role::Button, name);
@@ -396,7 +416,7 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
 }
 
 #[test]
-#[ignore = "Bounded GPU review of overview and eight categories; inspect retained images"]
+#[ignore = "Bounded GPU review of overview and nine categories; inspect retained images"]
 fn rendered_utilities_workspace_categories() {
     use std::{path::PathBuf, time::Instant};
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -446,6 +466,7 @@ fn rendered_utilities_workspace_categories() {
             "Developer",
             "Calculators",
             "Design",
+            "Images",
             "Security",
             "Business",
         ] {
@@ -479,9 +500,109 @@ fn rendered_utilities_workspace_categories() {
             captures.push(serde_json::json!({"file":name,"sha256":hash(&path),"bytes":bytes,"profile":profile,"category":category,"human_review":"pending"}));
         }
     }
+    assert_eq!(
+        captures.len(),
+        20,
+        "overview plus nine categories in two profiles"
+    );
     std::fs::write(out.join("manifest.json"), serde_json::to_vec_pretty(&serde_json::json!({
         "status":"rendered_pending_human_review", "captures":captures,"bytes":total,
         "source_sha256":hash(&root.join("src/utilities_dashboard.rs")),
         "scope":"Overview and first visible category tools at 125%; headless GPU, no native OS input or every card/scroll position."
     })).unwrap()).unwrap();
+}
+
+#[test]
+fn image_category_is_distinct_from_images_workspace_and_contains_all_four_icon_tools() {
+    let mut h = fixture(1100.0, 780.0, false, false);
+    click_dashboard_button(&mut h, "Image tools");
+    assert_eq!(h.state().utilities.category, "Images");
+    assert!(h.state().utilities.selected.is_none());
+    assert!(h.state().utilities.requested_workspace.is_none());
+    let ids: BTreeSet<_> = core::tools()
+        .filter(|tool| tool.category == "Images")
+        .map(|tool| tool.id)
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "favicon-generator",
+            "image-to-ico",
+            "text-favicon",
+            "app-icon-generator"
+        ]
+        .into_iter()
+        .collect()
+    );
+    for id in ids {
+        visible_control(&mut h, Role::Button, core::find(id).unwrap().name);
+    }
+    click_dashboard_button(&mut h, "Images");
+    assert_eq!(
+        h.state_mut().utilities.take_workspace_request(),
+        Some(Workspace::Images)
+    );
+    assert_eq!(
+        h.state().utilities.category,
+        "Images",
+        "workspace navigation must not rewrite the category draft"
+    );
+    assert!(h.state().utilities.sessions.is_empty());
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn continue_working_includes_native_icon_draft_without_exposing_its_content() {
+    let mut h = fixture(1100.0, 820.0, false, false);
+    h.state_mut().utilities.set_time_host_state(true, true);
+    h.state_mut().utilities.select("text-favicon").unwrap();
+    h.run_steps(4);
+    visible_control(&mut h, Role::TextInput, "Letter or emoji");
+    h.get_by_role_and_label(Role::TextInput, "Letter or emoji")
+        .focus();
+    h.run_steps(1);
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.event(egui::Event::Text("K9xQ".into()));
+    h.run_steps(3);
+    assert_eq!(
+        h.state()
+            .utilities
+            .icon_service
+            .test_state()
+            .unwrap()
+            .text
+            .text,
+        "K9xQ"
+    );
+    let tool = core::find("text-favicon").unwrap();
+    let session = &h.state().utilities.sessions[tool.id];
+    assert!(
+        !session.has_input_work(tool),
+        "this must exercise the dedicated service draft"
+    );
+    assert!(session.output.is_none() && session.error.is_none());
+    h.state_mut().utilities.browse("").unwrap();
+    h.run_steps(4);
+    assert!(h.query_by_label("Continue working").is_some());
+    assert!(
+        h.query_by_label("K9xQ").is_none(),
+        "the dashboard displays tool metadata, never artwork content"
+    );
+    visible_control(&mut h, Role::Button, tool.name);
+    click_dashboard_button(&mut h, tool.name);
+    assert_eq!(h.state().utilities.selected, Some(tool.id));
+    assert_eq!(
+        h.state()
+            .utilities
+            .icon_service
+            .test_state()
+            .unwrap()
+            .text
+            .text,
+        "K9xQ"
+    );
+    assert!(
+        !h.state().utilities.is_busy(),
+        "returning to a draft must not generate or export"
+    );
 }

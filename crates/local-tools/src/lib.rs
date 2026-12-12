@@ -18,6 +18,7 @@ mod everyday_numbers;
 mod file_workspaces;
 mod financial_math;
 mod html_text;
+mod icons;
 mod markdown_links;
 mod markup_formatters;
 mod mock_data;
@@ -42,6 +43,7 @@ pub mod time_workspaces;
 mod xml;
 mod yaml_sources;
 
+pub use icons::is_tool as is_icon_tool;
 /// Bounded data-only file automation; native files use the streaming crate API.
 pub use polymath_file_tools::run_inline as file_run_inline;
 pub use svg::{is_tool as is_svg_tool, validate_source as validate_svg_source};
@@ -185,6 +187,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(request_workspaces::TOOLS)
         .chain(asset_workspaces::TOOLS)
         .chain(svg::TOOLS)
+        .chain(icons::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -218,7 +221,9 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
             return Err(format!("Choose a valid value for {}.", field.label));
         }
     }
-    let result = if svg::is_tool(id) {
+    let result = if icons::is_tool(id) {
+        icons::run(id, input, params)
+    } else if svg::is_tool(id) {
         svg::run(id, input, params)
     } else if text::TOOLS.iter().any(|t| t.id == id) {
         text::run(id, input, params)

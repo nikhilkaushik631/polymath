@@ -255,3 +255,20 @@ resvg/tiny-skia stack, PNG/JPEG use image, and WebP uses the cached craft-image-
 implementation directly with owned pixels. No reference-site code, artwork or
 branding is bundled. `crates/asset-tools/PROMOTION.json` records the independent
 fixture and source provenance at promotion.
+
+## Icon workspaces
+
+`crates/icon-tools`, `crates/icon-host`, `src/utilities_icons*` and the
+`PolymathIconText.swift` helper are original Polymath code under MIT OR Apache-2.0.
+They reuse the existing image, SVG, ZIP and Lightcraft codec dependencies.
+CoreText renders installed macOS fonts; no Apple font files are copied into
+Polymath. The independently authored test images contain synthetic pixels and
+text, not reference-site artwork.
+
+`packaging/icon-notices.py` collects the locked icon/SVG dependency notices and
+records exact provenance for supplemental profiling and zune license files.
+Its manifest reports known missing full license texts explicitly: both `r-efi`
+versions are UEFI-only branches; `simd_helpers` supplies an MIT declaration but
+no full license text at the pinned revision. That declaration is retained as a
+declaration, not relabeled as a license. Successful notice collection does not
+claim that this upstream omission is resolved.

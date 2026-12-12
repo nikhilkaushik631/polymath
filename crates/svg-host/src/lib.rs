@@ -6,7 +6,7 @@ mod protocol;
 mod supervisor;
 pub use compute::{ComputeRequest, compute_owned};
 pub use inspection::Inspection;
-pub use permit::MAX_QUEUE_WAIT;
+pub use permit::{ChildPermit, MAX_QUEUE_WAIT, acquire_render_slot};
 pub use protocol::{BodyKind, Dimensions, Metadata, Operation, Received, Ticket, sha256};
 use protocol::{Result, Stream, error};
 use std::io::{Read, Write};

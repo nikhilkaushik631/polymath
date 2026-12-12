@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": 1,
+  "executionScope": "isolated-desktop-host",
+  "status": "independent host expectations; whole-app runtime pending",
+  "scope": "Four icon host routes with actual bounded preview and ICO/ZIP outputs. Data-only API never performs native Save/Copy or accepts a filesystem path.",
+  "provenance": {
+    "method": "Structural positive projection of unchanged authored API fixtures; no expected value computed from implementation output. Full 33-case standalone source preserves 23 rejection cases outside the positive runtime catalogue.",
+    "sources": [
+      {
+        "path": "tests/fixtures/icon-tools/host-api.json",
+        "sha256": "efce7cf8eba0d4defb99b4db66c3ecdd36ba8197e1cfc7b59f3ec1e088c7cad2"
+      },
+      {
+        "path": "tests/fixtures/icon-tools/package-fixtures.json",
+        "sha256": "e15a30f0fc03c3bb8d0dcd4b4f2124e7aa0d02bf6d847c9bc2c6a95fc320ab00"
+      }
+    ],
+    "priorEvidence": "Isolated host API 33/33 passed; not a full-app or native UI acceptance claim.",
+    "originalFixturesUnmodified": true
+  },
+  "cases": [
+    {
+      "name": "website-image-package",
+      "id": "favicon-generator",
+      "input": "{\"source\":{\"kind\":\"image\",\"bytesBase64\":\"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAYAAACzzX7wAAAAFklEQVR4nGP4z8DwHxmjcf9jiFBfAQBRFD/BaDC6RQAAAABJRU5ErkJggg==\"},\"options\":{\"shape\":\"Square\",\"paddingPercent\":0,\"fillBackground\":false,\"background\":\"#FFD84D\",\"siteName\":\"Synthetic\"},\"previewEdge\":64}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "favicon-generator",
+          "/options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "Synthetic",
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "/preview/width": 64,
+          "/preview/height": 64
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 64,
+        "export": true,
+        "options": {
+          "shape": "Square",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "Synthetic",
+          "sizes": [
+            16,
+            32,
+            48
+          ]
+        },
+        "package": {
+          "name": "website-package",
+          "id": "favicon-generator",
+          "source": "red-blue-8x4",
+          "options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "Synthetic"
+          },
+          "expected": {
+            "archiveMembers": {
+              "favicon.ico": {
+                "frames": [
+                  16,
+                  32,
+                  48
+                ]
+              },
+              "favicon-16x16.png": {
+                "size": [
+                  16,
+                  16
+                ]
+              },
+              "favicon-32x32.png": {
+                "size": [
+                  32,
+                  32
+                ]
+              },
+              "favicon-48x48.png": {
+                "size": [
+                  48,
+                  48
+                ]
+              },
+              "apple-touch-icon.png": {
+                "size": [
+                  180,
+                  180
+                ],
+                "opaque": true
+              },
+              "android-chrome-192x192.png": {
+                "size": [
+                  192,
+                  192
+                ]
+              },
+              "android-chrome-512x512.png": {
+                "size": [
+                  512,
+                  512
+                ]
+              },
+              "maskable-512x512.png": {
+                "size": [
+                  512,
+                  512
+                ],
+                "opaque": true
+              },
+              "site.webmanifest": {
+                "type": "JSON"
+              },
+              "favicon-snippet.html": {
+                "type": "HTML"
+              }
+            },
+            "manifest": {
+              "name": "Synthetic",
+              "short_name": "Synthetic",
+              "display": "standalone",
+              "theme_color": "#FFD84D",
+              "background_color": "#FFD84D"
+            },
+            "manifestIconSources": [
+              "/android-chrome-192x192.png",
+              "/android-chrome-512x512.png",
+              "/maskable-512x512.png"
+            ],
+            "allReferencesResolve": true
+          }
+        },
+        "previewPixels": {
+          "samples": [
+            [
+              16,
+              32,
+              [
+                255,
+                0,
+                0,
+                255
+              ]
+            ],
+            [
+              48,
+              32,
+              [
+                0,
+                0,
+                255,
+                255
+              ]
+            ],
+            [
+              32,
+              0,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "ico-seven-frames",
+      "id": "image-to-ico",
+      "input": "{\"source\":{\"kind\":\"image\",\"bytesBase64\":\"iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGP4z8DwHxkzkC4AADxAH+HggXe0AAAAAElFTkSuQmCC\"},\"options\":{\"shape\":\"Square\",\"paddingPercent\":0,\"sizes\":[16,24,32,48,64,128,256]},\"previewEdge\":32}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "image-to-ico",
+          "/options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              16,
+              24,
+              32,
+              48,
+              64,
+              128,
+              256
+            ]
+          },
+          "/preview/width": 32,
+          "/preview/height": 32,
+          "/manifest": null,
+          "/snippet": null
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 32,
+        "export": true,
+        "options": {
+          "shape": "Square",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            16,
+            24,
+            32,
+            48,
+            64,
+            128,
+            256
+          ]
+        },
+        "package": {
+          "name": "ico-all-sizes",
+          "id": "image-to-ico",
+          "source": "solid-red-4x4",
+          "options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "sizes": [
+              16,
+              24,
+              32,
+              48,
+              64,
+              128,
+              256
+            ]
+          },
+          "expected": {
+            "frames": [
+              16,
+              24,
+              32,
+              48,
+              64,
+              128,
+              256
+            ],
+            "frame256DirectoryDimensions": [
+              0,
+              0
+            ],
+            "eachFrameRgba": [
+              255,
+              0,
+              0,
+              255
+            ]
+          }
+        },
+        "previewPixels": {
+          "uniform": [
+            255,
+            0,
+            0,
+            255
+          ]
+        }
+      }
+    },
+    {
+      "name": "text-latin-defaults",
+      "id": "text-favicon",
+      "input": "{\"source\":{\"kind\":\"text\",\"text\":\"A\"}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "text-favicon",
+          "/options": {
+            "shape": "Rounded",
+            "paddingPercent": 6,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "/preview/width": 128,
+          "/preview/height": 128
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 128,
+        "export": true,
+        "options": {
+          "shape": "Rounded",
+          "paddingPercent": 6,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            16,
+            32,
+            48
+          ]
+        },
+        "package": {
+          "name": "text-package",
+          "id": "text-favicon",
+          "source": {
+            "text": "A"
+          },
+          "options": {
+            "weight": 800,
+            "shape": "Rounded",
+            "paddingPercent": 6,
+            "textColor": "#111111",
+            "background": "#FFD84D"
+          },
+          "expected": {
+            "archiveMembers": {
+              "favicon.ico": {
+                "frames": [
+                  16,
+                  32,
+                  48
+                ]
+              },
+              "favicon-16x16.png": {
+                "size": [
+                  16,
+                  16
+                ]
+              },
+              "favicon-32x32.png": {
+                "size": [
+                  32,
+                  32
+                ]
+              },
+              "favicon-48x48.png": {
+                "size": [
+                  48,
+                  48
+                ]
+              },
+              "apple-touch-icon.png": {
+                "size": [
+                  180,
+                  180
+                ],
+                "opaque": true
+              },
+              "android-chrome-192x192.png": {
+                "size": [
+                  192,
+                  192
+                ]
+              },
+              "android-chrome-512x512.png": {
+                "size": [
+                  512,
+                  512
+                ]
+              },
+              "maskable-512x512.png": {
+                "size": [
+                  512,
+                  512
+                ],
+                "opaque": true
+              },
+              "site.webmanifest": {
+                "type": "JSON"
+              },
+              "favicon-snippet.html": {
+                "type": "HTML"
+              }
+            },
+            "hasVisibleForeground": true,
+            "glyphPolicy": "font-specific independent checks required; no cross-platform pixel golden"
+          }
+        },
+        "previewPixels": {
+          "visibleDarkForeground": true
+        }
+      }
+    },
+    {
+      "name": "app-nineteen-members",
+      "id": "app-icon-generator",
+      "input": "{\"source\":{\"kind\":\"image\",\"bytesBase64\":\"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAYAAACzzX7wAAAAFklEQVR4nGP4z8DwHxmjcf9jiFBfAQBRFD/BaDC6RQAAAABJRU5ErkJggg==\"},\"options\":{\"shape\":\"Square\",\"paddingPercent\":0,\"fillBackground\":false,\"background\":\"#FFD84D\"},\"previewEdge\":64}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "app-icon-generator",
+          "/options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "/preview/width": 64,
+          "/preview/height": 64,
+          "/manifest": null,
+          "/snippet": null
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 64,
+        "export": true,
+        "options": {
+          "shape": "Square",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            16,
+            32,
+            48
+          ]
+        },
+        "package": {
+          "name": "app-package",
+          "id": "app-icon-generator",
+          "source": "red-blue-8x4",
+          "options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D"
+          },
+          "expected": {
+            "archiveMembers": {
+              "ios/AppIcon-1024.png": {
+                "size": [
+                  1024,
+                  1024
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-180.png": {
+                "size": [
+                  180,
+                  180
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-167.png": {
+                "size": [
+                  167,
+                  167
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-152.png": {
+                "size": [
+                  152,
+                  152
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-120.png": {
+                "size": [
+                  120,
+                  120
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-87.png": {
+                "size": [
+                  87,
+                  87
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-80.png": {
+                "size": [
+                  80,
+                  80
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-76.png": {
+                "size": [
+                  76,
+                  76
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-60.png": {
+                "size": [
+                  60,
+                  60
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-58.png": {
+                "size": [
+                  58,
+                  58
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-40.png": {
+                "size": [
+                  40,
+                  40
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-29.png": {
+                "size": [
+                  29,
+                  29
+                ],
+                "opaque": true
+              },
+              "ios/AppIcon-20.png": {
+                "size": [
+                  20,
+                  20
+                ],
+                "opaque": true
+              },
+              "android/mipmap-mdpi/ic_launcher.png": {
+                "size": [
+                  48,
+                  48
+                ]
+              },
+              "android/mipmap-hdpi/ic_launcher.png": {
+                "size": [
+                  72,
+                  72
+                ]
+              },
+              "android/mipmap-xhdpi/ic_launcher.png": {
+                "size": [
+                  96,
+                  96
+                ]
+              },
+              "android/mipmap-xxhdpi/ic_launcher.png": {
+                "size": [
+                  144,
+                  144
+                ]
+              },
+              "android/mipmap-xxxhdpi/ic_launcher.png": {
+                "size": [
+                  192,
+                  192
+                ]
+              },
+              "android/play-store-512.png": {
+                "size": [
+                  512,
+                  512
+                ]
+              }
+            },
+            "memberCount": 19,
+            "iosBlankCorners": [
+              255,
+              216,
+              77,
+              255
+            ],
+            "noImplicitContentsJson": true
+          }
+        },
+        "previewPixels": {
+          "samples": [
+            [
+              16,
+              32,
+              [
+                255,
+                0,
+                0,
+                255
+              ]
+            ],
+            [
+              48,
+              32,
+              [
+                0,
+                0,
+                255,
+                255
+              ]
+            ],
+            [
+              32,
+              0,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "text-emoji-cluster",
+      "id": "text-favicon",
+      "input": "{\"source\":{\"kind\":\"text\",\"text\":\"🚀\",\"weight\":400,\"color\":\"#111111\"},\"previewEdge\":64}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "text-favicon",
+          "/options": {
+            "shape": "Rounded",
+            "paddingPercent": 6,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "/preview/width": 64,
+          "/preview/height": 64
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 64,
+        "export": true,
+        "options": {
+          "shape": "Rounded",
+          "paddingPercent": 6,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            16,
+            32,
+            48
+          ]
+        },
+        "package": {
+          "name": "authored-rocket-package",
+          "id": "text-favicon",
+          "source": {
+            "text": "🚀"
+          },
+          "options": {
+            "weight": 800,
+            "shape": "Rounded",
+            "paddingPercent": 6,
+            "textColor": "#111111",
+            "background": "#FFD84D"
+          },
+          "expected": {
+            "archiveMembers": {
+              "favicon.ico": {
+                "frames": [
+                  16,
+                  32,
+                  48
+                ]
+              },
+              "favicon-16x16.png": {
+                "size": [
+                  16,
+                  16
+                ]
+              },
+              "favicon-32x32.png": {
+                "size": [
+                  32,
+                  32
+                ]
+              },
+              "favicon-48x48.png": {
+                "size": [
+                  48,
+                  48
+                ]
+              },
+              "apple-touch-icon.png": {
+                "size": [
+                  180,
+                  180
+                ],
+                "opaque": true
+              },
+              "android-chrome-192x192.png": {
+                "size": [
+                  192,
+                  192
+                ]
+              },
+              "android-chrome-512x512.png": {
+                "size": [
+                  512,
+                  512
+                ]
+              },
+              "maskable-512x512.png": {
+                "size": [
+                  512,
+                  512
+                ],
+                "opaque": true
+              },
+              "site.webmanifest": {
+                "type": "JSON"
+              },
+              "favicon-snippet.html": {
+                "type": "HTML"
+              }
+            },
+            "glyphPolicy": "font-specific independent checks required; no cross-platform pixel golden"
+          }
+        },
+        "previewPixels": {
+          "coloredNonBackground": true
+        }
+      }
+    },
+    {
+      "name": "svg-solid-red",
+      "id": "image-to-ico",
+      "input": "{\"source\":{\"kind\":\"svg\",\"text\":\"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"4\\\" height=\\\"4\\\"><rect width=\\\"4\\\" height=\\\"4\\\" fill=\\\"#ff0000\\\"/></svg>\"},\"options\":{\"shape\":\"Square\",\"paddingPercent\":0,\"sizes\":[16,32,48]},\"previewEdge\":16}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "image-to-ico",
+          "/options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "/preview/width": 16,
+          "/preview/height": 16,
+          "/manifest": null,
+          "/snippet": null
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 16,
+        "export": true,
+        "options": {
+          "shape": "Square",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            16,
+            32,
+            48
+          ]
+        },
+        "package": {
+          "name": "ico-default",
+          "id": "image-to-ico",
+          "source": "solid-red-4x4",
+          "options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "expected": {
+            "directoryType": 1,
+            "frames": [
+              16,
+              32,
+              48
+            ],
+            "eachFrameRgba": [
+              255,
+              0,
+              0,
+              255
+            ],
+            "allOffsetsBoundedNonoverlapping": true
+          }
+        },
+        "previewPixels": {
+          "uniform": [
+            255,
+            0,
+            0,
+            255
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty-ico-preview-only",
+      "id": "image-to-ico",
+      "input": "{\"source\":{\"kind\":\"image\",\"bytesBase64\":\"iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGP4z8DwHxkzkC4AADxAH+HggXe0AAAAAElFTkSuQmCC\"},\"options\":{\"shape\":\"Square\",\"sizes\":[]},\"previewEdge\":64,\"export\":false}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "image-to-ico",
+          "/options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": []
+          },
+          "/preview/width": 64,
+          "/preview/height": 64,
+          "/artifact": null,
+          "/manifest": null,
+          "/snippet": null
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 64,
+        "export": false,
+        "options": {
+          "shape": "Square",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": []
+        },
+        "previewPixels": {
+          "uniform": [
+            255,
+            0,
+            0,
+            255
+          ]
+        }
+      }
+    },
+    {
+      "name": "circle-transparent-corners",
+      "id": "image-to-ico",
+      "input": "{\"source\":{\"kind\":\"image\",\"bytesBase64\":\"iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGP4z8DwHxkzkC4AADxAH+HggXe0AAAAAElFTkSuQmCC\"},\"options\":{\"shape\":\"Circle\",\"paddingPercent\":0,\"sizes\":[32]},\"previewEdge\":32}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "image-to-ico",
+          "/options": {
+            "shape": "Circle",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              32
+            ]
+          },
+          "/preview/width": 32,
+          "/preview/height": 32,
+          "/manifest": null,
+          "/snippet": null
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 32,
+        "export": true,
+        "options": {
+          "shape": "Circle",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            32
+          ]
+        },
+        "package": {
+          "name": "circle-clear-corners",
+          "id": "image-to-ico",
+          "source": "solid-red-4x4",
+          "options": {
+            "shape": "Circle",
+            "paddingPercent": 0,
+            "sizes": [
+              32
+            ]
+          },
+          "expected": {
+            "frame32Samples": [
+              {
+                "xy": [
+                  0,
+                  0
+                ],
+                "rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  31,
+                  31
+                ],
+                "rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  16,
+                  16
+                ],
+                "rgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              }
+            ],
+            "edgePolicy": "Antialiased edge pixels deliberately excluded from literal golden"
+          }
+        },
+        "previewPixels": {
+          "samples": [
+            [
+              0,
+              0,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              31,
+              0,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              0,
+              31,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              31,
+              31,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              16,
+              16,
+              [
+                255,
+                0,
+                0,
+                255
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "rgba-solid-red",
+      "id": "image-to-ico",
+      "input": "{\"source\":{\"kind\":\"rgba\",\"width\":2,\"height\":2,\"rgbaBase64\":\"/wAA//8AAP//AAD//wAA/w==\"},\"options\":{\"shape\":\"Square\",\"paddingPercent\":0,\"sizes\":[16,32,48]},\"previewEdge\":16}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "image-to-ico",
+          "/options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "/preview/width": 16,
+          "/preview/height": 16,
+          "/manifest": null,
+          "/snippet": null
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 16,
+        "export": true,
+        "options": {
+          "shape": "Square",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            16,
+            32,
+            48
+          ]
+        },
+        "package": {
+          "name": "ico-default",
+          "id": "image-to-ico",
+          "source": "solid-red-4x4",
+          "options": {
+            "shape": "Square",
+            "paddingPercent": 0,
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "expected": {
+            "directoryType": 1,
+            "frames": [
+              16,
+              32,
+              48
+            ],
+            "eachFrameRgba": [
+              255,
+              0,
+              0,
+              255
+            ],
+            "allOffsetsBoundedNonoverlapping": true
+          }
+        },
+        "previewPixels": {
+          "uniform": [
+            255,
+            0,
+            0,
+            255
+          ]
+        }
+      }
+    },
+    {
+      "name": "default-preview-no-export",
+      "id": "favicon-generator",
+      "input": "{\"source\":{\"kind\":\"image\",\"bytesBase64\":\"iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGP4z8DwHxkzkC4AADxAH+HggXe0AAAAAElFTkSuQmCC\"},\"export\":false}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/route": "favicon-generator",
+          "/options": {
+            "shape": "Rounded",
+            "paddingPercent": 0,
+            "fillBackground": false,
+            "background": "#FFD84D",
+            "siteName": "My site",
+            "sizes": [
+              16,
+              32,
+              48
+            ]
+          },
+          "/preview/width": 128,
+          "/preview/height": 128,
+          "/artifact": null
+        }
+      },
+      "iconAssertions": {
+        "ok": true,
+        "previewEdge": 128,
+        "export": false,
+        "options": {
+          "shape": "Rounded",
+          "paddingPercent": 0,
+          "fillBackground": false,
+          "background": "#FFD84D",
+          "siteName": "My site",
+          "sizes": [
+            16,
+            32,
+            48
+          ]
+        },
+        "previewPixels": {
+          "samples": [
+            [
+              0,
+              0,
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              64,
+              64,
+              [
+                255,
+                0,
+                0,
+                255
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

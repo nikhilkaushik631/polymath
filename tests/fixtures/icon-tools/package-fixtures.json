@@ -1,0 +1,627 @@
+{
+  "schemaVersion": 1,
+  "status": "original independent fixture proposal; no implementation acceptance",
+  "sourceDefinitions": {
+    "red-blue-8x4": {
+      "width": 8,
+      "height": 4,
+      "pixels": "Each row x0..3 opaque red, x4..7 opaque blue"
+    },
+    "solid-red-4x4": {
+      "width": 4,
+      "height": 4,
+      "uniformRgba": [
+        255,
+        0,
+        0,
+        255
+      ]
+    },
+    "transparent-4x4": {
+      "width": 4,
+      "height": 4,
+      "uniformRgba": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "method": "Package facts from bounded reference observations; pixel goldens from authored uniform colors and elementary containment geometry, not production output. Font appearance awaits an independent font-backed oracle. No exact ZIP/PNG compressed bytes are golden.",
+  "cases": [
+    {
+      "name": "website-package",
+      "id": "favicon-generator",
+      "source": "red-blue-8x4",
+      "options": {
+        "shape": "Square",
+        "paddingPercent": 0,
+        "fillBackground": false,
+        "background": "#FFD84D",
+        "siteName": "Synthetic"
+      },
+      "expected": {
+        "archiveMembers": {
+          "favicon.ico": {
+            "frames": [
+              16,
+              32,
+              48
+            ]
+          },
+          "favicon-16x16.png": {
+            "size": [
+              16,
+              16
+            ]
+          },
+          "favicon-32x32.png": {
+            "size": [
+              32,
+              32
+            ]
+          },
+          "favicon-48x48.png": {
+            "size": [
+              48,
+              48
+            ]
+          },
+          "apple-touch-icon.png": {
+            "size": [
+              180,
+              180
+            ],
+            "opaque": true
+          },
+          "android-chrome-192x192.png": {
+            "size": [
+              192,
+              192
+            ]
+          },
+          "android-chrome-512x512.png": {
+            "size": [
+              512,
+              512
+            ]
+          },
+          "maskable-512x512.png": {
+            "size": [
+              512,
+              512
+            ],
+            "opaque": true
+          },
+          "site.webmanifest": {
+            "type": "JSON"
+          },
+          "favicon-snippet.html": {
+            "type": "HTML"
+          }
+        },
+        "manifest": {
+          "name": "Synthetic",
+          "short_name": "Synthetic",
+          "display": "standalone",
+          "theme_color": "#FFD84D",
+          "background_color": "#FFD84D"
+        },
+        "manifestIconSources": [
+          "/android-chrome-192x192.png",
+          "/android-chrome-512x512.png",
+          "/maskable-512x512.png"
+        ],
+        "allReferencesResolve": true
+      }
+    },
+    {
+      "name": "text-package",
+      "id": "text-favicon",
+      "source": {
+        "text": "A"
+      },
+      "options": {
+        "weight": 800,
+        "shape": "Rounded",
+        "paddingPercent": 6,
+        "textColor": "#111111",
+        "background": "#FFD84D"
+      },
+      "expected": {
+        "archiveMembers": {
+          "favicon.ico": {
+            "frames": [
+              16,
+              32,
+              48
+            ]
+          },
+          "favicon-16x16.png": {
+            "size": [
+              16,
+              16
+            ]
+          },
+          "favicon-32x32.png": {
+            "size": [
+              32,
+              32
+            ]
+          },
+          "favicon-48x48.png": {
+            "size": [
+              48,
+              48
+            ]
+          },
+          "apple-touch-icon.png": {
+            "size": [
+              180,
+              180
+            ],
+            "opaque": true
+          },
+          "android-chrome-192x192.png": {
+            "size": [
+              192,
+              192
+            ]
+          },
+          "android-chrome-512x512.png": {
+            "size": [
+              512,
+              512
+            ]
+          },
+          "maskable-512x512.png": {
+            "size": [
+              512,
+              512
+            ],
+            "opaque": true
+          },
+          "site.webmanifest": {
+            "type": "JSON"
+          },
+          "favicon-snippet.html": {
+            "type": "HTML"
+          }
+        },
+        "hasVisibleForeground": true,
+        "glyphPolicy": "font-specific independent checks required; no cross-platform pixel golden"
+      }
+    },
+    {
+      "name": "ico-default",
+      "id": "image-to-ico",
+      "source": "solid-red-4x4",
+      "options": {
+        "shape": "Square",
+        "paddingPercent": 0,
+        "sizes": [
+          16,
+          32,
+          48
+        ]
+      },
+      "expected": {
+        "directoryType": 1,
+        "frames": [
+          16,
+          32,
+          48
+        ],
+        "eachFrameRgba": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "allOffsetsBoundedNonoverlapping": true
+      }
+    },
+    {
+      "name": "ico-all-sizes",
+      "id": "image-to-ico",
+      "source": "solid-red-4x4",
+      "options": {
+        "shape": "Square",
+        "paddingPercent": 0,
+        "sizes": [
+          16,
+          24,
+          32,
+          48,
+          64,
+          128,
+          256
+        ]
+      },
+      "expected": {
+        "frames": [
+          16,
+          24,
+          32,
+          48,
+          64,
+          128,
+          256
+        ],
+        "frame256DirectoryDimensions": [
+          0,
+          0
+        ],
+        "eachFrameRgba": [
+          255,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    {
+      "name": "app-package",
+      "id": "app-icon-generator",
+      "source": "red-blue-8x4",
+      "options": {
+        "shape": "Square",
+        "paddingPercent": 0,
+        "fillBackground": false,
+        "background": "#FFD84D"
+      },
+      "expected": {
+        "archiveMembers": {
+          "ios/AppIcon-1024.png": {
+            "size": [
+              1024,
+              1024
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-180.png": {
+            "size": [
+              180,
+              180
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-167.png": {
+            "size": [
+              167,
+              167
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-152.png": {
+            "size": [
+              152,
+              152
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-120.png": {
+            "size": [
+              120,
+              120
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-87.png": {
+            "size": [
+              87,
+              87
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-80.png": {
+            "size": [
+              80,
+              80
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-76.png": {
+            "size": [
+              76,
+              76
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-60.png": {
+            "size": [
+              60,
+              60
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-58.png": {
+            "size": [
+              58,
+              58
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-40.png": {
+            "size": [
+              40,
+              40
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-29.png": {
+            "size": [
+              29,
+              29
+            ],
+            "opaque": true
+          },
+          "ios/AppIcon-20.png": {
+            "size": [
+              20,
+              20
+            ],
+            "opaque": true
+          },
+          "android/mipmap-mdpi/ic_launcher.png": {
+            "size": [
+              48,
+              48
+            ]
+          },
+          "android/mipmap-hdpi/ic_launcher.png": {
+            "size": [
+              72,
+              72
+            ]
+          },
+          "android/mipmap-xhdpi/ic_launcher.png": {
+            "size": [
+              96,
+              96
+            ]
+          },
+          "android/mipmap-xxhdpi/ic_launcher.png": {
+            "size": [
+              144,
+              144
+            ]
+          },
+          "android/mipmap-xxxhdpi/ic_launcher.png": {
+            "size": [
+              192,
+              192
+            ]
+          },
+          "android/play-store-512.png": {
+            "size": [
+              512,
+              512
+            ]
+          }
+        },
+        "memberCount": 19,
+        "iosBlankCorners": [
+          255,
+          216,
+          77,
+          255
+        ],
+        "noImplicitContentsJson": true
+      }
+    },
+    {
+      "name": "contain-not-stretch",
+      "id": "image-to-ico",
+      "source": "red-blue-8x4",
+      "options": {
+        "shape": "Square",
+        "paddingPercent": 0,
+        "sizes": [
+          32
+        ]
+      },
+      "expected": {
+        "frame32Samples": [
+          {
+            "xy": [
+              16,
+              0
+            ],
+            "rgba": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "xy": [
+              8,
+              16
+            ],
+            "rgba": [
+              255,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "xy": [
+              24,
+              16
+            ],
+            "rgba": [
+              0,
+              0,
+              255,
+              255
+            ]
+          },
+          {
+            "xy": [
+              16,
+              31
+            ],
+            "rgba": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "circle-clear-corners",
+      "id": "image-to-ico",
+      "source": "solid-red-4x4",
+      "options": {
+        "shape": "Circle",
+        "paddingPercent": 0,
+        "sizes": [
+          32
+        ]
+      },
+      "expected": {
+        "frame32Samples": [
+          {
+            "xy": [
+              0,
+              0
+            ],
+            "rgba": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "xy": [
+              31,
+              31
+            ],
+            "rgba": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "xy": [
+              16,
+              16
+            ],
+            "rgba": [
+              255,
+              0,
+              0,
+              255
+            ]
+          }
+        ],
+        "edgePolicy": "Antialiased edge pixels deliberately excluded from literal golden"
+      }
+    },
+    {
+      "name": "transparent-input",
+      "id": "image-to-ico",
+      "source": "transparent-4x4",
+      "options": {
+        "shape": "Square",
+        "paddingPercent": 0,
+        "sizes": [
+          16
+        ],
+        "fillBackground": false
+      },
+      "expected": {
+        "frames": [
+          16
+        ],
+        "eachFrameRgba": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "emoji-scalar",
+      "id": "text-favicon",
+      "source": {
+        "text": "🚀"
+      },
+      "expected": {
+        "textPreserved": "🚀",
+        "visibleGlyph": true,
+        "missingGlyph": false,
+        "offline": true
+      },
+      "pending": "Offline color glyph renderer/independent raster oracle selection"
+    },
+    {
+      "name": "emoji-grapheme-clusters",
+      "id": "text-favicon",
+      "source": {
+        "text": "👨‍👩‍👧‍👦🇮🇳👍🏽"
+      },
+      "expected": {
+        "textPreserved": "👨‍👩‍👧‍👦🇮🇳👍🏽",
+        "graphemes": 3,
+        "missingGlyph": false
+      },
+      "pending": "Proposed intentional improvement; requires shaping solution and agreed grapheme limit"
+    }
+  ],
+  "rejectionAndLifecycleCases": [
+    {
+      "name": "no-ico-sizes",
+      "id": "image-to-ico",
+      "options": {
+        "sizes": []
+      },
+      "expected": "No export; actionable select-size message"
+    },
+    {
+      "name": "invalid-image",
+      "id": "favicon-generator",
+      "bytesHex": "6e6f7420706e67",
+      "expected": "Decode error; no stale export; previous valid source retained if any"
+    },
+    {
+      "name": "malformed-svg",
+      "id": "app-icon-generator",
+      "source": "<svg>",
+      "expected": "Isolated SVG decode rejects; no partial package"
+    },
+    {
+      "name": "existing-destination",
+      "id": "favicon-generator",
+      "expected": "Existing sentinel bytes unchanged; choose another destination"
+    },
+    {
+      "name": "cancel-export",
+      "id": "app-icon-generator",
+      "expected": "No incomplete public archive; source/draft retained; stage cleaned"
+    },
+    {
+      "name": "obsolete-result",
+      "id": "text-favicon",
+      "expected": "Editing after preparation disables old-result Copy/Save until current completion"
+    }
+  ],
+  "budgetsProposed": {
+    "sourceBytes": 33554432,
+    "sourcePixels": 16000000,
+    "maxPackageFiles": 32,
+    "outputBytes": "agree before implementation"
+  },
+  "preservedScope": "All four IDs; no accepted or registered count changes"
+}

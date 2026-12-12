@@ -24,3 +24,6 @@ docs/testing/file-tools-receipts/ui-ui-export-recovery.log -whitespace -text
 
 # Preserve the pinned upstream request transport license byte-for-byte.
 vendor/reqwest-explicit/LICENSE-MIT -whitespace -text
+
+# Keep the checksummed upstream zune notices byte-for-byte.
+packaging/licenses/icon-dependencies/zune-*/LICENSE* -whitespace -text

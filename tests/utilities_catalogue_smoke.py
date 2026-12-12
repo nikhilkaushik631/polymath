@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 1298 shared positive cases / 287 Utilities IDs in one Mac candidate.
+"""Exercise all 1308 shared positive cases / 291 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -31,16 +31,17 @@ from urllib.parse import unquote_to_bytes
 import xml.etree.ElementTree as ET
 import zlib
 from svg_assertions import check_svg_output
+from icon_output_checks import check_icon_api_output, validate_icon_spec
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools", "file-tools", "request-workspaces", "asset-workspaces", "svg-tools",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools", "file-tools", "request-workspaces", "asset-workspaces", "svg-tools", "icon-tools",
 )
-EXPECTED_CASES = 1298
-EXPECTED_TOOLS = 287
+EXPECTED_CASES = 1308
+EXPECTED_TOOLS = 291
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -188,6 +189,12 @@ def expectation(case, catalogue):
         checks.append(("asset_preview", case))
     if catalogue == "svg-tools":
         checks.append(("svg_workspace", case))
+    if catalogue == "icon-tools":
+        try:
+            validate_icon_spec(case)
+        except ValueError as error:
+            raise CheckFailure(str(error)) from None
+        checks.append(("icon_workspace", case))
     require(isinstance(extension, str) and checks, "Fixture lacks extension or assertions")
     require(isinstance(case.get("id"), str) and isinstance(case.get("input"), str), "Invalid fixture ID/input")
     parameters = case.get("parameters", case.get("options"))
@@ -419,6 +426,12 @@ def check_output(record, state, roundtrip):
         elif kind == "svg_workspace":
             try:
                 check_svg_output(strict_json(text), expected)
+            except ValueError as error:
+                raise CheckFailure(str(error)) from None
+        elif kind == "icon_workspace":
+            require(len(text.encode("utf-8")) <= 4 * 1024 * 1024, "Icon result exceeds 4 MiB")
+            try:
+                check_icon_api_output(strict_json(text), expected)
             except ValueError as error:
                 raise CheckFailure(str(error)) from None
         elif kind == "asset_preview":

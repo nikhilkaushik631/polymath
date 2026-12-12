@@ -1,0 +1,30 @@
+{
+  "source": "Original Polymath icon engine",
+  "prototype": "artifacts/next-icon-tools/core-prototype",
+  "promotedSource": {
+    "src/native.rs": "45bdcd60f0ad8a08e86d0e121d7ee515532ffd7ad9d82416c883bd042ce274e1",
+    "src/lib.rs": "dde4c07052e4aff0c90b891897f5f573d15a75c64ef20db11e09cbab13baedcb",
+    "src/package.rs": "a6ad34d015cad60631175dde0013b95fdd3aad67786920c5831f1d00c5148786",
+    "src/raster.rs": "c4d33098dfaad119b1ce2ec871bcc52ea168dd40c37c7263265c1c5e7792b788",
+    "src/tests.rs": "b898a68fbe34ddfe69d52925ec564753e45bdfad4d5d23c70be04ec3bc62b79d",
+    "src/model.rs": "78c118876c7c06a7a56680d92246a8a4084068281371dd32a0a2857c2a2f193f",
+    "src/bin/text-export-probe.rs": "8b6e07c9bfd6910c0b3c5da2cfe213ce8db9a64afe73d5fae84b126fc4f3e9c1",
+    "src/bin/icon-probe.rs": "e8502a6ffc046d9098bd08ea33edb054c4630ae0428db9849e66f18a67a0c2fe",
+    "src/bin/decode-probe.rs": "6276958e32e12abae4a2874db729dfe01a14f56a1d501575a646af56e61406bb"
+  },
+  "verified": "Parent receipts: 12 core tests, 32 independent decoder cases, seven image ICO/ZIP export cases. Native text and production host have separate gates.",
+  "productionChanges": "Checked immutable normalized scene transfer; otherwise retain rendering/package policies and frozen fixtures.",
+  "productionSourceSha256": {
+    "src/bin/decode-probe.rs": "5399a12586bff917f8b5a2248c5b8c54e40fb0b0f34d6bd8a8ea3cba510ccd40",
+    "src/bin/icon-probe.rs": "82e972cde95a9ab5392d9e0d68cc0f025fc8f42f904263bd73cb917210820ebf",
+    "src/bin/text-export-probe.rs": "fbbeac275d1e8b294bffac905426e9b9984407d544d9db6e48861ed17330ac69",
+    "src/lib.rs": "3187b9d760e27b5b4dd4a7ac341e5410a5a58c03d2cf7c33d3868894c36460cd",
+    "src/model.rs": "0401a6a44475b7135b2546efbaf095384cc0a060cb5494ddbb1c0b5cabd5c7f9",
+    "src/native.rs": "45bdcd60f0ad8a08e86d0e121d7ee515532ffd7ad9d82416c883bd042ce274e1",
+    "src/package.rs": "75b2ccaa9d80bd3d95ee0ecb9e59841db83f415eb136b8684a20ccdf31ef9e1a",
+    "src/raster.rs": "c4d33098dfaad119b1ce2ec871bcc52ea168dd40c37c7263265c1c5e7792b788",
+    "src/scene.rs": "ebed8704657da7fd08f2cbfecbcef3363497f2548a216963b47beeb3c62bad45",
+    "src/tests.rs": "b898a68fbe34ddfe69d52925ec564753e45bdfad4d5d23c70be04ec3bc62b79d"
+  },
+  "productionValidation": "See docs/testing/icon-tools-validation.json for scoped passing checks and remaining full-app/native/release gates."
+}

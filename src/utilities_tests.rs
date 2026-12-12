@@ -1198,3 +1198,7 @@ mod asset_workspaces_host;
 #[cfg(target_os = "macos")]
 #[path = "utilities_svg_host_tests.rs"]
 mod svg_workspaces_host;
+
+#[cfg(target_os = "macos")]
+#[path = "utilities_icons_host_tests.rs"]
+mod icons_workspaces_host;

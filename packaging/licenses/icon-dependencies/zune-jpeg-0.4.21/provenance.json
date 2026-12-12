@@ -1,0 +1,29 @@
+{
+  "name": "zune-jpeg",
+  "version": "0.4.21",
+  "registryChecksum": "29ce2c8a9384ad323cf564b67da86e21d3cfdff87908bc1223ed5c99bc792713",
+  "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+  "selectedSuppliedLicense": "Zlib",
+  "upstreamRevision": "fa2c767a01d7d9373911d0bf63e0588553d67e0e",
+  "pathInVcs": "crates/zune-jpeg",
+  "sourceTreeUrl": "https://api.github.com/repos/etemesi254/zune-image/git/trees/fa2c767a01d7d9373911d0bf63e0588553d67e0e",
+  "sourceTreeResponseSha256": "7a8f91a3f6b105f45c5d027eaf843c3bf9edf70a950097c5273a924bb4484487",
+  "retrievedDate": "2026-12-12",
+  "verification": "Exact cached .cargo_vcs_info revision and locked checksum; primary GitHub tree pins each downloaded file Git blob. No text from a different revision substituted. LICENSE.md retains upstream copyright and alternative-license notice; LICENSE-ZLIB is the full license text available at this exact revision.",
+  "files": [
+    {
+      "path": "LICENSE.md",
+      "sourceUrl": "https://raw.githubusercontent.com/etemesi254/zune-image/fa2c767a01d7d9373911d0bf63e0588553d67e0e/LICENSE.md",
+      "sha256": "c6dff146a9f31848ac296faa5a08a4253caf2c384c86f906dc99e7fc0a39cc8c",
+      "gitBlobSha1": "4761bfa9a6eb62b4a85927b479294df2fdf1a307",
+      "bytes": 357
+    },
+    {
+      "path": "LICENSE-ZLIB",
+      "sourceUrl": "https://raw.githubusercontent.com/etemesi254/zune-image/fa2c767a01d7d9373911d0bf63e0588553d67e0e/LICENSE-ZLIB",
+      "sha256": "7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352",
+      "gitBlobSha1": "582ec653390adaf4893b71f3e113a6ac4d392463",
+      "bytes": 818
+    }
+  ]
+}

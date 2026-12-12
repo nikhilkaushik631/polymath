@@ -1,0 +1,60 @@
+# Icon tools: development status
+
+Four Mac source workspaces are being integrated under **Utilities → Images**.
+They are not yet in the delivered DMG or APK. The accepted release baseline
+remains 202/548; source registration is not release acceptance.
+
+| Tool | What it does |
+| --- | --- |
+| Favicon Generator | Exports a website ZIP containing PNG icons, a multi-frame ICO, a web manifest and installation HTML. |
+| Image to ICO | Builds an ICO with selected 16, 24, 32, 48, 64, 128 and 256-pixel frames. |
+| Letter or Emoji Favicon | Uses installed Mac fonts to turn letters or emoji into website icons. |
+| App Icon Generator | Exports 19 PNG sizes for iOS and Android in one ZIP. It does not generate ICNS, an Xcode asset catalogue or Android adaptive-icon XML. |
+
+## Workflow
+
+Choose an image or enter one to four letter/emoji grapheme clusters. Adjust
+shape, padding, background and text color; text weight ranges from 400 to 900.
+Update explicitly to render. Inspect individual package members or ICO frames,
+then copy installation HTML or save the appropriate ICO, ZIP or manifest.
+Exports use the accepted render snapshot; edits disable stale exports until
+updated. Existing destination files are preserved.
+
+The family shares its source/options draft while retaining route-specific
+results. Desktop shows controls alongside the preview. Narrow layouts put the
+preview above expandable package contents. Cancelling work keeps the draft;
+clearing work requires confirmation. No fonts are downloaded or bundled by these
+tools. Image decoding and CoreText rendering run in owned local child processes.
+
+Native image input is bounded to 32 MiB, 16 million pixels and a 16,384-pixel
+edge. The internal master is at most 1,024 pixels. Preview/export limits are
+explicit; this is an icon workflow rather than an unrestricted photo editor.
+AVIF support uses the existing Lightcraft decoder, with ten independent orientation, transparency and malformed-file cases passing.
+
+## Verification and remaining work
+
+Production core tests (15), worker tests (11), controller/component tests (27),
+32 independent raster-decoder cases and ten AVIF cases, seven independent exports and 33 isolated
+API cases passed. The shared Utilities suite passes 358 unit tests and three
+catalogue checks. The real-child publication check preserves existing files on
+collision and cancellation. Final text-helper checks cover signed execution,
+visible output, font-weight differences and invalid input. Eight glyph pairs
+were individually compared with an AppKit reference; both paths share installed
+macOS fonts and shaping internals.
+
+Four production component captures were reviewed individually in desktop/narrow
+light and dark profiles. The color-popup regression passes with the app’s system
+font provider; modal/overlay blocking remains in place.
+
+The full catalogue now has 1,308 positive cases across 291 IDs; its schema check
+passes. The current application runtime receipt still covers the preceding
+287-tool executable. Combined app and test-target compilation passes. App runtime, native
+file/clipboard interaction, combined-host/dashboard interaction and signed release acceptance
+remain pending. The icon dependency notice audit also records an upstream
+`simd_helpers` declaration without a supplied full license text.
+
+Run the independent checker tests with
+`python3 -m unittest discover -s tests -p 'test_icon_*checks.py'` and validate
+the catalogue with `python3 tests/utilities_catalogue_smoke.py --validate-only`.
+Production sources are in `crates/icon-tools`, `crates/icon-host`,
+`src/utilities_icons*` and `packaging/PolymathIconText.swift`.

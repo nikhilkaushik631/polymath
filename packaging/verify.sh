@@ -82,6 +82,7 @@ PY_CHECK_CANDIDATE
             rm -r -- "$candidate"
         fi
         POLYMATH_BUNDLE_PATH="$candidate" ./packaging/bundle.sh
+        POLYMATH_ICON_TEXT_HELPER="$candidate/Contents/MacOS/PolymathIconText" python3 tests/icon_text_smoke.py
         POLYMATH_VOICE_SUPERVISOR="$candidate/Contents/MacOS/PolymathVoicebox" python3 tests/voice_supervisor_smoke.py
         POLYMATH_QA_BINARY="$candidate/Contents/MacOS/Polymath" python3 tests/native_smoke.py
         POLYMATH_QA_BINARY="$candidate/Contents/MacOS/Polymath" python3 tests/latex_smoke.py

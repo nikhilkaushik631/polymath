@@ -1,0 +1,21 @@
+{
+  "implementation": "Original Polymath icon parent/worker protocol and native coordination",
+  "reuse": "Owned process cleanup and sampled RSS pattern adapted from existing polymath-svg-host; shared existing global render-child lease, no new rendering semantics.",
+  "core": "polymath-icon-tools; scene/package fixtures remain independently authored under artifacts/next-icon-tools",
+  "systemFontPolicy": "CoreText helper uses installed macOS fonts. No Apple font files copied or bundled.",
+  "dependencies": "Existing pinned serde/serde_json/sha2/base64, local icon-tools and svg-tools/svg-host; no new registry version intended.",
+  "sourceSha256": {
+    "src/api.rs": "87526cb8efe277c62774cad816610fc2d9637ad89ef1eeea26417030057a9294",
+    "src/bin/icon-api-verify.rs": "cd55bd6b1104420cf38db7afcdc37ea994ae5bc5bfb8c40bc6c53d03f2c99255",
+    "src/bin/icon-host.rs": "18790661eb6d44d927a6b4885a26f5dcc1ea4021725c5c46f5afd861eb0f0f14",
+    "src/lib.rs": "94c46c96c1c8c133afda10180e8f6b08594e868fee3793b32bf759e621d5a949",
+    "src/operations.rs": "48846498a6767198d29a444ae93ca75b07626cbd3aefd31df97339d802ee721b",
+    "src/process.rs": "306ad87c3faf3ac19aea374b3a7bdf4459afee1676144ba6cd9f6d9744814fc9",
+    "src/protocol.rs": "2ea9ff404ae9d8c7455c827f54b712af2a865a24a5e5707440bd6a8ac428426b",
+    "src/tests.rs": "6881e06543d1f1000f724ef0632506269eab424f8abf53d5f35dd20aac1cab9c",
+    "src/types.rs": "36412aab691ed4ee892225530c1668ebf13d258988a96e2eb93ac6df8ba2a833",
+    "src/worker.rs": "54c12dfaee31ce882c66cca3fdbba0e2e4dde1066a4c7f8f53c6c5526a243a05"
+  },
+  "validation": "Source-only promotion; root owns compilation and runtime receipts.",
+  "productionValidation": "See docs/testing/icon-tools-validation.json for scoped passing checks and remaining full-app/native/release gates."
+}

@@ -9,6 +9,17 @@ struct Group {
     icon: &'static str,
 }
 
+impl Group {
+    fn navigation_label(&self) -> &'static str {
+        // The separate Images workspace launcher remains available below.
+        if self.name == "Images" {
+            "Image tools"
+        } else {
+            self.name
+        }
+    }
+}
+
 const GROUPS: &[Group] = &[
     Group {
         name: "Files",
@@ -45,6 +56,12 @@ const GROUPS: &[Group] = &[
         title: "Design",
         detail: "Build palettes, CSS styles and type scales.",
         icon: "palette",
+    },
+    Group {
+        name: "Images",
+        title: "Icons & app assets",
+        detail: "Create favicons, ICO files and image packages for apps.",
+        icon: "image-plus",
     },
     Group {
         name: "Security",
@@ -186,7 +203,7 @@ impl Utilities {
                         .count();
                     if nav_row(
                         ui,
-                        group.name,
+                        group.navigation_label(),
                         group.icon,
                         Some(count),
                         browsing
@@ -325,7 +342,7 @@ impl Utilities {
                                 for group in GROUPS {
                                     if ui
                                         .add(
-                                            egui::Button::new(group.name)
+                                            egui::Button::new(group.navigation_label())
                                                 .selected(self.category == group.name)
                                                 .min_size(vec2(0.0, 44.0)),
                                         )
@@ -370,6 +387,8 @@ impl Utilities {
                                 .filter_map(|(id, session)| {
                                     let tool = core::find(id)?;
                                     (session.has_input_work(tool)
+                                        || self.request_workspace_has_work(id)
+                                        || self.file_workspace_has_work(id)
                                         || session.output.is_some()
                                         || session.error.is_some()
                                         || self.job.as_ref().is_some_and(|job| job.tool == *id))

@@ -41,7 +41,7 @@ name = "polymath_app"
 path = "src/main.rs"
 
 [workspace]
-members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools", "crates/request-tools", "crates/request-host", "crates/asset-tools", "crates/svg-tools", "crates/svg-host"]
+members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools", "crates/request-tools", "crates/request-host", "crates/asset-tools", "crates/svg-tools", "crates/svg-host", "crates/icon-tools", "crates/icon-host"]
 exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs", "vendor/zip-bounded", "vendor/reqwest-explicit"]
 
 [dependencies]
@@ -103,6 +103,9 @@ polymath-request-host = { path = "crates/request-host" }
 polymath-asset-tools = { path = "crates/asset-tools", features = ["native-webp"] }
 polymath-svg-tools = { path = "crates/svg-tools" }
 polymath-svg-host = { path = "crates/svg-host" }
+polymath-icon-tools = { path = "crates/icon-tools" }
+polymath-icon-host = { path = "crates/icon-host" }
+unicode-segmentation = "=1.13.3"
 zeroize = "=1.9.1"
 rustix = { version = "=1.1.6", features = ["fs", "time"] }
 wry = { version = "=0.58.2", default-features = false, features = ["os-webview"] }

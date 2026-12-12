@@ -182,16 +182,18 @@ Three [generated image workspaces](docs/GENERATED_ASSETS.md) are being integrate
 
 Four [SVG workspaces](docs/SVG_WORKSPACES.md) add source preview, inspection, configurable cleanup and transparent PNG export through an isolated local worker. Production source/component checks pass; native and release gates remain separate.
 
-The current egui source registers **287 Rust utilities** across files, text,
+Four [icon workspaces](docs/ICON_TOOLS.md) add website favicons, ICO frames, letter/emoji icons and app PNG packages. Isolated worker/export checks pass; combined-app and release verification remain pending.
+
+The current egui source registers **291 Rust utilities** across files, text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **261 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **257 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-89 source candidates have not been promoted to packaged acceptance.
+93 source candidates have not been promoted to packaged acceptance.
 
 The local [tool review page](web/tool-review/README.md) explains all **548 tools** and lets you review them by category, keeping or rejecting each option.
 
-The dashboard groups tools into eight categories with distinct, keyboard-accessible
+The dashboard groups tools into nine categories with distinct, keyboard-accessible
 tiles. Wide layouts place search beside the title and keep Favorites, Recently
 used and file/media destinations in one navigation rail. Narrow layouts retain
 inline navigation. Search keeps its focus and text when the layout changes.
@@ -211,7 +213,8 @@ local, with bounded input, output and parser work. See the [contracts](docs/test
 
 The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **32 catalogues, 1,298 positive cases and 287 IDs**.
+The current corpus contains **33 catalogues, 1,308 positive cases and 291 IDs**.
+The new icon batch still needs combined-app runtime verification.
 The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and

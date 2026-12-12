@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "method": "Byte-identical promotion of independently authored tiny input fixtures. Checker only default fixture path changes; five original behavioral tests retained, with additional AVIF fixture-integrity assertions in the existing integrity test. Coordinate transform copied from original independent generator. No expected values read from production output.",
+  "fixtures": [
+    {
+      "path": "tests/fixtures/icon-tools/decoder.json",
+      "source": "artifacts/next-icon-tools/verification/decoder/fixtures.json",
+      "sha256": "e11c51bb4ab7aa2121999a634bd8cd790c0b65ca06d38482eef47939c5778615"
+    },
+    {
+      "path": "tests/fixtures/icon-tools/avif.json",
+      "source": "artifacts/next-icon-tools/verification/avif/fixtures.json",
+      "sha256": "1c1cc800558624618f49c226e764e9ce36774ebd745738317eb802c82d6f458c"
+    }
+  ],
+  "originalGeneratorHashes": {
+    "artifacts/next-icon-tools/verification/decoder/generate.py": "affaedad29a65517ce81482f4ba9661f30279109a57677ea18831cf0f7dfe95e",
+    "artifacts/next-icon-tools/verification/avif/generate.py": "0265989b3a8e9fb4aaa7ed21ed6e18948d502eea4d2c2154db9d078ee9a0a8eb"
+  },
+  "priorReceipts": [
+    {
+      "path": "artifacts/next-icon-tools/verification/decoder/report-production.json",
+      "sha256": "2a1d8bc6b8285c3ae99be81077ef2ac300bbae053fb0c2c2efa7ca29d005b5ca",
+      "status": "passed",
+      "cases": 32,
+      "passed": 32,
+      "failed": 0,
+      "fixtureSha256": "e11c51bb4ab7aa2121999a634bd8cd790c0b65ca06d38482eef47939c5778615",
+      "responseSha256": "aa51e7bd56d927b713156fb4ded7328ba028fde999ff70a9b862b64bf4e69351"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/avif/report-production.json",
+      "sha256": "cf6f375090c0d16d9b943e9d44cb7f76dbe3e2a0150440ed264befe4b10ce0e4",
+      "status": "failed",
+      "cases": 10,
+      "passed": 8,
+      "failed": 2,
+      "fixtureSha256": "1c1cc800558624618f49c226e764e9ce36774ebd745738317eb802c82d6f458c",
+      "responseSha256": "49bc2e40f109e22081b0bc54821b01c204377f21ae76a54751d5004101e1a000"
+    },
+    {
+      "path": "artifacts/next-icon-tools/verification/avif/report-error-class-fixed.json",
+      "sha256": "88043e21916343be12326379a2078139b05e14ee038d5352be5c160097227a76",
+      "status": "passed",
+      "cases": 10,
+      "passed": 10,
+      "failed": 0,
+      "fixtureSha256": "1c1cc800558624618f49c226e764e9ce36774ebd745738317eb802c82d6f458c",
+      "responseSha256": "7e1ae465b3b0a4c0b87389ba5f8f9bcc2264c55d585c5516438daea2af3fc9c8"
+    }
+  ],
+  "historicalFailure": "AVIF initial production run rejected both malformed inputs correctly but used class decode instead of the unchanged fixture contract. Production adapter error classes were corrected; fixtures stayed unchanged.",
+  "scope": "Static decoder/orientation/alpha/first-frame/error evidence only; no native UI, publication, broad codec conformance or hard memory-bound claim."
+}
