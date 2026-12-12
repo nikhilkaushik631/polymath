@@ -1,18 +1,33 @@
 # Mac tools release plan
 
-Status: **release planned; source/UI progress updated 12 December 2026**. Target **0.9.3/build 71**, Mac app and DMG
-first. No new signed release build, installer, audit clearance or Android
+Status: **release planned; source/UI progress updated 12 December 2026**. Mac app and DMG
+first. Source remains **0.9.4/build 72**; allocate the next package revision before
+bundling. No new signed release build, installer, audit clearance or Android
 acceptance is recorded here. The installed apps and existing deliveries remain unchanged.
 
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **263 Utilities**,
-including **65 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **283 Utilities**,
+including **85 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
 No registration or headless pass alone promotes a tool to packaged acceptance.
+
+The current corpus contains **31 catalogues and 1,286 positive cases**. The three
+generated image workspaces pass production core/component tests and app compilation;
+[their validation record](generated-assets-validation.json) distinguishes those
+checks from full-app, native and release gates. The preceding signed 280-tool
+development bundle passed all 1,260 runtime cases and was retired after confirming
+it was idle, freeing space for the current full-app test. Installed egui and the
+verified DMG remain intact. GPUI was already absent from Applications at this check.
+That test link subsequently hit the storage guard without executing a test.
+Lossless compression of generated cache libraries recovered space while preserving
+their bytes, modes, timestamps and paths. Require at least **6 GiB free before the
+next full-app test/build link**; keep the existing 3 GiB runtime guard. The guard
+polls free space and can overshoot during fast linker allocation; it is not a disk quota.
+The historical snapshots below retain their original counts and test scope.
 
 The QR/barcode batch adds six source routes with eight QR modes and five barcode
 formats; [contract](code-generators-contract.md). The current fixture corpus has

@@ -1,0 +1,33 @@
+{
+  "status": "removed",
+  "freeBefore": 4166914048,
+  "files": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_asset_workspace_ui_probe-4962031070de0096",
+      "bytes": 54376656,
+      "sha256": "27e21b3bc92c2be65a6bdf553fd05391fcb6ce250c362732c13e3656e61693f9"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_asset_tools_probe-47204f6f85a7a587",
+      "bytes": 38462576,
+      "sha256": "754d09bc0263d47bf287c2beaf84664372b83be0cb524de806e7ecfbc17b2afb"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/everyday_helpers_catalogue-1cd8a92d6fc4d0ce",
+      "bytes": 54108496,
+      "sha256": "d2a17e1b33e065fa9ce7f352f5a1cbd53a70225a7eed27d27b405a2c8bed3e8b"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/markup_formatters_catalogue-2d5931322c5d5763",
+      "bytes": 64627168,
+      "sha256": "49e6a9cab95d26405bf2f7316840292c050ed2a97b8866ecf7ce88f5c5a8a64d"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/markup_formatters_catalogue-c4305b6b691c8c9c",
+      "bytes": 55147056,
+      "sha256": "d288454b5bab055cd60adeecf8646f30d1342cf65be870876272bb4a7f33b306"
+    }
+  ],
+  "reason": "Completed prototype/catalogue test executables; production host/core/shared tests, sources, fixtures and receipts retained. No dependency libraries removed.",
+  "freeAfter": 4433543168
+}

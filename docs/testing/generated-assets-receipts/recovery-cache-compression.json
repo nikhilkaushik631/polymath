@@ -1,0 +1,1290 @@
+{
+  "status": "complete",
+  "policy": "Lossless compression of enumerated generated libraries; SHA256/mode/mtime verified. No cache entries removed. Recovery after failed link: one temporary copy at a time with1.5GiB temporary recovery minimum; all build guards remain3GiB and heavy app links need additional headroom.",
+  "freeBefore": 2178318336,
+  "candidateCount": 806,
+  "files": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_ui_egui-60d2d95e131267ff.rlib",
+      "sha256": "3cd9735b1770025ba316f7bde2e2c24d2b524cf9f7644c35cc119b357d916371",
+      "logicalBytes": 214495296,
+      "allocatedBefore": 214499328,
+      "allocatedAfter": 56508416,
+      "mtimeNs": 1797072862254409735
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_ui_egui-e23b0fce759c0841.rlib",
+      "sha256": "00805d9b41b7cba9fc7030cb4dcb055c0b2c86af6a17dc3ff8bbbe4fa253f9d3",
+      "logicalBytes": 137147232,
+      "allocatedBefore": 137150464,
+      "allocatedAfter": 36929536,
+      "mtimeNs": 1797072919626055685
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_patterns-7fcb86f128ff7197.rlib",
+      "sha256": "cfe94f0a669d8a564a6546e8dfa6e3e8d1d925ab9882e189ad306bf64a0a3fe9",
+      "logicalBytes": 113767640,
+      "allocatedBefore": 113770496,
+      "allocatedAfter": 27217920,
+      "mtimeNs": 1797072312190513580
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_patterns-f233ef4a8cb604e5.rlib",
+      "sha256": "9b1f398f00ba030a5b0724c7334f4d85560e45a49f9a0bee0196ffe7152e261c",
+      "logicalBytes": 113444184,
+      "allocatedBefore": 113446912,
+      "allocatedAfter": 27119616,
+      "mtimeNs": 1797071325761952911
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_imaging-f27af3151a4c951e.rlib",
+      "sha256": "6be9b75bd055b979d85bbff420e44984ad5f5002429b116f9b7368fff1714712",
+      "logicalBytes": 105185184,
+      "allocatedBefore": 105185280,
+      "allocatedAfter": 26193920,
+      "mtimeNs": 1797072725294719115
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_ui_egui-b2dc4dd407540e99.rlib",
+      "sha256": "181cc25c0d4f9ab16cadd99e5147faeff3a203dfce2017b838c77ea2262cbaa6",
+      "logicalBytes": 75615408,
+      "allocatedBefore": 75616256,
+      "allocatedAfter": 22372352,
+      "mtimeNs": 1797072885164025023
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_contract-c0456417d1d6f099.rlib",
+      "sha256": "80ad0f0c9d73e2fb6a0cfcc2a0d7644e24846af6b6a66b784427de6e45e15302",
+      "logicalBytes": 60109616,
+      "allocatedBefore": 60112896,
+      "allocatedAfter": 18923520,
+      "mtimeNs": 1797071262343468665
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_engine-7e67280aa8e98f13.rlib",
+      "sha256": "cc69ea0c7951cc7c947f6c8d756a5b8f3d3e03f617504c818478d69cfbaf9c5a",
+      "logicalBytes": 57480616,
+      "allocatedBefore": 57483264,
+      "allocatedAfter": 17231872,
+      "mtimeNs": 1797072791020610595
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_draw-c3368632e44515f2.rlib",
+      "sha256": "dde50c05122592777d86640217ad0345f53af6c690168ebcde7b63a595bc82c9",
+      "logicalBytes": 56868904,
+      "allocatedBefore": 56872960,
+      "allocatedAfter": 14856192,
+      "mtimeNs": 1797072390190752536
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_widgets-811cc801f2e1a6ed.rlib",
+      "sha256": "13a5e4b43c87667b201b26f5e91eb45101cfdc8ab29238fb47df9ff1b3b9d4af",
+      "logicalBytes": 55338960,
+      "allocatedBefore": 55341056,
+      "allocatedAfter": 14905344,
+      "mtimeNs": 1797071278595635215
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_app-fdd1918661f788c8.rlib",
+      "sha256": "e72a3888e9d92d0ef25722cb18a30aeec84d54a727ecbb6550afa394ac91dae5",
+      "logicalBytes": 54653456,
+      "allocatedBefore": 54657024,
+      "allocatedAfter": 17412096,
+      "mtimeNs": 1797068332460054850
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libboa_engine-be25437bbe0b1bfa.rlib",
+      "sha256": "18158dd470226d4255cfd0407c1730860afbf1f43f928ef13bb25696845d670c",
+      "logicalBytes": 45898184,
+      "allocatedBefore": 45899776,
+      "allocatedAfter": 14086144,
+      "mtimeNs": 1797071438629595640
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libgridcraft_engine-450ce9577b22f4e5.rlib",
+      "sha256": "2838c566447beaa6163759d48c107157360da744c5b005846abd6a586af0677e",
+      "logicalBytes": 45806536,
+      "allocatedBefore": 45809664,
+      "allocatedAfter": 11948032,
+      "mtimeNs": 1797072803877725018
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_text-0a578ee1caab8650.rlib",
+      "sha256": "e0cb6fbbd0d64ab0b1f84f6dbb3a5f475a7e791162b273ee4329a7f2ddb6f9bd",
+      "logicalBytes": 44340096,
+      "allocatedBefore": 44343296,
+      "allocatedAfter": 12283904,
+      "mtimeNs": 1797072338289721109
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_color_ui-feb287303b751d6e.rlib",
+      "sha256": "e9f9395e8fbe9f388f45dc36bc8d5d21bdc5bf46d373893da27dd810619919d8",
+      "logicalBytes": 43958144,
+      "allocatedBefore": 43958272,
+      "allocatedAfter": 11436032,
+      "mtimeNs": 1797072350809628856
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_image_codecs-7ff73287627b251b.rlib",
+      "sha256": "768bbd6bd3c2c15e3310042fe1f55499b15bcfc05151dc716918b4495f80121d",
+      "logicalBytes": 41512168,
+      "allocatedBefore": 41512960,
+      "allocatedAfter": 8806400,
+      "mtimeNs": 1797067944847083861
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_image_codecs-6f9372f37ce1ec40.rlib",
+      "sha256": "353d4217c28c442e4d0c4390bbcd5e0148dd9f34f568f4f2686153de7d9b6e2d",
+      "logicalBytes": 41512016,
+      "allocatedBefore": 41512960,
+      "allocatedAfter": 8806400,
+      "mtimeNs": 1797069756365935547
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_image_codecs-4ec01accfa69016a.rlib",
+      "sha256": "29959503468fe5cb5615765d62c1c537c5b2b6463c105da388539e800b9037a1",
+      "logicalBytes": 41490888,
+      "allocatedBefore": 41492480,
+      "allocatedAfter": 8810496,
+      "mtimeNs": 1797070103993969333
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_image_codecs-66c4435dbb1d03d0.rlib",
+      "sha256": "7cfd00ec8e432911ea33c753bd34ad2dbe842f56e5410b331327e539c2b8d772",
+      "logicalBytes": 41486072,
+      "allocatedBefore": 41488384,
+      "allocatedAfter": 8814592,
+      "mtimeNs": 1797068637352933487
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_image_codecs-5cb99145fd0c80ee.rlib",
+      "sha256": "94f0618802ffef3a28196438be365561ea69227c403184a6ca43469459a7b419",
+      "logicalBytes": 41059336,
+      "allocatedBefore": 41062400,
+      "allocatedAfter": 8667136,
+      "mtimeNs": 1797071039912910068
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_image_codecs-53030d59e13bb04f.rlib",
+      "sha256": "cf56486d8450cba7794852838a04a0527fe1bcfc02d6488831677cdeda8b0241",
+      "logicalBytes": 41057328,
+      "allocatedBefore": 41058304,
+      "allocatedAfter": 8663040,
+      "mtimeNs": 1797071351614490417
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_engine-f34f90cd19d8da0e.rlib",
+      "sha256": "535b7cfe29080efb814085daec4df81dfbaaf30461fbc7a84fdb48882cc6c84a",
+      "logicalBytes": 40766632,
+      "allocatedBefore": 40767488,
+      "allocatedAfter": 11665408,
+      "mtimeNs": 1797072754004413959
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_font_manager-eee9cacbf4f77b39.rlib",
+      "sha256": "d6b0e4b35f0eeea60045ceca361795c7dc91b09082f33e03b7f23a26888f52bf",
+      "logicalBytes": 39062784,
+      "allocatedBefore": 39063552,
+      "allocatedAfter": 9453568,
+      "mtimeNs": 1797072328698800183
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_ui_egui-60d2d95e131267ff.rmeta",
+      "sha256": "886ee264278e11fca452b52fc8a7cdf88e8352f0f497777a540940f02f88a420",
+      "logicalBytes": 33902585,
+      "allocatedBefore": 33902592,
+      "allocatedAfter": 12242944,
+      "mtimeNs": 1797072832443122667
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libgridcraft_ui_egui-1f7fae628099884f.rlib",
+      "sha256": "10bd713435b2d3f1aae01a5b73d53fdabe2f72f0ba31a89052c4942506b5a5bc",
+      "logicalBytes": 29073376,
+      "allocatedBefore": 29073408,
+      "allocatedAfter": 9093120,
+      "mtimeNs": 1797072938115256961
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_ui_egui-1f8c2388eaedc791.rmeta",
+      "sha256": "d35692f2c982850f9e79c48f481915ea8b95d24b33aa0e87b473b180d8a1de35",
+      "logicalBytes": 26180310,
+      "allocatedBefore": 26181632,
+      "allocatedAfter": 9994240,
+      "mtimeNs": 1797067496578860252
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_ui_egui-dd8d0fb65dbf59d9.rmeta",
+      "sha256": "ba9e7a1642c34e28b0c5d2a390edf86ba83c929b86758eb9486ea2432433ac3f",
+      "logicalBytes": 26180310,
+      "allocatedBefore": 26181632,
+      "allocatedAfter": 9994240,
+      "mtimeNs": 1797070812709736587
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libdeckcraft_engine-45a0dc773114b574.rlib",
+      "sha256": "bfe94ad12126be4c5189b7951c840165d09ba07853a1991d5b18bd8dcf1c8fdb",
+      "logicalBytes": 25906720,
+      "allocatedBefore": 25907200,
+      "allocatedAfter": 7512064,
+      "mtimeNs": 1797072811719699257
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libdeckcraft_ui_egui-4eefb7cb4013d12c.rlib",
+      "sha256": "2c6abb3c465e451131b58ce948c3574a0f2d4ea4e58dd8ac7af493740b3491fb",
+      "logicalBytes": 24125552,
+      "allocatedBefore": 24129536,
+      "allocatedAfter": 7061504,
+      "mtimeNs": 1797072928918634394
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-f51c8e3b03d1d94c.rlib",
+      "sha256": "7c93163b208230b8e3e2080b2b8f672512ee0e7551eba064bd3ab6c8782c62de",
+      "logicalBytes": 22734176,
+      "allocatedBefore": 22736896,
+      "allocatedAfter": 7901184,
+      "mtimeNs": 1797071189891300356
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-c9db83db266fc0e8.rlib",
+      "sha256": "9ea5dc0a66c60fb4e3bc069f4533cd05832b477af59ecd5aa0da56aa689c335d",
+      "logicalBytes": 22733128,
+      "allocatedBefore": 22736896,
+      "allocatedAfter": 7905280,
+      "mtimeNs": 1797070997797930989
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_shell-4f51f455d3a2e211.rlib",
+      "sha256": "ca66349071478c850118d70067f21eecdc705ee54a93d7743e8b825be9cf9378",
+      "logicalBytes": 22581112,
+      "allocatedBefore": 22581248,
+      "allocatedAfter": 5652480,
+      "mtimeNs": 1797071338619853195
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_table-a7ef5eadbb289ee9.rlib",
+      "sha256": "79da4523d6d84a5008479f2e997e15e7c21e9fe422c2a88eee4943cce047e164",
+      "logicalBytes": 21947776,
+      "allocatedBefore": 21950464,
+      "allocatedAfter": 5431296,
+      "mtimeNs": 1797072731938411013
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_pages-4cbb9a33b2c7a00b.rlib",
+      "sha256": "24f76306cd6df6a7f41cf4ca4d3d5676b4b451cb3cd532c79b9e010d9c10637c",
+      "logicalBytes": 21562504,
+      "allocatedBefore": 21565440,
+      "allocatedAfter": 5701632,
+      "mtimeNs": 1797072363193622461
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libnaga-8f2e13949865de65.rlib",
+      "sha256": "98d8bf1d2b102e4911164aed09724b79976a7b0f99c544dd074c686fba54e413",
+      "logicalBytes": 20684448,
+      "allocatedBefore": 20684800,
+      "allocatedAfter": 7127040,
+      "mtimeNs": 1797070988010460465
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libnaga-0506463da813935b.rlib",
+      "sha256": "235e4a19a0adece58f28182ce2355699559c73bc8c315bb61fd7159b63b9b499",
+      "logicalBytes": 20662992,
+      "allocatedBefore": 20664320,
+      "allocatedAfter": 7122944,
+      "mtimeNs": 1797071244297530924
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libnaga-18e7449f1825332d.rlib",
+      "sha256": "1342b7f570c3feff763d08366364dcf9dfe7f3f7c17cab17b9e2d6db2459e154",
+      "logicalBytes": 20658144,
+      "allocatedBefore": 20660224,
+      "allocatedAfter": 7114752,
+      "mtimeNs": 1797068591908083381
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_review-96582c5b855e3b74.rlib",
+      "sha256": "5a4b86370c0402597279c24b4f2168d08ca7e95c9069ca3af3647a2836f1eeaa",
+      "logicalBytes": 19618240,
+      "allocatedBefore": 19619840,
+      "allocatedAfter": 5496832,
+      "mtimeNs": 1797072377489471373
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-9e4e65f1be56e3b2.rlib",
+      "sha256": "2db64a0db39429e809f2332fbaaa9a88bc17e4663dc47bbaf0953457e2c5e109",
+      "logicalBytes": 18827992,
+      "allocatedBefore": 18829312,
+      "allocatedAfter": 6115328,
+      "mtimeNs": 1797071218337421497
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_app_kit-7f4e7f72b00ae9c3.rlib",
+      "sha256": "0527aa55a985cbb4d953d0179bbf935615551c7594fbdd24e3f03875480960e9",
+      "logicalBytes": 18683824,
+      "allocatedBefore": 18685952,
+      "allocatedAfter": 6594560,
+      "mtimeNs": 1797071193672543697
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_ui_egui-e23b0fce759c0841.rmeta",
+      "sha256": "4f15820164f9a25272c1d778d34f228f351961f5c0bd4dd18b1b24f2f687d612",
+      "logicalBytes": 18292369,
+      "allocatedBefore": 18292736,
+      "allocatedAfter": 7016448,
+      "mtimeNs": 1797072899277101048
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-215b0ca3885a7a4c.rlib",
+      "sha256": "04fae9818a16fbd7988e58fbc7b8d639cb5a76b4f81ba55317a46a2a7c73112f",
+      "logicalBytes": 18209696,
+      "allocatedBefore": 18210816,
+      "allocatedAfter": 5873664,
+      "mtimeNs": 1797068596885536010
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-d77b88d398cfee0d.rlib",
+      "sha256": "17803d25420dda0eae9ed77a0cedb9372ef8bec7b346b5df38fe4cfdc1af95fa",
+      "logicalBytes": 18205632,
+      "allocatedBefore": 18206720,
+      "allocatedAfter": 5865472,
+      "mtimeNs": 1797071168431220357
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-716c955b8c0dbb24.rlib",
+      "sha256": "927ee141737e2e3ac7b0ec152b8598aaa09ea5217b51fd7f6409a483131b5bd4",
+      "logicalBytes": 18201928,
+      "allocatedBefore": 18202624,
+      "allocatedAfter": 5865472,
+      "mtimeNs": 1797070961992059774
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_core-ad9ede2f6d7ba225.rlib",
+      "sha256": "6fc7b38b1b841c0cf02ecbfda62bfdef4277105841dab5a30cf2de42dc4c2db2",
+      "logicalBytes": 17889408,
+      "allocatedBefore": 17891328,
+      "allocatedAfter": 5701632,
+      "mtimeNs": 1797071293334876078
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_core-ae6f3fd3049a0cca.rlib",
+      "sha256": "d81aff7143c173165536888bc61093c25b2f06ed4bd7cc1a6c76b72a0f1d7497",
+      "logicalBytes": 17878192,
+      "allocatedBefore": 17879040,
+      "allocatedAfter": 5693440,
+      "mtimeNs": 1797068626588465839
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_core-03735668febff2e7.rlib",
+      "sha256": "0d39b4ed76ccd6ba2ba16b24eca390cebea8278b7770c3de82ab74575fe0052c",
+      "logicalBytes": 17876224,
+      "allocatedBefore": 17879040,
+      "allocatedAfter": 5697536,
+      "mtimeNs": 1797071015757156398
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-58606482f7a3ca9a.rlib",
+      "sha256": "72e0963550efac86f61dccf59fe4e2c2ed740b07798c979aefce4e1ae35d8eb1",
+      "logicalBytes": 17867168,
+      "allocatedBefore": 17870848,
+      "allocatedAfter": 5857280,
+      "mtimeNs": 1797071222578260475
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_contract-c0456417d1d6f099.rmeta",
+      "sha256": "4eb0f46a7320934abb8b136aaf407dcce11c07feec19a7f60199b9dd1d58f3cc",
+      "logicalBytes": 17552210,
+      "allocatedBefore": 17555456,
+      "allocatedAfter": 7053312,
+      "mtimeNs": 1797071255444226937
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-57e4f89908eabfdf.rlib",
+      "sha256": "d9717f1358f00caca1017b69d2b225ecdbd195bb8a0cd2fa0003108e89e49c8a",
+      "logicalBytes": 17363880,
+      "allocatedBefore": 17367040,
+      "allocatedAfter": 5873664,
+      "mtimeNs": 1797068653228863405
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_local_tools-ab71607cfef7f8cf.rlib",
+      "sha256": "5c3c2adb5c667c321d75ed4c66707549f90e009c1dbff5afb4e3d1c42d5b3a1e",
+      "logicalBytes": 17316832,
+      "allocatedBefore": 17317888,
+      "allocatedAfter": 5193728,
+      "mtimeNs": 1797071446990545169
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_local_tools-98821c660289bfbe.rlib",
+      "sha256": "2073deccbac312502fddad2c5154c35ddac1174e79da8eff0d4da3408fa74f72",
+      "logicalBytes": 17191776,
+      "allocatedBefore": 17195008,
+      "allocatedAfter": 5169152,
+      "mtimeNs": 1797072818120326923
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_menu-6ce58e57ef576d49.rlib",
+      "sha256": "65dfcdc826a8a4f8080afd0c202d9c0c3427398078ba3489e5855f80eb356fad",
+      "logicalBytes": 17029184,
+      "allocatedBefore": 17031168,
+      "allocatedAfter": 4886528,
+      "mtimeNs": 1797072736311504645
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_app_kit-8dad839ff467c98d.rlib",
+      "sha256": "e9c3e0de04631a92aba348804c4fb3f669052b2d11e8d1b01a8da0d50fdd2a51",
+      "logicalBytes": 16827824,
+      "allocatedBefore": 16830464,
+      "allocatedAfter": 6041600,
+      "mtimeNs": 1797070990390319426
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_imaging-f27af3151a4c951e.rmeta",
+      "sha256": "43b5141c7cbe1198e5e6b9b3427069e6f46c6987d8de15c96be48bcee2b8f14e",
+      "logicalBytes": 14846391,
+      "allocatedBefore": 14848000,
+      "allocatedAfter": 5513216,
+      "mtimeNs": 1797072709771999112
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_edit-82e908418127b391.rlib",
+      "sha256": "703a2d219c4fba7876b0084e1b4bef185385992034117723c5d99bb10322ea0c",
+      "logicalBytes": 14716896,
+      "allocatedBefore": 14716928,
+      "allocatedAfter": 4182016,
+      "mtimeNs": 1797072358108483137
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_engine-a014f813136f7af8.rlib",
+      "sha256": "a91add5870862d09029d9972f9e9efb04c953f06a06221c7fd719f2066fc303a",
+      "logicalBytes": 14576984,
+      "allocatedBefore": 14577664,
+      "allocatedAfter": 4485120,
+      "mtimeNs": 1797072774416721442
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_canvas-a75c57d7a3125078.rlib",
+      "sha256": "7d4a39a179b47e80ce886db3584532f7d03505088170805135f79f10a7e6dd55",
+      "logicalBytes": 14368312,
+      "allocatedBefore": 14368768,
+      "allocatedAfter": 4550656,
+      "mtimeNs": 1797071333821408431
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_app_kit-7f4e7f72b00ae9c3.rmeta",
+      "sha256": "07f39c1e91c41bc8f71eb1095c023f7cc0e7cb83c79bbf30c602fc087c09eef1",
+      "logicalBytes": 14135755,
+      "allocatedBefore": 14139392,
+      "allocatedAfter": 5582848,
+      "mtimeNs": 1797071193068057340
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_foundation-4727a5fa0840f8aa.rlib",
+      "sha256": "cf47aa44fb67642a740640b41cc5940f967fc4317cfcd8660305da7d68c54f38",
+      "logicalBytes": 13807472,
+      "allocatedBefore": 13807616,
+      "allocatedAfter": 4567040,
+      "mtimeNs": 1797070978484105604
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_foundation-f819eff8ff3f6113.rlib",
+      "sha256": "1135bb313707495ef17d42449b169b6688be79ccdf3abd0a6958b9978bc3caec",
+      "logicalBytes": 13800584,
+      "allocatedBefore": 13803520,
+      "allocatedAfter": 4677632,
+      "mtimeNs": 1797070956798645777
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_patterns-7fcb86f128ff7197.rmeta",
+      "sha256": "b263f3366fa23fb13fd97851e861d36628a95652a9880421b20c0ef29e44df2f",
+      "logicalBytes": 13229857,
+      "allocatedBefore": 13230080,
+      "allocatedAfter": 5017600,
+      "mtimeNs": 1797072295216863361
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_patterns-f233ef4a8cb604e5.rmeta",
+      "sha256": "bb8d509f45d096b38e32ea17b4890f04c0ef81c454e80e7b31faa7e0d6e9e9f2",
+      "logicalBytes": 13211726,
+      "allocatedBefore": 13213696,
+      "allocatedAfter": 5005312,
+      "mtimeNs": 1797071308753853685
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_panels-ceb5ba2a5a592f95.rlib",
+      "sha256": "a1979c90b93bceacaa5958fa2c6bc2bb8760d86de38feed3c322df8969146056",
+      "logicalBytes": 13161704,
+      "allocatedBefore": 13164544,
+      "allocatedAfter": 4304896,
+      "mtimeNs": 1797071282415026522
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_app_kit-7057a9c9403047ba.rlib",
+      "sha256": "05ba6f24f6d42fc4b327cd71a255ac72ddd2c7467495ff9cdcfbfbd4183258db",
+      "logicalBytes": 13115520,
+      "allocatedBefore": 13119488,
+      "allocatedAfter": 4632576,
+      "mtimeNs": 1797071003376217903
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libboa_engine-061e059d539626ca.rmeta",
+      "sha256": "ea9a1d3a17db4a294bb904e01a672d85a61a6182cb7efac3c506cadc46681097",
+      "logicalBytes": 13057106,
+      "allocatedBefore": 13058048,
+      "allocatedAfter": 4280320,
+      "mtimeNs": 1797067468992218212
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_metal-564d5660f6f90808.rlib",
+      "sha256": "dcdb6318900ce7312c5e440989dfc3690ed9d4fc526f3879d418da10c95d169f",
+      "logicalBytes": 12814480,
+      "allocatedBefore": 12816384,
+      "allocatedAfter": 4407296,
+      "mtimeNs": 1797070980737452472
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-aa79e960d99ab955.rlib",
+      "sha256": "08ffe25dff58c17b594d1e7f2232da6ac58fbe969cc1945ba83683f969389b72",
+      "logicalBytes": 12775192,
+      "allocatedBefore": 12775424,
+      "allocatedAfter": 3948544,
+      "mtimeNs": 1797071288073806920
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-46fc42a9bf82328b.rlib",
+      "sha256": "83c1fd80a3b9789a04b591d1cd6bc034863b90593c5e011a495a404c6486d0f3",
+      "logicalBytes": 12774016,
+      "allocatedBefore": 12775424,
+      "allocatedAfter": 3944448,
+      "mtimeNs": 1797071009824835974
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_cms-eac11aee05355872.rlib",
+      "sha256": "769622405eca4cafa014527555d48cbd3c33ecf9b905e3598099a9b490ee9301",
+      "logicalBytes": 12544472,
+      "allocatedBefore": 12546048,
+      "allocatedAfter": 5300224,
+      "mtimeNs": 1797068603370185942
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_cms-7536a05775056efd.rlib",
+      "sha256": "d8f0a3658ec814909f097349cde20be9ec22fc29429a0e1b413d92eee71993a2",
+      "logicalBytes": 12536208,
+      "allocatedBefore": 12537856,
+      "allocatedAfter": 5304320,
+      "mtimeNs": 1797067918551991374
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_app_kit-8dad839ff467c98d.rmeta",
+      "sha256": "f1496f22d07c58569e235b39bb3e0323182abc878ae128fd173da9fbed3056a0",
+      "logicalBytes": 12535292,
+      "allocatedBefore": 12537856,
+      "allocatedAfter": 5029888,
+      "mtimeNs": 1797070989762825139
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-437b43b03947eb13.rlib",
+      "sha256": "17f88b5c0fb8d13299b9c225433602b010ee94255574dfa6742da7071ec98e15",
+      "logicalBytes": 12275968,
+      "allocatedBefore": 12279808,
+      "allocatedAfter": 3780608,
+      "mtimeNs": 1797068601650040576
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-086022631920712c.rlib",
+      "sha256": "9b100080956ca31319ebab5382d6676443c61be3d97ec2e15faba4d413426148",
+      "logicalBytes": 12273776,
+      "allocatedBefore": 12275712,
+      "allocatedAfter": 3784704,
+      "mtimeNs": 1797069742564476013
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-8c1ff1ee7de55734.rlib",
+      "sha256": "d2ad7495e2e7620f3c96f60b6b2dd8230249e1975fc47d69722a6ad000c05238",
+      "logicalBytes": 12272904,
+      "allocatedBefore": 12275712,
+      "allocatedAfter": 3784704,
+      "mtimeNs": 1797067922167688318
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_ui_egui-fd2b4c8f6010b0ef.rmeta",
+      "sha256": "8720f53912b307f5436327a6ec60aa7763ceec1793a546688889e433d851a98b",
+      "logicalBytes": 12177959,
+      "allocatedBefore": 12181504,
+      "allocatedAfter": 4993024,
+      "mtimeNs": 1797067508794635013
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_ui_egui-4cc6cd847207bf52.rmeta",
+      "sha256": "c40f2903247db4ebd1c36345aa0bad3f53b5889fa8ef70708a1bfd8a3cf35fe5",
+      "logicalBytes": 12177959,
+      "allocatedBefore": 12181504,
+      "allocatedAfter": 4993024,
+      "mtimeNs": 1797070825427908118
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_engine-7e67280aa8e98f13.rmeta",
+      "sha256": "0b1f99e4f4b683d525676a74d5081c3375249647ec8318ba1693380fde7aab0d",
+      "logicalBytes": 12054467,
+      "allocatedBefore": 12054528,
+      "allocatedAfter": 4751360,
+      "mtimeNs": 1797072783061210122
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_ui_egui-b2dc4dd407540e99.rmeta",
+      "sha256": "97309de53f0249ab38bfee661deda801b80080bfc8e66b4eaba239fee4a2bb86",
+      "logicalBytes": 11971962,
+      "allocatedBefore": 11972608,
+      "allocatedAfter": 4734976,
+      "mtimeNs": 1797072873474479306
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-9d96114cebd966d7.rlib",
+      "sha256": "258303da6ae8e9e6044183a80b7e791afd96bdf4f562cbc387047df1b56b740f",
+      "logicalBytes": 11636224,
+      "allocatedBefore": 11636736,
+      "allocatedAfter": 3547136,
+      "mtimeNs": 1797071426102763557
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_widgets-811cc801f2e1a6ed.rmeta",
+      "sha256": "19dbfbe20bf3bbd73d7c9b99289c3c5c937bbbf54953f289deede5f470e9c58f",
+      "logicalBytes": 11265932,
+      "allocatedBefore": 11268096,
+      "allocatedAfter": 4452352,
+      "mtimeNs": 1797071271164080178
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_automation-212cb3b65f3f07c9.rlib",
+      "sha256": "7fcebb017537c5937bc890810532aace096936b7406ca3267cb1e2b6435a9276",
+      "logicalBytes": 10329824,
+      "allocatedBefore": 10330112,
+      "allocatedAfter": 3239936,
+      "mtimeNs": 1797072372596595327
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-9e4e65f1be56e3b2.rmeta",
+      "sha256": "f37310ab66e396c2ccb5f0a0582fdfec98914fefc6d96e9f3010d0bf430d0dfb",
+      "logicalBytes": 10169698,
+      "allocatedBefore": 10170368,
+      "allocatedAfter": 3821568,
+      "mtimeNs": 1797071216823205056
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-c9db83db266fc0e8.rmeta",
+      "sha256": "e1b8a130961db7b1bf4ae26da29d2bd9ce269dedc70873369b87f06fdb6fbde9",
+      "logicalBytes": 9908368,
+      "allocatedBefore": 9912320,
+      "allocatedAfter": 4272128,
+      "mtimeNs": 1797070995380603022
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-f51c8e3b03d1d94c.rmeta",
+      "sha256": "941eed4f4da6903e8df78c212c32650a3b0c610eef8a453e96d2b6da122039d0",
+      "logicalBytes": 9908368,
+      "allocatedBefore": 9912320,
+      "allocatedAfter": 4272128,
+      "mtimeNs": 1797071187445539113
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libkrilla-7b01418626990761.rlib",
+      "sha256": "c09cdc3788ec9c66e0dff4bf9aa15faeeea0b222456c359b03ba7fb68380cfac",
+      "logicalBytes": 9832600,
+      "allocatedBefore": 9834496,
+      "allocatedAfter": 3420160,
+      "mtimeNs": 1797072284884033705
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-58606482f7a3ca9a.rmeta",
+      "sha256": "88851ad30bdc31d4240aa7e633a90a0dc766b2b7c2e14c42b34b59ec7babeb8d",
+      "logicalBytes": 9824138,
+      "allocatedBefore": 9826304,
+      "allocatedAfter": 3702784,
+      "mtimeNs": 1797071221117230994
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libsyn-7a6f9e3d07872ffd.rlib",
+      "sha256": "1ce131d4b336c1011979f290d38b089469239c5b930924d3afc17f38a2e02f89",
+      "logicalBytes": 9752296,
+      "allocatedBefore": 9752576,
+      "allocatedAfter": 3346432,
+      "mtimeNs": 1797071152844874643
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-215b0ca3885a7a4c.rmeta",
+      "sha256": "f47c162014a00311b647dcf3015e163fe3d19f103843e51ed900da82c18bafc8",
+      "logicalBytes": 9722429,
+      "allocatedBefore": 9723904,
+      "allocatedAfter": 3629056,
+      "mtimeNs": 1797068595428506719
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-d77b88d398cfee0d.rmeta",
+      "sha256": "1d0bc65de9acabb90cac7327e20c8760ae8fde7662a73298ddef77ae2e3fbbef",
+      "logicalBytes": 9722155,
+      "allocatedBefore": 9723904,
+      "allocatedAfter": 3629056,
+      "mtimeNs": 1797071166984264827
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libread_fonts-716c955b8c0dbb24.rmeta",
+      "sha256": "e42d1085ecd5432dc2cd61e3fd4c05366e408ba257bcd58133c9705f04c68f8a",
+      "logicalBytes": 9722155,
+      "allocatedBefore": 9723904,
+      "allocatedAfter": 3629056,
+      "mtimeNs": 1797070960542466904
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_i18n-b479f7ca7a51ae06.rlib",
+      "sha256": "5131b17a60b268150c3c13215a777043c2b06dd35e4cafcb95287a0ac5c30854",
+      "logicalBytes": 9715152,
+      "allocatedBefore": 9715712,
+      "allocatedAfter": 2826240,
+      "mtimeNs": 1797071203183312646
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_app_kit-7057a9c9403047ba.rmeta",
+      "sha256": "96134d7fb1f0e4e385088ede58097bfce52adc218ff8ef54ad3b0b647de4ba26",
+      "logicalBytes": 9627249,
+      "allocatedBefore": 9629696,
+      "allocatedAfter": 3850240,
+      "mtimeNs": 1797071002889264868
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_foundation-f819eff8ff3f6113.rmeta",
+      "sha256": "b1875b5a8c82acf7c9ae2b210bd89653b8a07b87b0a4efb58f7ff2868a147cfc",
+      "logicalBytes": 9570602,
+      "allocatedBefore": 9572352,
+      "allocatedAfter": 3764224,
+      "mtimeNs": 1797070956221764194
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_behavior-f849fe5efa5f7386.rlib",
+      "sha256": "080f6f5ce8671dd536f75af562a7b4c9ace9180b772007f420f1fb3102718474",
+      "logicalBytes": 9532056,
+      "allocatedBefore": 9535488,
+      "allocatedAfter": 3842048,
+      "mtimeNs": 1797071233667393392
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_browse-bc66d56405fb3b61.rlib",
+      "sha256": "efe2b502037f0e23caf8af366ccfe1246f1154d16d2bd13252264f113a4e49db",
+      "logicalBytes": 9284720,
+      "allocatedBefore": 9285632,
+      "allocatedAfter": 2981888,
+      "mtimeNs": 1797072368427567286
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libnaga-8f2e13949865de65.rmeta",
+      "sha256": "ecef75de210b361b7d616a2798d7ea39739a8241036c19ffa537698b58c297e7",
+      "logicalBytes": 9171153,
+      "allocatedBefore": 9175040,
+      "allocatedAfter": 3801088,
+      "mtimeNs": 1797070985937517818
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libnaga-0506463da813935b.rmeta",
+      "sha256": "2417f9f45c262826a5232c77b7e7e76de9605d31859af6619c54d4b70c568b54",
+      "logicalBytes": 9170931,
+      "allocatedBefore": 9170944,
+      "allocatedAfter": 3801088,
+      "mtimeNs": 1797071242208002030
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libnaga-18e7449f1825332d.rmeta",
+      "sha256": "c3be511967ddf1db073124d89974003c95909dfa9959194037e3de38353a8894",
+      "logicalBytes": 9115267,
+      "allocatedBefore": 9117696,
+      "allocatedAfter": 3780608,
+      "mtimeNs": 1797068589832714314
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_draw-c3368632e44515f2.rmeta",
+      "sha256": "54eead50cebb9dd78e47bd8067f9f43f08e552899490b2a4c1ada596827faa03",
+      "logicalBytes": 9111227,
+      "allocatedBefore": 9113600,
+      "allocatedAfter": 3526656,
+      "mtimeNs": 1797072382159840793
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_psd-ca9a88b5c4b404ee.rlib",
+      "sha256": "0f5811cddd89e1709e87af3cef88295e3ed91401e42eaf8b15f8bd3ad3fb703b",
+      "logicalBytes": 9056112,
+      "allocatedBefore": 9056256,
+      "allocatedAfter": 3035136,
+      "mtimeNs": 1797067949536939573
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_psd-7bdfe40dd5fb534c.rlib",
+      "sha256": "ecf834bc28b80cf7d6971d5280cae47d2c1aa7a69f5b3e7415e7bb6614340833",
+      "logicalBytes": 9055400,
+      "allocatedBefore": 9056256,
+      "allocatedAfter": 3035136,
+      "mtimeNs": 1797068644067756177
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_metal-564d5660f6f90808.rmeta",
+      "sha256": "75064a7ab747c1326f06dd3bd8c536c5bec5f9430af9a95186fab4fbf34bd81d",
+      "logicalBytes": 9003320,
+      "allocatedBefore": 9007104,
+      "allocatedAfter": 3637248,
+      "mtimeNs": 1797070980253869612
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_theme_store-0a109b91a6538d36.rlib",
+      "sha256": "e42bad7eff9c026fe71cae037cdbd163db269fd6769c47deedc0fc5cae95be7d",
+      "logicalBytes": 8824464,
+      "allocatedBefore": 8826880,
+      "allocatedAfter": 2400256,
+      "mtimeNs": 1797072738553182072
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libobjc2_foundation-4727a5fa0840f8aa.rmeta",
+      "sha256": "434cf63044a774d43099931d161caae92a2d8b21ba6aaab63645bea8c9b6c121",
+      "logicalBytes": 8795986,
+      "allocatedBefore": 8798208,
+      "allocatedAfter": 3481600,
+      "mtimeNs": 1797070977752136402
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libepaint-77a471da0936f2e6.rlib",
+      "sha256": "85e473657d48cf7c2c707ee601cd011821443dc2389d47a6a5163ea2ed987a81",
+      "logicalBytes": 8779640,
+      "allocatedBefore": 8781824,
+      "allocatedAfter": 3297280,
+      "mtimeNs": 1797071182966961443
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libepaint-1bb36c1094146d10.rlib",
+      "sha256": "7f05901ec567ab3b543a3a81849ceb47b7b9e3d477dd72f5a95ca42f50c6b45a",
+      "logicalBytes": 8777152,
+      "allocatedBefore": 8777728,
+      "allocatedAfter": 3297280,
+      "mtimeNs": 1797070976248647695
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_ui_egui-e225ba71b0cd831d.rmeta",
+      "sha256": "028b057164074205768eb98bbd14ed9ce3e89095b834a78b43a52de595443e0d",
+      "logicalBytes": 8771938,
+      "allocatedBefore": 8773632,
+      "allocatedAfter": 3436544,
+      "mtimeNs": 1797070818401963927
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_ui_egui-76976dbf5c6b5958.rmeta",
+      "sha256": "924c2252bf2ff6331ec9e334f873954263c31feab140d99f345d508b72411170",
+      "logicalBytes": 8771938,
+      "allocatedBefore": 8773632,
+      "allocatedAfter": 3436544,
+      "mtimeNs": 1797067502068220364
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libimage-a3ea3f3131fe0926.rlib",
+      "sha256": "752d219d5b1a3ad4a812176ad0cd721c79c8eee717074d0c490f65df13be74c7",
+      "logicalBytes": 8738128,
+      "allocatedBefore": 8740864,
+      "allocatedAfter": 2629632,
+      "mtimeNs": 1797067011224352571
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_xfa-dbce4a25d342e694.rlib",
+      "sha256": "ddd55a6f582089ae3b1d0779c453d0eb2ec7b5f13510847fa82141f8e0897bfd",
+      "logicalBytes": 8720728,
+      "allocatedBefore": 8724480,
+      "allocatedAfter": 2646016,
+      "mtimeNs": 1797072353674529270
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_print-c0e2a030f45c587c.rlib",
+      "sha256": "6e38c4793ebcddfbaebd1eb1f64df3db8451da9a9478c911ba90f334d9f4f131",
+      "logicalBytes": 8674128,
+      "allocatedBefore": 8675328,
+      "allocatedAfter": 2568192,
+      "mtimeNs": 1797072319952770394
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_forms-3d7c44bbb3aa46f5.rlib",
+      "sha256": "f40ffc461a85a232861d9fde88e3ec9270dcad5d9cff6823d59279393d13cbf1",
+      "logicalBytes": 8603088,
+      "allocatedBefore": 8605696,
+      "allocatedAfter": 2519040,
+      "mtimeNs": 1797072365843225834
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_engine-6d7c008041284360.rmeta",
+      "sha256": "c94963871fc4b34fd7248d1941d95e4a2e9b8b0f136a44b1caec8ab7f1483954",
+      "logicalBytes": 8595013,
+      "allocatedBefore": 8597504,
+      "allocatedAfter": 3280896,
+      "mtimeNs": 1797067485281010525
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/liblightcraft_engine-9ceb26206bc752d8.rmeta",
+      "sha256": "d0ede0f9c0e48d01ef32395435decc7ac9014b2ef2d6416333d2a483053b55b4",
+      "logicalBytes": 8595013,
+      "allocatedBefore": 8597504,
+      "allocatedAfter": 3280896,
+      "mtimeNs": 1797070800358161666
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_render-b53fb1635bca4b68.rlib",
+      "sha256": "0078e9d53551f69b1ae21021a120d9af0edd22ecae7ecaa626c2e86a19d7a340",
+      "logicalBytes": 8578840,
+      "allocatedBefore": 8581120,
+      "allocatedAfter": 2506752,
+      "mtimeNs": 1797072761957125504
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_imaging-3f3fdc6f1205bc57.rmeta",
+      "sha256": "e1cf2314433ff810dbd5aca89fabb9a4f0e4bd74c983dde6dc099bf5ed89050a",
+      "logicalBytes": 8415648,
+      "allocatedBefore": 8417280,
+      "allocatedAfter": 3272704,
+      "mtimeNs": 1797070779867569103
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libexr-84692240cde4ad93.rlib",
+      "sha256": "49791013e45686a1b3a4a460c366edbb34ce7f0ddfa09baff771981203133e63",
+      "logicalBytes": 8412600,
+      "allocatedBefore": 8413184,
+      "allocatedAfter": 2621440,
+      "mtimeNs": 1797067927564806876
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libexr-42204dd25b6951f3.rlib",
+      "sha256": "88c2f580d617ac3ee87bcbbab62dd1a19976c99024b6fc1722d22d2ee55f0a5c",
+      "logicalBytes": 8404536,
+      "allocatedBefore": 8404992,
+      "allocatedAfter": 2621440,
+      "mtimeNs": 1797068619502980202
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libexr-3b1e1d29f4ad3288.rlib",
+      "sha256": "0885fe95948facc72295a03c714debf3cdb360d70c8df5842dff683209a027b1",
+      "logicalBytes": 8399592,
+      "allocatedBefore": 8400896,
+      "allocatedAfter": 2617344,
+      "mtimeNs": 1797071301699130045
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libexr-9757f4158c09f85c.rlib",
+      "sha256": "302c81608c2b205815eb5cdfa391143a4c4995683991f90dd832175963736bba",
+      "logicalBytes": 8396216,
+      "allocatedBefore": 8396800,
+      "allocatedAfter": 2617344,
+      "mtimeNs": 1797071025373206639
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_redact-140e50952facde06.rlib",
+      "sha256": "46134a95a579c26b32eeb581a73fa07b71b1ca20a0ea393574b0791e5279fb2c",
+      "logicalBytes": 8299520,
+      "allocatedBefore": 8302592,
+      "allocatedAfter": 2420736,
+      "mtimeNs": 1797072764603326011
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libfutures_concurrency-e4b75867b5058f5d.rmeta",
+      "sha256": "997aa0c095b9c5ce6f21316931492539dae682509902436c3a10e82a10b6e03e",
+      "logicalBytes": 8277935,
+      "allocatedBefore": 8278016,
+      "allocatedAfter": 2568192,
+      "mtimeNs": 1797067463601537292
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpolymath_app-fdd1918661f788c8.rmeta",
+      "sha256": "9cde89cfaba59999daabbbbac8de2a2c414dd7dac960c5b6803f6db9d1222d59",
+      "logicalBytes": 7942426,
+      "allocatedBefore": 7946240,
+      "allocatedAfter": 3096576,
+      "mtimeNs": 1797068324011133292
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_pdf-5f03495380a4f452.rlib",
+      "sha256": "c5b41cda2d29c03b536748e8011eaa7889843d08bb82b46b0be8119b02003025",
+      "logicalBytes": 7841720,
+      "allocatedBefore": 7843840,
+      "allocatedAfter": 2523136,
+      "mtimeNs": 1797072287344861125
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_keymap-4bd6603d3805b8b2.rlib",
+      "sha256": "44a637d700778f67931d119db4a1aa06ee34a0be5a9d55775e38c36582f6a3f7",
+      "logicalBytes": 7587720,
+      "allocatedBefore": 7589888,
+      "allocatedAfter": 2457600,
+      "mtimeNs": 1797071212951771417
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libskrifa-4d54a05735f9c6eb.rlib",
+      "sha256": "d28237d1f513ef71cb987efbe2e7c79d2bc8aced91edff20e79f01a008672b35",
+      "logicalBytes": 7469880,
+      "allocatedBefore": 7471104,
+      "allocatedAfter": 2420736,
+      "mtimeNs": 1797071228322186867
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libharfrust-bddfc799d1a831e5.rlib",
+      "sha256": "a94719d45d55f5ed0b0ccf698f54c059ac23e8caadeff31c887c70de4c8f611f",
+      "logicalBytes": 7459488,
+      "allocatedBefore": 7462912,
+      "allocatedAfter": 2555904,
+      "mtimeNs": 1797071230608135854
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libicu_datetime-dcb90f9d7301fbd9.rlib",
+      "sha256": "46811f0930376c4dae683e253eadf8b80bb0ceeb5187d135e327361b34946e6e",
+      "logicalBytes": 7406504,
+      "allocatedBefore": 7409664,
+      "allocatedAfter": 2682880,
+      "mtimeNs": 1797071200311264512
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libskrifa-82d408ed37a8752b.rlib",
+      "sha256": "5c21a2d7df835b8fb22af2e85e117b7c00be8cce3bc6cbfec2a86b96e421eb69",
+      "logicalBytes": 7373912,
+      "allocatedBefore": 7376896,
+      "allocatedAfter": 2404352,
+      "mtimeNs": 1797068611945988073
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libskrifa-22534ef07d54d418.rlib",
+      "sha256": "8ddcfb512a5218927949755012d2c7c63fd1c962b912e543e17141efe9a13e27",
+      "logicalBytes": 7351864,
+      "allocatedBefore": 7352320,
+      "allocatedAfter": 2396160,
+      "mtimeNs": 1797070967843189046
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libskrifa-02d37f7035ee1074.rlib",
+      "sha256": "026b4fbfdf0a23143dddf25870e14078e788554ec65ab2b151239370877820ae",
+      "logicalBytes": 7350872,
+      "allocatedBefore": 7352320,
+      "allocatedAfter": 2396160,
+      "mtimeNs": 1797071172677273639
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libsyn-136cd2a1e4830ae5.rlib",
+      "sha256": "ddc4b33b0c517b9ac195371980d8f12cfa3c37150ce00cf315e45e5836e2562b",
+      "logicalBytes": 6896096,
+      "allocatedBefore": 6897664,
+      "allocatedAfter": 2326528,
+      "mtimeNs": 1797070949186329976
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_theme-0ac02bddf7062b44.rlib",
+      "sha256": "f7defd0b4562a987721157cc6d87dc5a9774060574edded34aa35b438ae1461c",
+      "logicalBytes": 6759720,
+      "allocatedBefore": 6762496,
+      "allocatedAfter": 2265088,
+      "mtimeNs": 1797071207188462854
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libepaint-a873f68e97136bd0.rlib",
+      "sha256": "d86af32b5a555fe92aa04a533d62c1e300651684ccb3972fbd368deabcc338a4",
+      "logicalBytes": 6737896,
+      "allocatedBefore": 6737920,
+      "allocatedAfter": 2428928,
+      "mtimeNs": 1797068617672531841
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libharfrust-7816cd8426435538.rlib",
+      "sha256": "d46b928a9244809897bdf7e8f14f88007d283ae2d7d1d656ac640c341ef611d1",
+      "logicalBytes": 6722000,
+      "allocatedBefore": 6725632,
+      "allocatedAfter": 2314240,
+      "mtimeNs": 1797070974003595930
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libharfrust-e06efa7b2fd2de9b.rlib",
+      "sha256": "dd66e0a825bbea160a29fd7ff1d89c162c29393039e5e85562d95f81a058ae2a",
+      "logicalBytes": 6721256,
+      "allocatedBefore": 6721536,
+      "allocatedAfter": 2314240,
+      "mtimeNs": 1797071180694579572
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libharfrust-7159d91babc6a173.rlib",
+      "sha256": "9d22b5c46aec89722c618dde44b66366f5a06a02ebcb0b83a8ab427d1133431d",
+      "logicalBytes": 6716392,
+      "allocatedBefore": 6717440,
+      "allocatedAfter": 2314240,
+      "mtimeNs": 1797068609822660249
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libeframe-9303e0d7f3dbf5db.rlib",
+      "sha256": "8bc3772e32d0697dde43a6976117c57fe0d2bfd7036a28d15b68882247ad7269",
+      "logicalBytes": 6701792,
+      "allocatedBefore": 6705152,
+      "allocatedAfter": 1978368,
+      "mtimeNs": 1797071341611967351
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libeframe-d1391253f882b98c.rlib",
+      "sha256": "2b383c2a5b192982394c333cd4f5ecca1971b9bd8fd2c04bb7ae5dfc2edd4b10",
+      "logicalBytes": 6700200,
+      "allocatedBefore": 6701056,
+      "allocatedAfter": 1974272,
+      "mtimeNs": 1797071041748292316
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_behavior-f849fe5efa5f7386.rmeta",
+      "sha256": "22f10cc1d3df32c68dec5b02ab664d5d663c0fc3347ebb61be7590d7e60ac60c",
+      "logicalBytes": 6674920,
+      "allocatedBefore": 6676480,
+      "allocatedAfter": 2973696,
+      "mtimeNs": 1797071233083593418
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libpdfcraft_fonts-7c8c9dd567049bfc.rlib",
+      "sha256": "44d29db39bedc058cf87837166d31047fd49a2d20ea408f43b3434328771ed8b",
+      "logicalBytes": 6574720,
+      "allocatedBefore": 6578176,
+      "allocatedAfter": 2600960,
+      "mtimeNs": 1797072313854913473
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libvello_cpu-1c921e7f76d20a55.rlib",
+      "sha256": "35058c10e15894780bedbe06425bd30af1d431471be7aa647bd24ad39de81e57",
+      "logicalBytes": 6497248,
+      "allocatedBefore": 6500352,
+      "allocatedAfter": 2310144,
+      "mtimeNs": 1797070971825419991
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libvello_cpu-77be87ae16f565c7.rlib",
+      "sha256": "aeb139ced31e01351b9756f41803aab5004cfd1a4314df31f93eff9e8f5f158a",
+      "logicalBytes": 6497192,
+      "allocatedBefore": 6500352,
+      "allocatedAfter": 2301952,
+      "mtimeNs": 1797071178454083484
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libvello_cpu-0bcc21c8b515e990.rlib",
+      "sha256": "609dab3cbc3ab7029c39317292acc8bb0adad2c507e6e31073a8add475bfbb4c",
+      "logicalBytes": 6417472,
+      "allocatedBefore": 6418432,
+      "allocatedAfter": 2256896,
+      "mtimeNs": 1797068607729071710
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_cms-eac11aee05355872.rmeta",
+      "sha256": "5ca7d0dcbe176066430b445522223dacf9b7db3277b0f15caf693dd1d2ac9173",
+      "logicalBytes": 6352631,
+      "allocatedBefore": 6352896,
+      "allocatedAfter": 2969600,
+      "mtimeNs": 1797068602508826092
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_cms-7536a05775056efd.rmeta",
+      "sha256": "a1b2dc4ba92d5be37590c229985b3f05189caa7084c8cbfb71f50b7ed66cf54b",
+      "logicalBytes": 6352631,
+      "allocatedBefore": 6352896,
+      "allocatedAfter": 2969600,
+      "mtimeNs": 1797067917687815175
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libegui-57e4f89908eabfdf.rmeta",
+      "sha256": "aadee61cfad07da570c67096890e5bf51d077026e3e66cfada528ccd9f63b850",
+      "logicalBytes": 6309133,
+      "allocatedBefore": 6311936,
+      "allocatedAfter": 2666496,
+      "mtimeNs": 1797068650852431490
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_update-b5b625a73d731eb9.rlib",
+      "sha256": "18c75f8a386759b319e873b294f4870b51bd0cb4dfaf2a7ee71acf30269fbe2f",
+      "logicalBytes": 6274544,
+      "allocatedBefore": 6275072,
+      "allocatedAfter": 2150400,
+      "mtimeNs": 1797072341058875998
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_ui_patterns-f0a8be3f873d6961.rmeta",
+      "sha256": "601d586c797cb67d86837a99be04acfbd3cd54247292698765dc64fb57605f2b",
+      "logicalBytes": 6205056,
+      "allocatedBefore": 6205440,
+      "allocatedAfter": 2473984,
+      "mtimeNs": 1797070760918627153
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_types-6355a8fc0b2a1bbb.rlib",
+      "sha256": "808119f95a5e010f5512ea909a31dcd89d088a6ad2b11b421e1e1d79ed11f869",
+      "logicalBytes": 6174720,
+      "allocatedBefore": 6176768,
+      "allocatedAfter": 2613248,
+      "mtimeNs": 1797071247762939721
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_types-633a39eae249a0ec.rlib",
+      "sha256": "f45bca7d5395ff237e04679640fdab38d4d4ef05b135991af496d9d3109f689c",
+      "logicalBytes": 6174440,
+      "allocatedBefore": 6176768,
+      "allocatedAfter": 2613248,
+      "mtimeNs": 1797070991616936140
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_types-a1af6c5d23abdb9d.rlib",
+      "sha256": "787344e5969cf7f66a86494ab99becb7d821a51d6a72280001695a5fdca52ec2",
+      "logicalBytes": 6119328,
+      "allocatedBefore": 6119424,
+      "allocatedAfter": 2584576,
+      "mtimeNs": 1797068586538130186
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwordcraft_engine-f34f90cd19d8da0e.rmeta",
+      "sha256": "4505843c661f5d114c0d3ff78f9b3ed0f07cf21042373dd5fc66660e083ebeb1",
+      "logicalBytes": 6110134,
+      "allocatedBefore": 6111232,
+      "allocatedAfter": 2277376,
+      "mtimeNs": 1797072747470066240
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libtokio-aa42237b170af08d.rmeta",
+      "sha256": "1d2cdf4f6515b1dd06e917bac178f3ee0ebb964f81890bb61a4ad0d087bb9beb",
+      "logicalBytes": 6091084,
+      "allocatedBefore": 6094848,
+      "allocatedAfter": 2310144,
+      "mtimeNs": 1797067459438668135
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_text-0a578ee1caab8650.rmeta",
+      "sha256": "ec56753e3de8b8c695391807fd03837a23b679536ed0c88d93da303df88b5f5b",
+      "logicalBytes": 6070995,
+      "allocatedBefore": 6074368,
+      "allocatedAfter": 2748416,
+      "mtimeNs": 1797072332092240516
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libvectorcraft_pathops-177a882f6a5e856d.rlib",
+      "sha256": "a1e26bbe03e62549f3c412b8905042a8ba937f0d2c401f623915988cea9f7936",
+      "logicalBytes": 6070200,
+      "allocatedBefore": 6070272,
+      "allocatedAfter": 1601536,
+      "mtimeNs": 1797071226192442043
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libcraft_color_ui-feb287303b751d6e.rmeta",
+      "sha256": "7851a7efb240d46758c6641370d37b5e5471b0a9a8a4f718ffd342bad529f174",
+      "logicalBytes": 6047859,
+      "allocatedBefore": 6049792,
+      "allocatedAfter": 2297856,
+      "mtimeNs": 1797072344463903527
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_hal-080846435b4c746a.rlib",
+      "sha256": "9791c62fd811c8352da0ce232fc427d367efe4c368fd4851e66092d215d653e3",
+      "logicalBytes": 5788976,
+      "allocatedBefore": 5791744,
+      "allocatedAfter": 2019328,
+      "mtimeNs": 1797071000943400066
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/libwgpu_hal-dfbca7ec3f66c8b6.rlib",
+      "sha256": "6cacf771b191d1f4102cf1a4630e9274c56fb0be37abdfad6ce8fc3e2386c316",
+      "logicalBytes": 5788136,
+      "allocatedBefore": 5791744,
+      "allocatedAfter": 2019328,
+      "mtimeNs": 1797071266429524149
+    }
+  ],
+  "freeAfter": 4381851648,
+  "seconds": 35.44
+}

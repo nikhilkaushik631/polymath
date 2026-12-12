@@ -17,9 +17,10 @@ offers narration only when the current document or selection has readable text.
 The APK build and package verification passed, along with 27 focused host tests.
 Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
-The next Mac tools candidate is **0.9.4 (build 72)**. Mac app and DMG delivery
-are the current priority. A signed development app is available in
-`dist/Polymath.app`; the optimized release and DMG remain pending. See the
+Mac app and DMG delivery are the current priority. The preceding signed
+development candidate was **0.9.4 (build 72)** with 280 Utilities; its bundle was
+retired for storage during verification of the 283-tool source. A replacement
+development bundle, optimized release and DMG remain pending. See the
 [release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
 
 ## Image tools dashboard

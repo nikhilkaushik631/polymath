@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--lib",
+    "utilities::ui_tests::asset_workspaces_host::asset_api_run_reset_and_repaint_keep_native_rendering_idle",
+    "--",
+    "--exact",
+    "--nocapture"
+  ],
+  "exitCode": -15,
+  "stoppedReason": "storage-floor",
+  "elapsedSeconds": 292.761,
+  "freeBefore": 5094412288,
+  "freeAfter": 2373955584
+}

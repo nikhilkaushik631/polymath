@@ -72,7 +72,13 @@
       "scope": "32 states per profile; source pane replaced by four final captures. Prior reviewed desktop images reused only when byte-identical. Component rendering only, not whole-app chrome."
     },
     "nativeSaveCopyAndShutdown": {
-      "status": "pending"
+      "status": "prepared-not-run",
+      "harness": {
+        "path": "tests/generated_assets_native.py",
+        "sha256": "147d7836de0d773c1a9607da2537aec1389dedfd8048397127b2154dd075968f"
+      },
+      "plan": "docs/testing/generated-assets-native-plan.md",
+      "preparation": "AST and --help only; rebuilt signed candidate and separately scheduled desktop input still required."
     },
     "signedRuntime": {
       "status": "pending",
@@ -84,9 +90,10 @@
       "deliveredInstallerChanged": false
     },
     "fullAppTestExecution": {
-      "status": "pending",
+      "status": "not-run-storage-guard",
       "test": "utilities::ui_tests::asset_workspaces_host::asset_api_run_reset_and_repaint_keep_native_rendering_idle",
-      "reason": "Full engine test link requires more storage than the current reserve permits; isolated production host tests ran."
+      "receipt": "full-app-test-storage-stop",
+      "scope": "Full app test target compiled toward linking, then guard terminated it. No test executed and no linked executable accepted."
     }
   },
   "receipts": {
@@ -238,10 +245,40 @@
       "path": "docs/testing/generated-assets-receipts/obsolete-test-cleanup.json",
       "sha256": "0d2af0194c6a2f3b36e939bdf6a0e3692fb513ab9f3cfa9337cbec43ffef6642",
       "localOriginal": "artifacts/next-asset-tools/core-verification/obsolete-test-executables-cleanup.json"
+    },
+    "retiredDevelopmentBundle": {
+      "path": "docs/testing/generated-assets-receipts/retired-development-bundle.json",
+      "sha256": "9c3817f9dbf567ad962eabebdf417bc72fbf56d1595760f34354af717ff70c60"
+    },
+    "full-app-test-storage-stop": {
+      "path": "docs/testing/generated-assets-receipts/full-app-test-storage-stop.json",
+      "sha256": "d4a5387265bc39e220db39876529d14b2b4238f6306d5c8777b7df18848a598b",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/full-app-test-storage-stop.log.gz",
+        "sha256": "66cba476d7171903411e84af0ee62949b34045ed5e3eaa0e0b2c567a170e83d9",
+        "encoding": "gzip",
+        "uncompressedSha256": "89480462d14382487adf317f7b5520f8ff94ef3ca189f7ff824dfed9c4d34479"
+      }
+    },
+    "recovery-cache-compression": {
+      "path": "docs/testing/generated-assets-receipts/recovery-cache-compression.json",
+      "sha256": "e4b0bfe486f17fe3e1142cab1dc38bf0a3bcb4c579fbedcbbcfde3872a1897bb"
+    },
+    "completed-test-cleanup": {
+      "path": "docs/testing/generated-assets-receipts/completed-test-cleanup.json",
+      "sha256": "f1a416f95830f2863f432ed1b18acf80e494d5c03f473c3a4c186e14199daf26"
+    },
+    "duplicate-apk-cleanup": {
+      "path": "docs/testing/generated-assets-receipts/duplicate-apk-cleanup.json",
+      "sha256": "0c93cfb44dadb7ecd26581258931e9afda4f2ffb5ea701a4c464effd6f8af024"
+    },
+    "nativePreparation": {
+      "path": "docs/testing/generated-assets-receipts/native-preparation.json",
+      "sha256": "00fa12b709f10461a8110d59d6cf7fe418044271dbd2e2b7234beab2a3a033c7"
     }
   },
   "limitations": [
-    "Installed apps, signed development candidate and delivered DMG were not replaced.",
+    "Superseded280-tool development bundle retired for current verification. Installed egui and deliveredDMG preserved; no replacement bundle yet.",
     "Sampled prototype resource measurements do not establish a whole-app memory ceiling.",
     "No Android build or phone verification for these new workspaces."
   ],
@@ -263,5 +300,11 @@
     "src/utilities_assets/workspace.rs": "00e62294eea0a8d673f00a7af5c4587358de595dcf9a0c3be909edb788267486",
     "src/utilities_assets.rs": "0361a0890bfb18a182c3a98698ae14bdeab2066679c543ceaeb8e6045e6b019f",
     "src/utilities_assets_host_tests.rs": "3c81aaf2a97c864d2f06c4688edec4ec8497c04d0a43d39ef42aed812d145d48"
+  },
+  "storage": {
+    "recovery": "160 generated libraries transparently compressed with SHA256/mode/mtime checks; cache paths and bytes preserved.",
+    "postRecoveryFreeBytes": 4381851648,
+    "nextFullAppLinkStartMinimumBytes": 6442450944,
+    "notes": "The polled3GiB build guard overshot during the failed link; it is not a filesystem quota. No new full-app link until greater preflight headroom. DesktopAPK and installedegui/DMG preserved."
   }
 }

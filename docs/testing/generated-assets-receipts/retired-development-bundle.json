@@ -1,0 +1,13 @@
+{
+  "status": "retired",
+  "candidate": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app",
+  "version": "0.9.4",
+  "build": "72",
+  "binarySha256": "802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d",
+  "sourceToolCount": 280,
+  "freeBefore": 3894538240,
+  "installedEguiPresent": true,
+  "installedGpuiPresentBeforeCleanup": false,
+  "reason": "Superseded development bundle retired for current283-tool full-app verification; installed egui, deliveredDMG, runtime inputs and receipts preserved. GPUI was already absent from Applications before this action.",
+  "freeAfter": 5094445056
+}

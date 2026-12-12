@@ -49,7 +49,9 @@ light/dark profiles, with four corrected source-pane captures.
 
 The combined app compiles and its library test target type-checks. Executing the
 full-app integration test, native Save/Copy, signed runtime and DMG verification
-remain pending. Repository-wide checks separately encounter existing sibling
+remain pending: the full-app test link stopped at the storage guard before any
+test ran. The superseded development bundle was retired and generated libraries
+were losslessly compressed to recover space. Repository-wide checks separately encounter existing sibling
 vendor formatting differences and three standalone test harnesses that require
 their own runners. See the [validation record](testing/generated-assets-validation.json)
 for exact scope, source hashes and receipts.

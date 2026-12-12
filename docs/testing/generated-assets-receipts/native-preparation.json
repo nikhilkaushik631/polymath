@@ -1,0 +1,8 @@
+{
+  "status": "prepared-only",
+  "harnessSha256": "147d7836de0d773c1a9607da2537aec1389dedfd8048397127b2154dd075968f",
+  "pythonAst": "passed",
+  "helpExitCode": 0,
+  "helpSha256": "dbfbbe51faf3de736b275bea5e698112a891e6d27c2550213a10739bc06f2e47",
+  "nativeActionsExecuted": false
+}
