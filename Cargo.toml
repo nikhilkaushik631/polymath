@@ -15,7 +15,7 @@ name = "polymath_app"
 path = "src/main.rs"
 
 [workspace]
-members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools", "crates/request-tools", "crates/request-host"]
+members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools", "crates/request-tools", "crates/request-host", "crates/asset-tools"]
 exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs", "vendor/zip-bounded", "vendor/reqwest-explicit"]
 
 [dependencies]
@@ -74,6 +74,7 @@ zip = { version = "3", default-features = false, features = ["deflate"] }
 [target.'cfg(target_os = "macos")'.dependencies]
 polymath-file-tools = { path = "crates/local-file-tools" }
 polymath-request-host = { path = "crates/request-host" }
+polymath-asset-tools = { path = "crates/asset-tools", features = ["native-webp"] }
 zeroize = "=1.9.1"
 rustix = { version = "=1.1.6", features = ["fs", "time"] }
 wry = { version = "=0.58.2", default-features = false, features = ["os-webview"] }

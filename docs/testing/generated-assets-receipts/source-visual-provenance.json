@@ -1,0 +1,29 @@
+{
+  "binarySha256": "ec489c7cd4c59fbbfe892ec0d03af35154a5f872eb0ca1ef03528527e10d26ef",
+  "change": "Production expanded-source scroll viewport now min140/max180logical; behavioral test and capture assert actual inner viewport height and containment. Capture uses25settling frames.",
+  "test": "production-source-viewport-tests-01.json",
+  "capture": "production-source-viewport-capture-01.json",
+  "sourceHashes": {
+    "src/utilities_assets/workspace.rs": "00e62294eea0a8d673f00a7af5c4587358de595dcf9a0c3be909edb788267486",
+    "src/utilities_assets/component_tests.rs": "963c128a736094f92923230e979dd50cca259137d18d3a991e9c7e2c3158bbde"
+  },
+  "files": [
+    {
+      "file": "artifacts/next-asset-tools/ui-verification/production-source-viewport/desktop-dark-css-source.png",
+      "sha256": "78700b79d7c2539070d84998f8217994f651954db832e974bc0c7c881de7b980"
+    },
+    {
+      "file": "artifacts/next-asset-tools/ui-verification/production-source-viewport/desktop-light-css-source.png",
+      "sha256": "312e20964f8b8a972d12afe9e3043249c5b292f987921b48adba49f832dd4fbe"
+    },
+    {
+      "file": "artifacts/next-asset-tools/ui-verification/production-source-viewport/narrow-dark-css-source.png",
+      "sha256": "acd9e04f6e580adeeffde5d7e9253facb50dd356aeb894956ff85a0a80586c56"
+    },
+    {
+      "file": "artifacts/next-asset-tools/ui-verification/production-source-viewport/narrow-light-css-source.png",
+      "sha256": "13b3f41678963bbc563a580334929a2796261785d5135f22101eced129673c32"
+    }
+  ],
+  "scope": "Four production component screenshots only; no native OS interaction. Other124 final screenshots preserve previous source provenance; only expanded-source branch changed."
+}

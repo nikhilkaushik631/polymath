@@ -1,0 +1,34 @@
+{
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_assets_production_host_probe-030d84e8389a35cc",
+  "binarySha256": "1ae53624483cfc76ea489dbc34878fb2e60f3ce3683a68cb4f3a7e8912437029",
+  "binaryBytes": 84168608,
+  "tests": "26 passed,1 ignored",
+  "testReceipt": "production-host-context-tests-01.json",
+  "sourceFiles": [
+    {
+      "file": "src/utilities_assets.rs",
+      "sha256": "0361a0890bfb18a182c3a98698ae14bdeab2066679c543ceaeb8e6045e6b019f"
+    },
+    {
+      "file": "src/utilities_assets/adapter.rs",
+      "sha256": "838458d9c07cbdc154d32522587539d8f9d394fd4aaad92ded1b54486c86e220"
+    },
+    {
+      "file": "src/utilities_assets/component_tests.rs",
+      "sha256": "5273b5ae48b71134bfc8f8b82e4a41a64858b706316e99c14a3af712cd121cd1"
+    },
+    {
+      "file": "src/utilities_assets/host_tests.rs",
+      "sha256": "1de9242fe469ec6e35fa737c2c8af594fa081db2628044904d089da9d755f8b2"
+    },
+    {
+      "file": "src/utilities_assets/model.rs",
+      "sha256": "815f2b065c5a5dd0241bf0632e795aa31d1346f37e3371db69899105a7b890e6"
+    },
+    {
+      "file": "src/utilities_assets/workspace.rs",
+      "sha256": "612b04b9ce24948892f22733fced848b1e73c7109899e200935219c4ebfd0701"
+    }
+  ],
+  "scope": "Actual production host/components compiled by isolated #[path] harness; component captures retain documented local theme fixture. Not native OS picker/clipboard or full application chrome acceptance."
+}

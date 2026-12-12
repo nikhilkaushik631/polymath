@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 fn first_cases() -> BTreeMap<String, serde_json::Value> {
     let mut cases = BTreeMap::new();
     for source in [
+        include_str!("../crates/local-tools/tests/fixtures/asset_workspaces.json"),
         include_str!("../docs/testing/utilities-everyday-helpers.json"),
         include_str!("../docs/testing/utilities-markup-tools.json"),
         include_str!("../docs/testing/utilities-social-tools.json"),
@@ -56,7 +57,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        280,
+        283,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -162,6 +163,11 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
                 serde_json::from_value(parameters.clone()).expect("string options"),
             )
             .expect("bounded fixture");
+        #[cfg(target_os = "macos")]
+        if asset_tools::supports(&id) {
+            super::asset_workspaces_host::exercise_form(&mut harness, &id, &case);
+            continue;
+        }
         if time_tools::supports(&id) {
             super::time_workspaces_host::exercise_form(&mut harness, &id, &case);
             continue;

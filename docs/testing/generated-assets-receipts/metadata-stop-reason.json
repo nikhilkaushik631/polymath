@@ -1,0 +1,6 @@
+{
+  "reason": "Stop unnecessary dependency code generation; use cargo check --tests --keep-going to reach library test metadata after standalone harness errors. Preserve storage reserve.",
+  "stoppedOwnedCargoPids": [
+    69056
+  ]
+}

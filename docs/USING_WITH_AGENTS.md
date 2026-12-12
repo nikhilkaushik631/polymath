@@ -180,6 +180,8 @@ No reference signal algorithm or physical listening acceptance is implied.
 
 ### Native utility automation
 
+Generated-image tools have a [bounded JSON preview contract](GENERATED_ASSETS.md#agentapi-previews). Their real PNG/vector results and native image workspace are separate; automation never grants clipboard or save authority.
+
 These four methods describe the current egui source; discover support in the
 connected binary before relying on them. Use `app.utilities.list` to obtain real
 IDs and option keys; the [catalogue](UTILITIES.md) documents option types and

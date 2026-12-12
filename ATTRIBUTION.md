@@ -244,3 +244,14 @@ checksums from local source provenance and records copied notice hashes.
 Optional and platform-only lock branches are listed conservatively. The cached
 r-efi 6.0.0 crate omits license texts; that UEFI-only branch is explicitly recorded
 as a missing notice and is not represented as part of the Mac binary.
+
+## Generated asset tools
+
+`crates/asset-tools` and `src/utilities_assets*` are original Polymath Rust code,
+MIT OR Apache-2.0. Placeholder text is outlined from the existing bundled Inter
+Semibold asset; the exact SIL OFL notice is also retained in
+`crates/asset-tools/licenses/OFL-Inter.txt`. SVG rasterization uses the existing
+resvg/tiny-skia stack, PNG/JPEG use image, and WebP uses the cached craft-image-codecs
+implementation directly with owned pixels. No reference-site code, artwork or
+branding is bundled. `crates/asset-tools/PROMOTION.json` records the independent
+fixture and source provenance at promotion.

@@ -1,0 +1,22 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "polymath-local-tools",
+    "--lib",
+    "--test",
+    "asset_workspaces_catalogue",
+    "--test",
+    "catalogue_coverage",
+    "--",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 50.982,
+  "freeBefore": 4628656128,
+  "freeAfter": 4332675072
+}

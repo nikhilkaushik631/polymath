@@ -1,0 +1,57 @@
+{
+  "status": "removed",
+  "freeBefore": 3550310400,
+  "freeAfter": 3892744192,
+  "files": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_local_tools-8b6025a8b5236552",
+      "bytes": 71872576,
+      "allocatedBytes": 71876608,
+      "sha256": "199c32345a7aab6c91abb1b8fe7a8c5b856c0faa340e513eba91af35b570f877",
+      "reason": "Superseded owned test/prototype executable; current production host/core/shared test binaries and receipts retained"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_local_tools-8e8d55fe04112b82",
+      "bytes": 58091648,
+      "allocatedBytes": 58093568,
+      "sha256": "faff85db394c7f5647b28eb0c497b8e3d0d59307d8445c5f1f1602c5b1d761b4",
+      "reason": "Superseded owned test/prototype executable; current production host/core/shared test binaries and receipts retained"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_local_tools-ae2463b02e20e9e7",
+      "bytes": 71319104,
+      "allocatedBytes": 71319552,
+      "sha256": "ab9bd59ee49329cf87b4c2116fc5798937da3fbb51f4b6829542f51e3046f0ae",
+      "reason": "Superseded owned test/prototype executable; current production host/core/shared test binaries and receipts retained"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_asset_workspace_ui_probe-ad64feac40cefdfa",
+      "bytes": 54415664,
+      "allocatedBytes": 54419456,
+      "sha256": "40d5c8f0b6e33f1402d9a61fe6ceb59b2d3e70d6935162369f5fac873ae0c05b",
+      "reason": "Superseded owned test/prototype executable; current production host/core/shared test binaries and receipts retained"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_asset_tools_probe-94cb2225b6e1152b",
+      "bytes": 13392640,
+      "allocatedBytes": 13393920,
+      "sha256": "e14e29a3b5d2efc5a366a2072b4d302c750f177646b9f2d0a1612e10acc56f33",
+      "reason": "Superseded owned test/prototype executable; current production host/core/shared test binaries and receipts retained"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_asset_tools_probe-f1ccc1f8769113d6",
+      "bytes": 38603568,
+      "allocatedBytes": 38604800,
+      "sha256": "37152ee3d32dee657d38837e53245da7f201669fe6362790523ae4cf30974f60",
+      "reason": "Superseded owned test/prototype executable; current production host/core/shared test binaries and receipts retained"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/asset_core_probe-a9d2eb861873dbe2",
+      "bytes": 34814256,
+      "allocatedBytes": 34816000,
+      "sha256": "0e98ccff7551cf9fd3ae75898d57b67df625afc2ee9358aebb4400720b75a57e",
+      "reason": "Superseded owned test/prototype executable; current production host/core/shared test binaries and receipts retained"
+    }
+  ],
+  "preserved": "Shared dependency libraries, current test executables, sources, fixtures, logs, screenshots, installed apps and delivered packages"
+}

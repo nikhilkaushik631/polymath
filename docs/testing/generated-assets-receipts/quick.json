@@ -1,0 +1,11 @@
+{
+  "command": [
+    "./packaging/verify.sh",
+    "quick"
+  ],
+  "exitCode": 1,
+  "stoppedReason": null,
+  "elapsedSeconds": 50.971,
+  "freeBefore": 4138733568,
+  "freeAfter": 4133785600
+}

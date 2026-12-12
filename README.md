@@ -175,12 +175,14 @@ release delivery remain pending; see the [verification record](docs/testing/deve
 
 The new [HTTP Client and cURL Converter](docs/REQUEST_WORKSPACES.md) are included in the signed **0.9.4, build 72** development candidate. Offline import and eight code targets share a draft; only an explicit native Send action uses the network. Production core, transport and focused app checks pass, together with **all 1,260 data-only runtime cases across 280 tools and 30 catalogues**. The executable SHA-256 is `802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d`; see the [signed-runtime receipt](docs/testing/request-workspaces-receipts/signed-runtime.json). Native request workflow checks remain pending. The delivered DMG is unchanged, and the accepted baseline remains **202/548**.
 
-The current egui source registers **280 Rust utilities** across files, text,
+Three [generated image workspaces](docs/GENERATED_ASSETS.md) are being integrated in the Mac source: CSS grain, backgrounds/textures and placeholder images. Combined-app compilation and the 20 promoted rendering tests pass; native workflow and new package acceptance remain pending.
+
+The current egui source registers **283 Rust utilities** across files, text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **268 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **265 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-82 source candidates have not been promoted to packaged acceptance.
+85 source candidates have not been promoted to packaged acceptance.
 
 The local [tool review page](web/tool-review/README.md) explains all **548 tools** and lets you review them by category, keeping or rejecting each option.
 
@@ -204,7 +206,7 @@ local, with bounded input, output and parser work. See the [contracts](docs/test
 
 The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **30 catalogues, 1,260 positive cases and 280 IDs**.
+The current corpus contains **31 catalogues, 1,286 positive cases and 283 IDs**.
 The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and

@@ -1,0 +1,267 @@
+{
+  "status": "reviewed_no_remaining_visible_blocker",
+  "profile": "narrow-dark",
+  "scale": 1.25,
+  "count": 32,
+  "method": "All32 cases individually opened, no composite-only or hash-only visual acceptance. CSS-source replaced by final bounded-viewport rerender; all other31 use original final matrix.",
+  "scope": "Actual production component rendering with synthetic drafts and real generated previews. No native OS input, clipboard/picker/save or complete app-window acceptance. Offscreen lower controls and full source contents are not claimed visible.",
+  "sourceDelta": "Only expanded source inner-scroll minimum changed after128 matrix; closed-source states unaffected by that branch.",
+  "files": [
+    {
+      "case": "background-checker",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-checker.png",
+      "sha256": "aff06ebbc04f717d51162b48f88889cbe284b6f0ffbeee42e43736c59d98eb49",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-circles",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-circles.png",
+      "sha256": "acac132412c72acd28125a18aeda2abe574ffa681256cfa31eaae805ce4c8c5e",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-diagonal",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-diagonal.png",
+      "sha256": "7b24642907fb6e4cd21aa569ba59eaf69a11fad5f57b5521c6db14adf9571bea",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-dots",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-dots.png",
+      "sha256": "56e2c63d2b7066684dadbd13a0b52138f53f3c4036d0b1019f207cdb2493cdd4",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-grid",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-grid.png",
+      "sha256": "1e0906a256a5c06a8f6d0336dd27e5f4fb04afd2faebad318737c526ce1a57be",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-jpg-alpha",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-jpg-alpha.png",
+      "sha256": "562384c7ee7648a44b0ebfaf1d1a4555333ab4a611c98771fa503606d04212b3",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Black-matte preview visibly distinct; selected JPG preview remains a display choice, output actions visible.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-linear",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-linear.png",
+      "sha256": "51d33ed77cc7aae9fa0709c59a1aca3c1ae5b5e5b3fd9b12c8669994ceb7ccc3",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-mesh",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-mesh.png",
+      "sha256": "c2ff1d4d0d2a1c0782bc783dcab07abc8db546a1fbc348405bf8e2a6d64a5e55",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-noise",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-noise.png",
+      "sha256": "38644504cf4306e5fda08edfbd513d361626dae08ca3adc2486a29c2e618c847",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-png-alpha",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-png-alpha.png",
+      "sha256": "60c0b75b4ca95c0f03c58e93558c7d361a97583f6b91df2bf83c11e3753fbdf7",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Checkerboard shows transparent preview; PNG selection and all three output actions fit.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-radial",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-radial.png",
+      "sha256": "0c13b0a33ce186869b2ddcf22555fb306053c8a4dba45fedadbf439c8a1943ea",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-solid",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-solid.png",
+      "sha256": "77244f5212bed0fe3f6ba4ef8abae6cd375997bcd5934bdffa1bc71748022bed",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-stripes",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-stripes.png",
+      "sha256": "53f19ec4649eeabc6453d347ea0a680df1661ed52b9447c6dc09b081f9091e73",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-triangles",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-triangles.png",
+      "sha256": "1698f9545db903e944e66e1f0aebb5eddb2baa2abcc8fb91c068db9f9af836c5",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-waves",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-waves.png",
+      "sha256": "e203f347bfe8f349baad061ceb6c4ba5639c01ca3ac496cac60c0878ccb0c2d3",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "background-zigzag",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-background-zigzag.png",
+      "sha256": "50bebf24fc82786e8007777f9f59b81cd3a109c20124576a6a1bb172a586e05e",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "cancelled",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-cancelled.png",
+      "sha256": "64163a4db56ce941b3ca776342e4365e2d9258cdc0102df34f1216232e23d7fa",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Cancelled notice retains settings and reachable Update preview; blank preview and disabled exports truthful.",
+      "blockingIssue": false
+    },
+    {
+      "case": "cancelling",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-cancelling.png",
+      "sha256": "526e5ea43cfae5a12b99c47145a992ac18ba2d7e1e68991ddc226bf3efef4584",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Cancelling status visible, Cancel disabled, exports disabled; synthetic lifecycle frame only.",
+      "blockingIssue": false
+    },
+    {
+      "case": "css-grain",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-css-grain.png",
+      "sha256": "bd919dacd4c809f16e7ed320e7c95874c0e2d5b2ea27bf925a09a67d48160095",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Fitted preview and complete Copy/Reset actions visible; lower settings reached through outer scroll.",
+      "blockingIssue": false
+    },
+    {
+      "case": "css-invalid",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-css-invalid.png",
+      "sha256": "92507a3a441d46ef402e24ee5a5406eed770f0c3954043151731bcca621c2f38",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Clear error and Update preview visible; previous image explicitly stale and Copy disabled.",
+      "blockingIssue": false
+    },
+    {
+      "case": "css-source",
+      "file": "artifacts/next-asset-tools/ui-verification/production-source-viewport/narrow-dark-css-source.png",
+      "sha256": "acd9e04f6e580adeeffde5d7e9253facb50dd356aeb894956ff85a0a80586c56",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Replacement inspected after actual inner viewport minimum140/max180 correction. Useful approximately ten source lines visible with internal scroll; full source intentionally not shown at once. Prior final/settle-only images retained as diagnostic evidence.",
+      "blockingIssue": false
+    },
+    {
+      "case": "invalid-size",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-invalid-size.png",
+      "sha256": "e13b19b474c9cab9dd71c661a7a53044e9f0c46070bbcacbd84a63e5d9378465",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Width0 error readable, retry reachable, prior preview marked stale and Save disabled.",
+      "blockingIssue": false
+    },
+    {
+      "case": "palette-six",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-palette-six.png",
+      "sha256": "932f6cae665553afccc6bd3cfe3ea754b31bda516ed75bb7b43c61bec679edb5",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Scrolled palette shows complete Remove color4/5/6 actions, disabled Add at six, explanatory inactive Weight note; upper settings intentionally outside viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "pending",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-pending.png",
+      "sha256": "14806c1fcb0be8a2814c000534a0b81428f300f16780519e6bdab692cec24a75",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Updating status with Cancel reachable above controls; empty pending canvas and disabled exports.",
+      "blockingIssue": false
+    },
+    {
+      "case": "placeholder-cross",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-placeholder-cross.png",
+      "sha256": "d2c1311c43f15021663b4b9b419c4f951a872823d3e419ec98cd0dc71806df52",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "placeholder-grid",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-placeholder-grid.png",
+      "sha256": "cbd9f11d2693a8a5c7b6bb9c62ab985a9bdcd50e22f0a62ca0c6fc2aa4a1b731",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "placeholder-jpg-alpha",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-placeholder-jpg-alpha.png",
+      "sha256": "593a23023a9cb1595a5652278ab8fcfe3b48ec9ddbbd6382041966fc27fb12ec",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "JPG matte preview visibly darkened; selected format and complete export actions visible. Exact color/alpha correctness is separate core evidence.",
+      "blockingIssue": false
+    },
+    {
+      "case": "placeholder-multiline",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-placeholder-multiline.png",
+      "sha256": "90f8f5eaf8fb9fe91e1bb963ab3424d9c14ff9fadf316ae63c3bd72d122a9600",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Both custom text lines and accented character rendered without overlap; all export actions visible.",
+      "blockingIssue": false
+    },
+    {
+      "case": "placeholder-none",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-placeholder-none.png",
+      "sha256": "a46398f89c1fc3d2b974d331b6ae3c63704eec1f6cf97b85794125eecf0c3a8c",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "placeholder-svg",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-placeholder-svg.png",
+      "sha256": "a60e8518a637d7cbe00997ff3dee6d3ac7e262c7de095236aa9e83c4576d08d3",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "placeholder-webp",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-placeholder-webp.png",
+      "sha256": "17bf168f68fb1d4f6a79e7a0ce1914d19d25a8fefac90d56d2350919e3859bf2",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Actual fitted generated preview and relevant output controls individually inspected; no visible horizontal overflow, overlapping labels or clipped primary actions in this viewport.",
+      "blockingIssue": false
+    },
+    {
+      "case": "reset-confirmation",
+      "file": "artifacts/next-asset-tools/ui-verification/production-final/narrow-dark-reset-confirmation.png",
+      "sha256": "306270cbc374d32d4b330f2f1c92815793dcc250610751d11e8e58f64afa05e5",
+      "method": "Individual full-resolution view_image inspection",
+      "finding": "Keep settings and Restore defaults fully visible; existing preview/context retained and background controls visibly disabled.",
+      "blockingIssue": false
+    }
+  ]
+}

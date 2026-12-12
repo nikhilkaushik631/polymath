@@ -1,0 +1,1730 @@
+{
+  "schemaVersion": 1,
+  "status": "independent-draft-not-registered-not-accepted",
+  "provenance": "Original synthetic inputs and literal/standard-library semantic expectations. No Polymath implementation/output consulted. Browser pixel diagnostics remain separately identified.",
+  "cases": [
+    {
+      "name": "default-controls",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 80,
+        "detail": 3,
+        "strength": 45,
+        "color": "#4D6FFF"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          77,
+          111,
+          255,
+          255
+        ],
+        "tile": [
+          240,
+          240
+        ],
+        "svg": {
+          "turbulenceType": "fractalNoise",
+          "baseFrequency": "0.8",
+          "octaves": 3,
+          "seed": 0,
+          "stitch": true,
+          "matrixRgbIsBlack": true,
+          "alphaScale": "0.45"
+        },
+        "cssDeclarationNames": [
+          "background-color",
+          "background-image"
+        ],
+        "externalResources": 0
+      }
+    },
+    {
+      "name": "minimums-original-color",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 20,
+        "detail": 1,
+        "strength": 5,
+        "color": "#2468ac"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          36,
+          104,
+          172,
+          255
+        ],
+        "tile": [
+          240,
+          240
+        ],
+        "svg": {
+          "turbulenceType": "fractalNoise",
+          "baseFrequency": "0.2",
+          "octaves": 1,
+          "seed": 0,
+          "stitch": true,
+          "matrixRgbIsBlack": true,
+          "alphaScale": "0.05"
+        },
+        "cssDeclarationNames": [
+          "background-color",
+          "background-image"
+        ],
+        "externalResources": 0
+      }
+    },
+    {
+      "name": "maximums",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 200,
+        "detail": 6,
+        "strength": 100,
+        "color": "#ffffff"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "tile": [
+          240,
+          240
+        ],
+        "svg": {
+          "turbulenceType": "fractalNoise",
+          "baseFrequency": "2",
+          "octaves": 6,
+          "seed": 0,
+          "stitch": true,
+          "matrixRgbIsBlack": true,
+          "alphaScale": "1"
+        },
+        "cssDeclarationNames": [
+          "background-color",
+          "background-image"
+        ],
+        "externalResources": 0
+      }
+    },
+    {
+      "name": "fractional-frequency",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 137,
+        "detail": 4,
+        "strength": 23,
+        "color": "#103050"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          16,
+          48,
+          80,
+          255
+        ],
+        "tile": [
+          240,
+          240
+        ],
+        "svg": {
+          "turbulenceType": "fractalNoise",
+          "baseFrequency": "1.37",
+          "octaves": 4,
+          "seed": 0,
+          "stitch": true,
+          "matrixRgbIsBlack": true,
+          "alphaScale": "0.23"
+        },
+        "cssDeclarationNames": [
+          "background-color",
+          "background-image"
+        ],
+        "externalResources": 0
+      }
+    },
+    {
+      "name": "hex-alpha",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 80,
+        "detail": 3,
+        "strength": 45,
+        "color": "#2468ac80"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          36,
+          104,
+          172,
+          128
+        ],
+        "tile": [
+          240,
+          240
+        ],
+        "svg": {
+          "turbulenceType": "fractalNoise",
+          "baseFrequency": "0.8",
+          "octaves": 3,
+          "seed": 0,
+          "stitch": true,
+          "matrixRgbIsBlack": true,
+          "alphaScale": "0.45"
+        },
+        "cssDeclarationNames": [
+          "background-color",
+          "background-image"
+        ],
+        "externalResources": 0
+      }
+    },
+    {
+      "name": "short-hex-alpha",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 80,
+        "detail": 3,
+        "strength": 45,
+        "color": "#1234"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          17,
+          34,
+          51,
+          68
+        ],
+        "tile": [
+          240,
+          240
+        ],
+        "svg": {
+          "turbulenceType": "fractalNoise",
+          "baseFrequency": "0.8",
+          "octaves": 3,
+          "seed": 0,
+          "stitch": true,
+          "matrixRgbIsBlack": true,
+          "alphaScale": "0.45"
+        },
+        "cssDeclarationNames": [
+          "background-color",
+          "background-image"
+        ],
+        "externalResources": 0
+      }
+    },
+    {
+      "name": "named-color",
+      "id": "css-noise-generator",
+      "parameters": {
+        "color": "red"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      "note": "Observed reference accepts red; native parser must explicitly support it or record a scope gap."
+    },
+    {
+      "name": "mode-solid",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "solid",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-linear",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "linear",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-radial",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "radial",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-mesh",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "mesh",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": false,
+        "shuffleAvailable": true,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-noise",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "noise",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": false,
+        "shuffleAvailable": true,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-dots",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "dots",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-grid",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "grid",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-stripes",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "stripes",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-diagonal",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "diagonal",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-checker",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "checker",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": true,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-waves",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "waves",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": false,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-zigzag",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "zigzag",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": false,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-triangles",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "triangles",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": false,
+        "shuffleAvailable": true,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "mode-circles",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "circles",
+        "width": 64,
+        "height": 48,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ],
+        "scale": 8,
+        "weight": 50,
+        "angle": 90,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          64,
+          48
+        ],
+        "formats": [
+          "PNG",
+          "JPG"
+        ],
+        "copyCssAvailable": false,
+        "shuffleAvailable": false,
+        "rgbaLength": 12288,
+        "allAlpha": 255
+      },
+      "gate": "capability-and-bounds-only; independent geometry/pixel gate also required"
+    },
+    {
+      "name": "solid-exact-pixels",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "solid",
+        "width": 16,
+        "height": 16,
+        "colors": [
+          "#2468ac",
+          "#f0e0c0"
+        ]
+      },
+      "expectedSemantic": {
+        "allPixelsRgba": [
+          36,
+          104,
+          172,
+          255
+        ],
+        "rgbaSha256": "b9b4f02bd36c77ac34c067e31bb3e771301d6d3467c31324af201f1c05f378c8"
+      },
+      "gate": "exact-independent-pixels"
+    },
+    {
+      "name": "checker-interior-colors",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "checker",
+        "width": 32,
+        "height": 32,
+        "scale": 8,
+        "weight": 50,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ]
+      },
+      "expectedSemantic": {
+        "pixelSamples": [
+          {
+            "xy": [
+              2,
+              2
+            ],
+            "rgba": [
+              224,
+              192,
+              160,
+              255
+            ]
+          },
+          {
+            "xy": [
+              10,
+              2
+            ],
+            "rgba": [
+              32,
+              64,
+              96,
+              255
+            ]
+          },
+          {
+            "xy": [
+              2,
+              10
+            ],
+            "rgba": [
+              32,
+              64,
+              96,
+              255
+            ]
+          },
+          {
+            "xy": [
+              10,
+              10
+            ],
+            "rgba": [
+              224,
+              192,
+              160,
+              255
+            ]
+          }
+        ]
+      },
+      "gate": "interior pixels avoid antialiasing; canvas-oriented checker convention"
+    },
+    {
+      "name": "dots-interior-colors",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "dots",
+        "width": 32,
+        "height": 32,
+        "scale": 8,
+        "weight": 50,
+        "colors": [
+          "#204060",
+          "#e0c0a0"
+        ]
+      },
+      "expectedSemantic": {
+        "pixelSamples": [
+          {
+            "xy": [
+              4,
+              4
+            ],
+            "rgba": [
+              224,
+              192,
+              160,
+              255
+            ]
+          },
+          {
+            "xy": [
+              0,
+              0
+            ],
+            "rgba": [
+              32,
+              64,
+              96,
+              255
+            ]
+          }
+        ]
+      },
+      "gate": "centered canvas convention; CSS must render this same geometry"
+    },
+    {
+      "name": "six-color-order",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "linear",
+        "colors": [
+          "#000000",
+          "#112233",
+          "#445566",
+          "#778899",
+          "#aabbcc",
+          "#ffffff"
+        ]
+      },
+      "expectedSemantic": {
+        "orderedStopColorsRgba": [
+          [
+            0,
+            0,
+            0,
+            255
+          ],
+          [
+            17,
+            34,
+            51,
+            255
+          ],
+          [
+            68,
+            85,
+            102,
+            255
+          ],
+          [
+            119,
+            136,
+            153,
+            255
+          ],
+          [
+            170,
+            187,
+            204,
+            255
+          ],
+          [
+            255,
+            255,
+            255,
+            255
+          ]
+        ],
+        "evenStopFractions": [
+          "0",
+          "0.2",
+          "0.4",
+          "0.6",
+          "0.8",
+          "1"
+        ]
+      }
+    },
+    {
+      "name": "maximum-edge-small-other-axis",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "solid",
+        "width": 8000,
+        "height": 16,
+        "colors": [
+          "#123456",
+          "#ffffff"
+        ]
+      },
+      "expectedSemantic": {
+        "dimensions": [
+          8000,
+          16
+        ],
+        "rgbaLength": 512000
+      }
+    },
+    {
+      "name": "diagnostic-reference-noise-seed7",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "type": "noise",
+        "width": 16,
+        "height": 16,
+        "colors": [
+          "#4d6fff",
+          "#ffd84d",
+          "#ff6b5e",
+          "#111111"
+        ],
+        "weight": 30,
+        "seed": 7
+      },
+      "expectedSemantic": {
+        "referenceRgbaSha256": "41a65a2b80d80d7e4eab57f37a61c01f85d2898e9734711ef62c5531dc8b122c",
+        "oracleFile": "reference-noise-seed7.json"
+      },
+      "gate": "reference-diagnostic-only; seed algorithm compatibility decision required"
+    },
+    {
+      "name": "diagnostic-reference-noise-synthetic",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "type": "noise",
+        "width": 16,
+        "height": 16,
+        "colors": [
+          "#2468ac",
+          "#f0e0c0"
+        ],
+        "weight": 50,
+        "seed": 11
+      },
+      "expectedSemantic": {
+        "referenceRgbaSha256": "013aca602d7e9c4cd20f5e01906af22f68616ef229a1e097867460e85ecde9b9",
+        "oracleFile": "reference-noise-synthetic.json"
+      },
+      "gate": "reference-diagnostic-only; seed algorithm compatibility decision required"
+    },
+    {
+      "name": "default-dimensions",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 1200,
+        "height": 630,
+        "text": "",
+        "pattern": "cross"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          1200,
+          630
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          1200,
+          630
+        ],
+        "textNodesExact": [
+          "1200 × 630"
+        ],
+        "referenceCompatibleFontSizeProposal": 194,
+        "lineYProposal": [
+          "315.0"
+        ],
+        "pattern": "cross",
+        "textAnchor": "middle",
+        "externalResources": 0,
+        "crossOpacity": "0.25",
+        "crossStrokeWidth": 3
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "none-small",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "text": "",
+        "pattern": "none"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          160,
+          80
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          160,
+          80
+        ],
+        "textNodesExact": [
+          "160 × 80"
+        ],
+        "referenceCompatibleFontSizeProposal": 27,
+        "lineYProposal": [
+          "40.0"
+        ],
+        "pattern": "none",
+        "textAnchor": "middle",
+        "externalResources": 0
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "cross-original-text",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 320,
+        "height": 200,
+        "text": "Synthetic asset",
+        "pattern": "cross"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          320,
+          200
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          320,
+          200
+        ],
+        "textNodesExact": [
+          "Synthetic asset"
+        ],
+        "referenceCompatibleFontSizeProposal": 34,
+        "lineYProposal": [
+          "100.0"
+        ],
+        "pattern": "cross",
+        "textAnchor": "middle",
+        "externalResources": 0,
+        "crossOpacity": "0.25",
+        "crossStrokeWidth": 1
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "grid-escaped-text",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "text": "<&\"' é",
+        "pattern": "grid"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          160,
+          80
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          160,
+          80
+        ],
+        "textNodesExact": [
+          "<&\"' é"
+        ],
+        "referenceCompatibleFontSizeProposal": 27,
+        "lineYProposal": [
+          "40.0"
+        ],
+        "pattern": "grid",
+        "textAnchor": "middle",
+        "externalResources": 0,
+        "gridCell": [
+          20,
+          20
+        ],
+        "gridOpacity": "0.15"
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "spaces-are-not-empty",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "text": "  ",
+        "pattern": "none"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          160,
+          80
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          160,
+          80
+        ],
+        "textNodesExact": [
+          "  "
+        ],
+        "referenceCompatibleFontSizeProposal": 27,
+        "lineYProposal": [
+          "40.0"
+        ],
+        "pattern": "none",
+        "textAnchor": "middle",
+        "externalResources": 0
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "one-pixel",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 1,
+        "height": 1,
+        "text": "",
+        "pattern": "cross"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          1,
+          1
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "textNodesExact": [
+          "1 × 1"
+        ],
+        "referenceCompatibleFontSizeProposal": 10,
+        "lineYProposal": [
+          "0.5"
+        ],
+        "pattern": "cross",
+        "textAnchor": "middle",
+        "externalResources": 0,
+        "crossOpacity": "0.25",
+        "crossStrokeWidth": 1
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "max-edge-small-height",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 8000,
+        "height": 16,
+        "text": "",
+        "pattern": "grid"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          8000,
+          16
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          8000,
+          16
+        ],
+        "textNodesExact": [
+          "8000 × 16"
+        ],
+        "referenceCompatibleFontSizeProposal": 10,
+        "lineYProposal": [
+          "8.0"
+        ],
+        "pattern": "grid",
+        "textAnchor": "middle",
+        "externalResources": 0,
+        "gridCell": [
+          20,
+          20
+        ],
+        "gridOpacity": "0.15"
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "unicode-emoji",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 240,
+        "height": 100,
+        "text": "Hello 😀",
+        "pattern": "none"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          240,
+          100
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          240,
+          100
+        ],
+        "textNodesExact": [
+          "Hello 😀"
+        ],
+        "referenceCompatibleFontSizeProposal": 33,
+        "lineYProposal": [
+          "50.0"
+        ],
+        "pattern": "none",
+        "textAnchor": "middle",
+        "externalResources": 0
+      },
+      "proposalOnly": false,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "native-multiline-fix",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 320,
+        "height": 180,
+        "text": "First\nSecond",
+        "pattern": "none"
+      },
+      "expectedSemantic": {
+        "svgDimensions": [
+          320,
+          180
+        ],
+        "svgViewBox": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "textNodesExact": [
+          "First",
+          "Second"
+        ],
+        "referenceCompatibleFontSizeProposal": 43,
+        "lineYProposal": [
+          "64.2",
+          "115.8"
+        ],
+        "pattern": "none",
+        "textAnchor": "middle",
+        "externalResources": 0
+      },
+      "proposalOnly": true,
+      "gate": "XML geometry/text; independent font/glyph raster acceptance still required"
+    },
+    {
+      "name": "export-png",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "format": "PNG"
+      },
+      "expectedSemantic": {
+        "filename": "placeholder-160x80.png",
+        "mime": "image/png",
+        "copySvgRegardlessOfFormat": true,
+        "copyDataUriPrefix": "data:image/svg+xml;charset=utf-8,",
+        "independentDecodeDimensions": [
+          160,
+          80
+        ]
+      },
+      "gate": "file signature/independent decoder and XML-data-URI roundtrip, not metadata only"
+    },
+    {
+      "name": "export-jpg",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "format": "JPG"
+      },
+      "expectedSemantic": {
+        "filename": "placeholder-160x80.jpg",
+        "mime": "image/jpeg",
+        "copySvgRegardlessOfFormat": true,
+        "copyDataUriPrefix": "data:image/svg+xml;charset=utf-8,",
+        "independentDecodeDimensions": [
+          160,
+          80
+        ]
+      },
+      "gate": "file signature/independent decoder and XML-data-URI roundtrip, not metadata only"
+    },
+    {
+      "name": "export-webp",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "format": "WebP"
+      },
+      "expectedSemantic": {
+        "filename": "placeholder-160x80.webp",
+        "mime": "image/webp",
+        "copySvgRegardlessOfFormat": true,
+        "copyDataUriPrefix": "data:image/svg+xml;charset=utf-8,",
+        "independentDecodeDimensions": [
+          160,
+          80
+        ]
+      },
+      "gate": "file signature/independent decoder and XML-data-URI roundtrip, not metadata only"
+    },
+    {
+      "name": "export-svg",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "format": "SVG"
+      },
+      "expectedSemantic": {
+        "filename": "placeholder-160x80.svg",
+        "mime": "image/svg+xml",
+        "copySvgRegardlessOfFormat": true,
+        "copyDataUriPrefix": "data:image/svg+xml;charset=utf-8,",
+        "independentDecodeDimensions": [
+          160,
+          80
+        ]
+      },
+      "gate": "file signature/independent decoder and XML-data-URI roundtrip, not metadata only"
+    },
+    {
+      "name": "hex-alpha-background",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 16,
+        "height": 16,
+        "background": "#1234",
+        "text": " ",
+        "pattern": "none"
+      },
+      "expectedSemantic": {
+        "backgroundRgba": [
+          17,
+          34,
+          51,
+          68
+        ],
+        "jpegBlackCompositeRgb": [
+          5,
+          9,
+          14
+        ]
+      },
+      "note": "Unpremultiplied channels; JPEG comparison needs lossy tolerance, not exact encoded bytes."
+    }
+  ],
+  "invalidCases": [
+    {
+      "name": "grain-low",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 19
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "grain-high",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": 201
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "grain-fractional",
+      "id": "css-noise-generator",
+      "parameters": {
+        "grain": "20.5"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "detail-low",
+      "id": "css-noise-generator",
+      "parameters": {
+        "detail": 0
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "detail-high",
+      "id": "css-noise-generator",
+      "parameters": {
+        "detail": 7
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "strength-low",
+      "id": "css-noise-generator",
+      "parameters": {
+        "strength": 4
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "strength-high",
+      "id": "css-noise-generator",
+      "parameters": {
+        "strength": 101
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "empty-color",
+      "id": "css-noise-generator",
+      "parameters": {
+        "color": ""
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "color-injection",
+      "id": "css-noise-generator",
+      "parameters": {
+        "color": "red;display:none"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "external-paint",
+      "id": "css-noise-generator",
+      "parameters": {
+        "color": "url(https://example.invalid/x)"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "bad-hex-length",
+      "id": "css-noise-generator",
+      "parameters": {
+        "color": "#12345"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "unknown-mode",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "mode": "plasma"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "zero-width",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "width": 0
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "below-minimum",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "width": 15
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "above-edge",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "height": 8001
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "fractional-edge",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "width": "16.5"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "one-color",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "colors": [
+          "#000000"
+        ]
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "seven-colors",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "colors": [
+          "#000000",
+          "#000000",
+          "#000000",
+          "#000000",
+          "#000000",
+          "#000000",
+          "#000000"
+        ]
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "scale-low",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "scale": 7
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "scale-high",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "scale": 201
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "weight-low",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "weight": 4
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "weight-high",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "weight": 101
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "angle-low",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "angle": -1
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "angle-high",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "angle": 361
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "invalid-color",
+      "id": "noise-texture-generator",
+      "parameters": {
+        "colors": [
+          "#12345",
+          "#ffffff"
+        ]
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "zero-width",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 0
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "negative-height",
+      "id": "placeholder-image",
+      "parameters": {
+        "height": -1
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "above-edge",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": 8001
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "fractional-edge",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": "1.5"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "nonfinite",
+      "id": "placeholder-image",
+      "parameters": {
+        "width": "NaN"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "unknown-pattern",
+      "id": "placeholder-image",
+      "parameters": {
+        "pattern": "dots"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "unsupported-format",
+      "id": "placeholder-image",
+      "parameters": {
+        "format": "BMP"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "five-digit-hex",
+      "id": "placeholder-image",
+      "parameters": {
+        "background": "#12345"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "seven-digit-hex",
+      "id": "placeholder-image",
+      "parameters": {
+        "foreground": "#1234567"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "external-paint",
+      "id": "placeholder-image",
+      "parameters": {
+        "background": "url(https://example.invalid/x)"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "oversize-text",
+      "id": "placeholder-image",
+      "parameters": {
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    },
+    {
+      "name": "too-many-lines",
+      "id": "placeholder-image",
+      "parameters": {
+        "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+      },
+      "errorClassProposal": "invalid-options",
+      "policy": "strict-native-validation-proposal"
+    }
+  ],
+  "coverageGapsBeforeAcceptance": [
+    "Full independent geometry/pixels for mesh, linear/radial gradients, stripes/diagonal, grid, waves, zigzag, triangles and circles.",
+    "CSS/raster geometry agreement, alpha compositing and all export codecs decoded independently.",
+    "Font fallback, long/unicode/multiline glyph clipping and explicit fitting policy.",
+    "Native resource budget decisions and cancellation/max-size gates."
+  ]
+}

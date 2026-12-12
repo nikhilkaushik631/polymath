@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 1260 shared positive cases / 280 Utilities IDs in one Mac candidate.
+"""Exercise all 1286 shared positive cases / 283 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -22,20 +22,24 @@ import re
 import signal
 import socket
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import unquote_to_bytes
+import xml.etree.ElementTree as ET
+import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools", "file-tools", "request-workspaces",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools", "file-tools", "request-workspaces", "asset-workspaces",
 )
-EXPECTED_CASES = 1260
-EXPECTED_TOOLS = 280
+EXPECTED_CASES = 1286
+EXPECTED_TOOLS = 283
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -178,6 +182,9 @@ def expectation(case, catalogue):
         require(set(bounds) == {"input", "output"} and all(type(v) is int and v >= 0 for v in bounds.values()), "Invalid UTF8 byte expectation")
         require(len(case["input"].encode("utf-8")) == bounds["input"], "Input UTF8 byte fixture mismatch")
         checks.append(("utf8_bytes", bounds["output"]))
+    if catalogue == "asset-workspaces":
+        validate_asset_spec(case)
+        checks.append(("asset_preview", case))
     require(isinstance(extension, str) and checks, "Fixture lacks extension or assertions")
     require(isinstance(case.get("id"), str) and isinstance(case.get("input"), str), "Invalid fixture ID/input")
     parameters = case.get("parameters", case.get("options"))
@@ -222,6 +229,173 @@ def canonical_base64(text, url=False):
     return decoded
 
 
+def validate_asset_spec(case):
+    require(case["id"] in {"css-noise-generator", "noise-texture-generator", "placeholder-image"}, "Unexpected asset route")
+    fields = case.get("expected", {}).get("fields", {})
+    width, height = fields.get("/preview/width"), fields.get("/preview/height")
+    require(all(type(n) is int and 1 <= n <= 1024 for n in (width, height)), "Asset fixture preview dimensions")
+    request = strict_json(case["input"])
+    require(set(request) == {"options", "previewEdge"} and isinstance(request["options"], dict), "Asset fixture request schema")
+    require(type(request["previewEdge"]) is int and 1 <= request["previewEdge"] <= 1024, "Asset fixture preview edge")
+    for key in ("cssExpected", "svgExpected", "requiresNonuniformPixels"):
+        require(key not in case or type(case[key]) is bool, "Asset fixture boolean")
+    if "uniformRgba" in case:
+        require(isinstance(case["uniformRgba"], list) and len(case["uniformRgba"]) == 4
+                and all(type(v) is int and 0 <= v <= 255 for v in case["uniformRgba"]), "Asset uniform pixel fixture")
+    if "pixelSamples" in case:
+        samples, tolerance = case["pixelSamples"], case.get("pixelTolerance")
+        require(isinstance(samples, list) and 0 < len(samples) <= 4096 and type(tolerance) is int and 0 <= tolerance <= 4, "Asset pixel fixture bounds")
+        for sample in samples:
+            require(set(sample) == {"xy", "rgba"} and len(sample["xy"]) == 2 and len(sample["rgba"]) == 4, "Asset pixel fixture shape")
+            require(all(type(v) is int for v in sample["xy"] + sample["rgba"])
+                    and 0 <= sample["xy"][0] < width and 0 <= sample["xy"][1] < height
+                    and all(0 <= v <= 255 for v in sample["rgba"]), "Asset pixel fixture values")
+    if "cssNoise" in case:
+        noise = case["cssNoise"]
+        require(set(noise) == {"baseFrequency", "octaves", "strength"}
+                and isinstance(noise["baseFrequency"], str) and isinstance(noise["octaves"], str)
+                and type(noise["strength"]) is int and 5 <= noise["strength"] <= 100, "Asset noise fixture schema")
+
+
+def decode_preview_png(raw):
+    """Independent bounded PNG8 RGBA decoder for the documented preview encoder.
+
+    No Pillow dependency, filesystem writes or native image framework. Rejects
+    oversized dimensions before DEFLATE and caps expansion at one RGBA raster.
+    """
+    require(len(raw) <= 3 * 1024 * 1024 and raw.startswith(b"\x89PNG\r\n\x1a\n"), "Asset PNG envelope")
+    offset, header, ended, compressed, chunks = 8, None, False, bytearray(), 0
+    while offset < len(raw):
+        require(not ended and offset + 12 <= len(raw), "Asset PNG chunk framing")
+        length = struct.unpack_from("!I", raw, offset)[0]
+        kind = raw[offset + 4:offset + 8]
+        end = offset + 12 + length
+        require(end <= len(raw), "Asset PNG truncated chunk")
+        data = raw[offset + 8:offset + 8 + length]
+        crc = struct.unpack_from("!I", raw, offset + 8 + length)[0]
+        require(zlib.crc32(kind + data) & 0xffffffff == crc, "Asset PNG checksum")
+        chunks += 1
+        require(chunks <= 4096, "Asset PNG chunk budget")
+        if kind == b"IHDR":
+            require(header is None and offset == 8 and length == 13, "Asset PNG header")
+            width, height, depth, color, compression, filtering, interlace = struct.unpack("!IIBBBBB", data)
+            require(1 <= width <= 1024 and 1 <= height <= 1024, "Asset PNG dimension budget")
+            require((depth, color, compression, filtering, interlace) == (8, 6, 0, 0, 0), "Asset PNG must be noninterlaced RGBA8")
+            header = (width, height)
+        elif kind == b"IDAT":
+            require(header is not None, "Asset PNG missing header")
+            compressed.extend(data)
+        elif kind == b"IEND":
+            require(length == 0 and header is not None, "Asset PNG end marker")
+            ended = True
+        else:
+            require(kind[0] & 0x20, "Unsupported critical PNG chunk")
+        offset = end
+    require(ended and header is not None and compressed, "Asset PNG incomplete")
+    width, height = header
+    stride = width * 4
+    expected = (stride + 1) * height
+    inflater = zlib.decompressobj()
+    try:
+        scanlines = inflater.decompress(compressed, expected + 1)
+    except zlib.error:
+        raise CheckFailure("Asset PNG DEFLATE failure") from None
+    require(len(scanlines) == expected and inflater.eof and not inflater.unused_data
+            and not inflater.unconsumed_tail, "Asset PNG expansion bound or stream mismatch")
+    rgba = bytearray(stride * height)
+    for y in range(height):
+        source = y * (stride + 1)
+        filter_type = scanlines[source]
+        require(filter_type <= 4, "Asset PNG row filter")
+        for x in range(stride):
+            index = y * stride + x
+            left = rgba[index - 4] if x >= 4 else 0
+            above = rgba[index - stride] if y else 0
+            diagonal = rgba[index - stride - 4] if y and x >= 4 else 0
+            if filter_type == 0:
+                predictor = 0
+            elif filter_type == 1:
+                predictor = left
+            elif filter_type == 2:
+                predictor = above
+            elif filter_type == 3:
+                predictor = (left + above) // 2
+            else:
+                p = left + above - diagonal
+                distances = (abs(p - left), abs(p - above), abs(p - diagonal))
+                predictor = (left, above, diagonal)[distances.index(min(distances))]
+            rgba[index] = (scanlines[source + x + 1] + predictor) & 255
+    return width, height, bytes(rgba)
+
+
+def asset_svg(uri):
+    prefix = "data:image/svg+xml;charset=utf-8,"
+    require(isinstance(uri, str) and uri.startswith(prefix) and len(uri) <= 4 * 1024 * 1024, "Asset SVG URI envelope")
+    encoded = uri[len(prefix):]
+    require(re.search(r"%(?![0-9a-fA-F]{2})", encoded) is None, "Asset SVG URI escaping")
+    try:
+        text = unquote_to_bytes(encoded).decode("utf-8")
+    except UnicodeError:
+        raise CheckFailure("Asset SVG UTF8") from None
+    require("<!DOCTYPE" not in text.upper() and "<!ENTITY" not in text.upper(), "Asset SVG must not declare entities")
+    parser = ET.XMLPullParser(events=("start",))
+    root, count = None, 0
+    try:
+        for offset in range(0, len(text), 16384):
+            parser.feed(text[offset:offset + 16384])
+            for _, element in parser.read_events():
+                count += 1
+                require(count <= 20000, "Asset SVG element budget")
+                if root is None:
+                    root = element
+        parser.close()
+    except ET.ParseError:
+        raise CheckFailure("Asset SVG XML parse") from None
+    require(root is not None and root.tag == "{http://www.w3.org/2000/svg}svg", "Asset SVG root")
+    return text, root
+
+
+def check_asset_preview(actual, case):
+    require(isinstance(actual, dict) and isinstance(actual.get("preview"), dict), "Missing asset preview")
+    preview = actual["preview"]
+    encoded = preview.get("bytesBase64")
+    require(isinstance(encoded, str) and len(encoded) <= 4 * 1024 * 1024, "Asset preview Base64 bound")
+    width, height, rgba = decode_preview_png(canonical_base64(encoded))
+    require(same_json(preview.get("width"), width) and same_json(preview.get("height"), height), "Asset decoded preview dimensions")
+    require(preview.get("rgbaSha256") == hashlib.sha256(rgba).hexdigest(), "Asset decoded RGBA digest")
+    for sample in case.get("pixelSamples", []):
+        x, y = sample["xy"]
+        pixel = rgba[(y * width + x) * 4:(y * width + x + 1) * 4]
+        require(all(abs(a - b) <= case["pixelTolerance"] for a, b in zip(pixel, sample["rgba"])), "Asset independent pixel sample mismatch")
+    if "uniformRgba" in case:
+        require(rgba == bytes(case["uniformRgba"]) * width * height, "Asset uniform RGBA mismatch")
+    if case.get("requiresNonuniformPixels"):
+        require(rgba != rgba[:4] * width * height, "Asset artwork missing")
+    if case.get("svgExpected"):
+        text, root = asset_svg(actual.get("svgDataUri"))
+        require(actual.get("svg") == text, "Asset SVG/dataURI byte parity")
+        require(not any(e.tag == "{http://www.w3.org/2000/svg}text" for e in root.iter()), "Asset exported glyphs not outlined")
+    if case.get("cssExpected") or "cssNoise" in case:
+        css = actual.get("css")
+        require(isinstance(css, str), "Missing supported asset CSS")
+        match = re.search(r'url\("([^"\r\n]+)"\)', css)
+        require(match is not None, "Asset CSS image URI")
+        _, root = asset_svg(match[1])
+        if "cssNoise" in case:
+            noise = case["cssNoise"]
+            turbulence = root.find(".//{http://www.w3.org/2000/svg}feTurbulence")
+            filter_node = root.find(".//{http://www.w3.org/2000/svg}filter")
+            require(turbulence is not None and filter_node is not None, "Missing grain filter")
+            require(all(turbulence.get(k) == v for k, v in {
+                "baseFrequency": noise["baseFrequency"], "numOctaves": noise["octaves"],
+                "seed": "0", "stitchTiles": "stitch"}.items()), "Asset grain filter settings")
+            require(all(filter_node.get(k) == v for k, v in {
+                "filterUnits": "userSpaceOnUse", "width": "240", "height": "240"}.items()), "Asset grain tile geometry")
+            alpha_max = (noise["strength"] * 255 + 99) // 100 + 1
+            require(all(rgba[i:i + 3] == b"\0\0\0" and rgba[i + 3] <= alpha_max for i in range(0, len(rgba), 4)), "Asset grain alpha/color bounds")
+            require(any(rgba[i] > 0 for i in range(3, len(rgba), 4)), "Asset grain not rendered")
+
+
 def check_output(record, state, roundtrip):
     require(state.get("extension") == record["extension"], "Output extension mismatch")
     text = state.get("output")
@@ -239,6 +413,9 @@ def check_output(record, state, roundtrip):
             require(same_json_subset(strict_json(text), expected["value"]), "JSON subset mismatch")
         elif kind == "zip_archive":
             check_zip_archive(strict_json(text), expected)
+        elif kind == "asset_preview":
+            require(len(text.encode("utf-8")) <= 4 * 1024 * 1024, "Asset serialized output bound")
+            check_asset_preview(strict_json(text), expected)
         elif kind in ("fields", "json_fields"):
             fields = expected["fields"] if kind == "json_fields" else expected
             actual = strict_json(text)

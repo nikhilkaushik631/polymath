@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--locked",
+    "--manifest-path",
+    "artifacts/next-asset-tools/production-host-probe/Cargo.toml",
+    "--lib",
+    "asset_tools::component_tests::opening_source_disclosure_reveals_its_bounded_body",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "guardStopped": null,
+  "seconds": 10.091,
+  "freeBefore": 4138336256,
+  "freeAfter": 4137656320,
+  "scope": "Isolated artifact tests only; no native OS input"
+}

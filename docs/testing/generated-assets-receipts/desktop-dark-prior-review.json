@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "status": "reviewed-with-usability-findings-pre-retry-correction",
+  "profile": "desktop-dark",
+  "scale": 1.25,
+  "imageCount": 31,
+  "manifestSha256": "53a0c928eada6eda954c0c97590398c96a87c7caa389a7fdf755f7321cc7f60d",
+  "basis": [
+    "DESIGN.md neutral dark surfaces and 125% layout",
+    "Previously applied frontend/design-system skill principles: hierarchy, restrained accents, readable typography, visible states, predictable control placement"
+  ],
+  "summary": "All 31 original desktop-dark images were individually viewed. No horizontal clipping or overlapping primary actions was observed. Controls, errors and disabled states are distinguishable. Three layout refinements are recorded; this is scoped visual review, not release/native acceptance.",
+  "findings": [
+    {
+      "id": "dark-01",
+      "severity": "minor",
+      "issue": "Expanded CSS source starts below the viewport; the first code line is clipped at the bottom.",
+      "suggestion": "Reveal the source panel on expansion or shorten the preview while source is open.",
+      "functionalReachability": "Not established by this static capture."
+    },
+    {
+      "id": "dark-02",
+      "severity": "medium-usability",
+      "issue": "Reset confirmation hides the complete workspace/preview and leaves a mostly empty desktop.",
+      "suggestion": "Use a compact inline confirmation above the retained context instead of replacing the whole workspace.",
+      "functionalCorrectness": "Buttons and explanatory text remain readable; no data-loss claim is made."
+    },
+    {
+      "id": "dark-03",
+      "severity": "minor",
+      "issue": "Six palette preset tiles push important color editors below the initial viewport in several styles.",
+      "suggestion": "Consider compact/disclosed palette presets to expose the first active colors earlier.",
+      "functionalReachability": "The palette-six scrolled capture shows later color fields cleanly; this is not a claim they are inaccessible."
+    }
+  ],
+  "pendingFollowup": "Parent/UI agent reports a cancelled-preview retry correction after this matrix. Review its targeted recaptures separately; this set shows pending and cancelling, not cancellation completion.",
+  "limitations": [
+    "Static workspace captures only; no OS input, build, screen-reader, keyboard navigation or native file/clipboard actions performed.",
+    "Only desktop-dark inspected here; other profiles are owned by other reviewers.",
+    "Below-fold content is not automatically considered clipping; scrolling interaction was not exercised.",
+    "No export codec correctness, cancellation lifecycle or performance acceptance inferred from screenshots.",
+    "Generated artwork contrast follows the chosen colors; interface contrast was assessed visually, not with a formal WCAG measurement."
+  ],
+  "images": [
+    {
+      "file": "desktop-dark-background-checker.png",
+      "sha256": "4880bd0d179736a4c908e639afccf0de58b30ec15641ae5fa19537426b0bfb02",
+      "bytes": 129498,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Inactive Weight is visibly disabled with a readable explanation; palette takes most remaining settings height.",
+      "findings": [
+        "dark-03"
+      ]
+    },
+    {
+      "file": "desktop-dark-background-circles.png",
+      "sha256": "e5922a83c64fc8a3d9b533cb1b4b9b68e7756d4cac0ed1b1dd43f49d045d8024",
+      "bytes": 792042,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Circular strokes are visible; Scale/Weight and PNG/JPG actions fit.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-diagonal.png",
+      "sha256": "e5099d754b7e8861f41423a4df96322275e3b667fb59b53c294bd912a17e429d",
+      "bytes": 519295,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Diagonal lines render without crossing the preview frame; Scale/Weight and three output actions are legible.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-dots.png",
+      "sha256": "b911f27ea4501ebbb082cbe5ec484e055b9539cbb91c3c1c2538e9eaa5ecbf6a",
+      "bytes": 251390,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Dots render throughout the frame; Scale/Weight remain readable and Save/Copy actions fit. Color editor continues below the viewport.",
+      "findings": [
+        "dark-03"
+      ]
+    },
+    {
+      "file": "desktop-dark-background-grid.png",
+      "sha256": "99e700f883f20099a390b7fa94d225d00a9e5c5bf0825732ffdcfacf2d605186",
+      "bytes": 159334,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Grid preview and Scale/Weight controls are clear; lower color editor is partly outside the initial viewport.",
+      "findings": [
+        "dark-03"
+      ]
+    },
+    {
+      "file": "desktop-dark-background-jpg-alpha.png",
+      "sha256": "015b3d5bfd6a1b41973a2f5bdf341085f7834ac3a550a8aa1a4d972b9fee2e27",
+      "bytes": 104745,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Selected JPG matte preview is visibly dark against its border; both save actions remain visible and distinct.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-linear.png",
+      "sha256": "41983302536bc5b1ea3b183a2efea6368afba568900db999c97418f5a823200c",
+      "bytes": 419305,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Gradient fills the fitted frame; angle and palette controls align; lower color controls continue below the viewport.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-mesh.png",
+      "sha256": "15504563845d69281bacfdab0fc5e28a449dc4e9fef5a3612e4c00ab97146010",
+      "bytes": 466077,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Mesh preview is visible, Shuffle is distinct, PNG/JPG actions fit; further palette fields and explanatory notes are below the viewport.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-noise.png",
+      "sha256": "87f5ac6b4bee0ed77618510d80f4fe7de629f8581f8ebeaf0569a92b92215bca",
+      "bytes": 1514246,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Noise texture is visibly rendered; Weight and Shuffle are available; first color editor is partly below the initial viewport.",
+      "findings": [
+        "dark-03"
+      ]
+    },
+    {
+      "file": "desktop-dark-background-png-alpha.png",
+      "sha256": "ed896f3c1b54ec7ca88ab306c143088135435efdff82a62bf7234f7c5864b30e",
+      "bytes": 121105,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Checkerboard clearly signals transparency; PNG preview selection and HEX-alpha input are legible.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-radial.png",
+      "sha256": "f71cb97d03b4efdbada31e10d0c9f618ac4f4df5ae4eaef3805ec541362268c8",
+      "bytes": 418331,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Radial preview is centered; both export formats and CSS action fit without overlap.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-solid.png",
+      "sha256": "5e0e54d3403f19452e295c1818c7920a308d75642b482afd4e42b1e6a3fb09e3",
+      "bytes": 104392,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Solid fill is framed without content crop; width/height, palettes, first color and PNG/JPG/CSS actions are legible.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-stripes.png",
+      "sha256": "01d3191ca4ee7c03bca713a769c60e2163dcabb3da3c00fb745d983621b81b05",
+      "bytes": 588374,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Rotated stripe preview is contained; Scale/Weight/Angle are readable; palette rows and color fields require further scrolling.",
+      "findings": [
+        "dark-03"
+      ]
+    },
+    {
+      "file": "desktop-dark-background-triangles.png",
+      "sha256": "1d61318d3b9e59482931860e711d4ad4935d42b865fe78b6fd443687f53313d0",
+      "bytes": 258329,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Multicolor triangles render; inactive Weight explanation and Shuffle are visible. Lower palette rows extend below viewport.",
+      "findings": [
+        "dark-03"
+      ]
+    },
+    {
+      "file": "desktop-dark-background-waves.png",
+      "sha256": "4daa32edc5125bb1b04341606f9084e73c70cf1f22ab5d22394122c6be1b0983",
+      "bytes": 645645,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Sine-like waves are visible; Scale/Weight are legible; only supported PNG/JPG export actions are displayed.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-background-zigzag.png",
+      "sha256": "eccff076269a25a8ab15455ca0d59f58cf598004c38b1f0cbaa7837282b4baff",
+      "bytes": 656533,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Zigzag pattern is contained; Scale/Weight and PNG/JPG actions remain legible.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-cancelling.png",
+      "sha256": "0484666eec64cf4881fd5cdbb491c8e6e26808f0255e413fc421892d9086208d",
+      "bytes": 90842,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Cancelling status remains visible; Cancel and exports are disabled. This is not the completed-cancellation/retry state.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-css-grain.png",
+      "sha256": "6cd6f76d473307bc2f9a9acc7f4fd48dacdeb3c5fedc1805e78938ce31432e99",
+      "bytes": 612487,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Color input, three texture controls, fitted grain preview and Copy CSS are readable and separated.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-css-invalid.png",
+      "sha256": "d3e3ca3c874d8de3dd961817b69329cd88bc7d52bb0cdd3584388fdaaa055c94",
+      "bytes": 606291,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Invalid color has a clear crossed swatch and wrapped field error; previous-preview status is explicit and Copy CSS is visibly disabled.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-css-source.png",
+      "sha256": "de43e7f7208a177586c4f91bfeb05f8e63b14a3dfd17f585134f3c3aee34438f",
+      "bytes": 616642,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Expanded CSS source begins below the viewport; only a clipped first code line is visible. Preview and Copy remain readable.",
+      "findings": [
+        "dark-01"
+      ]
+    },
+    {
+      "file": "desktop-dark-invalid-size.png",
+      "sha256": "07f9f8e7e75243406458b031a99d8a091a4de7eb2044c6e98504637a8aa8f6eb",
+      "bytes": 1524785,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Width error and previous-preview status are readable; old artwork remains labeled and save actions are disabled.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-palette-six.png",
+      "sha256": "42f76d1ce1d16409c97356b0bbf0b460c390eba59a42de38fec22e2ad530d403",
+      "bytes": 281237,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Scrolled settings expose ordered colors 2\u20136 and their Remove actions; Add color is disabled at six. Preview and save actions stay visible.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-pending.png",
+      "sha256": "5546c2a8aba8ae84c0cc81a6823e833e97bc7a1bfae232bc1245f12dcbebdb0b",
+      "bytes": 92292,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Updating/Preparing preview status is clear; Cancel is visible while Save and Shuffle are disabled.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-placeholder-cross.png",
+      "sha256": "fefebeb9fd9d5d29a1e428c4a2b2a00aeca5fa6b1b7239c7c8e2bc34eb71ba37",
+      "bytes": 151434,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Cross pattern stays behind readable fitted dimension text; selected pattern has a visible accent border.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-placeholder-grid.png",
+      "sha256": "b8f6219c074d6de25007b38b28e9d3657fea262dad89ba0260f2ec577aca2fad",
+      "bytes": 159460,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Grid pattern and dimension text remain distinguishable; Save/Copy controls fit on one row.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-placeholder-jpg-alpha.png",
+      "sha256": "307035c56f9b2854cce96b7107faa39c2447c9b125c7dc6600152fe471166cef",
+      "bytes": 132916,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "JPG selection shows a darker matte preview; lower contrast belongs to the chosen artwork colors, while controls remain readable.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-placeholder-multiline.png",
+      "sha256": "faa8ede7afc8ff08e51f5f0927135d1eed31972fbf2525675fd910dafde3c500",
+      "bytes": 170540,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Both authored lines including punctuation and accented text fit inside the preview without clipping; textarea lines are readable.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-placeholder-none.png",
+      "sha256": "d670dca7906d5e59fd55a5966c9f2019fd98d3547b33e8044163fb5c3f8f61fe",
+      "bytes": 127331,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Automatic dimension text fits with margins; None selection and Save/Copy SVG/data URI actions are readable.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-placeholder-svg.png",
+      "sha256": "d701c0e403dd723176438aa651a7fea24b79f9ddaeaed18d52e239f08f072424",
+      "bytes": 151651,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "SVG format selection is clear and all three export/copy actions fit without overlap.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-placeholder-webp.png",
+      "sha256": "b4d12320b4d2f84f4345b0250139e9b6507399018e4eec6ad338cf64af6ed083",
+      "bytes": 151857,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "WebP format selection is clear; Save and independent SVG/data URI actions remain visible.",
+      "findings": []
+    },
+    {
+      "file": "desktop-dark-reset-confirmation.png",
+      "sha256": "a8930a731239b0cf8d378142acb5afffb2caaa3f8e9e135047b2bce2c6ff1000",
+      "bytes": 47438,
+      "width": 1280,
+      "height": 820,
+      "reviewedIndividually": true,
+      "method": "Full-resolution original PNG opened with view_image; no montage or manifest-based approval",
+      "observation": "Keep settings and Reset settings are clear, but the confirmation replaces the whole workspace and hides preview/context, leaving most of the desktop empty.",
+      "findings": [
+        "dark-02"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "status": "source-and-component-verified-app-tests-native-release-pending",
+  "updated": "2026-12-12",
+  "counts": {
+    "sourceRegisteredUtilities": 283,
+    "frozenInventory": 548,
+    "acceptedReleaseBaseline": 202,
+    "catalogues": 31,
+    "positiveCases": 1286,
+    "newTools": 3,
+    "newPositiveCases": 26,
+    "newRejectionCases": 45
+  },
+  "tools": [
+    "css-noise-generator",
+    "noise-texture-generator",
+    "placeholder-image"
+  ],
+  "stages": {
+    "productionCore": {
+      "status": "passed",
+      "tests": 20,
+      "receipt": "core-tests"
+    },
+    "sharedTools": {
+      "status": "passed",
+      "unitTests": 355,
+      "assetCatalogueTests": 4,
+      "coverageTests": 1,
+      "receipt": "shared-tests"
+    },
+    "productionHostAndComponents": {
+      "status": "passed-scoped",
+      "tests": 26,
+      "ignoredCapture": 1,
+      "receipt": "host-tests",
+      "scope": "Isolated harness includes actual production files. Final source-pane edit has its own four-profile regression. No OS clipboard or picker actions."
+    },
+    "finalSourcePane": {
+      "status": "passed",
+      "receipt": "source-viewport-test"
+    },
+    "combinedAppCompile": {
+      "status": "passed",
+      "receipt": "app-check"
+    },
+    "repositoryQuick": {
+      "status": "failed-existing-vendor-formatting",
+      "receipt": "quick",
+      "detail": "verify.sh stops in cargo fmt --all on sibling framework/craft-libs-legacy/vendor/hayro-jbig2 differences. No vendor files changed. Exact changed-source formatting passes."
+    },
+    "allTestCompile": {
+      "status": "failed-existing-standalone-harness",
+      "receipt": "all-test-check",
+      "detail": "Three standalone harness targets fail under automatic Cargo discovery: home_ui needs mobile/external_tools, business_documents_writer needs business_document_render, media_large_component needs craft_audio. Their dedicated runners supply context; no unrelated harness source changed."
+    },
+    "libraryTestCompile": {
+      "status": "passed-type-check-only",
+      "receipt": "all-tests-keep-going",
+      "scope": "--keep-going reached polymath lib test and emitted warnings only for it. Overall command exits101 for separate home_ui, business_documents_writer and media_large_component harness targets. No linked or executed full-app test claimed."
+    },
+    "visual": {
+      "status": "passed-scoped",
+      "states": 128,
+      "profiles": [
+        "desktop-light",
+        "desktop-dark",
+        "narrow-light",
+        "narrow-dark"
+      ],
+      "scope": "32 states per profile; source pane replaced by four final captures. Prior reviewed desktop images reused only when byte-identical. Component rendering only, not whole-app chrome."
+    },
+    "nativeSaveCopyAndShutdown": {
+      "status": "pending"
+    },
+    "signedRuntime": {
+      "status": "pending",
+      "expectedCases": 1286,
+      "expectedTools": 283
+    },
+    "releaseDmg": {
+      "status": "pending",
+      "deliveredInstallerChanged": false
+    },
+    "fullAppTestExecution": {
+      "status": "pending",
+      "test": "utilities::ui_tests::asset_workspaces_host::asset_api_run_reset_and_repaint_keep_native_rendering_idle",
+      "reason": "Full engine test link requires more storage than the current reserve permits; isolated production host tests ran."
+    }
+  },
+  "receipts": {
+    "core-tests": {
+      "path": "docs/testing/generated-assets-receipts/core-tests.json",
+      "sha256": "2ab3af87304a73407f96bf43294157c0e43b19758bc46fbc23c854db34ea78d4",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-core-tests-locked.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/core-tests.log.gz",
+        "sha256": "8ff25a1070753f8f0362b83dd804cb30e6cacad7b9e67810c93abae00caed165",
+        "encoding": "gzip",
+        "uncompressedSha256": "71eab3f8135c23090ab675c18c6ad6dd0f44222952aa41984286b6517b24303a"
+      }
+    },
+    "shared-tests": {
+      "path": "docs/testing/generated-assets-receipts/shared-tests.json",
+      "sha256": "2d5e4a1a8b7c2378a919f51fb79cc197fb4e2ebe543b173fd3a30c94b6fb0059",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-local-tools-tests.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/shared-tests.log.gz",
+        "sha256": "b3ec91007e0baa63d889e588f10dcfd6cc6cc01fbc02f2cf8931b8094eefe321",
+        "encoding": "gzip",
+        "uncompressedSha256": "84be4400d277755dd968bee53e303dda4b2fb3ce1a33c48ffadedc22a8e6b0fc"
+      }
+    },
+    "host-tests": {
+      "path": "docs/testing/generated-assets-receipts/host-tests.json",
+      "sha256": "18c9821bfa2465959dd3351022238d550c1022dbe0042ea4a396ba77e29ee4a4",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-host-context-tests-01.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/host-tests.log.gz",
+        "sha256": "a877d273ece651499409b5ce533fa95b292ca4754dad5302c682a91b5bc5985b",
+        "encoding": "gzip",
+        "uncompressedSha256": "d76aa7ec9b827b91f3ca0bfe27393e37d70c8bfe3b070f347c63a7a9cef1232f"
+      }
+    },
+    "source-viewport-test": {
+      "path": "docs/testing/generated-assets-receipts/source-viewport-test.json",
+      "sha256": "476e01838566784bff09f417b0e6a091683a907bad4dff4fdbfe9d55f00ad50f",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-source-viewport-tests-01.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/source-viewport-test.log.gz",
+        "sha256": "102a7687f6a1bf025c572eac156cb6de6e56bf3b92799753bbf9c9f1d5d831fc",
+        "encoding": "gzip",
+        "uncompressedSha256": "f2b7a08961ce719a321b0c2c6df73cf9dde429210d065afacba72d3e5489a6f9"
+      }
+    },
+    "app-check": {
+      "path": "docs/testing/generated-assets-receipts/app-check.json",
+      "sha256": "526eadc3659f00e90eb27ae921bd5192155e19c6da75cfc3e243b5a91571ba4d",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-check-final.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/app-check.log.gz",
+        "sha256": "653d149a1fae8ab0cf4650cd1bb6e6d5a9f53690d76a222f490308310de6918b",
+        "encoding": "gzip",
+        "uncompressedSha256": "42fd8d2677c59993b4d9ee25c8274d0e59066d8e3b4c4b2dbbbae75ed8d35f93"
+      }
+    },
+    "quick": {
+      "path": "docs/testing/generated-assets-receipts/quick.json",
+      "sha256": "4de0619e01c20d5043cf38014dbfd1c7081d520692176528f2fb8d18ec07585d",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-quick.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/quick.log.gz",
+        "sha256": "366700d77bfb1dc5a1c44d357463b8f59762a29e52c7a4d70da99c3bbc94b075",
+        "encoding": "gzip",
+        "uncompressedSha256": "f62acb7b2678164287ebac0e1b22e492ef1f9e8d96507ac955b9d45398144fbf"
+      }
+    },
+    "all-test-check": {
+      "path": "docs/testing/generated-assets-receipts/all-test-check.json",
+      "sha256": "e60c07cc28196197c18182d9b3518c788669740bbe0cd4505e8d745ef14ad55a",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-check-tests.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/all-test-check.log.gz",
+        "sha256": "0ccdc291bb5a6eb4051b1de467c12c3d7fd80cb650950036f23b7213b36bbc7f",
+        "encoding": "gzip",
+        "uncompressedSha256": "64c047ca577622bc74b8f8e632f457d722143549607bed7d03042ffe2a23e83a"
+      }
+    },
+    "changed-format": {
+      "path": "docs/testing/generated-assets-receipts/changed-format.json",
+      "sha256": "7a77a37ea83765c8f1de924d1f8e6b24db8c4a5280ce736e6e81b52e1df2f308",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-format-changed.json"
+    },
+    "full-visual-provenance": {
+      "path": "docs/testing/generated-assets-receipts/full-visual-provenance.json",
+      "sha256": "d8cfcedddeea4325bc4c847c7a29fe567a363b4d537246df05b2929d05071d59",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-final-provenance.json"
+    },
+    "source-visual-provenance": {
+      "path": "docs/testing/generated-assets-receipts/source-visual-provenance.json",
+      "sha256": "23b88ee3dbfd819e71cc66841c2137a8ebee7fd1351b06a2f25f46c941d6086c",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-source-viewport-provenance.json"
+    },
+    "desktop-light-prior-review": {
+      "path": "docs/testing/generated-assets-receipts/desktop-light-prior-review.json",
+      "sha256": "33b7d2a7cc33ca522e653c6cf4136d010af258ab315d1827dff21d267e12b03c",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-matrix/desktop-light-review.json"
+    },
+    "desktop-dark-prior-review": {
+      "path": "docs/testing/generated-assets-receipts/desktop-dark-prior-review.json",
+      "sha256": "ebfb184d9e5d60cc52dd9569d4df6d05ce74bc487732cba80ca506311d0f79ca",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-matrix/desktop-dark-review.json"
+    },
+    "narrow-light-review": {
+      "path": "docs/testing/generated-assets-receipts/narrow-light-review.json",
+      "sha256": "e01803b59b9d00dde5626bb1683c05d433f44949bee1dac552a7c48f3013f8a1",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-final/final-narrow-light-review.json"
+    },
+    "narrow-dark-review": {
+      "path": "docs/testing/generated-assets-receipts/narrow-dark-review.json",
+      "sha256": "27973a83db3efe5ea8f95c3d60a651b2ec912eeac16b8876fddbe4f7e971ee8f",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/production-final/final-narrow-dark-review.json"
+    },
+    "desktop-source-review": {
+      "path": "docs/testing/generated-assets-receipts/desktop-source-review.json",
+      "sha256": "5bea6005406d81ee40475a0d8b332eb23592ef9935207bee4b9ab275d9e29372",
+      "localOriginal": "artifacts/next-asset-tools/ui-verification/final-root-desktop-source-review.json"
+    },
+    "all-tests-keep-going": {
+      "path": "docs/testing/generated-assets-receipts/all-tests-keep-going.json",
+      "sha256": "847788be0017e8bd98479c8a462f015b22fc83a0ec71eafdd0e03dcb02f1bdfc",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-check-tests-keep-going.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/all-tests-keep-going.log.gz",
+        "sha256": "2f6f71ed8acf17101d4e8530612b1ac5ff1507a963c831412c4fe6ebbf7c1e61",
+        "encoding": "gzip",
+        "uncompressedSha256": "4765ef9fecd347bcb37e215c65d64d7991264aa79920f32ba4ce23b52836eafd"
+      }
+    },
+    "metadata-codegen-stopped": {
+      "path": "docs/testing/generated-assets-receipts/metadata-codegen-stopped.json",
+      "sha256": "12f4e112cba024665d6e935a5bf16c2b492b3cbb65defad6e73be63f690dbf1e",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-lib-test-metadata.json",
+      "log": {
+        "path": "docs/testing/generated-assets-receipts/metadata-codegen-stopped.log.gz",
+        "sha256": "aa93d66a2815d08ba0d3db7f5a0a090bbf867bbc55b80180bf732759529843d1",
+        "encoding": "gzip",
+        "uncompressedSha256": "566dc4881ded7a57f4fe2412469e138506d5a0a7f8d48203203e384a888713f1"
+      }
+    },
+    "metadata-stop-reason": {
+      "path": "docs/testing/generated-assets-receipts/metadata-stop-reason.json",
+      "sha256": "b404cf5e9a6a861b1c41b90e46680a2392f2e9475e1e98bebfa58d9b8c70c68b",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/production-lib-test-metadata-stop.json"
+    },
+    "obsolete-test-cleanup": {
+      "path": "docs/testing/generated-assets-receipts/obsolete-test-cleanup.json",
+      "sha256": "0d2af0194c6a2f3b36e939bdf6a0e3692fb513ab9f3cfa9337cbec43ffef6642",
+      "localOriginal": "artifacts/next-asset-tools/core-verification/obsolete-test-executables-cleanup.json"
+    }
+  },
+  "limitations": [
+    "Installed apps, signed development candidate and delivered DMG were not replaced.",
+    "Sampled prototype resource measurements do not establish a whole-app memory ceiling.",
+    "No Android build or phone verification for these new workspaces."
+  ],
+  "sources": {
+    "crates/asset-tools/examples/asset_verification.rs": "725f48c4825347f0039b490618314764d8e28027ed96c5d6af088b4a95a8e746",
+    "crates/asset-tools/src/lib.rs": "f64d6ed80e6b5dfdd6b99672acbbf5e48d516fd1bba84564acc69cfeab6a64c1",
+    "crates/asset-tools/src/model.rs": "69adcef30ed0cfe2a169be1145c1921837c87edb6bfdc732c068fc397f321cd3",
+    "crates/asset-tools/src/scene.rs": "b40d98ea1b9357d7f2afff3c394a495b58e50ab44b0bd16116533a9562397912",
+    "crates/asset-tools/src/tests.rs": "ef6ad816c734b59e926fd3cfc04f028bb782eae3936a1e3a2410bcfe2d1b4d68",
+    "crates/asset-tools/src/webp_bridge.rs": "5b3f1ab48f3763e0c3129abef3399f2b7c2c5d248c1c5cc3995e14715c42c013",
+    "crates/local-tools/src/asset_workspaces.rs": "6a6635f0c80364133f35ab205c65cb2f895e16884868469f85bff56dcc840c59",
+    "docs/testing/utilities-asset-workspaces.json": "4dc6b69337f2ef69ebdbec93f44443848f488f07eb96d1aacc8f45b1480696e3",
+    "src/main.rs": "06e365e527b2f54033703daad1ea3fe82ce0e57bb394eee1458a25bf7c8096b7",
+    "src/utilities.rs": "48585f65c2496ffd8117459e498007f14bba041cf17ba4768ffc5106af40d007",
+    "src/utilities_assets/adapter.rs": "838458d9c07cbdc154d32522587539d8f9d394fd4aaad92ded1b54486c86e220",
+    "src/utilities_assets/component_tests.rs": "963c128a736094f92923230e979dd50cca259137d18d3a991e9c7e2c3158bbde",
+    "src/utilities_assets/host_tests.rs": "1de9242fe469ec6e35fa737c2c8af594fa081db2628044904d089da9d755f8b2",
+    "src/utilities_assets/model.rs": "815f2b065c5a5dd0241bf0632e795aa31d1346f37e3371db69899105a7b890e6",
+    "src/utilities_assets/workspace.rs": "00e62294eea0a8d673f00a7af5c4587358de595dcf9a0c3be909edb788267486",
+    "src/utilities_assets.rs": "0361a0890bfb18a182c3a98698ae14bdeab2066679c543ceaeb8e6045e6b019f",
+    "src/utilities_assets_host_tests.rs": "3c81aaf2a97c864d2f06c4688edec4ec8497c04d0a43d39ef42aed812d145d48"
+  }
+}

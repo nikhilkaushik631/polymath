@@ -1,0 +1,42 @@
+[
+  {
+    "name": "default",
+    "grain": 80,
+    "detail": 3,
+    "strength": 45,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><defs><filter id=\"n\" filterUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"240\" height=\"240\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.8\" numOctaves=\"3\" seed=\"0\" stitchTiles=\"stitch\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0\"/></filter></defs><rect width=\"240\" height=\"240\" filter=\"url(#n)\"/></svg>",
+    "sha256": "38bcf10991695d7f0574c2009ea7d8a0ad30d7a0556fff6e72ccd43d11cb2ec9"
+  },
+  {
+    "name": "weak",
+    "grain": 80,
+    "detail": 3,
+    "strength": 5,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><defs><filter id=\"n\" filterUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"240\" height=\"240\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.8\" numOctaves=\"3\" seed=\"0\" stitchTiles=\"stitch\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0\"/></filter></defs><rect width=\"240\" height=\"240\" filter=\"url(#n)\"/></svg>",
+    "sha256": "1c8f6a4d6250285f30ae6eefde2509bdde38ab3b7431c1f57042f517925d7a0d"
+  },
+  {
+    "name": "strong",
+    "grain": 80,
+    "detail": 3,
+    "strength": 100,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><defs><filter id=\"n\" filterUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"240\" height=\"240\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.8\" numOctaves=\"3\" seed=\"0\" stitchTiles=\"stitch\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0\"/></filter></defs><rect width=\"240\" height=\"240\" filter=\"url(#n)\"/></svg>",
+    "sha256": "879dd5b66be881846e60069fc396a6702a41a7508407d067d439132af69df073"
+  },
+  {
+    "name": "coarse",
+    "grain": 20,
+    "detail": 1,
+    "strength": 100,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><defs><filter id=\"n\" filterUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"240\" height=\"240\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.2\" numOctaves=\"1\" seed=\"0\" stitchTiles=\"stitch\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0\"/></filter></defs><rect width=\"240\" height=\"240\" filter=\"url(#n)\"/></svg>",
+    "sha256": "3affe470dcaf6d84f1313ef93ad1c07fc051e188998c67c3f80062e2ce5f0b85"
+  },
+  {
+    "name": "fine",
+    "grain": 200,
+    "detail": 6,
+    "strength": 100,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"240\" viewBox=\"0 0 240 240\"><defs><filter id=\"n\" filterUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"240\" height=\"240\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"2\" numOctaves=\"6\" seed=\"0\" stitchTiles=\"stitch\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0\"/></filter></defs><rect width=\"240\" height=\"240\" filter=\"url(#n)\"/></svg>",
+    "sha256": "e574ed96043656e080095aa5cbe5440452e3aaf68c37e6cdfcaf60d21b40a88a"
+  }
+]

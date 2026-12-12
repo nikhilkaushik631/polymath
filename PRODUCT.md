@@ -19,7 +19,7 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings **263 registered native Rust operations** into the shared app.
+Utilities brings **283 registered native Rust operations** into the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
 design, security and privacy, and business arithmetic. Its tool-library overview
 has readable category cards, brief summaries and registry-derived counts. A
@@ -37,9 +37,9 @@ switching tools, with confirmation before reset or replacement. Only favorites
 and recent tool IDs enter preferences; inputs, outputs and secrets do not.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**. Sixty-five additional Utilities are registered source candidates.
-The current fixture corpus contains **26 catalogues, 933 positive cases and
-263 IDs**; registration and fixture coverage do not establish packaged acceptance.
+(202/548)**. Eighty-five additional Utilities are registered source candidates.
+The current fixture corpus contains **31 catalogues, 1,286 positive cases and
+283 IDs**; registration and fixture coverage do not establish packaged acceptance.
 
 The [HTML/CSS formatting workbench](docs/MARKUP_FORMATTERS.md) adds four source
 candidates with separate language drafts and exact source-only output. Verification
@@ -73,6 +73,11 @@ and complete JSON export. Selected-file MIME inspection reads at most 64 KiB and
 distinguishes content evidence from filename hints. Their
 [246-tool verification record](docs/testing/developer-references-validation.json)
 belongs to that earlier development candidate.
+
+Three [generated asset workspaces](docs/GENERATED_ASSETS.md) provide CSS grain,
+backgrounds/textures and placeholder images in the current Mac source. Native
+preview controls, per-tool drafts and explicit image export use an original Rust
+renderer. Production integration and release acceptance remain in progress.
 
 ### Earlier Utilities verification snapshots
 

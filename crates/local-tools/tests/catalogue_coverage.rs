@@ -17,6 +17,21 @@ struct Case {
 fn all_catalogues_cover_exactly_the_registered_tools() {
     let catalogues = [
         (
+            "asset-workspaces",
+            include_str!("fixtures/asset_workspaces.json"),
+            true,
+        ),
+        (
+            "request-workspaces",
+            include_str!("../../../docs/testing/utilities-request-workspaces.json"),
+            true,
+        ),
+        (
+            "file-workspaces",
+            include_str!("../../../docs/testing/file-tools-runtime-fixtures.json"),
+            true,
+        ),
+        (
             "time-tools",
             include_str!("../../../docs/testing/utilities-time-tools.json"),
             true,
@@ -188,7 +203,7 @@ fn all_catalogues_cover_exactly_the_registered_tools() {
     );
     assert_eq!(
         registered_ids.len(),
-        272,
+        283,
         "update acceptance coverage when shipping another batch"
     );
     let documented_ids: BTreeSet<_> = owners.into_keys().collect();

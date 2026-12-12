@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "status": "independent-additive-boundary-vectors-before-prototype-output",
+  "exactCases": [
+    {
+      "name": "noise-transparent",
+      "parameters": {
+        "mode": "noise",
+        "width": 16,
+        "height": 16,
+        "scale": 8,
+        "weight": 50,
+        "angle": 0,
+        "seed": 11,
+        "colors": [
+          "#2468ac80",
+          "#ffffff"
+        ]
+      },
+      "expectedRgbaSha256": "f68be89a087c81b52e4d502f92e29be0ea7d6f80bfbaaabdb5c71505117086d2",
+      "rgbaBase64": "ADl9gAAANYBTl9uAQobKgCtvs4APU5eAaa3xgDh8wIAABUmAO3/DgDV5vYCGyv+ACEyQgGGl6YAHS4+AE1ebgDt/w4Bnq++ARorOgE+T14B7v/+ATZHVgF+j54A0eLyAYKTogAAAPoAlaa2AAkaKgIzQ/4BssPSAAAAzgAAeYoBeouaAYqbqgAAAPoAAH2OAIGSogF+j54Cb3/+An+P/gAA2eoAtcbWAABRYgI/T/4BytvqAj9P/gGuv84CN0f+AOn7CgCJmqoAAHmKAQYXJgDB0uIAAGl6AACpugF+j54ACRoqAX6PngAAFSYAAADGAElaagGCk6IBssPSAneH/gC9zt4AAMnaAdLj8gDJ2uoAscLSAAD+DgAZKjoCKzv+Aic3/gAAUWIAAH2OAer7/gHS4/IALT5OAADt/gAAAMoCc4P+Ak9f/gHW5/YAAJmqAn+P/gJnd/4Cf4/+AQYXJgAAANoAAADqANnq+gGGl6YCY3P+Ad7v/gBJWmoBzt/uAAAtPgAALT4Bfo+eAADB0gJ3h/4A0eLyAV5vfgHG1+YAAK2+AlNj/gAA4fIAGSo6AAAJGgAAAPoB1uf2AAAxQgFmd4YAAAUWAABFVgAAAL4AAKGyAWJzggG6y9oB1uf2AADd7gAtPk4BSltqAGFyggAATV4AXW5+AADN3gH7C/4AAG1+AUZXZgA5SloAAJmqAT5PXgE+T14Bbn+OAis7/gDJ2uoAYXKCAOn7CgFCU2IAydrqAjND/gAAAMIBWmt6An+P/gDV5vYAANXmAmNz/gAlNkYAAJWmAGFyggDt/w4AAJmqAAB5igABChoAMUJSAV5vfgJzg/4AAE1eAAAxQgG6y9oAAN3uAj9P/gABEiIBfo+eADFCUgAAAMYAAQISAaa3xgAAAQIA9gcWANXm9gFSY3IBprfGAn+P/gGSo7IAlaa2AAAAvgAAbX4AACk6AoeX/gAAAQIB0uPyAM3e7gAAAM4A7f8OAGFyggA1RlYAAJGiAJGisgAARVYBSltqAWZ3hgIrO/4BLj9OAACdrgCZqroAQVJiATZHVgAAARIAARIiAW5/jgAARVYCb3/+AAABEgDd7v4BorPCAAAAugIHF/4AAH2OAd7v/gG2x9YCO0v+AK2+zgAlNkYAAADWAkdX/gIzQ/4BLj9OAADZ6gIrO/4AAIWWAOn7CgAAJTYAESIyASIzQgAAXW4AQVJiAW5/jgF+j54CU2P+AAAA8gBVZnYBAhMiAM3e7gAAMUIANUZWAU5fbgAAucoApbbGAImaqgHa6/oCGyv+AWp7igAAcYIB+wv+AABpegAAydoAAJWmAFlqegI3R/4BipuqAEFSYgAA+goAALHCADFCUgA=="
+    },
+    {
+      "name": "noise-full-weight-clamp",
+      "parameters": {
+        "mode": "noise",
+        "width": 16,
+        "height": 16,
+        "scale": 8,
+        "weight": 100,
+        "angle": 0,
+        "seed": 18446744073709551615,
+        "colors": [
+          "#0020ff",
+          "#ffffff"
+        ]
+      },
+      "expectedRgbaSha256": "e93ab456ccea0dc01b746ab0f830a6656bd145bf85cb614abe7a7ae196bd3867",
+      "rgbaBase64": "yen//+X////u////gqL//wAALf/R8f//AADX/xIy///M7P//qMj//wAA3/91lf//XX3//8Pj//+cvP//AACV/7TU//9ri////v////3///8pSf//6f///4Gh//+kxP//lbX//8Hh//9sjP//AAAs/+v///8AAJH/AAfm/zJS//8CIv//aIj//wAAcP8AAJz/Cyv//wAR8P8AEO//2vr//9Dw//8AAE//AAAI/36e//+lxf//DCz//zpa//+fv///AAAM/wAABP8UNP//bo7//wAAOP85Wf//AAvq/wAAIv9ri///utr//7ra///w////Di7//2CA///d/f//AACp/zhY//8AALj/AACh/wAAxv+auv//v9///yJC//8AAC//ACD//wAP7v8EJP//weH//2eH//8AADv/FDT//19///+Vtf//fJz//+b///8AAL3/aIj//wAAj/8AAB//ABLx/wAb+v/A4P//CCj//9////8AAFX/AAC9/x4+//8AAJ3/AAAS/wAAxv+evv//utr//zRU//8AAHP/7f////L////h////AACq/xw8//8AAEr/AyP//wAN7P9Kav//MVH//wAAx/8AABn/AADB/46u//8AAFL/iqr//wAAvf9+nv//dZX//yBA//+Fpf//8f///wAAmf8AAGn/vt7//yRE//8AAN//AArp/zVV//8AAI7/4P////n///8AAFX/AADH/wAAsP+62v//AACc/wAA1f8AAEr/YYH//0Ji//8yUv//h6f//9Hx//8ePv//VHT//6LC//8KKv//EDD//xk5//8AG/r/j6///5+///+Cov//NFT//7vb//8AAIb/bo7//3CQ//+Gpv//AACc/wAADP8AFPP/Dy///32d//8AAMb/AAAl/wAAdP8AAB7/AAA1/wQk//8GJv//RGT//wAAvf9/n///AACS/xQ0//8BIf//T2///zFR//9YeP//AAAx/wAAM/9HZ////////wAAaf9FZf//XX3//wAAl/94mP//dpb//wAAov8yUv//4////wQk//8AANT/ABLx/wgo//8AAL3/hqb//wAALf8AAE7/krL//wAArf/r////o8P//3SU///s////qMj//wAA0v8AAC7/ABv6/2qK//+tzf//Hj7//wAAXP/S8v//9////4Sk//8cPP//ASH//wsr//8AAeD/AABy/1p6//8AAuH/AAAL/56+//8AABf/cpL//wAAjP9+nv//U3P//wMj//8LK///h6f//wAAh/+Pr///AACf/wAAA/8jQ///uNj//wAA1P8mRv//AAAR/3OT//8DI///AADR/wAAIP8AAFP/AACE//b///8AAD7/hqb//w=="
+    },
+    {
+      "name": "triangles-six-alpha",
+      "parameters": {
+        "mode": "triangles",
+        "width": 16,
+        "height": 16,
+        "scale": 8,
+        "weight": 5,
+        "angle": 0,
+        "seed": 11,
+        "colors": [
+          "#f008",
+          "#0f08",
+          "#00f8",
+          "#ff08",
+          "#f0f8",
+          "#0ff8"
+        ]
+      },
+      "expectedRgbaSha256": "06e140219b7e4da1c8085aa2a66ac1745b6e6fb91f4d54cf0a838247bc19c8b5",
+      "rgbaBase64": "//8AiP//AIj//wCI//8AiP//AIj//wCI//8AiP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP//AIj//wCI//8AiP//AIj//wCI//8AiP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j//wCI//8AiP//AIj//wCI//8AiP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I//8AiP//AIj//wCI//8AiP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP//AIj//wCI//8AiP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j//wCI//8AiP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I//8AiP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4j/AP+I/wD/iP8A/4gA//+IAP//iAD//4gA//+IAP//iAD//4gA//+IAAD/iAD/AIgA/wCIAP8AiAD/AIgA/wCIAP8AiAD/AIj//wCIAP//iAD//4gA//+IAP//iAD//4gA//+IAAD/iAAA/4gA/wCIAP8AiAD/AIgA/wCIAP8AiAD/AIj//wCI//8AiAD//4gA//+IAP//iAD//4gA//+IAAD/iAAA/4gAAP+IAP8AiAD/AIgA/wCIAP8AiAD/AIj//wCI//8AiP//AIgA//+IAP//iAD//4gA//+IAAD/iAAA/4gAAP+IAAD/iAD/AIgA/wCIAP8AiAD/AIj//wCI//8AiP//AIj//wCIAP//iAD//4gA//+IAAD/iAAA/4gAAP+IAAD/iAAA/4gA/wCIAP8AiAD/AIj//wCI//8AiP//AIj//wCI//8AiAD//4gA//+IAAD/iAAA/4gAAP+IAAD/iAAA/4gAAP+IAP8AiAD/AIj//wCI//8AiP//AIj//wCI//8AiP//AIgA//+IAAD/iAAA/4gAAP+IAAD/iAAA/4gAAP+IAAD/iAD/AIj//wCI//8AiP//AIj//wCI//8AiP//AIj//wCIAAD/iAAA/4gAAP+IAAD/iAAA/4gAAP+IAAD/iAAA/4j//wCI//8AiP//AIj//wCI//8AiP//AIj//wCI//8AiA=="
+    }
+  ],
+  "angleCases": [
+    {
+      "angle": 0,
+      "samples": [
+        {
+          "xy": [
+            0,
+            0
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            0
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            0,
+            15
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            15
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "angle": 90,
+      "samples": [
+        {
+          "xy": [
+            0,
+            0
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            0
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            0,
+            15
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            15
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "angle": 180,
+      "samples": [
+        {
+          "xy": [
+            0,
+            0
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            0
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            0,
+            15
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            15
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "angle": 270,
+      "samples": [
+        {
+          "xy": [
+            0,
+            0
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            0
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            0,
+            15
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            15
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "angle": 360,
+      "samples": [
+        {
+          "xy": [
+            0,
+            0
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            0
+          ],
+          "rgba": [
+            247,
+            247,
+            247,
+            255
+          ]
+        },
+        {
+          "xy": [
+            0,
+            15
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        },
+        {
+          "xy": [
+            15,
+            15
+          ],
+          "rgba": [
+            8,
+            8,
+            8,
+            255
+          ]
+        }
+      ]
+    }
+  ],
+  "semanticCases": [
+    {
+      "name": "minimum-dot-radius",
+      "scale": 8,
+      "weight": 5,
+      "radius": 1
+    },
+    {
+      "name": "minimum-grid-stroke",
+      "scale": 8,
+      "weight": 5,
+      "stroke": 0.2
+    },
+    {
+      "name": "checker-weight-unused",
+      "weights": [
+        5,
+        100
+      ],
+      "expectIdentical": true
+    },
+    {
+      "name": "triangles-weight-unused",
+      "weights": [
+        5,
+        100
+      ],
+      "expectIdentical": true
+    },
+    {
+      "name": "solid-retained-colors-unused",
+      "changedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expectIdentical": true
+    }
+  ]
+}

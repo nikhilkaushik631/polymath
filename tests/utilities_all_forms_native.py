@@ -334,9 +334,9 @@ def main():
                     if (record["catalogue"], record["index"]) in explicit),
                 "Fixture override is outside the requested tool subset")
         records = [record for record in records if record["case"]["id"] in requested]
-    dedicated_ids = {"qr-scanner", "timezone-converter", "world-clock", "relative-time", "countdown-timer", "stopwatch"}
+    dedicated_ids = {"qr-scanner", "timezone-converter", "world-clock", "relative-time", "countdown-timer", "stopwatch", "css-noise-generator", "noise-texture-generator", "placeholder-image"}
     dedicated = [record["case"]["id"] for record in records if record["case"]["id"] in dedicated_ids]
-    require(not (args.tool and dedicated), "Scanner and time workspaces require dedicated native workflows, not the generic Run-button driver")
+    require(not (args.tool and dedicated), "Scanner, time and generated-image workspaces require dedicated native workflows, not the generic Run-button driver")
     records = [record for record in records if record["case"]["id"] not in dedicated_ids]
     if args.validate_only:
         print(json.dumps({"status": "fixtures-validated-only", "uniqueForms": len(records),

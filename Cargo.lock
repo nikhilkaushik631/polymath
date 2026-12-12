@@ -10164,6 +10164,7 @@ dependencies = [
  "pdfcraft-ui-egui",
  "pollster 1.0.1",
  "polymath-android-platform",
+ "polymath-asset-tools",
  "polymath-file-tools",
  "polymath-local-tools",
  "polymath-macos-reopen",
@@ -10198,6 +10199,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "polymath-asset-tools"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "craft-image-codecs 0.1.0+legacy.b2d2a1e",
+ "image",
+ "resvg 0.45.1",
+ "serde",
+ "serde_json",
+ "svgtypes 0.15.3",
+ "ttf-parser",
+]
+
+[[package]]
 name = "polymath-file-tools"
 version = "0.1.0"
 dependencies = [
@@ -10229,6 +10244,7 @@ dependencies = [
  "image",
  "jiff",
  "jiff-tzdb",
+ "polymath-asset-tools",
  "polymath-file-tools",
  "polymath-request-tools",
  "pulldown-cmark",

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "rustc",
+    "--locked",
+    "--offline",
+    "--lib",
+    "--profile",
+    "test",
+    "--",
+    "--test",
+    "--emit=metadata"
+  ],
+  "exitCode": -15,
+  "stoppedReason": null,
+  "elapsedSeconds": 127.777,
+  "freeBefore": 4131270656,
+  "freeAfter": 3551358976
+}

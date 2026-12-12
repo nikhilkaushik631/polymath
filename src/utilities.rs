@@ -61,6 +61,10 @@ mod file_tools;
 #[path = "utilities_requests.rs"]
 mod request_tools;
 
+#[cfg(target_os = "macos")]
+#[path = "utilities_assets.rs"]
+mod asset_tools;
+
 #[derive(Clone)]
 struct RunRequest {
     input: String,
@@ -218,13 +222,15 @@ pub(crate) struct Utilities {
     file_service: file_tools::Service,
     #[cfg(target_os = "macos")]
     request_service: request_tools::Service,
+    #[cfg(target_os = "macos")]
+    asset_service: asset_tools::Service,
 }
 
 impl Utilities {
     fn request_workspace_has_work(&self, id: &str) -> bool {
         #[cfg(target_os = "macos")]
         {
-            self.request_service.has_work(id)
+            self.request_service.has_work(id) || self.asset_service.has_work(id)
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -233,15 +239,18 @@ impl Utilities {
         }
     }
 
-    pub(crate) fn shutdown_requests(&mut self) {
-        #[cfg(target_os = "macos")]
-        self.request_service.shutdown();
-    }
-
-    pub(crate) fn requests_busy(&self) -> bool {
+    pub(crate) fn shutdown_background_workers(&mut self) {
         #[cfg(target_os = "macos")]
         {
-            self.request_service.busy()
+            self.request_service.shutdown();
+            self.asset_service.shutdown();
+        }
+    }
+
+    pub(crate) fn background_workers_busy(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.request_service.busy() || self.asset_service.busy()
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -252,7 +261,8 @@ impl Utilities {
     fn request_target_active(&self) -> bool {
         #[cfg(target_os = "macos")]
         {
-            self.selected.is_some_and(request_tools::supports)
+            self.selected
+                .is_some_and(|id| request_tools::supports(id) || asset_tools::supports(id))
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -311,6 +321,60 @@ impl Utilities {
             && !ui.ctx().memory(|memory| memory.top_modal_layer().is_some());
         self.request_service
             .show(ui, frame, tool.id, dark, self.job.is_some(), shortcuts);
+    }
+
+    #[cfg(target_os = "macos")]
+    fn asset_workspace_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some(tool.id) {
+            return;
+        }
+        if let Some(session) = self.sessions.get_mut(tool.id) {
+            if session.confirm_clear {
+                ui.label("Clear this generator's settings and preview? Saved files and other tools are kept.");
+                let mut clear = false;
+                ui.horizontal_wrapped(|ui| {
+                    if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() {
+                        session.confirm_clear = false;
+                    }
+                    clear = ui
+                        .add_enabled_ui(!self.asset_service.busy() && self.job.is_none(), |ui| {
+                            form_style::secondary_button(ui, "Clear tool", dark, mobile)
+                        })
+                        .inner
+                        .clicked();
+                });
+                if clear {
+                    match self.asset_service.reset(tool.id) {
+                        Ok(()) => Self::clear_session(session, tool),
+                        Err(e) => session.error = Some(e),
+                    }
+                } else {
+                    return;
+                }
+            }
+            if let Some(error) = &session.error {
+                ui.colored_label(ui.visuals().error_fg_color, error);
+            }
+        }
+        let shortcuts = self.time_shortcuts_allowed
+            && !egui::Popup::is_any_open(ui.ctx())
+            && !ui.ctx().memory(|m| m.top_modal_layer().is_some());
+        self.asset_service.show(
+            ui,
+            frame,
+            tool.id,
+            dark,
+            self.job.is_some() || self.request_service.busy() || self.file_service.busy(),
+            shortcuts,
+        );
     }
 
     fn file_workspace_has_work(&self, id: &str) -> bool {
@@ -430,7 +494,10 @@ impl Utilities {
 
     pub fn has_unsaved_work(&self) -> bool {
         #[cfg(target_os = "macos")]
-        if self.file_service.has_any_work() || self.request_service.has_any_work() {
+        if self.file_service.has_any_work()
+            || self.request_service.has_any_work()
+            || self.asset_service.has_any_work()
+        {
             return true;
         }
         #[cfg(not(target_os = "android"))]
@@ -449,7 +516,7 @@ impl Utilities {
 
     pub fn is_busy(&self) -> bool {
         #[cfg(target_os = "macos")]
-        if self.file_service.busy() || self.request_service.busy() {
+        if self.file_service.busy() || self.request_service.busy() || self.asset_service.busy() {
             return true;
         }
         #[cfg(not(target_os = "android"))]
@@ -528,6 +595,7 @@ impl Utilities {
                     {
                         self.file_service.release(id);
                         self.request_service.release(id);
+                        self.asset_service.release(id);
                     }
                 } else {
                     return Err("Eight tools contain work. Save the results you need, then choose Reset tool → Clear tool on an earlier tool before opening another.".into());
@@ -539,6 +607,7 @@ impl Utilities {
         {
             self.file_service.prepare(tool.id)?;
             self.request_service.prepare(tool.id)?;
+            self.asset_service.prepare(tool.id)?;
         }
         if self.selected != Some(tool.id) {
             self.suspend();
@@ -578,6 +647,7 @@ impl Utilities {
             self.file_service.release(tool.id);
             self.file_service.prepare(tool.id)?;
             self.request_service.reset(tool.id)?;
+            self.asset_service.reset(tool.id)?;
         }
         if self
             .design_cache
@@ -703,6 +773,10 @@ impl Utilities {
             .and_then(|id| self.request_service.inspect(id));
         #[cfg(not(target_os = "macos"))]
         let requests: Option<serde_json::Value> = None;
+        #[cfg(target_os = "macos")]
+        let assets = self.selected.and_then(|id| self.asset_service.inspect(id));
+        #[cfg(not(target_os = "macos"))]
+        let assets: Option<serde_json::Value> = None;
         let session = self.selected.and_then(|id| self.sessions.get(id));
         let design = self.selected.filter(|id| design_generator(id)).map(|id| {
             let cache = self.design_cache.as_ref().filter(|cache| session.is_some_and(|session| cache.matches_session(id, session)));
@@ -735,7 +809,8 @@ impl Utilities {
             "time": session.filter(|_| self.selected.is_some_and(time_tools::supports)).map(|session| session.time.inspect()),
             "timing": self.time_service.inspect(),
             "files": files,
-            "requests": requests
+            "requests": requests,
+            "assets": assets
         })
     }
 
@@ -1026,6 +1101,8 @@ impl Utilities {
     }
 
     fn start_request(&mut self, ctx: &egui::Context, id: &'static str, mut request: RunRequest) {
+        #[cfg(target_os = "macos")]
+        self.asset_service.automation(id);
         if self.job.is_some() {
             return;
         }
@@ -1091,6 +1168,7 @@ impl Utilities {
         {
             self.file_service.tick(ctx);
             self.request_service.tick(ctx);
+            self.asset_service.tick(ctx);
         }
         let visible = self.time_workspace_active
             && ctx.input(|input| input.viewport().focused.unwrap_or(false));
@@ -1941,6 +2019,11 @@ impl Utilities {
         let busy = self.job.is_some();
         let mut run = false;
         #[cfg(target_os = "macos")]
+        if asset_tools::supports(tool.id) {
+            self.asset_workspace_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
+        #[cfg(target_os = "macos")]
         if request_tools::supports(tool.id) {
             self.request_workspace_ui(ui, frame, tool, dark, mobile);
             return;
@@ -2673,6 +2756,11 @@ fn initial_input(tool: &Tool) -> &'static str {
         "now"
     } else if tool.id == "regex-library" {
         "Contact team@example.test or support@example.test"
+    } else if matches!(
+        tool.id,
+        "css-noise-generator" | "noise-texture-generator" | "placeholder-image"
+    ) {
+        "{}"
     } else if design_generator(tool.id) {
         tool.input_hint
     } else {

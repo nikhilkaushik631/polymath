@@ -1,0 +1,26 @@
+[package]
+name = "polymath-asset-tools"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Bounded local CSS grain, background texture, and placeholder image generation"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+svgtypes = "=0.15.3"
+resvg = { version = "=0.45.1", default-features = false, features = ["text", "system-fonts", "raster-images"] }
+ttf-parser = "=0.25.1"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
+craft-image-codecs = { path = "../../../framework/craft-libs-legacy/crates/image-codecs", default-features = false, optional = true }
+
+[features]
+native-webp = ["dep:craft-image-codecs"]
+
+[dev-dependencies]
+base64 = "=0.22.1"
+
+[[example]]
+name = "asset-verification"
+path = "examples/asset_verification.rs"

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-12-12T10:16:41.303188+00:00",
+  "status": "production-source-promoted-unregistered-uncompiled",
+  "source": "artifacts/next-asset-tools/core-prototype",
+  "renderingBehaviorChanged": false,
+  "adaptations": [
+    "Production crate name/version",
+    "Sibling codec path from crates/asset-tools",
+    "Test/example fixture paths",
+    "Original source documentation labels"
+  ],
+  "sources": {
+    "crates/asset-tools/src/lib.rs": {
+      "source": "artifacts/next-asset-tools/core-prototype/lib.rs",
+      "sourceSha256": "4c76ce1f50309aff47493de9be1c4b9f088ea6a4177754717dfa52887b810718",
+      "adaptations": "Documentation label/test fixture paths only; rendering API unchanged"
+    },
+    "crates/asset-tools/src/model.rs": {
+      "source": "artifacts/next-asset-tools/core-prototype/model.rs",
+      "sourceSha256": "69adcef30ed0cfe2a169be1145c1921837c87edb6bfdc732c068fc397f321cd3",
+      "adaptations": "Documentation label/test fixture paths only; rendering API unchanged"
+    },
+    "crates/asset-tools/src/scene.rs": {
+      "source": "artifacts/next-asset-tools/core-prototype/scene.rs",
+      "sourceSha256": "b40d98ea1b9357d7f2afff3c394a495b58e50ab44b0bd16116533a9562397912",
+      "adaptations": "Documentation label/test fixture paths only; rendering API unchanged"
+    },
+    "crates/asset-tools/src/webp_bridge.rs": {
+      "source": "artifacts/next-asset-tools/core-prototype/webp_bridge.rs",
+      "sourceSha256": "5b3f1ab48f3763e0c3129abef3399f2b7c2c5d248c1c5cc3995e14715c42c013",
+      "adaptations": "Documentation label/test fixture paths only; rendering API unchanged"
+    },
+    "crates/asset-tools/src/tests.rs": {
+      "source": "artifacts/next-asset-tools/core-prototype/tests.rs",
+      "sourceSha256": "98698ba191efde2f2f7c893b58832e2f00dd1475f4a46808861845b9b38e0f3b",
+      "adaptations": "Documentation label/test fixture paths only; rendering API unchanged"
+    }
+  },
+  "files": [
+    {
+      "path": "crates/asset-tools/Cargo.toml",
+      "sha256": "46b37cea4e71bb052e569e1bb2017ff051926e93d4c9e31e04f27855bb7f3b19",
+      "bytes": 861
+    },
+    {
+      "path": "crates/asset-tools/LICENSE-APACHE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "bytes": 10174
+    },
+    {
+      "path": "crates/asset-tools/LICENSE-MIT",
+      "sha256": "3ae056c0a00784806ade9cc7be0cd7675b4f3df208531b74e7c0a62515751daf",
+      "bytes": 1199
+    },
+    {
+      "path": "crates/asset-tools/README.md",
+      "sha256": "898443f21f5fe26cd847496a25d5d8508921a7e3d5d51d16df173a3f68fe8929",
+      "bytes": 2683
+    },
+    {
+      "path": "crates/asset-tools/examples/asset_verification.rs",
+      "sha256": "725f48c4825347f0039b490618314764d8e28027ed96c5d6af088b4a95a8e746",
+      "bytes": 12080
+    },
+    {
+      "path": "crates/asset-tools/licenses/OFL-Inter.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "bytes": 4380
+    },
+    {
+      "path": "crates/asset-tools/licenses/README.md",
+      "sha256": "e51b1b6e3448ce175b184c5114752600769161d7c3330d3ad717cfd63fe716bd",
+      "bytes": 835
+    },
+    {
+      "path": "crates/asset-tools/src/lib.rs",
+      "sha256": "f64d6ed80e6b5dfdd6b99672acbbf5e48d516fd1bba84564acc69cfeab6a64c1",
+      "bytes": 18860
+    },
+    {
+      "path": "crates/asset-tools/src/model.rs",
+      "sha256": "69adcef30ed0cfe2a169be1145c1921837c87edb6bfdc732c068fc397f321cd3",
+      "bytes": 11533
+    },
+    {
+      "path": "crates/asset-tools/src/scene.rs",
+      "sha256": "b40d98ea1b9357d7f2afff3c394a495b58e50ab44b0bd16116533a9562397912",
+      "bytes": 14585
+    },
+    {
+      "path": "crates/asset-tools/src/tests.rs",
+      "sha256": "ef6ad816c734b59e926fd3cfc04f028bb782eae3936a1e3a2410bcfe2d1b4d68",
+      "bytes": 16405
+    },
+    {
+      "path": "crates/asset-tools/src/webp_bridge.rs",
+      "sha256": "5b3f1ab48f3763e0c3129abef3399f2b7c2c5d248c1c5cc3995e14715c42c013",
+      "bytes": 2848
+    },
+    {
+      "path": "crates/asset-tools/tests/fixtures/css-noise-browser-oracle.json",
+      "sha256": "0304a53582bb99bfc451f39c4c1a73afb13c61355d129eab83f3f1b33a75f4fe",
+      "bytes": 48669
+    },
+    {
+      "path": "crates/asset-tools/tests/fixtures/css-noise-independent-scenes.json",
+      "sha256": "fdfe1c377a5a3119f3e0bd25b2310a355650624bb785aac24e6f2b31ad9f8ccd",
+      "bytes": 3232
+    },
+    {
+      "path": "crates/asset-tools/tests/fixtures/fixtures-proposal.json",
+      "sha256": "55d0dd08a5ec379b0fb8ca80df02df5976bb5baced3a533e3709fd0f08c3990b",
+      "bytes": 48508
+    },
+    {
+      "path": "crates/asset-tools/tests/fixtures/native-boundary-vectors.json",
+      "sha256": "1dd3b93e9a84c24fa9b70dc3cf461153da74d1dc74401ba1bbc00c452acb495b",
+      "bytes": 10143
+    },
+    {
+      "path": "crates/asset-tools/tests/fixtures/native-geometry-fixtures.json",
+      "sha256": "d4367086d98345cea0471ed264f84706b526228fbc2220eb155c2771a340bf86",
+      "bytes": 161380
+    },
+    {
+      "path": "crates/asset-tools/tests/fixtures/native-spatial-vectors.json",
+      "sha256": "646cd87a8d670ec89e403ba224a46c243ef21ab71b4db299df0519aae092f97b",
+      "bytes": 82017
+    },
+    {
+      "path": "crates/asset-tools/tests/fixtures/placeholder-font-vectors.json",
+      "sha256": "2211475b4a2176a79104de3da3e433857a4bd8a12c93f498350638f06c566825",
+      "bytes": 4898
+    },
+    {
+      "path": "crates/asset-tools/tests/verify_exports.py",
+      "sha256": "f8925336eec7b235e4cdb8e13ddcce4b8f275072374ca0a42662def8018c4411",
+      "bytes": 6254
+    },
+    {
+      "path": "crates/asset-tools/tests/verify_grain.py",
+      "sha256": "0a9bdd9ca51938e0d2b3faf94efe156ac8a8cb2d87c74f6b76afc3fe4383b7b3",
+      "bytes": 4147
+    }
+  ],
+  "font": {
+    "path": "../reader/assets/fonts/Inter-SemiBold.ttf",
+    "sha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3",
+    "licenseSha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+  },
+  "receipts": [
+    "artifacts/next-asset-tools/core-verification/core-owned-webp.json",
+    "artifacts/next-asset-tools/core-verification/independent-tiny-decode-owned.json",
+    "artifacts/next-asset-tools/core-verification/resource-full-owned.json",
+    "artifacts/next-asset-tools/core-verification/grain-independent-first.json"
+  ],
+  "pending": [
+    "Root workspace registration/lock",
+    "Production focused tests",
+    "Native UI/host integration",
+    "Package license collection and release"
+  ],
+  "staticValidation": {
+    "dependencyPath": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/framework/craft-libs-legacy/crates/image-codecs",
+    "fontPath": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/reader/assets/fonts/Inter-SemiBold.ttf",
+    "fixtures": "7files byte-identical",
+    "pythonSyntax": "passed",
+    "formatting": "applied to extended include paths"
+  }
+}

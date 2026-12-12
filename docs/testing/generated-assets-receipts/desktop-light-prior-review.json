@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "codes_core",
+  "utc": "2026-12-12T10:33:56.775147+00:00",
+  "profile": "desktop-light",
+  "scale": 1.25,
+  "status": "no-visible-viewport-blockers-in-31-pre-correction-captures",
+  "viewedImages": 31,
+  "method": "Each PNG opened individually via tools.view_image; dimensions/hashes recorded afterward, not used instead of inspection.",
+  "scope": "Production leaf/component captures with actual generated previews; not full application chrome or native dialog acceptance.",
+  "findings": [
+    {
+      "severity": "scope-note",
+      "files": [
+        "desktop-light-css-source.png"
+      ],
+      "detail": "Expanded CSS source body starts below viewport; this capture verifies disclosure/action visibility, not scrolled source readability."
+    },
+    {
+      "severity": "scope-note",
+      "files": "background/placeholder captures",
+      "detail": "Some lower palette rows and informational notes continue below viewport; primary export actions remain visible. This review did not interactively test scrolling."
+    },
+    {
+      "severity": "pending-separate-correction",
+      "detail": "Root identified cancelled-preview retry behavior after these captures. No cancelled-terminal fixture is present here; targeted rerender/review remains required."
+    }
+  ],
+  "images": [
+    {
+      "file": "desktop-light-background-checker.png",
+      "sha256": "744df2a5f53d9057f537fba836f7ef89c3320c5e80a2a9e28c5da8fafdd516c9",
+      "bytes": 132135,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Disabled Weight has a visible explanatory note; checker preview and export actions fit.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-circles.png",
+      "sha256": "f28dba48ebf1ed54a379defa294edd110b6a3c24d6cc1dd269a398965f21a211",
+      "bytes": 794222,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Circle strokes render clearly; Scale/Weight controls and save actions fit the viewport.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-diagonal.png",
+      "sha256": "a9c2ba03eeab2335524991c5ef62d818f76a0bad4111185aed1857d01065a50d",
+      "bytes": 521740,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Diagonal pattern is visible; Scale and Weight controls and all three exports are readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-dots.png",
+      "sha256": "2adab5b9aa89bee115cac3e50b4fa254c98767b54fc97b7c044f8fadff557f25",
+      "bytes": 253204,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Scale and Weight values are legible; dots preview and CSS/save actions are clearly separated.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-grid.png",
+      "sha256": "dbb97b2855e3c7a0fb5d93b50f8a03b541bbc5cf028cde55a2614f85b50b5a65",
+      "bytes": 161886,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Grid lines render across the preview; labels, numeric badges and export actions are readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-jpg-alpha.png",
+      "sha256": "f3e4da82deb81001d30053e0d0fa261c2c51757ad46df2335e0899a65a257c7c",
+      "bytes": 107821,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Selected JPG matte preview has a clear focus border and dark composited image; export controls fit.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-linear.png",
+      "sha256": "b1dd0aa2ba6ec64b7c0185819571e5496f1dbb955176d03d050bf217fe5fb0b5",
+      "bytes": 422030,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Angle control and gradient preview are clear; export actions remain inside the viewport.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-mesh.png",
+      "sha256": "e0efd91b2b6f59fb690852afa9e8617465b54ed460f0a52795ea6ea70779617e",
+      "bytes": 468732,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Shuffle and palette controls are readable; soft mesh fills the preview and both save actions are visible.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-noise.png",
+      "sha256": "a2b6f7d1d9b7c14be93ea8579da6e3687cb02814a3b34c9b499d008786b6a39c",
+      "bytes": 1517118,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Noise texture renders visibly; Weight and Shuffle remain distinct from save actions.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-png-alpha.png",
+      "sha256": "f3866cf7f4f3d747a163351d88271c6d39ae7b4a7fd2104dc5e3b2dbadce1fad",
+      "bytes": 123534,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Selected PNG preview shows a checkerboard behind alpha; palette field and exports remain visible.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-radial.png",
+      "sha256": "282a4299d4518d1297fe66318bcb77425eb3fbd11e0bc8c3017db92688b12ba5",
+      "bytes": 420916,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Radial preview fits its border and the export row remains visible without overlap.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-solid.png",
+      "sha256": "625ed8ca69defb08fce7b6446e1a829f107270171b2956f9f8e2e2976fbcda7e",
+      "bytes": 107355,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Solid preview is bounded; dimensions, palette buttons and PNG/JPG/CSS actions are readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-stripes.png",
+      "sha256": "98b9ec6159d77cfbe81d9651d232baabc521478bc14ca5cb34c457dd10e07f92",
+      "bytes": 588104,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Scale, Weight and Angle fit the control column; diagonal stripe preview stays bounded.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-triangles.png",
+      "sha256": "d4bb8718dca4bd0371f913e84c1e52d591bb1a56d40b96ea385e05caa42193ed",
+      "bytes": 260626,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Shuffle and disabled Weight explanation are readable; triangle preview and save buttons do not overlap.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-waves.png",
+      "sha256": "cb520711dbcca16ac58be46f5bb0a41353ebf81c9caa3a1d42f3163b0251ecd0",
+      "bytes": 647412,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Wave geometry is visible without preview seams; PNG/JPG controls remain readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-background-zigzag.png",
+      "sha256": "8cea268b496df3800b1bca669dcf6603433c40a67048a2a850812d71e0a7d00b",
+      "bytes": 658772,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Zigzag geometry fills a bounded preview; pattern controls and PNG/JPG actions are visible.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-cancelling.png",
+      "sha256": "4396faf65246fa4a1f6c546a387dd409ec37643a715b942a687bcbc9c1e5756d",
+      "bytes": 93326,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Cancelling status and disabled Cancel are readable; save actions remain disabled while work retires.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-css-grain.png",
+      "sha256": "7cab24d0cb1b99a54f7d4141bbc5ed6776250790ecf4379bcf196f8ef13f6b97",
+      "bytes": 613659,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "All four CSS grain controls, square preview, Copy CSS, Reset settings and disclosure are readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-css-invalid.png",
+      "sha256": "93eab09b661e141938f8ffcadf4fc49b25f32cd8afc8677df8f1bcd4c5baeada",
+      "bytes": 608201,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Specific invalid-color messages wrap within their columns; prior preview is marked stale and Copy CSS is disabled.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-css-source.png",
+      "sha256": "22f3bd54221d7ce3903a8754c875ec5edb8524e121a997387a4be604bcad89c2",
+      "bytes": 617769,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Expanded CSS disclosure is visible; source begins below the captured viewport, so source-body scrolling is not verified here.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-invalid-size.png",
+      "sha256": "1bf83449c53850ed958960009e2f2c1cf261b191b49b5c6c2b62b19397030e45",
+      "bytes": 1526441,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Width error is prominent; old preview is explicitly stale and both save buttons are disabled.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-palette-six.png",
+      "sha256": "80c367b4e2e566422c8f0479b4158b8af2b5f5c4c29df722d967b7c0dcfe0c0e",
+      "bytes": 283766,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Scrolled palette exposes colors 3\u20136 and removal controls; disabled Add color and save actions are readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-pending.png",
+      "sha256": "9ca68126df3b2615e141cf66a4c6418424480e3bf97f1b847188b7b92ed8e157",
+      "bytes": 94877,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Updating status and Cancel are visible; bounded preparing panel and disabled save actions are clear.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-placeholder-cross.png",
+      "sha256": "2506de540dba533d65af5a982c8f6404ff453761984d2fbfb42c121ee9fc7015",
+      "bytes": 154069,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Cross pattern and centered dimension text fit the preview; format and copy/save actions remain readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-placeholder-grid.png",
+      "sha256": "0c2637594f11f3a2a2a999df7c3432e2b24d19d599823f2d39a0d5a988aacc54",
+      "bytes": 161949,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Subtle grid does not obscure dimension text; selected pattern and exports are visible.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-placeholder-jpg-alpha.png",
+      "sha256": "682e1ad529816bb8b9fd26c4ad1c007ad04b1ae7d02013c95433f1b76d3272f6",
+      "bytes": 135582,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "JPG selection shows its dark matte appearance; low contrast inside the image follows supplied colors, while UI labels remain readable.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-placeholder-multiline.png",
+      "sha256": "f0055187e542764609fffcdcbfe94bf40a49d20819071ba2b89850cef8f4e398",
+      "bytes": 173127,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Both text lines, special characters and accented cafe render inside the preview without clipping; editor and exports fit.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-placeholder-none.png",
+      "sha256": "52812cefbdb2c25f01d6532d994c1bf3f2b7eadadc17dfa9bdf4b3cff01d211d",
+      "bytes": 130012,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Dimension text fits the preview; outlined text editor, pattern choices and all export actions are visible.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-placeholder-svg.png",
+      "sha256": "0531620d282fb5f7e4929332d10c25d6687614d9b3dcdbb3eba527e548327cdc",
+      "bytes": 154270,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "SVG format choice and both SVG copy actions are readable; outlined preview content stays inside its bounds.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-placeholder-webp.png",
+      "sha256": "d22b3ad601fa4c859d8e6b0be4a36b6c10cbc38a2ffb3698d2e848d8594c736a",
+      "bytes": 154544,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "WebP format selection is visible with Save image and SVG copy actions; preview fits its frame.",
+      "visibleViewportBlocker": false
+    },
+    {
+      "file": "desktop-light-reset-confirmation.png",
+      "sha256": "7c816e2ca4ace4617ca12dfba3d9fdb60ccadcb6e2cd98b553e898055500a19e",
+      "bytes": 48235,
+      "width": 1280,
+      "height": 820,
+      "viewedIndividuallyWith": "tools.view_image at original file resolution",
+      "observation": "Reset explanation and distinct Keep settings/Reset settings buttons fit without clipping; remaining area is intentionally empty.",
+      "visibleViewportBlocker": false
+    }
+  ],
+  "notClaimed": [
+    "Unseen dark/narrow profiles",
+    "Native chooser or clipboard behavior",
+    "Interactive scroll reachability",
+    "Post-correction cancelled terminal state",
+    "Full release acceptance"
+  ]
+}

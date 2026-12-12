@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "status": "reviewed-no-blocking-visible-defects",
+  "profile": "narrow-light",
+  "scale": 1.25,
+  "imageCount": 32,
+  "manifestSha256": "31c4b6fd8090d119cf2685ae51c85f34aaf508ddf0e17480db74292125ceac0c",
+  "summary": "All32 original narrow-light PNGs individually viewed. No horizontal clipping, overlapping primary actions or unreadable ordinary control labels observed. Cancelled-preview retry is visible; inline reset retains context. Long settings/source content requires scrolling.",
+  "findings": [
+    {
+      "id": "narrow-light-01",
+      "severity": "minor-usability",
+      "issue": "Preview-first background layout places scale/weight/angle and palette editing below the initial viewport.",
+      "scope": "Primary choices, dimensions, preview and exports fit; palette-six proves later color controls render in scrolled view. This is a discovery/scroll-cost observation, not an inaccessible-control claim.",
+      "suggestion": "Consider an unobtrusive settings jump or disclosure if users struggle to discover pattern controls."
+    }
+  ],
+  "resolvedPriorFindings": [
+    {
+      "prior": "dark-02",
+      "evidence": "narrow-light-reset-confirmation.png",
+      "resolution": "Final narrow confirmation retains preview/settings context with inline Keep/Restore controls."
+    },
+    {
+      "prior": "cancelled-preview-retry-gap",
+      "evidence": "narrow-light-cancelled.png",
+      "resolution": "Update preview action is visible after cancellation; static review does not prove its execution."
+    },
+    {
+      "prior": "narrow-light-02",
+      "evidence": "artifacts/next-asset-tools/ui-verification/production-source-viewport/narrow-light-css-source.png",
+      "resolution": "Source pane has a substantial visible area after production viewport sizing fix. Full long CSS content still requires source scrolling; native Copy behavior remains separately tested."
+    }
+  ],
+  "limitations": [
+    "Static generated workspace captures only; no native macOS input, Save panel, clipboard, keyboard navigation or accessibility-tree checks executed by this review.",
+    "No visual acceptance for offscreen settings except portions explicitly captured; no assertion of complete scrolling behavior.",
+    "Artwork pixel correctness, output formats and actual cancellation behavior require separate core/runtime/native evidence.",
+    "No approval inferred from test completion or capture manifest."
+  ],
+  "images": [
+    {
+      "file": "narrow-light-background-checker.png",
+      "sha256": "3f23a543986a43372f721b30eb7b844655d21cad17aa08200a885d79aeb73fed",
+      "bytes": 67742,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Checker preview contained; style, dimensions, preview choices and three export actions fit. Pattern controls below fold."
+    },
+    {
+      "file": "narrow-light-background-circles.png",
+      "sha256": "9d23030455db554985a2043c484aa5ea53d1d29c949f7f9d2b16359863f52a25",
+      "bytes": 225267,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Ring pattern contained with readable dimensions and PNG/JPG actions; no horizontal clipping."
+    },
+    {
+      "file": "narrow-light-background-diagonal.png",
+      "sha256": "5b8129f8c91955fba3903cb24b5d1411b325d4ac302d5abb259d350d1aa84eab",
+      "bytes": 174100,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Diagonal pattern and three actions fit without overlap."
+    },
+    {
+      "file": "narrow-light-background-dots.png",
+      "sha256": "9ea1726e6a1bcbcdf53f007c17fa75f083d2ecd16ac9adf8d810865eb5e7a9b9",
+      "bytes": 91115,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Dots contained; dimensions and three actions fit."
+    },
+    {
+      "file": "narrow-light-background-grid.png",
+      "sha256": "423feed4564bcd9e53ca38f3633daf9c748d2e5ca827aedb4a98b84efa3d01df",
+      "bytes": 78815,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Grid contained; all visible actions and selectors readable."
+    },
+    {
+      "file": "narrow-light-background-jpg-alpha.png",
+      "sha256": "43266eea1152c31ece75395fc6cec86ea154692007845aad25b99513b6d86e2b",
+      "bytes": 54866,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "JPG matte choice visibly selected; near-black preview distinct from transparent PNG; actions fit."
+    },
+    {
+      "file": "narrow-light-background-linear.png",
+      "sha256": "5ddc8542e3442abe9b20da0c5681653a8b023f96a4fa08bce35c5348de2f77db",
+      "bytes": 139684,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Multicolor gradient contained; dimensions and three actions fit; angle/colors below fold."
+    },
+    {
+      "file": "narrow-light-background-mesh.png",
+      "sha256": "296fca6f1196c92ab5969aea26d82d6181ca57931c13f2fa4b35ebb27675316e",
+      "bytes": 138063,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Soft mesh preview contained; PNG/JPG actions visible; editing controls below fold."
+    },
+    {
+      "file": "narrow-light-background-noise.png",
+      "sha256": "8660264239706eb767fb8b7ac7dc2c69fb03e1f3a4ece8dffb11098f43f83255",
+      "bytes": 326264,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Grain preview contained; readable selectors and PNG/JPG actions."
+    },
+    {
+      "file": "narrow-light-background-png-alpha.png",
+      "sha256": "7dee51547f5e902c4c95b3b263edcd91344a14ae7d6cffd8ec5524a83a92dfe0",
+      "bytes": 57155,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Checkerboard transparency visible; PNG selection and three actions clear."
+    },
+    {
+      "file": "narrow-light-background-radial.png",
+      "sha256": "1f90439084dc0fb46bb7637c0d9857408f19ae2cef9af7d0b488286ddead4f2e",
+      "bytes": 131229,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Radial preview contained; selectors and three actions fit."
+    },
+    {
+      "file": "narrow-light-background-solid.png",
+      "sha256": "6cdc9c7bfcc14ab272c541e55a21750e13bf2cd40e380c71f6b986ec6fb069d4",
+      "bytes": 54086,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Solid preview contained; selectors and three actions fit."
+    },
+    {
+      "file": "narrow-light-background-stripes.png",
+      "sha256": "9503814d01468c63fbb097b0932d65a489b651cea316cbac510095f9d822f350",
+      "bytes": 197684,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Stripe preview contained; three actions fit; pattern parameters below fold."
+    },
+    {
+      "file": "narrow-light-background-triangles.png",
+      "sha256": "b89b5f8a7a03fbffbf5da4d6cd661303f6c9fbf3070afbe9fbe973fd87b094d9",
+      "bytes": 105180,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Multicolor triangles contained; PNG/JPG actions fit."
+    },
+    {
+      "file": "narrow-light-background-waves.png",
+      "sha256": "517e19bd82e9e99f9bbf64793a0fb42c4c27c44a6edb4b1f61f95c614459b151",
+      "bytes": 184623,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Wave preview contained; PNG/JPG actions fit."
+    },
+    {
+      "file": "narrow-light-background-zigzag.png",
+      "sha256": "ff7d96ab255ebd1d82a42fb90c1c9b435291024b6dd6cb42d139c68a1abc4967",
+      "bytes": 188571,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Zigzag preview contained; PNG/JPG actions fit."
+    },
+    {
+      "file": "narrow-light-cancelled.png",
+      "sha256": "d7674c2d66d7a75829f2f5977e277b932ac5b46d8010549139fb73ca82c21dc6",
+      "bytes": 62545,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Cancellation explanation, retained settings and prominent Update preview visible; blank preview and disabled exports clear."
+    },
+    {
+      "file": "narrow-light-cancelling.png",
+      "sha256": "bd47322c3eb86ca030f8e5bfa981a768f579fba9a3924dae3a619d75aee7825c",
+      "bytes": 54893,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Cancelling status and disabled Cancel/exports readable; preparing placeholder visible."
+    },
+    {
+      "file": "narrow-light-css-grain.png",
+      "sha256": "e9af2eb8be32f63806de4056136ce0156d37344b36b5e3c751498c77b51cdd13",
+      "bytes": 206425,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Preview, Copy CSS, Reset settings, color and first slider visible; helper wraps within narrow width."
+    },
+    {
+      "file": "narrow-light-css-invalid.png",
+      "sha256": "501bd7be0b601dca711472d952c12291e3edcaf7680988784f4940c31aa225d4",
+      "bytes": 220769,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Red error wraps cleanly; Update preview and previous-preview label visible; Copy disabled; invalid field visible."
+    },
+    {
+      "file": "../production-source-viewport/narrow-light-css-source.png",
+      "sha256": "13b3f41678963bbc563a580334929a2796261785d5135f22101eced129673c32",
+      "bytes": 146894,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Expanded CSS source now has a substantial visible pane (about nine initial wrapped lines) below complete texture sliders. Code wraps within narrow width; remaining source continues in the source scroll area. No horizontal clipping observed.",
+      "targetedRecapture": {
+        "path": "artifacts/next-asset-tools/ui-verification/production-source-viewport/narrow-light-css-source.png",
+        "viewedIndividuallyAgain": true,
+        "reason": "Production source-pane minimum140/maximum180 viewport correction; supersedes settle-only capture."
+      },
+      "supersededRecord": {
+        "file": "narrow-light-css-source.png",
+        "sha256": "55db4b1d893b20b98d2c66581e05ce38f792bfe0cd7e88e8bc3fb191462e0e83",
+        "bytes": 151661,
+        "width": 390,
+        "height": 820,
+        "viewedIndividually": true,
+        "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+        "observation": "Scrolled expanded source shows code beginning below sliders; code continues beyond viewport with scroll. No horizontal layout overflow observed.",
+        "targetedRecapture": {
+          "path": "artifacts/next-asset-tools/ui-verification/production-source-final/narrow-light-css-source.png",
+          "sha256": "55db4b1d893b20b98d2c66581e05ce38f792bfe0cd7e88e8bc3fb191462e0e83",
+          "viewedIndividuallyAgain": true,
+          "hashIdenticalToInitialFinalCapture": true,
+          "visibility": "CSS source disclosure and roughly four initial wrapped lines visible near bottom; remaining code extends beyond viewport. Complete source visibility not claimed."
+        }
+      }
+    },
+    {
+      "file": "narrow-light-invalid-size.png",
+      "sha256": "de255c9556770b8e81e530b195a1c17ecb815185fd8c3f958afc606bcf1e48da",
+      "bytes": 171757,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Width0 and width-range error visible; Update preview and previous-result label distinguish stale preview; Save disabled."
+    },
+    {
+      "file": "narrow-light-palette-six.png",
+      "sha256": "e6a127f577201be40178612d556706f5e74afb6298fdda936f988abe6ca059b2",
+      "bytes": 93019,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Scrolled color4–6 fields and Remove actions fit; Add disabled at6; retained Weight and codec notes wrap. This demonstrates later controls are reachable in captured scroll state."
+    },
+    {
+      "file": "narrow-light-pending.png",
+      "sha256": "372bfe0f767a4ad443ba80d9244959f6cdfe9d0d903f21a141513cb041f4972f",
+      "bytes": 56423,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Updating status and Cancel prominent; disabled exports and preparing placeholder clear."
+    },
+    {
+      "file": "narrow-light-placeholder-cross.png",
+      "sha256": "0d49f97e31d87645115153b34ad68b7e10129c7a9da143e599fd91c581e8dfb9",
+      "bytes": 62718,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Cross pattern/default text fits preview; format and Save/Copy SVG/Data URI wrap cleanly into two rows."
+    },
+    {
+      "file": "narrow-light-placeholder-grid.png",
+      "sha256": "77391bef646490df52c0d4a05bd4e191bad9a7eb389b709feb646f37220c56b4",
+      "bytes": 67524,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Grid/default text fits preview; all three export actions readable."
+    },
+    {
+      "file": "narrow-light-placeholder-jpg-alpha.png",
+      "sha256": "22b54be1fae2b0e20e9b374d28fec37d83fb604468a7095d3d4ce2d60c653367",
+      "bytes": 57941,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "JPG selected and matte preview visible; lower artwork contrast comes from selected colors rather than UI contrast."
+    },
+    {
+      "file": "narrow-light-placeholder-multiline.png",
+      "sha256": "50055d8b9f91b8d0f7c988506918cf7b4939cff22603eeee5893fd70a7cc2554",
+      "bytes": 66566,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Two lines with punctuation and accented café fit inside preview margins; export actions fit."
+    },
+    {
+      "file": "narrow-light-placeholder-none.png",
+      "sha256": "f5230ca1fe69a7c059a58b4b36893de66a6aa2acde3f8b47bf5afe36883bf6fd",
+      "bytes": 55939,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Default dimension text fits unpatterned preview; format and wrapped export actions readable."
+    },
+    {
+      "file": "narrow-light-placeholder-svg.png",
+      "sha256": "a2440dfb4461f515203c5adca733936c5cc413592a56c28cb374b3f98280bfbf",
+      "bytes": 63015,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "SVG selected; Save image, Copy SVG and Copy SVG data URI visible."
+    },
+    {
+      "file": "narrow-light-placeholder-webp.png",
+      "sha256": "b83d5b5ce211c0bb04a7faaf1b89339473bfeb1c45a5735a581f03397733c8c4",
+      "bytes": 63146,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "WebP selected; Save image, Copy SVG and Copy SVG data URI visible."
+    },
+    {
+      "file": "narrow-light-reset-confirmation.png",
+      "sha256": "1bb61fdc2d2147900e998455036f45b117060d159ca5a6a6eaff22251eba2e36",
+      "bytes": 186868,
+      "width": 390,
+      "height": 820,
+      "viewedIndividually": true,
+      "method": "Original full-resolution PNG opened with view_image; not a montage or manifest-only approval",
+      "observation": "Compact inline confirmation retains subdued preview/settings context; Keep settings and Restore defaults clearly separated and readable."
+    }
+  ],
+  "targetedRecaptureReviewed": true,
+  "manifestScope": "Original production-final manifest covers31 retained images plus superseded source capture. CSS source uses explicitly referenced production-source-viewport file and exacthash."
+}

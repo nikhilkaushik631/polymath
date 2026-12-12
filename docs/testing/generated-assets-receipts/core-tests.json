@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "polymath-asset-tools",
+    "--features",
+    "native-webp",
+    "--lib",
+    "--",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 4.069,
+  "freeBefore": 6394662912,
+  "freeAfter": 6355750912
+}

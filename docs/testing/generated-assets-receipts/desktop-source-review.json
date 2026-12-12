@@ -1,0 +1,67 @@
+{
+  "status": "passed-scoped-visual-review",
+  "reviewer": "root",
+  "images": [
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-light-reset-confirmation.png",
+      "sha256": "11b2761a8e93d23e2a8c603d85ea87f69f96d5601644b9f19f4762437ea4f649",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-light-cancelled.png",
+      "sha256": "ee1843c0ec0ac4b858e7af84da1301bc1610617c7716be974bede1d7e18284bf",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-light-css-invalid.png",
+      "sha256": "0133654998dc9004ca252426fe2a3e804fed7e0aee27a41eaee4f113484623db",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-light-invalid-size.png",
+      "sha256": "a68120b98b9942ad9ed40ae86082d84b55a357bf1eecc73045cbd2e2f1d7bb39",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-dark-reset-confirmation.png",
+      "sha256": "fe30acbb8df6f32039a3d4151c011fe4cfb9e85ade053af7670d7b6cb6de832b",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-dark-cancelled.png",
+      "sha256": "bd2d18a0242d121d8b42e26fb496042dbe68fb9f3f3fcf69131780c5efff568f",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-dark-css-invalid.png",
+      "sha256": "0510e80a6487a733c713913cbd537b521921dd3ca7fc3ce9b9cce4946589cbf9",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-final/desktop-dark-invalid-size.png",
+      "sha256": "0ec6e9e7e3cfa61775c57ebaa6c61820d5881ed3eaa61f9b203b2829c6f600a0",
+      "review": "Individually viewed. Reset keeps context; cancellation exposes retry; errors explain invalid input and stale output actions are disabled."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-source-viewport/desktop-light-css-source.png",
+      "sha256": "312e20964f8b8a972d12afe9e3043249c5b292f987921b48adba49f832dd4fbe",
+      "review": "Individually viewed. Expanded source now has a useful bounded viewport (~10 lines), clear Copy action, and internal scrolling. Whole source is not simultaneously visible."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-source-viewport/desktop-dark-css-source.png",
+      "sha256": "78700b79d7c2539070d84998f8217994f651954db832e974bc0c7c881de7b980",
+      "review": "Individually viewed. Expanded source now has a useful bounded viewport (~10 lines), clear Copy action, and internal scrolling. Whole source is not simultaneously visible."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-source-viewport/narrow-light-css-source.png",
+      "sha256": "13b3f41678963bbc563a580334929a2796261785d5135f22101eced129673c32",
+      "review": "Individually viewed. Expanded source now has a useful bounded viewport (~10 lines), clear Copy action, and internal scrolling. Whole source is not simultaneously visible."
+    },
+    {
+      "path": "artifacts/next-asset-tools/ui-verification/production-source-viewport/narrow-dark-css-source.png",
+      "sha256": "acd9e04f6e580adeeffde5d7e9253facb50dd356aeb894956ff85a0a80586c56",
+      "review": "Individually viewed. Expanded source now has a useful bounded viewport (~10 lines), clear Copy action, and internal scrolling. Whole source is not simultaneously visible."
+    }
+  ],
+  "scope": "Native component captures, not full application chrome, OS clipboard or native file dialog acceptance. Unchanged desktop states retain separately recorded prior individual review."
+}

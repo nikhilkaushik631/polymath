@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "status": "byte-identical-runtime-projection-not-app-executed",
+  "source": {
+    "path": "crates/local-tools/tests/fixtures/asset_workspaces.json",
+    "sha256": "4dc6b69337f2ef69ebdbec93f44443848f488f07eb96d1aacc8f45b1480696e3"
+  },
+  "runtime": {
+    "path": "docs/testing/utilities-asset-workspaces.json",
+    "sha256": "4dc6b69337f2ef69ebdbec93f44443848f488f07eb96d1aacc8f45b1480696e3"
+  },
+  "generator": {
+    "path": "crates/local-tools/tests/fixtures/generate_assets.py",
+    "sha256": "d2fc5685c942e9467d3f9f7d90c63adeb943a122eaea211d54221029d222bc9e"
+  },
+  "positiveCases": 26,
+  "rejectionRecords": 45,
+  "toolIds": [
+    "css-noise-generator",
+    "noise-texture-generator",
+    "placeholder-image"
+  ],
+  "expectationsChanged": false,
+  "addedRuntimeAssertions": [
+    "bounded independent PNG RGBA8 decode, chunk CRC and DEFLATE limits",
+    "reported RGBA digest equals decoded pixels",
+    "frozen637 pixel samples and uniform alpha expectations",
+    "CSS SVG URI/XML and fixed grain filter parameters",
+    "placeholder SVG/dataURI exact parity and outlined glyphs"
+  ],
+  "scope": "Pure API rendered previews only; no native actions or full-size export acceptance",
+  "validatorPreparation": {
+    "schemaValidation": {
+      "catalogues": 31,
+      "cases": 1286,
+      "tools": 283
+    },
+    "pngFilterVectorsPassed": 5,
+    "pngMalformedVectorsRejected": 3,
+    "independentBrowserPngsDecoded": 11,
+    "svgDtdRejected": true,
+    "appLaunched": false
+  }
+}

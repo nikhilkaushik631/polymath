@@ -41,3 +41,4 @@ yaml-rust2 = { version = "=0.13.2", default-features = false }
 sqlparser = { version = "=0.64.0", default-features = false, features = ["std"] }
 polymath-file-tools = { path = "../local-file-tools", version = "=0.1.0" }
 polymath-request-tools = { path = "../request-tools", version = "=0.1.0" }
+polymath-asset-tools = { path = "../asset-tools", version = "=0.1.0" }

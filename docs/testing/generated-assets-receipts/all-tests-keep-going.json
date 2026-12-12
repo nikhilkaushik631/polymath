@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "check",
+    "--locked",
+    "--offline",
+    "--tests",
+    "--keep-going"
+  ],
+  "exitCode": 101,
+  "stoppedReason": null,
+  "elapsedSeconds": 16.285,
+  "freeBefore": 3892678656,
+  "freeAfter": 3890442240
+}

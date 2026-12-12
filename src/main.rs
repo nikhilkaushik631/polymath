@@ -1873,12 +1873,12 @@ impl eframe::App for Polymath {
         }
         if self.force_quit {
             self.audiobook.cancel();
-            self.utilities.shutdown_requests();
+            self.utilities.shutdown_background_workers();
         }
         if self.force_quit
             && (self.desktop_transfer_busy()
                 || self.audiobook.busy()
-                || self.utilities.requests_busy())
+                || self.utilities.background_workers_busy())
         {
             #[cfg(not(target_os = "android"))]
             self.android_files.cancel();
@@ -1912,7 +1912,7 @@ impl eframe::App for Polymath {
         if self.force_quit
             && !self.desktop_transfer_busy()
             && !self.audiobook.busy()
-            && !self.utilities.requests_busy()
+            && !self.utilities.background_workers_busy()
             && ctx.input(|i| i.viewport().close_requested())
         {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -1927,7 +1927,7 @@ impl eframe::App for Polymath {
             if self.force_quit
                 && !self.desktop_transfer_busy()
                 && !self.audiobook.busy()
-                && !self.utilities.requests_busy()
+                && !self.utilities.background_workers_busy()
             {
                 return craft::ui::shell::embed::CloseDecision::Close;
             }

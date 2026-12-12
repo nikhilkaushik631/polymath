@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "source": "independent direct TrueType head/hhea/hmtx/cmap parsing",
+  "fontSha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3",
+  "unitsPerEm": 2048,
+  "cmapFormats": [
+    4,
+    12
+  ],
+  "cases": [
+    {
+      "name": "default",
+      "parameters": {
+        "width": 1200,
+        "height": 630,
+        "text": "",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "1200 × 630"
+        ],
+        "advanceEm": [
+          5.4775390625
+        ],
+        "maxAdvanceEm": 5.4775390625,
+        "fontSize": 197.16883579960776,
+        "lineSpacing": 236.6026029595293,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "multiline-width",
+      "parameters": {
+        "width": 320,
+        "height": 180,
+        "text": "WWWW\niiii",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "WWWW",
+          "iiii"
+        ],
+        "advanceEm": [
+          4.080078125,
+          1.046875
+        ],
+        "maxAdvanceEm": 4.080078125,
+        "fontSize": 60.0,
+        "lineSpacing": 72.0,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "escaped-accent",
+      "parameters": {
+        "width": 320,
+        "height": 120,
+        "text": "<&\"' é",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "<&\"' é"
+        ],
+        "advanceEm": [
+          3.02734375
+        ],
+        "maxAdvanceEm": 3.02734375,
+        "fontSize": 40.0,
+        "lineSpacing": 48.0,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "intentional-spaces",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "text": "   ",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "   "
+        ],
+        "advanceEm": [
+          0.755859375
+        ],
+        "maxAdvanceEm": 0.755859375,
+        "fontSize": 26.666666666666668,
+        "lineSpacing": 32.0,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "normalized-newlines",
+      "parameters": {
+        "width": 240,
+        "height": 120,
+        "text": "First\n\nLast",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "First",
+          "",
+          "Last"
+        ],
+        "advanceEm": [
+          2.14892578125,
+          0,
+          2.0419921875
+        ],
+        "maxAdvanceEm": 2.14892578125,
+        "fontSize": 26.666666666666668,
+        "lineSpacing": 32.0,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "missing-glyph",
+      "parameters": {
+        "width": 240,
+        "height": 100,
+        "text": "Hello 😀",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "Hello 😀"
+        ],
+        "advanceEm": [
+          3.32119140625
+        ],
+        "maxAdvanceEm": 3.32119140625,
+        "fontSize": 33.333333333333336,
+        "lineSpacing": 40.0,
+        "missingCodepoints": [
+          "U+1F600"
+        ]
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "tiny",
+      "parameters": {
+        "width": 1,
+        "height": 1,
+        "text": "W",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "W"
+        ],
+        "advanceEm": [
+          1.02001953125
+        ],
+        "maxAdvanceEm": 1.02001953125,
+        "fontSize": 0.3333333333333333,
+        "lineSpacing": 0.39999999999999997,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "combining-zero-advance",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "text": "́",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "́"
+        ],
+        "advanceEm": [
+          0.0
+        ],
+        "maxAdvanceEm": 0.0,
+        "fontSize": 26.666666666666668,
+        "lineSpacing": 32.0,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    },
+    {
+      "name": "trailing-empty-line",
+      "parameters": {
+        "width": 160,
+        "height": 80,
+        "text": "Line\n",
+        "pattern": "none"
+      },
+      "expected": {
+        "normalizedLines": [
+          "Line",
+          ""
+        ],
+        "advanceEm": [
+          2.0302734375,
+          0
+        ],
+        "maxAdvanceEm": 2.0302734375,
+        "fontSize": 26.666666666666668,
+        "lineSpacing": 32.0,
+        "missingCodepoints": []
+      },
+      "tolerance": 1e-08
+    }
+  ],
+  "exclusions": [
+    "glyph outline shape",
+    "baseline vertical position",
+    "rendered glyph bounding box",
+    "native glyph fallback warning presentation"
+  ]
+}
