@@ -1,4 +1,4 @@
-//! Source-only HTML/CSS workbench. File access and background jobs belong to the host.
+//! Source-only HTML/CSS/YAML/SQL workbench. File access and background jobs belong to the host.
 use super::{BoundedText, RunRequest, Session, form_style, input_outline};
 use egui::vec2;
 use polymath_local_tools::{self as core, Output, Parameters, Tool, parameter};
@@ -7,8 +7,29 @@ use std::collections::BTreeMap;
 pub(super) fn supports(id: &str) -> bool {
     matches!(
         id,
-        "html-formatter" | "html-minifier" | "css-formatter" | "css-minifier"
+        "html-formatter"
+            | "html-minifier"
+            | "css-formatter"
+            | "css-minifier"
+            | "yaml-formatter"
+            | "yaml-json"
+            | "sql-formatter"
+            | "sql-minifier"
     )
+}
+
+pub(super) fn source_kind(parameters: &Parameters) -> &str {
+    if parameters.contains_key("operation") {
+        if parameter(parameters, "operation", "Format YAML") == "JSON to YAML" {
+            "JSON"
+        } else {
+            "YAML"
+        }
+    } else if parameters.contains_key("dialect") {
+        "SQL"
+    } else {
+        parameter(parameters, "language", "HTML")
+    }
 }
 
 pub(super) type Actions = super::WorkbenchActions;
@@ -37,15 +58,24 @@ pub(super) struct State {
     confirm_clear_source: bool,
     pending_minify: bool,
     default_mode: String,
+    default_operation: String,
 }
 
 impl State {
-    /// Capture before a host import/API replacement; never infer the old input afterwards.
-    pub(super) fn remember_current(&mut self, input: &str, parameters: &Parameters) {
+    pub(super) fn initialize(&mut self, parameters: &Parameters) {
+        if self.language.is_empty() {
+            self.language = source_kind(parameters).into();
+        }
         if self.default_mode.is_empty() {
             self.default_mode = parameter(parameters, "mode", "Beautify").into();
+            self.default_operation = parameter(parameters, "operation", "").into();
         }
-        let language = parameter(parameters, "language", "HTML");
+    }
+
+    /// Capture before a host import/API replacement; never infer the old input afterwards.
+    pub(super) fn remember_current(&mut self, input: &str, parameters: &Parameters) {
+        self.initialize(parameters);
+        let language = source_kind(parameters);
         self.language = language.into();
         self.drafts.insert(
             language.into(),
@@ -59,7 +89,7 @@ impl State {
 
     /// Call after a successful atomic host replacement. Explicit API input wins over caches.
     pub(super) fn accept_external_input(&mut self, input: &str, parameters: &Parameters) {
-        let language = parameter(parameters, "language", "HTML");
+        let language = source_kind(parameters);
         if self.language != language {
             self.result = self
                 .drafts
@@ -79,7 +109,7 @@ impl State {
     }
 
     pub(super) fn begin_request(&mut self, request: &RunRequest) {
-        self.language = parameter(&request.parameters, "language", "HTML").into();
+        self.language = source_kind(&request.parameters).into();
         self.pending_minify = parameter(&request.parameters, "mode", "Beautify") == "Minify";
         self.input_changed();
     }
@@ -107,8 +137,50 @@ impl State {
                     || draft.result.is_some()
                     || parameter(&draft.parameters, "mode", "Beautify") != self.default_mode
                     || parameter(&draft.parameters, "indent", "2") != "2"
-                    || parameter(&draft.parameters, "comments", "Preserve") != "Preserve")
+                    || parameter(&draft.parameters, "comments", "Preserve") != "Preserve"
+                    || parameter(&draft.parameters, "operation", "") != self.default_operation
+                    || parameter(&draft.parameters, "sort_keys", "false") != "false")
         })
+    }
+
+    pub(super) fn switch_operation(&mut self, session: &mut Session, operation: &str) {
+        let kind = if operation == "JSON to YAML" {
+            "JSON"
+        } else {
+            "YAML"
+        };
+        if kind == source_kind(&session.parameters) {
+            session
+                .parameters
+                .insert("operation".into(), operation.into());
+            session.changed();
+            self.input_changed();
+            return;
+        }
+        self.remember_current(&session.input, &session.parameters);
+        let mut draft = self.drafts.get(kind).cloned().unwrap_or_else(|| Draft {
+            parameters: session.parameters.clone(),
+            ..Default::default()
+        });
+        let operation_changed =
+            parameter(&draft.parameters, "operation", "Format YAML") != operation;
+        draft
+            .parameters
+            .insert("operation".into(), operation.into());
+        session.input = draft.input;
+        session.parameters = draft.parameters;
+        session.changed();
+        self.language = kind.into();
+        self.result = draft.result;
+        if operation_changed {
+            self.input_changed();
+        }
+        session.output = self
+            .result
+            .as_ref()
+            .filter(|r| r.current)
+            .map(|r| r.output.clone());
+        self.confirm_clear_source = false;
     }
 
     fn switch_language(&mut self, session: &mut Session, language: &str) {
@@ -146,7 +218,7 @@ fn height(mobile: bool) -> f32 {
 fn choice(ui: &mut egui::Ui, label: &str, selected: bool, dark: bool, mobile: bool) -> bool {
     let colors = crate::ui_kit::chrome(dark);
     let accent = crate::Workspace::Utilities.accent(dark);
-    ui.add(
+    let response = ui.add(
         egui::Button::new(egui::RichText::new(label).color(if selected {
             accent
         } else {
@@ -163,8 +235,16 @@ fn choice(ui: &mut egui::Ui, label: &str, selected: bool, dark: bool, mobile: bo
             if selected { accent } else { colors.muted },
         ))
         .min_size(vec2(0.0, height(mobile))),
-    )
-    .clicked()
+    );
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            response.rect,
+            6,
+            egui::Stroke::new(2.0, accent),
+            egui::StrokeKind::Inside,
+        );
+    }
+    response.clicked()
 }
 
 fn option_row(
@@ -208,6 +288,23 @@ fn primary(ui: &mut egui::Ui, title: &str, dark: bool, mobile: bool) -> egui::Re
 }
 
 pub(super) fn run_label(parameters: &Parameters) -> String {
+    if parameters.contains_key("operation") {
+        return match parameter(parameters, "operation", "Format YAML") {
+            "YAML to JSON" => "Convert to JSON",
+            "JSON to YAML" => "Convert to YAML",
+            _ => "Format YAML",
+        }
+        .into();
+    }
+    if parameters.contains_key("dialect") {
+        return if parameter(parameters, "mode", "Format") == "Minify" {
+            "Minify SQL"
+        } else {
+            "Format SQL"
+        }
+        .into();
+    }
+
     let action = if parameter(parameters, "mode", "Beautify") == "Minify" {
         "Minify"
     } else {
@@ -222,7 +319,7 @@ pub(super) fn byte_metrics(source: usize, result: usize, minify: bool) -> String
         return base;
     }
     if source == result {
-        return format!("{base} · Unchanged");
+        return format!("{base} · Same size");
     }
     let change = source.abs_diff(result) as f64 * 100.0 / source as f64;
     format!(
@@ -233,19 +330,17 @@ pub(super) fn byte_metrics(source: usize, result: usize, minify: bool) -> String
 
 pub(super) fn show(
     ui: &mut egui::Ui,
-    _tool: &Tool,
+    tool: &Tool,
     session: &mut Session,
     dark: bool,
     mobile: bool,
 ) -> Actions {
+    if super::structured_formatters::supports(tool.id) {
+        return super::structured_formatters::show(ui, tool, session, dark, mobile);
+    }
     let mut actions = Actions::default();
     let mut state = std::mem::take(&mut session.markup_formatters);
-    if state.language.is_empty() {
-        state.language = parameter(&session.parameters, "language", "HTML").into();
-    }
-    if state.default_mode.is_empty() {
-        state.default_mode = parameter(&session.parameters, "mode", "Beautify").into();
-    }
+    state.initialize(&session.parameters);
     let mut next_language = None;
     ui.horizontal_wrapped(|ui| {
         ui.label(form_style::weighted(ui, "Language", 12.0, true));
@@ -303,57 +398,7 @@ pub(super) fn show(
         session.changed();
         state.input_changed();
     }
-    ui.add_space(10.0);
-    let split = !mobile && ui.available_width() >= 860.0;
-    let editor_height = if split {
-        (ui.clip_rect().height() - 220.0).clamp(240.0, 440.0)
-    } else {
-        210.0
-    };
-    if split {
-        ui.columns(2, |columns| {
-            source_ui(
-                &mut columns[0],
-                session,
-                &mut state,
-                dark,
-                mobile,
-                editor_height,
-                &mut actions,
-            );
-            result_ui(
-                &mut columns[1],
-                session,
-                &state,
-                dark,
-                mobile,
-                editor_height,
-                &mut actions,
-            );
-        });
-    } else {
-        source_ui(
-            ui,
-            session,
-            &mut state,
-            dark,
-            mobile,
-            editor_height,
-            &mut actions,
-        );
-        ui.add_space(16.0);
-        ui.separator();
-        ui.add_space(8.0);
-        result_ui(
-            ui,
-            session,
-            &state,
-            dark,
-            mobile,
-            editor_height,
-            &mut actions,
-        );
-    }
+    editors(ui, session, &mut state, dark, mobile, &mut actions);
     ui.add_space(12.0);
     egui::CollapsingHeader::new("Formatting details").show(ui, |ui| {
         ui.label("HTML and CSS remain source text. Scripts are not executed, and external resources are not loaded.");
@@ -367,6 +412,51 @@ pub(super) fn show(
     actions
 }
 
+pub(super) fn editors(
+    ui: &mut egui::Ui,
+    session: &mut Session,
+    state: &mut State,
+    dark: bool,
+    mobile: bool,
+    actions: &mut Actions,
+) {
+    ui.add_space(10.0);
+    let split = !mobile && ui.available_width() >= 860.0;
+    let editor_height = if split {
+        (ui.clip_rect().height() - 220.0).clamp(240.0, 440.0)
+    } else {
+        210.0
+    };
+    if split {
+        ui.columns(2, |columns| {
+            source_ui(
+                &mut columns[0],
+                session,
+                state,
+                dark,
+                mobile,
+                editor_height,
+                actions,
+            );
+            result_ui(
+                &mut columns[1],
+                session,
+                state,
+                dark,
+                mobile,
+                editor_height,
+                actions,
+            );
+        });
+    } else {
+        source_ui(ui, session, state, dark, mobile, editor_height, actions);
+        ui.add_space(16.0);
+        ui.separator();
+        ui.add_space(8.0);
+        result_ui(ui, session, state, dark, mobile, editor_height, actions);
+    }
+}
+
 fn source_ui(
     ui: &mut egui::Ui,
     session: &mut Session,
@@ -377,7 +467,7 @@ fn source_ui(
     actions: &mut Actions,
 ) {
     let colors = crate::ui_kit::chrome(dark);
-    let language = parameter(&session.parameters, "language", "HTML").to_owned();
+    let language = source_kind(&session.parameters).to_owned();
     let heading = ui.label(form_style::weighted(
         ui,
         format!("{language} source"),
@@ -401,9 +491,11 @@ fn source_ui(
         }
     });
     if state.confirm_clear_source {
-        ui.label(format!(
-            "Clear the {language} source? The other language draft will be kept."
-        ));
+        ui.label(if language == "SQL" {
+            "Clear the SQL source?".to_owned()
+        } else {
+            format!("Clear the {language} source? The other language draft will be kept.")
+        });
         ui.horizontal_wrapped(|ui| {
             if form_style::secondary_button(ui, "Keep source", dark, mobile).clicked() {
                 state.confirm_clear_source = false;
@@ -580,7 +672,7 @@ fn result_ui(
             .inner_margin(12.0)
             .show(ui, |ui| {
                 ui.set_min_width((ui.available_width() - 24.0).max(0.0));
-                ui.label("Your result appears here after Format or Minify.");
+                ui.label("Run this tool to see your result here.");
                 ui.label(
                     egui::RichText::new(
                         "Source stays editable. Copy and Save use the exact output.",

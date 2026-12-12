@@ -2,10 +2,18 @@
 
 ## Scope and status
 
+Four [YAML/JSON and SQL routes](STRUCTURED_FORMATTERS.md) now bring the source
+registry to **267 Utilities**, with **1,057 positive cases in 27 catalogues**.
+The core passed 319 unit tests and all 124 positive/27 rejection fixtures.
+The app passed 46 UI tests and review of 80 visual states. The signed development
+candidate passed **1,057 runtime cases across 267 Utilities**. Native file workflows
+and release gates are tracked in the [validation record](testing/structured-formatters-validation.json).
+The accepted baseline remains **202/548**.
+
 Four [HTML/CSS formatter/minifier routes](MARKUP_FORMATTERS.md) are now registered,
-bringing source coverage to **263 Utilities**. The signed development app includes
+bringing that preceding source snapshot to **263 Utilities**. The signed development app includes
 these tools. Core, component, 52 visual-state checks and all 933 signed-app runtime cases
-passed; native file-panel and release verification remain pending.
+passed, along with all 24 focused native Open/Copy/Save/cancel/reopen checks. Release verification remains pending.
 
 The preceding source adds [identifier, regex and timestamp workspaces](DEVELOPER_IDS_TIME.md).
 That earlier registry had **259 IDs**, with **820 positive cases in 25 catalogues**.
@@ -153,7 +161,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **65 additional tools are registered in source (263 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows three identifier/regex/time tools and four HTML/CSS formatters/minifiers.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **69 additional tools are registered in source (267 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers and four YAML/JSON/SQL tools.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -247,13 +255,13 @@ establishes complete cross-platform parity or a delivered installer/APK.
 | implemented, core + scoped Mac passed; acceptance incomplete | 10 | Core tests and one documented Mac case per tool passed, with narrow light/dark form review and outer scrolling; see the [latest-form receipt](testing/utilities-198-native-receipt.json). |
 | implemented, core passed; acceptance incomplete | 188 | Core checks passed. The [earlier representative Mac receipt](testing/utilities-native-receipt.json) and [file-panel receipt](testing/utilities-files-native-receipt.json) cover selected workflows, not all 188 forms. |
 | implemented, focused + scoped Mac passed; acceptance incomplete | 4 | PDF Tools batch: extraction subsets, geometry, fixed date, lossless WebP. Combined-app compilation, 123 focused tests and a full scoped Mac native sequence passed; [broader acceptance and packages remain pending](testing/pdf-tools-batch-validation.md). |
-| implemented source; acceptance pending | 65 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner plus three Git/Cron workflows and three identifier/regex/time tools plus four HTML/CSS formatters/minifiers; registered source, with validation recorded per batch, excluded from the completed baseline. |
+| implemented source; acceptance pending | 69 | Eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references and six QR/barcode generators and a QR scanner plus three Git/Cron workflows and three identifier/regex/time tools plus four HTML/CSS formatters/minifiers and four YAML/JSON/SQL tools; registered source, with validation recorded per batch, excluded from the completed baseline. |
 | existing capability / unverified | 180 | Existing code path or partial foundation; exact options and outputs remain unverified. |
-| planned | 101 | No dedicated implementation established; implement or demonstrate a workflow first. |
+| planned | 97 | No dedicated implementation established; implement or demonstrate a workflow first. |
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 65 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 29, Developer 48, Calculators 54, Design 29, Security 15 and Business 17 (263 total).
+All 198 baseline IDs and 69 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 31, Developer 50, Calculators 54, Design 29, Security 15 and Business 17 (267 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -359,15 +367,15 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **263 Utilities source registrations**, including 65 candidates.
-It does not increase the completed 202/548 baseline. The 285 IDs outside Utilities
+This table counts the **267 Utilities source registrations**, including 69 candidates.
+It does not increase the completed 202/548 baseline. The 281 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
 | --- | ---: | ---: | ---: | --- |
 | Text | 61 | 53 | 8 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
-| Developer | 91 | 76 | 15 | Utilities / Reader |
+| Developer | 91 | 80 | 11 | Utilities / Reader |
 | Utilities | 79 | 63 | 16 | Utilities |
 | Design | 33 | 22 | 11 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
@@ -377,7 +385,7 @@ include the four validated PDF tools and other existing editor capabilities.
 | Files | 12 | 0 | 12 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **263** | **285** | |
+| **Total** | **548** | **267** | **281** | |
 
 ## Per-tool ledger
 
@@ -553,10 +561,10 @@ in this pass.
 | ROT13<br>`rot13` | Utilities | implemented source; acceptance pending | Registered in the 212-tool debug candidate; core/shared UI checks and all 25 codec host cases passed. [Contracts and limits](testing/next-local-tools-batch.md); native/package acceptance pending. |
 | SemVer Calculator<br>`semver-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | SemVer Parser<br>`semver-parser` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/developer.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| SQL Formatter<br>`sql-formatter` | Utilities | planned | No standalone SQL Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| SQL Formatter<br>`sql-formatter` | Utilities → Developer | implemented source; acceptance pending | 13 explicit lexical dialect policies; Format/Minify, keyword case, indentation and compact operators. Preserves protected source tokens; no SQL execution or complete grammar validation. [Contract and limits](STRUCTURED_FORMATTERS.md); core unit suite passed, host/native/package acceptance pending. |
 | SQL IN Clause Generator<br>`sql-in-clause` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | SQL INSERT Generator<br>`sql-insert-generator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| SQL Minifier<br>`sql-minifier` | Utilities | planned | No standalone SQL Minifier workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| SQL Minifier<br>`sql-minifier` | Utilities → Developer | implemented source; acceptance pending | 13 explicit lexical dialect policies; Format/Minify, keyword case, indentation and compact operators. Preserves protected source tokens; no SQL execution or complete grammar validation. [Contract and limits](STRUCTURED_FORMATTERS.md); core unit suite passed, host/native/package acceptance pending. |
 | Subnet / CIDR Calculator<br>`subnet-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Subnet Splitter<br>`cidr-splitter` | Utilities | implemented, core + scoped Mac passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_extra.rs); core and public-fixture checks passed; [latest-form native checks](testing/utilities-198-native-receipt.json) passed on macOS; remaining platform acceptance pending. |
 | Text ⇄ ASCII Codes<br>`ascii-converter` | Utilities | implemented source; acceptance pending | Registered in the 212-tool debug candidate; core/shared UI checks and all 25 codec host cases passed. [Contracts and limits](testing/next-local-tools-batch.md); native/package acceptance pending. |
@@ -576,8 +584,8 @@ in this pass.
 | UUID Generator<br>`uuid-generator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | XML Formatter<br>`xml-formatter` | Utilities | implemented, core + scoped Mac passed; acceptance incomplete | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. [Latest-form macOS native checks](testing/utilities-198-native-receipt.json) passed; remaining platform acceptance pending. |
 | XML Validator<br>`xml-validator` | Utilities | implemented, core + scoped Mac passed; acceptance incomplete | [Registry](../crates/local-tools/src/xml.rs); UTF-8 XML 1.0, no DTD or external resources; six shared fixtures plus malformed-input and resource-bound checks passed. [Latest-form macOS native checks](testing/utilities-198-native-receipt.json) passed; remaining platform acceptance pending. |
-| YAML Formatter<br>`yaml-formatter` | Utilities | planned | No standalone YAML Formatter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
-| YAML ⇄ JSON<br>`yaml-json` | Utilities | planned | No dedicated YAML ⇄ JSON workflow found. Reader syntax display and internal serde/native-workbook JSON are not this transform/validation capability. |
+| YAML Formatter<br>`yaml-formatter` | Utilities → Data | implemented source; acceptance pending | Three data modes, 2/4-space indentation, YAML key sorting, bounded aliases and exact JSON numbers. Comments, anchors and source style are not retained. [Contract and limits](STRUCTURED_FORMATTERS.md); core unit suite passed, host/native/package acceptance pending. |
+| YAML ⇄ JSON<br>`yaml-json` | Utilities → Data | implemented source; acceptance pending | Three data modes, 2/4-space indentation, YAML key sorting, bounded aliases and exact JSON numbers. Comments, anchors and source style are not retained. [Contract and limits](STRUCTURED_FORMATTERS.md); core unit suite passed, host/native/package acceptance pending. |
 
 ### Utilities
 

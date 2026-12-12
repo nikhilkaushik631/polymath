@@ -48,6 +48,8 @@ mod ids_time;
 
 #[path = "utilities_markup_formatters.rs"]
 mod markup_formatters;
+#[path = "utilities_structured_formatters.rs"]
+mod structured_formatters;
 
 #[derive(Clone)]
 struct RunRequest {
@@ -757,7 +759,7 @@ impl Utilities {
         self.spawn(ctx, id, move || {
             if markup_formatters::supports(id) {
                 let source_bytes = request.input.len();
-                let result = core::format_markup(id, &request.input, &request.parameters)?;
+                let result = core::format_source(id, &request.input, &request.parameters)?;
                 return Ok(Some(Event::MarkupOutput {
                     output: result.output,
                     notes: result.notes,
@@ -2409,6 +2411,14 @@ fn run_label(id: &str) -> &'static str {
         "Format CSS"
     } else if id == "css-minifier" {
         "Minify CSS"
+    } else if id == "yaml-formatter" {
+        "Format YAML"
+    } else if id == "yaml-json" {
+        "Convert to JSON"
+    } else if id == "sql-formatter" {
+        "Format SQL"
+    } else if id == "sql-minifier" {
+        "Minify SQL"
     } else if id == "nanoid-generator" {
         "Generate IDs"
     } else if id == "regex-library" {
@@ -2491,7 +2501,7 @@ fn input_limit(id: &str) -> usize {
 
 fn input_limit_message(id: &str) -> &'static str {
     if markup_formatters::supports(id) {
-        "HTML/CSS source must fit within 256 KiB of UTF-8 text."
+        "Source must fit within 256 KiB of UTF-8 text."
     } else if id == "git-commands" {
         "Git command searches must fit within 1 KiB."
     } else if id == "gitignore-generator" {

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "registered-source-candidate-fixtures-not-release-acceptance",
+  "catalogue": "utilities-structured-formatters.json",
+  "catalogueSha256": "4d1c0e16e0c8d56d21325fb45d972d4ab5972cc1da86a0e750be0286fdf9f886",
+  "positiveCases": 124,
+  "rejectionCases": 27,
+  "sqlDialects": 13,
+  "provenance": "The frozen independent catalogue is copied byte-for-byte. Historical draft labels describe authorship before implementation; they are not current execution results. Expected text was never regenerated from production output.",
+  "files": {
+    "structured-formatters-provenance/next-yaml-sql/contract.md": {
+      "bytes": 6888,
+      "sha256": "4b6613cfa5cc047508527c62cad79c21e83d39e5dd69f8b548a4293dd241b835"
+    },
+    "structured-formatters-provenance/next-yaml-sql/dependency-review.md": {
+      "bytes": 8134,
+      "sha256": "4456130efc5e4377d9b1d275e5dcb7168e71f7917ea515a8b2cb757c6c79db00"
+    },
+    "structured-formatters-provenance/next-yaml-sql/generate-fixtures.py": {
+      "bytes": 21535,
+      "sha256": "21a2c518f4241623054079dd9d947a9bc455ceb7c570d2f6fe2c67bb08212c2b"
+    },
+    "structured-formatters-provenance/next-yaml-sql/manifest.json": {
+      "bytes": 2189,
+      "sha256": "3772bd4b23eba15eb5406f9ac1a63d61cf464a15a29cfbcf471903706882bed1"
+    },
+    "structured-formatters-provenance/next-yaml-sql/procedural-reference-observations.json": {
+      "bytes": 9819,
+      "sha256": "e78f7310831374e5aa5de7410f99e4d52652360776c202997be903d668e40106"
+    },
+    "structured-formatters-provenance/next-yaml-sql/procedural-scope.md": {
+      "bytes": 3758,
+      "sha256": "39110081942abd23f16bcc5098ec4f2cf6c9757dd6fc95ad0818d8bfaf550769"
+    },
+    "structured-formatters-provenance/next-yaml-sql/sqlite-oracle.json": {
+      "bytes": 2361,
+      "sha256": "7dde8d9d54c02454c2b67dbca4dbb36395032a145077656a9137890f6f154100"
+    },
+    "structured-formatters-provenance/next-yaml-sql/sqlite-oracle.py": {
+      "bytes": 2200,
+      "sha256": "384fc226cae732b286693375c1158b296b7e3e5ec6eb14ea2571fc57be02c640"
+    },
+    "structured-formatters-provenance/next-yaml-sql-decision.md": {
+      "bytes": 10426,
+      "sha256": "868788e4dccc8298d98165b2c2865bd2a5f29b909f97c79fa6303870164a60c3"
+    },
+    "structured-formatters-provenance/next-yaml-sql-research.md": {
+      "bytes": 15864,
+      "sha256": "ec0c1466ca54802fce0a3e96d944b94d29ccac2d6881d15a90d694a7ec5614c9"
+    }
+  },
+  "validationScope": {
+    "staticPromotion": "Counts, SHA-256, exact byte copy, original generator identity and Rust formatting checked; no Cargo or native tests run by the promotion agent.",
+    "priorEvidence": "Archived SQLite receipt checks eight independently authored literal SELECT pairs only. It does not exercise production output or other dialects.",
+    "pending": "Run production core integration, native interactions, rendering and packaged candidate checks in the single-compiler queue."
+  },
+  "harness": "crates/local-tools/tests/structured_formatters_catalogue.rs"
+}

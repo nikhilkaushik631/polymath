@@ -1,0 +1,242 @@
+{
+  "url": "https://jellykit.site/tools/sql-formatter/",
+  "observedAt": "2026-12-11T23:09:57.308Z",
+  "options": {
+    "keywordCase": "UPPER",
+    "indentWidth": "2",
+    "switches": [
+      {
+        "checked": "false",
+        "text": "Indent with tabs"
+      },
+      {
+        "checked": "false",
+        "text": "Dense operators (a=b)"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "name": "Oracle BEGIN",
+      "mode": "Format",
+      "dialect": "plsql",
+      "input": "begin null; end;\n/",
+      "output": "BEGIN NULL;\n\nEND;\n\n/",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nFormatted · 20 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "Oracle IF",
+      "mode": "Format",
+      "dialect": "plsql",
+      "input": "begin if flag = 1 then null; elsif flag = 2 then null; else null; end if; end;\n/",
+      "output": "BEGIN IF flag = 1 THEN NULL;\n\nELSIF flag = 2 THEN NULL;\n\nELSE NULL;\n\nEND IF;\n\nEND;\n\n/",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nFormatted · 85 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "Oracle LOOP",
+      "mode": "Format",
+      "dialect": "plsql",
+      "input": "declare n integer := 0; begin loop n := n + 1; exit when n > 2; end loop; end;\n/",
+      "output": "DECLARE n integer := 0;\n\nBEGIN\nLOOP n := n + 1;\n\nEXIT WHEN n > 2;\n\nEND\nLOOP;\n\nEND;\n\n/",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nFormatted · 85 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "TSQL BEGIN IF",
+      "mode": "Format",
+      "dialect": "transactsql",
+      "input": "declare @x int; begin if @x = 1 begin select 1; end else begin select 2; end end;",
+      "output": "DECLARE @x int;\n\nBEGIN IF @x = 1 BEGIN\nSELECT\n  1;\n\nEND ELSE BEGIN\nSELECT\n  2;\n\nEND END;",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nFormatted · 88 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "PostgreSQL COPY",
+      "mode": "Format",
+      "dialect": "postgresql",
+      "input": "COPY demo (id, note) FROM STDIN;\n1\talpha\n2\tbeta\n\\.\n",
+      "output": "",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nCould not parse SQL: Parse error: Unexpected \"\\.\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": true
+        },
+        {
+          "label": "Export",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "name": "MySQL DELIMITER",
+      "mode": "Format",
+      "dialect": "mysql",
+      "input": "DELIMITER $$\nCREATE PROCEDURE demo() BEGIN SELECT 1; END$$\nDELIMITER ;",
+      "output": "DELIMITER $$\nCREATE PROCEDURE demo () BEGIN\nSELECT\n  1;\n\nEND $$ DELIMITER;",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nFormatted · 74 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "Oracle BEGIN",
+      "mode": "Minify",
+      "dialect": "plsql",
+      "input": "begin null; end;\n/",
+      "output": "begin null;end;/",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nMinified · 16 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "Oracle IF",
+      "mode": "Minify",
+      "dialect": "plsql",
+      "input": "begin if flag = 1 then null; elsif flag = 2 then null; else null; end if; end;\n/",
+      "output": "begin if flag=1 then null;elsif flag=2 then null;else null;end if;end;/",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nMinified · 71 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "Oracle LOOP",
+      "mode": "Minify",
+      "dialect": "plsql",
+      "input": "declare n integer := 0; begin loop n := n + 1; exit when n > 2; end loop; end;\n/",
+      "output": "declare n integer :=0;begin loop n :=n+1;exit when n>2;end loop;end;/",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nMinified · 69 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "TSQL BEGIN IF",
+      "mode": "Minify",
+      "dialect": "transactsql",
+      "input": "declare @x int; begin if @x = 1 begin select 1; end else begin select 2; end end;",
+      "output": "declare @x int;begin if @x=1 begin select 1;end else begin select 2;end end;",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nMinified · 76 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "PostgreSQL COPY",
+      "mode": "Minify",
+      "dialect": "postgresql",
+      "input": "COPY demo (id, note) FROM STDIN;\n1\talpha\n2\tbeta\n\\.\n",
+      "output": "COPY demo(id,note)FROM STDIN;1 alpha 2 beta \\.",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nMinified · 46 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "MySQL DELIMITER",
+      "mode": "Minify",
+      "dialect": "mysql",
+      "input": "DELIMITER $$\nCREATE PROCEDURE demo() BEGIN SELECT 1; END$$\nDELIMITER ;",
+      "output": "DELIMITER $$ CREATE PROCEDURE demo()BEGIN SELECT 1;END$$ DELIMITER;",
+      "status": "\nMode\nFormat\nMinify\nDialect\nStandard SQL\nPostgreSQL\nMySQL\nMariaDB\nSQLite\nSQL Server (T-SQL)\nOracle PL/SQL\nBigQuery\nSnowflake\nRedshift\nSpark SQL\nDuckDB\nTrino / Presto\nKeyword case\nUPPER\nlower\nPreserve\nIndent width\nIndent with tabs\nDense operators (a=b)\nMinified · 67 chars\n",
+      "actions": [
+        {
+          "label": "Copy",
+          "disabled": false
+        },
+        {
+          "label": "Export",
+          "disabled": false
+        }
+      ]
+    }
+  ],
+  "copyErrorContext": "Could not parse SQL: Parse error: Unexpected \"\\.",
+  "scope": "Synthetic page form events only; no database execution, real clipboard, file download or user files.",
+  "cleanup": {
+    "ownedPage26": "closed",
+    "preExistingPage11": "preserved"
+  }
+}

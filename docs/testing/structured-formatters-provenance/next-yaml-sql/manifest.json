@@ -1,0 +1,55 @@
+{
+  "status": "unregistered-draft-proposal",
+  "date": "2026-12-12",
+  "positive": 124,
+  "rejections": 27,
+  "sqlDialects": 13,
+  "originalEvidence": [
+    "../next-yaml-sql-research.md",
+    "../next-yaml-sql-decision.md"
+  ],
+  "files": {
+    "generate-fixtures.py": {
+      "bytes": 21535,
+      "sha256": "21a2c518f4241623054079dd9d947a9bc455ceb7c570d2f6fe2c67bb08212c2b"
+    },
+    "contract.md": {
+      "bytes": 6888,
+      "sha256": "4b6613cfa5cc047508527c62cad79c21e83d39e5dd69f8b548a4293dd241b835"
+    },
+    "sqlite-oracle.py": {
+      "bytes": 2200,
+      "sha256": "384fc226cae732b286693375c1158b296b7e3e5ec6eb14ea2571fc57be02c640"
+    },
+    "fixtures.json": {
+      "bytes": 628982,
+      "sha256": "4d1c0e16e0c8d56d21325fb45d972d4ab5972cc1da86a0e750be0286fdf9f886"
+    },
+    "sqlite-oracle.json": {
+      "bytes": 2361,
+      "sha256": "7dde8d9d54c02454c2b67dbca4dbb36395032a145077656a9137890f6f154100"
+    },
+    "ui.md": {
+      "bytes": 13475,
+      "sha256": "d230a4e34652d920976c0b587603b7975549f35b5fa984f943d61670ad8bab49"
+    },
+    "dependency-inventory.json": {
+      "bytes": 21807,
+      "sha256": "a9065e3385ae32a8664b8a5d8858acdfbbf1b32fcfa58ebc89e8e24b44e37b5e"
+    },
+    "dependency-review.md": {
+      "bytes": 8134,
+      "sha256": "4456130efc5e4377d9b1d275e5dcb7168e71f7917ea515a8b2cb757c6c79db00"
+    },
+    "procedural-reference-observations.json": {
+      "bytes": 9819,
+      "sha256": "e78f7310831374e5aa5de7410f99e4d52652360776c202997be903d668e40106"
+    },
+    "procedural-scope.md": {
+      "bytes": 3758,
+      "sha256": "39110081942abd23f16bcc5098ec4f2cf6c9757dd6fc95ad0818d8bfaf550769"
+    }
+  },
+  "validation": "All prior111 positives and23 rejections retained unchanged. Added13 original procedural positives and4 explicit client-script rejections after12 isolated reference observations. Python AST/JSON checked. Eight previous independent SQLite pairs remain valid; procedural SQL never executed. No production build performed.",
+  "pending": "Final API, parser dependencies, dialect adapters, resource budgets, native/packaged checks. Canonical draft quoting now explicit; prototype must validate it. No acceptance counts changed."
+}

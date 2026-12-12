@@ -305,6 +305,46 @@ def write_markup_notice(relative, data):
     return {'path': relative.as_posix(), 'bytes': len(data),
             'sha256': hashlib.sha256(data).hexdigest()}
 
+def write_generated_markup_manifest(data):
+    """Refresh only derived metadata; license/provenance texts remain immutable."""
+    import stat, uuid
+    global markup_bytes, markup_files
+    if (len(data) > 2_000_000 or markup_bytes + len(data) > 8_000_000
+            or markup_files >= 512):
+        raise SystemExit('Generated markup manifest exceeds reviewed byte or file-count bounds.')
+    data.decode('utf-8')
+    name = 'markup-dependencies.json'
+    temporary = f'.markup-dependencies-{uuid.uuid4().hex}.tmp'
+    # Anchor all operations to the opened destination directory. Never follow
+    # an existing final symlink or overwrite the inode of a hard-linked file.
+    directory = os.open(out, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    created = False
+    try:
+        def validate_existing():
+            try:
+                existing = os.stat(name, dir_fd=directory, follow_symlinks=False)
+            except FileNotFoundError:
+                return
+            if not stat.S_ISREG(existing.st_mode) or existing.st_size > 2_000_000:
+                raise SystemExit('Generated markup manifest destination must be a bounded regular file, not a symlink.')
+        validate_existing()
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o644, dir_fd=directory)
+        created = True
+        with os.fdopen(descriptor, 'wb') as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        validate_existing()
+        os.replace(temporary, name, src_dir_fd=directory, dst_dir_fd=directory)
+        created = False
+    finally:
+        if created:
+            os.unlink(temporary, dir_fd=directory)
+        os.close(directory)
+    markup_bytes += len(data)
+    markup_files += 1
+
 for (name, version), package in sorted(markup_closure.items()):
     sources = sorted(registry.glob(f'*/{name}-{version}'))
     if len(sources) != 1:
@@ -385,5 +425,92 @@ for (name, version), package in sorted(markup_closure.items()):
 markup_manifest['totalNoticeBytes'] = markup_bytes
 markup_manifest['noticeFileCount'] = markup_files
 manifest_data = (json.dumps(markup_manifest, indent=2) + '\n').encode('utf-8')
-write_markup_notice(Path('markup-dependencies.json'), manifest_data)
+write_generated_markup_manifest(manifest_data)
 write_markup_notice(Path('markup-license-provenance.json'), markup_provenance_path.read_bytes())
+
+
+# YAML and SQL use the exact production lockfile closure, not a guessed list of
+# prototype dependencies. In particular yaml-rust2 names its notices MIT-LICENSE
+# and Apache-LICENSE, and sqlparser supplies a separate Apache NOTICE.TXT.
+# This collector is file-only and fails closed if a cached notice is missing.
+structured_roots = ['yaml-rust2', 'sqlparser']
+structured_pending = [locked_package(name) for name in structured_roots]
+structured_closure = {}
+while structured_pending:
+    package = structured_pending.pop()
+    key = (package['name'], package['version'])
+    if key in structured_closure:
+        continue
+    if len(structured_closure) >= 128:
+        raise SystemExit('Structured formatter notice closure exceeds 128 packages.')
+    structured_closure[key] = package
+    structured_pending.extend(locked_package(d) for d in package.get('dependencies', []))
+
+structured_manifest = {
+    'scope': 'Locked yaml-rust2 and sqlparser dependency closure; includes any locked optional or platform branches.',
+    'cargoLockSha256': hashlib.sha256((suite / 'Cargo.lock').read_bytes()).hexdigest(),
+    'roots': structured_roots,
+    'packages': [],
+}
+structured_bytes = 0
+structured_files = 0
+for (name, version), package in sorted(structured_closure.items()):
+    sources = sorted(registry.glob(f'*/{name}-{version}'))
+    if len(sources) != 1:
+        raise SystemExit(f'Missing or ambiguous cached structured license source: {name}-{version}')
+    source = sources[0]
+    manifest_file = source / 'Cargo.toml'
+    if manifest_file.is_symlink() or manifest_file.stat().st_size > 2_000_000:
+        raise SystemExit(f'Invalid cached structured manifest: {name}-{version}')
+    metadata = tomllib.loads(manifest_file.read_text())['package']
+    if metadata['name'] != name or metadata['version'] != version:
+        raise SystemExit(f'Structured cache metadata does not match lockfile: {name}-{version}')
+    candidates = {p for p in source.iterdir() if p.is_file() and any(
+        term in p.name.upper() for term in ('LICENSE', 'LICENCE', 'COPYING', 'NOTICE', 'COPYRIGHT', 'AUTHORS'))}
+    if relative := metadata.get('license-file'):
+        notice_path = source / relative
+        if not notice_path.resolve().is_relative_to(source.resolve()) or not notice_path.is_file():
+            raise SystemExit(f'Invalid structured license-file metadata: {name}-{version}')
+        candidates.add(notice_path)
+    entry = {
+        'name': name, 'version': version, 'source': package.get('source'),
+        'crateChecksum': package.get('checksum'), 'declaredLicense': metadata.get('license'),
+        'cargoManifestSha256': hashlib.sha256(manifest_file.read_bytes()).hexdigest(),
+        'files': [],
+    }
+    has_license = False
+    for notice_path in sorted(candidates):
+        if (notice_path.is_symlink()
+                or not notice_path.resolve().is_relative_to(source.resolve())
+                or notice_path.stat().st_size > 2_000_000):
+            raise SystemExit(f'Unsafe or oversized cached structured notice: {notice_path.name}')
+        data = notice_path.read_bytes()
+        data.decode('utf-8')
+        if structured_bytes + len(data) > 8_000_000 or structured_files >= 512:
+            raise SystemExit('Structured notices exceed reviewed byte or file-count bounds.')
+        relative = Path('bundled-dependencies') / f'{name}-{version}' / notice_path.relative_to(source)
+        target = out / relative
+        if (target.is_symlink()
+                or not target.resolve().is_relative_to(out.resolve())
+                or (target.exists() and target.read_bytes() != data)):
+            raise SystemExit(f'Conflicting or unsafe bundled structured notice: {relative}')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        structured_bytes += len(data)
+        structured_files += 1
+        entry['files'].append({'path': relative.as_posix(), 'bytes': len(data),
+                               'sha256': hashlib.sha256(data).hexdigest()})
+        has_license |= any(term in notice_path.name.upper() for term in ('LICENSE', 'LICENCE', 'COPYING'))
+    if not has_license:
+        raise SystemExit(f'Cached structured dependency has no supplied license text: {name}-{version}')
+    if name == 'sqlparser' and not any(Path(f['path']).name == 'NOTICE.TXT' for f in entry['files']):
+        raise SystemExit('sqlparser Apache NOTICE.TXT is missing; collection is incomplete.')
+    structured_manifest['packages'].append(entry)
+
+structured_manifest['totalNoticeBytes'] = structured_bytes
+structured_manifest['noticeFileCount'] = structured_files
+structured_manifest_path = out / 'structured-formatter-dependencies.json'
+if (structured_manifest_path.is_symlink()
+        or not structured_manifest_path.resolve().is_relative_to(out.resolve())):
+    raise SystemExit('Invalid structured notice manifest destination.')
+structured_manifest_path.write_text(json.dumps(structured_manifest, indent=2) + '\n')

@@ -1173,3 +1173,6 @@ mod ids_time_host;
 
 #[path = "utilities_markup_formatters_tests.rs"]
 mod markup_formatters_host;
+
+#[path = "utilities_structured_formatters_tests.rs"]
+mod structured_formatters_host;

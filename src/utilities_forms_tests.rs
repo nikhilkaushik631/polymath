@@ -19,6 +19,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-developer-workflows.json"),
         include_str!("../docs/testing/utilities-developer-ids-time.json"),
         include_str!("../docs/testing/utilities-markup-formatters.json"),
+        include_str!("../docs/testing/utilities-structured-formatters.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -52,7 +53,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        263,
+        267,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -68,6 +69,7 @@ fn check_fixture_result(
     let expected = &case["expected"];
     if let Some(extension) = case
         .get("expectedExtension")
+        .or_else(|| case.get("extension"))
         .or_else(|| expected.get("extension"))
     {
         assert_eq!(&state["extension"], extension, "{id}: result extension");

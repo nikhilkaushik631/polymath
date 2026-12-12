@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "core-component-visual-signed-runtime-passed-native-pending",
+  "scope": "Four registered source tools: yaml-formatter, yaml-json, sql-formatter, sql-minifier. This is staged evidence, not packaged release acceptance.",
+  "guide": "docs/STRUCTURED_FORMATTERS.md",
+  "contract": "docs/testing/structured-formatters-contract.md",
+  "registry": {
+    "sourceTools": 267,
+    "previousSignedDevelopmentCandidateTools": 263,
+    "acceptedReferenceBaseline": 202,
+    "referenceInventory": 548,
+    "acceptanceChanged": false
+  },
+  "fixtures": {
+    "path": "docs/testing/utilities-structured-formatters.json",
+    "sha256": "4d1c0e16e0c8d56d21325fb45d972d4ab5972cc1da86a0e750be0286fdf9f886",
+    "bytes": 628982,
+    "positive": 124,
+    "rejections": 27,
+    "expectedBytesUnchanged": true,
+    "independence": "Authored before implementation; no production output used to regenerate expectations.",
+    "provenance": "docs/testing/structured-formatters-provenance.json"
+  },
+  "stages": {
+    "core": {
+      "status": "passed",
+      "unitTests": 319,
+      "integrationTests": 10,
+      "failed": 0,
+      "integrationBreakdown": {
+        "catalogue_coverage": 1,
+        "everyday_helpers_catalogue": 2,
+        "markup_formatters_catalogue": 3,
+        "structured_formatters_catalogue": 4
+      },
+      "checks": [
+        "124 structured exact UTF-8 text and extension goldens",
+        "27 structured rejections with independent diagnostic classes",
+        "91 formatting fixed points, excluding cross-language conversion",
+        "Four routes and both SQL modes across all 13 dialects",
+        "Existing markup and everyday helper regression catalogues",
+        "Registry uniqueness and complete documented coverage at 267 tools"
+      ],
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "polymath-local-tools",
+        "--lib",
+        "--test",
+        "structured_formatters_catalogue",
+        "--test",
+        "markup_formatters_catalogue",
+        "--test",
+        "catalogue_coverage",
+        "--test",
+        "everyday_helpers_catalogue",
+        "--",
+        "--test-threads=1"
+      ],
+      "durationSeconds": 29.31,
+      "reserveBytes": 3221225472,
+      "minimumFreeBytes": 6789337088,
+      "receipt": {
+        "path": "artifacts/yaml-sql-prototype-verification/core-reviewed.json",
+        "sha256": "4fa50610f7215ada30a84021d849bc287eab05f3d2aab53cead6c53c0ab0969e",
+        "bytes": 543
+      },
+      "log": {
+        "path": "artifacts/yaml-sql-prototype-verification/core-reviewed.log",
+        "sha256": "f946a76872cfc1d33f7e0642cf49d12ccafae6ddb23487bb25d6ad324ac3bfd7",
+        "bytes": 33407
+      }
+    },
+    "hostInitial": {
+      "status": "failed-compile",
+      "error": "E0382: two borrows after Response::labelled_by consumed the response in utilities_structured_formatters.rs.",
+      "correction": "Response ownership handling corrected before the queued rerun; this entry preserves the original failed gate.",
+      "receipt": {
+        "path": "artifacts/yaml-sql-prototype-verification/host-first.json",
+        "sha256": "3e0223c487f92ec0de07307ccf9496e572e9fd03bde01ec53fcf2321ed0ba7c3",
+        "bytes": 374
+      },
+      "log": {
+        "path": "artifacts/yaml-sql-prototype-verification/host-first.log",
+        "sha256": "e7f10512a92c26776641099de10a3f1ea2a1a422f9d3732014be394b8c9d5ab8",
+        "bytes": 92649
+      }
+    },
+    "hostCorrected": {
+      "status": "passed-focused",
+      "passed": 7,
+      "failed": 0,
+      "dedicatedCaptureIgnored": 1,
+      "receipt": {
+        "path": "artifacts/yaml-sql-prototype-verification/host-corrected.json",
+        "sha256": "d06c0238cbe4ebdb40262149c088cf86a5a6c9a2c7bc9b3d5ddf10fc097514e8"
+      },
+      "durationSeconds": 124.73,
+      "minimumFreeBytes": 3831382016,
+      "scope": "Native-theme125% component actions, all13SQL choices, YAML/JSONdraft preservation, staleexport/errorguards, exactUnicodeCopy and narroweditorreveal. No OS input."
+    },
+    "native": {
+      "status": "pending-current-Mac-availability",
+      "harness": "tests/structured_formatters_native.py",
+      "scope": "Prepared guarded Open/Copy/Save/cancel/reopen harness. No YAML/SQL native run claimed; earlier HTML/CSS24checks separate."
+    },
+    "packagedCandidate": {
+      "status": "signed-development-candidate",
+      "receipt": "artifacts/yaml-sql-verification/signed-candidate.json",
+      "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+      "version": "0.9.3",
+      "build": "71",
+      "registeredUtilities": 267,
+      "releaseAccepted": false,
+      "runtimeStatus": "passed"
+    },
+    "licensing": {
+      "status": "passed-collector-check",
+      "receipt": {
+        "path": "artifacts/yaml-sql-verification/structured-licenses-verification.json",
+        "sha256": "7a5159bd0f8b64f980a8c9f6e95dbde7133333ba37d77ee17b33e12df0de7a62",
+        "bytes": 7885
+      },
+      "roots": [
+        "yaml-rust2",
+        "sqlparser"
+      ],
+      "lockedPackages": 9,
+      "noticeFiles": 16,
+      "noticeBytes": 83050,
+      "sqlparserApacheNoticeIncluded": true,
+      "method": "Complete license copy into disposable scratch directory; every structured notice hash and size revalidated against output manifest. No build, download, installer mutation or app launch.",
+      "scratchRemoved": true,
+      "packagedBundleNotYetVerified": false,
+      "metadataRefreshCorrection": {
+        "status": "passed",
+        "receipt": "artifacts/yaml-sql-verification/license-regeneration-probe.json",
+        "sha256": "81de24d2eb5c3f4f66e0c23c4d18fdf401be81d2144ec1860bc2f4012391578c",
+        "checks": 5,
+        "scope": "Generated manifest refresh and protected notice/symlink/directory/size guards. Full bundle rerun pending.",
+        "permanentHarness": "tests/packaging_license_manifest.py",
+        "fullCollectorReceipt": "artifacts/yaml-sql-verification/license-refresh-full-collector.json"
+      },
+      "packagedStatus": "passed-16-notices-9-packages",
+      "scriptSha256Current": "ea1341748529d5e679edb4487d7a0d9a6cceb64ca6fc070b725d88d55245e8c7"
+    },
+    "hostRevised": {
+      "status": "passed",
+      "testsPassed": 46,
+      "failed": 0,
+      "ignoredDedicatedCaptures": 4,
+      "registeredForms": 267,
+      "formProfiles": [
+        "desktop",
+        "narrow-dark"
+      ],
+      "receipt": "artifacts/yaml-sql-prototype-verification/host-visual-fixes.json",
+      "receiptSha256": "becd6209f807990054e4a140f72966503142d546869bfd06ccced41280a2873b",
+      "sourceSnapshot": "artifacts/yaml-sql-verification/revised-source.json",
+      "scope": "Every registered form executes and exposes result actions; shared session/import, HTML/CSS, ID/time and structured formatter behavior regressions. No native OS input.",
+      "durationSeconds": 502.92,
+      "minimumFreeBytes": 4521185280
+    },
+    "visualInitial": {
+      "status": "reviewed-corrections-applied-rerun-pending",
+      "captures": 80,
+      "reviewedCaptures": 80,
+      "receipt": "artifacts/yaml-sql-prototype-verification/visual-first.json",
+      "reviews": [
+        "artifacts/yaml-sql-verification/visual-first/desktop-light-review.json",
+        "artifacts/yaml-sql-verification/visual-first/desktop-dark-review.json",
+        "artifacts/yaml-sql-verification/visual-first/narrow-light-review.json",
+        "artifacts/yaml-sql-verification/visual-first/narrow-dark-review.json"
+      ],
+      "corrections": [
+        "Collapsed SQL advanced settings by default on narrow screens to expose source editor.",
+        "Neutral empty-result copy for conversion and formatting tools.",
+        "Equal byte counts now labelled Same size, not unchanged content."
+      ],
+      "minorObservation": "Stale output retains Result heading but warning and disabled Copy/Save identify its stale status; no export ambiguity in behavior tests.",
+      "testExecutableSha256": "3276cfbd9736f3526eb34c1af79bd08547a8efaf4fff52b6b61e955b4d5fe72c",
+      "revisedCaptureStatus": "see visualHarnessCorrection and visualFinal"
+    },
+    "visualHarnessCorrection": {
+      "status": "failed-test-harness-corrected",
+      "receipt": {
+        "path": "artifacts/yaml-sql-prototype-verification/visual-revised.json",
+        "sha256": "c66c499f40783f2f318b95050139f8ce14bd7cef3005af67ce3e7c2bdbdac0b5",
+        "bytes": 455
+      },
+      "reason": "Capture helper searched Button for Formatting settings; actual accessibility role is DisclosureTriangle. Production behavior tests passed.",
+      "correction": "Use actual DisclosureTriangle accessibility role; test-only correction.",
+      "partialCaptures": 57
+    },
+    "visualFinal": {
+      "status": "passed-reviewed",
+      "captures": 80,
+      "receipt": {
+        "path": "artifacts/yaml-sql-prototype-verification/visual-final.json",
+        "sha256": "6f2b4aaaf2bfaf754e1a6795a0b3ca276613abc8a8ab5d63d772dfafa2f79338",
+        "bytes": 453
+      },
+      "durationSeconds": 174.5,
+      "minimumFreeBytes": 4542779392,
+      "testExecutableSha256": "57b3a789c151a653f41f023c0aed7c6d5ca9b5135e4ebee438e4f69d594512f6",
+      "testSource": {
+        "path": "src/utilities_structured_formatters_tests.rs",
+        "sha256": "0f4a8cb95ac563cd4e840d320ff23ae3fb016601f55b3b07c2f9848090e74be2",
+        "bytes": 23432
+      },
+      "reviews": [
+        {
+          "path": "artifacts/yaml-sql-verification/visual-final/desktop-light-review.json",
+          "sha256": "1897660d1f8cc561be0325a903dd3dde6259eb10945f9441e876dadf8edbc8fe"
+        },
+        {
+          "path": "artifacts/yaml-sql-verification/visual-final/desktop-dark-review.json",
+          "sha256": "fa32d0d1fcc5c9e12e419535f1ab427d55b9d7690be39c94c77e59ae746490be"
+        },
+        {
+          "path": "artifacts/yaml-sql-verification/visual-final/narrow-light-review.json",
+          "sha256": "190fcd72ed79de7203a666298c1aaa1b89c7f1e27886eaceac510da39cc60b09"
+        },
+        {
+          "path": "artifacts/yaml-sql-verification/visual-final/narrow-dark-review.json",
+          "sha256": "33398a0f31b1137afb70999868e1101ba83ffab17db10379b0abc99cf9de601b"
+        }
+      ],
+      "reviewedCaptures": 80,
+      "scope": "All80 final image hashes associated with actual inspection or exact-hash prior-inspection provenance; no native OS-input claim."
+    },
+    "quick": {
+      "status": "passed",
+      "receipt": {
+        "path": "artifacts/yaml-sql-prototype-verification/quick-final.json",
+        "sha256": "5ea896dc8afecbf8b0c01c848483fe2c486b61cadbf43a0e2a996ed083e835dd",
+        "bytes": 252
+      },
+      "scope": "cargo fmt, git diff whitespace and locked offline app check"
+    },
+    "appBuild": {
+      "status": "passed",
+      "receipt": "artifacts/yaml-sql-prototype-verification/app-build-final.json",
+      "receiptSha256": "2500a8eb90fa03f82c5da8abc27f3b91011c7cdcedd3f0a60ca7a7284bb1b00e"
+    },
+    "bundleInitial": {
+      "status": "failed",
+      "receipt": "artifacts/yaml-sql-prototype-verification/bundle-final.json",
+      "reason": "Previous generated markup-dependencies.json retained the old Cargo.lock hash; notice conflict guard rejected refreshing generated metadata. Actual source-license texts unchanged.",
+      "candidateState": "Local development bundle is partial and must not be launched until corrected full bundling/signature verification passes. Installed apps and delivered installers unchanged."
+    },
+    "bundleCorrected": {
+      "status": "passed",
+      "receipt": "artifacts/yaml-sql-prototype-verification/bundle-corrected.json",
+      "signature": "codesign --verify --strict --deep passed"
+    },
+    "runtime": {
+      "status": "passed",
+      "cases": 1057,
+      "tools": 267,
+      "catalogues": 27,
+      "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+      "durationSeconds": 110.959,
+      "receipt": "artifacts/yaml-sql-verification/runtime/run-fhlaan6w/report.json",
+      "receiptSha256": "ed2a042000ebe77791c5a40f0a712834ecd4e31cf08c2cadac32564d363ab731",
+      "limits": "Host dispatch/result validation; native controls and all-option acceptance separate."
+    }
+  },
+  "reviewCorrections": [
+    {
+      "area": "YAML tag semantics",
+      "change": "Resolve all per-document TAG handles before parsing; reject duplicates, cross-document handles and unsupported tags. Canonicalize only approved standard string tags to prevent yaml-rust2 last-directive replacement from restoring a shadowed !! binding.",
+      "regressions": [
+        "multiple_directives_cannot_restore_a_shadowed_standard_tag",
+        "tag_prepass_preserves_quoted_text_unicode_blocks_and_document_scope"
+      ]
+    },
+    {
+      "area": "YAML string preservation",
+      "change": "Verified explicit escapes for C1 controls and U+0085/U+2028/U+2029; added independent exact YAML and decoded JSON roundtrip assertions. Removed unused expanded-node result field while retaining graph validation.",
+      "regressions": [
+        "json_to_yaml_escapes_separator_and_control_data_without_folding"
+      ]
+    },
+    {
+      "area": "SQL identifier case",
+      "change": "Protect table, alias and qualified identifier spelling while retaining casing of genuine keyword contexts.",
+      "regressions": [
+        "mysql_nonreserved_table_names_and_aliases_keep_exact_case",
+        "format_keeps_qualified_identifiers_but_formats_real_window_keywords"
+      ]
+    },
+    {
+      "area": "SQL transactions",
+      "change": "Distinguish transaction BEGIN forms from procedural BEGIN/END blocks.",
+      "regressions": [
+        "ordinary_transactions_do_not_require_procedural_end_blocks"
+      ]
+    },
+    {
+      "area": "SQL batch performance",
+      "change": "Consume counted GO batches in one pass, avoiding repeated relocation of the remaining token tail.",
+      "regressions": [
+        "repeated_counted_go_batches_preserve_every_line_with_bounded_processing"
+      ],
+      "limit": "Broad 20,000-batch regression guard, not a throughput benchmark."
+    }
+  ],
+  "limitations": [
+    "Core tests do not establish rendered layout, accessibility, real file-picker behavior or delivered DMG acceptance.",
+    "YAML data serialization intentionally loses comments, anchor notation and source style; exact value semantics use the documented JSON-compatible schema.",
+    "SQL support is dialect-aware lexical/layout processing and common procedural constructs, not complete server grammar validation. SQL is never executed by these tools.",
+    "SQL tokenizer materializes a bounded-input token list before its token-count check; layout time budget is not an end-to-end parser deadline.",
+    "No new Windows or Android acceptance is claimed."
+  ],
+  "sourceEvidence": [
+    {
+      "path": "crates/local-tools/src/yaml_sources.rs",
+      "sha256": "2eeef530b8e350e205b58439e0fe429a5d65f2f84942a2600a4bd1bc6bf74e58",
+      "bytes": 50624
+    },
+    {
+      "path": "crates/local-tools/src/sql_sources.rs",
+      "sha256": "5ba3628032aeb01f1428da928140dcd48721b7511b40bbd6350e74a90a279bae",
+      "bytes": 54778
+    },
+    {
+      "path": "crates/local-tools/src/structured_formatters.rs",
+      "sha256": "ffa4f454abec74a5863d6b58f564e4a01db4d19423f953cfd61a100a2da1d20c",
+      "bytes": 8479
+    },
+    {
+      "path": "crates/local-tools/tests/structured_formatters_catalogue.rs",
+      "sha256": "4cff16994d9d180a7ea7e2cf2a35a762d7beb77cc629087e90b9a6784ae19e0a",
+      "bytes": 8865
+    }
+  ],
+  "storage": {
+    "completedPrototypeExecutables": "artifacts/yaml-sql-prototype-verification/completed-probe-cleanup.json",
+    "completedFirstPassExecutables": "artifacts/yaml-sql-verification/completed-first-pass-cleanup.json",
+    "reserveBytes": 3221225472,
+    "policy": "One localcompiler; completed ownedexecutablesretiredwithSHA receipts; signedcandidate/installedapps/deliveredinstallers/dependencylibraries preserved.",
+    "completedRevisedTest": "artifacts/yaml-sql-verification/completed-revised-test-cleanup.json",
+    "completedFinalTest": "artifacts/yaml-sql-verification/completed-final-test-cleanup.json",
+    "completedAppBuild": "artifacts/yaml-sql-verification/completed-app-build-cleanup.json"
+  },
+  "validationCommands": [
+    "./packaging/verify.sh quick",
+    "cargo test --locked --offline -p polymath-local-tools --test structured_formatters_catalogue",
+    "python3 tests/packaging_license_manifest.py --output artifacts/license-refresh-check.json",
+    "python3 tests/utilities_catalogue_smoke.py --binary dist/Polymath.app/Contents/MacOS/Polymath",
+    "python3 tests/structured_formatters_native.py --binary dist/Polymath.app/Contents/MacOS/Polymath --only all"
+  ]
+}

@@ -17,6 +17,11 @@ struct Case {
 fn all_catalogues_cover_exactly_the_registered_tools() {
     let catalogues = [
         (
+            "structured-formatters",
+            include_str!("../../../docs/testing/utilities-structured-formatters.json"),
+            true,
+        ),
+        (
             "markup-formatters",
             include_str!("../../../docs/testing/utilities-markup-formatters.json"),
             true,
@@ -178,7 +183,7 @@ fn all_catalogues_cover_exactly_the_registered_tools() {
     );
     assert_eq!(
         registered_ids.len(),
-        263,
+        267,
         "update acceptance coverage when shipping another batch"
     );
     let documented_ids: BTreeSet<_> = owners.into_keys().collect();

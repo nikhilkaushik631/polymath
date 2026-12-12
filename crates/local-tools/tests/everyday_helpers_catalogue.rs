@@ -51,7 +51,7 @@ fn four_registered_helpers_have_exact_unique_contracts_and_39_distinct_goldens()
     let registered: BTreeSet<_> = polymath_local_tools::tools().map(|tool| tool.id).collect();
     assert_eq!(
         registered.len(),
-        263,
+        267,
         "update explicit registered count with each batch"
     );
     assert!(candidate.is_subset(&registered));

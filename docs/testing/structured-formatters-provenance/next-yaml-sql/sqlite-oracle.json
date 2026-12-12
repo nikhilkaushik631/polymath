@@ -1,0 +1,101 @@
+{
+  "status": "independent-authored-pairs-only",
+  "engine": "Python stdlib sqlite3 3.53.2",
+  "checks": [
+    {
+      "name": "Unary minus separator",
+      "original": "select 1 - -2;",
+      "proposed": "SELECT 1- -2;",
+      "expectedLiteralRows": [
+        [
+          3
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "Quoted comment text",
+      "original": "select 'x -- y /* z */';",
+      "proposed": "SELECT 'x -- y /* z */';",
+      "expectedLiteralRows": [
+        [
+          "x -- y /* z */"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "Unicode text bytes",
+      "original": "select '界  café';",
+      "proposed": "SELECT '界  café';",
+      "expectedLiteralRows": [
+        [
+          "界  café"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "Ordinary comment token boundary",
+      "original": "select 1/*note*/+2;",
+      "proposed": "SELECT 1 + 2;",
+      "expectedLiteralRows": [
+        [
+          3
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "Numeric exponent preserved",
+      "original": "select 1e-2 + 3;",
+      "proposed": "SELECT 1e-2+3;",
+      "expectedLiteralRows": [
+        [
+          3.01
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "Number alias cannot become exponent",
+      "original": "select 12/* note */e3;",
+      "proposed": "SELECT 12 e3;",
+      "expectedLiteralRows": [
+        [
+          12
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "Line comment removal keeps following expression",
+      "original": "select 1 -- comment\n+ 2;",
+      "proposed": "SELECT 1+2;",
+      "expectedLiteralRows": [
+        [
+          3
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "Escaped identifier spelling",
+      "original": "select 1 as \"a\"\"b\";",
+      "proposed": "SELECT 1 AS \"a\"\"b\";",
+      "expectedLiteralRows": [
+        [
+          1
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "scriptSha256": "384fc226cae732b286693375c1158b296b7e3e5ec6eb14ea2571fc57be02c640",
+  "limits": [
+    "Eight literal table-free SELECTs in memory; no application or user SQL.",
+    "SQLite does not establish other dialect conformance.",
+    "Lexical-only disconnected operator cases are not executed.",
+    "No production formatter output was used."
+  ]
+}

@@ -26,11 +26,14 @@ mod qr_scanner;
 mod request_tools;
 mod security;
 mod social;
+mod sql_sources;
 mod statistics;
+mod structured_formatters;
 mod text;
 mod text_codecs;
 mod text_extra;
 mod xml;
+mod yaml_sources;
 
 pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
 pub use developer_ids_time::{
@@ -44,6 +47,23 @@ pub use developer_workflows::{
 pub use markup_formatters::{
     MAX_MARKUP_INPUT_BYTES, MAX_MARKUP_OUTPUT_BYTES, MarkupResult, format_markup,
 };
+pub use structured_formatters::{
+    MAX_STRUCTURED_INPUT_BYTES, MAX_STRUCTURED_OUTPUT_BYTES, STRUCTURED_SQL_DIALECTS,
+    format_structured,
+};
+
+/// Shared source-workbench worker entry point; result metadata stays outside exports.
+pub fn format_source(id: &str, input: &str, params: &Parameters) -> Result<MarkupResult, String> {
+    if structured_formatters::TOOLS
+        .iter()
+        .any(|tool| tool.id == id)
+    {
+        format_structured(id, input, params)
+    } else {
+        format_markup(id, input, params)
+    }
+}
+
 pub use qr_scanner::{
     MAX_SCAN_BYTES, MAX_SCAN_CODES, MAX_SCAN_EDGE, MAX_SCAN_PIXELS, SCAN_PREVIEW_EDGE,
     ScanDiagnostic, ScanImage, ScanPoint, ScanResult, ScanSegment, ScannedCode, scan_gray,
@@ -147,6 +167,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(developer_workflows::TOOLS)
         .chain(developer_ids_time::TOOLS)
         .chain(markup_formatters::TOOLS)
+        .chain(structured_formatters::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -228,6 +249,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         code_generators::run(id, input, params)
     } else if developer_ids_time::TOOLS.iter().any(|t| t.id == id) {
         developer_ids_time::run(id, input, params)
+    } else if structured_formatters::TOOLS.iter().any(|t| t.id == id) {
+        structured_formatters::run(id, input, params)
     } else if markup_formatters::TOOLS.iter().any(|t| t.id == id) {
         markup_formatters::run(id, input, params)
     } else if developer_workflows::TOOLS.iter().any(|t| t.id == id) {

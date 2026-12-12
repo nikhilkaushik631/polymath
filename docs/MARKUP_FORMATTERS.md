@@ -4,7 +4,7 @@ Four native source tools are being integrated into **Utilities → Code & web**:
 HTML Formatter, HTML Minifier, CSS Formatter and CSS Minifier. Each starts with
 its named language and operation; all four let you switch between HTML/CSS and
 Beautify/Minify. This guide describes the current source implementation and
-contract. Complete application verification and release packaging are pending;
+contract. Focused signed-app runtime and all 24 native file/clipboard checks passed; release packaging remains pending;
 see the [validation record](testing/markup-formatters-validation.json).
 
 ## Format source

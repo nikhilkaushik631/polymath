@@ -366,6 +366,11 @@ fn markup_byte_bounds_and_metrics_use_utf8_not_character_count() {
         markup_formatters::byte_metrics(2, 3, true),
         "2 bytes → 3 bytes · 50.0% larger"
     );
+    // Equal byte counts do not prove identical content (e.g. SQL keyword case).
+    assert_eq!(
+        markup_formatters::byte_metrics(6, 6, true),
+        "6 bytes → 6 bytes · Same size"
+    );
     assert_eq!(
         markup_formatters::byte_metrics(0, 0, true),
         "0 bytes → 0 bytes"

@@ -453,6 +453,13 @@ def main():
                     "Fresh form was not prepared without execution")
             label = {"git-commands": "Find commands", "gitignore-generator": "Generate .gitignore",
                      "cron-helper": "Calculate next runs"}.get(tool_id)
+            if tool_id in {"yaml-formatter", "yaml-json"}:
+                operation = parameters.get("operation", defaults[tool_id].get("operation"))
+                label = {"Format YAML": "Format YAML", "YAML to JSON": "Convert to JSON",
+                         "JSON to YAML": "Convert to YAML"}[operation]
+            elif tool_id in {"sql-formatter", "sql-minifier"}:
+                operation = parameters.get("mode", defaults[tool_id].get("mode"))
+                label = {"Format": "Format SQL", "Minify": "Minify SQL"}[operation]
             if label is None:
                 label = "Generate code" if tool_id in CODE_GENERATORS else "Search references" if tool_id in {"ascii-table", "http-status", "http-headers-reference", "mime-lookup"} else "Run tool"
             detail.update(native.click_run(label))

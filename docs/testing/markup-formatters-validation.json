@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-12",
-  "status": "signed-candidate-runtime-verified-native-pending",
-  "scope": "Four Mac native source tools verified in core, component, scoped visuals and signed runtime; native input, installer and other platforms remain pending.",
+  "status": "signed-candidate-runtime-and-focused-native-verified-release-pending",
+  "scope": "Four Mac source tools verified in core, component, scoped visuals, signed runtime and focused native Open/Copy/Save/cancel/reopen. Release installer and other platforms remain pending.",
   "tools": [
     "css-formatter",
     "css-minifier",
@@ -117,7 +117,7 @@
       }
     ],
     "cleanup": "artifacts/markup-formatters-verification/interrupted-test-cleanup.json",
-    "next": "Focused native Open/Copy/Save/reopen after current idle-Mac availability; final release installer remains pending.",
+    "next": "Final release installer and other-platform acceptance remain pending; focused native input passed on signed263candidate.",
     "focusedAttempt": {
       "receipt": "artifacts/markup-formatters-verification/host-final-preview.json",
       "build": "passed",
@@ -155,15 +155,80 @@
     }
   },
   "nativeInputs": {
-    "status": "pending",
-    "plannedActions": [
-      "Open synthetic UTF-8 source",
-      "Explicit Format/Minify",
-      "Copy complete result with RAM clipboard restoration",
-      "Cancel Save preserving state",
-      "Save exact bytes",
-      "Reopen saved source"
-    ]
+    "status": "passed-focused",
+    "report": "artifacts/markup-formatters-verification/native/run-laql9gr8/report.json",
+    "reportSha256": "0c9b668f672279c02f790d87e8e9eed63427b6c47e55af410eb02a8c8308b264",
+    "binarySha256": "e26166ce613eef89320ba8a06750ed44e825317270bc8cf76264e5b55f919947",
+    "checksPassed": 24,
+    "tools": [
+      "html-formatter",
+      "html-minifier",
+      "css-formatter",
+      "css-minifier"
+    ],
+    "clipboardChecks": [
+      {
+        "name": "html-formatter-exact-copy",
+        "matchesSynthetic": true,
+        "restored": true
+      },
+      {
+        "name": "html-minifier-exact-copy",
+        "matchesSynthetic": true,
+        "restored": true
+      },
+      {
+        "name": "css-formatter-exact-copy",
+        "matchesSynthetic": true,
+        "restored": true
+      },
+      {
+        "name": "css-minifier-exact-copy",
+        "matchesSynthetic": true,
+        "restored": true
+      }
+    ],
+    "exports": [
+      {
+        "tool": "html-formatter",
+        "bytes": 27,
+        "sha256": "7bfe54cf77a5f15f694902f7e328f752ea8358aa6012663dacc7109fdc49a5a6",
+        "bomPreserved": true,
+        "protectedCRLFPreserved": true
+      },
+      {
+        "tool": "html-minifier",
+        "bytes": 65,
+        "sha256": "a897c62fe0c9785c80bd5989e47b24744152fc5f19994fba93c749b60d192a00",
+        "bomPreserved": true,
+        "protectedCRLFPreserved": true
+      },
+      {
+        "tool": "css-formatter",
+        "bytes": 37,
+        "sha256": "bfd71d48f54b1b039b37f4c0d8f0f62b647f0efb2748bd0f500e04421222e76d",
+        "bomPreserved": true,
+        "protectedCRLFPreserved": true
+      },
+      {
+        "tool": "css-minifier",
+        "bytes": 41,
+        "sha256": "5e0f1075a33bfc979d84e1d6651d67e2d66ee84f7f9e9c6849f31b03428dd32f",
+        "bomPreserved": true,
+        "protectedCRLFPreserved": true
+      }
+    ],
+    "limitations": [
+      "Initial language/mode/indent/comments are API seeded; native option editing is not claimed.",
+      "No AX-labelled editor editing: source arrives through the real Open panel.",
+      "One initial activation; native input retains foreground/process/window ownership guards and aborts on focus changes.",
+      "Only app.utilities.open/inspect and initial app.window.show are API allowed; no API execution, export or import.",
+      "Clipboard snapshots stay in RAM; unrelated updates are preserved; identical first updates cannot be attributed.",
+      "Cancellation compares exposed selected/output/extension/error/unsaved state, then reruns native transformation; API does not expose raw source bytes.",
+      "Four focused Mac routes do not establish complete syntax, Android, Windows, IME or accessibility acceptance.",
+      "Requires existing native permissions and recognized English file panels; unfamiliar dialogs stop the run."
+    ],
+    "visualReview": "artifacts/markup-formatters-verification/native/run-laql9gr8/visual-review.json"
   },
   "visual": {
     "status": "passed-after-corrections",
