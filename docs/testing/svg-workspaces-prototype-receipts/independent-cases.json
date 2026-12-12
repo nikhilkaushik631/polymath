@@ -1,0 +1,470 @@
+{
+  "status": "semantic-checks-passed-instrumentation-pending",
+  "cases": 84,
+  "passed": 84,
+  "failures": [],
+  "pending": [
+    {
+      "name": "stylesheet-resources",
+      "claim": "networkResolverCalls requires independent instrumented source/host gate"
+    },
+    {
+      "name": "font-raster-fallback-notice",
+      "claim": "externalFontLoads requires independent instrumented source/host gate"
+    },
+    {
+      "name": "xml-base-external-fragment",
+      "claim": "networkResolverCalls requires independent instrumented source/host gate"
+    },
+    {
+      "name": "css-escaped-external-url",
+      "claim": "networkResolverCalls requires independent instrumented source/host gate"
+    },
+    {
+      "name": "css-escaped-import",
+      "claim": "networkResolverCalls requires independent instrumented source/host gate"
+    },
+    {
+      "name": "css-comment-obfuscation",
+      "claim": "networkResolverCalls requires independent instrumented source/host gate"
+    },
+    {
+      "name": "doctype-external",
+      "claim": "No resolver calls; needs independent instrumentation/source gate"
+    }
+  ],
+  "checks": [
+    {
+      "name": "precision-Off",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "precision-1",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "precision-2",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "precision-3",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "precision-5",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "comments-False",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "metadata-False",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "title-desc-False",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "empty-groups-False",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "root-dimensions-False",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "text-whitespace-False",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "editor-data-False",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "comments-True",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "metadata-True",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "title-desc-True",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "empty-groups-True",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "root-dimensions-True",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "text-whitespace-True",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "editor-data-True",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "active-content",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "stylesheet-resources",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "internal-references",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-scale-1",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-scale-2",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-scale-3",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-scale-4",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-scale-8",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-preview-Transparent",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-preview-Light",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-preview-Dark",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-custom-1",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-custom-3",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-custom-17",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "png-skinny-edge",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "physical-inch",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "malformed",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "wrong-root",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "doctype-entity",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "external-entity",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "bad-width-0",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "bad-width--1",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "bad-width-16385",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "fractional-width",
+      "status": "passed",
+      "origin": "native-fixtures-proposal.json"
+    },
+    {
+      "name": "namespace-prefixed",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "namespace-absent-repair",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "namespace-rebound-child",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "text-mixed-preservation",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "font-raster-fallback-notice",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "xml-base-external-fragment",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "css-escaped-external-url",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "css-escaped-import",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "css-comment-obfuscation",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "xml-predefined-character-references",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "precision-off-spelling",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "precision-arc-flags",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "viewbox-height-derived",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "viewbox-width-derived",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "missing-dimensions-no-viewbox",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie-1.005",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie--1.005",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie-0.005",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie--0.005",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie-9.995",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie--9.995",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie-1.0049",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "decimal-tie--1.0049",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "physical-unit-in",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "physical-unit-cm",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "physical-unit-mm",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "physical-unit-pt",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "physical-unit-pc",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "physical-unit-px",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "namespace-wrong",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "namespace-explicit-empty",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "namespace-unbound-prefix",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "doctype-external",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "duplicate-expanded-attribute",
+      "status": "passed",
+      "origin": "boundaries.json"
+    },
+    {
+      "name": "css-media-rule",
+      "status": "passed",
+      "origin": "unsupported.json"
+    },
+    {
+      "name": "css-supports-rule",
+      "status": "passed",
+      "origin": "unsupported.json"
+    },
+    {
+      "name": "css-keyframes-rule",
+      "status": "passed",
+      "origin": "unsupported.json"
+    },
+    {
+      "name": "css-namespace-rule",
+      "status": "passed",
+      "origin": "unsupported.json"
+    },
+    {
+      "name": "css-nested-selector",
+      "status": "passed",
+      "origin": "unsupported.json"
+    },
+    {
+      "name": "filter-convolution-order-overflow",
+      "status": "passed",
+      "origin": "unsupported.json"
+    },
+    {
+      "name": "filter-octaves-overflow",
+      "status": "passed",
+      "origin": "unsupported.json"
+    }
+  ],
+  "inputSha256": "e2068256b8be96f9416d057db4dd769ba8d9058117da438833453c18b3178bb3",
+  "fixtureSha256": {
+    "native-fixtures-proposal.json": "5ef725134f0ed0ed6ae4818cf1f565486e1c62bb8daaa2056932c26147b8456d",
+    "boundaries.json": "4176960341fc0eddd3a98be2df83b3e340f2e6ae70ce1524acfd36be7f91ffd7",
+    "unsupported.json": "6916e702324cd4d37b5a269a1121a2ce2dfa1e6e447f88eed8a445979a0fdf92"
+  },
+  "limitations": [
+    "No network/shell/filesystem resource resolution executed by checker.",
+    "External resource assertions check authored fixture markers and parsed href/xml:base; they do not prove all CSS grammar safe.",
+    "Missing independent resolver instrumentation remains pending, never inferred from implementation diagnostics.",
+    "No host/native UI or resource-limit acceptance."
+  ]
+}

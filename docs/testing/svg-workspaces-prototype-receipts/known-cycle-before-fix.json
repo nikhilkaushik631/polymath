@@ -1,0 +1,66 @@
+{
+  "status": "failed-expected-cycle-not-rejected",
+  "expectedError": "cyclic-reference",
+  "exitCode": 0,
+  "seconds": 0.562,
+  "binarySha256": "24c2e62dc7a810321c4c00dd764e3c758b50a855ae1f3dc05eb17012396c9453",
+  "requestSha256": "7c8c5c55d1aa3c889de8d97667acdbadd949d0d7549818339fb0cdca5d0f9683",
+  "response": {
+    "cancelRequested": false,
+    "cleanup": {
+      "childPid": 73768,
+      "childReaped": true,
+      "elapsedMs": 15,
+      "memorySamples": 1,
+      "peakSampledRss": 802816,
+      "pidGone": true,
+      "terminalClass": null
+    },
+    "metadata": {
+      "bodyHeight": 8,
+      "bodyKind": "rgba",
+      "bodyWidth": 8,
+      "diagnostics": [
+        "Kept structural groups and whitespace when stylesheets could depend on their selectors.",
+        "PNG uses the same sanitized SVG scene. Preview background choices do not change exported transparency."
+      ],
+      "dimensions": {
+        "intrinsicHeight": 8.0,
+        "intrinsicWidth": 8.0,
+        "pngHeight": 16,
+        "pngWidth": 16
+      },
+      "inspection": {
+        "elementCounts": {
+          "defs": 1,
+          "pattern": 1,
+          "rect": 2,
+          "style": 1,
+          "svg": 1
+        },
+        "embeddedImageBytes": 0,
+        "optimizedBytes": 290,
+        "optimizedElements": 6,
+        "originalElements": 6,
+        "pathOperations": 0,
+        "sourceBytes": 290
+      },
+      "svgSha256": "742ae47df33fa133b813c8c6cad172b17e105e66d55f0aa2003289acab53f015",
+      "ticket": {
+        "generation": 1,
+        "instance": 1,
+        "revision": 1
+      }
+    },
+    "name": "stylesheet-pattern-self-cycle",
+    "ok": true,
+    "output": {
+      "bytes": 256,
+      "complete": true,
+      "completePrefix": true,
+      "prefixHex": null,
+      "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"
+    },
+    "overallDeadlineReached": false
+  }
+}

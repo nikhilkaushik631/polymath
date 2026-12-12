@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--manifest-path",
+    "artifacts/next-svg-tools/ui-prototype/Cargo.toml",
+    "--lib"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 6.361,
+  "freeBefore": 6132654080,
+  "freeAfter": 6131642368
+}

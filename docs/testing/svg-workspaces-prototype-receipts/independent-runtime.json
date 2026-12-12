@@ -1,0 +1,682 @@
+{
+  "binarySha256": "5c490f7fdcd48b8b56d94bc87a9d0ff76ecfc52962b7772b294fb1e50f43b5c8",
+  "requestSha256": "047dc4b41f27e590c30373e38eed1f1436e71a5fc4a52f0113450fa96ed26663",
+  "cases": [
+    {
+      "name": "precision-Off",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 32768,
+      "samples": 16,
+      "seconds": 0.456
+    },
+    {
+      "name": "precision-1",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 5947392,
+      "samples": 1,
+      "seconds": 0.03
+    },
+    {
+      "name": "precision-2",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6094848,
+      "samples": 1,
+      "seconds": 0.029
+    },
+    {
+      "name": "precision-3",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 5980160,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "precision-5",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6471680,
+      "samples": 1,
+      "seconds": 0.034
+    },
+    {
+      "name": "comments-False",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "metadata-False",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "title-desc-False",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.034
+    },
+    {
+      "name": "empty-groups-False",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "root-dimensions-False",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "text-whitespace-False",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6373376,
+      "samples": 1,
+      "seconds": 0.029
+    },
+    {
+      "name": "editor-data-False",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6455296,
+      "samples": 1,
+      "seconds": 0.026
+    },
+    {
+      "name": "comments-True",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "metadata-True",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "title-desc-True",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "empty-groups-True",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "root-dimensions-True",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "text-whitespace-True",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6537216,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "editor-data-True",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6455296,
+      "samples": 1,
+      "seconds": 0.03
+    },
+    {
+      "name": "active-content",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "stylesheet-resources",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "internal-references",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "png-scale-1",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6717440,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "png-scale-2",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "png-scale-3",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "png-scale-4",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "png-scale-8",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 7045120,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "png-preview-Transparent",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "png-preview-Light",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "png-preview-Dark",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "png-custom-1",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "png-custom-3",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "png-custom-17",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "png-skinny-edge",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 7110656,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "physical-inch",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "malformed",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "wrong-root",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "doctype-entity",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "external-entity",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "bad-width-0",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "bad-width--1",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "bad-width-16385",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "fractional-width",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "namespace-prefixed",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "namespace-absent-repair",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.03
+    },
+    {
+      "name": "namespace-rebound-child",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "text-mixed-preservation",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6832128,
+      "samples": 1,
+      "seconds": 0.027
+    },
+    {
+      "name": "font-raster-fallback-notice",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6815744,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "xml-base-external-fragment",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "css-escaped-external-url",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "css-escaped-import",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "css-comment-obfuscation",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "xml-predefined-character-references",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 6569984,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "precision-off-spelling",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "precision-arc-flags",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "viewbox-height-derived",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "viewbox-width-derived",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "missing-dimensions-no-viewbox",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "decimal-tie-1.005",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "decimal-tie--1.005",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "decimal-tie-0.005",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.034
+    },
+    {
+      "name": "decimal-tie--0.005",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "decimal-tie-9.995",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "decimal-tie--9.995",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "decimal-tie-1.0049",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "decimal-tie--1.0049",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "physical-unit-in",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "physical-unit-cm",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "physical-unit-mm",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.029
+    },
+    {
+      "name": "physical-unit-pt",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "physical-unit-pc",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "physical-unit-px",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "namespace-wrong",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "namespace-explicit-empty",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "namespace-unbound-prefix",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "doctype-external",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "duplicate-expanded-attribute",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "css-media-rule",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.031
+    },
+    {
+      "name": "css-supports-rule",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "css-keyframes-rule",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "css-namespace-rule",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.032
+    },
+    {
+      "name": "css-nested-selector",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "filter-convolution-order-overflow",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    },
+    {
+      "name": "filter-octaves-overflow",
+      "exitCode": 0,
+      "stoppedReason": null,
+      "peakSampledRssBytes": 0,
+      "samples": 1,
+      "seconds": 0.033
+    }
+  ],
+  "policy": "One owned child at a time;10seconds/case,90seconds total,256MiB sampledRSS,8MiB stdout,64KiBstderr,64MiB aggregate artifacts,3GiB storage floor. Sampling is not a hard memory cap.",
+  "checkerExitCode": 0,
+  "status": "semantic-checks-passed-see-pending-claims",
+  "elapsedSeconds": 3.432
+}

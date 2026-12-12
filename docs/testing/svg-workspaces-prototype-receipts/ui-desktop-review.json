@@ -1,0 +1,161 @@
+{
+  "status": "reviewed-no-new-desktop-defects",
+  "scope": "Prototype component only; no app chrome/native export or keyboard acceptance",
+  "changesVerified": [
+    "No-result stage has neutral background and legible state text",
+    "Checkerboard subtle only with actual image",
+    "Custom-width editor has visible focused44pixel-equivalent desktop target"
+  ],
+  "images": [
+    {
+      "file": "desktop-dark-background-dark.png",
+      "sha256": "482255f86e3e747d29d1a5e595e534326299f77ac258268ad1e2595dd7cec166",
+      "review": "reused-byte-identical-first-review"
+    },
+    {
+      "file": "desktop-dark-cancelled.png",
+      "sha256": "1aa041564a4852903f3bb1312b0457faa4b71eca58c5ace046de17bccfabed9e",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-cancelling.png",
+      "sha256": "f61dc264a281b4fc64bb8f4493a4a9d78ba533d6725ee24c7cbfd462bd8dd55b",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-clear-confirmation.png",
+      "sha256": "d38cb642c9ce7c7459e2ed5f971f6fc232204b9f6e0e6f1aef427324de196f58",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-empty.png",
+      "sha256": "7e836c039ac59486dfecb6cfc4fecf1e508daf8b0b383545336f1374502409d3",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-inspector-ready.png",
+      "sha256": "7b5972dba8fa2ba29d00de9af821a5f803aaf6ad1b3eebc540bd2d8b01c400d3",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-invalid-xml.png",
+      "sha256": "d8b81ed4dcbe9d0efda02f1825d8a5f57dc46517277a6202c12fc94d9f86ed4c",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-optimization-controls.png",
+      "sha256": "65783ae1bd630c3f45ae6a97e82987b9249986c8d4dfda6d6bef97bbea75a48b",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-optimizer-code.png",
+      "sha256": "7c28d933c838a65f41562901c07e510f0dd5e0f8c5ba227b0a73d4e479f1ac1e",
+      "review": "reused-byte-identical-first-review"
+    },
+    {
+      "file": "desktop-dark-pending.png",
+      "sha256": "4e63d121fccae4dbf67481d28cc965dbc0aad2016ce5446c67524ed7ba05e36d",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-png-custom.png",
+      "sha256": "1a35ecf9a760064c0482c387f03fb248c1867882a051b6231731f21365535c33",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-png-ready.png",
+      "sha256": "5a151ca85b81f7b2aa7a8fa1a7017f1fa7ca97eb1bf23a5f0a870f7cb3b9dfb9",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-source-editor.png",
+      "sha256": "b6e0162856ad77b70beadc698316018d1888345d9e7d5c0db766f2738327ba28",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-stale.png",
+      "sha256": "d154cdc132d27491364be1df772e21f4e948a2f4d1b4a6bac53f9bfba924603e",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-dark-tools-ready.png",
+      "sha256": "b6e0162856ad77b70beadc698316018d1888345d9e7d5c0db766f2738327ba28",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-background-dark.png",
+      "sha256": "255aa23c5f1acd5ec6d6acd5f3a367ec5117c1250ef5896ca28da176e38c60ab",
+      "review": "reused-byte-identical-first-review"
+    },
+    {
+      "file": "desktop-light-cancelled.png",
+      "sha256": "64ab280ccb004c7293deca5b928d9433d54c3c634a8d3d4ab29151daa23fcc95",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-cancelling.png",
+      "sha256": "9436b4c44722df267b50b3b4e159dc7970b7d5a3e5746a5309a7b88b8bc3886e",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-clear-confirmation.png",
+      "sha256": "c54ae1fd553090ebd7645beecb686f055d281fee83e67578cab36a8c9ff8cc3a",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-empty.png",
+      "sha256": "23751ef4bdac47de5d36188200c7551839160e89598a424dff7cf060765b7e5b",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-inspector-ready.png",
+      "sha256": "fe078b4e869cfb2e03d9299d2d98ec03cb63653ef64b835c5be93030694d9683",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-invalid-xml.png",
+      "sha256": "060bf893caf48960e2f90d652da5be8cf97effbfa276a597ca5c7afc5bb5c8f3",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-optimization-controls.png",
+      "sha256": "2ccb0e25fa49aaf5200165820c982174d1d105695babb60139721b804f8dc013",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-optimizer-code.png",
+      "sha256": "3d9e5d02f5f4b865d9bc83f4702d852cec0fa4c9fd179bc5ea8507f9c70431dd",
+      "review": "reused-byte-identical-first-review"
+    },
+    {
+      "file": "desktop-light-pending.png",
+      "sha256": "abd5f45ec922bf753760b9775dc3948b07289f12f102635bfa6671a3ffc66b75",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-png-custom.png",
+      "sha256": "5458cbc7af07c9b47ecee6997691b79a09c97c962038671a5527fb85473ec312",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-png-ready.png",
+      "sha256": "f0fe1ec4aca853358841e404f46722475b9708b7eef24c6d7814495387d8d0e1",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-source-editor.png",
+      "sha256": "3a2b9e58e06132601ff6cb28ef709d0d48bd820f9c987c08330a0030afb19832",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-stale.png",
+      "sha256": "af845651842bda2b3a8fa74acd20d31458132c6e76767fb80b0958905c7bc0db",
+      "review": "individually-viewed-corrected-render"
+    },
+    {
+      "file": "desktop-light-tools-ready.png",
+      "sha256": "3a2b9e58e06132601ff6cb28ef709d0d48bd820f9c987c08330a0030afb19832",
+      "review": "individually-viewed-corrected-render"
+    }
+  ]
+}

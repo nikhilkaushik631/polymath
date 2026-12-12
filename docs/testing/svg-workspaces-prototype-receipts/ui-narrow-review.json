@@ -1,0 +1,244 @@
+{
+  "status": "reviewed_no_remaining_visible_blocker",
+  "scope": "Prototype component at125%; synthetic source/lifecycle and actual core previews. No full app or native OS clipboard/picker/save acceptance.",
+  "images": 30,
+  "individuallyViewedChanged": 26,
+  "exactHashReused": 4,
+  "resolvedFindings": [
+    "Neutral no-result status canvas; subtle checker only for real image.",
+    "Custom-width enable reveals/focuses full editor.",
+    "Source disclosure reveals actual bounded editor."
+  ],
+  "files": [
+    {
+      "file": "narrow-dark-background-dark.png",
+      "sha256": "4ac18ce9fd7bc4eb9fe33fc212c879c058b9299a95a992d5a08ef8819829715a",
+      "method": "exact-byte SHA256 reuse of individually reviewed first image",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false,
+      "reuse": {
+        "receipt": "../first/review-narrow.json",
+        "file": "narrow-dark-background-dark.png",
+        "sha256": "4ac18ce9fd7bc4eb9fe33fc212c879c058b9299a95a992d5a08ef8819829715a"
+      }
+    },
+    {
+      "file": "narrow-dark-cancelled.png",
+      "sha256": "e68c3f107ccbaac337aef4c4d3f4842161622b9c084f60561d00ed10e7512753",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-cancelling.png",
+      "sha256": "3775e55273f913cbb352cc9b0a87b4dc9580395467f019947ff63195c12faefe",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-clear-confirmation.png",
+      "sha256": "2107ad780f445d0e3de5a1ed180ea23c2b353c9d36dd29d4f61ae9d75e25470e",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Keep/Clear actions visible; existing preview and background controls retained and disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-empty.png",
+      "sha256": "735dab7601c254503be5caea08e4f8dd666e3a136f43a2a9fc380b5e6b1e61ec",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-inspector-ready.png",
+      "sha256": "f7ef6197ff4a9a43ab9e712a9f3fff78901e8b98b3bfa8e39638beee73dcc04d",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Byte/element metrics legible and primary export actions visible; remaining inspection rows below fold are not claimed in this screenshot.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-invalid-xml.png",
+      "sha256": "2523636cf8bc89838efd704ffe6928b3cd81eb4a6d2cdf58ae37fa1d3bc54d6d",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-optimization-controls.png",
+      "sha256": "0eed229bf2dbf2703239f32c1f3e9b5fe60e720420a4270d82352df2c32449bc",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "All seven toggles visible in scrolled state; precision lower in form separately covered by passing reachability test.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-optimizer-code.png",
+      "sha256": "ab4b8cd029998a5a61cc6f6cb7460f16234311fe710401ddbde2744ac8fd051a",
+      "method": "exact-byte SHA256 reuse of individually reviewed first image",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false,
+      "reuse": {
+        "receipt": "../first/review-narrow.json",
+        "file": "narrow-dark-optimizer-code.png",
+        "sha256": "ab4b8cd029998a5a61cc6f6cb7460f16234311fe710401ddbde2744ac8fd051a"
+      }
+    },
+    {
+      "file": "narrow-dark-pending.png",
+      "sha256": "0a606f5b869a30cdda4564c399729cc181ab09fe6e6817a88e83a8276512f47f",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-png-custom.png",
+      "sha256": "81bc41120a5a4043d04986bc8b08e3c79b3f3204a0e3263a352253242dfee72d",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "New Width editor is fully revealed, visibly focused and contains320; aspect/limit note visible. No editor clipping.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-png-ready.png",
+      "sha256": "91f430f26a1b211f2eec5ed81b8be065b76c9a3428ba5894b22514c0f65d4ea6",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "PNG export actions and five scale choices visible; custom field revealed separately in png-custom state.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-source-editor.png",
+      "sha256": "b1c3e83d119a1f4a0d2141c55b3345640e54018142b2e79e9bc68af7d610fce8",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Complete bounded source editor revealed, synthetic SVG readable, Close SVG accessible; lower settings continue naturally.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-stale.png",
+      "sha256": "5a0e9b23c9034e0d9d604e427566c0d8ee01f17d9d3355d8e4f6f59491f3523c",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-dark-tools-ready.png",
+      "sha256": "4009ef93095a4e13d3bf1d9d7533a63df183158532589c21840feedadd96479f",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-background-dark.png",
+      "sha256": "990b5ac9910e7bf97554a1fb3ebad461cb72226189997f278e735cf86f251686",
+      "method": "exact-byte SHA256 reuse of individually reviewed first image",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false,
+      "reuse": {
+        "receipt": "../first/review-narrow.json",
+        "file": "narrow-light-background-dark.png",
+        "sha256": "990b5ac9910e7bf97554a1fb3ebad461cb72226189997f278e735cf86f251686"
+      }
+    },
+    {
+      "file": "narrow-light-cancelled.png",
+      "sha256": "62e0a3858146f89de8e388657adfca945970725c9dd248935eb411fc791e7b17",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-cancelling.png",
+      "sha256": "dea8f95127fc375d623b09e15544e688d181fc58a5dc2ccb735a43bb31aa6389",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-clear-confirmation.png",
+      "sha256": "b7610edf2a868ab3a2b6e35b6cc9c7804814baec0c6e3b3e3d48b4feba41fe2e",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Keep/Clear actions visible; existing preview and background controls retained and disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-empty.png",
+      "sha256": "ddacc75cfedfcf9fd59e2a9b33966f8987da5eb9ce0dfbf0e1d26f479c563b43",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-inspector-ready.png",
+      "sha256": "51a36c9cf64ba2311a2c8e9bbca6c7b3695d08490a0c4e975e792374d89bc906",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Byte/element metrics legible and primary export actions visible; remaining inspection rows below fold are not claimed in this screenshot.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-invalid-xml.png",
+      "sha256": "7f7375490382ebe3aeb6ea0a0be62b5d77217580b3138a512c83af2629a4dc75",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-optimization-controls.png",
+      "sha256": "d74d16d510fb4d02b588967481862ef0e426388bd5b87da7ab9680ee598e623c",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "All seven toggles visible in scrolled state; precision lower in form separately covered by passing reachability test.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-optimizer-code.png",
+      "sha256": "85e946a7eeea58147392a5b849140cdec17d0500c173d58c92ad9340d7310649",
+      "method": "exact-byte SHA256 reuse of individually reviewed first image",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false,
+      "reuse": {
+        "receipt": "../first/review-narrow.json",
+        "file": "narrow-light-optimizer-code.png",
+        "sha256": "85e946a7eeea58147392a5b849140cdec17d0500c173d58c92ad9340d7310649"
+      }
+    },
+    {
+      "file": "narrow-light-pending.png",
+      "sha256": "841c1ca6b6ad46d808b7c238961231ec4957884187d278c2a09b8ae5936af0dc",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Neutral no-result canvas makes status readable; cancellation/retry state truthful and exports disabled.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-png-custom.png",
+      "sha256": "c025092b29be4f9d2762a14bd1c77649fbe04fed94abfa4f522ebff302d8fc3e",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "New Width editor is fully revealed, visibly focused and contains320; aspect/limit note visible. No editor clipping.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-png-ready.png",
+      "sha256": "d4e17be5ea62d968ec0d31e0a7bd0196c40a71b75e2102bcbb4c9fdd3c2a5484",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "PNG export actions and five scale choices visible; custom field revealed separately in png-custom state.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-source-editor.png",
+      "sha256": "ad98f10047f8fd1ccdaafe190c75f7ae803fc2d003fd9ba0ed47ada5ced94989",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Complete bounded source editor revealed, synthetic SVG readable, Close SVG accessible; lower settings continue naturally.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-stale.png",
+      "sha256": "74b00376b3d59de0bbb1ec289cf89104f3f859e03ce444620d5cf0ece2d1581e",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false
+    },
+    {
+      "file": "narrow-light-tools-ready.png",
+      "sha256": "9b5fa4d72a73bc2909f6874f082c17e6e11c8d612eba652733982c5618c68ce6",
+      "method": "individual full-resolution view_image inspection",
+      "finding": "Primary controls and relevant current/stale state remain legible; no visible horizontal overflow or overlapping actions.",
+      "blockingIssue": false
+    }
+  ]
+}

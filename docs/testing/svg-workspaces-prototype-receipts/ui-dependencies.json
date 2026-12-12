@@ -1,0 +1,17 @@
+{
+  "rootSha256": "c6d88fd47e266f85d01126270c7debdd3a5159a73eb43e6b85365449815f373a",
+  "probeSha256": "de0e17e377155732d15e9d736b6de23b86e22f0c09b49793c133470ce753fa40",
+  "addedPackages": [
+    [
+      "polymath-svg-tools-probe",
+      "0.1.0",
+      "local"
+    ],
+    [
+      "polymath-svg-workspace-ui-probe",
+      "0.0.0",
+      "local"
+    ]
+  ],
+  "addedRegistryPackages": []
+}

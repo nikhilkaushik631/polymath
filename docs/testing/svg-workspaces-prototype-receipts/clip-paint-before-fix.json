@@ -1,0 +1,31 @@
+{
+  "binarySha256": "1a351f784da667724eee9bbc6d8c5e139784f5615bdf9437f429d0ad8469c350",
+  "exitCode": 0,
+  "response": {
+    "cancelRequested": false,
+    "cleanup": {
+      "childPid": 82409,
+      "childReaped": true,
+      "elapsedMs": 13,
+      "memorySamples": 1,
+      "peakSampledRss": 704512,
+      "pidGone": true,
+      "terminalClass": "cyclic-reference"
+    },
+    "error": {
+      "class": "cyclic-reference",
+      "message": "Cyclic SVG references are unsupported."
+    },
+    "name": "clip-ignored-paint",
+    "ok": false,
+    "output": {
+      "bytes": 0,
+      "complete": false,
+      "completePrefix": true,
+      "prefixHex": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "overallDeadlineReached": false
+  },
+  "expected": "valid-red32pixels"
+}

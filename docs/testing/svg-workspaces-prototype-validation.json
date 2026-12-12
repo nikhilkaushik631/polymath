@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "status": "local-prototypes-not-registered",
+  "toolIds": [
+    "svg-tools",
+    "svg-inspector",
+    "svg-optimizer",
+    "svg-to-png"
+  ],
+  "counts": {
+    "sourceUtilities": 283,
+    "acceptedOf548": 202,
+    "addedByThisPrototype": 0
+  },
+  "checks": {
+    "coreUnitTestsPassed": 30,
+    "independentCasesPassed": 84,
+    "uiTestsPassed": 14,
+    "correctedComponentStatesReviewed": 60,
+    "workerUnitTestsPassed": 10,
+    "workerActualProcessTestsPassed": 2,
+    "workerVerificationCliTestsPassed": 4,
+    "hostileResourceCasesPassed": 19,
+    "hostileResourcePhasesPassed": 23,
+    "fullPngExportsIndependentlyDecoded": 4,
+    "retainedHrefAndClipCounterexamplesPassed": 3
+  },
+  "scope": [
+    "Original Rust artifact prototypes, not production application registration",
+    "UI component fixtures use actual core rendering with synthetic lifecycle states; native clipboard/file-picker and full app behavior are not verified",
+    "Worker tests cover binary identity, framing, partial-output discard, owned-process cancellation/deadline/sampled-RSS trigger cleanup, tiny preview/PNG and one nested-reference rejection",
+    "No new installer or APK built",
+    "Resource corpus passes 14 explicit guard rejections, five valid prepares and four fully decoded PNG exports including all 16 million pixels at the supported boundary; all 23 children reaped with PID gone",
+    "Sixty reviewed component captures precede the CSS/reference corrections; the unchanged UI passed its 14 focused tests again against the corrected core. Captures were not rerendered for those core-only changes.",
+    "Three exact before-fix requests were replayed: conflicting href attributes now follow pinned renderer precedence, real inherited paint cycle rejects, and valid inverse/clip-geometry cases match every expected opaque-red pixel"
+  ],
+  "pending": [
+    "Seven external-resource instrumentation claims; process restriction experiment unavailable before SVG execution",
+    "Production controller and worker dispatch integration",
+    "Native selected-file/clipboard/Save/Cancel/reopen/shutdown acceptance",
+    "Signed runtime and DMG release acceptance"
+  ],
+  "receipts": {
+    "core-tests": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/core-tests.json",
+      "sha256": "bc7049580822f6b84777317240db9f8c5aff6deb75ebf1dcb6d1c581b923cb8b"
+    },
+    "independent-cases": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/independent-cases.json",
+      "sha256": "18cca8c0019921bfccfce05f460ac280f2da667f86c2b022c348d323f17acf10"
+    },
+    "ui-tests": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/ui-tests.json",
+      "sha256": "f656980d0e45fa38742a16b6e3ee8ce7c4bd5c9628b87981fbf31f96d4ff2f8e"
+    },
+    "ui-captures": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/ui-captures.json",
+      "sha256": "b2e2fd88f231ccb61379101c4bec2e23608b06a9d5b54cb0df437538776e4574"
+    },
+    "ui-desktop-review": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/ui-desktop-review.json",
+      "sha256": "f6f6a3ee4dfbe3bb83083856432ec23b0bb0093d30743b491d8c56871cc02450"
+    },
+    "ui-narrow-review": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/ui-narrow-review.json",
+      "sha256": "c6d7080e767e29f831409fa6666a122eb6895ea96ec80447144338802be90b72"
+    },
+    "worker-tests": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/worker-tests.json",
+      "sha256": "f03e69ccaa1ca33c26f32c30cb4dba0f76ef85fa6e19539af2c8b06e20e40614"
+    },
+    "ui-dependencies": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/ui-dependencies.json",
+      "sha256": "27c6d308b74f61d2ed8b9a602a3ea676fba55c5fc5197e452bffc5f1d280a3b3"
+    },
+    "worker-dependencies": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/worker-dependencies.json",
+      "sha256": "e9d17905fb80a24f5a6e478cd6c379bac3d10bd2376f07201f7c24a8851cb2d5"
+    },
+    "restriction-unavailable": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/restriction-unavailable.json",
+      "sha256": "c6db5df5b4f044e6b190e753df5b18c26fa7c9ab522258fd19ea7495ea0eef86"
+    },
+    "core-test-log": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/core-tests.log.gz",
+      "sha256": "e6f0cc30415af02f884fb4c7b5abe8b787d79252248e52a70cefc0b612c15a47",
+      "uncompressedSha256": "7c910bc77949c9ebc9786889c0495cc9b2306c10881b24494b54dcc251254e6d"
+    },
+    "ui-test-log": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/ui-tests.log.gz",
+      "sha256": "a4e0c274ef4908d05434934781e3ca4bf0a60e92be86978f715b590af9aebd1d",
+      "uncompressedSha256": "d2ffd27e234d5413f0c2d0ad50a20352d6634887cfdf1aa686885cbd0026aeba"
+    },
+    "worker-test-log": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/worker-tests.log.gz",
+      "sha256": "3ffb2f249d5900fcb939ab6b3ba68751422307d774287761f4e6b3201b9cf284",
+      "uncompressedSha256": "014ecb28725845270a4a77fdd1410f3ceeb4829c3edb662a24df8660c4ee8abd"
+    },
+    "independent-runtime": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/independent-runtime.json",
+      "sha256": "be5761f54cd55c851e2678659e361f76f840a319e88b366169345a5c90af6adc"
+    },
+    "current-dependencies": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/current-dependencies.json",
+      "sha256": "73df3e7c9dbfa9f8d2a03d7334cf835c36b4be332be65ef2968ae63d6244aac1"
+    },
+    "hostile-resource-cases": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/hostile-resource-cases.json",
+      "sha256": "eaa7dfb766b3c8c8a49cb027a266a49faca8e856d933f0439d0c95f7147d795e"
+    },
+    "known-cycle-before-fix": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/known-cycle-before-fix.json",
+      "sha256": "cb7e6377d125c7f09142f23b4944c6c17b0ae595f333cf799986dfe0191efc1d"
+    },
+    "href-before-fix": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/href-before-fix.json",
+      "sha256": "d651cb3ec6f9caeb0cbef60bf33655c92b4fb9ec3a315fedadecf346256013db"
+    },
+    "clip-paint-before-fix": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/clip-paint-before-fix.json",
+      "sha256": "cdc88ddfb3450c5cab26dc03ac99d33987f8aa94509c13785c3fd6080b4ac851"
+    },
+    "href-clip-regressions": {
+      "path": "docs/testing/svg-workspaces-prototype-receipts/href-clip-regressions.json",
+      "sha256": "1611ced2387ce24a66433c7b86c831540ec9e3b7ec1c2186bb56f9b1e47da867"
+    }
+  },
+  "localSourceSnapshot": [
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/Cargo.lock",
+      "sha256": "099941b700410d4dc7663ff1259506dd6dc8852ba7a8dacdaa8d3601cb71227f"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/Cargo.toml",
+      "sha256": "6322aabcbfff034cc69819aacf59f270f575e3b9ad5caed044c0f15c1bbdc6ce"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/bin/verify.rs",
+      "sha256": "0ff01a5884191b7c385b638aeaff457a0d9a697a7d5f5b2b50acbfc3060d4ac5"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/css.rs",
+      "sha256": "da8ad40ff56fb4caa9b007ecd97ff3d5deca8b8574c2363badab149b457858f2"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/lib.rs",
+      "sha256": "9e6001e08915f89065cbcc9d4a46c63b9568dc57dd4bb5fc8274f5579599a674"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/numbers.rs",
+      "sha256": "d3f9788515232f161e6094e1a3b5fbda5f67bfe9b36875735109241c8436a3c6"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/references.rs",
+      "sha256": "5c394e28a79a9aa1266d5acbe1da625277cfba732220ba417b84b5a7e0a287ea"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/resources.rs",
+      "sha256": "79cdfeaec13528b63126193d417df8c3b8a462461dabaff97ab2038d896b0052"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/tests.rs",
+      "sha256": "226740ebfbd9e2e98ff36b8ddfe64b6dc4d457b992089f2ca401aa6548052591"
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/xml.rs",
+      "sha256": "b026e381ffad0cdb0ab5d5c87032ff6cadf96723c7ab4705ecb7d456b6e813f2"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/Cargo.lock",
+      "sha256": "97fc40f096b4644a348d883de7a4c233e17a274e59e6926345fd21094a3787c7"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/Cargo.toml",
+      "sha256": "071bbc3902c4bc1a8a2ca6996b1223c395bb848ee91b0d1749366fb5d6339480"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/bin/verify-host.rs",
+      "sha256": "1492531a16cb763e3b7a989fc8f3676450772413d4491b9e77b7226fdbc0d20b"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/lib.rs",
+      "sha256": "c1e06f11ef55b51ee85cc8746f2f9630130e6e4ce9b9c551d5226ea3977acfb9"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/main.rs",
+      "sha256": "8fdd8477c00c21444079f69512a6cec66fc7eb04364256b549c52a9b45f3ed6f"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/protocol.rs",
+      "sha256": "b6f846c3fe30f918003bc5238f56ab450519e45d63b18c776b52a38022d0853f"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/supervisor.rs",
+      "sha256": "58501593b26a3ba2bfb63491498d939c8077562523ab8fbd76cbc8d0894a3a59"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/tests.rs",
+      "sha256": "18f3b4bf62ccd672a2ed6e47793b8d7156175ca5fd32555aee6db5b19d9f4df5"
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/tests/owned_process.rs",
+      "sha256": "c305ab62e275425317469d90a974ed4406d286edd7dc66aaeb654a8ead6e3da3"
+    },
+    {
+      "path": "artifacts/next-svg-tools/ui-prototype/Cargo.lock",
+      "sha256": "c15bff58fc42f092c5dcc0d18165c2691160935c0c7038db7ae642d7b2dcefa7"
+    },
+    {
+      "path": "artifacts/next-svg-tools/ui-prototype/Cargo.toml",
+      "sha256": "272f42256efb12a1dd65dd9848a2f2897ddabcebc30ad01e4e4eb4f9252e9ccb"
+    },
+    {
+      "path": "artifacts/next-svg-tools/ui-prototype/adapter.rs",
+      "sha256": "3c4ed6a9d61e1f2541dec7eb0f7931c4d38154af9c7de71adfcef4dce865d8da"
+    },
+    {
+      "path": "artifacts/next-svg-tools/ui-prototype/lib.rs",
+      "sha256": "d5b4d2536b4f1d08694a12b02bd9c830144683b4a42e88e259f6b72439724c95"
+    },
+    {
+      "path": "artifacts/next-svg-tools/ui-prototype/model.rs",
+      "sha256": "23075925b5b3f021306910d706c4b5a569de4d699af83a7b0c973bd7f9799f2e"
+    },
+    {
+      "path": "artifacts/next-svg-tools/ui-prototype/tests.rs",
+      "sha256": "199fb894069cfabcfeed714ae5543d341a3a4ab86ac91cc1310809edf18c3d88"
+    },
+    {
+      "path": "artifacts/next-svg-tools/ui-prototype/workspace.rs",
+      "sha256": "e72dece47797b530e7b918b8fd744e660424eac44cb6b1e94f5318e7cc76a938"
+    }
+  ],
+  "limitations": [
+    "768MiB RSS monitoring is sampled, not a hard process memory limit; fast peaks may fall between samples.",
+    "No OS-level filesystem/network restriction was established; seven original external-I/O instrumentation claims remain pending.",
+    "Prototype sources remain local ignored artifacts; this documentation does not claim production integration or a shipped build."
+  ]
+}

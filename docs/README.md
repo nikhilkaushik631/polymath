@@ -1,6 +1,6 @@
 # Polymath guides
 
-There are two installed versions: **Polymath** (egui) at `/Applications/Polymath.app` and **Polymath GPUI** at `/Applications/Polymath GPUI.app`. These workspace guides describe egui unless stated otherwise; [GPUI migration status](GPUI_MIGRATION.md) tracks its remaining differences.
+The project maintains separate **Polymath** (egui) and **Polymath GPUI** editions. On this Mac, `/Applications/Polymath.app` is present; the GPUI bundle is currently absent. These workspace guides describe egui unless stated otherwise; [GPUI migration status](GPUI_MIGRATION.md) tracks its remaining differences.
 
 Each app combines the workspaces in one local macOS window. Home opens a workspace; the shared top bar returns to Home without closing the documents in other workspaces. **Open file** opens a read-only Reader tab first. Choose Edit to hand the original to its editor.
 
@@ -15,7 +15,9 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations; four new integrations in source with validation pending |
-| Utilities | [Utilities](UTILITIES.md) | 280 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| Utilities | [Utilities](UTILITIES.md) | 283 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| Generated images | [Generated assets](GENERATED_ASSETS.md) | CSS grain, background textures and placeholder images; native export acceptance pending |
+| SVG workspaces | [SVG development status](SVG_WORKSPACES.md) | Viewer, inspector, optimizer and PNG conversion prototypes; verification and remaining integration gates |
 | HTTP and cURL | [Request workspaces](REQUEST_WORKSPACES.md) | Shared request draft, explicit Send, source generation, response inspection and pending native acceptance |
 | File utilities | [File workspaces](FILE_WORKSPACES.md) | Streaming inspection, comparison, folder summaries, hex previews and ZIP creation |
 | Time workspaces | [Clocks, countdown and timing](TIME_WORKSPACES.md) | Time zones, relative dates, event countdown, retained Stopwatch/Timer/Pomodoro |

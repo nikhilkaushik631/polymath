@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "scope": "Compact summary of two historical SVG verification cache-compression passes; full inventories remain only in referenced artifacts. No new compression, deletion or build was performed by this documentation task.",
+  "method": "Enumerated idle generated .rlib/.rmeta files; one verified ditto --hfsCompression --noclone replacement at a time; content SHA-256, mode, modification time and cache path preserved.",
+  "passes": [
+    {
+      "receipt": "artifacts/next-svg-tools/verification/cache-compression-result.json",
+      "receiptSha256": "b539fc7461a5a170be8e698928c107d3943c725d745cbe3f77a0dba504ee7c88",
+      "inventory": "artifacts/next-svg-tools/verification/cache-compression-inventory.json",
+      "inventorySha256": "6bfbf8308ca8761317e5953f4ed581c3460b04f0ddaf17aec8ba2ea19222dc9f",
+      "createdUtc": "2026-12-12T11:27:33.244575+00:00",
+      "status": "passed",
+      "stopReason": "total-deadline",
+      "files": 592,
+      "allocatedBytesSaved": 1101422592,
+      "freeBeforeBytes": 5022838784,
+      "freeAfterBytes": 6119174144,
+      "allEntriesVerifiedNoOpenHandlesBeforeReplace": true
+    },
+    {
+      "receipt": "artifacts/next-svg-tools/verification/cache-compression-result-second.json",
+      "receiptSha256": "f9ec3e1067438c6b4c2b9c7a48f1434ece385bdf0a6d13d39ec21f0d90674e5b",
+      "inventory": "artifacts/next-svg-tools/verification/cache-compression-inventory-second.json",
+      "inventorySha256": "9044154fbe7cf557e0093b9c633ed86289479ebfc6e0baff14a54e07976af072",
+      "createdUtc": "2026-12-12T11:31:01.584076+00:00",
+      "status": "passed",
+      "stopReason": "total-deadline",
+      "files": 399,
+      "allocatedBytesSaved": 207720448,
+      "freeBeforeBytes": 6118055936,
+      "freeAfterBytes": 6322335744,
+      "allEntriesVerifiedNoOpenHandlesBeforeReplace": true
+    }
+  ],
+  "totalUniqueFiles": 991,
+  "totalAllocatedBytesSaved": 1309143040,
+  "totalAllocatedGiBSaved": 1.2192344665527344,
+  "finalRecordedFreeBytes": 6322335744,
+  "finalRecordedFreeGiB": 5.888134002685547,
+  "observedFreeDeltaBytes": 1299496960,
+  "freeDeltaCaveat": "Free-space delta differs from allocated savings because macOS swap and concurrent filesystem accounting can change. These are point-in-time receipts, not current free-space guarantees.",
+  "thresholds": {
+    "heavyRootBuildStartBytes": 6442450944,
+    "routineDevelopmentReserveBytes": 10737418240,
+    "runningEmergencyFloorBytes": 3221225472,
+    "finalMeasurementBelowHeavyRootStart": true,
+    "finalMeasurementBelowRoutineReserve": true
+  },
+  "preservation": {
+    "cacheEntriesDeleted": 0,
+    "cachePathsPreserved": true,
+    "currentSourcesAssetsModelsAppsInstallersPreserved": true,
+    "ssdTouched": false
+  },
+  "summaryValidation": "Recomputed both allocated-byte sums from all991 entries, verified no duplicate paths, verified both inventory hashes and all recorded no-open-handle flags. No file inventories duplicated here."
+}

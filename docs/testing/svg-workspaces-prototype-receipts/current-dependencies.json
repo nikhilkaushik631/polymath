@@ -1,0 +1,17 @@
+[
+  {
+    "family": "core",
+    "lockSha256": "099941b700410d4dc7663ff1259506dd6dc8852ba7a8dacdaa8d3601cb71227f",
+    "registryVersionsNotInRoot": []
+  },
+  {
+    "family": "worker",
+    "lockSha256": "97fc40f096b4644a348d883de7a4c233e17a274e59e6926345fd21094a3787c7",
+    "registryVersionsNotInRoot": []
+  },
+  {
+    "family": "ui",
+    "lockSha256": "c15bff58fc42f092c5dcc0d18165c2691160935c0c7038db7ae642d7b2dcefa7",
+    "registryVersionsNotInRoot": []
+  }
+]

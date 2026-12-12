@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "status": "process-restriction-gate-unavailable-on-current-profile",
+  "evidence": [
+    {
+      "filename": "cat-2026-12-12-164652.ips",
+      "sourceSha256": "520a3ee91defde642d39f423b0c967d3839ef469127140a9508a040007744db9",
+      "captureTime": "2026-12-12 16:46:51.6964 +0530",
+      "processName": "cat",
+      "executable": "/bin/cat",
+      "exceptionType": "EXC_CRASH",
+      "signal": "SIGABRT",
+      "termination": {
+        "namespace": "<0x23>",
+        "flags": 582,
+        "code": 2
+      },
+      "triggeredSymbols": [
+        "__abort_with_payload",
+        "abort_with_payload_wrapper_internal",
+        "abort_with_reason",
+        "ignition_halt",
+        "boot_boot",
+        "ignite",
+        "dyld4::CacheFinder::CacheFinder(dyld4::ProcessConfig::Process const&, dyld4::ProcessConfig::Logging const&, dyld4::SyscallDelegate&)",
+        "dyld4::ProcessConfig::DyldCache::DyldCache(dyld4::ProcessConfig::Process&, dyld4::ProcessConfig::Security const&, dyld4::ProcessConfig::Logging const&, dyld4::SyscallDelegate&, lsl::Allocator&, dyld4::ProcessConfig const&)",
+        "dyld4::ProcessConfig::ProcessConfig(dyld4::KernelArgs const*, dyld4::SyscallDelegate&, lsl::Allocator&)",
+        "dyld4::start(dyld4::KernelArgs*, void*, void*, unsigned long long)::$_1::operator()() const",
+        "start"
+      ],
+      "loadedImagePaths": [
+        "/bin/cat",
+        "/usr/lib/dyld"
+      ],
+      "correlation": "Executable and capture-time correlation with harness invocations; old harness did not persist child PID. Raw crash report and unrelated system identifiers are not copied."
+    },
+    {
+      "filename": "cat-2026-12-12-164950.ips",
+      "sourceSha256": "33e2402664e81a20327feeed791b856ec25b69c802353a516ef2a70caf265700",
+      "captureTime": "2026-12-12 16:49:50.3967 +0530",
+      "processName": "cat",
+      "executable": "/bin/cat",
+      "exceptionType": "EXC_CRASH",
+      "signal": "SIGABRT",
+      "termination": {
+        "namespace": "<0x23>",
+        "flags": 582,
+        "code": 2
+      },
+      "triggeredSymbols": [
+        "__abort_with_payload",
+        "abort_with_payload_wrapper_internal",
+        "abort_with_reason",
+        "ignition_halt",
+        "boot_boot",
+        "ignite",
+        "dyld4::CacheFinder::CacheFinder(dyld4::ProcessConfig::Process const&, dyld4::ProcessConfig::Logging const&, dyld4::SyscallDelegate&)",
+        "dyld4::ProcessConfig::DyldCache::DyldCache(dyld4::ProcessConfig::Process&, dyld4::ProcessConfig::Security const&, dyld4::ProcessConfig::Logging const&, dyld4::SyscallDelegate&, lsl::Allocator&, dyld4::ProcessConfig const&)",
+        "dyld4::ProcessConfig::ProcessConfig(dyld4::KernelArgs const*, dyld4::SyscallDelegate&, lsl::Allocator&)",
+        "dyld4::start(dyld4::KernelArgs*, void*, void*, unsigned long long)::$_1::operator()() const",
+        "start"
+      ],
+      "loadedImagePaths": [
+        "/bin/cat",
+        "/usr/lib/dyld"
+      ],
+      "correlation": "Executable and capture-time correlation with harness invocations; old harness did not persist child PID. Raw crash report and unrelated system identifiers are not copied."
+    }
+  ],
+  "failedReceipts": [
+    {
+      "path": "artifacts/next-svg-tools/verification/restricted-io/restricted-1elwyud4/report.json",
+      "sha256": "84d98ced314284518fdfa061b78e5d5d271079e071a251af77208f529804b0b0",
+      "status": "failed",
+      "error": "Read restriction not demonstrated",
+      "svgCasesRun": 0,
+      "mtimeUTC": "2026-12-12T11:16:51.635279+00:00"
+    },
+    {
+      "path": "artifacts/next-svg-tools/verification/restricted-io/restricted-ffqutwdf/report.json",
+      "sha256": "7036344d71ec6c661780f2376761f8ac7e378276a62f9e52252bf7c2a6d3c4e2",
+      "status": "failed",
+      "error": "Restricted process/stdin/stdout liveness not demonstrated",
+      "svgCasesRun": 0,
+      "mtimeUTC": "2026-12-12T11:19:50.357603+00:00"
+    }
+  ],
+  "finding": "Both correlated cat processes abort in dyld ignition/cache discovery before any cat application code. Latest durable receipt captures SIGABRT(-6),zero stdout/stderr and noSVG cases.",
+  "notEstablished": [
+    "Exact denied Mach service,syscall or filesystem path causing dyld abort",
+    "Successful activation of controls proving runtime policy restrictions",
+    "Any process-wide SVG external-I/O absence"
+  ],
+  "action": "Do not widen permissions or rerun unchanged. Retain as unavailable restriction gate; consider separately scoped renderer resolver callback counters after explicit source-freeze coordination.",
+  "sourcePolicyUnchanged": true,
+  "noNewRuntimeExecution": true
+}

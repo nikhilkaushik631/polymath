@@ -1,0 +1,722 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/verify-host",
+  "binarySha256": "dd4ca1e8529f90fcb382011c50090f1663f58b77d6fc50dbbe949b6024cfc358",
+  "fixtureSha256": "691b6a5cdc6c6c42658d9c8771000a1be662d0a29567048faf7ede5e662391f5",
+  "harnessSha256": "11b85af22dd0685e2635c40be619219a08cf74d40cf2b95d61ccf3fcc7d3820e",
+  "expectedCases": 19,
+  "expectedPhases": 23,
+  "phases": [
+    {
+      "name": "use-self-cycle-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "use-self-cycle-prepare",
+        "hostPid": 82856,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.124,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4194304,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42467328
+      },
+      "cleanup": {
+        "childPid": 82858,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 589824,
+        "pidGone": true,
+        "terminalClass": "cyclic-reference"
+      },
+      "responseSha256": "8ca1f790a87e068dc5f7e07a9f19c8c89f8b54c7cbdc376792fd5bcd77452c4c",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "cyclic-reference"
+      }
+    },
+    {
+      "name": "use-mutual-cycle-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "use-mutual-cycle-prepare",
+        "hostPid": 82862,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.132,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42467328
+      },
+      "cleanup": {
+        "childPid": 82864,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 704512,
+        "pidGone": true,
+        "terminalClass": "cyclic-reference"
+      },
+      "responseSha256": "c1cd07430ae2fa48cd2d3c063e543cbddda9d649b2a025f0db47676aedbb8fbc",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "cyclic-reference"
+      }
+    },
+    {
+      "name": "use-chain-over128-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "use-chain-over128-prepare",
+        "hostPid": 82868,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.136,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42467328
+      },
+      "cleanup": {
+        "childPid": 82870,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 573440,
+        "pidGone": true,
+        "terminalClass": "reference-limit"
+      },
+      "responseSha256": "abb6de3967dd64ae8f47ece7a7eb9ebe452b35999946d7c0d35d2812e2ba9c40",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "reference-limit"
+      }
+    },
+    {
+      "name": "use-doubling-over100k-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "use-doubling-over100k-prepare",
+        "hostPid": 82874,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.137,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42467328
+      },
+      "cleanup": {
+        "childPid": 82876,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 655360,
+        "pidGone": true,
+        "terminalClass": "reference-limit"
+      },
+      "responseSha256": "bf2d3e8a2ffa2f9d8d3a458fe3859bdbdb6e27c4763046d9c83732fe27fa9022",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "reference-limit"
+      }
+    },
+    {
+      "name": "source-depth129-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "source-depth129-prepare",
+        "hostPid": 82880,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.128,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4194304,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42516480
+      },
+      "cleanup": {
+        "childPid": 82882,
+        "childReaped": true,
+        "elapsedMs": 12,
+        "memorySamples": 1,
+        "peakSampledRss": 475136,
+        "pidGone": true,
+        "terminalClass": "depth-limit"
+      },
+      "responseSha256": "d04e1b6cde5e7423f1058e60d940c0f9baba00d1684506363f99e1fa736cf657",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "depth-limit"
+      }
+    },
+    {
+      "name": "pattern-presentation-cycle-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "pattern-presentation-cycle-prepare",
+        "hostPid": 82886,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.134,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42516480
+      },
+      "cleanup": {
+        "childPid": 82888,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 442368,
+        "pidGone": true,
+        "terminalClass": "cyclic-reference"
+      },
+      "responseSha256": "7ef6963c10c707f8346772f8d6611e9b3714be14dc89ba30a536dcc1e3b6aefe",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "cyclic-reference"
+      }
+    },
+    {
+      "name": "pattern-stylesheet-cycle-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "pattern-stylesheet-cycle-prepare",
+        "hostPid": 82892,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.138,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82894,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 475136,
+        "pidGone": true,
+        "terminalClass": "cyclic-reference"
+      },
+      "responseSha256": "de3d7391e0924e93c2cd17e97b3c4d8232ea8cc6b1222f61a90f16be083e1843",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "cyclic-reference"
+      }
+    },
+    {
+      "name": "pattern-transformed-huge-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "pattern-transformed-huge-prepare",
+        "hostPid": 82898,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.142,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82900,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 311296,
+        "pidGone": true,
+        "terminalClass": "surface-limit"
+      },
+      "responseSha256": "ad7073946449e8c837a43d1ff217868bd465b157d7cd21a5fd2e66e40cb0bbed",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "surface-limit"
+      }
+    },
+    {
+      "name": "filter-region-huge-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "filter-region-huge-prepare",
+        "hostPid": 82904,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.129,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4194304,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82906,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 622592,
+        "pidGone": true,
+        "terminalClass": "surface-limit"
+      },
+      "responseSha256": "ac0a7e6c52127b73b94213ddb6e4ca10dd27e7fbd51ba69b20c0bf633d2285b5",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "surface-limit"
+      }
+    },
+    {
+      "name": "filter-many-intermediates-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "filter-many-intermediates-prepare",
+        "hostPid": 82910,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.133,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82912,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 606208,
+        "pidGone": true,
+        "terminalClass": "surface-limit"
+      },
+      "responseSha256": "da760709f475616bca724ce62b2befb1edcea6f75d62a2d99d900889f6c59946",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "surface-limit"
+      }
+    },
+    {
+      "name": "convolution-work-over128m-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "convolution-work-over128m-prepare",
+        "hostPid": 82916,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.136,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82918,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 524288,
+        "pidGone": true,
+        "terminalClass": "filter-work-limit"
+      },
+      "responseSha256": "759f9b105b6115c61cbd9debeaa57d2762352e6ba0bd5768421579de65ff0235",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "filter-work-limit"
+      }
+    },
+    {
+      "name": "convolution-order-overflow-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "convolution-order-overflow-prepare",
+        "hostPid": 82922,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.136,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82924,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 655360,
+        "pidGone": true,
+        "terminalClass": "filter-limit"
+      },
+      "responseSha256": "ecc3274a4d3215810f46e6ec58f6a52c51e5ce790f37b270e02b5426d4f1be5b",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "filter-limit"
+      }
+    },
+    {
+      "name": "turbulence-octaves-overflow-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "turbulence-octaves-overflow-prepare",
+        "hostPid": 82928,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.13,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4194304,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82930,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 704512,
+        "pidGone": true,
+        "terminalClass": "filter-limit"
+      },
+      "responseSha256": "e33fbec006224a83d9b0f0cd331021b4d44809d854702ae2d4e117eb76fd919c",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "filter-limit"
+      }
+    },
+    {
+      "name": "morphology-radius-over128-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "morphology-radius-over128-prepare",
+        "hostPid": 82934,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.135,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82936,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 737280,
+        "pidGone": true,
+        "terminalClass": "filter-limit"
+      },
+      "responseSha256": "e9f5e4bf2a0850bcf2bd9c899d26421a14f86b49f7cdb79e9fa7af44c5ee91ef",
+      "status": "passed",
+      "evidence": {
+        "explicitReject": "filter-limit"
+      }
+    },
+    {
+      "name": "valid-shared-use-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "valid-shared-use-prepare",
+        "hostPid": 82940,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.137,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42565632
+      },
+      "cleanup": {
+        "childPid": 82942,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 671744,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "618ef5c026af710a502c47b5e1bd44722628b0ad5be97f06dc6c96e7ee327293",
+      "status": "passed",
+      "evidence": {
+        "independentRgbaDigest": true
+      }
+    },
+    {
+      "name": "valid-shared-use-png",
+      "operation": "png",
+      "process": {
+        "name": "valid-shared-use-png",
+        "hostPid": 82946,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.139,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 42598400
+      },
+      "cleanup": {
+        "childPid": 82948,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 491520,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "5e9bd0b4d188153b01bd5de8c827d0b9a575b7573841da5e1d7e7f20b0fa2304",
+      "status": "passed",
+      "evidence": {
+        "fullPngDecodedIndependently": true,
+        "allPixelsChecked": 32
+      }
+    },
+    {
+      "name": "valid-small-pattern-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "valid-small-pattern-prepare",
+        "hostPid": 82952,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.125,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4538368,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 44154880
+      },
+      "cleanup": {
+        "childPid": 82954,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 622592,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "2209678723874745ef00b24ac4609c24d1c3a96b16d43ab634d7cbd816dc46d2",
+      "status": "passed",
+      "evidence": {
+        "independentRgbaDigest": true
+      }
+    },
+    {
+      "name": "valid-small-pattern-png",
+      "operation": "png",
+      "process": {
+        "name": "valid-small-pattern-png",
+        "hostPid": 82958,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.132,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4538368,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 44154880
+      },
+      "cleanup": {
+        "childPid": 82960,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 458752,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "85985a0e8bdbddcabd0ab54099ed613806677c75ea6383f382c555f39cfc7f7e",
+      "status": "passed",
+      "evidence": {
+        "fullPngDecodedIndependently": true,
+        "allPixelsChecked": 32
+      }
+    },
+    {
+      "name": "valid-16m-pixel-boundary-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "valid-16m-pixel-boundary-prepare",
+        "hostPid": 82964,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.397,
+        "externalSampleCount": 6,
+        "peakSampledHostRss": 4751360,
+        "peakSampledWorkerRss": 11452416,
+        "parentObservedMaxRss": 44154880
+      },
+      "cleanup": {
+        "childPid": 82966,
+        "childReaped": true,
+        "elapsedMs": 326,
+        "memorySamples": 2,
+        "peakSampledRss": 11452416,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "2728d8dacbb02211b2d5eafdc3de9ef3a825654d6756cb16505b19c64cd2796f",
+      "status": "passed",
+      "evidence": {
+        "independentRgbaDigest": true
+      }
+    },
+    {
+      "name": "valid-16m-pixel-boundary-png",
+      "operation": "png",
+      "process": {
+        "name": "valid-16m-pixel-boundary-png",
+        "hostPid": 82975,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 1.538,
+        "externalSampleCount": 23,
+        "peakSampledHostRss": 4980736,
+        "peakSampledWorkerRss": 71958528,
+        "parentObservedMaxRss": 44351488
+      },
+      "cleanup": {
+        "childPid": 82977,
+        "childReaped": true,
+        "elapsedMs": 1425,
+        "memorySamples": 6,
+        "peakSampledRss": 71958528,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "42cbc4bca865b6a0cc37aa90f6cd90c396cb0fffbd69d1625c20c7c1eeb6e129",
+      "status": "passed",
+      "evidence": {
+        "fullPngDecodedIndependently": true,
+        "allPixelsChecked": 16000000
+      }
+    },
+    {
+      "name": "valid-skinny-max-edge-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "valid-skinny-max-edge-prepare",
+        "hostPid": 83009,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.125,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4538368,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 95961088
+      },
+      "cleanup": {
+        "childPid": 83011,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 507904,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "b9051a1afc072ad79b4263220664f3ddcf775fd20ffd49b56dbe8d0f9415feca",
+      "status": "passed",
+      "evidence": {
+        "independentRgbaDigest": true
+      }
+    },
+    {
+      "name": "valid-skinny-max-edge-png",
+      "operation": "png",
+      "process": {
+        "name": "valid-skinny-max-edge-png",
+        "hostPid": 83015,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.133,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 4538368,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 95961088
+      },
+      "cleanup": {
+        "childPid": 83017,
+        "childReaped": true,
+        "elapsedMs": 19,
+        "memorySamples": 1,
+        "peakSampledRss": 589824,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "b761477923cb31b44cd49fbc8590e4cf9f776de63a44a07ecd2b82b8df7d3457",
+      "status": "passed",
+      "evidence": {
+        "fullPngDecodedIndependently": true,
+        "allPixelsChecked": 16384
+      }
+    },
+    {
+      "name": "valid-recovery-final-prepare",
+      "operation": "prepare",
+      "process": {
+        "name": "valid-recovery-final-prepare",
+        "hostPid": 83021,
+        "exitCode": 0,
+        "signal": null,
+        "failure": null,
+        "elapsedSeconds": 0.136,
+        "externalSampleCount": 1,
+        "peakSampledHostRss": 0,
+        "peakSampledWorkerRss": 0,
+        "parentObservedMaxRss": 95977472
+      },
+      "cleanup": {
+        "childPid": 83023,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 573440,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "responseSha256": "1c13315f653997c4c7f1371dfba3388b5750be5227b715ff5adbe75089884342",
+      "status": "passed",
+      "evidence": {
+        "independentRgbaDigest": true
+      }
+    }
+  ],
+  "failures": [],
+  "limits": {
+    "totalSeconds": 180,
+    "sampledProcessRssBytes": 805306368,
+    "diskStartBytes": 3758096384,
+    "diskFloorBytes": 3221225472,
+    "artifactBytes": 16777216
+  },
+  "limitations": [
+    "RSS sampling is not a hard allocation cap; fast peaks may fall between samples.",
+    "Process restriction gate remains unavailable; this test is resource/termination evidence, not a network/filesystem sandbox.",
+    "OS parent ru_maxrss is recorded separately; independent PNG decoding is local to this synthetic test parent.",
+    "No GUI, application registration, native file panels, imported user document or external endpoint is exercised."
+  ],
+  "completedPhases": 23,
+  "parentObservedMaxRss": 95977472
+}

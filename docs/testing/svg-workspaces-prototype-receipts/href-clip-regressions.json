@@ -1,0 +1,148 @@
+{
+  "binarySha256": "dd4ca1e8529f90fcb382011c50090f1663f58b77d6fc50dbbe949b6024cfc358",
+  "requestSha256": "e26281164c9e079020adbd15236e08b916914703e75bf9933e47b75f1d33d57e",
+  "exitCode": 0,
+  "responses": [
+    {
+      "cancelRequested": false,
+      "cleanup": {
+        "childPid": 82641,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 835584,
+        "pidGone": true,
+        "terminalClass": "cyclic-reference"
+      },
+      "error": {
+        "class": "cyclic-reference",
+        "message": "Cyclic SVG references are unsupported."
+      },
+      "name": "xlink-priority-cycle",
+      "ok": false,
+      "output": {
+        "bytes": 0,
+        "complete": false,
+        "completePrefix": true,
+        "prefixHex": null,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "overallDeadlineReached": false
+    },
+    {
+      "cancelRequested": false,
+      "cleanup": {
+        "childPid": 82644,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 393216,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "metadata": {
+        "bodyHeight": 8,
+        "bodyKind": "rgba",
+        "bodyWidth": 8,
+        "diagnostics": [
+          "PNG uses the same sanitized SVG scene. Preview background choices do not change exported transparency."
+        ],
+        "dimensions": {
+          "intrinsicHeight": 8.0,
+          "intrinsicWidth": 8.0,
+          "pngHeight": 16,
+          "pngWidth": 16
+        },
+        "inspection": {
+          "elementCounts": {
+            "defs": 1,
+            "pattern": 1,
+            "rect": 3,
+            "svg": 1,
+            "use": 1
+          },
+          "embeddedImageBytes": 0,
+          "optimizedBytes": 387,
+          "optimizedElements": 7,
+          "originalElements": 7,
+          "pathOperations": 0,
+          "sourceBytes": 387
+        },
+        "svgSha256": "d7569e212c24485bf25b6d5c1fe2c579db33330db87e215891087258dfa98010",
+        "ticket": {
+          "generation": 2,
+          "instance": 1,
+          "revision": 2
+        }
+      },
+      "name": "xlink-priority-valid",
+      "ok": true,
+      "output": {
+        "bytes": 256,
+        "complete": true,
+        "completePrefix": true,
+        "prefixHex": "ff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ff",
+        "sha256": "0d1b5807a072040df4aab5871837e4296ddafc56a83226a1d098e6e86961c001"
+      },
+      "overallDeadlineReached": false
+    },
+    {
+      "cancelRequested": false,
+      "cleanup": {
+        "childPid": 82647,
+        "childReaped": true,
+        "elapsedMs": 13,
+        "memorySamples": 1,
+        "peakSampledRss": 393216,
+        "pidGone": true,
+        "terminalClass": null
+      },
+      "metadata": {
+        "bodyHeight": 4,
+        "bodyKind": "rgba",
+        "bodyWidth": 8,
+        "diagnostics": [
+          "PNG uses the same sanitized SVG scene. Preview background choices do not change exported transparency."
+        ],
+        "dimensions": {
+          "intrinsicHeight": 4.0,
+          "intrinsicWidth": 8.0,
+          "pngHeight": 8,
+          "pngWidth": 16
+        },
+        "inspection": {
+          "elementCounts": {
+            "clipPath": 1,
+            "defs": 1,
+            "pattern": 1,
+            "rect": 3,
+            "svg": 1
+          },
+          "embeddedImageBytes": 0,
+          "optimizedBytes": 330,
+          "optimizedElements": 7,
+          "originalElements": 7,
+          "pathOperations": 0,
+          "sourceBytes": 330
+        },
+        "svgSha256": "73c3389dd32ddfe0c79fa0706e3eddc095baff8537f4b60c89f6541166880385",
+        "ticket": {
+          "generation": 3,
+          "instance": 1,
+          "revision": 3
+        }
+      },
+      "name": "clip-ignored-paint",
+      "ok": true,
+      "output": {
+        "bytes": 128,
+        "complete": true,
+        "completePrefix": true,
+        "prefixHex": "ff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ff",
+        "sha256": "cfd2edd7f0273dde1ccdf312c8d871310aaab98ed8aa00c5f3a671ef314b74bf"
+      },
+      "overallDeadlineReached": false
+    }
+  ],
+  "status": "passed"
+}

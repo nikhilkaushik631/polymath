@@ -2,7 +2,42 @@
 
 Last updated: 12 December 2026.
 
-## Current request-tool validation
+## Latest SVG verification: lossless cache compression
+
+Two bounded compression passes preserved **991 distinct generated `.rlib`/`.rmeta`
+files** in the shared Reader cache. They used verified `--hfsCompression --noclone`
+copies, preserving exact content hashes, modes, modification times and cache
+paths. Each enumerated file had no open handle before replacement. Both passes
+stopped at their time limits; their completed compression operations passed.
+**No cache entry was deleted.** Current sources, assets, models, candidate and
+installed applications, delivered packages and SSD contents were preserved.
+
+| Pass | Files | Measured allocated bytes saved | Free bytes afterward |
+|---|---:|---:|---:|
+| First | 592 | 1,101,422,592 | 6,119,174,144 |
+| Second | 399 | 207,720,448 | 6,322,335,744 |
+| Total | **991** | **1,309,143,040 (1.22 GiB)** | — |
+
+The final recorded free space was **6,322,335,744 bytes (5.89 GiB)**. This remains
+below both the **6 GiB heavy root-build starting threshold** and the **10 GiB
+routine-development reserve**. It does not authorize another large build.
+Recheck disk space and active cache users first; retain one compiler and the
+3 GiB emergency running floor. These thresholds are guards, not hard quotas.
+
+The observed free-space increase across the two passes was 1,299,496,960 bytes,
+which differs from the exact allocated savings because macOS swap and other
+filesystem activity also affect free space. Do not add the historical savings
+below to a claim about current free space.
+
+The [compact summary receipt](testing/svg-cache-compression-summary.json) records
+both source-receipt and inventory hashes, recomputed savings, distinct-file count
+and thresholds. Full inventories remain in
+`artifacts/next-svg-tools/verification/cache-compression-result.json` and
+`artifacts/next-svg-tools/verification/cache-compression-result-second.json`;
+they are not duplicated in documentation. This is storage-preservation evidence,
+not a successful build or test receipt.
+
+## Historical request-tool validation
 
 The HTTP workspace test link reached the 3 GiB emergency reserve and its owned
 Cargo process group was stopped. The linker still completed a valid test
@@ -40,8 +75,8 @@ Cargo target remains `../../reader/target` from the combined checkout, which is:
 ```
 
 It is now a real local directory. Only the disconnected SSD's dangling symlink
-was removed; no SSD files were deleted or copied. This starts a fresh cache, so
-the first validation rebuilds dependencies. Source code, documents, installed
+was removed; no SSD files were deleted or copied. That migration started a fresh
+cache and its first validation rebuilt dependencies; subsequent work reuses it. Source code, documents, installed
 applications and global Cargo settings were not moved or changed.
 
 The combined checkout's `.cargo/config.toml` sets one build job and disables
@@ -92,7 +127,7 @@ separates those budgets. A read-only check at 02:26 IST on 11 December observed
 9,383,075,840 bytes (8.74 GiB) free and no Cargo/rustc/shared-target process; this
 remains below the routine 10 GiB reserve and is not a future-space guarantee.
 
-## Latest validation cleanup
+## Historical validation cleanup
 
 A second reviewed cleanup on 10 December removed **4,740,459,780 logical bytes**:
 1,002 completed test-only libraries/metadata/executables, plus three libraries
