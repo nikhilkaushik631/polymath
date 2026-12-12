@@ -10172,6 +10172,8 @@ dependencies = [
  "polymath-pocket-voice",
  "polymath-request-host",
  "polymath-request-tools",
+ "polymath-svg-host",
+ "polymath-svg-tools",
  "quick-xml 0.38.4",
  "resvg 0.45.1",
  "rfd",
@@ -10324,6 +10326,33 @@ dependencies = [
  "serde",
  "serde_json",
  "url",
+]
+
+[[package]]
+name = "polymath-svg-host"
+version = "0.1.0"
+dependencies = [
+ "polymath-svg-tools",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "polymath-svg-tools"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "cssparser",
+ "image",
+ "quick-xml 0.38.4",
+ "resvg 0.45.1",
+ "roxmltree 0.20.0",
+ "serde",
+ "serde_json",
+ "simplecss",
+ "svgtypes 0.15.3",
+ "ttf-parser",
 ]
 
 [[package]]

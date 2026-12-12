@@ -32,6 +32,7 @@ mod social;
 mod sql_sources;
 mod statistics;
 mod structured_formatters;
+mod svg;
 mod text;
 mod text_codecs;
 mod text_extra;
@@ -43,6 +44,7 @@ mod yaml_sources;
 
 /// Bounded data-only file automation; native files use the streaming crate API.
 pub use polymath_file_tools::run_inline as file_run_inline;
+pub use svg::{is_tool as is_svg_tool, validate_source as validate_svg_source};
 pub use time_workspaces::time_run_request;
 
 pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
@@ -182,6 +184,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(file_workspaces::TOOLS)
         .chain(request_workspaces::TOOLS)
         .chain(asset_workspaces::TOOLS)
+        .chain(svg::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -215,7 +218,9 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
             return Err(format!("Choose a valid value for {}.", field.label));
         }
     }
-    let result = if text::TOOLS.iter().any(|t| t.id == id) {
+    let result = if svg::is_tool(id) {
+        svg::run(id, input, params)
+    } else if text::TOOLS.iter().any(|t| t.id == id) {
         text::run(id, input, params)
     } else if data::TOOLS.iter().any(|t| t.id == id) {
         data::run(id, input, params)

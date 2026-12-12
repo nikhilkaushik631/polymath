@@ -1,0 +1,33 @@
+{
+  "createdUtc": "2026-12-12T12:03:57.133712+00:00",
+  "images": [
+    {
+      "path": "artifacts/next-svg-tools/verification/production-component-four/desktop-dark-production-svg-ready.png",
+      "sha256": "8a8baaf7c6cf5309a20f86db1d5670869e4a477386d756ad9403802df7b21baf",
+      "review": "passed",
+      "scope": "Ready state of actual production leaf at125% scale; title/action labels readable, primary save visible, preview and transparency distinguishable, no horizontal clipping. Narrow source/settings intentionally below initial fold in scrollable body."
+    },
+    {
+      "path": "artifacts/next-svg-tools/verification/production-component-four/desktop-light-production-svg-ready.png",
+      "sha256": "bcbae8f2d77a7f439cb4e995a9200d27b83cdbefaa5bb5bd65e850120fabe269",
+      "review": "passed",
+      "scope": "Ready state of actual production leaf at125% scale; title/action labels readable, primary save visible, preview and transparency distinguishable, no horizontal clipping. Narrow source/settings intentionally below initial fold in scrollable body."
+    },
+    {
+      "path": "artifacts/next-svg-tools/verification/production-component-four/narrow-dark-production-svg-ready.png",
+      "sha256": "d1f6838ff26a32996201aec8654c0c4b3310b2312ee00d1e382ab432d8cf3ecb",
+      "review": "passed",
+      "scope": "Ready state of actual production leaf at125% scale; title/action labels readable, primary save visible, preview and transparency distinguishable, no horizontal clipping. Narrow source/settings intentionally below initial fold in scrollable body."
+    },
+    {
+      "path": "artifacts/next-svg-tools/verification/production-component-four/narrow-light-production-svg-ready.png",
+      "sha256": "defe7013a8d47a481a2d11cc7e9673f28932db672b4447ea7315861c95d6bac8",
+      "review": "passed",
+      "scope": "Ready state of actual production leaf at125% scale; title/action labels readable, primary save visible, preview and transparency distinguishable, no horizontal clipping. Narrow source/settings intentionally below initial fold in scrollable body."
+    }
+  ],
+  "limitations": [
+    "Only four ready-state leaf captures; no whole-app chrome or native OS input.",
+    "Other control states covered by component behavior tests and historical prototype captures, not a new production60-image review."
+  ]
+}

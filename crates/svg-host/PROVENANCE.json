@@ -1,0 +1,142 @@
+{
+  "source": "Original Polymath implementation",
+  "prototype": "artifacts/next-svg-tools/worker-prototype",
+  "promotion": "source only; production gates pending",
+  "preservedPrototypeFiles": [
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/Cargo.toml",
+      "sha256": "071bbc3902c4bc1a8a2ca6996b1223c395bb848ee91b0d1749366fb5d6339480",
+      "bytes": 330
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/INTEGRATION.md",
+      "sha256": "1f322e9d24bed499e3f14b6a67df698a9ac118834020c0538b415cf1e3ff4ea2",
+      "bytes": 11858
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/bin/verify-host.rs",
+      "sha256": "1492531a16cb763e3b7a989fc8f3676450772413d4491b9e77b7226fdbc0d20b",
+      "bytes": 11968
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/lib.rs",
+      "sha256": "c1e06f11ef55b51ee85cc8746f2f9630130e6e4ce9b9c551d5226ea3977acfb9",
+      "bytes": 3256
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/main.rs",
+      "sha256": "8fdd8477c00c21444079f69512a6cec66fc7eb04364256b549c52a9b45f3ed6f",
+      "bytes": 326
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/protocol.rs",
+      "sha256": "b6f846c3fe30f918003bc5238f56ab450519e45d63b18c776b52a38022d0853f",
+      "bytes": 15113
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/supervisor.rs",
+      "sha256": "58501593b26a3ba2bfb63491498d939c8077562523ab8fbd76cbc8d0894a3a59",
+      "bytes": 17302
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/src/tests.rs",
+      "sha256": "18f3b4bf62ccd672a2ed6e47793b8d7156175ca5fd32555aee6db5b19d9f4df5",
+      "bytes": 5456
+    },
+    {
+      "path": "artifacts/next-svg-tools/worker-prototype/tests/owned_process.rs",
+      "sha256": "c305ab62e275425317469d90a974ed4406d286edd7dc66aaeb654a8ead6e3da3",
+      "bytes": 3370
+    }
+  ],
+  "productionChanges": [
+    "package/import/verification binary names",
+    "strict typed Inspection DTO and bounds",
+    "distinct data-only preview and PNG constructors",
+    "shared cancelable one-child process permit with 65-second wait bound",
+    "focused promotion regressions; production tests pending"
+  ],
+  "productionFiles": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "1b66e1bf4a7b2c8042cc69df6d5de379dc34d8593538a6fbb6086fcf82571a63",
+      "bytes": 374
+    },
+    {
+      "path": "INTEGRATION.md",
+      "sha256": "7da6da3a917ab843341495f5c731c2d92935fb7270657d1b98cb47e9582e7c0e",
+      "bytes": 7125
+    },
+    {
+      "path": "LICENSE-APACHE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "bytes": 10174
+    },
+    {
+      "path": "LICENSE-MIT",
+      "sha256": "3ae056c0a00784806ade9cc7be0cd7675b4f3df208531b74e7c0a62515751daf",
+      "bytes": 1199
+    },
+    {
+      "path": "README.md",
+      "sha256": "2dffdb48e65b0fc81cafad61b986c5ffb7c03d8e2975cc20f6856ff39ce3568d",
+      "bytes": 658
+    },
+    {
+      "path": "src/bin/verify-host.rs",
+      "sha256": "02b91aa41ca074032b571c82363d11969137cedd1c22100c2609d907a3329a70",
+      "bytes": 11952
+    },
+    {
+      "path": "src/compute.rs",
+      "sha256": "1d4b1bda904dbb28a42ae4065a830c6a908db9d304388a321044983f012c8d07",
+      "bytes": 6656
+    },
+    {
+      "path": "src/inspection.rs",
+      "sha256": "a58eb83cf34c175de59543bbe96ae25386d4df71e7e4bb98b406ea74d1ec2036",
+      "bytes": 6593
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "02d3d552b7f72f2159112b43a3b064df4c269e7e096b7e71e83cf715a952282c",
+      "bytes": 3323
+    },
+    {
+      "path": "src/main.rs",
+      "sha256": "f903b7fb9fde67faf36a940fe9f337c5ffcd7770ecd8b87bd9aa67deaf3218bb",
+      "bytes": 306
+    },
+    {
+      "path": "src/permit.rs",
+      "sha256": "3d5e874738882e88a8c92f20c90b7eabafc5c3a3edb41aa58da4020f03ab5aa0",
+      "bytes": 3512
+    },
+    {
+      "path": "src/protocol.rs",
+      "sha256": "8d8036f1d1d9fba0c4789a518c7fb68eddc2a4658b61bb016d33fe774cb2ae8c",
+      "bytes": 15374
+    },
+    {
+      "path": "src/supervisor.rs",
+      "sha256": "799c4e6190e12a942fa4daf6ca5cec28e181ddfa4506227bcc141f833fd64f85",
+      "bytes": 18609
+    },
+    {
+      "path": "src/tests.rs",
+      "sha256": "aabecd3d8997bdf12296acd992eaae167b39dc2ac523d3d4a3ff35e8514d34ca",
+      "bytes": 6425
+    },
+    {
+      "path": "tests/owned_process.rs",
+      "sha256": "dea88c38f32013d0c978c184e1b3b57f653a50ff83f4d2b9113ef158b31bc21c",
+      "bytes": 4604
+    }
+  ],
+  "staticValidation": {
+    "rustfmtCheck": "passed",
+    "manifestParse": "passed",
+    "noNestedWorkspaceOrLock": true,
+    "cargoRun": false
+  }
+}

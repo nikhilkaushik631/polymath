@@ -1,0 +1,23 @@
+{
+  "command": [
+    "env",
+    "POLYMATH_SVG_CAPTURE_DIR=/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-svg-tools/verification/production-component-four",
+    "cargo",
+    "test",
+    "--offline",
+    "--locked",
+    "--manifest-path",
+    "artifacts/next-svg-tools/production-host-probe/Cargo.toml",
+    "--lib",
+    "svg_tools::component_tests::capture_production_svg_four_profiles",
+    "--",
+    "--exact",
+    "--ignored",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 2.517,
+  "freeBefore": 5720440832,
+  "freeAfter": 5719158784
+}

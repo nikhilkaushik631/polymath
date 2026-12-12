@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "executionScope": "isolated-desktop-host",
+  "status": "independent host expectations; execution pending",
+  "scope": "Four SVG host routes. These cases must never invoke in-process local-tools rendering. PNG output is bounded automation data, not a native save.",
+  "provenance": {
+    "method": "Original literal XML, elementary dimensions, UTF-8 source byte lengths and Python base64 of literal RGBA pixels. No implementation output was used. PNG compressed bytes are deliberately not golden; decode independently and compare all pixels.",
+    "existingIndependentSources": [
+      {
+        "path": "artifacts/next-svg-tools/native-fixtures-proposal.json",
+        "sha256": "5ef725134f0ed0ed6ae4818cf1f565486e1c62bb8daaa2056932c26147b8456d"
+      },
+      {
+        "path": "artifacts/next-svg-tools/fixtures/boundaries.json",
+        "sha256": "4176960341fc0eddd3a98be2df83b3e340f2e6ae70ce1524acfd36be7f91ffd7"
+      },
+      {
+        "path": "artifacts/next-svg-tools/fixtures/unsupported.json",
+        "sha256": "6916e702324cd4d37b5a269a1121a2ce2dfa1e6e447f88eed8a445979a0fdf92"
+      }
+    ],
+    "originalFixturesUnmodified": true
+  },
+  "cases": [
+    {
+      "name": "viewer-solid-red",
+      "id": "svg-tools",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><rect width=\"8\" height=\"4\" fill=\"red\"/></svg>",
+      "parameters": {
+        "options": "{}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 106,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "/wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8=",
+          "/inspection/elementCounts": {
+            "svg": 1,
+            "rect": 1
+          },
+          "/inspection/pathOperations": 0
+        }
+      },
+      "svgAssertions": {
+        "rootAttributes": {
+          "width": "8",
+          "height": "4"
+        },
+        "elementCounts": {
+          "svg": 1,
+          "rect": 1
+        }
+      }
+    },
+    {
+      "name": "inspector-path-operations",
+      "id": "svg-inspector",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><path d=\"M0 0L8 0L8 4Z\"/></svg>",
+      "parameters": {
+        "options": "{}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 92,
+          "/inspection/embeddedImageBytes": 0,
+          "/inspection/originalElements": 2,
+          "/inspection/optimizedElements": 2,
+          "/inspection/elementCounts": {
+            "svg": 1,
+            "path": 1
+          },
+          "/inspection/pathOperations": 4
+        }
+      }
+    },
+    {
+      "name": "optimizer-default-cleanup",
+      "id": "svg-optimizer",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><!-- marker --><metadata>original</metadata><g/><rect width=\"8\" height=\"4\" fill=\"red\"/></svg>",
+      "parameters": {
+        "options": "{}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 154,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "/wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8=",
+          "/inspection/originalElements": 4,
+          "/inspection/optimizedElements": 2
+        }
+      },
+      "svgAssertions": {
+        "elementCounts": {
+          "svg": 1,
+          "rect": 1
+        },
+        "comments": []
+      }
+    },
+    {
+      "name": "png-default-double-scale",
+      "id": "svg-to-png",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><rect width=\"8\" height=\"4\" fill=\"red\"/></svg>",
+      "parameters": {
+        "options": "{}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 106,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "/wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8=",
+          "/png/width": 16,
+          "/png/height": 8
+        }
+      },
+      "pngAssertions": {
+        "width": 16,
+        "height": 8,
+        "uniformRgba": [
+          255,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    {
+      "name": "viewer-preview-downsample",
+      "id": "svg-tools",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"8\"><rect width=\"16\" height=\"8\" fill=\"#123456\"/></svg>",
+      "parameters": {
+        "options": "{}",
+        "preview_edge": "4"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 16,
+          "/dimensions/intrinsicHeight": 8,
+          "/dimensions/pngWidth": 32,
+          "/dimensions/pngHeight": 16,
+          "/preview/width": 4,
+          "/preview/height": 2,
+          "/inspection/sourceBytes": 112,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8="
+        }
+      }
+    },
+    {
+      "name": "viewer-transparent-artwork",
+      "id": "svg-tools",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"></svg>",
+      "parameters": {
+        "options": "{\"previewBackground\":\"Dark\"}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 67,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "/inspection/elementCounts": {
+            "svg": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "inspector-preserved-empty-groups",
+      "id": "svg-inspector",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><g/><g id=\"keep\"><g/></g></svg>",
+      "parameters": {
+        "options": "{\"removeEmptyGroups\":false}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 92,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "/inspection/originalElements": 4,
+          "/inspection/optimizedElements": 4,
+          "/inspection/elementCounts": {
+            "svg": 1,
+            "g": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "inspector-physical-inch-dimensions",
+      "id": "svg-inspector",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1in\" height=\"0.5in\"><rect width=\"96\" height=\"48\" fill=\"red\"/></svg>",
+      "parameters": {
+        "options": "{}",
+        "preview_edge": "4"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 96,
+          "/dimensions/intrinsicHeight": 48,
+          "/dimensions/pngWidth": 192,
+          "/dimensions/pngHeight": 96,
+          "/preview/width": 4,
+          "/preview/height": 2,
+          "/inspection/sourceBytes": 114,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "/wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP8="
+        }
+      }
+    },
+    {
+      "name": "optimizer-preserve-toggled-content",
+      "id": "svg-optimizer",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><!-- keep --><metadata>original</metadata><title>Title</title><desc>Description</desc><g/></svg>",
+      "parameters": {
+        "options": "{\"removeComments\":false,\"removeMetadata\":false,\"removeTitleDesc\":false,\"removeEmptyGroups\":false,\"collapseWhitespace\":false,\"removeEditorData\":false}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 157,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        }
+      },
+      "svgAssertions": {
+        "elementCounts": {
+          "svg": 1,
+          "metadata": 1,
+          "title": 1,
+          "desc": 1,
+          "g": 1
+        },
+        "comments": [
+          " keep "
+        ],
+        "elementTexts": {
+          "metadata": [
+            "original"
+          ],
+          "title": [
+            "Title"
+          ],
+          "desc": [
+            "Description"
+          ]
+        }
+      }
+    },
+    {
+      "name": "optimizer-text-and-attribute-preservation",
+      "id": "svg-optimizer",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><text x=\"1.25\" data-label=\"1.25\"> A  B </text></svg>",
+      "parameters": {
+        "options": "{\"precision\":\"1\",\"collapseWhitespace\":true}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 16,
+          "/dimensions/pngHeight": 8,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 113,
+          "/inspection/embeddedImageBytes": 0
+        }
+      },
+      "svgAssertions": {
+        "elementTexts": {
+          "text": [
+            " A  B "
+          ]
+        },
+        "attributesByTag": {
+          "text": [
+            {
+              "x": "1.3",
+              "data-label": "1.25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "png-custom-width-overrides-scale",
+      "id": "svg-to-png",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"><rect width=\"8\" height=\"4\" fill=\"#123456\"/></svg>",
+      "parameters": {
+        "options": "{\"scale\":8,\"customWidth\":12}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 12,
+          "/dimensions/pngHeight": 6,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 110,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8SNFb/EjRW/xI0Vv8=",
+          "/png/width": 12,
+          "/png/height": 6
+        }
+      },
+      "pngAssertions": {
+        "width": 12,
+        "height": 6,
+        "uniformRgba": [
+          18,
+          52,
+          86,
+          255
+        ]
+      }
+    },
+    {
+      "name": "png-transparent-not-preview-matte",
+      "id": "svg-to-png",
+      "input": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"4\"></svg>",
+      "parameters": {
+        "options": "{\"scale\":1,\"previewBackground\":\"Light\"}",
+        "preview_edge": "128"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/dimensions/intrinsicWidth": 8,
+          "/dimensions/intrinsicHeight": 4,
+          "/dimensions/pngWidth": 8,
+          "/dimensions/pngHeight": 4,
+          "/preview/width": 8,
+          "/preview/height": 4,
+          "/inspection/sourceBytes": 67,
+          "/inspection/embeddedImageBytes": 0,
+          "/preview/rgbaBase64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "/png/width": 8,
+          "/png/height": 4
+        }
+      },
+      "pngAssertions": {
+        "width": 8,
+        "height": 4,
+        "uniformRgba": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "invalidCases": []
+}

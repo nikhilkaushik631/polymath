@@ -8,14 +8,14 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **283 Utilities**,
-including **85 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **287 Utilities**,
+including **89 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
 No registration or headless pass alone promotes a tool to packaged acceptance.
 
-The current corpus contains **31 catalogues and 1,286 positive cases**. The three
+The current corpus contains **32 catalogues and 1,298 positive cases**. Four [SVG workspaces](../SVG_WORKSPACES.md) are registered with scoped production checks; their app/runtime/release gates are recorded separately. The three
 generated image workspaces pass production core/component tests and app compilation;
 [their validation record](generated-assets-validation.json) distinguishes those
 checks from full-app, native and release gates. The preceding signed 280-tool

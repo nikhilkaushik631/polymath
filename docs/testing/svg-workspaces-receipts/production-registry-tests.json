@@ -1,0 +1,14 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--offline",
+    "-p",
+    "polymath-local-tools"
+  ],
+  "exitCode": 101,
+  "stoppedReason": null,
+  "elapsedSeconds": 46.676,
+  "freeBefore": 5099790336,
+  "freeAfter": 4006170624
+}

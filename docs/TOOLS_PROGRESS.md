@@ -2,9 +2,9 @@
 
 ## Scope and status
 
-Four [SVG workspaces](SVG_WORKSPACES.md) are now local prototypes: Viewer, Inspector, Optimizer and SVG to PNG. Their core passes 30 tests and 84 independent semantic/pixel cases; the native component passes 14 tests and all 60 corrected component states have been reviewed. The isolated worker passes 12 protocol/process tests and four CLI tests; 19 independent resource cases pass across 23 phases, including four decoded PNG exports. External-I/O instrumentation, production integration, native export and release gates remain pending; these four prototypes do not increase source or accepted counts. See [scoped evidence](testing/svg-workspaces-prototype-validation.json).
+Four [SVG workspaces](SVG_WORKSPACES.md) are now registered Mac source candidates: Viewer, Inspector, Optimizer and SVG to PNG. The registry contains **287 Utilities**, with **1,298 positives in 32 catalogues**. Production core/worker tests, combined-app/test-target compilation, 54 controller/component tests, four reviewed ready-state captures, twelve independent API examples and the actual child-process PNG save path pass. Shared Utilities pass 357 unit and 51 integration tests. All **1,298 cases passed through the actual Mac executable**, including twelve SVG cases. Cargo stopped at the storage reserve after linking; the emitted executable passed signature verification, but this is not a successful full build or package receipt. Native dialog/clipboard checks, full-app test-suite execution and release acceptance remain pending. See [production evidence](testing/svg-workspaces-validation.json); earlier [prototype evidence](testing/svg-workspaces-prototype-validation.json) remains historical. The accepted **202/548** baseline and delivered installer are unchanged.
 
-The source registry now contains **283 tools**, with **1,286 positives in 31 catalogues**. Three [generated asset workspaces](GENERATED_ASSETS.md) now have production implementations: CSS grain, backgrounds/textures and placeholder images. The core passes 20 tests; shared tools pass 355 unit tests, four asset integration tests and the catalogue-coverage check. Production host/components pass 26 tests, plus the final source-pane regression; 128 component states were reviewed, including four corrected source captures. Combined-app compilation and library test type-checking pass. Full-app test execution, native Copy/Save, signed runtime and release acceptance remain pending; [validation](testing/generated-assets-validation.json) records the separate repository-wide check failures. The accepted **202/548** release baseline and delivered installer are unchanged.
+The preceding generated-assets snapshot contained **283 tools**, with **1,286 positives in 31 catalogues**. Three [generated asset workspaces](GENERATED_ASSETS.md) now have production implementations: CSS grain, backgrounds/textures and placeholder images. The core passes 20 tests; shared tools pass 355 unit tests, four asset integration tests and the catalogue-coverage check. Production host/components pass 26 tests, plus the final source-pane regression; 128 component states were reviewed, including four corrected source captures. Combined-app compilation and library test type-checking pass. Full-app test execution, native Copy/Save, signed runtime and release acceptance remain pending; [validation](testing/generated-assets-validation.json) records the separate repository-wide check failures. The accepted **202/548** release baseline and delivered installer are unchanged.
 
 The [HTTP Client and cURL Converter](REQUEST_WORKSPACES.md) bring source registrations to **280** and the corpus to **1,260 positives in 30 catalogues**. All 1,260 cases passed on the signed **0.9.4, build 72** development candidate, executable SHA-256 `802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d`; see the [signed-runtime receipt](testing/request-workspaces-receipts/signed-runtime.json). Core and transport checks, 25 request tests, four integrated workflow tests and final source verification pass. Eight final desktop/narrow light/dark captures were reviewed. Native request checks remain pending, and the delivered DMG is unchanged. The earlier reset/repaint race after 1,208 passing runtime cases is fixed; its failure receipts remain preserved. Superseded development bundles were retired for storage. The accepted release baseline remains **202/548**.
 
@@ -180,7 +180,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **82 additional tools are registered in source (280 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools, five time workspaces, six file workspaces and two HTTP/cURL workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **89 additional tools are registered in source (287 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools, five time workspaces, six file workspaces, two HTTP/cURL workspaces, three generated-asset workspaces and four SVG workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -388,8 +388,8 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **280 Utilities source registrations**, including 82 candidates.
-It does not increase the completed 202/548 baseline. The 268 IDs outside Utilities
+This table counts the **287 Utilities source registrations**, including 89 candidates.
+It does not increase the completed 202/548 baseline. The 261 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
@@ -397,16 +397,16 @@ include the four validated PDF tools and other existing editor capabilities.
 | Text | 61 | 53 | 8 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
 | Developer | 91 | 82 | 9 | Utilities / Reader |
-| Utilities | 79 | 69 | 10 | Utilities |
-| Design | 33 | 22 | 11 | Utilities / Images / Slides |
-| Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
+| Utilities | 79 | 68 | 11 | Utilities |
+| Design | 33 | 28 | 5 | Utilities / Images / Slides |
+| Security | 20 | 12 | 8 | Utilities; existing document protection where applicable |
 | Pdf | 61 | 0 | 61 | PDF Tools / Reader / Compress |
-| Images | 86 | 0 | 86 | Images / Reader / Compress |
+| Images | 86 | 1 | 85 | Images / Reader / Compress |
 | Media | 40 | 0 | 40 | Video / Reader / Compress |
 | Files | 12 | 5 | 7 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **280** | **268** | |
+| **Total** | **548** | **287** | **261** | |
 
 ## Per-tool ledger
 
@@ -722,10 +722,10 @@ in this pass.
 | Responsive Font Calculator<br>`responsive-font-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Shadow Generator<br>`css-shadow` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Spacing Calculator<br>`spacing-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| SVG Inspector<br>`svg-inspector` | Utilities / Images / Slides | prototype / not registered | [SVG development status](SVG_WORKSPACES.md); original core, native component and isolated worker exist locally. Scoped tests pass; external-I/O instrumentation, production integration, native export and release gates remain pending. |
-| SVG Optimizer<br>`svg-optimizer` | Utilities / Images / Slides | prototype / not registered | [SVG development status](SVG_WORKSPACES.md); original core, native component and isolated worker exist locally. Scoped tests pass; external-I/O instrumentation, production integration, native export and release gates remain pending. |
-| SVG to PNG<br>`svg-to-png` | Utilities / Images / Slides | prototype / not registered | [SVG development status](SVG_WORKSPACES.md); original core, native component and isolated worker exist locally. Scoped tests pass; external-I/O instrumentation, production integration, native export and release gates remain pending. |
-| SVG Viewer<br>`svg-tools` | Utilities / Images / Slides | prototype / not registered | [SVG development status](SVG_WORKSPACES.md); original core, native component and isolated worker exist locally. Scoped tests pass; external-I/O instrumentation, production integration, native export and release gates remain pending. |
+| SVG Inspector<br>`svg-inspector` | Utilities → Design | source candidate / integration checks passed | [SVG guide](SVG_WORKSPACES.md), [production evidence](testing/svg-workspaces-validation.json) and [12 independent examples](testing/utilities-svg-tools.json). Native dialogs/clipboard, signed runtime and release acceptance remain pending. |
+| SVG Optimizer<br>`svg-optimizer` | Utilities → Design | source candidate / integration checks passed | [SVG guide](SVG_WORKSPACES.md), [production evidence](testing/svg-workspaces-validation.json) and [12 independent examples](testing/utilities-svg-tools.json). Native dialogs/clipboard, signed runtime and release acceptance remain pending. |
+| SVG to PNG<br>`svg-to-png` | Utilities → Design | source candidate / integration checks passed | [SVG guide](SVG_WORKSPACES.md), [production evidence](testing/svg-workspaces-validation.json) and [12 independent examples](testing/utilities-svg-tools.json). Native dialogs/clipboard, signed runtime and release acceptance remain pending. |
+| SVG Viewer<br>`svg-tools` | Utilities → Design | source candidate / integration checks passed | [SVG guide](SVG_WORKSPACES.md), [production evidence](testing/svg-workspaces-validation.json) and [12 independent examples](testing/utilities-svg-tools.json). Native dialogs/clipboard, signed runtime and release acceptance remain pending. |
 | Text Shadow Generator<br>`text-shadow-generator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Type Scale<br>`type-scale` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Viewport Unit Calculator<br>`viewport-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |

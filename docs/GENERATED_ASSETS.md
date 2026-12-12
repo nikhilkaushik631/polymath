@@ -79,3 +79,11 @@ choose a smaller `previewEdge` or shorter text if it exceeds that budget.
 API execution does not schedule native previews, open a picker, copy text,
 obtain random seeds or accept paths. To use the native image workspace after an
 API run, choose **Open image preview**; its retained settings remain separate.
+
+## Later whole-app runtime check
+
+The [287-tool SVG integration receipt](testing/svg-workspaces-validation.json)
+records all 1,298 catalogue cases passing on the actual Mac executable, including
+the 26 generated-asset cases. Cargo stopped at its storage reserve after linking;
+the emitted executable was signature-verified. Native clipboard/save panels and
+package acceptance remain pending; earlier component receipts remain unchanged.

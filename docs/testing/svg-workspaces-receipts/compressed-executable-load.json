@@ -1,0 +1,6 @@
+{
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/catalogue_coverage-a25644017147e1eb",
+  "exitCode": 0,
+  "testList": "all_catalogues_cover_exactly_the_registered_tools: test\n\n1 test, 0 benchmarks\n",
+  "scope": "Compressed generated executable remains loadable; not a new test execution claim"
+}

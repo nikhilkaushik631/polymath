@@ -4,6 +4,13 @@
 //! window screenshots use tests/native_smoke.py and the application's Glow renderer.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+// The included archive component uses these real shared platform helpers.
+// Avoid pulling the full mobile application shell into this component harness.
+use polymath_mobile_ui as mobile;
+#[allow(dead_code)]
+#[path = "../src/external_tools.rs"]
+mod external_tools;
+
 #[allow(dead_code)]
 #[path = "../src/home_view.rs"]
 mod home_view;

@@ -1,0 +1,43 @@
+{
+  "createdUtc": "2026-12-12T12:11:21.287217+00:00",
+  "passes": [
+    {
+      "path": "artifacts/next-svg-tools/verification/cache-compression-result-production.json",
+      "sha256": "7685c2d9dd92c52c686303f510d16685bb4e851d386ef90d6387dfe9ede80939",
+      "status": "passed",
+      "files": 208,
+      "allocatedBytesSavedOrRetired": 652075008,
+      "freeBefore": 4003581952,
+      "freeAfter": 5725782016
+    },
+    {
+      "path": "artifacts/next-svg-tools/verification/cache-compression-result-tests.json",
+      "sha256": "0dfa0be0b4abee9db11a8c7c75becc9ba00150e0a69effa0f98502f2aaedaa57",
+      "status": "passed",
+      "files": 18,
+      "allocatedBytesSavedOrRetired": 797736960,
+      "freeBefore": 5715255296,
+      "freeAfter": 6522126336
+    },
+    {
+      "path": "artifacts/next-svg-tools/verification/cache-compression-result-final.json",
+      "sha256": "e1558ec4aaea9e7e2f29905b42a4e9a9b8ee9dac69551457403f3bcda2b780e3",
+      "status": "passed",
+      "files": 2,
+      "allocatedBytesSavedOrRetired": 77582336,
+      "freeBefore": 3738353664,
+      "freeAfter": 3815837696
+    },
+    {
+      "path": "artifacts/next-svg-tools/verification/completed-test-retirement.json",
+      "sha256": "f2509ed94b7f932aec61a47f908de3ec58557ff62acb75335f0c172f8186c578",
+      "status": "passed",
+      "files": 21,
+      "allocatedBytesSavedOrRetired": 629374976,
+      "freeBefore": 3139682304,
+      "freeAfter": 3699138560
+    }
+  ],
+  "scope": "Compression preserves bytes,mode,mtime and idle checks. Retirement removes only enumerated completed generated test executables; cache libraries/source/apps/DMG/APK/models/SSD preserved. Free deltas include independent swap/filesystem activity.",
+  "retiredTestExecutables": 21
+}

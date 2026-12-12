@@ -1,6 +1,8 @@
 [package]
 name = "polymath"
 autobins = false
+# tests/ also contains included modules and driver binaries with dedicated runners.
+autotests = false
 version = "0.9.4"
 edition = "2024"
 license = "MIT OR Apache-2.0"
@@ -10,12 +12,36 @@ description = "One local Polymath workspace for documents, images, audio, and vi
 name = "polymath"
 path = "src/bin/polymath.rs"
 
+[[test]]
+name = "android_ime"
+path = "tests/android_ime.rs"
+
+[[test]]
+name = "business_documents_component"
+path = "tests/business_documents_component.rs"
+
+[[test]]
+name = "developer_references_component"
+path = "tests/developer_references_component.rs"
+
+[[test]]
+name = "home_ui"
+path = "tests/home_ui.rs"
+
+[[test]]
+name = "image_tools_component"
+path = "tests/image_tools_component.rs"
+
+[[test]]
+name = "media_tools_component"
+path = "tests/media_tools_component.rs"
+
 [lib]
 name = "polymath_app"
 path = "src/main.rs"
 
 [workspace]
-members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools", "crates/request-tools", "crates/request-host", "crates/asset-tools"]
+members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools", "crates/request-tools", "crates/request-host", "crates/asset-tools", "crates/svg-tools", "crates/svg-host"]
 exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs", "vendor/zip-bounded", "vendor/reqwest-explicit"]
 
 [dependencies]
@@ -75,6 +101,8 @@ zip = { version = "3", default-features = false, features = ["deflate"] }
 polymath-file-tools = { path = "crates/local-file-tools" }
 polymath-request-host = { path = "crates/request-host" }
 polymath-asset-tools = { path = "crates/asset-tools", features = ["native-webp"] }
+polymath-svg-tools = { path = "crates/svg-tools" }
+polymath-svg-host = { path = "crates/svg-host" }
 zeroize = "=1.9.1"
 rustix = { version = "=1.1.6", features = ["fs", "time"] }
 wry = { version = "=0.58.2", default-features = false, features = ["os-webview"] }

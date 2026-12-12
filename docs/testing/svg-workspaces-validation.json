@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 1,
+  "updatedUtc": "2026-12-12T12:12:51.942399+00:00",
+  "status": "source-component-and-whole-app-runtime-verified-native-release-pending",
+  "counts": {
+    "sourceRegisteredUtilities": 287,
+    "frozenInventory": 548,
+    "acceptedReleaseBaseline": 202,
+    "catalogues": 32,
+    "positiveCases": 1298,
+    "newTools": 4,
+    "newPositiveCases": 12
+  },
+  "tools": [
+    "svg-tools",
+    "svg-inspector",
+    "svg-optimizer",
+    "svg-to-png"
+  ],
+  "stages": {
+    "productionCrates": {
+      "status": "passed",
+      "coreTests": 30,
+      "hostUnitTests": 19,
+      "ownedChildTests": 3,
+      "verificationCliTests": 4,
+      "receipt": "production-crates-first"
+    },
+    "productionControllerAndComponents": {
+      "status": "passed",
+      "tests": 54,
+      "scope": "Actual source included by isolated host probe; no full-app chrome or native picker/clipboard. Two ignored tests run separately.",
+      "receipt": "production-ui-final"
+    },
+    "realChildFilePublication": {
+      "status": "passed",
+      "tests": 1,
+      "scope": "Actual streamed save path, full PNG decode/pixels/alpha, collision preservation and pre-cancel cleanup. No native picker.",
+      "receipt": "production-real-child"
+    },
+    "independentApi": {
+      "status": "passed",
+      "cases": 12,
+      "scope": "Actual controller+owned worker probe; independent XML and full PNG/pixel checks. Whole-app dispatch separately passed all1298cases.",
+      "receipt": "independent-api"
+    },
+    "sharedUtilities": {
+      "status": "passed",
+      "unitTests": 357,
+      "integrationTests": 51,
+      "receipt": "production-registry-tests-final"
+    },
+    "compileAppAndTests": {
+      "status": "passed-type-check-only",
+      "receipt": "production-app-tests-final"
+    },
+    "componentVisual": {
+      "status": "passed-scoped",
+      "images": 4,
+      "profiles": [
+        "desktop-light",
+        "desktop-dark",
+        "narrow-light",
+        "narrow-dark"
+      ],
+      "scale": 1.25,
+      "receipt": "visual-review"
+    },
+    "repositoryQuick": {
+      "status": "failed-existing-vendor-formatting",
+      "receipt": "production-quick",
+      "detail": "cargo fmt --all reports sibling craft-libs-legacy/vendor/hayro-jbig2 formatting; changed production/test Rust formatting passes independently."
+    },
+    "fullAppBuild": {
+      "status": "stopped-storage-floor",
+      "receipt": "production-app-build",
+      "scope": "Cargo group terminated at3GiB emergency reserve. Link emitted a signature-verified executable, used for separate runtime verification; this is not a successful Cargo build receipt."
+    },
+    "nativeClipboardAndDialogs": {
+      "status": "pending"
+    },
+    "signedRuntimeAndRelease": {
+      "status": "runtime-executable-verified-bundle-and-release-pending",
+      "receipt": "linked-executable"
+    },
+    "wholeAppRuntime": {
+      "status": "passed",
+      "cases": 1298,
+      "tools": 287,
+      "receipt": "whole-app-runtime",
+      "scope": "Normal application executable, actual opt-in authenticated loopback host dispatch; includes12SVG cases. Synthetic data and private preferences; no clipboard/native dialog/visual acceptance."
+    }
+  },
+  "corrections": [
+    "Test-only Service factory no longer moves fields out of a Drop type.",
+    "SVG interactions honor host modal scope; clipboard interception preserves foreign command prefixes and input events.",
+    "Explicit Cargo integration targets separate runnable harnesses from included modules/CLI drivers; Home uses actual shared helpers.",
+    "Old helper registry expectation updated272\u2192287; complete shared-tool run passes."
+  ],
+  "limitations": [
+    "External-resource instrumentation remains pending; sampled memory monitoring is not an OS sandbox or hard memory limit.",
+    "No new app installation, DMG/APK delivery or accepted-tool count increase.",
+    "Full-app test execution and native Save/Cancel/Copy/reopen remain separate gates."
+  ],
+  "receipts": {
+    "production-crates-first": {
+      "path": "docs/testing/svg-workspaces-receipts/production-crates-first.json",
+      "sha256": "de9d01de6c7f5d41bdc2b0325fa835f706464467eb43bac3e6e232dd113c37c0"
+    },
+    "production-crates-first-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-crates-first.log.gz",
+      "sha256": "c0b59677481b8e11742bba43134414384b82461b25fee20c20e1b3436d367c26",
+      "uncompressedSha256": "61ab159c11f5bbe8f2f4b2e3f1208bd14561e9410667a781e2189fa4e6040419"
+    },
+    "production-ui-first": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-first.json",
+      "sha256": "fb6570b733bdbf285efcb807da684d54443cf07b68d3f599c40d8199e3860195"
+    },
+    "production-ui-first-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-first.log.gz",
+      "sha256": "287aacdfbe978af2b2cedd402bc285c2e19776e80576234398079dacd7af7cd3",
+      "uncompressedSha256": "840990f68d58fb1990996485cbb859f7f4ed9c353c6069b9d89fd08166e12da6"
+    },
+    "production-ui-second": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-second.json",
+      "sha256": "2b2c31c76debb32a1839b28030bfc1adbc5bceb938b6392e41cc22b5023fd79e"
+    },
+    "production-ui-second-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-second.log.gz",
+      "sha256": "20eaa8e65781d9ad12293f8ee311416e3510eb1c0ca95cda3067ee2ebeaf7508",
+      "uncompressedSha256": "a9a079f375dc7c29296c7d2ede7ad70ee8062802b6a2c55109de9e2e802074d3"
+    },
+    "production-ui-final": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-final.json",
+      "sha256": "b6d56744e4d9d8955f0a45b25631dc34590c74fa68ef4283c6d0988ea3c3ae66"
+    },
+    "production-ui-final-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-final.log.gz",
+      "sha256": "8a4e936a917f511359fcd893c6ba3ce498a2a36cd3a860b8982d66dacaaed5d0",
+      "uncompressedSha256": "e471cf4bcc513c249b9538e20d2225348d301611a45c1a41e9fb3011decd7394"
+    },
+    "production-real-child": {
+      "path": "docs/testing/svg-workspaces-receipts/production-real-child.json",
+      "sha256": "027fcbbf656df40ae569779f0c869f16fca3ef3a504b2024716d20f73274824b"
+    },
+    "production-real-child-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-real-child.log.gz",
+      "sha256": "b83d5d8010780340b3a866bc1b580e3a068a786fc10cea59270a7ae68f2c8038",
+      "uncompressedSha256": "fa138efaa7c24dd2695694e5a63cc4667dd655d54bfa53ef83e9dc145d8398f9"
+    },
+    "production-app-check": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-check.json",
+      "sha256": "9684ebb7e575e6db09c7d23851e2a1c6db70bfa25925a0a52629a3676151926f"
+    },
+    "production-app-check-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-check.log.gz",
+      "sha256": "69b2e2d4a4440734c5bf8617d131ed88af5995da06cb34c56c0331a158529eee",
+      "uncompressedSha256": "5edf907a3793eeaa8c627e9594e1fe184cf3246fea1594048a13810aae6a44af"
+    },
+    "production-app-tests-check": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-tests-check.json",
+      "sha256": "57ccd0944c8ddc51142d878d1f058c5c0b6369204a92dd980db085e71f444f74"
+    },
+    "production-app-tests-check-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-tests-check.log.gz",
+      "sha256": "9cd13fac2339edd3606b5221a9156dd9f235f1a778ece9cf1e6bbbe450218bf9",
+      "uncompressedSha256": "e8d632fc9e61375d02f5f5527cb0c7dbc182c446ea61e5a72fd9afe256fb199c"
+    },
+    "production-app-tests-final": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-tests-final.json",
+      "sha256": "7014ad80c307fad007d707809071d5d5b78b3f06c10a76bd1a7818c01edbefe9"
+    },
+    "production-app-tests-final-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-tests-final.log.gz",
+      "sha256": "f74e241971ab5c64f06b629aaf8bd9b31c78deb5bd48e94b9b0e77e40832781b",
+      "uncompressedSha256": "2d7f661b33e6f963568730c74cd9f9b6df8613aadf8efc0c3fd1cc3797783b7b"
+    },
+    "production-registry-tests": {
+      "path": "docs/testing/svg-workspaces-receipts/production-registry-tests.json",
+      "sha256": "6eba642b1e87418be1c39d63e8f44d1de89f15bd67027426c19bf911aeb356bd"
+    },
+    "production-registry-tests-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-registry-tests.log.gz",
+      "sha256": "eaf35ebeb814116ff1d059bbc007dde5fc9b33a15093025cf2694a59a7cdf2f6",
+      "uncompressedSha256": "cf98f4715eca7017bd5def421757fab80d5649e6ef10532f6791725361bd5458"
+    },
+    "production-registry-tests-final": {
+      "path": "docs/testing/svg-workspaces-receipts/production-registry-tests-final.json",
+      "sha256": "d7c229c9bbeeb212a3edc8463d41f83beee2aae7461d52e19cdd237b8aadc3eb"
+    },
+    "production-registry-tests-final-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-registry-tests-final.log.gz",
+      "sha256": "482811f450c67b3a09041866e49608066d950c3764b0d226fcb22858bdf00794",
+      "uncompressedSha256": "4924785b78f87a68b41f2cddcb15c95eff7203d64a3cf66801913772256db72d"
+    },
+    "production-ui-captures": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-captures.json",
+      "sha256": "e3d82f6eb92fd5e7d7b4ae83655e5763c47de37eaba4720c23e0616fef90b4ca"
+    },
+    "production-ui-captures-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-ui-captures.log.gz",
+      "sha256": "bfd47d40e0d657b7e409cf5c98de38f7a0b60ce89888841848c7f339469b2689",
+      "uncompressedSha256": "9df0a26775f15a965a385e7b5f8829aaa24efa4ba896e257eb6c59b5890c439c"
+    },
+    "production-quick": {
+      "path": "docs/testing/svg-workspaces-receipts/production-quick.json",
+      "sha256": "2e51700c145379f3b61f3f16a1940e6b3c3fc7cbb8ebf72f7993b4196d6618cb"
+    },
+    "production-quick-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-quick.log.gz",
+      "sha256": "366700d77bfb1dc5a1c44d357463b8f59762a29e52c7a4d70da99c3bbc94b075",
+      "uncompressedSha256": "f62acb7b2678164287ebac0e1b22e492ef1f9e8d96507ac955b9d45398144fbf"
+    },
+    "independent-api": {
+      "path": "docs/testing/svg-workspaces-receipts/independent-api.json",
+      "sha256": "25463b000912987234c0f932ea0f23c2cf4ca7c58cbd0539879325e5e4d16b33"
+    },
+    "component-captures": {
+      "path": "docs/testing/svg-workspaces-receipts/component-captures.json",
+      "sha256": "1f048565571aa6b0e6d796e37b8a3b83bdc28ffa638c196969714a85bd541830"
+    },
+    "visual-review": {
+      "path": "docs/testing/svg-workspaces-receipts/visual-review.json",
+      "sha256": "89872bbf715225bdf90de512d3d5d98e9dd05350aa3c5af30982dc58efcaa8a1"
+    },
+    "changed-source-format": {
+      "path": "docs/testing/svg-workspaces-receipts/changed-source-format.json",
+      "sha256": "08ae416bedfed19b1d188bbb8ac1f12624adf00574bf636a6380a0319e5e6b95"
+    },
+    "compressed-executable-load": {
+      "path": "docs/testing/svg-workspaces-receipts/compressed-executable-load.json",
+      "sha256": "93746a3120f1fc5821c2b6f6af9d64b51e6aa5eb95900d650b84b487d6c49642"
+    },
+    "production-app-build": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-build.json",
+      "sha256": "8cc86012349b49db36873083c06a0abe95dca137f55499c689924863d9674fa0"
+    },
+    "production-app-build-log": {
+      "path": "docs/testing/svg-workspaces-receipts/production-app-build.log.gz",
+      "sha256": "9260ff073c9d97c7f830a2983efdd149766de0ac6ebdedd0e80e25bcc3d97f8a"
+    },
+    "whole-app-runtime": {
+      "path": "docs/testing/svg-workspaces-receipts/whole-app-runtime.json",
+      "sha256": "2db9b257051650c0fdcc658c0f2e8df4ba23cf017c6cf793aa5f6fe8fd334318"
+    },
+    "runtime-guard": {
+      "path": "docs/testing/svg-workspaces-receipts/runtime-guard.json",
+      "sha256": "d0903eb76c2f891a602a3ab1b5f8f131164e62dbdde9a2e3f6459df977774234"
+    },
+    "linked-executable": {
+      "path": "docs/testing/svg-workspaces-receipts/linked-executable.json",
+      "sha256": "336dc6d664b334435c4f9cc0f58ced389351f39c490268c957e7a335d56c96ea"
+    },
+    "storage-summary": {
+      "path": "docs/testing/svg-workspaces-receipts/storage-summary.json",
+      "sha256": "c22fafc8577e3d96db426350c87f486a2df16a319801fd8c52d70125376aeb4d"
+    }
+  },
+  "sourceSnapshot": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "a7c1d751f38d348b8d88cb9f575a5d05725b9cfc20d6a60964a58e50a9e60ca6"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "079e3ab699e4e0bf926190d955375b4b616bbd1b6613143e15ff2c39565e531e"
+    },
+    {
+      "path": "crates/local-tools/src/lib.rs",
+      "sha256": "f5ddd7088fe123843dbff08ba072740cb98dcaa08528b616f142ca2ec771ef0d"
+    },
+    {
+      "path": "crates/local-tools/src/svg.rs",
+      "sha256": "ef6db88a34ad3ba7df20e5e643d32782abde092527f7b367b755ecda54d3d331"
+    },
+    {
+      "path": "crates/local-tools/tests/catalogue_coverage.rs",
+      "sha256": "6173fb52b333e4fdfb11ecbcc93da8590cbaf9238e48841379dce22009cb75b8"
+    },
+    {
+      "path": "crates/local-tools/tests/everyday_helpers_catalogue.rs",
+      "sha256": "5f884ee184763f9d82aa8777ff06948f9e1d2036392d2f4acedfb1b82094dd5a"
+    },
+    {
+      "path": "crates/svg-host/Cargo.toml",
+      "sha256": "1b66e1bf4a7b2c8042cc69df6d5de379dc34d8593538a6fbb6086fcf82571a63"
+    },
+    {
+      "path": "crates/svg-host/INTEGRATION.md",
+      "sha256": "0463d24c6fbe5f109babe3ef17dc3d17bdf7d828da419fe9e403b075b2be9747"
+    },
+    {
+      "path": "crates/svg-host/LICENSE-APACHE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "crates/svg-host/LICENSE-MIT",
+      "sha256": "3ae056c0a00784806ade9cc7be0cd7675b4f3df208531b74e7c0a62515751daf"
+    },
+    {
+      "path": "crates/svg-host/PROVENANCE.json",
+      "sha256": "97bc739bbd875dc926a694a9ca646e445a5cfa387f815b8ff411a73aff62e08b"
+    },
+    {
+      "path": "crates/svg-host/README.md",
+      "sha256": "2dffdb48e65b0fc81cafad61b986c5ffb7c03d8e2975cc20f6856ff39ce3568d"
+    },
+    {
+      "path": "crates/svg-host/src/bin/verify-host.rs",
+      "sha256": "02b91aa41ca074032b571c82363d11969137cedd1c22100c2609d907a3329a70"
+    },
+    {
+      "path": "crates/svg-host/src/compute.rs",
+      "sha256": "1d4b1bda904dbb28a42ae4065a830c6a908db9d304388a321044983f012c8d07"
+    },
+    {
+      "path": "crates/svg-host/src/inspection.rs",
+      "sha256": "a58eb83cf34c175de59543bbe96ae25386d4df71e7e4bb98b406ea74d1ec2036"
+    },
+    {
+      "path": "crates/svg-host/src/lib.rs",
+      "sha256": "02d3d552b7f72f2159112b43a3b064df4c269e7e096b7e71e83cf715a952282c"
+    },
+    {
+      "path": "crates/svg-host/src/main.rs",
+      "sha256": "f903b7fb9fde67faf36a940fe9f337c5ffcd7770ecd8b87bd9aa67deaf3218bb"
+    },
+    {
+      "path": "crates/svg-host/src/permit.rs",
+      "sha256": "3d5e874738882e88a8c92f20c90b7eabafc5c3a3edb41aa58da4020f03ab5aa0"
+    },
+    {
+      "path": "crates/svg-host/src/protocol.rs",
+      "sha256": "8d8036f1d1d9fba0c4789a518c7fb68eddc2a4658b61bb016d33fe774cb2ae8c"
+    },
+    {
+      "path": "crates/svg-host/src/supervisor.rs",
+      "sha256": "799c4e6190e12a942fa4daf6ca5cec28e181ddfa4506227bcc141f833fd64f85"
+    },
+    {
+      "path": "crates/svg-host/src/tests.rs",
+      "sha256": "aabecd3d8997bdf12296acd992eaae167b39dc2ac523d3d4a3ff35e8514d34ca"
+    },
+    {
+      "path": "crates/svg-host/tests/owned_process.rs",
+      "sha256": "dea88c38f32013d0c978c184e1b3b57f653a50ff83f4d2b9113ef158b31bc21c"
+    },
+    {
+      "path": "crates/svg-tools/Cargo.toml",
+      "sha256": "6c90c2aa5cc73a22328a7b4e9d3c434a4aa37e54f9b9a3a99c9eea90a23284fc"
+    },
+    {
+      "path": "crates/svg-tools/INTEGRATION.md",
+      "sha256": "69dc39867cb7c250125d1824773804bd873269375f83251134d5d0e64c3bc92c"
+    },
+    {
+      "path": "crates/svg-tools/LICENSE-APACHE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "crates/svg-tools/LICENSE-MIT",
+      "sha256": "3ae056c0a00784806ade9cc7be0cd7675b4f3df208531b74e7c0a62515751daf"
+    },
+    {
+      "path": "crates/svg-tools/PROVENANCE.json",
+      "sha256": "936aec152c1c9ff19ad88284644e244caa2231d60a522986120fc6d59f4c3fa1"
+    },
+    {
+      "path": "crates/svg-tools/README.md",
+      "sha256": "66720863d80207aed5ab2b63ac7754ed4d764ee584c0c5c380ca6fc18d1448ed"
+    },
+    {
+      "path": "crates/svg-tools/licenses/OFL-Inter.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "path": "crates/svg-tools/licenses/README.md",
+      "sha256": "600623d331f9d3b24f4587fcaca0ff282fecf3cb5ef4b98650280e498c67e108"
+    },
+    {
+      "path": "crates/svg-tools/src/bin/verify.rs",
+      "sha256": "2e923222eb5944358e6f51190e19f5a66778980a22449f4d035e28c0ceccaeb3"
+    },
+    {
+      "path": "crates/svg-tools/src/css.rs",
+      "sha256": "da8ad40ff56fb4caa9b007ecd97ff3d5deca8b8574c2363badab149b457858f2"
+    },
+    {
+      "path": "crates/svg-tools/src/lib.rs",
+      "sha256": "412f3d450df2be53a8f8465ef1d205e4728dd22414f0f585840a91bb697ce5f0"
+    },
+    {
+      "path": "crates/svg-tools/src/numbers.rs",
+      "sha256": "d3f9788515232f161e6094e1a3b5fbda5f67bfe9b36875735109241c8436a3c6"
+    },
+    {
+      "path": "crates/svg-tools/src/references.rs",
+      "sha256": "5c394e28a79a9aa1266d5acbe1da625277cfba732220ba417b84b5a7e0a287ea"
+    },
+    {
+      "path": "crates/svg-tools/src/resources.rs",
+      "sha256": "79cdfeaec13528b63126193d417df8c3b8a462461dabaff97ab2038d896b0052"
+    },
+    {
+      "path": "crates/svg-tools/src/tests.rs",
+      "sha256": "226740ebfbd9e2e98ff36b8ddfe64b6dc4d457b992089f2ca401aa6548052591"
+    },
+    {
+      "path": "crates/svg-tools/src/xml.rs",
+      "sha256": "b026e381ffad0cdb0ab5d5c87032ff6cadf96723c7ab4705ecb7d456b6e813f2"
+    },
+    {
+      "path": "docs/testing/utilities-svg-tools.json",
+      "sha256": "38d775048702417f02ae820cfa79f9450332ff477f9a55703d9e60d7b3631f93"
+    },
+    {
+      "path": "src/main.rs",
+      "sha256": "8c92c9309a564bda24c6ff8e0fba3a4b6ebff7d9c1655c852afef05a49ffd0a2"
+    },
+    {
+      "path": "src/utilities.rs",
+      "sha256": "cf252047ed9cb5ca41971cb0330b08441a77e72ede774d37b5182dc34585b09b"
+    },
+    {
+      "path": "src/utilities_forms_tests.rs",
+      "sha256": "0abfde38238f1afaf58e993feef1651917188b9f5ba0e3fc9aff20fc5d0e6663"
+    },
+    {
+      "path": "src/utilities_forms_visual_tests.rs",
+      "sha256": "5a60667bd0bc89ae6891dcfed549eefe7f6a3cef2b580288db151627f1a35b5b"
+    },
+    {
+      "path": "src/utilities_svg.rs",
+      "sha256": "a4aeb6f18242b6ea2d3aafd041305ead8d57720a3387602f0012a1514a9fc461"
+    },
+    {
+      "path": "src/utilities_svg/component_tests.rs",
+      "sha256": "a4ea733b95a3d49dd3ab7f3c0c631dfe5264a21ded6674511519dcab87a0b911"
+    },
+    {
+      "path": "src/utilities_svg/fixture_adapter.rs",
+      "sha256": "5a5b247b4b6cb1366aa24fcc9274ccb0d1f2ca3ffdb01b9af24626b3cf9c7b38"
+    },
+    {
+      "path": "src/utilities_svg/host_tests.rs",
+      "sha256": "4a0a6653df4dda3b41a9a76df7f2c651395f6aad46966d9cb60e6afdd2dc5773"
+    },
+    {
+      "path": "src/utilities_svg/model.rs",
+      "sha256": "def4be9552d3390deece91c856fcd3db6085458b10d5a9cf73f1ae89de7b4692"
+    },
+    {
+      "path": "src/utilities_svg/workspace.rs",
+      "sha256": "e4e42be785bd03914bb27b81312ad5c11ede09be5184467397a5ba28a37344c5"
+    },
+    {
+      "path": "src/utilities_svg_host_tests.rs",
+      "sha256": "906b37819d4d40ad0b3f49075434c6b3cce08709d9ad12201a09749d3788c40d"
+    },
+    {
+      "path": "src/utilities_tests.rs",
+      "sha256": "372aea05d1e24543a4e2d0b8e1c507a9d850fa21deb051483af4e373a12a6497"
+    },
+    {
+      "path": "tests/README.md",
+      "sha256": "eb4d2e421b95b77d9eb8b1727d96cd68b601576b68271feebee7a5a62c976c42"
+    },
+    {
+      "path": "tests/home_ui.rs",
+      "sha256": "6b4209919cc12ca50530967d5e41b46cc3002d188c698512f025acc805824f2d"
+    },
+    {
+      "path": "tests/svg_assertions.py",
+      "sha256": "96a3705b37cd84237d14e96209ebc0d527c92d79235e8e5e0e60e3ddc28d815d"
+    },
+    {
+      "path": "tests/test_svg_assertions.py",
+      "sha256": "0fba189c7ea21a01843217bd8d96226d8049daca1c840a5379a62d71e816db5e"
+    },
+    {
+      "path": "tests/utilities_catalogue_smoke.py",
+      "sha256": "e4080c5669c7f6be0e4ebf40952940febd0e42370ba9a3ea789ad708ff37dffb"
+    }
+  ]
+}

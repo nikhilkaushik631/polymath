@@ -1,0 +1,21 @@
+{
+  "command": [
+    "env",
+    "POLYMATH_SVG_TEST_WORKER=/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath-svg-host",
+    "cargo",
+    "test",
+    "--offline",
+    "--manifest-path",
+    "artifacts/next-svg-tools/production-host-probe/Cargo.toml",
+    "--lib",
+    "svg_tools::tests::real_child_native_snapshot_and_data_only_png_agree_and_shutdown_drains",
+    "--",
+    "--exact",
+    "--ignored"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 7.123,
+  "freeBefore": 5105971200,
+  "freeAfter": 5102358528
+}

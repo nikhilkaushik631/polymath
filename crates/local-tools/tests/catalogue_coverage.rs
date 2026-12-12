@@ -17,6 +17,11 @@ struct Case {
 fn all_catalogues_cover_exactly_the_registered_tools() {
     let catalogues = [
         (
+            "svg-tools",
+            include_str!("../../../docs/testing/utilities-svg-tools.json"),
+            true,
+        ),
+        (
             "asset-workspaces",
             include_str!("fixtures/asset_workspaces.json"),
             true,
@@ -203,7 +208,7 @@ fn all_catalogues_cover_exactly_the_registered_tools() {
     );
     assert_eq!(
         registered_ids.len(),
-        283,
+        287,
         "update acceptance coverage when shipping another batch"
     );
     let documented_ids: BTreeSet<_> = owners.into_keys().collect();

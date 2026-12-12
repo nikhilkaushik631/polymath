@@ -1,0 +1,8 @@
+{
+  "createdUtc": "2026-12-12T12:12:51.942399+00:00",
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-c6848f31dc9e7124",
+  "sha256": "70a18108ffa7df79da0931ae7fed762f604dcd892e6d6769ae2e07e41d5580cd",
+  "bytes": 1135659656,
+  "signatureVerifyExitCode": 0,
+  "scope": "Linker-emitted ad-hoc signed executable after Cargo storage stop; not a successful build, app bundle or installer receipt."
+}

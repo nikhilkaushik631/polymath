@@ -2,7 +2,30 @@
 
 Last updated: 12 December 2026.
 
-## Latest SVG verification: lossless cache compression
+## Latest production SVG verification
+
+A further idle-cache pass compressed **208 generated `.rlib`/`.rmeta` files**
+without deleting entries or changing their bytes, modes or modification times.
+Exact allocated savings were **652,075,008 bytes (622 MiB)**. Free space afterward
+was **5,725,782,016 bytes (5.33 GiB)**; the larger observed free-space increase
+includes changes in macOS swap and is not attributed to this compression.
+The receipt is `artifacts/next-svg-tools/verification/cache-compression-result-production.json`.
+A second pass compressed 18 completed test executables, preserving bytes and
+valid signatures, saving 797,736,960 allocated bytes. Two subsequent idle generated
+files saved another 77,582,336 bytes. Their compact [summary](testing/svg-workspaces-receipts/storage-summary.json) links the exact inventories.
+
+The production SVG core, controller and small verification executables reuse the
+shared target. No additional app bundle, DMG or APK was created. The app build started above 6 GiB but reached the 3 GiB running floor after
+linking; its Cargo group was stopped. The signature-verified emitted executable
+then passed all 1,298 runtime cases. Twenty-one enumerated, idle, completed test
+executables were retired, reclaiming 629,374,976 allocated bytes; shared library
+cache entries and the current SVG host test executable were kept. The final
+runtime receipt recorded 4,892,282,880 free bytes (4.56 GiB). Full package and
+root test linking require a new storage assessment; no interrupted build is
+counted as successful. Installed apps, delivered packages,
+source, documents, models and SSD contents are preserved.
+
+## Earlier SVG verification: lossless cache compression
 
 Two bounded compression passes preserved **991 distinct generated `.rlib`/`.rmeta`
 files** in the shared Reader cache. They used verified `--hfsCompression --noclone`

@@ -774,10 +774,14 @@ fn rendered_registered_forms_desktop_light_and_narrow_dark() {
                             | "css-noise-generator"
                             | "noise-texture-generator"
                             | "placeholder-image"
+                            | "svg-tools"
+                            | "svg-inspector"
+                            | "svg-optimizer"
+                            | "svg-to-png"
                     ) {
                         row["status"] = json!("dedicated_workflow_not_exercised");
                         row["reason"] = json!(
-                            "Scanner, Developer, time, file, request and image-generation workflows require dedicated control/preview tests and captures; generic field-widget inspection does not cover them."
+                            "Scanner, Developer, time, file, request, SVG and image-generation workflows require dedicated control/preview tests and captures; generic field-widget inspection does not cover them."
                         );
                         evidence.manifest["cases"][index] = row;
                         evidence.report()?;

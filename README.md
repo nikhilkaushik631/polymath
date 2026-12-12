@@ -19,8 +19,10 @@ Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
 Mac app and DMG delivery are the current priority. The preceding signed
 development candidate was **0.9.4 (build 72)** with 280 Utilities; its bundle was
-retired for storage during verification of the 283-tool source. A replacement
-development bundle, optimized release and DMG remain pending. See the
+retired for storage during verification. The current **287-tool executable** passes
+all **1,298 catalogue cases**. Its Cargo build stopped at the storage reserve after
+linking; the emitted executable passed signature verification. A replacement
+development bundle, successful full build, optimized release and DMG remain pending. See the
 [release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
 
 ## Image tools dashboard
@@ -178,12 +180,14 @@ The new [HTTP Client and cURL Converter](docs/REQUEST_WORKSPACES.md) are include
 
 Three [generated image workspaces](docs/GENERATED_ASSETS.md) are being integrated in the Mac source: CSS grain, backgrounds/textures and placeholder images. Combined-app compilation and the 20 promoted rendering tests pass; native workflow and new package acceptance remain pending.
 
-The current egui source registers **283 Rust utilities** across files, text,
+Four [SVG workspaces](docs/SVG_WORKSPACES.md) add source preview, inspection, configurable cleanup and transparent PNG export through an isolated local worker. Production source/component checks pass; native and release gates remain separate.
+
+The current egui source registers **287 Rust utilities** across files, text,
 structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **265 IDs remain outside this registry**,
+All IDs match the 548-item inventory. **261 IDs remain outside this registry**,
 including separately tracked PDF and editor workflows. The acceptance baseline
 is still **198 Utilities plus four PDF operations (202/548)**; the additional
-85 source candidates have not been promoted to packaged acceptance.
+89 source candidates have not been promoted to packaged acceptance.
 
 The local [tool review page](web/tool-review/README.md) explains all **548 tools** and lets you review them by category, keeping or rejecting each option.
 
@@ -207,7 +211,7 @@ local, with bounded input, output and parser work. See the [contracts](docs/test
 
 The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **31 catalogues, 1,286 positive cases and 283 IDs**.
+The current corpus contains **32 catalogues, 1,298 positive cases and 287 IDs**.
 The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and

@@ -1,0 +1,145 @@
+{
+  "source": "Original Polymath implementation",
+  "prototype": "artifacts/next-svg-tools/core-prototype",
+  "promotion": "source only; production gates pending",
+  "preservedPrototypeFiles": [
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/Cargo.toml",
+      "sha256": "6322aabcbfff034cc69819aacf59f270f575e3b9ad5caed044c0f15c1bbdc6ce",
+      "bytes": 591
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/INTEGRATION.md",
+      "sha256": "f0625536203f6a9018dfcaee51098fcefad20974ce40f3bceb1ab5f1c477484b",
+      "bytes": 9036
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/bin/verify.rs",
+      "sha256": "0ff01a5884191b7c385b638aeaff457a0d9a697a7d5f5b2b50acbfc3060d4ac5",
+      "bytes": 2610
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/css.rs",
+      "sha256": "da8ad40ff56fb4caa9b007ecd97ff3d5deca8b8574c2363badab149b457858f2",
+      "bytes": 9753
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/lib.rs",
+      "sha256": "9e6001e08915f89065cbcc9d4a46c63b9568dc57dd4bb5fc8274f5579599a674",
+      "bytes": 15288
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/numbers.rs",
+      "sha256": "d3f9788515232f161e6094e1a3b5fbda5f67bfe9b36875735109241c8436a3c6",
+      "bytes": 8513
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/references.rs",
+      "sha256": "5c394e28a79a9aa1266d5acbe1da625277cfba732220ba417b84b5a7e0a287ea",
+      "bytes": 13057
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/resources.rs",
+      "sha256": "79cdfeaec13528b63126193d417df8c3b8a462461dabaff97ab2038d896b0052",
+      "bytes": 5594
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/tests.rs",
+      "sha256": "226740ebfbd9e2e98ff36b8ddfe64b6dc4d457b992089f2ca401aa6548052591",
+      "bytes": 18776
+    },
+    {
+      "path": "artifacts/next-svg-tools/core-prototype/src/xml.rs",
+      "sha256": "b026e381ffad0cdb0ab5d5c87032ff6cadf96723c7ab4705ecb7d456b6e813f2",
+      "bytes": 27164
+    }
+  ],
+  "productionChanges": [
+    "package/import/verification binary names",
+    "workspace-managed lock; no nested workspace",
+    "font include path corrected; semantic source unchanged"
+  ],
+  "productionFiles": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "6c90c2aa5cc73a22328a7b4e9d3c434a4aa37e54f9b9a3a99c9eea90a23284fc",
+      "bytes": 643
+    },
+    {
+      "path": "INTEGRATION.md",
+      "sha256": "69dc39867cb7c250125d1824773804bd873269375f83251134d5d0e64c3bc92c",
+      "bytes": 8890
+    },
+    {
+      "path": "LICENSE-APACHE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "bytes": 10174
+    },
+    {
+      "path": "LICENSE-MIT",
+      "sha256": "3ae056c0a00784806ade9cc7be0cd7675b4f3df208531b74e7c0a62515751daf",
+      "bytes": 1199
+    },
+    {
+      "path": "README.md",
+      "sha256": "66720863d80207aed5ab2b63ac7754ed4d764ee584c0c5c380ca6fc18d1448ed",
+      "bytes": 944
+    },
+    {
+      "path": "licenses/OFL-Inter.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "bytes": 4380
+    },
+    {
+      "path": "licenses/README.md",
+      "sha256": "600623d331f9d3b24f4587fcaca0ff282fecf3cb5ef4b98650280e498c67e108",
+      "bytes": 708
+    },
+    {
+      "path": "src/bin/verify.rs",
+      "sha256": "2e923222eb5944358e6f51190e19f5a66778980a22449f4d035e28c0ceccaeb3",
+      "bytes": 2604
+    },
+    {
+      "path": "src/css.rs",
+      "sha256": "da8ad40ff56fb4caa9b007ecd97ff3d5deca8b8574c2363badab149b457858f2",
+      "bytes": 9753
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "412f3d450df2be53a8f8465ef1d205e4728dd22414f0f585840a91bb697ce5f0",
+      "bytes": 15275
+    },
+    {
+      "path": "src/numbers.rs",
+      "sha256": "d3f9788515232f161e6094e1a3b5fbda5f67bfe9b36875735109241c8436a3c6",
+      "bytes": 8513
+    },
+    {
+      "path": "src/references.rs",
+      "sha256": "5c394e28a79a9aa1266d5acbe1da625277cfba732220ba417b84b5a7e0a287ea",
+      "bytes": 13057
+    },
+    {
+      "path": "src/resources.rs",
+      "sha256": "79cdfeaec13528b63126193d417df8c3b8a462461dabaff97ab2038d896b0052",
+      "bytes": 5594
+    },
+    {
+      "path": "src/tests.rs",
+      "sha256": "226740ebfbd9e2e98ff36b8ddfe64b6dc4d457b992089f2ca401aa6548052591",
+      "bytes": 18776
+    },
+    {
+      "path": "src/xml.rs",
+      "sha256": "b026e381ffad0cdb0ab5d5c87032ff6cadf96723c7ab4705ecb7d456b6e813f2",
+      "bytes": 27164
+    }
+  ],
+  "staticValidation": {
+    "rustfmtCheck": "passed",
+    "manifestParse": "passed",
+    "noNestedWorkspaceOrLock": true,
+    "cargoRun": false
+  }
+}

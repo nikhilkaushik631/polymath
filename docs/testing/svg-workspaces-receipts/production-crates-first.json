@@ -1,0 +1,16 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--offline",
+    "-p",
+    "polymath-svg-tools",
+    "-p",
+    "polymath-svg-host"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 10.858,
+  "freeBefore": 6112727040,
+  "freeAfter": 6040813568
+}

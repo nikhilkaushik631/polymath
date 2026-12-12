@@ -1,8 +1,8 @@
 # SVG workspaces: development status
 
-Four original Rust workspaces are being developed together. They are **not yet
-registered in the application or included in the delivered DMG/APK**. The source
-registry remains 283 Utilities and the accepted release baseline remains 202/548.
+Four original Rust workspaces are registered under **Utilities → Design** in the
+Mac source. The registry contains 287 Utilities; the accepted release baseline
+remains 202/548. These additions are **not in the delivered DMG or APK**.
 
 | Tool | Purpose |
 | --- | --- |
@@ -17,7 +17,28 @@ Copy SVG and Save SVG use the complete current result. Preview background colors
 do not change exported transparency. Edits retain the previous preview but disable
 exports until updated. Clear confirms inline; cancellation retains the draft.
 
-## Verification
+## Production integration
+
+The app routes SVG work to an owned child process before starting its UI or
+control server. The four tools share a source/options draft; the automation API
+uses separate data-only requests. PNG saves stream into a private staging file
+and publish a new file only after completion. Cancellation and edits invalidate
+unpublished results; existing destinations are preserved.
+
+The production core/worker tests, combined-app and test-target compile checks, twelve independent
+API examples and real-child save test pass. The save test fully decodes PNG pixels,
+checks transparency, and checks destination collision and cancellation cleanup.
+All 1,298 catalogue cases across 287 Utilities also passed through the actual
+application executable, including twelve SVG cases. Cargo was stopped at the
+storage reserve after linking; the emitted executable passed signature checks.
+That runtime pass is not a successful full build or installer receipt.
+The production controller/component suite passes 54 tests, with four ready-state
+GPU captures individually reviewed at 125% scale. Shared Utilities pass 357 unit
+and 51 integration tests across the 287-tool registry. These tests do not exercise
+the native save panel or system clipboard. Current
+receipts and remaining gates are in [production validation](testing/svg-workspaces-validation.json).
+
+## Earlier prototype verification
 
 The core passes 30 unit tests and 84 independent semantic/pixel cases. The
 workspace passes 14 lifecycle, export-data, layout and contrast tests. Initial
@@ -41,14 +62,16 @@ checks, not proof of unrestricted SVG compatibility.
 
 ## Remaining gates
 
-External-resource instrumentation, production
-controller integration, selected-file and clipboard handling, native Save/Cancel,
-signed app runtime and release verification remain required. A macOS restriction
+External-resource instrumentation, full-app test execution, native selected-file/clipboard/Save/Cancel checks, signed app runtime
+and release verification remain required. A macOS restriction
 experiment aborted in loader startup before its control program could run; it
 does not establish successful resource restrictions. No such check is counted
 as passed. See [the scoped validation record](testing/svg-workspaces-prototype-validation.json).
 
-Current development sources and bounded test commands live under
-`artifacts/next-svg-tools/{core-prototype,ui-prototype,worker-prototype}`. These
-local prototypes are not application entry points. Preserve the shared Cargo
-cache and use one offline build at a time with the storage guard.
+Production sources live in `crates/svg-tools`, `crates/svg-host` and
+`src/utilities_svg*`. Earlier prototypes and bounded runners remain under
+`artifacts/next-svg-tools/`. Run `cargo test --offline -p polymath-svg-tools
+-p polymath-svg-host` for core/process checks and `python3 tests/test_svg_assertions.py`
+for the independent output checker. Native acceptance requires the Mac app.
+Preserve the shared Cargo cache and use one offline build at a time with the
+storage guard.

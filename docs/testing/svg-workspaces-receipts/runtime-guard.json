@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "tests/utilities_catalogue_smoke.py",
+    "--binary",
+    "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-c6848f31dc9e7124",
+    "--output",
+    "artifacts/next-svg-tools/verification/full-app-runtime",
+    "--total-timeout",
+    "580"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 111.233,
+  "freeBefore": 3815407616,
+  "freeAfter": 4892282880
+}

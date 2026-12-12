@@ -1,0 +1,15 @@
+[package]
+name = "polymath-svg-host"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+[dependencies]
+svg-core = { package = "polymath-svg-tools", path = "../svg-tools" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+sha2 = "=0.10.9"
+
+[[bin]]
+name = "polymath-svg-verify-host"
+path = "src/bin/verify-host.rs"

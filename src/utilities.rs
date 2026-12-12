@@ -65,6 +65,10 @@ mod request_tools;
 #[path = "utilities_assets.rs"]
 mod asset_tools;
 
+#[cfg(target_os = "macos")]
+#[path = "utilities_svg.rs"]
+mod svg_tools;
+
 #[derive(Clone)]
 struct RunRequest {
     input: String,
@@ -157,6 +161,15 @@ struct Job {
     receiver: mpsc::Receiver<Result<Option<Event>, String>>,
 }
 
+#[cfg(target_os = "macos")]
+struct SvgApiJob {
+    tool: &'static str,
+    revision: u64,
+    cancel: Arc<std::sync::atomic::AtomicBool>,
+    receiver: mpsc::Receiver<Result<Output, String>>,
+    thread: std::thread::JoinHandle<()>,
+}
+
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum DesignView {
     #[default]
@@ -224,13 +237,24 @@ pub(crate) struct Utilities {
     request_service: request_tools::Service,
     #[cfg(target_os = "macos")]
     asset_service: asset_tools::Service,
+    #[cfg(target_os = "macos")]
+    svg_service: svg_tools::Service,
+    #[cfg(target_os = "macos")]
+    svg_api_job: Option<SvgApiJob>,
+    #[cfg(target_os = "macos")]
+    svg_shutting_down: bool,
+    #[cfg(all(test, target_os = "macos"))]
+    svg_test_executable: Option<std::path::PathBuf>,
 }
 
 impl Utilities {
     fn request_workspace_has_work(&self, id: &str) -> bool {
         #[cfg(target_os = "macos")]
         {
-            self.request_service.has_work(id) || self.asset_service.has_work(id)
+            self.request_service.has_work(id)
+                || self.asset_service.has_work(id)
+                || self.svg_service.has_work(id)
+                || self.svg_api_job.as_ref().is_some_and(|job| job.tool == id)
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -244,13 +268,21 @@ impl Utilities {
         {
             self.request_service.shutdown();
             self.asset_service.shutdown();
+            self.svg_shutting_down = true;
+            self.svg_service.shutdown();
+            if let Some(job) = &self.svg_api_job {
+                job.cancel.store(true, std::sync::atomic::Ordering::Release);
+            }
         }
     }
 
     pub(crate) fn background_workers_busy(&self) -> bool {
         #[cfg(target_os = "macos")]
         {
-            self.request_service.busy() || self.asset_service.busy()
+            self.request_service.busy()
+                || self.asset_service.busy()
+                || self.svg_service.busy()
+                || self.svg_api_job.is_some()
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -261,8 +293,9 @@ impl Utilities {
     fn request_target_active(&self) -> bool {
         #[cfg(target_os = "macos")]
         {
-            self.selected
-                .is_some_and(|id| request_tools::supports(id) || asset_tools::supports(id))
+            self.selected.is_some_and(|id| {
+                request_tools::supports(id) || asset_tools::supports(id) || svg_tools::supports(id)
+            })
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -377,6 +410,159 @@ impl Utilities {
         );
     }
 
+    #[cfg(target_os = "macos")]
+    fn start_svg_request(&mut self, ctx: &egui::Context, id: &'static str, request: RunRequest) {
+        if self.is_busy() || self.svg_shutting_down {
+            if let Some(session) = self.sessions.get_mut(id) {
+                session.error =
+                    Some("Finish or cancel the current operation before running SVG.".into());
+            }
+            return;
+        }
+        let Some(session) = self.sessions.get_mut(id) else {
+            return;
+        };
+        let revision = session.revision;
+        session.error = None;
+        session.output = None;
+        session.note = None;
+        let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let observed = Arc::clone(&cancel);
+        let cancellation: polymath_svg_host::Cancellation =
+            Arc::new(move || observed.load(std::sync::atomic::Ordering::Acquire));
+        let (sender, receiver) = mpsc::channel();
+        let wake = ctx.clone();
+        #[cfg(test)]
+        let test_executable = self.svg_test_executable.clone();
+        match std::thread::Builder::new()
+            .name("Polymath SVG compute".into())
+            .spawn(move || {
+                #[cfg(test)]
+                let result = if let Some(executable) = test_executable {
+                    svg_tools::compute_api_with_executable(
+                        id,
+                        &request.input,
+                        &request.parameters,
+                        cancellation,
+                        &executable,
+                    )
+                } else {
+                    svg_tools::compute_api(id, &request.input, &request.parameters, cancellation)
+                };
+                #[cfg(not(test))]
+                let result =
+                    svg_tools::compute_api(id, &request.input, &request.parameters, cancellation);
+                let _ = sender.send(result);
+                wake.request_repaint();
+            }) {
+            Ok(thread) => {
+                self.svg_api_job = Some(SvgApiJob {
+                    tool: id,
+                    revision,
+                    cancel,
+                    receiver,
+                    thread,
+                })
+            }
+            Err(_) => session.error = Some("Could not start SVG processing.".into()),
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn tick_svg_api(&mut self) {
+        if !self
+            .svg_api_job
+            .as_ref()
+            .is_some_and(|job| job.thread.is_finished())
+        {
+            return;
+        }
+        let Some(job) = self.svg_api_job.take() else {
+            return;
+        };
+        let result = if job.thread.join().is_err() {
+            Err("SVG processing stopped before producing a result.".into())
+        } else {
+            job.receiver
+                .try_recv()
+                .unwrap_or_else(|_| Err("SVG processing returned no result.".into()))
+        };
+        if let Some(session) = self.sessions.get_mut(job.tool)
+            && session.revision == job.revision
+        {
+            if job.cancel.load(std::sync::atomic::Ordering::Acquire) {
+                session.error = Some("SVG processing cancelled.".into());
+            } else {
+                match result {
+                    Ok(output) => {
+                        session.output = Some(output);
+                        session.unsaved = true;
+                    }
+                    Err(error) => session.error = Some(error),
+                }
+            }
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn svg_workspace_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some(tool.id) {
+            return;
+        }
+        let busy = self.is_busy();
+        if let Some(session) = self.sessions.get_mut(tool.id) {
+            if session.confirm_clear {
+                ui.label("Clear the shared SVG source, options and preview? Saved files are kept.");
+                let mut clear = false;
+                ui.horizontal_wrapped(|ui| {
+                    if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() {
+                        session.confirm_clear = false;
+                    }
+                    clear = ui
+                        .add_enabled_ui(!busy, |ui| {
+                            form_style::secondary_button(ui, "Clear tool", dark, mobile)
+                        })
+                        .inner
+                        .clicked();
+                });
+                if clear {
+                    match self.svg_service.reset(tool.id) {
+                        Ok(()) => Self::clear_session(session, tool),
+                        Err(error) => session.error = Some(error),
+                    }
+                } else {
+                    return;
+                }
+            }
+            if let Some(error) = &session.error {
+                ui.colored_label(ui.visuals().error_fg_color, error);
+            }
+        }
+        let shortcuts = self.time_shortcuts_allowed
+            && !egui::Popup::is_any_open(ui.ctx())
+            && !ui.ctx().memory(|memory| memory.top_modal_layer().is_some());
+        self.svg_service.show(
+            ui,
+            frame,
+            tool.id,
+            dark,
+            self.job.is_some()
+                || self.svg_api_job.is_some()
+                || self.file_service.busy()
+                || self.request_service.busy()
+                || self.asset_service.busy(),
+            shortcuts,
+        );
+    }
+
     fn file_workspace_has_work(&self, id: &str) -> bool {
         #[cfg(target_os = "macos")]
         {
@@ -392,7 +578,8 @@ impl Utilities {
     pub(crate) fn file_target_active(&self) -> bool {
         #[cfg(target_os = "macos")]
         {
-            self.selected.is_some_and(file_tools::supports)
+            self.selected
+                .is_some_and(|id| file_tools::supports(id) || svg_tools::supports(id))
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -409,6 +596,12 @@ impl Utilities {
         {
             if self.job.is_some() {
                 return Err("Wait for the current clipboard or file operation to finish.".into());
+            }
+            if self.selected.is_some_and(svg_tools::supports) {
+                if self.svg_api_job.is_some() {
+                    return Err("Wait for the SVG operation to finish.".into());
+                }
+                return self.svg_service.accept_files(ctx, paths);
             }
             let id = self
                 .selected
@@ -497,6 +690,8 @@ impl Utilities {
         if self.file_service.has_any_work()
             || self.request_service.has_any_work()
             || self.asset_service.has_any_work()
+            || self.svg_service.has_any_work()
+            || self.svg_api_job.is_some()
         {
             return true;
         }
@@ -516,7 +711,12 @@ impl Utilities {
 
     pub fn is_busy(&self) -> bool {
         #[cfg(target_os = "macos")]
-        if self.file_service.busy() || self.request_service.busy() || self.asset_service.busy() {
+        if self.file_service.busy()
+            || self.request_service.busy()
+            || self.asset_service.busy()
+            || self.svg_service.busy()
+            || self.svg_api_job.is_some()
+        {
             return true;
         }
         #[cfg(not(target_os = "android"))]
@@ -596,6 +796,7 @@ impl Utilities {
                         self.file_service.release(id);
                         self.request_service.release(id);
                         self.asset_service.release(id);
+                        self.svg_service.release(id);
                     }
                 } else {
                     return Err("Eight tools contain work. Save the results you need, then choose Reset tool → Clear tool on an earlier tool before opening another.".into());
@@ -608,6 +809,8 @@ impl Utilities {
             self.file_service.prepare(tool.id)?;
             self.request_service.prepare(tool.id)?;
             self.asset_service.prepare(tool.id)?;
+            self.svg_service.prepare(tool.id)?;
+            self.svg_service.select_route(tool.id)?;
         }
         if self.selected != Some(tool.id) {
             self.suspend();
@@ -648,6 +851,7 @@ impl Utilities {
             self.file_service.prepare(tool.id)?;
             self.request_service.reset(tool.id)?;
             self.asset_service.reset(tool.id)?;
+            self.svg_service.reset(tool.id)?;
         }
         if self
             .design_cache
@@ -736,6 +940,12 @@ impl Utilities {
                 .markup_formatters
                 .remember_current(&session.input, &session.parameters);
         }
+        #[cfg(target_os = "macos")]
+        if let Some(job) = &self.svg_api_job
+            && job.tool == tool.id
+        {
+            job.cancel.store(true, std::sync::atomic::Ordering::Release);
+        }
         session.input = input;
         session.parameters = merged;
         session.changed();
@@ -777,6 +987,10 @@ impl Utilities {
         let assets = self.selected.and_then(|id| self.asset_service.inspect(id));
         #[cfg(not(target_os = "macos"))]
         let assets: Option<serde_json::Value> = None;
+        #[cfg(target_os = "macos")]
+        let svg = self.selected.and_then(|id| self.svg_service.inspect(id));
+        #[cfg(not(target_os = "macos"))]
+        let svg: Option<serde_json::Value> = None;
         let session = self.selected.and_then(|id| self.sessions.get(id));
         let design = self.selected.filter(|id| design_generator(id)).map(|id| {
             let cache = self.design_cache.as_ref().filter(|cache| session.is_some_and(|session| cache.matches_session(id, session)));
@@ -810,7 +1024,8 @@ impl Utilities {
             "timing": self.time_service.inspect(),
             "files": files,
             "requests": requests,
-            "assets": assets
+            "assets": assets,
+            "svg": svg
         })
     }
 
@@ -1102,6 +1317,11 @@ impl Utilities {
 
     fn start_request(&mut self, ctx: &egui::Context, id: &'static str, mut request: RunRequest) {
         #[cfg(target_os = "macos")]
+        if svg_tools::supports(id) {
+            self.start_svg_request(ctx, id, request);
+            return;
+        }
+        #[cfg(target_os = "macos")]
         self.asset_service.automation(id);
         if self.job.is_some() {
             return;
@@ -1169,6 +1389,8 @@ impl Utilities {
             self.file_service.tick(ctx);
             self.request_service.tick(ctx);
             self.asset_service.tick(ctx);
+            self.svg_service.tick(ctx);
+            self.tick_svg_api();
         }
         let visible = self.time_workspace_active
             && ctx.input(|input| input.viewport().focused.unwrap_or(false));
@@ -2018,6 +2240,11 @@ impl Utilities {
         };
         let busy = self.job.is_some();
         let mut run = false;
+        #[cfg(target_os = "macos")]
+        if svg_tools::supports(tool.id) {
+            self.svg_workspace_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
         #[cfg(target_os = "macos")]
         if asset_tools::supports(tool.id) {
             self.asset_workspace_ui(ui, frame, tool, dark, mobile);

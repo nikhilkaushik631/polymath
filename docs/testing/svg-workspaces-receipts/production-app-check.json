@@ -1,0 +1,13 @@
+{
+  "command": [
+    "cargo",
+    "check",
+    "--offline",
+    "--lib"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 12.163,
+  "freeBefore": 5116715008,
+  "freeAfter": 5103763456
+}

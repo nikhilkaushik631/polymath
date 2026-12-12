@@ -1,0 +1,127 @@
+{
+  "binarySha256": "c5d5b4988347ea22c59f7e3234240b520197779d3553ffdab2caa56d1a71e663",
+  "cases": [
+    {
+      "name": "viewer-solid-red",
+      "id": "svg-tools",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.676,
+      "status": "passed",
+      "responseSha256": "97d310c032e913952cd64531f4753af737f4ae77d6e8723e2144494ea9cb2b7e"
+    },
+    {
+      "name": "inspector-path-operations",
+      "id": "svg-inspector",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.027,
+      "status": "passed",
+      "responseSha256": "949b3a6ab4a5901cd67a6c27becf5ef951587fcc1b2903496a254764b010ed52"
+    },
+    {
+      "name": "optimizer-default-cleanup",
+      "id": "svg-optimizer",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.028,
+      "status": "passed",
+      "responseSha256": "b4a694b51ed59eac3c4ece5876dc87d9c41c9caa9382222cb20ba7fc8f48fe47"
+    },
+    {
+      "name": "png-default-double-scale",
+      "id": "svg-to-png",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.051,
+      "status": "passed",
+      "responseSha256": "95193398cc8eee2487c81a273636ddf5fb347a1669aa602a22580e8cc6ef3dd1"
+    },
+    {
+      "name": "viewer-preview-downsample",
+      "id": "svg-tools",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.027,
+      "status": "passed",
+      "responseSha256": "38053968a512d35c4227dfea29f3f22a571e22a4a6cb170c01c3c9cb28f654eb"
+    },
+    {
+      "name": "viewer-transparent-artwork",
+      "id": "svg-tools",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.027,
+      "status": "passed",
+      "responseSha256": "03db031831e46e289036758a943a3a46b029a261139354ed06237c4ecd6f585e"
+    },
+    {
+      "name": "inspector-preserved-empty-groups",
+      "id": "svg-inspector",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.027,
+      "status": "passed",
+      "responseSha256": "1b43138d24a3bf7c145d4c089f072aa56fb8ad4b9a74335872a4602e8fb34134"
+    },
+    {
+      "name": "inspector-physical-inch-dimensions",
+      "id": "svg-inspector",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.027,
+      "status": "passed",
+      "responseSha256": "306936f68ac372c0cb0be2c98267a4a72b4f49049d5f95b7f8a64117ca1f8807"
+    },
+    {
+      "name": "optimizer-preserve-toggled-content",
+      "id": "svg-optimizer",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.027,
+      "status": "passed",
+      "responseSha256": "359fcf2aed20b1cd42d03d9132b5893a67d9f7922366ca2d2229d88e7295ccf1"
+    },
+    {
+      "name": "optimizer-text-and-attribute-preservation",
+      "id": "svg-optimizer",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.027,
+      "status": "passed",
+      "responseSha256": "118d95af0ade53c50d727e796d8f95f46ee073edb8f0bc25752dd077f3f9c252"
+    },
+    {
+      "name": "png-custom-width-overrides-scale",
+      "id": "svg-to-png",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.052,
+      "status": "passed",
+      "responseSha256": "28d365590b1e6b8cd176121e06297c727c0b011afb196e0f8956e0f6d6942f90"
+    },
+    {
+      "name": "png-transparent-not-preview-matte",
+      "id": "svg-to-png",
+      "exitCode": 0,
+      "processGroupGone": true,
+      "stoppedReason": null,
+      "seconds": 0.052,
+      "status": "passed",
+      "responseSha256": "99a226ee6faf429cece8d4685448af4582c3096f989908616e53fe45dcb2db6c"
+    }
+  ],
+  "status": "passed",
+  "scope": "Production controller and isolated child through headless API probe; no app window, native picker or clipboard."
+}

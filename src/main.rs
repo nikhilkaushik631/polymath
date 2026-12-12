@@ -2541,6 +2541,15 @@ pub fn run_desktop() -> eframe::Result {
         return Ok(());
     }
     #[cfg(target_os = "macos")]
+    if std::env::args().nth(1).as_deref() == Some(polymath_svg_host::WORKER_FLAG) {
+        if std::env::args().count() != 2
+            || polymath_svg_host::serve(std::io::stdin().lock(), std::io::stdout().lock()).is_err()
+        {
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+    #[cfg(target_os = "macos")]
     macos_window::configure_window_policy();
     let mut mobile_preview = false;
     let mut control_path = None;

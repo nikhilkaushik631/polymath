@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 1286 shared positive cases / 283 Utilities IDs in one Mac candidate.
+"""Exercise all 1298 shared positive cases / 287 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -30,16 +30,17 @@ import time
 from urllib.parse import unquote_to_bytes
 import xml.etree.ElementTree as ET
 import zlib
+from svg_assertions import check_svg_output
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools", "file-tools", "request-workspaces", "asset-workspaces",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools", "file-tools", "request-workspaces", "asset-workspaces", "svg-tools",
 )
-EXPECTED_CASES = 1286
-EXPECTED_TOOLS = 283
+EXPECTED_CASES = 1298
+EXPECTED_TOOLS = 287
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -185,6 +186,8 @@ def expectation(case, catalogue):
     if catalogue == "asset-workspaces":
         validate_asset_spec(case)
         checks.append(("asset_preview", case))
+    if catalogue == "svg-tools":
+        checks.append(("svg_workspace", case))
     require(isinstance(extension, str) and checks, "Fixture lacks extension or assertions")
     require(isinstance(case.get("id"), str) and isinstance(case.get("input"), str), "Invalid fixture ID/input")
     parameters = case.get("parameters", case.get("options"))
@@ -413,6 +416,11 @@ def check_output(record, state, roundtrip):
             require(same_json_subset(strict_json(text), expected["value"]), "JSON subset mismatch")
         elif kind == "zip_archive":
             check_zip_archive(strict_json(text), expected)
+        elif kind == "svg_workspace":
+            try:
+                check_svg_output(strict_json(text), expected)
+            except ValueError as error:
+                raise CheckFailure(str(error)) from None
         elif kind == "asset_preview":
             require(len(text.encode("utf-8")) <= 4 * 1024 * 1024, "Asset serialized output bound")
             check_asset_preview(strict_json(text), expected)
