@@ -514,3 +514,185 @@ if (structured_manifest_path.is_symlink()
         or not structured_manifest_path.resolve().is_relative_to(out.resolve())):
     raise SystemExit('Invalid structured notice manifest destination.')
 structured_manifest_path.write_text(json.dumps(structured_manifest, indent=2) + '\n')
+
+# File workspaces use an isolated ZIP fork. This full-version closure deliberately
+# does not replace or conflate the registry ZIP libraries used by other engines.
+def collect_file_workspace_notices(suite, out, lock, registry):
+    import stat, uuid
+
+    def resolve(reference):
+        parts = reference.split()
+        matches = [p for p in lock['package'] if p['name'] == parts[0]
+                   and (len(parts) == 1 or p['version'] == parts[1])]
+        if len(matches) != 1:
+            raise SystemExit(f'Ambiguous or missing file-workspace dependency: {reference}')
+        return matches[0]
+
+    roots = ['polymath-file-tools 0.1.0', 'rustix 1.1.6', 'zeroize 1.9.1', 'getrandom 0.4.3']
+    pending = [resolve(r) for r in roots]
+    closure = {}
+    while pending:
+        package = pending.pop()
+        key = (package['name'], package['version'])
+        if key in closure:
+            continue
+        if len(closure) >= 128:
+            raise SystemExit('File-workspace notice closure exceeds 128 packages.')
+        closure[key] = package
+        pending.extend(resolve(d) for d in package.get('dependencies', []))
+    fork_key = ('zip', '3.0.0-polymath.1')
+    if fork_key not in closure or closure[fork_key].get('source'):
+        raise SystemExit('File workspaces must select the isolated local ZIP fork.')
+
+    local = {('polymath-file-tools', '0.1.0'): suite / 'crates/local-file-tools',
+             fork_key: suite / 'vendor/zip-bounded'}
+    totals = {'bytes': 0, 'files': 0}
+
+    def read(source, path, limit=2_000_000):
+        if (path.is_symlink() or not path.resolve().is_relative_to(source.resolve())
+                or not path.is_file() or path.stat().st_size > limit):
+            raise SystemExit(f'Unsafe or oversized file-workspace notice source: {path}')
+        data = path.read_bytes()
+        data.decode('utf-8')
+        return data
+
+    def write(relative, data, replace=False):
+        if (relative.is_absolute() or '..' in relative.parts or len(data) > 2_000_000
+                or totals['bytes'] + len(data) > 8_000_000 or totals['files'] >= 512):
+            raise SystemExit('File-workspace notices exceed reviewed path/count/byte bounds.')
+        data.decode('utf-8')
+        # Anchor to destination directory and refuse symlink components. Immutable
+        # texts must match an existing copy; only the derived manifest is refreshed.
+        fd = os.open(out, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        temporary = f'.file-notice-{uuid.uuid4().hex}.tmp'
+        created = False
+        try:
+            for component in relative.parts[:-1]:
+                try:
+                    os.mkdir(component, 0o755, dir_fd=fd)
+                except FileExistsError:
+                    pass
+                child = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                os.close(fd)
+                fd = child
+            name = relative.name
+            try:
+                existing = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                existing = None
+            if existing is not None:
+                if not stat.S_ISREG(existing.st_mode) or existing.st_size > 2_000_000:
+                    raise SystemExit('File-workspace notice destination must be a bounded regular file.')
+                if not replace:
+                    old_fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)
+                    with os.fdopen(old_fd, 'rb') as stream:
+                        old = stream.read(2_000_001)
+                    if old != data:
+                        raise SystemExit(f'Conflicting existing file-workspace notice: {relative}')
+            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                 0o644, dir_fd=fd)
+            created = True
+            with os.fdopen(descriptor, 'wb') as stream:
+                stream.write(data)
+                stream.flush()
+            os.replace(temporary, name, src_dir_fd=fd, dst_dir_fd=fd)
+            created = False
+        finally:
+            if created:
+                os.unlink(temporary, dir_fd=fd)
+            os.close(fd)
+        totals['bytes'] += len(data)
+        totals['files'] += 1
+        return {'path': relative.as_posix(), 'bytes': len(data),
+                'sha256': hashlib.sha256(data).hexdigest()}
+
+    fork = local[fork_key]
+    provenance = json.loads(read(fork, fork / 'PROVENANCE.json', 65_536))
+    if (provenance['version'] != '3.0.0' or provenance['localVersion'] != fork_key[1]
+            or provenance['license'] != 'MIT'
+            or provenance['registryChecksum'] != '12598812502ed0105f607f941c386f43d441e00148fce9dec3ca5ffb0bde9308'):
+        raise SystemExit('Bounded ZIP provenance identity differs from the reviewed fork.')
+    vcs = json.loads(read(fork, fork / '.cargo_vcs_info.json', 16_384))
+    if vcs != provenance['vcs'] or vcs['git']['sha1'] != '8c01cb7fec6c4f696f8306f1942044dcf1a8f5b2':
+        raise SystemExit('Bounded ZIP upstream revision provenance changed.')
+    for filename, digest in [('LICENSE', provenance['licenseSha256']),
+                             ('POLYMATH.patch', provenance['patchSha256'])]:
+        if hashlib.sha256(read(fork, fork / filename)).hexdigest() != digest:
+            raise SystemExit(f'Bounded ZIP pinned content changed: {filename}')
+    expected_changes = {'Cargo.toml', 'src/read/config.rs', 'src/read.rs', 'src/read/stream.rs', 'src/spec.rs'}
+    if (len(provenance['changedFiles']) != len(expected_changes)
+            or {p['path'] for p in provenance['changedFiles']} != expected_changes):
+        raise SystemExit('Bounded ZIP changed-file provenance set differs from the reviewed fork.')
+    upstream_manifest = read(fork, fork / 'Cargo.toml.upstream')
+    upstream_pin = next(p for p in provenance['changedFiles'] if p['path'] == 'Cargo.toml')
+    original_metadata = tomllib.loads(read(fork, fork / 'Cargo.toml.orig').decode())['package']
+    if (hashlib.sha256(upstream_manifest).hexdigest() != upstream_pin['upstreamSha256']
+            or original_metadata['name'] != 'zip' or original_metadata['version'] != '3.0.0'):
+        raise SystemExit('Bounded ZIP original manifest provenance changed.')
+    for changed in provenance['changedFiles']:
+        path = Path(changed['path'])
+        if path.is_absolute() or '..' in path.parts:
+            raise SystemExit('Unsafe bounded ZIP source provenance path.')
+        if hashlib.sha256(read(fork, fork / path)).hexdigest() != changed['patchedSha256']:
+            raise SystemExit(f'Bounded ZIP patched source differs from provenance: {path}')
+
+    manifest = {
+        'scope': 'Mac file workspaces: locked core, isolated ZIP fork, crypto, rustix, zeroize and entropy closure; optional/platform branches included conservatively.',
+        'cargoLockSha256': hashlib.sha256((suite / 'Cargo.lock').read_bytes()).hexdigest(),
+        'roots': roots, 'packages': [], 'missingLicenseTexts': [],
+        'localFork': {'name': fork_key[0], 'version': fork_key[1],
+                      'upstreamVersion': provenance['version'],
+                      'upstreamRegistryChecksum': provenance['registryChecksum'],
+                      'upstreamRevision': vcs['git']['sha1'],
+                      'note': 'Local path fork, not a registry package checksum or global replacement.'},
+    }
+    for (name, version), package in sorted(closure.items()):
+        if package.get('source'):
+            sources = sorted(registry.glob(f'*/{name}-{version}'))
+            if len(sources) != 1:
+                raise SystemExit(f'Missing or ambiguous cached file-workspace license: {name}-{version}')
+            source = sources[0]
+            source_kind = 'locked registry cache'
+        else:
+            source = local.get((name, version))
+            if source is None:
+                raise SystemExit(f'Unreviewed local file-workspace dependency: {name}-{version}')
+            source_kind = 'local authored crate' if (name, version) != fork_key else 'local upstream fork'
+        cargo_bytes = read(source, source / 'Cargo.toml')
+        metadata = tomllib.loads(cargo_bytes.decode())['package']
+        if metadata['name'] != name or metadata['version'] != version:
+            raise SystemExit(f'File-workspace cached package identity mismatch: {name}-{version}')
+        candidates = {p for p in source.iterdir() if p.is_file() and any(
+            term in p.name.upper() for term in ('LICENSE', 'LICENCE', 'COPYING', 'NOTICE', 'COPYRIGHT', 'AUTHORS'))}
+        if relative := metadata.get('license-file'):
+            candidates.add(source / relative)
+        if (name, version) == fork_key:
+            candidates.update(source / f for f in ('PROVENANCE.json', 'PATCHES.md', 'POLYMATH.patch',
+                                                   'Cargo.toml.orig', 'Cargo.toml.upstream', '.cargo_vcs_info.json'))
+        entry = {'name': name, 'version': version, 'sourceKind': source_kind,
+                 'source': package.get('source'), 'crateChecksum': package.get('checksum'),
+                 'declaredLicense': metadata.get('license'),
+                 'cargoManifestSha256': hashlib.sha256(cargo_bytes).hexdigest(), 'files': []}
+        has_license = False
+        for notice in sorted(candidates):
+            data = read(source, notice)
+            relative = Path('bundled-dependencies') / f'{name}-{version}' / notice.relative_to(source)
+            entry['files'].append(write(relative, data))
+            has_license |= any(term in notice.name.upper() for term in ('LICENSE', 'LICENCE', 'COPYING'))
+        if not has_license:
+            # r-efi is only getrandom's UEFI branch, not part of the Mac binary.
+            # Its published crate omits the license texts; AUTHORS is not a license.
+            non_mac = name == 'r-efi' and version == '6.0.0'
+            manifest['missingLicenseTexts'].append({
+                'name': name, 'version': version, 'macPackagingBlocker': not non_mac,
+                'reason': 'Cached published crate omits license text; no download or substitute was used.',
+                'platform': 'UEFI-only branch' if non_mac else 'requires review'})
+        manifest['packages'].append(entry)
+    manifest['totalNoticeBytes'] = totals['bytes']
+    manifest['noticeFileCount'] = totals['files']
+    write(Path('file-workspace-dependencies.json'), (json.dumps(manifest, indent=2) + '\n').encode(), replace=True)
+    if any(p['macPackagingBlocker'] for p in manifest['missingLicenseTexts']):
+        raise SystemExit('File-workspace license closure is incomplete; see its generated manifest.')
+    return manifest
+
+collect_file_workspace_notices(suite, out, lock, registry)

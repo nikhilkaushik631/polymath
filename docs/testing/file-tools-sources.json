@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "observed-capabilities-proposal-not-accepted",
+  "inventory": "docs/research/jellykit/catalogue.json",
+  "inventorySha256": "3ec7d18356c2f0e101a0c69eee7970ba1e107e7262c840c61b462744a50a7756",
+  "urls": {
+    "file-hash": "https://jellykit.site/tools/file-hash/",
+    "file-compare": "https://jellykit.site/tools/file-compare/",
+    "file-size-analyzer": "https://jellykit.site/tools/file-size-analyzer/",
+    "folder-inspector": "https://jellykit.site/tools/folder-inspector/",
+    "hex-viewer": "https://jellykit.site/tools/hex-viewer/",
+    "zip-create": "https://jellykit.site/tools/zip-create/"
+  },
+  "method": "One isolated background browser page, hydrated DOM controls/results, synthetic File objects and bounded public bundle inspection. No user files or OS clipboard/pickers. ZIP download intercepted in memory.",
+  "sourceBundles": [
+    {
+      "url": "https://jellykit.site/_next/static/chunks/0borgokw8tyw3.js",
+      "bytes": 38273,
+      "sha256": "00c684f52e785438c1b2a1b01dfcd4d82570a3bed60720952a298efd96af9c2b",
+      "scope": "hash controls, algorithms and checksum export/verification facts"
+    },
+    {
+      "url": "https://jellykit.site/_next/static/chunks/3bbzqtobkjw8g.js",
+      "bytes": 25929,
+      "sha256": "107a4ebfdbfe30660ddc31aaea4e090d99d666e2335d459f3996bf2b2d32efbb",
+      "scope": "hex search, inspector, virtual rows and dump bound facts"
+    },
+    {
+      "url": "https://jellykit.site/_next/static/chunks/26nhxwl7k9sul.js",
+      "bytes": 23555,
+      "sha256": "9bed1ba0de64399d43211dc96f6f020265043cf98cd51211b39283a70a714adc",
+      "scope": "metadata groups/folder bucket and top200 facts"
+    },
+    {
+      "url": "https://jellykit.site/_next/static/chunks/1yy6fumcehrxh.js",
+      "bytes": 43427,
+      "sha256": null,
+      "scope": "ZIP compression levels, cancellation and unsupported/encrypted messaging; hash not captured"
+    }
+  ],
+  "observations": [
+    {
+      "path": "artifacts/next-file-tools/file-compare-different.json",
+      "bytes": 1642,
+      "sha256": "8c012ca334c3f50fc75b861ecadb630fb4148e5664905f403604c064c9e6cd9e"
+    },
+    {
+      "path": "artifacts/next-file-tools/file-compare-initial.json",
+      "bytes": 1711,
+      "sha256": "639e9cfcb5c5de479e27e279fd3cb0da02e9d3be2a2f030b0e66cda03f16ae48"
+    },
+    {
+      "path": "artifacts/next-file-tools/file-hash-files.json",
+      "bytes": 1649,
+      "sha256": "d75d024f3525188615f21b97d961d16f6d6988d3934c800fbca602013c9eeafd"
+    },
+    {
+      "path": "artifacts/next-file-tools/file-hash-loaded.json",
+      "bytes": 4485,
+      "sha256": "57ca7cd21d5efd3e37f5e29a5667f01d1475f29f94082648f5f6cef3e2f3094a"
+    },
+    {
+      "path": "artifacts/next-file-tools/file-hash-text.json",
+      "bytes": 3342,
+      "sha256": "017f1575146828cc4edd95018c57c24a746e0a853d818e100e779976acc4d634"
+    },
+    {
+      "path": "artifacts/next-file-tools/file-size-initial.json",
+      "bytes": 1818,
+      "sha256": "731d40d2e18709e021388e50a16ffd2c816555a4f63935e86d9e8d7b41426477"
+    },
+    {
+      "path": "artifacts/next-file-tools/file-size-results.json",
+      "bytes": 1646,
+      "sha256": "ecc03c73d52d3d10839d243f743372ed0d8f2e1021e4cf926add22e74d93e2d1"
+    },
+    {
+      "path": "artifacts/next-file-tools/folder-directory-input.json",
+      "bytes": 1631,
+      "sha256": "32861bb93e4fa359d41d77ebdeecbb6fbd7eb998bd04296a0ca72d02d317d4e8"
+    },
+    {
+      "path": "artifacts/next-file-tools/folder-groups.json",
+      "bytes": 1605,
+      "sha256": "7d910fd3fedad657a520fd5b64d03f56b2809532ea0aa50117c6db593706627f"
+    },
+    {
+      "path": "artifacts/next-file-tools/folder-initial.json",
+      "bytes": 1813,
+      "sha256": "8fba99543fbb190833dfe3768d5bcf1f0114d89211857d4a69b770e4b20aad51"
+    },
+    {
+      "path": "artifacts/next-file-tools/folder-results.json",
+      "bytes": 1620,
+      "sha256": "df11b80676b1a721cca249f72ea32f9fd6eb82875ae0e2fe9f93b0321c9395e0"
+    },
+    {
+      "path": "artifacts/next-file-tools/folder-type.json",
+      "bytes": 1620,
+      "sha256": "df11b80676b1a721cca249f72ea32f9fd6eb82875ae0e2fe9f93b0321c9395e0"
+    },
+    {
+      "path": "artifacts/next-file-tools/hash-hmac.json",
+      "bytes": 2698,
+      "sha256": "30e13da248819c78ece02693feff2d1c340e11dad72c9627bae25957d634f0eb"
+    },
+    {
+      "path": "artifacts/next-file-tools/hex-initial.json",
+      "bytes": 1347,
+      "sha256": "d35a60010ec4dfe698c3359dfd18f13ec07b638893af893e85b6b87b97a11158"
+    },
+    {
+      "path": "artifacts/next-file-tools/hex-inspector.json",
+      "bytes": 3920,
+      "sha256": "afd30538221d3bede8f4166b29ec98e283e8ff0efdcc4af5e350959d26d9c85f"
+    },
+    {
+      "path": "artifacts/next-file-tools/hex-results.json",
+      "bytes": 6443,
+      "sha256": "a3aed5a068056c5e2720874e21f879079de7fa98e1e26f2e2a351c354a4ce82d"
+    },
+    {
+      "path": "artifacts/next-file-tools/zip-added.json",
+      "bytes": 3256,
+      "sha256": "a570cdee667d988555fcf1406d6474fce88a48845e03e8c11d956cad2e951b73"
+    },
+    {
+      "path": "artifacts/next-file-tools/zip-extract-loaded.json",
+      "bytes": 3026,
+      "sha256": "30b8b6c235979930dd096d4bec7ba41943e86a42b9bc118634ad8207d4143673"
+    },
+    {
+      "path": "artifacts/next-file-tools/zip-extract.json",
+      "bytes": 1650,
+      "sha256": "a9409b452eb9e15c3f6c891185cd1720ffe060536f0c00d202d1f5e9c9d858a1"
+    },
+    {
+      "path": "artifacts/next-file-tools/zip-initial.json",
+      "bytes": 3013,
+      "sha256": "f4eab3dfaf43cbc0eb0c0d26de859981f4112a45a93b6b86b8705aa1f79726a4"
+    }
+  ],
+  "cleanup": {
+    "ownedPageClosed": true,
+    "preexistingPagesPreserved": true,
+    "nativeInputUsed": false,
+    "userFilesRead": false,
+    "downloadsWritten": false
+  },
+  "limitations": [
+    "File objects are synthetic and do not exercise real browser folder permissions.",
+    "Public source was inspected for behavioral facts only; no reference implementation/UI is proposed for production.",
+    "Contract enumerates observations still unresolved."
+  ]
+}

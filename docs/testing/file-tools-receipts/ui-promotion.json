@@ -1,0 +1,35 @@
+{
+  "scope": "Promoted artifact UI only. Prior 17-test/100-image receipts precede the two retained-dataset/filter-error regressions; these await the parent serial compiler gate. No production native acceptance claimed.",
+  "adaptations": [
+    "core crate alias",
+    "module-relative imports",
+    "font include path"
+  ],
+  "pendingBehaviorChange": "Retained dataset source tickets survive Copy/Save generations, swap with inactive mode results, and invalidate on source edits. Filters use exact dataset tickets. A checked separate filter_error retains valid data and supports explicit Retry filter without automatic retry loops.",
+  "files": [
+    {
+      "source": "artifacts/next-file-tools/ui-prototype/model.rs",
+      "destination": "src/utilities_files/model.rs",
+      "sourceSha256": "b48a87b6959fbeabb94af8bc2201a970ecad437e4bddb0ba160057c09404ea67",
+      "destinationSha256": "38410527c0b353c2c90e7b461a0bfc6cf9b37622e63c0e38b817bf1270815f04"
+    },
+    {
+      "source": "artifacts/next-file-tools/ui-prototype/workspace.rs",
+      "destination": "src/utilities_files/workspace.rs",
+      "sourceSha256": "070d6434da1aa80f707af3ca3f4d5b1f5e14938828bbb0d22eb63589f2df83ae",
+      "destinationSha256": "b93ad60f2cf23772ce65168b36ba1e73724a6a27fc7548f5ec547c8fa5d795c6"
+    },
+    {
+      "source": "artifacts/next-file-tools/ui-prototype/component_tests.rs",
+      "destination": "src/utilities_files/component_tests.rs",
+      "sourceSha256": "2416a8a4b47239a999ab424dc2337561474ada66a89065623095b6af0c020921",
+      "destinationSha256": "200bfe4ed07c716e43daa66537485f55f94f2dd145d9f9b009799f1d1919dcd5"
+    }
+  ],
+  "captureDirectory": "artifacts/next-file-tools/ui-verification/visual-final-03",
+  "testModuleHook": "#[cfg(test)] #[path = \"utilities_files/component_tests.rs\"] mod component_tests; in src/utilities_files.rs",
+  "pendingTests": [
+    "filters_keep_the_dataset_ticket_across_copy_save_and_mode_switches",
+    "failed_filter_preserves_data_requires_retry_and_rejects_obsolete_errors"
+  ]
+}

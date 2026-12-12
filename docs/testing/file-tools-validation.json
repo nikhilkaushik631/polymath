@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "core-host-visual-signed-runtime-passed-native-and-release-pending",
+  "scope": "Six Mac file workspaces: production core, retained-file host, full-app UI,48 reviewed captures and1206 signed-runtime cases passed. Native OS dialogs/clipboard and release delivery remain pending.",
+  "productionCrate": "crates/local-file-tools",
+  "package": "polymath-file-tools",
+  "vendor": "vendor/zip-bounded",
+  "vendorVersion": "3.0.0-polymath.1",
+  "checks": [
+    {
+      "name": "core Rust unit and fixture tests",
+      "status": "passed",
+      "count": 29,
+      "source": "isolated prototype",
+      "receipt": "docs/testing/file-tools-receipts/core-inline.json",
+      "log": "docs/testing/file-tools-receipts/core-inline.log"
+    },
+    {
+      "name": "independent original and boundary fixture probe",
+      "status": "passed",
+      "count": 88,
+      "receipt": "docs/testing/file-tools-receipts/independent-fixtures.json",
+      "oracle": "Python standard library and authored literals; ZIP independently reopened with zipfile at all four compression levels"
+    },
+    {
+      "name": "independent bounded inline API probe",
+      "status": "passed",
+      "count": 37,
+      "receipt": "docs/testing/file-tools-receipts/inline-api.json",
+      "oracle": "Python hashlib/hmac/integer/zipfile and authored literals; create and selected repack independently reopened"
+    },
+    {
+      "name": "hostile ZIP parser cases in separate children",
+      "status": "passed",
+      "count": 8,
+      "receipt": "docs/testing/file-tools-receipts/parser-guarded.json",
+      "guards": {
+        "perAllocationBytes": 67108864,
+        "observedRssLimitBytes": 402653184,
+        "deadlineSecondsPerCase": 15,
+        "largePhysicalFilesCreated": false
+      },
+      "limitation": "macOS rejected RLIMIT_DATA and RLIMIT_AS; cfg(test)-only System-delegating allocator rejects individual allocations above64MiB, watchdog samplesRSS. This is not a total-heap OS cap. Allocation abort is failure, not acceptance."
+    },
+    {
+      "name": "native six-workspace integration/pickers/publication/visual acceptance",
+      "status": "pending",
+      "owner": "root and UI/backend agents"
+    },
+    {
+      "name": "production core and shared local-tools unit tests",
+      "status": "passed",
+      "counts": {
+        "polymath-file-tools": 29,
+        "polymath-local-tools": 351
+      },
+      "receipt": "artifacts/file-controller-verification/production-core-first.json",
+      "log": "artifacts/file-controller-verification/production-core-first.log",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "polymath-file-tools",
+        "-p",
+        "polymath-local-tools",
+        "--lib"
+      ]
+    },
+    {
+      "name": "production app integration compilation",
+      "status": "passed",
+      "receipt": "artifacts/file-controller-verification/app-integration-first.json",
+      "command": [
+        "cargo",
+        "check",
+        "--offline",
+        "--bin",
+        "polymath"
+      ]
+    },
+    {
+      "name": "corrected focused app file-tool tests",
+      "status": "passed",
+      "count": 67,
+      "ignored": 1,
+      "receipt": "artifacts/file-controller-verification/file-tests-final-build.json",
+      "log": "artifacts/file-controller-verification/file-tests-final-build.log",
+      "scope": "Service, backend, filesystem boundary and component tests. Ignored capture does not imply visual acceptance.",
+      "priorFailure": "artifacts/file-controller-verification/app-file-tests-first.log",
+      "correction": "Owned temporary directories canonicalized before explicit selection; ZIP filtering fixture explicitly selects Extract mode; empty selection is rejected by test setup. Production no-follow policy remains unchanged.",
+      "additionalCoverage": "Queued filter work reports busy before dispatch; retained cancellation and export checks rerun after reset scheduling fix."
+    },
+    {
+      "name": "production license collector using actual root lock",
+      "status": "passed",
+      "receipt": "artifacts/file-tools-packaging-verification/collector-production.json",
+      "fileWorkspacePackages": 72,
+      "fileWorkspaceNotices": 153,
+      "fileWorkspaceNoticeBytes": 817929,
+      "allCollectorFiles": 373,
+      "allCollectorBytes": 2006088,
+      "repeatedSuccessfully": true,
+      "limitation": "Cached r-efi 6.0.0 (UEFI-only dependency branch) has no supplied license text; omission is explicit and does not block Mac packaging. No replacement notice or download was used."
+    },
+    {
+      "name": "production chrome host UI tests and rendered review",
+      "status": "passed",
+      "filter": "utilities::ui_tests::file_workspaces_host",
+      "limitation": "Native OS dialogs and clipboard are separate pending checks. Earlier zero-test run is annotated as non-acceptance; initial narrow clipping failure retained.",
+      "latestRun": {
+        "passed": 5,
+        "failed": 0,
+        "ignored": 1
+      },
+      "receipt": "artifacts/file-controller-verification/file-host-final.json",
+      "visualReceipt": "artifacts/file-controller-verification/host-visual-final/review.json",
+      "captureCount": 48,
+      "correction": "Narrow Hash digests use the outer scroll flow; exact visibility assertions unchanged. Reset now reports queued cleanup busy before its first tick and permits a fresh compute after cleanup."
+    },
+    {
+      "name": "signed runtime and release packaging acceptance",
+      "status": "signed-runtime-passed-release-pending",
+      "owner": "root",
+      "limitation": "Native OS panels/clipboard and delivered DMG acceptance remain pending; installed apps and delivered packages unchanged.",
+      "signedCandidate": "artifacts/file-controller-verification/signed-candidate-final.json",
+      "runtimeReceipt": "artifacts/file-controller-verification/runtime-final/run-io1z_277/report.json",
+      "runtimePassed": 1206,
+      "registeredTools": 278
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "docs/testing/file-tools-fixtures.json",
+      "sha256": "082f6c24c283342224e1e7e1662e404800493e6f95776fd838e2d33e5e20a1d6",
+      "cases": 39,
+      "rejections": 13
+    },
+    {
+      "path": "docs/testing/file-tools-boundary-fixtures.json",
+      "sha256": "c8d954bd9223514047bcd13a726ed0f9c7ed425b17803b91b39b13e6809e3f47",
+      "cases": 36,
+      "rejections": 0
+    },
+    {
+      "path": "docs/testing/file-tools-zip-parser-fixtures.json",
+      "sha256": "ea0d2775b211e6af2c49d2c9605024508cc66bf518b378ea061c86688d361494",
+      "cases": 8,
+      "rejections": 0
+    }
+  ],
+  "fixtureCorrection": {
+    "reason": "Method99 is AES and requires its extra field; the original fixture bytes are malformed metadata, not a structurally valid unsupported decoder case.",
+    "preservedOriginal": "docs/testing/file-tools-history/boundary-fixtures-proposal-before-aes-classification.json",
+    "originalSha256": "d1e9ebc34c62eab44781b55ae53ae375a44c0817a1daf8a671ca4021f30f0116",
+    "correction": "Same bytes retained as malformed-aes-extra-missing/invalid-archive; method93 added as unsupported-method. Remaining34 objects unchanged.",
+    "parserWeakened": false
+  },
+  "failedHistoricalReceipts": "docs/testing/file-tools-history/ (offline optional-codec resolution, compiler fixes, harness projection mismatch, rejected OS limits, inner ZIP64 finder fallback, and corrected malformed-AES classification retained)",
+  "promotionTransforms": [
+    "file_tools.rs becomes src/lib.rs",
+    "fixture_adapter available only under cfg(test)",
+    "isolated zip dependency renamed zip_bounded with package zip and direct path; parent-local alias preserves implementation names",
+    "test include_str paths target byte-identical promoted fixtures",
+    "no root workspace manifest, root lock, existing registry ZIP dependency, or application source changed by promotion"
+  ],
+  "acceptedToolCount": 202,
+  "acceptanceCountChanged": false,
+  "integrationChecks": {
+    "allRegisteredForms": {
+      "receipt": "artifacts/file-controller-verification/all-forms-current.json",
+      "desktopTools": 278,
+      "narrowTools": 278,
+      "passedTests": 4,
+      "ignoredCaptures": 1,
+      "scope": "Native controls reached; inline file fixture dispatch independently checked without impersonating native retained-file output."
+    },
+    "dashboard": {
+      "receipt": "artifacts/file-controller-verification/file-dashboard-corrected.json",
+      "passed": 8,
+      "ignored": 1,
+      "correction": "First-row assertion now checks Files/Text rather than the old Text/Data pair; original geometry requirements retained."
+    },
+    "sharedScroll": "artifacts/file-controller-verification/shared-scroll-regressions.json",
+    "signedBundleNotices": "artifacts/file-controller-verification/bundle-notices.json",
+    "quick": "artifacts/file-controller-verification/file-quick-final.json"
+  },
+  "runtimeHistory": [
+    {
+      "receipt": "artifacts/file-controller-verification/runtime/run-leo28e5i/report.json",
+      "status": "failed",
+      "passedCases": 1186,
+      "finding": "Reset queued file maintenance while initially reporting idle; the next immediate run was rejected. Public busy now includes pending maintenance/filtering and harness waits for explicit reset completion. No expected result values changed.",
+      "rerun": "artifacts/file-controller-verification/runtime-final/run-io1z_277/report.json"
+    }
+  ],
+  "signedCandidate": {
+    "version": "0.9.3",
+    "build": 71,
+    "binarySha256": "626705aa0a9666ad61e350e8e0e7070ea62a1900298e8b251f669a384e0a09ec",
+    "runtimeReceipt": "artifacts/file-controller-verification/runtime-final/run-io1z_277/report.json",
+    "runtimeReceiptSha256": "e6cafdc8e8b79e69c769dccd58c21abe96a9fe457552fafdfeb8656fdb921f7d",
+    "passedCases": 1206,
+    "passedTools": 278,
+    "noticeReceipt": "artifacts/file-controller-verification/bundle-notices.json"
+  },
+  "sourceManifest": "docs/testing/file-tools-source.json",
+  "committedIntegrationReceipt": "docs/testing/file-tools-receipts/integration.json"
+}

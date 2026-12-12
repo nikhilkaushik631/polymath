@@ -14,6 +14,7 @@ mod developer_workflows;
 pub mod documents;
 mod everyday_helpers;
 mod everyday_numbers;
+mod file_workspaces;
 mod financial_math;
 mod html_text;
 mod markdown_links;
@@ -38,6 +39,8 @@ pub mod time_workspaces;
 mod xml;
 mod yaml_sources;
 
+/// Bounded data-only file automation; native files use the streaming crate API.
+pub use polymath_file_tools::run_inline as file_run_inline;
 pub use time_workspaces::time_run_request;
 
 pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
@@ -174,6 +177,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(markup_formatters::TOOLS)
         .chain(structured_formatters::TOOLS)
         .chain(time_workspaces::TOOLS)
+        .chain(file_workspaces::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -255,6 +259,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         code_generators::run(id, input, params)
     } else if developer_ids_time::TOOLS.iter().any(|t| t.id == id) {
         developer_ids_time::run(id, input, params)
+    } else if file_workspaces::TOOLS.iter().any(|t| t.id == id) {
+        file_workspaces::run(id, input, params)
     } else if time_workspaces::TOOLS.iter().any(|t| t.id == id) {
         time_workspaces::run(id, input, params)
     } else if structured_formatters::TOOLS.iter().any(|t| t.id == id) {

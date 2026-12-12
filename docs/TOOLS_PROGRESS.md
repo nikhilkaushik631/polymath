@@ -2,12 +2,14 @@
 
 ## Scope and status
 
-Five [time workspaces](TIME_WORKSPACES.md) bring the source registry to
+Six [file workspaces](FILE_WORKSPACES.md) bring the source registry to **278 Utilities**, with **1,206 bounded positive cases in 29 catalogues**. Production file-core/shared-tool tests passed (29 + 351), app integration compiled and 67 focused app tests passed. The narrow Hash scroll defect and reset-cleanup race are corrected. Five full-app workspace tests, eight dashboard tests, 48 reviewed captures and all 1,206 signed-runtime cases pass. Native OS workflow and release acceptance remain pending. The signed development candidate contains **278 tools**; the accepted baseline stays **202/548**. See [file validation](testing/file-tools-validation.json).
+
+Five preceding [time workspaces](TIME_WORKSPACES.md) brought the source registry to
 **272 Utilities**, with **1,185 positive cases in 28 catalogues**. The focused
 core integration passed all four tests after a documented correction to the
 fixture projection (original expected values unchanged). Four focused host tests,
-thirteen component tests and 48 final visual states passed. The signed development
-app now contains **272 tools**; all 1,185 runtime cases passed. All 26 scoped native calculation, Copy/Save/cancel, navigation and timing checks passed. Release delivery remains pending. See [time validation](testing/time-workspaces-validation.json).
+thirteen component tests and 48 final visual states passed. That signed development
+snapshot contained **272 tools**; all 1,185 runtime cases passed. All 26 scoped native calculation, Copy/Save/cancel, navigation and timing checks passed. Release delivery remains pending. See [time validation](testing/time-workspaces-validation.json).
 The accepted baseline remains **202/548**.
 
 Four [YAML/JSON and SQL routes](STRUCTURED_FORMATTERS.md) brought the preceding source
@@ -170,7 +172,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **74 additional tools are registered in source (272 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools and five time workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **80 additional tools are registered in source (278 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools, five time workspaces and six file workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -259,6 +261,8 @@ native coverage, Android/Windows interaction and new packages remain pending.
 Existing engine mappings are not counted as newly implemented tools; no row
 establishes complete cross-platform parity or a delivered installer/APK.
 
+The following status-summary table is the historical 267-Utility snapshot; the current per-tool ledger below also tracks later time/file and separate media/image candidates.
+
 | Status | IDs | Meaning |
 | --- | ---: | --- |
 | implemented, core + scoped Mac passed; acceptance incomplete | 10 | Core tests and one documented Mac case per tool passed, with narrow light/dark form review and outer scrolling; see the [latest-form receipt](testing/utilities-198-native-receipt.json). |
@@ -270,7 +274,7 @@ establishes complete cross-platform parity or a delivered installer/APK.
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 74 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 31, Developer 50, Calculators 59, Design 29, Security 15 and Business 17 (272 total).
+All 198 baseline IDs and 80 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 31, Developer 50, Calculators 59, Design 29, Security 15, Business 17 and Files 6 (278 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -376,8 +380,8 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **272 Utilities source registrations**, including 74 candidates.
-It does not increase the completed 202/548 baseline. The 276 IDs outside Utilities
+This table counts the **278 Utilities source registrations**, including 80 candidates.
+It does not increase the completed 202/548 baseline. The 270 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
@@ -385,16 +389,16 @@ include the four validated PDF tools and other existing editor capabilities.
 | Text | 61 | 53 | 8 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
 | Developer | 91 | 80 | 11 | Utilities / Reader |
-| Utilities | 79 | 68 | 11 | Utilities |
+| Utilities | 79 | 69 | 10 | Utilities |
 | Design | 33 | 22 | 11 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
 | Pdf | 61 | 0 | 61 | PDF Tools / Reader / Compress |
 | Images | 86 | 0 | 86 | Images / Reader / Compress |
 | Media | 40 | 0 | 40 | Video / Reader / Compress |
-| Files | 12 | 0 | 12 | Files / Archives / Images |
+| Files | 12 | 5 | 7 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **272** | **276** | |
+| **Total** | **548** | **278** | **270** | |
 
 ## Per-tool ledger
 
@@ -613,7 +617,7 @@ in this pass.
 | Calorie Calculator (TDEE)<br>`calorie-calculator` | Utilities | planned | No standalone Calorie Calculator (TDEE) workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Compound Interest<br>`compound-interest` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/financial_math.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-financial-math-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
 | Contact QR Code (vCard)<br>`vcard-qr` | Utilities → Design | source candidate / scoped Mac checks passed | [Native guide](CODE_GENERATORS.md), [observed contract](testing/code-generators-contract.md) and [independent fixtures](testing/utilities-code-generators.json). Shared QR/barcode modes retain dedicated previews and PNG/SVG export. [Core, UI, native export and independent scan checks](testing/code-generators-validation.json) passed; release/platform acceptance remains separate. |
-| Countdown<br>`countdown-timer` | Utilities → Calculators | source candidate; host verification in progress | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
+| Countdown<br>`countdown-timer` | Utilities → Calculators | source candidate; native OS verification pending | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
 | Countdown Timer<br>`timer` | Utilities | planned | No standalone Countdown Timer workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | Date Difference<br>`date-difference` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Dice Roller & Coin Flip<br>`dice-roller` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
@@ -650,7 +654,7 @@ in this pass.
 | Random Number Generator<br>`random-number` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Random Picker<br>`random-picker` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/network_random.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Ratio Calculator<br>`ratio-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| Relative Time<br>`relative-time` | Utilities → Calculators | source candidate; host verification in progress | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
+| Relative Time<br>`relative-time` | Utilities → Calculators | source candidate; native OS verification pending | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
 | Resolution Calculator<br>`resolution-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Roman Numeral Converter<br>`roman-numerals` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Rule of 72<br>`rule-of-72` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/financial_math.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-financial-math-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
@@ -662,10 +666,10 @@ in this pass.
 | SIP Calculator<br>`sip-calculator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/financial_math.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-financial-math-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
 | Speed Converter<br>`speed-converter` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Split Bill Calculator<br>`split-bill` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| Stopwatch<br>`stopwatch` | Utilities → Calculators | source candidate; host verification in progress | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
+| Stopwatch<br>`stopwatch` | Utilities → Calculators | source candidate; native OS verification pending | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
 | Temperature Converter<br>`temperature-converter` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Time Calculator<br>`time-calculator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/everyday_helpers.rs); Clock difference/shift and signed duration arithmetic with explicit overnight policy. [39 shared fixtures](testing/utilities-everyday-helpers.json); [Registered core/UI/GPU/debug checks](testing/utilities-236-integration-receipt.json) passed; native export/reopen and package verification pending. |
-| Time Zone Converter<br>`timezone-converter` | Utilities → Calculators | source candidate; host verification in progress | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
+| Time Zone Converter<br>`timezone-converter` | Utilities → Calculators | source candidate; native OS verification pending | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
 | Tip Calculator<br>`tip-calculator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Unit Converter<br>`unit-converter` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Unit Price Comparison<br>`unit-price` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/business.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
@@ -678,7 +682,7 @@ in this pass.
 | Weighted Average<br>`weighted-average` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | Wi-Fi QR Code<br>`wifi-qr` | Utilities → Design | source candidate / scoped Mac checks passed | [Native guide](CODE_GENERATORS.md), [observed contract](testing/code-generators-contract.md) and [independent fixtures](testing/utilities-code-generators.json). Shared QR/barcode modes retain dedicated previews and PNG/SVG export. [Core, UI, native export and independent scan checks](testing/code-generators-validation.json) passed; release/platform acceptance remains separate. |
 | Working Days Calculator<br>`working-days` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/numbers.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| World Clock<br>`world-clock` | Utilities → Calculators | source candidate; host verification in progress | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
+| World Clock<br>`world-clock` | Utilities → Calculators | source candidate; native OS verification pending | [Guide](TIME_WORKSPACES.md), [contract](testing/time-workspaces-contract.md) and [independent fixtures](testing/utilities-time-tools.json). Core checks passed; [host/UI/native and release gates](testing/time-workspaces-validation.json) remain separately tracked. |
 
 ### Design
 
@@ -729,7 +733,7 @@ in this pass.
 | Encrypt Text<br>`encrypt-text` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | EXIF Remover<br>`exif-remover` | Utilities | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Image export can omit metadata (MetadataPolicy::None) and location. Need explicit standalone metadata-removal flow and output inspection; do not infer lossless stripping. |
 | EXIF Viewer<br>`exif-viewer` | Utilities | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/files/probe.rs); Images probes/inspects photo metadata. A complete standalone EXIF/GPS/tag inspector with parity across formats is not demonstrated. |
-| File Hash / Checksum<br>`file-hash` | Utilities | planned | No user-facing File Hash / Checksum workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
+| File Hash / Checksum<br>`file-hash` | Utilities | source candidate; native OS verification pending | Streaming SHA family/HMAC/checksum workflow; native app category Files, original inventory category Utilities. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
 | Key Pair Generator<br>`key-pair-generator` | Utilities | planned | No user-facing Key Pair Generator workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
 | Passphrase Generator<br>`passphrase-generator` | Utilities | planned | No user-facing Passphrase Generator workflow found. Internal asset checksums, auth tokens, file protection and RAND formulas do not establish this capability. |
 | Password Generator<br>`password-generator` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/security.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
@@ -961,13 +965,13 @@ not packaged-platform test results.
 | Batch Image Processor<br>`batch-images` | Images | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Batch image export/compression exists; ZIP-packaged results and unified resize/convert queue need new wrapper. |
 | Batch Rename<br>`batch-rename` | Files | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/manage.rs); Photo library rename exists; general file-pattern rename with ZIP download/new-copy semantics not implemented. |
 | Duplicate File Finder<br>`duplicate-files` | Files | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/similar.rs); Photo duplicate/similarity machinery may help, but arbitrary-file exact content-hash duplicate finder not established. |
-| File Compare<br>`file-compare` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| File Compare<br>`file-compare` | Files | source candidate; native OS verification pending | Streaming full-byte comparison, first offset, differing count and both SHA-256 digests. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
 | File Inspector<br>`file-inspector` | Files | existing capability / unverified | [Mapped source](../src/workspace.rs); Per-format detection/inspection exists, not arbitrary-file magic/hex inspector or broad content-based type utility. |
-| File Size Analyzer<br>`file-size-analyzer` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| File Size Analyzer<br>`file-size-analyzer` | Files | source candidate; native OS verification pending | Metadata-only logical totals, largest files and type/folder grouping. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
 | File Type Detector<br>`file-type-detector` | Files | existing capability / unverified | [Mapped source](../src/workspace.rs); Per-format detection/inspection exists, not arbitrary-file magic/hex inspector or broad content-based type utility. |
-| Folder Overview<br>`folder-inspector` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Hex Viewer<br>`hex-viewer` | Files | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| ZIP Creator<br>`zip-create` | Files / Archives | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Folder Overview<br>`folder-inspector` | Files | source candidate; native OS verification pending | Explicit folder selection with bounded metadata summaries and no symlink traversal. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
+| Hex Viewer<br>`hex-viewer` | Files | source candidate; native OS verification pending | Paged byte windows, overlapping search, numeric inspector and streamed dump export. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
+| ZIP Creator<br>`zip-create` | Files / Archives | source candidate; native OS verification pending | Store/Deflate creation plus bounded listing, selected extraction and repackaging through an isolated ZIP fork. [Guide](FILE_WORKSPACES.md); [core/app/signed verification and pending native/release gates](testing/file-tools-validation.json). |
 | ZIP Extractor<br>`zip-tool` | Files / Archives | existing capability / unverified | [Mapped source](../src/archive_view.rs); Native ZIP listing/filter/selection/extraction implemented; preserve safety limits and new destination folders. |
 
 ### Business

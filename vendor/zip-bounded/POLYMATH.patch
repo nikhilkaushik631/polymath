@@ -1,0 +1,652 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -13,7 +13,7 @@
+ edition = "2021"
+ rust-version = "1.75.0"
+ name = "zip"
+-version = "3.0.0"
++version = "3.0.0-polymath.1"
+ authors = [
+     "Mathijs van de Nes <git@mathijs.vd-nes.nl>",
+     "Marli Frost <marli@frost.red>",
+@@ -53,197 +53,35 @@
+ ]
+ 
+ [features]
+-_all-features = []
++default = ["deflate"]
+ _deflate-any = []
+-aes-crypto = [
+-    "aes",
+-    "constant_time_eq",
+-    "hmac",
+-    "pbkdf2",
+-    "sha1",
+-    "getrandom",
+-    "zeroize",
+-]
+-chrono = ["chrono/default"]
+-default = [
+-    "aes-crypto",
+-    "bzip2",
+-    "deflate64",
+-    "deflate",
+-    "lzma",
+-    "time",
+-    "zstd",
+-    "xz",
+-]
+-deflate = [
+-    "deflate-zopfli",
+-    "deflate-flate2-zlib-rs",
+-]
+-deflate-flate2 = [
+-    "_deflate-any",
+-    "dep:flate2",
+-]
+-deflate-flate2-zlib = [
+-    "deflate-flate2",
+-    "flate2/zlib",
+-]
+-deflate-flate2-zlib-rs = [
+-    "deflate-flate2",
+-    "flate2/zlib-rs",
+-]
+-deflate-zopfli = [
+-    "zopfli",
+-    "_deflate-any",
+-]
+-jiff-02 = ["dep:jiff"]
+-lzma = ["lzma-rs/stream"]
+-nt-time = ["dep:nt-time"]
++deflate = ["deflate-zopfli", "deflate-flate2-zlib-rs"]
++deflate-flate2 = ["_deflate-any", "dep:flate2"]
++deflate-flate2-zlib-rs = ["deflate-flate2", "flate2/zlib-rs"]
++deflate-zopfli = ["zopfli", "_deflate-any"]
+ unreserved = []
+-xz = ["dep:xz2"]
+ 
+ [lib]
+ name = "zip"
+ path = "src/lib.rs"
+ 
+-[[bench]]
+-name = "merge_archive"
+-path = "benches/merge_archive.rs"
+-harness = false
+-
+-[[bench]]
+-name = "read_entry"
+-path = "benches/read_entry.rs"
+-harness = false
+-
+-[[bench]]
+-name = "read_metadata"
+-path = "benches/read_metadata.rs"
+-harness = false
+-
+-[dependencies.aes]
+-version = "0.8"
+-optional = true
+-
+-[dependencies.bzip2]
+-version = "0.5.0"
+-optional = true
+-
+-[dependencies.chrono]
+-version = "0.4"
+-optional = true
+-
+-[dependencies.constant_time_eq]
+-version = "0.3"
+-optional = true
+-
+ [dependencies.crc32fast]
+ version = "1.4"
+-
+-[dependencies.deflate64]
+-version = "0.1.9"
+-optional = true
+ 
+ [dependencies.flate2]
+ version = "1.1.1"
+ optional = true
+ default-features = false
+ 
+-[dependencies.getrandom]
+-version = "0.3.1"
+-features = [
+-    "wasm_js",
+-    "std",
+-]
+-optional = true
+-
+-[dependencies.hmac]
+-version = "0.12"
+-features = ["reset"]
+-optional = true
+-
+ [dependencies.indexmap]
+ version = "2"
+ 
+-[dependencies.jiff]
+-version = "0.2.4"
+-optional = true
+-
+-[dependencies.lzma-rs]
+-version = "0.3"
+-optional = true
+-default-features = false
+-
+ [dependencies.memchr]
+ version = "2.7"
+-
+-[dependencies.nt-time]
+-version = "0.10.6"
+-optional = true
+-default-features = false
+-
+-[dependencies.pbkdf2]
+-version = "0.12"
+-optional = true
+-
+-[dependencies.sha1]
+-version = "0.10"
+-optional = true
+-
+-[dependencies.time]
+-version = "0.3.37"
+-features = ["std"]
+-optional = true
+-default-features = false
+-
+-[dependencies.xz2]
+-version = "0.1.7"
+-optional = true
+-
+-[dependencies.zeroize]
+-version = "1.8"
+-features = ["zeroize_derive"]
+-optional = true
+ 
+ [dependencies.zopfli]
+ version = "0.8"
+ optional = true
+ 
+-[dependencies.zstd]
+-version = "0.13"
+-optional = true
+-default-features = false
+-
+-[dev-dependencies.anyhow]
+-version = "1.0.95"
+-
+-[dev-dependencies.bencher]
+-version = "0.1.5"
+-
+-[dev-dependencies.clap]
+-version = "=4.4.18"
+-features = ["derive"]
+-
+-[dev-dependencies.getrandom]
+-version = "0.3.1"
+-features = [
+-    "wasm_js",
+-    "std",
+-]
+-
+-[dev-dependencies.tempfile]
+-version = "3.15"
+-
+-[dev-dependencies.time]
+-version = "0.3.37"
+-features = [
+-    "formatting",
+-    "macros",
+-]
+-default-features = false
+-
+-[dev-dependencies.walkdir]
+-version = "2.5"
+-
+-[target."cfg(fuzzing)".dependencies.arbitrary]
+-version = "1.4.1"
+-features = ["derive"]
++[lints.rust]
++unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)', 'cfg(feature, values("aes-crypto", "bzip2", "chrono", "deflate64", "jiff-02", "lzma", "nt-time", "time", "xz", "zstd", "_all-features"))'] }
+--- a/src/read/config.rs
++++ b/src/read/config.rs
+@@ -1,9 +1,15 @@
+ /// Configuration for reading ZIP archives.
+-#[repr(transparent)]
+ #[derive(Debug, Default, Clone, Copy)]
+ pub struct Config {
+     /// An offset into the reader to use to find the start of the archive.
+     pub archive_offset: ArchiveOffset,
++    /// Optional maximum entry count, checked before central-directory allocation.
++    pub max_files: Option<usize>,
++    /// Optional byte budget for central-directory data and ZIP64 end records.
++    pub max_directory_bytes: Option<u64>,
++    /// Parse exactly this previously validated EOCD position. Do not fall back
++    /// to earlier records after a malformed central directory.
++    pub strict_end_record: Option<u64>,
+ }
+ 
+ /// The offset of the start of the archive from the beginning of the reader.
+--- a/src/read.rs
++++ b/src/read.rs
+@@ -485,6 +485,7 @@
+ pub(crate) struct CentralDirectoryInfo {
+     pub(crate) archive_offset: u64,
+     pub(crate) directory_start: u64,
++    pub(crate) directory_size: u64,
+     pub(crate) number_of_files: usize,
+     pub(crate) disk_number: u32,
+     pub(crate) disk_with_central_directory: u32,
+@@ -494,29 +495,39 @@
+     type Error = ZipError;
+ 
+     fn try_from(value: &'a CentralDirectoryEndInfo) -> Result<Self, Self::Error> {
+-        let (relative_cd_offset, number_of_files, disk_number, disk_with_central_directory) =
+-            match &value.eocd64 {
+-                Some(DataAndPosition { data: eocd64, .. }) => {
+-                    if eocd64.number_of_files_on_this_disk > eocd64.number_of_files {
+-                        return Err(invalid!("ZIP64 footer indicates more files on this disk than in the whole archive"));
+-                    } else if eocd64.version_needed_to_extract > eocd64.version_made_by {
+-                        return Err(invalid!("ZIP64 footer indicates a new version is needed to extract this archive than the \
++        let (
++            relative_cd_offset,
++            number_of_files,
++            disk_number,
++            disk_with_central_directory,
++            directory_size,
++        ) = match &value.eocd64 {
++            Some(DataAndPosition { data: eocd64, .. }) => {
++                if eocd64.number_of_files_on_this_disk > eocd64.number_of_files {
++                    return Err(invalid!(
++                        "ZIP64 footer indicates more files on this disk than in the whole archive"
++                    ));
++                } else if eocd64.version_needed_to_extract > eocd64.version_made_by {
++                    return Err(invalid!("ZIP64 footer indicates a new version is needed to extract this archive than the \
+                                                          version that wrote it"));
+-                    }
+-                    (
+-                        eocd64.central_directory_offset,
+-                        eocd64.number_of_files as usize,
+-                        eocd64.disk_number,
+-                        eocd64.disk_with_central_directory,
+-                    )
+                 }
+-                _ => (
+-                    value.eocd.data.central_directory_offset as u64,
+-                    value.eocd.data.number_of_files_on_this_disk as usize,
+-                    value.eocd.data.disk_number as u32,
+-                    value.eocd.data.disk_with_central_directory as u32,
+-                ),
+-            };
++                (
++                    eocd64.central_directory_offset,
++                    usize::try_from(eocd64.number_of_files)
++                        .map_err(|_| invalid!("ZIP64 entry count exceeds platform capacity"))?,
++                    eocd64.disk_number,
++                    eocd64.disk_with_central_directory,
++                    eocd64.central_directory_size,
++                )
++            }
++            _ => (
++                value.eocd.data.central_directory_offset as u64,
++                value.eocd.data.number_of_files_on_this_disk as usize,
++                value.eocd.data.disk_number as u32,
++                value.eocd.data.disk_with_central_directory as u32,
++                value.eocd.data.central_directory_size as u64,
++            ),
++        };
+ 
+         let directory_start = relative_cd_offset
+             .checked_add(value.archive_offset)
+@@ -525,6 +536,7 @@
+         Ok(Self {
+             archive_offset: value.archive_offset,
+             directory_start,
++            directory_size,
+             number_of_files,
+             disk_number,
+             disk_with_central_directory,
+@@ -550,6 +562,7 @@
+             dir_start: central_start,
+             config: Config {
+                 archive_offset: ArchiveOffset::Known(initial_offset),
++                ..Config::default()
+             },
+             comment,
+             zip64_comment,
+@@ -653,15 +666,21 @@
+                 config.archive_offset,
+                 end_exclusive,
+                 file_len,
++                config.strict_end_record,
++                config.max_directory_bytes,
+             )?;
+ 
+             // Turn EOCD into internal representation.
+-            let Ok(shared) = CentralDirectoryInfo::try_from(&cde)
++            let shared = match CentralDirectoryInfo::try_from(&cde)
+                 .and_then(|info| Self::read_central_header(info, config, reader))
+-            else {
+-                // The next EOCD candidate should start before the current one.
+-                end_exclusive = cde.eocd.position;
+-                continue;
++            {
++                Ok(shared) => shared,
++                Err(error) if config.strict_end_record.is_some() => return Err(error),
++                Err(_) => {
++                    // Default compatibility mode may inspect an earlier EOCD.
++                    end_exclusive = cde.eocd.position;
++                    continue;
++                }
+             };
+ 
+             return Ok(shared.build(
+@@ -676,6 +695,25 @@
+         config: Config,
+         reader: &mut R,
+     ) -> Result<SharedBuilder, ZipError> {
++        if config
++            .max_files
++            .is_some_and(|max| dir_info.number_of_files > max)
++        {
++            return unsupported_zip_error("Configured ZIP entry limit exceeded");
++        }
++        let bounded_end = if let Some(max) = config.max_directory_bytes {
++            if dir_info.directory_size > max {
++                return unsupported_zip_error("Configured ZIP directory byte limit exceeded");
++            }
++            Some(
++                dir_info
++                    .directory_start
++                    .checked_add(dir_info.directory_size)
++                    .ok_or(invalid!("ZIP directory bounds overflow"))?,
++            )
++        } else {
++            None
++        };
+         // If the parsed number of files is greater than the offset then
+         // something fishy is going on and we shouldn't trust number_of_files.
+         let file_capacity = if dir_info.number_of_files > dir_info.directory_start as usize {
+@@ -695,10 +733,15 @@
+         let mut files = Vec::with_capacity(file_capacity);
+         reader.seek(SeekFrom::Start(dir_info.directory_start))?;
+         for _ in 0..dir_info.number_of_files {
+-            let file = central_header_to_zip_file(reader, &dir_info)?;
++            let file = central_header_to_zip_file(reader, &dir_info, bounded_end)?;
+             files.push(file);
+         }
+ 
++        if bounded_end.is_some_and(|end| reader.stream_position().map_or(true, |at| at != end)) {
++            return Err(invalid!(
++                "ZIP central-directory size does not match its entries"
++            ));
++        }
+         Ok(SharedBuilder {
+             files,
+             offset: dir_info.archive_offset,
+@@ -1224,17 +1267,41 @@
+ pub(crate) fn central_header_to_zip_file<R: Read + Seek>(
+     reader: &mut R,
+     central_directory: &CentralDirectoryInfo,
++    bounded_end: Option<u64>,
+ ) -> ZipResult<ZipFileData> {
+     let central_header_start = reader.stream_position()?;
+ 
+-    // Parse central header
++    // Check the fixed and variable portions before allocating entry buffers.
++    if bounded_end.is_some_and(|end| {
++        central_header_start
++            .checked_add(46)
++            .is_none_or(|at| at > end)
++    }) {
++        return Err(invalid!(
++            "ZIP central entry exceeds configured directory bounds"
++        ));
++    }
+     let block = ZipCentralEntryBlock::parse(reader)?;
++    let variable = u64::from(block.file_name_length)
++        + u64::from(block.extra_field_length)
++        + u64::from(block.file_comment_length);
++    if bounded_end.is_some_and(|end| {
++        central_header_start
++            .checked_add(46)
++            .and_then(|at| at.checked_add(variable))
++            .is_none_or(|at| at > end)
++    }) {
++        return Err(invalid!(
++            "ZIP central entry fields exceed configured directory bounds"
++        ));
++    }
+ 
+     let file = central_header_to_zip_file_inner(
+         reader,
+         central_directory.archive_offset,
+         central_header_start,
+         block,
++        bounded_end.is_some(),
+     )?;
+ 
+     let central_header_end = reader.stream_position()?;
+@@ -1262,6 +1329,7 @@
+     archive_offset: u64,
+     central_header_start: u64,
+     block: ZipCentralEntryBlock,
++    bounded: bool,
+ ) -> ZipResult<ZipFileData> {
+     let ZipCentralEntryBlock {
+         // magic,
+@@ -1291,6 +1359,44 @@
+     let file_name_raw = read_variable_length_byte_field(reader, file_name_length as usize)?;
+     let extra_field = read_variable_length_byte_field(reader, extra_field_length as usize)?;
+     let file_comment_raw = read_variable_length_byte_field(reader, file_comment_length as usize)?;
++    if bounded {
++        // Reject duplicate ZIP64 fields before the upstream stripping loop can
++        // repeatedly copy the same large extra buffer. Validate TLV boundaries
++        // so a field cannot consume the following field's bytes.
++        let mut at = 0usize;
++        let mut saw_zip64 = false;
++        while at < extra_field.len() {
++            let header = extra_field
++                .get(at..at + 4)
++                .ok_or(invalid!("Truncated bounded ZIP extra field"))?;
++            let kind = u16::from_le_bytes([header[0], header[1]]);
++            let length = usize::from(u16::from_le_bytes([header[2], header[3]]));
++            at += 4;
++            let end = at
++                .checked_add(length)
++                .filter(|end| *end <= extra_field.len())
++                .ok_or(invalid!(
++                    "Bounded ZIP extra field exceeds its declared buffer"
++                ))?;
++            if kind == 0x0001 {
++                if saw_zip64 {
++                    return Err(invalid!("Duplicate ZIP64 extra field"));
++                }
++                saw_zip64 = true;
++                let required = if length >= 24 {
++                    24
++                } else {
++                    usize::from(uncompressed_size == u32::MAX) * 8
++                        + usize::from(compressed_size == u32::MAX) * 8
++                        + usize::from(offset == u32::MAX) * 8
++                };
++                if length < required {
++                    return Err(invalid!("ZIP64 extra field omits required size or offset"));
++                }
++            }
++            at = end;
++        }
++    }
+     let file_name: Box<str> = match is_utf8 {
+         true => String::from_utf8_lossy(&file_name_raw).into(),
+         false => file_name_raw.clone().from_cp437(),
+@@ -1333,7 +1439,7 @@
+         Ok(stripped_extra_field) => {
+             result.extra_field = stripped_extra_field;
+         }
+-        Err(ZipError::Io(..)) => {}
++        Err(ZipError::Io(..)) if !bounded => {}
+         Err(e) => return Err(e),
+     }
+ 
+--- a/src/read/stream.rs
++++ b/src/read/stream.rs
+@@ -34,6 +34,7 @@
+             archive_offset,
+             central_header_start,
+             block,
++            false,
+         )?;
+         Ok(ZipStreamFileMetadata(file))
+     }
+--- a/src/spec.rs
++++ b/src/spec.rs
+@@ -511,7 +511,9 @@
+             return Err(invalid!("EOCD64 extends beyond EOCD64 locator"));
+         }
+ 
+-        let mut zip_file_comment = vec![0u8; record_size as usize - 44].into_boxed_slice();
++        let comment_size = usize::try_from(record_size - 44)
++            .map_err(|_| invalid!("ZIP64 extensible data exceeds platform capacity"))?;
++        let mut zip_file_comment = vec![0u8; comment_size].into_boxed_slice();
+         reader.read_exact(&mut zip_file_comment)?;
+ 
+         Ok(Self {
+@@ -598,6 +600,8 @@
+     archive_offset: ArchiveOffset,
+     end_exclusive: u64,
+     file_len: u64,
++    strict_end_record: Option<u64>,
++    max_metadata_bytes: Option<u64>,
+ ) -> ZipResult<CentralDirectoryEndInfo> {
+     const EOCD_SIG_BYTES: [u8; mem::size_of::<Magic>()] =
+         Magic::CENTRAL_DIRECTORY_END_SIGNATURE.to_le_bytes();
+@@ -609,7 +613,17 @@
+         Magic::CENTRAL_DIRECTORY_HEADER_SIGNATURE.to_le_bytes();
+ 
+     // Instantiate the mandatory finder
+-    let mut eocd_finder = MagicFinder::<Backwards<'static>>::new(&EOCD_SIG_BYTES, 0, end_exclusive);
++    let (search_start, search_end) = if let Some(position) = strict_end_record {
++        let end = position
++            .checked_add(4)
++            .filter(|end| *end <= end_exclusive)
++            .ok_or(invalid!("Pinned EOCD position is outside the archive"))?;
++        (position, end)
++    } else {
++        (0, end_exclusive)
++    };
++    let mut eocd_finder =
++        MagicFinder::<Backwards<'static>>::new(&EOCD_SIG_BYTES, search_start, search_end);
+     let mut subfinder: Option<OptimisticMagicFinder<Forward<'static>>> = None;
+ 
+     // Keep the last errors for cases of improper EOCD instances.
+@@ -652,7 +666,11 @@
+                 ))
+             }
+ 
+-            try_read_eocd64_locator(reader, eocd_offset).ok()
++            if strict_end_record.is_some() {
++                Some(try_read_eocd64_locator(reader, eocd_offset)?)
++            } else {
++                try_read_eocd64_locator(reader, eocd_offset).ok()
++            }
+         } else {
+             None
+         };
+@@ -676,6 +694,28 @@
+                 continue;
+             }
+ 
++            if strict_end_record.is_some() {
++                let ArchiveOffset::Known(offset) = archive_offset else {
++                    return Err(invalid!(
++                        "Strict ZIP reading requires an explicit archive offset"
++                    ));
++                };
++                let position = relative_cd_offset
++                    .checked_add(offset)
++                    .filter(|position| *position < eocd_offset)
++                    .ok_or(invalid!("Pinned central-directory offset is invalid"))?;
++                reader.seek(io::SeekFrom::Start(position))?;
++                let mut magic = [0u8; 4];
++                reader.read_exact(&mut magic)?;
++                if magic != CDFH_SIG_BYTES {
++                    return Err(invalid!("No central header at pinned directory offset"));
++                }
++                return Ok(CentralDirectoryEndInfo {
++                    eocd: (eocd, eocd_offset).into(),
++                    eocd64: None,
++                    archive_offset: offset,
++                });
++            }
+             // Attempt to find the first CDFH
+             let subfinder = subfinder
+                 .get_or_insert_with(OptimisticMagicFinder::new_empty)
+@@ -725,8 +765,11 @@
+             reader: &mut R,
+             locator64: &Zip64CentralDirectoryEndLocator,
+             expected_length: u64,
++            max_metadata_bytes: Option<u64>,
+         ) -> ZipResult<Zip64CentralDirectoryEnd> {
+-            let z64 = Zip64CentralDirectoryEnd::parse(reader, expected_length)?;
++            let allowed =
++                max_metadata_bytes.map_or(expected_length, |limit| expected_length.min(limit));
++            let z64 = Zip64CentralDirectoryEnd::parse(reader, allowed)?;
+ 
+             // Consistency check: EOCD64 locator should agree with the EOCD64
+             if z64.disk_with_central_directory != locator64.disk_with_central_directory {
+@@ -741,6 +784,40 @@
+             Ok(z64)
+         }
+ 
++        if strict_end_record.is_some() {
++            let ArchiveOffset::Known(offset) = archive_offset else {
++                return Err(invalid!(
++                    "Strict ZIP reading requires an explicit archive offset"
++                ));
++            };
++            let position = locator64
++                .end_of_central_directory_offset
++                .checked_add(offset)
++                .filter(|position| *position < locator64_offset)
++                .ok_or(invalid!("Pinned ZIP64 end-record offset is invalid"))?;
++            reader.seek(io::SeekFrom::Start(position))?;
++            let eocd64 = try_read_eocd64(
++                reader,
++                &locator64,
++                locator64_offset - position,
++                max_metadata_bytes,
++            )?;
++            if position
++                < eocd64
++                    .number_of_files
++                    .saturating_mul(mem::size_of::<crate::types::ZipCentralEntryBlock>() as u64)
++                    .saturating_add(eocd64.central_directory_offset)
++            {
++                return Err(invalid!(
++                    "Invalid pinned ZIP64 record: inconsistent number of files"
++                ));
++            }
++            return Ok(CentralDirectoryEndInfo {
++                eocd: (eocd, eocd_offset).into(),
++                eocd64: Some((eocd64, position).into()),
++                archive_offset: offset,
++            });
++        }
+         // Attempt to find the EOCD64 with an initial guess
+         let subfinder = subfinder
+             .get_or_insert_with(OptimisticMagicFinder::new_empty)
+@@ -768,6 +845,7 @@
+                 reader,
+                 &locator64,
+                 locator64_offset.saturating_sub(eocd64_offset),
++                max_metadata_bytes,
+             ) {
+                 Ok(eocd64) => {
+                     if eocd64_offset

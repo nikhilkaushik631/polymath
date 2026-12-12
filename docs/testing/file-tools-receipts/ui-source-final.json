@@ -1,0 +1,42 @@
+{
+  "sources": [
+    {
+      "file": "artifacts/next-file-tools/ui-prototype/Cargo.lock",
+      "sha256": "2e24c32b19ad26717e2c68f771accaaa516bcf0bd8f1c305169237037a876caf",
+      "bytes": 72939
+    },
+    {
+      "file": "artifacts/next-file-tools/ui-prototype/Cargo.toml",
+      "sha256": "504d960eea8337d9906bcdf2e992d555aae65db6bdc0e880eb1ac253a3abbf09",
+      "bytes": 1123
+    },
+    {
+      "file": "artifacts/next-file-tools/ui-prototype/INTEGRATION.md",
+      "sha256": "d35ac27d269ff6b4d8665c3f5c8fd203e852bc80dcf77fdde0f9146468d081a4",
+      "bytes": 8685
+    },
+    {
+      "file": "artifacts/next-file-tools/ui-prototype/component_tests.rs",
+      "sha256": "856ec07c44eb88febfb1e9334163705552289f361df05095591577b0f9e9d91a",
+      "bytes": 35551
+    },
+    {
+      "file": "artifacts/next-file-tools/ui-prototype/lib.rs",
+      "sha256": "b6cdb523540497639baff5932ed725f192db9cb7e19e7d9ef3f87fc9e11e110c",
+      "bytes": 143
+    },
+    {
+      "file": "artifacts/next-file-tools/ui-prototype/model.rs",
+      "sha256": "4f29b597eb3847201acecd31859491008280f1ea92397c8e0ec6efba1f4619e9",
+      "bytes": 25886
+    },
+    {
+      "file": "artifacts/next-file-tools/ui-prototype/workspace.rs",
+      "sha256": "0ea84f138bde201b84a65006b6da5d0a94baa14e488087285f27d894952902e6",
+      "bytes": 61405
+    }
+  ],
+  "tests": "ui-export-recovery.json",
+  "captures": "capture-final-03.json",
+  "scope": "artifact-only component prototype"
+}

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--manifest-path",
+    "artifacts/next-file-tools/ui-prototype/Cargo.toml",
+    "component_tests::capture_file_workspaces",
+    "--",
+    "--ignored",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "exit": 0,
+  "seconds": 49.49,
+  "guardStopped": null,
+  "freeBefore": 10440691712,
+  "freeAfter": 10415374336
+}

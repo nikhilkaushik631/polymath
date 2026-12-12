@@ -226,3 +226,21 @@ archive omits the full MPL text. Packaging therefore reuses the canonical MPL
 2.0 text supplied by cached cssparser, explicitly recording that provenance
 alongside selectors' original source notice, crate checksum, and pinned upstream
 source revision. This fallback is not represented as a selectors-supplied file.
+
+## File workspaces and bounded ZIP reader
+
+`crates/local-file-tools` is Polymath-authored Rust code under MIT OR Apache-2.0.
+Its `zip_bounded` dependency selects only `vendor/zip-bounded`, version
+`3.0.0-polymath.1`, derived from zip 3.0.0 (MIT, upstream revision
+`8c01cb7fec6c4f696f8306f1942044dcf1a8f5b2`). The original MIT license,
+upstream manifests, provenance, and exact patch remain in that directory and
+are included in packaged notices. Existing registry ZIP dependencies are not
+replaced by this fork.
+
+`packaging/copy_licenses.py` collects the exact locked file-tool dependency
+closure, including its SHA/HMAC, archive, rustix, zeroize, and entropy libraries.
+The generated `licenses/file-workspace-dependencies.json` distinguishes registry
+checksums from local source provenance and records copied notice hashes.
+Optional and platform-only lock branches are listed conservatively. The cached
+r-efi 6.0.0 crate omits license texts; that UEFI-only branch is explicitly recorded
+as a missing notice and is not represented as part of the Mac binary.

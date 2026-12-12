@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "status": "production-source-promoted-no-workspace-build-yet",
+  "package": "polymath-file-tools",
+  "sourceFiles": [
+    {
+      "path": "crates/local-file-tools/src/archive.rs",
+      "sha256": "bc8f548c51c43e9ad91fddb767953331c2e7612db282eb5a32e64cc02a3dbbf0",
+      "artifactPath": "artifacts/next-file-tools/prototype/archive.rs",
+      "artifactSha256": "bc8f548c51c43e9ad91fddb767953331c2e7612db282eb5a32e64cc02a3dbbf0",
+      "byteIdentical": true,
+      "promotionOnlyChanges": []
+    },
+    {
+      "path": "crates/local-file-tools/src/fixture_adapter.rs",
+      "sha256": "b835a33a72861e1f09c24572c1ea3a211db598f762ee4bbeab7ee73e936156e7",
+      "artifactPath": "artifacts/next-file-tools/prototype/fixture_adapter.rs",
+      "artifactSha256": "b835a33a72861e1f09c24572c1ea3a211db598f762ee4bbeab7ee73e936156e7",
+      "byteIdentical": true,
+      "promotionOnlyChanges": []
+    },
+    {
+      "path": "crates/local-file-tools/src/hex.rs",
+      "sha256": "2291f1e592184c13d44d9ba63e53a0727e2edcf5f64902f63a014cb25a425977",
+      "artifactPath": "artifacts/next-file-tools/prototype/hex.rs",
+      "artifactSha256": "2291f1e592184c13d44d9ba63e53a0727e2edcf5f64902f63a014cb25a425977",
+      "byteIdentical": true,
+      "promotionOnlyChanges": []
+    },
+    {
+      "path": "crates/local-file-tools/src/inline.rs",
+      "sha256": "dadd7bc20b0c8d3a97b5c821336d0abddaca1b4a2a69b8f87aa856e6ed76b2d7",
+      "artifactPath": "artifacts/next-file-tools/prototype/inline.rs",
+      "artifactSha256": "dadd7bc20b0c8d3a97b5c821336d0abddaca1b4a2a69b8f87aa856e6ed76b2d7",
+      "byteIdentical": true,
+      "promotionOnlyChanges": []
+    },
+    {
+      "path": "crates/local-file-tools/src/lib.rs",
+      "sha256": "80596b7e3c1de79a6dc83f2a01110f9272560ffd40298f71026523ea870d10b5",
+      "artifactPath": "artifacts/next-file-tools/prototype/file_tools.rs",
+      "artifactSha256": "6bc6a2e982f0ba2b2cf8c09eb50ddef011102732f01be16148f3908698803c24",
+      "byteIdentical": false,
+      "promotionOnlyChanges": [
+        "crate-local ZIP dependency alias",
+        "test-only fixture adapter visibility",
+        "production module documentation"
+      ]
+    },
+    {
+      "path": "crates/local-file-tools/src/metadata.rs",
+      "sha256": "69bd23cc8e9252c858e63e9d5d470598f46bf3ce6e265422f4649ba924678486",
+      "artifactPath": "artifacts/next-file-tools/prototype/metadata.rs",
+      "artifactSha256": "69bd23cc8e9252c858e63e9d5d470598f46bf3ce6e265422f4649ba924678486",
+      "byteIdentical": true,
+      "promotionOnlyChanges": []
+    },
+    {
+      "path": "crates/local-file-tools/src/streams.rs",
+      "sha256": "3ce03a79e483b456dbc51f0ae7f362c61bb6eb254b5c0d631ca098afe044dda7",
+      "artifactPath": "artifacts/next-file-tools/prototype/streams.rs",
+      "artifactSha256": "3ce03a79e483b456dbc51f0ae7f362c61bb6eb254b5c0d631ca098afe044dda7",
+      "byteIdentical": true,
+      "promotionOnlyChanges": []
+    },
+    {
+      "path": "crates/local-file-tools/src/test_allocation_guard.rs",
+      "sha256": "27bf8e3731769afdfc122d9d185148becef6a4b68e7cd71e1db8ed7bffdecd2b",
+      "artifactPath": "artifacts/next-file-tools/prototype/test_allocation_guard.rs",
+      "artifactSha256": "27bf8e3731769afdfc122d9d185148becef6a4b68e7cd71e1db8ed7bffdecd2b",
+      "byteIdentical": true,
+      "promotionOnlyChanges": []
+    },
+    {
+      "path": "crates/local-file-tools/src/tests.rs",
+      "sha256": "d510e38dde9da00d99dff292849bf9adc544f15fe558b1786aa83ff009948d72",
+      "artifactPath": "artifacts/next-file-tools/prototype/tests.rs",
+      "artifactSha256": "0a443accd5315ef47ded3bf426b16befe04bb1ba38d01e5a518ab7a238a1f72a",
+      "byteIdentical": false,
+      "promotionOnlyChanges": [
+        "include_str fixture paths target promoted byte-identical files"
+      ]
+    },
+    {
+      "path": "crates/local-file-tools/src/tests_zip_limits.rs",
+      "sha256": "1b5c1b787519aed544cb00414318bd8c8747f638ff5b836e7fad6fbbc32e11e5",
+      "artifactPath": "artifacts/next-file-tools/prototype/tests_zip_limits.rs",
+      "artifactSha256": "e12e6b99095b6e4ab6eded08abdbfa68b9e04330932c4334723278dd5bc93ab2",
+      "byteIdentical": false,
+      "promotionOnlyChanges": [
+        "include_str fixture paths target promoted byte-identical files"
+      ]
+    }
+  ],
+  "generatorReproduction": [
+    {
+      "generator": "docs/testing/file-tools-generate-fixtures.py",
+      "fixture": "docs/testing/file-tools-fixtures.json",
+      "byteIdentical": true,
+      "sha256": "082f6c24c283342224e1e7e1662e404800493e6f95776fd838e2d33e5e20a1d6"
+    },
+    {
+      "generator": "docs/testing/file-tools-generate-boundary-fixtures.py",
+      "fixture": "docs/testing/file-tools-boundary-fixtures.json",
+      "byteIdentical": true,
+      "sha256": "c8d954bd9223514047bcd13a726ed0f9c7ed425b17803b91b39b13e6809e3f47"
+    },
+    {
+      "generator": "docs/testing/file-tools-generate-zip-parser-fixtures.py",
+      "fixture": "docs/testing/file-tools-zip-parser-fixtures.json",
+      "byteIdentical": true,
+      "sha256": "ea0d2775b211e6af2c49d2c9605024508cc66bf518b378ea061c86688d361494"
+    }
+  ],
+  "vendor": {
+    "path": "vendor/zip-bounded",
+    "version": "3.0.0-polymath.1",
+    "files": 45,
+    "bytes": 543326,
+    "license": "MIT",
+    "licenseSha256": "04dc52136d82400b11df5f474949863a70a5d05d2278dec45b99c479494450a6",
+    "patchSha256": "ad9e7e7150e8d3a0dbab02f8f648e18ffd144c55170a8d5797fd890144dc4260",
+    "provenance": "vendor/zip-bounded/PROVENANCE.json",
+    "rootPatchCratesIoAdded": false
+  },
+  "dependencies": {
+    "serde": "=1.0.229 with derive",
+    "serde_json": "=1.0.151 with arbitrary_precision",
+    "base64": "=0.22.1",
+    "sha2": "=0.10.9",
+    "sha1": "=0.10.7",
+    "hmac": "=0.12.1",
+    "zip_bounded": "package zip, version=3.0.0-polymath.1, direct ../../vendor/zip-bounded, default_features=false, deflate"
+  },
+  "licenseNotes": "Original core MIT OR Apache-2.0; copied root LICENSE-MIT and LICENSE-APACHE. ZIP fork retains upstream MIT and original source/manifest/VCS/license provenance. Packaging collector integration belongs to root.",
+  "pending": [
+    "Root workspace/dependency registration and lock resolution",
+    "Production crate compile/test",
+    "Native six-workspace integration and release acceptance"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "status": "independent-fixtures-and-runtime-harness-prepared-app-runtime-pending",
+  "positives": 21,
+  "rejections": 16,
+  "runtimePositiveTotal": 1206,
+  "runtimeToolTotal": 278,
+  "runtimeCatalogues": 29,
+  "derivationVerified": "All37 requests, tool IDs, rejection classes and independently expected values equal original inline gate; first-case JSONpointer projections supplemented by unchanged subset assertions. No original legacy fixture modified.",
+  "harnessSelfChecks": [
+    "AST parse",
+    "1206 records/278 IDs/29 sets loaded",
+    "six first-case types json_fields",
+    "Python-generated ZIP valid payload accepted",
+    "wrong member name/content/method each rejected",
+    "subset arrays reject length differences",
+    "JSON booleans distinct from integers"
+  ],
+  "runtimeLimitations": [
+    "Main catalogue runner executes positive cases only. The16 rejection cases remain separate evidence and are not claimed run in the candidate.",
+    "Only bounded inline data API; does not exercise native filesystem authorization or controls."
+  ],
+  "sources": [
+    {
+      "path": "artifacts/file-tools-prototype-verification/inline-api-gate.py",
+      "sha256": "96afe59105aca8e28e534da6e6936b51ef812264add274e384f43fc3f436966c",
+      "bytes": 8733
+    },
+    {
+      "path": "docs/testing/file-tools-generate-runtime-fixtures.py",
+      "sha256": "ac7bf5f8a48a6caa2ed2986e132b5c402bef341ad3e64efbd3f73fb56b2fd796",
+      "bytes": 8823
+    },
+    {
+      "path": "docs/testing/file-tools-runtime-fixtures.json",
+      "sha256": "3453965ec6270ab84def8df076f7cf08107ebb5966194ade3cbbfe496a62bc35",
+      "bytes": 1219548
+    },
+    {
+      "path": "tests/utilities_catalogue_smoke.py",
+      "sha256": "dc2ceb3ca6f2a7ba0b0ad237d97338a1467cff02ae7a035aba2e580c5eb2d2f1",
+      "bytes": 29772
+    }
+  ]
+}

@@ -21,6 +21,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-markup-formatters.json"),
         include_str!("../docs/testing/utilities-structured-formatters.json"),
         include_str!("../docs/testing/utilities-time-tools.json"),
+        include_str!("../docs/testing/file-tools-runtime-fixtures.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -54,7 +55,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        272,
+        278,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -162,6 +163,11 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             .expect("bounded fixture");
         if time_tools::supports(&id) {
             super::time_workspaces_host::exercise_form(&mut harness, &id, &case);
+            continue;
+        }
+        #[cfg(target_os = "macos")]
+        if file_tools::supports(&id) {
+            super::file_workspaces_host::exercise_form(&mut harness, &id, &case);
             continue;
         }
         harness.run_steps(4);

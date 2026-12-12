@@ -1179,3 +1179,7 @@ mod structured_formatters_host;
 
 #[path = "utilities_time_tests.rs"]
 mod time_workspaces_host;
+
+#[cfg(target_os = "macos")]
+#[path = "utilities_files_host_tests.rs"]
+mod file_workspaces_host;

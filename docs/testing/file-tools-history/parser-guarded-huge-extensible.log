@@ -1,0 +1,15 @@
+
+running 1 test
+test tests_zip_limits::independent_parser_limits_precede_allocation_and_fallback ... 
+thread 'tests_zip_limits::independent_parser_limits_precede_allocation_and_fallback' (4611959) panicked at tests_zip_limits.rs:133:9:
+assertion failed: reader.read_bytes <= 2 * 1024 * 1024
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    tests_zip_limits::independent_parser_limits_precede_allocation_and_fallback
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.01s
+

@@ -11,6 +11,12 @@ struct Group {
 
 const GROUPS: &[Group] = &[
     Group {
+        name: "Files",
+        title: "Files & archives",
+        detail: "Compare files, inspect sizes and bytes, and work with ZIP archives.",
+        icon: "folder-open",
+    },
+    Group {
         name: "Text",
         title: "Text & writing",
         detail: "Clean up, compare, extract and reshape text.",

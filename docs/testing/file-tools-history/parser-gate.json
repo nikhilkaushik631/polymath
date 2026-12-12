@@ -1,0 +1,265 @@
+{
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_file_tools_probe-e1135f45733573da",
+  "binarySha256": "72925064a5773e5c4a3b4133ed7586c90176db9cbf718fb365ac3591da6fef81",
+  "fixtureSha256": "ea0d2775b211e6af2c49d2c9605024508cc66bf518b378ea061c86688d361494",
+  "scope": "Eight synthetic segmented archives; no real file contents or fixture-sized allocation. Separate deadline/memory-limited children.",
+  "results": [
+    {
+      "case": "small-valid",
+      "expected": "accept-one-file",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 393216,
+      "minimumFreeBytes": 9969590272,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.059,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    },
+    {
+      "case": "huge-extensible",
+      "expected": "reject-resource-before-allocation",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 393216,
+      "minimumFreeBytes": 9969565696,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.06,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    },
+    {
+      "case": "malformed-latest-must-not-fallback",
+      "expected": "reject-latest-central-error",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 294912,
+      "minimumFreeBytes": 9969557504,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.057,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    },
+    {
+      "case": "entry-extra-exceeds-declared-directory",
+      "expected": "reject-before-variable-field-allocation",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 327680,
+      "minimumFreeBytes": 9969549312,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.058,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    },
+    {
+      "case": "repeated-zip64-extra-linear-or-reject",
+      "expected": "reject-duplicate-zip64-before-quadratic-work",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 327680,
+      "minimumFreeBytes": 9969541120,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.059,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    },
+    {
+      "case": "zip64-count-u64-max",
+      "expected": "reject-count-before-usize-conversion",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 393216,
+      "minimumFreeBytes": 9969532928,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.059,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    },
+    {
+      "case": "pinned-footer-not-fake-comment-footer",
+      "expected": "accept-one-file",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 278528,
+      "minimumFreeBytes": 9969524736,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.059,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    },
+    {
+      "case": "zip64-required-value-missing",
+      "expected": "reject-missing-required-zip64-value",
+      "deadlineSeconds": 15,
+      "rssLimitBytes": 402653184,
+      "maxObservedRssBytes": 393216,
+      "minimumFreeBytes": 9969516544,
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 0.059,
+      "childLimits": [
+        {
+          "name": "RLIMIT_DATA",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_AS",
+          "applied": false,
+          "error": "current limit exceeds maximum limit"
+        },
+        {
+          "name": "RLIMIT_CPU",
+          "requested": 10,
+          "actual": [
+            10,
+            10
+          ],
+          "applied": true
+        }
+      ]
+    }
+  ],
+  "status": "failed"
+}

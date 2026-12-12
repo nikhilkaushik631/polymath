@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all 1185 shared positive cases / 272 Utilities IDs in one Mac candidate.
+"""Exercise all 1206 shared positive cases / 278 Utilities IDs in one Mac candidate.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -12,6 +12,8 @@ import argparse
 import base64
 from collections import Counter
 import hashlib
+import io
+import zipfile
 import json
 import math
 import os
@@ -30,10 +32,10 @@ CATALOGUES = (
     "text-security", "data", "numbers", "developer", "network-random",
     "statistics", "business", "mock-data", "text-extra", "xml",
     "network-extra", "everyday-numbers", "design-generators", "text-codecs", "business-metrics",
-    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools",
+    "financial-math", "request-tools", "everyday-helpers", "markup-tools", "social-tools", "developer-references", "code-generators", "qr-scanner", "developer-workflows", "developer-ids-time", "markup-formatters", "structured-formatters", "time-tools", "file-tools",
 )
-EXPECTED_CASES = 1185
-EXPECTED_TOOLS = 272
+EXPECTED_CASES = 1206
+EXPECTED_TOOLS = 278
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -78,6 +80,41 @@ def same_json(actual, expected, approximate=False):
     raise CheckFailure("Unsupported JSON expectation")
 
 
+def same_json_subset(actual, expected):
+    """Objects require the specified keys; arrays retain exact length/order."""
+    if isinstance(expected, dict):
+        return isinstance(actual, dict) and all(k in actual and same_json_subset(actual[k], v) for k, v in expected.items())
+    if isinstance(expected, list):
+        return isinstance(actual, list) and len(actual) == len(expected) and all(same_json_subset(a, b) for a, b in zip(actual, expected))
+    return same_json(actual, expected)
+
+
+def check_zip_archive(actual, expected):
+    require(isinstance(actual, dict) and same_json_subset(actual, expected["fields"]), "ZIP metadata mismatch")
+    members = expected["members"]
+    require(isinstance(members, list) and 0 < len(members) <= 32, "ZIP fixture member limit")
+    encoded = actual.get("archiveBase64")
+    require(isinstance(encoded, str) and len(encoded) <= 1024 * 1024, "ZIP encoded output bound")
+    raw = canonical_base64(encoded)
+    require(len(raw) <= 768 * 1024, "ZIP decoded output bound")
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            infos = archive.infolist()
+            require(len(infos) == len(members), "ZIP member count mismatch")
+            require(sum(info.file_size for info in infos) <= 768 * 1024, "ZIP expanded output bound")
+            for info, member in zip(infos, members):
+                require(set(member) == {"path", "base64", "method"}, "Unsupported ZIP fixture")
+                payload = canonical_base64(member["base64"])
+                require(info.filename == member["path"] and info.compress_type == member["method"], "ZIP member name/order/method mismatch")
+                require(not info.flag_bits & 1 and info.file_size == len(payload), "ZIP member encryption/size mismatch")
+                # Reading to EOF verifies the CRC independently; no filesystem extraction.
+                with archive.open(info) as stream:
+                    data = stream.read(len(payload) + 1)
+                    require(data == payload and stream.read(1) == b"", "ZIP decoded member mismatch")
+    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, OSError, ValueError):
+        raise CheckFailure("ZIP independent reopen failed") from None
+
+
 def pointer(value, path):
     if not path:
         return value
@@ -99,7 +136,7 @@ def expectation(case, catalogue):
     """Normalize the existing Rust fixture formats; reject unknown assertions."""
     known = {"expected", "expectedEquals", "expectedJson", "expectedFields",
              "expectedContains", "expectedNumericLines", "expectedMultiset",
-             "expectedDice", "expectedExtension", "expectedUtf8Bytes"}
+             "expectedDice", "expectedExtension", "expectedUtf8Bytes", "expectedJsonSubset"}
     require(not {k for k in case if k.lower().startswith("expect")} - known,
             "Unsupported fixture expectation key")
     extension = case.get("extension", case.get("expectedExtension"))
@@ -117,7 +154,7 @@ def expectation(case, catalogue):
             kind = value.get("type", value.get("kind"))
             shapes = {
                 "exact": {"text", "extension"}, "json": {"value"},
-                "json_fields": {"fields"}, "random_lines": {"count", "length", "alphabet"},
+                "json_fields": {"fields"}, "json_subset": {"value"}, "zip_archive": {"fields", "members"}, "random_lines": {"count", "length", "alphabet"},
                 "identifier_batch": {"fields"},
                 "encoded_lines": {"count", "bytes", "encoding"}, "uuid": {"count"},
                 "aes_envelope": {"plaintext", "decoded_bytes"}, "one_of": {"values"},
@@ -126,7 +163,7 @@ def expectation(case, catalogue):
             require(not set(value) - shapes[kind] - {"type", "kind"}, "Unsupported nested expectation")
             required = shapes[kind] - ({"extension"} if kind == "exact" else set())
             require(required <= set(value), "Missing nested assertion")
-            extension = extension or value.get("extension") or ("json" if kind in ("json", "json_fields", "identifier_batch") else "txt")
+            extension = extension or value.get("extension") or ("json" if kind in ("json", "json_fields", "json_subset", "zip_archive", "identifier_batch") else "txt")
             checks.append((kind, value))
     for key, kind in (("expectedEquals", "exact"), ("expectedJson", "json_value"),
                       ("expectedFields", "fields"), ("expectedContains", "contains"),
@@ -134,6 +171,8 @@ def expectation(case, catalogue):
                       ("expectedDice", "dice")):
         if key in case:
             checks.append((kind, case[key]))
+    if "expectedJsonSubset" in case:
+        checks.append(("json_subset", {"value": case["expectedJsonSubset"]}))
     if "expectedUtf8Bytes" in case:
         bounds = case["expectedUtf8Bytes"]
         require(set(bounds) == {"input", "output"} and all(type(v) is int and v >= 0 for v in bounds.values()), "Invalid UTF8 byte expectation")
@@ -150,7 +189,7 @@ def expectation(case, catalogue):
 def load_catalogues():
     cases, receipts, owners = [], [], {}
     for name in CATALOGUES:
-        path = ROOT / f"docs/testing/utilities-{name}.json"
+        path = ROOT / ("docs/testing/file-tools-runtime-fixtures.json" if name == "file-tools" else f"docs/testing/utilities-{name}.json")
         document = strict_json(path.read_text())
         require(document.get("schemaVersion", document.get("schema_version")) == 1,
                 f"Unsupported catalogue version: {name}")
@@ -196,6 +235,10 @@ def check_output(record, state, roundtrip):
         elif kind in ("json", "json_value", "json_approx"):
             target = expected["value"] if kind == "json" else expected
             require(same_json(strict_json(text), target, kind == "json_approx"), "JSON result mismatch")
+        elif kind == "json_subset":
+            require(same_json_subset(strict_json(text), expected["value"]), "JSON subset mismatch")
+        elif kind == "zip_archive":
+            check_zip_archive(strict_json(text), expected)
         elif kind in ("fields", "json_fields"):
             fields = expected["fields"] if kind == "json_fields" else expected
             actual = strict_json(text)
@@ -320,7 +363,7 @@ class Candidate:
         raw = bytes(raw)
         require(len(raw) <= MAX_RESPONSE and raw.endswith(b"\n"), "Response missing or above byte limit")
         result = strict_json(raw)
-        require(result.get("ok") is True, "Candidate rejected control request")
+        require(result.get("ok") is True, "Candidate rejected control request: " + method)
         return result.get("result")
 
     def run(self, tool_id, text, parameters, defaults, deadline):
@@ -425,7 +468,14 @@ def main():
             # Discard only this test's verified synthetic sessions. This explicit
             # reset keeps the app's eight-session unsaved-work guard effective.
             for tool_id in sorted(used_ids):
-                candidate.call("app.utilities.reset", {"id": tool_id}, deadline)
+                cleared = candidate.call("app.utilities.reset", {"id": tool_id}, deadline)
+                # Native file reset releases retained handles on its worker.
+                # Wait for that explicit operation; never retry a rejected run.
+                while cleared.get("running") is True:
+                    require(time.monotonic() < deadline, "Reset cleanup timed out")
+                    time.sleep(.01)
+                    cleared = candidate.call("app.utilities.inspect", deadline=deadline)
+                require(cleared.get("running") is False, "Missing reset completion state")
                 report["resetCalls"] += 1
             check.update(status="passed", extension=state["extension"], outputBytes=len(state["output"].encode()),
                          resetIds=sorted(used_ids), durationSeconds=round(time.monotonic() - case_start, 3))

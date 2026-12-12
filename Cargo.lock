@@ -10164,6 +10164,7 @@ dependencies = [
  "pdfcraft-ui-egui",
  "pollster 1.0.1",
  "polymath-android-platform",
+ "polymath-file-tools",
  "polymath-local-tools",
  "polymath-macos-reopen",
  "polymath-mobile-ui",
@@ -10182,6 +10183,7 @@ dependencies = [
  "wordcraft-formats",
  "wordcraft-ui-egui",
  "wry",
+ "zeroize",
  "zip 3.0.0",
 ]
 
@@ -10190,6 +10192,19 @@ name = "polymath-android-platform"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "polymath-file-tools"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hmac 0.12.1",
+ "serde",
+ "serde_json",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+ "zip 3.0.0-polymath.1",
 ]
 
 [[package]]
@@ -10211,6 +10226,7 @@ dependencies = [
  "image",
  "jiff",
  "jiff-tzdb",
+ "polymath-file-tools",
  "pulldown-cmark",
  "qrcodegen",
  "quick-xml 0.38.4",
@@ -15862,6 +15878,17 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.6",
+]
+
+[[package]]
+name = "zip"
+version = "3.0.0-polymath.1"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "indexmap",
+ "memchr",
+ "zopfli",
 ]
 
 [[package]]

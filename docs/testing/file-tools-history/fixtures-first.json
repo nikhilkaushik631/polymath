@@ -1,0 +1,544 @@
+{
+  "status": "failed",
+  "binarySha256": "4c4639b380543c08e716153ce43099a3d83626ae9d4524e926440cc12cdcddb5",
+  "fixtures": [
+    {
+      "path": "artifacts/next-file-tools/fixtures-proposal.json",
+      "sha256": "082f6c24c283342224e1e7e1662e404800493e6f95776fd838e2d33e5e20a1d6"
+    },
+    {
+      "path": "artifacts/next-file-tools/boundary-fixtures-proposal.json",
+      "sha256": "d1e9ebc34c62eab44781b55ae53ae375a44c0817a1daf8a671ca4021f30f0116"
+    }
+  ],
+  "seconds": 0.731,
+  "results": [
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "empty",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "abc",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "utf8",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "binary",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "chunk-edge",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "hmac-rfc4231",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "hmac-utf8-key",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "sum-file-independent-of-display",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "empty",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "equal",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "one-byte",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "prefix",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "binary",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "same-sized-many",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "chunk-edge",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-length-0",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-length-1",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-length-15",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-length-16",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-length-17",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-length-33",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-width-8",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "dump-width-32",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "search-overlap",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "search-binary",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "search-utf8",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "search-no-match",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "search-chunk-boundary",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "inspector-signed-endian",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "grouped-metadata",
+      "tool": "file-size-analyzer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "large-exact-metadata-no-content",
+      "tool": "file-size-analyzer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "zero-byte-files",
+      "tool": "file-size-analyzer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "grouped-metadata",
+      "tool": "folder-inspector",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "large-exact-metadata-no-content",
+      "tool": "folder-inspector",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "zero-byte-files",
+      "tool": "folder-inspector",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "level-0",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "level-1",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "level-6",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "level-9",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "unsafe-member-0",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "unsafe-member-1",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "unsafe-member-2",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "unsafe-member-3",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "unsafe-member-4",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "offset-0",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "offset-1",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "offset-2",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "offset-3",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "offset-4",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "duplicate-member",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "hmac-empty-key",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "fixtures-proposal.json",
+      "name": "checked-total-overflow",
+      "tool": "file-size-analyzer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-0",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-1",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-2",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-3",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-4",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-5",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-6",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-7",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-8",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-9",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "parse-10",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-11",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-12",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-13",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-14",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-15",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-16",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-17",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-18",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-19",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "verify-20",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "checksum-name-21",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "checksum-name-22",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "checksum-name-23",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "checksum-name-24",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "unsafe-extract-25",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "unsafe-extract-26",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "unsafe-extract-27",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "unsafe-extract-28",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "symlink-entry",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "unsupported-method",
+      "tool": "zip-create",
+      "status": "failed",
+      "error": "('errorClass', {'Err': {'class': 'invalid-archive', 'message': 'invalid Zip archive: AES encryption without AES extra data field'}}, 'unsupported-method')"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "encrypted",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "truncated-central-directory",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "signature-only",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "fixture": "boundary-fixtures-proposal.json",
+      "name": "central-directory-overflow",
+      "tool": "zip-create",
+      "status": "passed"
+    }
+  ]
+}

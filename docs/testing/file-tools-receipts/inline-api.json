@@ -1,0 +1,198 @@
+{
+  "binarySha256": "a1cc304e3e1534412fc606658934a58de8f915a2fbd8a720af25e91993b0de11",
+  "oracle": "Python stdlib hashlib/hmac/integer arithmetic/zipfile and literal expectations; no Rust output used to construct expected values.",
+  "results": [
+    {
+      "name": "text-hash-0",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "text-hash-3",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "text-hash-8",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "text-hmac",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "binary-hash",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "exact-compare",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "name": "file-size-analyzer-exact",
+      "tool": "file-size-analyzer",
+      "status": "passed"
+    },
+    {
+      "name": "folder-inspector-exact",
+      "tool": "folder-inspector",
+      "status": "passed"
+    },
+    {
+      "name": "hex-window",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "name": "hex-overlap",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "name": "hex-continued",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "name": "int64-exact",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "name": "hex-empty-dump",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "name": "zip-list",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "zip-extract-one",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "zip-extract-none",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "zip-create-0",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "name": "zip-create-1",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "name": "zip-create-6",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "name": "zip-create-9",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "name": "zip-repack-selected",
+      "tool": "zip-create",
+      "independentZipfileReopen": true,
+      "status": "passed"
+    },
+    {
+      "name": "wrong-route",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "name": "unknown-field",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "name": "filesystem-source",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "binary-hmac",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "missing-hmac-key",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "invalid-base64",
+      "tool": "file-compare",
+      "status": "passed"
+    },
+    {
+      "name": "invalid-count",
+      "tool": "folder-inspector",
+      "status": "passed"
+    },
+    {
+      "name": "hex-bad-width",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "name": "hex-empty-inspector",
+      "tool": "hex-viewer",
+      "status": "passed"
+    },
+    {
+      "name": "zip-too-small-budget",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "zip-too-large-budget",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "zip-duplicate-index",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "zip-unsafe-path",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "zip-directory-content",
+      "tool": "zip-create",
+      "status": "passed"
+    },
+    {
+      "name": "decoded-budget",
+      "tool": "file-hash",
+      "status": "passed"
+    },
+    {
+      "name": "hex-output-budget",
+      "tool": "hex-viewer",
+      "status": "passed"
+    }
+  ],
+  "seconds": 0.85,
+  "status": "passed"
+}

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "artifacts/next-file-tools/prototype/Cargo.toml",
+    "--offline",
+    "--lib",
+    "--",
+    "--test-threads=1"
+  ],
+  "reserveBytes": 3221225472,
+  "freeBeforeBytes": 9976008704,
+  "status": "failed",
+  "minimumFreeBytes": 9976004608,
+  "exitCode": 101,
+  "seconds": 0.53,
+  "freeAfterBytes": 9975918592
+}

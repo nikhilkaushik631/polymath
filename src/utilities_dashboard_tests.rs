@@ -65,6 +65,7 @@ fn dashboard_categories_are_real_and_launch_the_selected_tool() {
     assert_eq!(
         categories,
         [
+            "Files",
             "Text",
             "Data",
             "Developer",
@@ -130,11 +131,11 @@ fn dashboard_desktop_uses_one_navigation_and_keeps_categories_near_search() {
                 "Wide search belongs beside the title"
             );
             assert!(harness.ctx.content_rect().contains_rect(search));
-            let text = harness
-                .get_by_role_and_label(Role::Button, "Browse Text")
+            let first = harness
+                .get_by_role_and_label(Role::Button, "Browse Files")
                 .rect();
-            let data = harness
-                .get_by_role_and_label(Role::Button, "Browse Data")
+            let second = harness
+                .get_by_role_and_label(Role::Button, "Browse Text")
                 .rect();
             let category_heading = harness.get_by_label("Browse categories").rect();
             // The first viewport includes the document launcher as well as categories.
@@ -157,24 +158,24 @@ fn dashboard_desktop_uses_one_navigation_and_keeps_categories_near_search() {
                 );
                 assert!(harness.ctx.content_rect().contains_rect(documents));
             }
-            let gap = text.top() - category_heading.bottom();
+            let gap = first.top() - category_heading.bottom();
             assert!(
                 gap >= 0.0 && gap <= category_heading.height() * 1.5,
-                "Category cards must sit directly beneath their heading: gap={gap}, heading={category_heading:?}, card={text:?}"
+                "Category cards must sit directly beneath their heading: gap={gap}, heading={category_heading:?}, card={first:?}"
             );
             assert!(
-                harness.ctx.content_rect().contains_rect(text),
-                "First Text category card must be fully visible without scrolling: {text:?}"
+                harness.ctx.content_rect().contains_rect(first),
+                "First Files category card must be fully visible without scrolling: {first:?}"
             );
             assert!(
-                harness.ctx.content_rect().contains_rect(data),
-                "First Data category card must be fully visible without scrolling: {data:?}"
+                harness.ctx.content_rect().contains_rect(second),
+                "Second Text category card must be fully visible without scrolling: {second:?}"
             );
             assert!(
-                (text.top() - data.top()).abs() < 0.5,
+                (first.top() - second.top()).abs() < 0.5,
                 "First category row must align"
             );
-            assert!((text.height() - data.height()).abs() < 0.5);
+            assert!((first.height() - second.height()).abs() < 0.5);
         }
     }
 }
@@ -342,6 +343,7 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
     for (mobile, dark) in [(false, false), (true, true)] {
         let mut harness = fixture(360.0, 640.0, mobile, dark);
         for category in [
+            "Files",
             "Text",
             "Data",
             "Developer",
@@ -367,6 +369,7 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
             "Cmd+K must focus search"
         );
         for category in [
+            "Files",
             "Text",
             "Data",
             "Developer",
@@ -390,7 +393,7 @@ fn narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch() {
 }
 
 #[test]
-#[ignore = "Bounded GPU review of overview and seven categories; inspect retained images"]
+#[ignore = "Bounded GPU review of overview and eight categories; inspect retained images"]
 fn rendered_utilities_workspace_categories() {
     use std::{path::PathBuf, time::Instant};
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -434,6 +437,7 @@ fn rendered_utilities_workspace_categories() {
         harness.set_render_cursor(false);
         for category in [
             "",
+            "Files",
             "Text",
             "Data",
             "Developer",

@@ -1,0 +1,112 @@
+{
+  "status": "independent-source-review-not-executed",
+  "scope": "Cached zip 3.0.0 allocation and metadata parser paths; artifact-only opt-in bounded parser patch. No compiler, parser execution, extraction, native UI, or large physical files.",
+  "sources": [
+    {
+      "path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zip-3.0.0/src/read.rs",
+      "sha256": "05ff8f8f85f7886450ca9a3a398d965bb5f8c8ae4973540e269b619819a736a1"
+    },
+    {
+      "path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zip-3.0.0/src/spec.rs",
+      "sha256": "c4635e0352624b96760fba24b06d96568f9c1107577a150f4c6e03f199635a96"
+    },
+    {
+      "path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zip-3.0.0/src/read/config.rs",
+      "sha256": "9f537c4f8e8661a55c9c0854c40e667cfe372dde47ff8f2da138cbacce0ed309"
+    },
+    {
+      "path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zip-3.0.0/src/extra_fields/ntfs.rs",
+      "sha256": "64475ac15c8f64182bb646939776c186fad599605809e1fabce06d3dc1fa4db5"
+    },
+    {
+      "path": "/Users/nikhilkaushik/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zip-3.0.0/src/extra_fields/extended_timestamp.rs",
+      "sha256": "7e1c49c03cff8d61ad84d0d53cfc48d1ecd64975225c939ede5ca4a6ef37c09a"
+    },
+    {
+      "path": "artifacts/next-file-tools/prototype/vendor/zip/src/read.rs",
+      "sha256": "92c499b3d1269b63fec5d931659def8c8c6cc661585f51770f1ca97219ac927b"
+    },
+    {
+      "path": "artifacts/next-file-tools/prototype/vendor/zip/src/spec.rs",
+      "sha256": "70d1d04491ab66e2fa42d4ab14cfd35ff3194cf8160232aea59ab9b8721011a0"
+    },
+    {
+      "path": "artifacts/next-file-tools/prototype/vendor/zip/src/read/config.rs",
+      "sha256": "38f71ac78da9a58bd8efff863c7cf0b05b281847246498f5568874a76e1da269"
+    },
+    {
+      "path": "artifacts/next-file-tools/prototype/vendor/zip/src/extra_fields/ntfs.rs",
+      "sha256": "64475ac15c8f64182bb646939776c186fad599605809e1fabce06d3dc1fa4db5"
+    },
+    {
+      "path": "artifacts/next-file-tools/prototype/vendor/zip/src/extra_fields/extended_timestamp.rs",
+      "sha256": "7e1c49c03cff8d61ad84d0d53cfc48d1ecd64975225c939ede5ca4a6ef37c09a"
+    }
+  ],
+  "findings": [
+    {
+      "id": "footer-fallback",
+      "severity": "blocking-before-promotion",
+      "original": "Malformed selected directory triggers an earlier EOCD retry after preflight; independent inner finder can also choose a different footer.",
+      "reviewedMitigation": "Explicit strict_end_record restricts EOCD signature search to exactly one offset; strict get_metadata returns first directory error; caller supplies ArchiveOffset::Known(0) so ZIP64 location is pinned.",
+      "status": "addressed-in-inspected-source-runtime-pending"
+    },
+    {
+      "id": "zip64-extensible-allocation",
+      "severity": "blocking-before-promotion",
+      "original": "ZIP64 record_size controls extensible-sector allocation before central count/size checks, including sparse multi-GiB logical readers.",
+      "reviewedMitigation": "Configured metadata bound is passed to Zip64CentralDirectoryEnd::parse before vec allocation; checked usize conversion; independent sparse fixture.",
+      "status": "addressed-in-inspected-source-runtime-pending"
+    },
+    {
+      "id": "central-entry-allocation",
+      "severity": "blocking-before-promotion",
+      "original": "Entry count reserves Vec before bounds; variable fields can exceed declared central span.",
+      "reviewedMitigation": "Count checked before capacity; central bytes bounded; fixed and variable entry sizes checked before buffers; final consumed directory position must match declaration.",
+      "status": "addressed-in-inspected-source-runtime-pending"
+    },
+    {
+      "id": "duplicate-zip64-copy-amplification",
+      "severity": "blocking-before-promotion",
+      "original": "16,383 zero-length ZIP64 TLVs cause 1,073,545,224 copied bytes while stripping a 65,532-byte extra field.",
+      "reviewedMitigation": "Bounded central entry pre-scan rejects duplicate ZIP64 fields and malformed TLV envelope lengths before upstream parse/stripping.",
+      "status": "addressed-in-inspected-source-runtime-pending"
+    },
+    {
+      "id": "extra-field-io-swallowed",
+      "severity": "correctness",
+      "original": "A required ZIP64 u64 can be absent despite a structurally valid zero-length TLV envelope; parse_extra_field Io is swallowed, retaining sentinel metadata.",
+      "counterexample": "Central uncompressed_size=0xffffffff, extra bytes 01 00 00 00.",
+      "suggestion": "Propagate extra-field I/O errors in bounded mode; leave default compatibility behavior unchanged.",
+      "status": "core-confirmed-fixing; independent-eighth-fixture-added; runtime-pending"
+    },
+    {
+      "id": "cancellation-inside-parser",
+      "severity": "responsiveness",
+      "original": "Control checks surrounding parser/listing or decompressed output do not interrupt internal parser reads or Deflate reads that consume many empty blocks without yielding output.",
+      "suggestion": "Cancellation-aware underlying Read+Seek handle retained through parser and extraction; cancellation flag has no implicit file/thread access.",
+      "status": "core-reported-implementing-adapter"
+    },
+    {
+      "id": "metadata-not-heap-bound",
+      "severity": "documentation",
+      "original": "32 MiB encoded metadata does not mean 32 MiB total heap: raw/decoded string buffers, extra fields, structs, IndexMap and report clones add overhead.",
+      "suggestion": "Keep entry count and encoded byte budgets explicit, separately bound report output; do not claim a measured total heap bound.",
+      "status": "core-confirmed-wording"
+    }
+  ],
+  "fixtureCatalogue": {
+    "path": "artifacts/next-file-tools/zip-parser-fixtures-proposal.json",
+    "sha256": "ea0d2775b211e6af2c49d2c9605024508cc66bf518b378ea061c86688d361494",
+    "cases": 8,
+    "physicalBytes": 94535,
+    "readerRequirement": "Use segmented virtual Read+Seek; never allocate logicalLength. Call patched parser directly so preflight cannot hide parser guard regressions."
+  },
+  "remainingAcceptance": [
+    "Root-run strict parser fixtures against final source hashes.",
+    "Confirm default-reader behavior remains unchanged when optional caps/pin are absent.",
+    "Test cancellation during parse and decompressor underlying reads.",
+    "Host safe extraction paths, no-follow file handles, staging/publication and cleanup remain separate acceptance layers.",
+    "No security certification, fuzzing coverage or measured peak-memory claim."
+  ]
+}

@@ -1426,7 +1426,19 @@ impl eframe::App for Polymath {
         } else {
             std::mem::take(&mut raw.dropped_files)
         };
-        if self.active == Workspace::Utilities && self.utilities.scanner_target_active() {
+        if self.active == Workspace::Utilities && self.utilities.file_target_active() {
+            if !host_drops.is_empty() {
+                if let Err(error) = self.utilities.accept_utility_files(
+                    ctx,
+                    host_drops
+                        .iter()
+                        .map(|file| file.path().to_path_buf())
+                        .collect(),
+                ) {
+                    self.notice = Some(error);
+                }
+            }
+        } else if self.active == Workspace::Utilities && self.utilities.scanner_target_active() {
             if !host_drops.is_empty()
                 && let Err(error) = self.utilities.accept_scan_files(
                     ctx,

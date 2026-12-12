@@ -1,0 +1,49 @@
+{
+  "upstream": "https://github.com/zip-rs/zip2",
+  "version": "3.0.0",
+  "registryChecksum": "12598812502ed0105f607f941c386f43d441e00148fce9dec3ca5ffb0bde9308",
+  "vcs": {
+    "git": {
+      "sha1": "8c01cb7fec6c4f696f8306f1942044dcf1a8f5b2"
+    },
+    "path_in_vcs": ""
+  },
+  "license": "MIT",
+  "licenseSha256": "04dc52136d82400b11df5f474949863a70a5d05d2278dec45b99c479494450a6",
+  "changedFiles": [
+    {
+      "path": "Cargo.toml",
+      "upstreamSha256": "b0043fb5b38c8285058b39428b232d1ddef4490d3e0a90b66dd3aec4f025f934",
+      "patchedSha256": "b4af6695084167e2668a675edcf5bb48da066e2a222f531405edf739642a3300"
+    },
+    {
+      "path": "src/read/config.rs",
+      "upstreamSha256": "9f537c4f8e8661a55c9c0854c40e667cfe372dde47ff8f2da138cbacce0ed309",
+      "patchedSha256": "38f71ac78da9a58bd8efff863c7cf0b05b281847246498f5568874a76e1da269"
+    },
+    {
+      "path": "src/read.rs",
+      "upstreamSha256": "05ff8f8f85f7886450ca9a3a398d965bb5f8c8ae4973540e269b619819a736a1",
+      "patchedSha256": "92c499b3d1269b63fec5d931659def8c8c6cc661585f51770f1ca97219ac927b"
+    },
+    {
+      "path": "src/read/stream.rs",
+      "upstreamSha256": "79a02a1209e83d85f6305a66e2010138939cc013872499bfce822658d7e50ff7",
+      "patchedSha256": "4d9e92d3b4ae345cf65b6a509021b25f46891675ee72581046a7283754ccb4ff"
+    },
+    {
+      "path": "src/spec.rs",
+      "upstreamSha256": "c4635e0352624b96760fba24b06d96568f9c1107577a150f4c6e03f199635a96",
+      "patchedSha256": "a0e484fef84d92ed61115f3d4ec1bebf35a8415876859206fb9dfde549611c44"
+    }
+  ],
+  "patchSha256": "ad9e7e7150e8d3a0dbab02f8f648e18ffd144c55170a8d5797fd890144dc4260",
+  "verification": "See artifacts/file-tools-prototype-verification receipts; default and strict paths tested separately. Artifact-only.",
+  "localVersion": "3.0.0-polymath.1",
+  "promotion": {
+    "source": "artifacts/next-file-tools/prototype/vendor/zip",
+    "selectedBy": "crates/local-file-tools/Cargo.toml: zip_bounded alias",
+    "scope": "Direct path dependency only; no global patch",
+    "verification": "docs/testing/file-tools-validation.json"
+  }
+}

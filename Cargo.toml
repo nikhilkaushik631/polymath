@@ -15,8 +15,8 @@ name = "polymath_app"
 path = "src/main.rs"
 
 [workspace]
-members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools"]
-exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs"]
+members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools"]
+exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs", "vendor/zip-bounded"]
 
 [dependencies]
 craft-gif = { path = "../framework/craft-libs/crates/gif", features = ["frames"] }
@@ -71,6 +71,9 @@ egui-shadcn = { path = "vendor/egui-shadcn" }
 zip = { version = "3", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+polymath-file-tools = { path = "crates/local-file-tools" }
+zeroize = "=1.9.1"
+rustix = { version = "=1.1.6", features = ["fs", "time"] }
 wry = { version = "=0.58.2", default-features = false, features = ["os-webview"] }
 fmv-macos-events = "=0.1.0"
 craft-quit = { path = "../framework/craft-libs/crates/quit", features = ["ui"] }

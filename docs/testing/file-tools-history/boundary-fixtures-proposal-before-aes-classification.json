@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "status": "independent-follow-up-policy-proposal",
+  "provenance": "Literal expected search/checksum behavior; hashlib SHA256 and Python zipfile/struct synthetic archive headers. No prototype outputs used. Reject class is proposed category, not finalized API text.",
+  "cases": [
+    {
+      "tool": "hex-viewer",
+      "name": "parse-0",
+      "request": {
+        "mode": "Auto",
+        "query": "4142"
+      },
+      "expected": {
+        "bytesBase64": "QUI=",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-1",
+      "request": {
+        "mode": "Auto",
+        "query": "41 42"
+      },
+      "expected": {
+        "bytesBase64": "QUI=",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-2",
+      "request": {
+        "mode": "Auto",
+        "query": "0x41:0x42"
+      },
+      "expected": {
+        "bytesBase64": "QUI=",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-3",
+      "request": {
+        "mode": "Auto",
+        "query": "41-42"
+      },
+      "expected": {
+        "bytesBase64": "QUI=",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-4",
+      "request": {
+        "mode": "Auto",
+        "query": "abc"
+      },
+      "expected": {
+        "bytesBase64": "YWJj",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-5",
+      "request": {
+        "mode": "Auto",
+        "query": " é "
+      },
+      "expected": {
+        "bytesBase64": "IMOpIA==",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-6",
+      "request": {
+        "mode": "Text",
+        "query": "4142"
+      },
+      "expected": {
+        "bytesBase64": "NDE0Mg==",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-7",
+      "request": {
+        "mode": "Hex",
+        "query": "0x41, 42"
+      },
+      "expected": {
+        "bytesBase64": "QUI=",
+        "invalid": false,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-8",
+      "request": {
+        "mode": "Hex",
+        "query": "f"
+      },
+      "expected": {
+        "bytesBase64": null,
+        "invalid": true,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-9",
+      "request": {
+        "mode": "Hex",
+        "query": "0x"
+      },
+      "expected": {
+        "bytesBase64": null,
+        "invalid": true,
+        "empty": false
+      }
+    },
+    {
+      "tool": "hex-viewer",
+      "name": "parse-10",
+      "request": {
+        "mode": "Text",
+        "query": ""
+      },
+      "expected": {
+        "bytesBase64": null,
+        "invalid": false,
+        "empty": true
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-11",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "match": true
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-12",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"
+      },
+      "expected": {
+        "match": true
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-13",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  "
+      },
+      "expected": {
+        "match": true
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-14",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "match": true
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-15",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "SHA256-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "match": true
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-16",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="
+      },
+      "expected": {
+        "match": true
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-17",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "ungwv48bz+pbqudexa4ii7adyaowf3qctbd/yfiafa0="
+      },
+      "expected": {
+        "match": false
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-18",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "match": false
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-19",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": "sha256:ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="
+      },
+      "expected": {
+        "match": false
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "verify-20",
+      "request": {
+        "algorithm": "SHA-256",
+        "digestHex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "expected": ""
+      },
+      "expected": {
+        "match": null
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "checksum-name-21",
+      "request": {
+        "filename": "alpha.txt",
+        "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "checksumText": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  alpha.txt\n"
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "checksum-name-22",
+      "request": {
+        "filename": "a\\b",
+        "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "checksumText": "\\ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\\\\b\n"
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "checksum-name-23",
+      "request": {
+        "filename": "a\nb",
+        "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "checksumText": "\\ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\\nb\n"
+      }
+    },
+    {
+      "tool": "file-hash",
+      "name": "checksum-name-24",
+      "request": {
+        "filename": "a\\\nb",
+        "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "checksumText": "\\ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\\\\\\nb\n"
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "unsafe-extract-25",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAAAAAAAAIVjCQSQ1AwAAAAMAAAAJAAAALi4vZXNjYXBlYWJjUEsBAhQDFAAAAAAAAAAhWMJBJDUDAAAAAwAAAAkAAAAAAAAAAAAAAIABAAAAAC4uL2VzY2FwZVBLBQYAAAAAAQABADcAAAAqAAAAAAA="
+      },
+      "expected": {
+        "rejectClass": "unsafe-path",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "unsafe-extract-26",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAAAAAAAAIVjCQSQ1AwAAAAMAAAAJAAAAL2Fic29sdXRlYWJjUEsBAhQDFAAAAAAAAAAhWMJBJDUDAAAAAwAAAAkAAAAAAAAAAAAAAIABAAAAAC9hYnNvbHV0ZVBLBQYAAAAAAQABADcAAAAqAAAAAAA="
+      },
+      "expected": {
+        "rejectClass": "unsafe-path",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "unsafe-extract-27",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAAAAAAAAIVjCQSQ1AwAAAAMAAAAOAAAAYS8uLi8uLi9lc2NhcGVhYmNQSwECFAMUAAAAAAAAACFYwkEkNQMAAAADAAAADgAAAAAAAAAAAAAAgAEAAAAAYS8uLi8uLi9lc2NhcGVQSwUGAAAAAAEAAQA8AAAALwAAAAAA"
+      },
+      "expected": {
+        "rejectClass": "unsafe-path",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "unsafe-extract-28",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAAAAAAAAIVjCQSQ1AwAAAAMAAAAJAAAAQzpcZXNjYXBlYWJjUEsBAhQDFAAAAAAAAAAhWMJBJDUDAAAAAwAAAAkAAAAAAAAAAAAAAIABAAAAAEM6XGVzY2FwZVBLBQYAAAAAAQABADcAAAAqAAAAAAA="
+      },
+      "expected": {
+        "rejectClass": "unsafe-path",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "symlink-entry",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAAAAAAAAIVgGUP3wCgAAAAoAAAAEAAAAbGluay4uL291dHNpZGVQSwECFAMUAAAAAAAAACFYBlD98AoAAAAKAAAABAAAAAAAAAAAAAAA/6EAAAAAbGlua1BLBQYAAAAAAQABADIAAAAsAAAAAAA="
+      },
+      "expected": {
+        "rejectClass": "unsafe-entry-type",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "unsupported-method",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAABjAAAAIVjCQSQ1AwAAAAMAAAAFAAAAYS50eHRhYmNQSwECFAMUAAAAYwAAACFYwkEkNQMAAAADAAAABQAAAAAAAAAAAAAAgAEAAAAAYS50eHRQSwUGAAAAAAEAAQAzAAAAJgAAAAAA"
+      },
+      "expected": {
+        "rejectClass": "unsupported-method",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "encrypted",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAQAAAAAAIVjCQSQ1AwAAAAMAAAAFAAAAYS50eHRhYmNQSwECFAMUAAEAAAAAACFYwkEkNQMAAAADAAAABQAAAAAAAAAAAAAAgAEAAAAAYS50eHRQSwUGAAAAAAEAAQAzAAAAJgAAAAAA"
+      },
+      "expected": {
+        "rejectClass": "encrypted",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "truncated-central-directory",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBBQAAAAAAAAAIVjCQSQ1AwAAAAMAAAAFAAAAYS50eHRhYmNQSwECFAMUAAAAAAAAACFYwkEkNQMAAAADAAAABQAAAAAAAAAAAAAAgAEAAAAAYS50eHRQSwUGAAAAAAEA"
+      },
+      "expected": {
+        "rejectClass": "invalid-archive",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "signature-only",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsDBA=="
+      },
+      "expected": {
+        "rejectClass": "invalid-archive",
+        "mustWriteFiles": false
+      }
+    },
+    {
+      "tool": "zip-create",
+      "name": "central-directory-overflow",
+      "request": {
+        "action": "Extract",
+        "zipBase64": "UEsFBgAAAAD+//7/8P////D///8AAA=="
+      },
+      "expected": {
+        "rejectClass": "invalid-archive",
+        "mustWriteFiles": false
+      }
+    }
+  ],
+  "notes": [
+    "SHA prefix applies to hex only; Base64 remains case-sensitive. Empty verification means not requested.",
+    "GNU checksum escape prefix precedes digest if filename contains backslash or LF; CR filenames rejected separately by native policy.",
+    "ZIP unsafe paths/symlink entries must be rejected before writing, even if a library silently sanitizes them.",
+    "Encrypted/method fixtures alter headers only; these test rejection, not successful decryption."
+  ]
+}

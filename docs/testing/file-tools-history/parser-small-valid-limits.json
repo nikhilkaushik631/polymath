@@ -1,0 +1,21 @@
+[
+  {
+    "name": "RLIMIT_DATA",
+    "applied": false,
+    "error": "current limit exceeds maximum limit"
+  },
+  {
+    "name": "RLIMIT_AS",
+    "applied": false,
+    "error": "current limit exceeds maximum limit"
+  },
+  {
+    "name": "RLIMIT_CPU",
+    "requested": 10,
+    "actual": [
+      10,
+      10
+    ],
+    "applied": true
+  }
+]

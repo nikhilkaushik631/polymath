@@ -14,3 +14,10 @@ vendor/quircs/README.md -whitespace -text
 
 # Canonical MPL notice retains exact upstream bytes verified by provenance.json.
 packaging/licenses/markup/MPL-2.0.txt -whitespace -text
+
+# Retain these checksummed upstream files and historical test logs verbatim.
+vendor/zip-bounded/README.md -whitespace -text
+vendor/zip-bounded/pull_request_template.md -whitespace -text
+docs/testing/file-tools-history/parser-guarded-huge-extensible.log -whitespace -text
+docs/testing/file-tools-receipts/core-inline.log -whitespace -text
+docs/testing/file-tools-receipts/ui-ui-export-recovery.log -whitespace -text

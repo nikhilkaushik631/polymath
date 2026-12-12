@@ -1,0 +1,1084 @@
+{
+  "status": "core-host-visual-signed-runtime-passed-native-and-release-pending",
+  "note": "Compact committed receipts; full logs and screenshots remain local. Historical failed gates retained and distinguished from passing final gates.",
+  "checks": [
+    {
+      "path": "artifacts/file-controller-verification/production-core-first.json",
+      "sha256": "bf736439e35f8874c014fb572dbd335cc21540dc12a8b0b0e77ad8e64d074cc4",
+      "receipt": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath-file-tools",
+          "-p",
+          "polymath-local-tools",
+          "--lib"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 6934749184,
+        "status": "passed",
+        "minimumFreeBytes": 6542225408,
+        "exitCode": 0,
+        "seconds": 36.23,
+        "freeAfterBytes": 6554894336
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/app-file-tests-first.json",
+      "sha256": "1548addb53ce265d1e647342ba5c284df7ac4fa7f47afb44af5fb75773ca3b14",
+      "receipt": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath",
+          "--lib",
+          "utilities::file_tools"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 10242195456,
+        "status": "failed",
+        "minimumFreeBytes": 5757468672,
+        "exitCode": 101,
+        "seconds": 85.4,
+        "freeAfterBytes": 6944878592
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/app-file-tests-corrected.json",
+      "sha256": "fd63ab3edf2d12e90904ed6f655d063b394ad8db42b8bc3270619218165b12ee",
+      "receipt": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath",
+          "--lib",
+          "utilities::file_tools"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 8896917504,
+        "status": "passed",
+        "minimumFreeBytes": 6579572736,
+        "exitCode": 0,
+        "seconds": 76.75,
+        "freeAfterBytes": 7772180480
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/file-tests-final-build.json",
+      "sha256": "853b24ae761871d9a07b5bf427d61678df7fee1ffbd103368ae5dc504d54d63b",
+      "receipt": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath",
+          "--lib",
+          "utilities::file_tools"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 7722745856,
+        "status": "passed",
+        "minimumFreeBytes": 4340277248,
+        "exitCode": 0,
+        "seconds": 73.2,
+        "freeAfterBytes": 5532557312
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/app-file-host-first.annotation.json",
+      "sha256": "790d0275a9d4f98c9e516b1280864edf551178991434e05249b86b09787a8254",
+      "receipt": {
+        "schemaVersion": 1,
+        "receipt": "artifacts/file-controller-verification/app-file-host-first.json",
+        "receiptSha256": "6a2c093789839e7f3338eb0d25f7715ce4fcf2ef3187b275c538665ec60bd1be",
+        "originalReceiptPreserved": true,
+        "status": "not-test-acceptance",
+        "reason": "The filter utilities::tests::file_workspaces_host matched zero tests. Exit0 records process success only; no host UI behavior was exercised.",
+        "matchedTests": 0,
+        "correctFilter": "utilities::ui_tests::file_workspaces_host",
+        "supersededBy": "Correctly filtered host runs must be assessed independently; the initial corrected run has a real narrow Hash clipping failure.",
+        "log": "artifacts/file-controller-verification/app-file-host-first.log",
+        "logSha256": "c5d36ba19b96b12181c41577fa7979fd687de2850935ddc501aa9b51ac9c3cba",
+        "testResultLines": [
+          "running 0 tests",
+          "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 675 filtered out; finished in 0.00s"
+        ]
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/app-file-host-correct-filter.json",
+      "sha256": "1bf3c65aaa8cc9b11c9964263fca56930e502134ce6e4b4a5a2ea8abb3df5faa",
+      "receipt": {
+        "command": [
+          "../../reader/target/debug/deps/polymath_app-f8ca637286df5a94",
+          "utilities::ui_tests::file_workspaces_host",
+          "--test-threads=1"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 7770001408,
+        "status": "failed",
+        "minimumFreeBytes": 7760764928,
+        "exitCode": 101,
+        "seconds": 17.37,
+        "freeAfterBytes": 7760605184
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/file-host-final.json",
+      "sha256": "2e0b21ac96beae18879e269a2058da922f10e7ba7111011723dce3fa7746118d",
+      "receipt": {
+        "command": [
+          "../../reader/target/debug/deps/polymath_app-f8ca637286df5a94",
+          "utilities::ui_tests::file_workspaces_host",
+          "--test-threads=1"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 5531623424,
+        "status": "passed",
+        "minimumFreeBytes": 5530152960,
+        "exitCode": 0,
+        "seconds": 24.52,
+        "freeAfterBytes": 5530112000
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/all-forms-current.json",
+      "sha256": "c8214edba941db36e4c685b2c2f62519740a659bc79ecee6c0204c48e2adbc3e",
+      "receipt": {
+        "command": [
+          "../../reader/target/debug/deps/polymath_app-f8ca637286df5a94",
+          "utilities::ui_tests::all_forms",
+          "--test-threads=1"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 7740796928,
+        "status": "passed",
+        "minimumFreeBytes": 4073070592,
+        "exitCode": 0,
+        "seconds": 401.46,
+        "freeAfterBytes": 6611759104
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/file-dashboard-final.json",
+      "sha256": "1c145cd827807e62faee590aa0bb38ab83dcedf3d2e29e13e1be2a4773ab6ce2",
+      "receipt": {
+        "command": [
+          "../../reader/target/debug/deps/polymath_app-f8ca637286df5a94",
+          "utilities::ui_tests::dashboard",
+          "--test-threads=1"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 5528813568,
+        "status": "failed",
+        "minimumFreeBytes": 5527994368,
+        "exitCode": 101,
+        "seconds": 4.61,
+        "freeAfterBytes": 5527977984
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/file-dashboard-corrected.json",
+      "sha256": "d5e727411e898588f09409bb4af27fd213267abd3131cf16164b002f2d06c7ad",
+      "receipt": {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "polymath",
+          "--lib",
+          "utilities::ui_tests::dashboard",
+          "--",
+          "--test-threads=1"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 7190544384,
+        "status": "passed",
+        "minimumFreeBytes": 4876996608,
+        "exitCode": 0,
+        "seconds": 71.19,
+        "freeAfterBytes": 6068977664
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/shared-scroll-regressions.json",
+      "sha256": "df5b51e0920c889f2180515a46e982a187f35b9953e6bd98a4e9e74c588d45fa",
+      "receipt": {
+        "status": "passed",
+        "binarySha256": "5ede07136f47621f619ccd24e7ad7fb02ed067aed52ff072c0344f5b8820e07d",
+        "checks": [
+          {
+            "test": "utilities::ui_tests::short_phone_catalogue_scrolls_filters_and_results_into_reach",
+            "passed": true,
+            "seconds": 0.86
+          },
+          {
+            "test": "utilities::ui_tests::nested_result_accessibility_scroll_reveals_the_outer_form_viewport",
+            "passed": true,
+            "seconds": 0.54
+          }
+        ]
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/file-quick-final.json",
+      "sha256": "89a767e6a01a5aec9f7231e402337bb691725e9e131ae7791271b55a4087098f",
+      "receipt": {
+        "command": [
+          "./packaging/verify.sh",
+          "quick"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 7655964672,
+        "status": "passed",
+        "minimumFreeBytes": 7518380032,
+        "exitCode": 0,
+        "seconds": 58.66,
+        "freeAfterBytes": 7518294016
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/file-app-build-final.json",
+      "sha256": "324983bd2935059fa1e2bff6fe237875d1317434e82795ee313b1fc02b2a2fb8",
+      "receipt": {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "--offline",
+          "--bin",
+          "polymath"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 7188209664,
+        "status": "passed",
+        "minimumFreeBytes": 4948602880,
+        "exitCode": 0,
+        "seconds": 47.86,
+        "freeAfterBytes": 7184093184
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/file-app-bundle-final.json",
+      "sha256": "00f285732e39008b824277693122c10d9515e7c323ecf9d57ccf34e65d8de48b",
+      "receipt": {
+        "command": [
+          "./packaging/bundle.sh"
+        ],
+        "reserveBytes": 3221225472,
+        "freeBeforeBytes": 7182098432,
+        "status": "passed",
+        "minimumFreeBytes": 6982713344,
+        "exitCode": 0,
+        "seconds": 27.55,
+        "freeAfterBytes": 6982713344
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/signed-candidate-final.json",
+      "sha256": "2b08aeaddbde515d92c9000de351ccc51079e233bae885ce65d29a1bce991b6e",
+      "receipt": {
+        "status": "signed-file-candidate-runtime-pending",
+        "binary": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath.app/Contents/MacOS/Polymath",
+        "binarySha256": "626705aa0a9666ad61e350e8e0e7070ea62a1900298e8b251f669a384e0a09ec",
+        "version": "0.9.3",
+        "build": "71",
+        "sourceRegistry": 278,
+        "installedAppsAndDmg": "unchanged"
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/bundle-notices.json",
+      "sha256": "ddbe059f1456c8d070ff1186a367973587ce18ee9dca1e40ce0d5013d9a66ff8",
+      "receipt": {
+        "status": "passed",
+        "packages": 72,
+        "verifiedNotices": 153,
+        "noticeBytes": 817929,
+        "manifestSha256": "1a5d09ebae33300904f740884e26fb7808535bb6ad96deb7d6fc8ee165e73761",
+        "scope": "Actual signed development bundle file-workspace dependency notices; complete known manifest entries verified."
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/runtime/run-leo28e5i/report.json",
+      "sha256": "31a4f627977e11cb8a11b99a461d5aef21f49d094560838017d402fda3c13b20",
+      "receipt": {
+        "status": "failed",
+        "binarySha256": "2a972393c9c96aee7083ebee85747448b425432cd2fb864d05b72953fd71059a",
+        "expectedCases": 1206,
+        "expectedTools": 278,
+        "passedCases": 1186,
+        "passedUniqueTools": 273,
+        "durationSeconds": 119.387,
+        "error": "Candidate rejected control request"
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/runtime-final/run-io1z_277/report.json",
+      "sha256": "e6cafdc8e8b79e69c769dccd58c21abe96a9fe457552fafdfeb8656fdb921f7d",
+      "receipt": {
+        "status": "passed",
+        "binarySha256": "626705aa0a9666ad61e350e8e0e7070ea62a1900298e8b251f669a384e0a09ec",
+        "expectedCases": 1206,
+        "expectedTools": 278,
+        "passedCases": 1206,
+        "passedUniqueTools": 278,
+        "durationSeconds": 117.921,
+        "error": null
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/host-visual-final/review.json",
+      "sha256": "2f75fe41e74ebcd6c7473598089d0a10a3c86d7f2d09004cbf465a1e1878392d",
+      "receipt": {
+        "status": "reviewed-readable-with-host-interaction-passed",
+        "images": [
+          {
+            "file": "desktop-dark-file-compare-empty.png",
+            "sha256": "bb22a3842ed2b23f487dcd9d3db364cbe91527edb028df43231bdf521904c82f",
+            "previousSha256": "bb22a3842ed2b23f487dcd9d3db364cbe91527edb028df43231bdf521904c82f",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-file-compare-result.png",
+            "sha256": "fd46ef71e30ab95a31ed0443c36a5e657ce1a56bac0f7df2e48fa2631b743951",
+            "previousSha256": "fd46ef71e30ab95a31ed0443c36a5e657ce1a56bac0f7df2e48fa2631b743951",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-file-hash-empty.png",
+            "sha256": "3e1abd21ba2fdbbfcb9dc77147fdead3eb31f9bbce0c85a79c56826175973f0c",
+            "previousSha256": "3e1abd21ba2fdbbfcb9dc77147fdead3eb31f9bbce0c85a79c56826175973f0c",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-file-hash-result.png",
+            "sha256": "b7ecca701676401fb8902173eaba9386e574f6091d185c33adc762d604bc10ee",
+            "previousSha256": "b7ecca701676401fb8902173eaba9386e574f6091d185c33adc762d604bc10ee",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-file-size-analyzer-empty.png",
+            "sha256": "87d518753a5556176ff4cfee5f01e3e2328ab9ea3652d8a7516ba0b43b42df7c",
+            "previousSha256": "87d518753a5556176ff4cfee5f01e3e2328ab9ea3652d8a7516ba0b43b42df7c",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-file-size-analyzer-result.png",
+            "sha256": "8e3dd81eb4580c8c8b33015e30cbc196286c712aef7979fc3b2b17235ddec2bc",
+            "previousSha256": "8e3dd81eb4580c8c8b33015e30cbc196286c712aef7979fc3b2b17235ddec2bc",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-folder-inspector-empty.png",
+            "sha256": "f44557b3eb29e34102c4071066eafc75b3eaa7400aed777048896844c05f9135",
+            "previousSha256": "f44557b3eb29e34102c4071066eafc75b3eaa7400aed777048896844c05f9135",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-folder-inspector-result.png",
+            "sha256": "817c9696346978ded498a5f6b7b9ccd419c6f4a6c7f741f6d61a4bba32d5a30e",
+            "previousSha256": "817c9696346978ded498a5f6b7b9ccd419c6f4a6c7f741f6d61a4bba32d5a30e",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-hex-viewer-empty.png",
+            "sha256": "a1f85e2fa35bc1b07be43dd694e130bafc9437b8300dcf4c992f5635ba618bb3",
+            "previousSha256": "a1f85e2fa35bc1b07be43dd694e130bafc9437b8300dcf4c992f5635ba618bb3",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-hex-viewer-result.png",
+            "sha256": "75267229a50798762cd701a4e0f8067474fa79afe11106f71c71c3cd2bcdbd4a",
+            "previousSha256": "75267229a50798762cd701a4e0f8067474fa79afe11106f71c71c3cd2bcdbd4a",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-zip-create-empty.png",
+            "sha256": "24507821b92554db6d1abfd9320df55cd965072f7f3deaf4dc0c687650674b0c",
+            "previousSha256": "24507821b92554db6d1abfd9320df55cd965072f7f3deaf4dc0c687650674b0c",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-dark-zip-create-result.png",
+            "sha256": "f7a5972423cd7560ce8fe3b9867f8fb69f5fe5ea261a139c02a35f4a13dac610",
+            "previousSha256": "f7a5972423cd7560ce8fe3b9867f8fb69f5fe5ea261a139c02a35f4a13dac610",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-file-compare-empty.png",
+            "sha256": "458107aa277fc11b1419d83fc59861001d9b308646b7cc56bfc9900fa7e72549",
+            "previousSha256": "458107aa277fc11b1419d83fc59861001d9b308646b7cc56bfc9900fa7e72549",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-file-compare-result.png",
+            "sha256": "59015c137bf0c0aa6fdece7118bb7a4eb1e9825d747223a87fe71aef84c73d13",
+            "previousSha256": "59015c137bf0c0aa6fdece7118bb7a4eb1e9825d747223a87fe71aef84c73d13",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-file-hash-empty.png",
+            "sha256": "b91c8bfa516439a8899204f076379cb9965ca5288a3d299ef7a8196e1a713047",
+            "previousSha256": "b91c8bfa516439a8899204f076379cb9965ca5288a3d299ef7a8196e1a713047",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-file-hash-result.png",
+            "sha256": "22c8e715f976ee12ee2e46352222c9fd61821dd735657d333728e0761786f815",
+            "previousSha256": "22c8e715f976ee12ee2e46352222c9fd61821dd735657d333728e0761786f815",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-file-size-analyzer-empty.png",
+            "sha256": "976a809e6bf9b50b0440de8420e27cd4435764f6e4ba4c6ce9a582d6ccc4d77a",
+            "previousSha256": "976a809e6bf9b50b0440de8420e27cd4435764f6e4ba4c6ce9a582d6ccc4d77a",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-file-size-analyzer-result.png",
+            "sha256": "517b158f85a2f091861086ccbb55cee6549a1e79ed33b1e39137fafddedff078",
+            "previousSha256": "517b158f85a2f091861086ccbb55cee6549a1e79ed33b1e39137fafddedff078",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-folder-inspector-empty.png",
+            "sha256": "80553ea3069e611b6064d89e6ad947418d2de9eb0c712a6ebd4b8d2bee4fd140",
+            "previousSha256": "80553ea3069e611b6064d89e6ad947418d2de9eb0c712a6ebd4b8d2bee4fd140",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-folder-inspector-result.png",
+            "sha256": "a2466c2300d7f9df617ffd17d621c514d3aa7c726e88ff42dd74b9a793b4e63e",
+            "previousSha256": "a2466c2300d7f9df617ffd17d621c514d3aa7c726e88ff42dd74b9a793b4e63e",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-hex-viewer-empty.png",
+            "sha256": "5988eec56e32cfa263853ff7c081b71a753c652d277dbdddc847548dce4fa848",
+            "previousSha256": "5988eec56e32cfa263853ff7c081b71a753c652d277dbdddc847548dce4fa848",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-hex-viewer-result.png",
+            "sha256": "d06e65c6b0be05edeec7672fc39d77cf5f97e93283bfdfbf1d6ac989b2eec09f",
+            "previousSha256": "d06e65c6b0be05edeec7672fc39d77cf5f97e93283bfdfbf1d6ac989b2eec09f",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-zip-create-empty.png",
+            "sha256": "ba82f4ca6213e40485d754494cfcafe2cfe1993b779fffc4178d4f5f8cc05324",
+            "previousSha256": "ba82f4ca6213e40485d754494cfcafe2cfe1993b779fffc4178d4f5f8cc05324",
+            "unchanged": true
+          },
+          {
+            "file": "desktop-light-zip-create-result.png",
+            "sha256": "dbb03c25567d53362eadc1b4c41ddc6a24949947dfd95e636a54acd3111aed62",
+            "previousSha256": "dbb03c25567d53362eadc1b4c41ddc6a24949947dfd95e636a54acd3111aed62",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-file-compare-empty.png",
+            "sha256": "83e4bbc3920bce19b5b9e7c97e3460dfe79f0c9de2761453aaa56334f0fdcedf",
+            "previousSha256": "83e4bbc3920bce19b5b9e7c97e3460dfe79f0c9de2761453aaa56334f0fdcedf",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-file-compare-result.png",
+            "sha256": "0c2a923748a1730ebfe6cd5978c985235a0316333255c6c08f8dccfc29cd88ba",
+            "previousSha256": "0c2a923748a1730ebfe6cd5978c985235a0316333255c6c08f8dccfc29cd88ba",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-file-hash-empty.png",
+            "sha256": "3f8ae8fc05c9f1aa50f424e9a51da5a4ceb66a0c6b5e2024abbb3a373efa6581",
+            "previousSha256": "3f8ae8fc05c9f1aa50f424e9a51da5a4ceb66a0c6b5e2024abbb3a373efa6581",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-file-hash-result.png",
+            "sha256": "a28ef928fb3d94901b6a5480b08749d87f53b80fe65a3343b05a8f699d3ebfb0",
+            "previousSha256": "1eb43dd7e57f60a3c665899afb3d60944286eb8a976d483851dc87fe71770fe5",
+            "unchanged": false
+          },
+          {
+            "file": "narrow-dark-file-size-analyzer-empty.png",
+            "sha256": "56d24ed84e2a4fccb8cb6a34698b44862e5c8d2ad145bb72e69068ef74e2f707",
+            "previousSha256": "56d24ed84e2a4fccb8cb6a34698b44862e5c8d2ad145bb72e69068ef74e2f707",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-file-size-analyzer-result.png",
+            "sha256": "4974c33de9cbde0ae690054519027230c3d040fab53d1642509be36a7baa8670",
+            "previousSha256": "4974c33de9cbde0ae690054519027230c3d040fab53d1642509be36a7baa8670",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-folder-inspector-empty.png",
+            "sha256": "7abaeaaa056dd6043ff445c40ed25882350439c78817399891c7bd18e0f63cc4",
+            "previousSha256": "7abaeaaa056dd6043ff445c40ed25882350439c78817399891c7bd18e0f63cc4",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-folder-inspector-result.png",
+            "sha256": "fda810d525c6868de9094ea7f0ef19823f749ef5655996e17de29d61c6e9c7c8",
+            "previousSha256": "fda810d525c6868de9094ea7f0ef19823f749ef5655996e17de29d61c6e9c7c8",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-hex-viewer-empty.png",
+            "sha256": "0c09502f057097395053b6d3a5092abec814f4a39215fbbc606799bf437050f0",
+            "previousSha256": "0c09502f057097395053b6d3a5092abec814f4a39215fbbc606799bf437050f0",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-hex-viewer-result.png",
+            "sha256": "440dd5416c4c52244076db1b6a9d6f8879fa7dcac9d4a2084d81516bcbc8fe34",
+            "previousSha256": "440dd5416c4c52244076db1b6a9d6f8879fa7dcac9d4a2084d81516bcbc8fe34",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-zip-create-empty.png",
+            "sha256": "e4d91993e90aa49d8de7de2fb2bbdf6fc930c70f66a9f8af8eba56a778950214",
+            "previousSha256": "e4d91993e90aa49d8de7de2fb2bbdf6fc930c70f66a9f8af8eba56a778950214",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-dark-zip-create-result.png",
+            "sha256": "2afad20fa3911c83e3538d80c6263038c99b3bb67e7c1210cb699345f3a5715e",
+            "previousSha256": "2afad20fa3911c83e3538d80c6263038c99b3bb67e7c1210cb699345f3a5715e",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-file-compare-empty.png",
+            "sha256": "942a006fb01e32bea5edd988dbf8f0553978281ef89aff9096b96467ae4af9f2",
+            "previousSha256": "942a006fb01e32bea5edd988dbf8f0553978281ef89aff9096b96467ae4af9f2",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-file-compare-result.png",
+            "sha256": "5f9262efd09c893e902d82d36268d423543bef25f7be43ceb71aa01534967317",
+            "previousSha256": "5f9262efd09c893e902d82d36268d423543bef25f7be43ceb71aa01534967317",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-file-hash-empty.png",
+            "sha256": "9eb1ed20bcddead4bd5ff640456db2cf5dcf8a64c245ee5527e3aafd6d0b741c",
+            "previousSha256": "9eb1ed20bcddead4bd5ff640456db2cf5dcf8a64c245ee5527e3aafd6d0b741c",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-file-hash-result.png",
+            "sha256": "76d618e74c31a2ac517bfe710f17fb3345c0049800c82b7f6793abc54aad7011",
+            "previousSha256": "48117d0338a80abbdc12e02996714d454434288265e398f3379e1ac5e1a30051",
+            "unchanged": false
+          },
+          {
+            "file": "narrow-light-file-size-analyzer-empty.png",
+            "sha256": "e82b089231b55ec3cef36cdfe8780d28a8d7bbb2358916745a3ba641a08c3a26",
+            "previousSha256": "e82b089231b55ec3cef36cdfe8780d28a8d7bbb2358916745a3ba641a08c3a26",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-file-size-analyzer-result.png",
+            "sha256": "cb250abead8372cd29778908d8743a92e6355c6c7d97c7221255ae1ff15816e9",
+            "previousSha256": "cb250abead8372cd29778908d8743a92e6355c6c7d97c7221255ae1ff15816e9",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-folder-inspector-empty.png",
+            "sha256": "97643cf7d11e6c979182befa1a431c9b254dfe613f473ed67ab78533968b4081",
+            "previousSha256": "97643cf7d11e6c979182befa1a431c9b254dfe613f473ed67ab78533968b4081",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-folder-inspector-result.png",
+            "sha256": "0f4013f0cd31a5462c4b171582da1b4501b128045efe1b4136fb02f1ff291241",
+            "previousSha256": "0f4013f0cd31a5462c4b171582da1b4501b128045efe1b4136fb02f1ff291241",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-hex-viewer-empty.png",
+            "sha256": "93eda77157b7c7151b8b86f08ae3696834930fff6ec1c34de2e1acfd437895cb",
+            "previousSha256": "93eda77157b7c7151b8b86f08ae3696834930fff6ec1c34de2e1acfd437895cb",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-hex-viewer-result.png",
+            "sha256": "4febddb9b14ebd7161b3ad2bdea46144e37a84f8f70f2a0f0705425c3fd7d349",
+            "previousSha256": "4febddb9b14ebd7161b3ad2bdea46144e37a84f8f70f2a0f0705425c3fd7d349",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-zip-create-empty.png",
+            "sha256": "2279fcd6326f579c410043eb248bf14c1dd237a3903d20177150e4671c9be993",
+            "previousSha256": "2279fcd6326f579c410043eb248bf14c1dd237a3903d20177150e4671c9be993",
+            "unchanged": true
+          },
+          {
+            "file": "narrow-light-zip-create-result.png",
+            "sha256": "7d69feb5790439b7e241391535ac5260737009249fc4278eba46b0197b94fc75",
+            "previousSha256": "7d69feb5790439b7e241391535ac5260737009249fc4278eba46b0197b94fc75",
+            "unchanged": true
+          }
+        ],
+        "individuallyReviewedChangedImages": [
+          "narrow-dark-file-hash-result.png",
+          "narrow-light-file-hash-result.png"
+        ],
+        "inheritedReviews": [
+          "../host-visual-first/desktop-light-review.json",
+          "../host-visual-first/desktop-dark-review.json",
+          "../host-visual-first/narrow-review.json"
+        ],
+        "notes": [
+          "46 images are byte-identical to individually reviewed first captures.",
+          "The two changed narrow Hash result captures have readable source and checksum groups with an outer scrollbar. Copy buttons remain below this initial view; the unchanged geometry test now passes for their actual scroll reveal."
+        ],
+        "interactionReceipt": "../file-host-final.json",
+        "limitations": [
+          "Production chrome captures and egui input only; native OS panels and clipboard acceptance remain pending."
+        ]
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/host-visual-first/desktop-light-review.json",
+      "sha256": "c4d642968926cd0cc3bbcc49c3ac95259f82cafa4d39f5a9f6aa43523869a732",
+      "receipt": {
+        "status": "reviewed-readability-pass-with-scroll-acceptance-pending",
+        "profile": "desktop-light",
+        "images": [
+          {
+            "file": "desktop-light-file-compare-empty.png",
+            "sha256": "458107aa277fc11b1419d83fc59861001d9b308646b7cc56bfc9900fa7e72549"
+          },
+          {
+            "file": "desktop-light-file-compare-result.png",
+            "sha256": "59015c137bf0c0aa6fdece7118bb7a4eb1e9825d747223a87fe71aef84c73d13"
+          },
+          {
+            "file": "desktop-light-file-hash-empty.png",
+            "sha256": "b91c8bfa516439a8899204f076379cb9965ca5288a3d299ef7a8196e1a713047"
+          },
+          {
+            "file": "desktop-light-file-hash-result.png",
+            "sha256": "22c8e715f976ee12ee2e46352222c9fd61821dd735657d333728e0761786f815"
+          },
+          {
+            "file": "desktop-light-file-size-analyzer-empty.png",
+            "sha256": "976a809e6bf9b50b0440de8420e27cd4435764f6e4ba4c6ce9a582d6ccc4d77a"
+          },
+          {
+            "file": "desktop-light-file-size-analyzer-result.png",
+            "sha256": "517b158f85a2f091861086ccbb55cee6549a1e79ed33b1e39137fafddedff078"
+          },
+          {
+            "file": "desktop-light-folder-inspector-empty.png",
+            "sha256": "80553ea3069e611b6064d89e6ad947418d2de9eb0c712a6ebd4b8d2bee4fd140"
+          },
+          {
+            "file": "desktop-light-folder-inspector-result.png",
+            "sha256": "a2466c2300d7f9df617ffd17d621c514d3aa7c726e88ff42dd74b9a793b4e63e"
+          },
+          {
+            "file": "desktop-light-hex-viewer-empty.png",
+            "sha256": "5988eec56e32cfa263853ff7c081b71a753c652d277dbdddc847548dce4fa848"
+          },
+          {
+            "file": "desktop-light-hex-viewer-result.png",
+            "sha256": "d06e65c6b0be05edeec7672fc39d77cf5f97e93283bfdfbf1d6ac989b2eec09f"
+          },
+          {
+            "file": "desktop-light-zip-create-empty.png",
+            "sha256": "ba82f4ca6213e40485d754494cfcafe2cfe1993b779fffc4178d4f5f8cc05324"
+          },
+          {
+            "file": "desktop-light-zip-create-result.png",
+            "sha256": "dbb03c25567d53362eadc1b4c41ddc6a24949947dfd95e636a54acd3111aed62"
+          }
+        ],
+        "observations": [
+          "All six empty and result states were inspected individually. Labels, input boundaries, selected controls, source/result hierarchy and text contrast are legible.",
+          "Metadata and ZIP result content extends below the first viewport; retained scrolling and export reachability require the focused interaction tests.",
+          "Hash two-column desktop result has visible checksum Copy and Save actions."
+        ],
+        "limitations": [
+          "Production Utilities chrome with synthetic files, not OS picker or physical input acceptance.",
+          "Separate narrow Hash nested-scroll failure is recorded in app-file-host-correct-filter.log and requires corrected rerun."
+        ]
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/host-visual-first/desktop-dark-review.json",
+      "sha256": "a3e27da9e8a4a6d14fba2e7d9d0bef0dd619edea3cdcaacad75ca81a840a1aeb",
+      "receipt": {
+        "schemaVersion": 1,
+        "scope": "Six production Utilities file workspaces, desktop dark, empty and real backend-result states; actual app theme/system fonts at125% scale. Individual PNG inspection only.",
+        "status": "reviewed-with-scope-limitations",
+        "images": [
+          {
+            "file": "desktop-dark-file-compare-empty.png",
+            "sha256": "bb22a3842ed2b23f487dcd9d3db364cbe91527edb028df43231bdf521904c82f",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Distinct File A/B selection panels, disabled Compare state, readable native chrome and button outlines; no visible overlap."
+          },
+          {
+            "file": "desktop-dark-file-compare-result.png",
+            "sha256": "fd46ef71e30ab95a31ed0443c36a5e657ce1a56bac0f7df2e48fa2631b743951",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Different-byte count, first offset, both complete SHA-256 strings and byte context readable. Copy/Save report buttons fully visible at bottom."
+          },
+          {
+            "file": "desktop-dark-file-hash-empty.png",
+            "sha256": "3e1abd21ba2fdbbfcb9dc77147fdead3eb31f9bbce0c85a79c56826175973f0c",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Source/options and checksum columns clearly separated; selected Files/Hex states and disabled Hash action visible."
+          },
+          {
+            "file": "desktop-dark-file-hash-result.png",
+            "sha256": "b7ecca701676401fb8902173eaba9386e574f6091d185c33adc762d604bc10ee",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Four digest results and their Copy actions visible; SHA-384/512 wrap within result column. No overlap or clipping in this desktop capture."
+          },
+          {
+            "file": "desktop-dark-file-size-analyzer-empty.png",
+            "sha256": "87d518753a5556176ff4cfee5f01e3e2328ab9ea3652d8a7516ba0b43b42df7c",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Selection actions, metadata-only explanation and disabled Analyse button readable without overlap."
+          },
+          {
+            "file": "desktop-dark-file-size-analyzer-result.png",
+            "sha256": "8e3dd81eb4580c8c8b33015e30cbc196286c712aef7979fc3b2b17235ddec2bc",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Totals, largest-file tabs, filter and both rows readable. Export buttons extend below viewport; this still image does not establish their scroll reachability."
+          },
+          {
+            "file": "desktop-dark-folder-inspector-empty.png",
+            "sha256": "f44557b3eb29e34102c4071066eafc75b3eaa7400aed777048896844c05f9135",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Selection actions and logical-size explanation readable; no clipped visible control."
+          },
+          {
+            "file": "desktop-dark-folder-inspector-result.png",
+            "sha256": "817c9696346978ded498a5f6b7b9ccd419c6f4a6c7f741f6d61a4bba32d5a30e",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Selected folder/files, exact total, type tab/filter and category bar readable. Export buttons lie below viewport; separate reachability check needed."
+          },
+          {
+            "file": "desktop-dark-hex-viewer-empty.png",
+            "sha256": "a1f85e2fa35bc1b07be43dd694e130bafc9437b8300dcf4c992f5635ba618bb3",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "File selection and bounded-window explanation readable; compact empty state has no overlap."
+          },
+          {
+            "file": "desktop-dark-hex-viewer-result.png",
+            "sha256": "75267229a50798762cd701a4e0f8067474fa79afe11106f71c71c3cd2bcdbd4a",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Offset, width chips, search controls, hex/ASCII grid and inspector/export disclosures all visible and readable."
+          },
+          {
+            "file": "desktop-dark-zip-create-empty.png",
+            "sha256": "24507821b92554db6d1abfd9320df55cd965072f7f3deaf4dc0c687650674b0c",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Create/Extract selection, name, source actions, compression levels and disabled destination action readable and contained."
+          },
+          {
+            "file": "desktop-dark-zip-create-result.png",
+            "sha256": "f7a5972423cd7560ce8fe3b9867f8fb69f5fe5ea261a139c02a35f4a13dac610",
+            "width": 1600,
+            "height": 1025,
+            "inspection": "individual view_image of actual PNG",
+            "verdict": "readable-visible-content",
+            "notes": "Archive selection, filter, entries and both publication actions readable. Extraction limits disclosure continues below viewport; no claim of unseen expanded contents."
+          }
+        ],
+        "materialVisibleBlockers": [],
+        "limitations": [
+          "Only these12desktop-dark images were reviewed; other profiles are excluded.",
+          "File Size/Folder Inspector export controls and ZIP lower disclosure extend below the captured viewport; this receipt does not certify scrolling or hidden controls.",
+          "No OS picker, clipboard, destination publication, signed app or release acceptance is claimed.",
+          "Known narrow Hash nested-scroll defect is outside this desktop review and remains separately tracked."
+        ]
+      }
+    },
+    {
+      "path": "artifacts/file-controller-verification/host-visual-first/narrow-review.json",
+      "sha256": "51214202fcfb3a8e500c6467ec5d732b229598d134dc946b1a3b1c5296a23d5a",
+      "receipt": {
+        "scope": "24 production-chrome GPU captures, narrow light/dark at 125%; static initial viewport review only",
+        "reviewer": "codes_ui",
+        "method": "All 24 images individually opened via view_image. No native OS input, GUI launch, Cargo build, or source edit performed for this review.",
+        "result": "No new material horizontal overflow, label clipping, or hierarchy defect beyond the known Hash nested-scroll reachability issue. Hash result captures await regeneration after the production fix.",
+        "limitations": [
+          "Below-viewport controls and scrolling behavior cannot be accepted from these still images; focused production geometry tests and native acceptance remain separate.",
+          "No measurement-based WCAG contrast claim.",
+          "Known Hash Copy SHA-256 reachability failure was fixed in source after these captures; these images are not evidence that the fix passes."
+        ],
+        "images": [
+          {
+            "file": "narrow-dark-file-compare-empty.png",
+            "sha256": "83e4bbc3920bce19b5b9e7c97e3460dfe79f0c9de2761453aaa56334f0fdcedf",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Both file pickers and Compare/Reset fit; no horizontal overflow or clipped labels."
+            ]
+          },
+          {
+            "file": "narrow-dark-file-compare-result.png",
+            "sha256": "0c2a923748a1730ebfe6cd5978c985235a0316333255c6c08f8dccfc29cd88ba",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Different-bytes summary, first offset and first SHA copy action are readable; subsequent report continues below viewport with outer scrollbar."
+            ]
+          },
+          {
+            "file": "narrow-dark-file-hash-empty.png",
+            "sha256": "3f8ae8fc05c9f1aa50f424e9a51da5a4ceb66a0c6b5e2024abbb3a373efa6581",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "File/Text modes, source controls, encoding choices and verification disclosure fit; disabled empty-state action is clear."
+            ]
+          },
+          {
+            "file": "narrow-dark-file-hash-result.png",
+            "sha256": "1eb43dd7e57f60a3c665899afb3d60944286eb8a976d483851dc87fe71770fe5",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "pending_corrected_capture",
+            "findings": [
+              "Source controls and Save SHA256SUMS fit; digest contents begin below viewport. This image predates the production nested-scroll correction and does not verify corrected Copy action reachability."
+            ]
+          },
+          {
+            "file": "narrow-dark-file-size-analyzer-empty.png",
+            "sha256": "56d24ed84e2a4fccb8cb6a34698b44862e5c8d2ad145bb72e69068ef74e2f707",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Source actions wrap cleanly; explanation and disabled Analyse action are readable."
+            ]
+          },
+          {
+            "file": "narrow-dark-file-size-analyzer-result.png",
+            "sha256": "4974c33de9cbde0ae690054519027230c3d040fab53d1642509be36a7baa8670",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Source rows, Analyse, size summary and all three grouping controls fit. Filter and report continue below viewport. Selection area leaves some vertical space, but no new blocking hierarchy defect is shown."
+            ]
+          },
+          {
+            "file": "narrow-dark-folder-inspector-empty.png",
+            "sha256": "7abaeaaa056dd6043ff445c40ed25882350439c78817399891c7bd18e0f63cc4",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Source actions and logical-byte explanation fit without clipping."
+            ]
+          },
+          {
+            "file": "narrow-dark-folder-inspector-result.png",
+            "sha256": "fda810d525c6868de9094ea7f0ef19823f749ef5655996e17de29d61c6e9c7c8",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Three selected entries, Analyse, total and grouping controls are readable; filter/report continue below viewport with outer scroll affordance."
+            ]
+          },
+          {
+            "file": "narrow-dark-hex-viewer-empty.png",
+            "sha256": "0c09502f057097395053b6d3a5092abec814f4a39215fbbc606799bf437050f0",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Choose file and bounded-window explanation fit; clean empty state."
+            ]
+          },
+          {
+            "file": "narrow-dark-hex-viewer-result.png",
+            "sha256": "440dd5416c4c52244076db1b6a9d6f8879fa7dcac9d4a2084d81516bcbc8fe34",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Offset/search editors, all byte-width/mode choices and first hex row fit without horizontal overflow. Subsequent navigation/inspector/export controls require outer scrolling and are not visually verified in this initial viewport."
+            ]
+          },
+          {
+            "file": "narrow-dark-zip-create-empty.png",
+            "sha256": "e4d91993e90aa49d8de7de2fb2bbdf6fc930c70f66a9f8af8eba56a778950214",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Create/Extract modes, archive name, file actions, compression choices and disabled destination action fit; no truncated text."
+            ]
+          },
+          {
+            "file": "narrow-dark-zip-create-result.png",
+            "sha256": "2afad20fa3911c83e3538d80c6263038c99b3bb67e7c1210cb699345f3a5715e",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Extract mode, archive actions, filter, selection controls and member rows fit horizontally. Lower rows and extraction options continue below viewport; their reachability is not established by this still image."
+            ]
+          },
+          {
+            "file": "narrow-light-file-compare-empty.png",
+            "sha256": "942a006fb01e32bea5edd988dbf8f0553978281ef89aff9096b96467ae4af9f2",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Both file pickers and Compare/Reset fit; no horizontal overflow or clipped labels."
+            ]
+          },
+          {
+            "file": "narrow-light-file-compare-result.png",
+            "sha256": "5f9262efd09c893e902d82d36268d423543bef25f7be43ceb71aa01534967317",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Different-bytes summary, first offset and first SHA copy action are readable; subsequent report continues below viewport with outer scrollbar."
+            ]
+          },
+          {
+            "file": "narrow-light-file-hash-empty.png",
+            "sha256": "9eb1ed20bcddead4bd5ff640456db2cf5dcf8a64c245ee5527e3aafd6d0b741c",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "File/Text modes, source controls, encoding choices and verification disclosure fit; disabled empty-state action is clear."
+            ]
+          },
+          {
+            "file": "narrow-light-file-hash-result.png",
+            "sha256": "48117d0338a80abbdc12e02996714d454434288265e398f3379e1ac5e1a30051",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "pending_corrected_capture",
+            "findings": [
+              "Source controls and Save SHA256SUMS fit; digest contents begin below viewport. This image predates the production nested-scroll correction and does not verify corrected Copy action reachability."
+            ]
+          },
+          {
+            "file": "narrow-light-file-size-analyzer-empty.png",
+            "sha256": "e82b089231b55ec3cef36cdfe8780d28a8d7bbb2358916745a3ba641a08c3a26",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Source actions wrap cleanly; explanation and disabled Analyse action are readable."
+            ]
+          },
+          {
+            "file": "narrow-light-file-size-analyzer-result.png",
+            "sha256": "cb250abead8372cd29778908d8743a92e6355c6c7d97c7221255ae1ff15816e9",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Source rows, Analyse, size summary and all three grouping controls fit. Filter and report continue below viewport. Selection area leaves some vertical space, but no new blocking hierarchy defect is shown."
+            ]
+          },
+          {
+            "file": "narrow-light-folder-inspector-empty.png",
+            "sha256": "97643cf7d11e6c979182befa1a431c9b254dfe613f473ed67ab78533968b4081",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Source actions and logical-byte explanation fit without clipping."
+            ]
+          },
+          {
+            "file": "narrow-light-folder-inspector-result.png",
+            "sha256": "0f4013f0cd31a5462c4b171582da1b4501b128045efe1b4136fb02f1ff291241",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Three selected entries, Analyse, total and grouping controls are readable; filter/report continue below viewport with outer scroll affordance."
+            ]
+          },
+          {
+            "file": "narrow-light-hex-viewer-empty.png",
+            "sha256": "93eda77157b7c7151b8b86f08ae3696834930fff6ec1c34de2e1acfd437895cb",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Choose file and bounded-window explanation fit; clean empty state."
+            ]
+          },
+          {
+            "file": "narrow-light-hex-viewer-result.png",
+            "sha256": "4febddb9b14ebd7161b3ad2bdea46144e37a84f8f70f2a0f0705425c3fd7d349",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Offset/search editors, all byte-width/mode choices and first hex row fit without horizontal overflow. Subsequent navigation/inspector/export controls require outer scrolling and are not visually verified in this initial viewport."
+            ]
+          },
+          {
+            "file": "narrow-light-zip-create-empty.png",
+            "sha256": "2279fcd6326f579c410043eb248bf14c1dd237a3903d20177150e4671c9be993",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Create/Extract modes, archive name, file actions, compression choices and disabled destination action fit; no truncated text."
+            ]
+          },
+          {
+            "file": "narrow-light-zip-create-result.png",
+            "sha256": "7d69feb5790439b7e241391535ac5260737009249fc4278eba46b0197b94fc75",
+            "method": "Individual direct view_image inspection; no image-hash reuse",
+            "status": "no_new_material_visual_defect",
+            "findings": [
+              "Extract mode, archive actions, filter, selection controls and member rows fit horizontally. Lower rows and extraction options continue below viewport; their reachability is not established by this still image."
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -53,6 +53,10 @@ mod structured_formatters;
 #[path = "utilities_time.rs"]
 mod time_tools;
 
+#[cfg(target_os = "macos")]
+#[path = "utilities_files.rs"]
+mod file_tools;
+
 #[derive(Clone)]
 struct RunRequest {
     input: String,
@@ -206,9 +210,113 @@ pub(crate) struct Utilities {
     time_service: time_tools::TimeService,
     time_workspace_active: bool,
     time_shortcuts_allowed: bool,
+    #[cfg(target_os = "macos")]
+    file_service: file_tools::Service,
 }
 
 impl Utilities {
+    fn file_workspace_has_work(&self, id: &str) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.file_service.has_work(id)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = id;
+            false
+        }
+    }
+
+    pub(crate) fn file_target_active(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.selected.is_some_and(file_tools::supports)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            false
+        }
+    }
+
+    pub(crate) fn accept_utility_files(
+        &mut self,
+        ctx: &egui::Context,
+        paths: Vec<std::path::PathBuf>,
+    ) -> Result<(), String> {
+        #[cfg(target_os = "macos")]
+        {
+            if self.job.is_some() {
+                return Err("Wait for the current clipboard or file operation to finish.".into());
+            }
+            let id = self
+                .selected
+                .filter(|id| file_tools::supports(id))
+                .ok_or("Open a file utility first.")?;
+            self.file_service.accept_drop(id, paths)?;
+            ctx.request_repaint();
+            Ok(())
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (ctx, paths);
+            Err("Native file workspaces are currently available on Mac.".into())
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn file_workspace_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some(tool.id) {
+            return;
+        }
+        if let Some(session) = self.sessions.get_mut(tool.id) {
+            if session.confirm_clear {
+                let mut clear = false;
+                ui.label("Clear this file workspace and its selections? Saved files are kept.");
+                ui.horizontal_wrapped(|ui| {
+                    if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() {
+                        session.confirm_clear = false;
+                    }
+                    clear = ui
+                        .add_enabled_ui(!self.file_service.busy() && self.job.is_none(), |ui| {
+                            form_style::secondary_button(ui, "Clear tool", dark, mobile)
+                        })
+                        .inner
+                        .clicked();
+                });
+                if clear {
+                    self.file_service.release(tool.id);
+                    Self::clear_session(session, tool);
+                    if let Err(error) = self.file_service.prepare(tool.id) {
+                        session.error = Some(error);
+                    }
+                } else {
+                    return;
+                }
+            }
+            if let Some(error) = &session.error {
+                ui.colored_label(
+                    ui_kit::theme(dark, Workspace::Utilities)
+                        .palette
+                        .destructive,
+                    error,
+                );
+            }
+        }
+        let shortcuts = self.time_shortcuts_allowed
+            && !egui::Popup::is_any_open(ui.ctx())
+            && !ui.ctx().memory(|memory| memory.top_modal_layer().is_some());
+        self.file_service
+            .show(ui, frame, tool.id, dark, self.job.is_some(), shortcuts);
+    }
+
     pub fn restore_preferences(&mut self, mut preferences: Preferences) {
         preferences.favorites.retain(|id| core::find(id).is_some());
         preferences.favorites.sort();
@@ -223,6 +331,10 @@ impl Utilities {
     }
 
     pub fn has_unsaved_work(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        if self.file_service.has_any_work() {
+            return true;
+        }
         #[cfg(not(target_os = "android"))]
         if self.business_documents.has_unsaved_work() {
             return true;
@@ -238,6 +350,10 @@ impl Utilities {
     }
 
     pub fn is_busy(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        if self.file_service.busy() {
+            return true;
+        }
         #[cfg(not(target_os = "android"))]
         if self.business_documents.is_busy() {
             return true;
@@ -302,18 +418,23 @@ impl Utilities {
                         && !session.scanner.has_work()
                         && !session.markup_formatters.has_draft_work()
                         && !session.time.has_draft_work()
+                        && !self.file_workspace_has_work(id)
                         && (id != "stopwatch" || !self.time_service.has_retained_work())
                         && self.job.as_ref().is_none_or(|job| job.tool != id))
                     .then_some(id)
                 });
                 if let Some(id) = removable {
                     self.sessions.remove(id);
+                    #[cfg(target_os = "macos")]
+                    self.file_service.release(id);
                 } else {
                     return Err("Eight tools contain work. Save the results you need, then choose Reset tool → Clear tool on an earlier tool before opening another.".into());
                 }
             }
             self.sessions.insert(tool.id, Self::new_session(tool));
         }
+        #[cfg(target_os = "macos")]
+        self.file_service.prepare(tool.id)?;
         if self.selected != Some(tool.id) {
             self.suspend();
             self.design_cache = None;
@@ -347,6 +468,11 @@ impl Utilities {
             self.time_service.restore_defaults_confirmed(true)?;
         }
         Self::clear_session(session, tool);
+        #[cfg(target_os = "macos")]
+        {
+            self.file_service.release(tool.id);
+            self.file_service.prepare(tool.id)?;
+        }
         if self
             .design_cache
             .as_ref()
@@ -461,6 +587,10 @@ impl Utilities {
     }
 
     pub fn inspect(&self) -> serde_json::Value {
+        #[cfg(target_os = "macos")]
+        let files = self.selected.and_then(|id| self.file_service.inspect(id));
+        #[cfg(not(target_os = "macos"))]
+        let files: Option<serde_json::Value> = None;
         let session = self.selected.and_then(|id| self.sessions.get(id));
         let design = self.selected.filter(|id| design_generator(id)).map(|id| {
             let cache = self.design_cache.as_ref().filter(|cache| session.is_some_and(|session| cache.matches_session(id, session)));
@@ -482,7 +612,7 @@ impl Utilities {
         serde_json::json!({
             "selected": self.selected,
             "browse": {"category": self.category, "query": self.query, "favorites_only": self.favorites_only, "recent_only": self.recent_only},
-            "running": self.job.is_some() || session.is_some_and(|s| s.time.is_pending()),
+            "running": self.is_busy() || session.is_some_and(|s| s.time.is_pending()),
             "tool_count": core::tools().count(),
             "output": session.and_then(|s| s.output.as_ref()).map(|o| &o.text),
             "extension": session.and_then(|s| s.output.as_ref()).map(|o| o.extension),
@@ -491,7 +621,8 @@ impl Utilities {
             "design_preview": design
             ,"scanner": session.filter(|_| self.selected == Some("qr-scanner")).map(|session| session.scanner.inspect()),
             "time": session.filter(|_| self.selected.is_some_and(time_tools::supports)).map(|session| session.time.inspect()),
-            "timing": self.time_service.inspect()
+            "timing": self.time_service.inspect(),
+            "files": files
         })
     }
 
@@ -843,6 +974,8 @@ impl Utilities {
     }
 
     pub fn tick(&mut self, ctx: &egui::Context) {
+        #[cfg(target_os = "macos")]
+        self.file_service.tick(ctx);
         let visible = self.time_workspace_active
             && ctx.input(|input| input.viewport().focused.unwrap_or(false));
         self.time_service.tick(
@@ -1144,6 +1277,7 @@ impl Utilities {
                 self.focus_search = true;
             }
             if !self.is_busy()
+                && !self.file_target_active()
                 && ui.input_mut(|input| {
                     input.consume_key(egui::Modifiers::COMMAND, egui::Key::Enter)
                 })
@@ -1615,7 +1749,7 @@ impl Utilities {
 
     fn tool_header_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool, mobile: bool) {
         let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
-        let busy = self.job.is_some();
+        let busy = self.is_busy();
         let mut reset = false;
         ui.horizontal_wrapped(|ui| {
             if form_style::header_button(ui, "All utilities", dark, mobile, true).clicked() {
@@ -1689,6 +1823,11 @@ impl Utilities {
         };
         let busy = self.job.is_some();
         let mut run = false;
+        #[cfg(target_os = "macos")]
+        if file_tools::supports(tool.id) {
+            self.file_workspace_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
         if time_tools::supports(tool.id) {
             self.time_workspace_ui(ui, frame, tool, dark, mobile);
             return;
