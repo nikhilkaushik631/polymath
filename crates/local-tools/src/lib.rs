@@ -32,8 +32,13 @@ mod structured_formatters;
 mod text;
 mod text_codecs;
 mod text_extra;
+pub mod time_computations;
+pub mod time_timing;
+pub mod time_workspaces;
 mod xml;
 mod yaml_sources;
+
+pub use time_workspaces::time_run_request;
 
 pub use code_generators::{CodeArtifact, MAX_CODE_EDGE, MAX_CODE_PIXELS};
 pub use developer_ids_time::{
@@ -168,6 +173,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(developer_ids_time::TOOLS)
         .chain(markup_formatters::TOOLS)
         .chain(structured_formatters::TOOLS)
+        .chain(time_workspaces::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -249,6 +255,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         code_generators::run(id, input, params)
     } else if developer_ids_time::TOOLS.iter().any(|t| t.id == id) {
         developer_ids_time::run(id, input, params)
+    } else if time_workspaces::TOOLS.iter().any(|t| t.id == id) {
+        time_workspaces::run(id, input, params)
     } else if structured_formatters::TOOLS.iter().any(|t| t.id == id) {
         structured_formatters::run(id, input, params)
     } else if markup_formatters::TOOLS.iter().any(|t| t.id == id) {

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "status": "integrated-core-passed-host-and-signed-native-acceptance-pending",
+  "frozenOriginal": {
+    "sha256": "f25776e22107011da93cfa0b7fbd774e51765f6a620352fe11a32708c2fa58ea",
+    "generatorSHA256": "7baa7144eb5d1365cea8f3c897eba5c8f068754102e0534d2fa96ea2134981ee",
+    "contractAtAuthoringSHA256": "03354fbfd27f3e62e1d156b787612a368d4f52f48ed2368bca1f62b217a5c85e",
+    "counts": {
+      "pure": 106,
+      "stateTraces": 22,
+      "initialization": 7,
+      "rejections": 57
+    }
+  },
+  "runtimeProjection": {
+    "status": "structural-derivation-only-not-executed",
+    "cases": 128,
+    "exactComputations": 106,
+    "partialTraceCases": 22,
+    "traceCheckpoints": 79,
+    "expectedFieldAssertions": 254,
+    "sourceSHA256": "f25776e22107011da93cfa0b7fbd774e51765f6a620352fe11a32708c2fa58ea",
+    "generatorSHA256": "1ed6ed117c323e5dd7d69282609045dbf665b6ef873961f39c3f4c7634b5a403",
+    "catalogueSHA256": "02e358e17afa00c0a34d7303606fd7f1f5493fb596a0b48996bceb6706388054",
+    "bytes": 138877,
+    "rawFixtureUnchanged": true
+  },
+  "files": {
+    "time-workspaces-fixtures.json": {
+      "sha256": "f25776e22107011da93cfa0b7fbd774e51765f6a620352fe11a32708c2fa58ea",
+      "bytes": 150205
+    },
+    "utilities-time-tools.json": {
+      "sha256": "02e358e17afa00c0a34d7303606fd7f1f5493fb596a0b48996bceb6706388054",
+      "bytes": 138877
+    },
+    "time-workspaces-contract.md": {
+      "sha256": "5335bbc3ee2dec58eabcf3190e9967ea87541b36b81f7374aaed093f3e04e3a5",
+      "bytes": 11131
+    },
+    "time-workspaces-original-goldens.py": {
+      "sha256": "7baa7144eb5d1365cea8f3c897eba5c8f068754102e0534d2fa96ea2134981ee",
+      "bytes": 27123
+    },
+    "time-workspaces-original-derivation.py": {
+      "sha256": "1ed6ed117c323e5dd7d69282609045dbf665b6ef873961f39c3f4c7634b5a403",
+      "bytes": 5818
+    },
+    "time-workspaces-sources.json": {
+      "sha256": "25556c508db297ea8c7e8d46e076d483619824c2248cfe6576f14c3c377caedc",
+      "bytes": 2898
+    }
+  },
+  "independentOracle": {
+    "method": "Original literal requests/checkpoints plus Python standard datetime/zoneinfo and exact integer/Decimal arithmetic; no application output derived expectations.",
+    "pythonZoneFiles": [
+      {
+        "zone": "UTC",
+        "path": "/usr/share/zoneinfo/UTC",
+        "bytes": 114,
+        "sha256": "8b85846791ab2c8a5463c83a5be3c043e2570d7448434d41398969ed47e3e6f2"
+      },
+      {
+        "zone": "America/New_York",
+        "path": "/usr/share/zoneinfo/America/New_York",
+        "bytes": 3552,
+        "sha256": "e9ed07d7bee0c76a9d442d091ef1f01668fee7c4f26014c0a868b19fe6c18a95"
+      },
+      {
+        "zone": "Europe/London",
+        "path": "/usr/share/zoneinfo/Europe/London",
+        "bytes": 3664,
+        "sha256": "c85495070dca42687df6a1c3ee780a27cbcb82f1844750ea6f642833a44d29b4"
+      },
+      {
+        "zone": "Asia/Kolkata",
+        "path": "/usr/share/zoneinfo/Asia/Kolkata",
+        "bytes": 285,
+        "sha256": "e90c341036cb7203200e293cb3b513267e104a39a594f35e195254e6bc0a17cf"
+      },
+      {
+        "zone": "Asia/Tokyo",
+        "path": "/usr/share/zoneinfo/Asia/Tokyo",
+        "bytes": 309,
+        "sha256": "a02b9e66044dc5c35c5f76467627fdcba4aee1cc958606b85c777095cad82ceb"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "path": "/usr/share/zoneinfo/Asia/Kathmandu",
+        "bytes": 198,
+        "sha256": "fd1b1f79259b0abf24338611262ed7bfa8401221d6d7820586c5ec7e16cf8e83"
+      },
+      {
+        "zone": "Australia/Lord_Howe",
+        "path": "/usr/share/zoneinfo/Australia/Lord_Howe",
+        "bytes": 1846,
+        "sha256": "a323c5433991a963eb497b7da4d1d09848bf3ef5f5d64d9c9649f388e4bab9df"
+      },
+      {
+        "zone": "Pacific/Apia",
+        "path": "/usr/share/zoneinfo/Pacific/Apia",
+        "bytes": 598,
+        "sha256": "33740ab29ef943b1f55f769e13ff59a90962f5a12434209072d650e6c10abb4d"
+      },
+      {
+        "zone": "Europe/Berlin",
+        "path": "/usr/share/zoneinfo/Europe/Berlin",
+        "bytes": 2298,
+        "sha256": "5ee475f71a0fc1a32faeb849f8c39c6e7aa66d6d41ec742b97b3a7436b3b0701"
+      }
+    ],
+    "sourceObservations": "time-workspaces-sources.json"
+  },
+  "reproduction": {
+    "warning": "Do not execute archived generator scripts in docs/testing. They intentionally retain original filenames and write output; use a new bounded scratch directory.",
+    "steps": [
+      "Copy time-workspaces-original-goldens.py into scratch as generate-fixtures.py without changing its bytes. Supply a contract.md (only its hash goes into separate provenance output). Verify the pinned independent timezone files before regeneration.",
+      "Run the copied generator in scratch; compare fixturesproposal.json SHA with the frozen original. Do not update expected values because a different timezone database produces differences.",
+      "Copy time-workspaces-original-derivation.py unchanged into the same scratch directory. Its source-hash guard requires exact frozen fixturesproposal.json. Run it and compare utilities-time-tools.json SHA with the tracked derived catalogue."
+    ],
+    "rawFixturesUnmodified": true,
+    "derivedExpectedValuesUnmodified": true
+  },
+  "integrationTests": {
+    "file": "../../crates/local-tools/tests/time_workspaces_catalogue.rs",
+    "positiveCommonApi": 128,
+    "rawRejectionClasses": 57,
+    "initialization": 7,
+    "traceCheckpoints": 79,
+    "traceExpectedFieldAssertions": 254,
+    "state": "passed-four-integrated-tests-after-structural-projection-correction",
+    "sourceSHA256": "cbfe10ffc7539ffddbbf5ae7a85cdb6de103bb7f3afe0930fa6fb9fe28541650",
+    "receipt": "artifacts/time-workspaces-verification/core-projection-corrected.json"
+  },
+  "acceptance": {
+    "baseline": "202/548 unchanged",
+    "prototypeEvidence": "344 integrated core unit tests passed; corrected4 time integration tests passed. Isolated tests/captures remain separate from final host, signed and native acceptance.",
+    "nativeClipboardSaveAudioWake": "not established by these files"
+  },
+  "limitations": [
+    "Archived original fixture status/provenance wording is preserved as historical authorship context; current integration status is here.",
+    "Seven initialization and57 rejection cases are separate from128 common runtime positives.",
+    "Audio-generation/drain and fake-clock tests cannot prove real speaker output or physical wake."
+  ],
+  "projectionCorrections": [
+    {
+      "reason": "The frozen timing subset matcher recurses into objects but compares arrays/scalars exactly. The first transport incorrectly stored partial progress objects as complete JSON-pointer values. Integrated public case110 exposed this schema mismatch, not a numerical implementation failure.",
+      "oldCatalogueSHA256": "972a0406855207d86f3c1867f552e631e136bc300dbe932b4c0851ee7b8d5516",
+      "newCatalogueSHA256": "02e358e17afa00c0a34d7303606fd7f1f5493fb596a0b48996bceb6706388054",
+      "unchangedOriginalSHA256": "f25776e22107011da93cfa0b7fbd774e51765f6a620352fe11a32708c2fa58ea",
+      "previousTopLevelFieldAssertions": 252,
+      "recursiveLeafAssertions": 254,
+      "preservedCheckpoints": 79,
+      "changedCases": [
+        {
+          "index": 110,
+          "name": "Timer pause/resume and single completion despite repeatedticks",
+          "oldPointers": 27,
+          "newPointers": 28
+        },
+        {
+          "index": 111,
+          "name": "Zero timer completes exactlyonce atStart",
+          "oldPointers": 9,
+          "newPointers": 10
+        }
+      ],
+      "proof": "Every old field value was structurally flattened, then compared to the new field map; all original scalar and exact-array expectations remain unchanged."
+    }
+  ]
+}

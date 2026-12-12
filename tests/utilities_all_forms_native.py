@@ -334,9 +334,10 @@ def main():
                     if (record["catalogue"], record["index"]) in explicit),
                 "Fixture override is outside the requested tool subset")
         records = [record for record in records if record["case"]["id"] in requested]
-    dedicated = [record["case"]["id"] for record in records if record["case"]["id"] == "qr-scanner"]
-    require(not (args.tool and dedicated), "QR scanner requires dedicated image input checks, not the generic Run-button driver")
-    records = [record for record in records if record["case"]["id"] != "qr-scanner"]
+    dedicated_ids = {"qr-scanner", "timezone-converter", "world-clock", "relative-time", "countdown-timer", "stopwatch"}
+    dedicated = [record["case"]["id"] for record in records if record["case"]["id"] in dedicated_ids]
+    require(not (args.tool and dedicated), "Scanner and time workspaces require dedicated native workflows, not the generic Run-button driver")
+    records = [record for record in records if record["case"]["id"] not in dedicated_ids]
     if args.validate_only:
         print(json.dumps({"status": "fixtures-validated-only", "uniqueForms": len(records),
                           "catalogues": len(catalogues), "registeredTools": EXPECTED_TOOLS,
@@ -361,7 +362,7 @@ def main():
         "harnessSha256": digest(Path(__file__)), "catalogues": catalogues,
         "systemFontsEnabled": args.system_fonts, "fixtureOverrides": args.fixture,
         "expectedForms": len(records), "registeredTools": EXPECTED_TOOLS,
-        "fullCatalogue": len(records) == EXPECTED_TOOLS,
+        "fullCatalogue": len(records) == EXPECTED_TOOLS, "dedicatedWorkflowsExcluded": dedicated,
         "activationHelperSha256": digest(activation_helper), "apiRunCalls": 0, "nativeRunCalls": 0,
         "nativeRoundtripCalls": 0, "resetCalls": 0, "retainedImages": [],
         "checks": [{"id": record["case"]["id"], "catalogue": record["catalogue"],

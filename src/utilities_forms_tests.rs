@@ -20,6 +20,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-developer-ids-time.json"),
         include_str!("../docs/testing/utilities-markup-formatters.json"),
         include_str!("../docs/testing/utilities-structured-formatters.json"),
+        include_str!("../docs/testing/utilities-time-tools.json"),
         include_str!("../docs/testing/utilities-text-security.json"),
         include_str!("../docs/testing/utilities-data.json"),
         include_str!("../docs/testing/utilities-numbers.json"),
@@ -53,7 +54,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        267,
+        272,
         "update explicit form coverage with each registration batch"
     );
     cases
@@ -159,6 +160,10 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
                 serde_json::from_value(parameters.clone()).expect("string options"),
             )
             .expect("bounded fixture");
+        if time_tools::supports(&id) {
+            super::time_workspaces_host::exercise_form(&mut harness, &id, &case);
+            continue;
+        }
         harness.run_steps(4);
         if id == "qr-scanner" {
             // Scanner's actual native inputs have dedicated worker/UI tests.

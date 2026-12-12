@@ -27,10 +27,12 @@ def main():
         if not linker.is_file():
             raise SystemExit("The opted-in bounded host build requires this Rust toolchain's rust-lld.")
         sdk = subprocess.check_output(["/usr/bin/xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
+        # Discard debug/local symbols in the linker too, so it does not retain
+        # a larger temporary symbol table until Rust's final strip step.
         arguments += ["-C", "strip=symbols", "-C", f"linker={linker}",
                       "-C", "linker-flavor=ld64.lld", "-C", "link-arg=--threads=1",
                       "-C", "link-arg=--read-workers=0", "-C", "link-arg=-syslibroot",
-                      "-C", f"link-arg={sdk}"]
+                      "-C", f"link-arg={sdk}", "-C", "link-arg=-S", "-C", "link-arg=-x"]
     os.execv(compiler, [compiler, *arguments])
 
 

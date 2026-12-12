@@ -1,0 +1,83 @@
+{
+  "status": "reference-source-observation-not-hydrated-parity",
+  "observedDate": "2026-12-12",
+  "routes": [
+    {
+      "id": "timezone-converter",
+      "url": "https://jellykit.site/tools/timezone-converter/"
+    },
+    {
+      "id": "world-clock",
+      "url": "https://jellykit.site/tools/world-clock/"
+    },
+    {
+      "id": "relative-time",
+      "url": "https://jellykit.site/tools/relative-time/"
+    },
+    {
+      "id": "countdown-timer",
+      "url": "https://jellykit.site/tools/countdown-timer/"
+    },
+    {
+      "id": "stopwatch",
+      "url": "https://jellykit.site/tools/stopwatch/"
+    }
+  ],
+  "bundles": [
+    {
+      "url": "https://jellykit.site/_next/static/chunks/1q31xxncwvkcj.js",
+      "sha256": "59cdaf272fb5c3546fde54c19e15467cb124f58f0d08fa15426fdd705b42ef74",
+      "scope": "Converter/world-clock shared controls and defaults"
+    },
+    {
+      "url": "https://jellykit.site/_next/static/chunks/2wwzqxycvyxgv.js",
+      "sha256": "cd20b458e9a3a1ed4defcecd139fd2d59d49cf17291bd76e393398fca1b1e763",
+      "scope": "Relative time and event-date countdown declarations"
+    },
+    {
+      "url": "https://jellykit.site/_next/static/chunks/3q61ov7w4wgz9.js",
+      "sha256": "615ee9c94749fcc339150fc5b199eb40a7d7ca04ad0a1fbf4730f7ebe901bb89",
+      "scope": "Stopwatch/Timer/Pomodoro mode declarations"
+    }
+  ],
+  "observedControls": {
+    "comparison": [
+      "Editable local date/time and source zone",
+      "Copy UTC ISO",
+      "Ordered zone rows with local time/date/weekday/offset/status",
+      "Add/remove zones and suppress duplicates"
+    ],
+    "relative": [
+      "Editable target date/time",
+      "Relative phrase copy",
+      "Duration breakdown and total hours"
+    ],
+    "eventCountdown": [
+      "Event label",
+      "Editable target date/time",
+      "Days/hours/minutes/seconds",
+      "Target date and weekday count"
+    ],
+    "stopwatch": [
+      "Start/Pause/Resume/Reset/Lap",
+      "Lap list and copy",
+      "Space shortcut",
+      "Timer presets1/3/5/10/15/30/60 minutes and minutes/seconds",
+      "Sound toggle",
+      "Pomodoro focus/short/long settings and every-fourth long break"
+    ]
+  },
+  "originalNativePolicies": [
+    "World Clock Live/Fixed, since observed shared reference component does not tick",
+    "Explicit reference and strict gap/fold resolution",
+    "Symmetric half-away relative rounding",
+    "Defined half-open weekday count and no holidays",
+    "Bounded raw zone selections, traces and lap history",
+    "Generated local completion cue without speech assets"
+  ],
+  "limits": [
+    "Server pages show loading placeholder; hydrated reference interactions were not successfully observed.",
+    "No reference code, UI, brand assets or bundle files are included in the application.",
+    "Public bundles are evidence of declarations, not proof of clipboard, sound, DST or accessibility behavior."
+  ]
+}

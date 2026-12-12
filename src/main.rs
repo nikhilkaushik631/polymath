@@ -223,6 +223,24 @@ impl Polymath {
         macos_window::show_later();
     }
 
+    fn time_shortcuts_allowed(&self, ctx: &egui::Context) -> bool {
+        self.active == Workspace::Utilities
+            && ctx.viewport_id() == egui::ViewportId::ROOT
+            && ctx.input(|input| input.viewport().focused.unwrap_or(false))
+            && !self.voice.panel_open
+            && !self.ai.visible
+            && self.notice.is_none()
+            && self.external_link.is_none()
+            && self.pending_editor_close.is_none()
+            && !self.quit_requested
+            && self.picker.is_none()
+            && !self.recording_reader_shortcut
+            && !self.clipboard_history.recording_shortcut
+            && !self.clipboard_history.recording_read_aloud_shortcut
+            && !egui::Popup::is_any_open(ctx)
+            && !ctx.memory(|memory| memory.top_modal_layer().is_some())
+    }
+
     fn reader_narration_available(&self) -> bool {
         if self.active != Workspace::Reader {
             return false;
@@ -1686,6 +1704,10 @@ impl eframe::App for Polymath {
                 }
             }
         }
+        self.utilities.set_time_host_state(
+            self.active == Workspace::Utilities,
+            self.time_shortcuts_allowed(ctx),
+        );
         self.utilities.tick(ctx);
         #[cfg(not(target_os = "android"))]
         self.image_tools.tick(ctx);
@@ -2063,6 +2085,8 @@ impl eframe::App for Polymath {
                 Workspace::Compress => self.compressor.show(ui, frame, self.dark),
                 Workspace::Utilities => {
                     self.utilities
+                        .set_time_host_state(true, self.time_shortcuts_allowed(ui.ctx()));
+                    self.utilities
                         .show(ui, frame, self.dark, self.mobile.enabled);
                     #[cfg(not(target_os = "android"))]
                     if let Some(document) = self.utilities.take_business_document() {
@@ -2231,6 +2255,9 @@ impl eframe::App for Polymath {
                 dark,
                 |ui| {
                     ui.label("Review your changes before leaving Polymath.");
+                    if self.utilities.has_retained_timer() {
+                        ui.label("Quitting stops the timer and discards its progress and laps.");
+                    }
                     for workspace in workspaces {
                         if ui_kit::mobile_action_row(
                             ui,
@@ -2261,6 +2288,9 @@ impl eframe::App for Polymath {
                 },
             );
             if let Some(workspace) = review {
+                if workspace == Workspace::Utilities {
+                    self.utilities.review_retained_timer();
+                }
                 self.next = Some(workspace);
             }
             if dismissed || keep || review.is_some() {
@@ -2297,6 +2327,10 @@ impl eframe::App for Polymath {
                             .color(colors.muted),
                     );
                     ui.add_space(12.0);
+                    if self.utilities.has_retained_timer() {
+                        ui.label("Quitting stops the timer and discards its progress and laps.");
+                        ui.add_space(8.0);
+                    }
                     for w in self.dirty_workspaces() {
                         let icon =
                             egui::Image::new(w.icon()).fit_to_exact_size(egui::vec2(16.0, 16.0));
@@ -2308,6 +2342,9 @@ impl eframe::App for Polymath {
                             .clicked()
                         {
                             self.quit_requested = false;
+                            if w == Workspace::Utilities {
+                                self.utilities.review_retained_timer();
+                            }
                             self.next = Some(w);
                         }
                     }

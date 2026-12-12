@@ -761,7 +761,12 @@ fn tool_icon(tool: &Tool) -> &'static str {
         "link"
     } else if id.contains("json") || id.contains("jwt") {
         "braces"
-    } else if id.contains("time") || id.contains("date") || id.contains("age-calculator") {
+    } else if id.contains("time")
+        || id.contains("date")
+        || id.contains("clock")
+        || id == "stopwatch"
+        || id.contains("age-calculator")
+    {
         "clock"
     } else if id.contains("password") || id.contains("encrypt") || id.contains("decrypt") {
         "file-lock-2"

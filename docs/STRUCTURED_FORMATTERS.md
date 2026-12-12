@@ -6,8 +6,11 @@ SQL tools belong to **Utilities → Code & web** (the Developer registry group).
 The core passed 319 unit tests and all 124 positive/27 rejection fixtures.
 The app passed 46 UI tests, including all 267 registered forms, and review of
 80 light/dark, desktop/narrow captures. The signed development candidate now
-contains 267 Utilities and passed all 1,057 runtime cases. Native file workflows
-and release acceptance are tracked in the [validation record](testing/structured-formatters-validation.json).
+contains 267 Utilities and passed all 1,057 runtime cases. All four routes also
+passed 24 distinct native Open/Copy/Save/cancel/reopen checks, using synthetic
+files and seeded initial options. Interrupted harness runs remain recorded
+separately. Delivered-release acceptance remains pending in the
+[validation record](testing/structured-formatters-validation.json).
 The accepted inventory baseline remains 202/548.
 
 ## YAML and JSON

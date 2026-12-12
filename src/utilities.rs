@@ -50,6 +50,8 @@ mod ids_time;
 mod markup_formatters;
 #[path = "utilities_structured_formatters.rs"]
 mod structured_formatters;
+#[path = "utilities_time.rs"]
+mod time_tools;
 
 #[derive(Clone)]
 struct RunRequest {
@@ -89,12 +91,14 @@ struct Session {
     developer: developer::State,
     ids_time: ids_time::State,
     markup_formatters: markup_formatters::State,
+    time: time_tools::State,
     pending_mime_file: Option<std::path::PathBuf>,
 }
 
 impl Session {
     fn has_input_work(&self, tool: &Tool) -> bool {
         self.markup_formatters.has_draft_work()
+            || self.time.has_draft_work()
             || self.input != initial_input(tool)
             || tool.fields.iter().any(|field| {
                 self.parameters.get(field.key).is_some_and(|value| {
@@ -112,6 +116,7 @@ impl Session {
 
     fn changed(&mut self) {
         self.revision = self.revision.wrapping_add(1);
+        self.time.invalidate();
         self.output = None;
         self.error = None;
         self.note = None;
@@ -198,6 +203,9 @@ pub(crate) struct Utilities {
     design_cache: Option<DesignCache>,
     design_preview_visible: bool,
     design_canvas: Option<egui::Rect>,
+    time_service: time_tools::TimeService,
+    time_workspace_active: bool,
+    time_shortcuts_allowed: bool,
 }
 
 impl Utilities {
@@ -219,11 +227,13 @@ impl Utilities {
         if self.business_documents.has_unsaved_work() {
             return true;
         }
-        self.job.is_some()
+        self.time_service.has_retained_work()
+            || self.job.is_some()
             || self.sessions.values().any(|session| {
                 session.unsaved
                     || session.scanner.has_work()
                     || session.markup_formatters.has_draft_work()
+                    || session.time.has_draft_work()
             })
     }
 
@@ -233,6 +243,24 @@ impl Utilities {
             return true;
         }
         self.job.is_some() || self.sessions.values().any(|session| session.scanner.busy())
+    }
+
+    /// Host overlays are checked before the leaf workspace handles shortcuts.
+    pub(crate) fn set_time_host_state(&mut self, active: bool, shortcuts_allowed: bool) {
+        self.time_workspace_active = active;
+        self.time_shortcuts_allowed = active && shortcuts_allowed;
+    }
+
+    pub(crate) fn has_retained_timer(&self) -> bool {
+        self.time_service.has_retained_work()
+    }
+
+    pub(crate) fn review_retained_timer(&mut self) {
+        if self.has_retained_timer()
+            && let Err(error) = self.select("stopwatch")
+        {
+            self.notice = Some(error);
+        }
     }
 
     /// Stop camera capture immediately when the host leaves Utilities.
@@ -273,6 +301,8 @@ impl Utilities {
                     (!session.unsaved
                         && !session.scanner.has_work()
                         && !session.markup_formatters.has_draft_work()
+                        && !session.time.has_draft_work()
+                        && (id != "stopwatch" || !self.time_service.has_retained_work())
                         && self.job.as_ref().is_none_or(|job| job.tool != id))
                     .then_some(id)
                 });
@@ -313,6 +343,9 @@ impl Utilities {
             .sessions
             .get_mut(tool.id)
             .ok_or("This tool has no open session.")?;
+        if id == "stopwatch" {
+            self.time_service.restore_defaults_confirmed(true)?;
+        }
         Self::clear_session(session, tool);
         if self
             .design_cache
@@ -405,6 +438,11 @@ impl Utilities {
         session.parameters = merged;
         session.changed();
         session.ids_time.invalidate();
+        if time_tools::supports(tool.id) {
+            session
+                .time
+                .accept_external_input(tool.id, &session.input, &session.parameters);
+        }
         if markup_formatters::supports(tool.id) {
             session
                 .markup_formatters
@@ -444,14 +482,16 @@ impl Utilities {
         serde_json::json!({
             "selected": self.selected,
             "browse": {"category": self.category, "query": self.query, "favorites_only": self.favorites_only, "recent_only": self.recent_only},
-            "running": self.job.is_some(),
+            "running": self.job.is_some() || session.is_some_and(|s| s.time.is_pending()),
             "tool_count": core::tools().count(),
             "output": session.and_then(|s| s.output.as_ref()).map(|o| &o.text),
             "extension": session.and_then(|s| s.output.as_ref()).map(|o| o.extension),
             "error": session.and_then(|s| s.error.as_ref()),
             "unsaved": self.has_unsaved_work(),
             "design_preview": design
-            ,"scanner": session.filter(|_| self.selected == Some("qr-scanner")).map(|session| session.scanner.inspect())
+            ,"scanner": session.filter(|_| self.selected == Some("qr-scanner")).map(|session| session.scanner.inspect()),
+            "time": session.filter(|_| self.selected.is_some_and(time_tools::supports)).map(|session| session.time.inspect()),
+            "timing": self.time_service.inspect()
         })
     }
 
@@ -803,6 +843,15 @@ impl Utilities {
     }
 
     pub fn tick(&mut self, ctx: &egui::Context) {
+        let visible = self.time_workspace_active
+            && ctx.input(|input| input.viewport().focused.unwrap_or(false));
+        self.time_service.tick(
+            ctx,
+            visible && self.selected == Some("stopwatch"),
+            visible
+                && self.selected.is_some_and(time_tools::supports)
+                && self.selected != Some("stopwatch"),
+        );
         for session in self.sessions.values_mut() {
             session.scanner.tick(ctx);
         }
@@ -835,6 +884,9 @@ impl Utilities {
                     session.unsaved = true;
                 }
                 Ok(Some(Event::Output(output))) => {
+                    if time_tools::supports(id) {
+                        session.time.accept_output(&output);
+                    }
                     if ids_time::supports(id) {
                         session.ids_time.accept_output(&output);
                     }
@@ -856,6 +908,13 @@ impl Utilities {
                         session.input = text;
                         session.changed();
                         session.ids_time.input_changed();
+                        if time_tools::supports(id) {
+                            session.time.accept_external_input(
+                                id,
+                                &session.input,
+                                &session.parameters,
+                            );
+                        }
                         if markup_formatters::supports(id) {
                             session
                                 .markup_formatters
@@ -1445,6 +1504,115 @@ impl Utilities {
         }
     }
 
+    fn time_workspace_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some(tool.id) {
+            return;
+        }
+        let export_busy = self.job.is_some();
+        let Some(session) = self.sessions.get_mut(tool.id) else {
+            return;
+        };
+        let shortcuts_allowed = self.time_shortcuts_allowed
+            && !export_busy
+            && !session.confirm_clear
+            && !egui::Popup::is_any_open(ui.ctx())
+            && !ui.ctx().memory(|memory| memory.top_modal_layer().is_some());
+        let actions = egui::ScrollArea::vertical()
+            .id_salt((tool.id, "time-workspace"))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if session.confirm_clear {
+                    ui.label(if tool.id == "stopwatch" {
+                        "Restore defaults and discard this timer's progress and laps?"
+                    } else {
+                        "Restore this tool's defaults and clear its result?"
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() {
+                            session.confirm_clear = false;
+                        }
+                        if ui
+                            .add_enabled_ui(!export_busy, |ui| {
+                                form_style::secondary_button(ui, "Clear tool", dark, mobile)
+                            })
+                            .inner
+                            .clicked()
+                        {
+                            let reset = if tool.id == "stopwatch" {
+                                self.time_service
+                                    .restore_defaults_confirmed(true)
+                                    .map(|_| ())
+                            } else {
+                                Ok(())
+                            };
+                            match reset {
+                                Ok(()) => Self::clear_session(session, tool),
+                                Err(error) => session.error = Some(error),
+                            }
+                        }
+                    });
+                }
+                ui.add_space(8.0);
+                let actions = time_tools::show(
+                    ui,
+                    tool,
+                    session,
+                    &mut self.time_service,
+                    dark,
+                    mobile,
+                    export_busy,
+                    shortcuts_allowed,
+                );
+                if let Some(error) = &session.error
+                    && !session.time.displays_error(error)
+                {
+                    ui.colored_label(
+                        ui_kit::theme(dark, Workspace::Utilities)
+                            .palette
+                            .destructive,
+                        preview(error),
+                    );
+                }
+                if let Some(note) = &session.note {
+                    ui.label(note);
+                }
+                if export_busy {
+                    ui.label("A file or clipboard operation is in progress. Timing continues.");
+                }
+                ui.add_space(12.0);
+                actions
+            })
+            .inner;
+        // Live calculations have their own bounded worker; the shared job only
+        // performs explicit exports and clipboard actions from this workspace.
+        if export_busy {
+            return;
+        }
+        if let Some(output) = actions.save {
+            self.export_output(ui.ctx(), frame, tool.id, output);
+        } else if let Some(text) = actions.copy {
+            #[cfg(test)]
+            ui.ctx().data_mut(|data| {
+                data.insert_temp(egui::Id::unique("time-workspace-exact-copy"), text.clone())
+            });
+            self.spawn(ui.ctx(), tool.id, move || {
+                #[cfg(not(test))]
+                clipboard::copy_sensitive(text)?;
+                #[cfg(test)]
+                let _ = text;
+                Ok(Some(Event::Copied(false)))
+            });
+        }
+    }
+
     fn tool_header_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool, mobile: bool) {
         let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
         let busy = self.job.is_some();
@@ -1521,6 +1689,10 @@ impl Utilities {
         };
         let busy = self.job.is_some();
         let mut run = false;
+        if time_tools::supports(tool.id) {
+            self.time_workspace_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
         if tool.id == "qr-scanner" {
             self.scanner_ui(ui, frame, tool, dark, mobile);
             return;

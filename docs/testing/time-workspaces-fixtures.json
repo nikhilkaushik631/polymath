@@ -1,0 +1,5429 @@
+{
+  "schemaVersion": 1,
+  "status": "independent-next-batch-proposal-not-registered",
+  "date": "2026-12-12",
+  "ids": [
+    "timezone-converter",
+    "world-clock",
+    "relative-time",
+    "countdown-timer",
+    "stopwatch"
+  ],
+  "provenance": {
+    "generatorSha256": "7baa7144eb5d1365cea8f3c897eba5c8f068754102e0534d2fa96ea2134981ee",
+    "method": "Original literal inputs and event checkpoints; Python stdlib datetime/zoneinfo and exact integer/Decimal arithmetic. No production outputs. Bundle research is not hydrated browser acceptance."
+  },
+  "cases": [
+    {
+      "name": "Epoch across midnight and half-hour zone",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "1970-01-01T00:00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Kolkata",
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "1970-01-01T00:00:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "1970-01-01T00:00:00+00:00",
+          "date": "1970-01-01",
+          "time": "00:00:00",
+          "weekday": "Thursday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "America/New_York",
+            "local": "1969-12-31T19:00:00-05:00",
+            "date": "1969-12-31",
+            "time": "19:00:00",
+            "weekday": "Wednesday",
+            "offsetSeconds": -18000,
+            "offset": "-05:00",
+            "dayStatus": "off-hours"
+          },
+          {
+            "zone": "Europe/London",
+            "local": "1970-01-01T01:00:00+01:00",
+            "date": "1970-01-01",
+            "time": "01:00:00",
+            "weekday": "Thursday",
+            "offsetSeconds": 3600,
+            "offset": "+01:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Kolkata",
+            "local": "1970-01-01T05:30:00+05:30",
+            "date": "1970-01-01",
+            "time": "05:30:00",
+            "weekday": "Thursday",
+            "offsetSeconds": 19800,
+            "offset": "+05:30",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Tokyo",
+            "local": "1970-01-01T09:00:00+09:00",
+            "date": "1970-01-01",
+            "time": "09:00:00",
+            "weekday": "Thursday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Kathmandu quarter-hour offset",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T00:00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Kathmandu"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T00:00:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T00:00:00+00:00",
+          "date": "2024-01-01",
+          "time": "00:00:00",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "Asia/Kathmandu",
+            "local": "2024-01-01T05:45:00+05:45",
+            "date": "2024-01-01",
+            "time": "05:45:00",
+            "weekday": "Monday",
+            "offsetSeconds": 20700,
+            "offset": "+05:45",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Converter preserves minute and second precision",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-06-01T12:34:56",
+        "sourceZone": "Asia/Kolkata",
+        "zones": [
+          "UTC",
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-06-01T07:04:56Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "Asia/Kolkata",
+          "local": "2024-06-01T12:34:56+05:30",
+          "date": "2024-06-01",
+          "time": "12:34:56",
+          "weekday": "Saturday",
+          "offsetSeconds": 19800,
+          "offset": "+05:30",
+          "dayStatus": "working"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-06-01T07:04:56+00:00",
+            "date": "2024-06-01",
+            "time": "07:04:56",
+            "weekday": "Saturday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          },
+          {
+            "zone": "Asia/Tokyo",
+            "local": "2024-06-01T16:04:56+09:00",
+            "date": "2024-06-01",
+            "time": "16:04:56",
+            "weekday": "Saturday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Duplicate additions suppressed, source omitted, order preserved",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T00:00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo",
+          "UTC",
+          "Asia/Tokyo",
+          "Europe/London",
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T00:00:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T00:00:00+00:00",
+          "date": "2024-01-01",
+          "time": "00:00:00",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "Asia/Tokyo",
+            "local": "2024-01-01T09:00:00+09:00",
+            "date": "2024-01-01",
+            "time": "09:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "working"
+          },
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T00:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "00:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "World Clock fixed moment uses same comparison controls",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T00:00:00",
+        "sourceZone": "Asia/Kolkata",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Kolkata",
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2023-12-31T18:30:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "Asia/Kolkata",
+          "local": "2024-01-01T00:00:00+05:30",
+          "date": "2024-01-01",
+          "time": "00:00:00",
+          "weekday": "Monday",
+          "offsetSeconds": 19800,
+          "offset": "+05:30",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2023-12-31T18:30:00+00:00",
+            "date": "2023-12-31",
+            "time": "18:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          },
+          {
+            "zone": "America/New_York",
+            "local": "2023-12-31T13:30:00-05:00",
+            "date": "2023-12-31",
+            "time": "13:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": -18000,
+            "offset": "-05:00",
+            "dayStatus": "working"
+          },
+          {
+            "zone": "Europe/London",
+            "local": "2023-12-31T18:30:00+00:00",
+            "date": "2023-12-31",
+            "time": "18:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          },
+          {
+            "zone": "Asia/Tokyo",
+            "local": "2024-01-01T03:30:00+09:00",
+            "date": "2024-01-01",
+            "time": "03:30:00",
+            "weekday": "Monday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "World Clock live explicit tick 2024-01-01T00:00:00Z",
+      "id": "world-clock",
+      "request": {
+        "mode": "Live",
+        "reference": "2024-01-01T00:00:00Z",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Kolkata",
+          "Asia/Tokyo"
+        ]
+      },
+      "expected": {
+        "utc": "2024-01-01T00:00:00Z",
+        "resolution": "explicit-reference",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2023-12-31T19:00:00-05:00",
+          "date": "2023-12-31",
+          "time": "19:00:00",
+          "weekday": "Sunday",
+          "offsetSeconds": -18000,
+          "offset": "-05:00",
+          "dayStatus": "off-hours"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-01-01T00:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "00:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T00:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "00:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Kolkata",
+            "local": "2024-01-01T05:30:00+05:30",
+            "date": "2024-01-01",
+            "time": "05:30:00",
+            "weekday": "Monday",
+            "offsetSeconds": 19800,
+            "offset": "+05:30",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Tokyo",
+            "local": "2024-01-01T09:00:00+09:00",
+            "date": "2024-01-01",
+            "time": "09:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "World Clock live explicit tick 2024-01-01T00:00:01Z",
+      "id": "world-clock",
+      "request": {
+        "mode": "Live",
+        "reference": "2024-01-01T00:00:01Z",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Kolkata",
+          "Asia/Tokyo"
+        ]
+      },
+      "expected": {
+        "utc": "2024-01-01T00:00:01Z",
+        "resolution": "explicit-reference",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2023-12-31T19:00:01-05:00",
+          "date": "2023-12-31",
+          "time": "19:00:01",
+          "weekday": "Sunday",
+          "offsetSeconds": -18000,
+          "offset": "-05:00",
+          "dayStatus": "off-hours"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-01-01T00:00:01+00:00",
+            "date": "2024-01-01",
+            "time": "00:00:01",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T00:00:01+00:00",
+            "date": "2024-01-01",
+            "time": "00:00:01",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Kolkata",
+            "local": "2024-01-01T05:30:01+05:30",
+            "date": "2024-01-01",
+            "time": "05:30:01",
+            "weekday": "Monday",
+            "offsetSeconds": 19800,
+            "offset": "+05:30",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Tokyo",
+            "local": "2024-01-01T09:00:01+09:00",
+            "date": "2024-01-01",
+            "time": "09:00:01",
+            "weekday": "Monday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "World Clock live explicit tick 2024-11-03T05:59:59Z",
+      "id": "world-clock",
+      "request": {
+        "mode": "Live",
+        "reference": "2024-11-03T05:59:59Z",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Kolkata",
+          "Asia/Tokyo"
+        ]
+      },
+      "expected": {
+        "utc": "2024-11-03T05:59:59Z",
+        "resolution": "explicit-reference",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2024-11-03T01:59:59-04:00",
+          "date": "2024-11-03",
+          "time": "01:59:59",
+          "weekday": "Sunday",
+          "offsetSeconds": -14400,
+          "offset": "-04:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-11-03T05:59:59+00:00",
+            "date": "2024-11-03",
+            "time": "05:59:59",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Europe/London",
+            "local": "2024-11-03T05:59:59+00:00",
+            "date": "2024-11-03",
+            "time": "05:59:59",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Kolkata",
+            "local": "2024-11-03T11:29:59+05:30",
+            "date": "2024-11-03",
+            "time": "11:29:59",
+            "weekday": "Sunday",
+            "offsetSeconds": 19800,
+            "offset": "+05:30",
+            "dayStatus": "working"
+          },
+          {
+            "zone": "Asia/Tokyo",
+            "local": "2024-11-03T14:59:59+09:00",
+            "date": "2024-11-03",
+            "time": "14:59:59",
+            "weekday": "Sunday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "World Clock live explicit tick 2024-11-03T06:00:00Z",
+      "id": "world-clock",
+      "request": {
+        "mode": "Live",
+        "reference": "2024-11-03T06:00:00Z",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Kolkata",
+          "Asia/Tokyo"
+        ]
+      },
+      "expected": {
+        "utc": "2024-11-03T06:00:00Z",
+        "resolution": "explicit-reference",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2024-11-03T01:00:00-05:00",
+          "date": "2024-11-03",
+          "time": "01:00:00",
+          "weekday": "Sunday",
+          "offsetSeconds": -18000,
+          "offset": "-05:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-11-03T06:00:00+00:00",
+            "date": "2024-11-03",
+            "time": "06:00:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Europe/London",
+            "local": "2024-11-03T06:00:00+00:00",
+            "date": "2024-11-03",
+            "time": "06:00:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          {
+            "zone": "Asia/Kolkata",
+            "local": "2024-11-03T11:30:00+05:30",
+            "date": "2024-11-03",
+            "time": "11:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 19800,
+            "offset": "+05:30",
+            "dayStatus": "working"
+          },
+          {
+            "zone": "Asia/Tokyo",
+            "local": "2024-11-03T15:00:00+09:00",
+            "date": "2024-11-03",
+            "time": "15:00:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 32400,
+            "offset": "+09:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "America/New_York gap Earlier",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-03-10T02:30",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Earlier"
+      },
+      "expected": {
+        "utc": "2024-03-10T06:30:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2024-03-10T01:30:00-05:00",
+          "date": "2024-03-10",
+          "time": "01:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": -18000,
+          "offset": "-05:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-03-10T06:30:00+00:00",
+            "date": "2024-03-10",
+            "time": "06:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "America/New_York gap Later",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-03-10T02:30",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Later"
+      },
+      "expected": {
+        "utc": "2024-03-10T07:30:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2024-03-10T03:30:00-04:00",
+          "date": "2024-03-10",
+          "time": "03:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": -14400,
+          "offset": "-04:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-03-10T07:30:00+00:00",
+            "date": "2024-03-10",
+            "time": "07:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "America/New_York fold Earlier",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-11-03T01:30",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Earlier"
+      },
+      "expected": {
+        "utc": "2024-11-03T05:30:00Z",
+        "resolution": "fold",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2024-11-03T01:30:00-04:00",
+          "date": "2024-11-03",
+          "time": "01:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": -14400,
+          "offset": "-04:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-11-03T05:30:00+00:00",
+            "date": "2024-11-03",
+            "time": "05:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "America/New_York fold Later",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-11-03T01:30",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Later"
+      },
+      "expected": {
+        "utc": "2024-11-03T06:30:00Z",
+        "resolution": "fold",
+        "source": {
+          "zone": "America/New_York",
+          "local": "2024-11-03T01:30:00-05:00",
+          "date": "2024-11-03",
+          "time": "01:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": -18000,
+          "offset": "-05:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-11-03T06:30:00+00:00",
+            "date": "2024-11-03",
+            "time": "06:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Europe/London gap Earlier",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-03-31T01:30",
+        "sourceZone": "Europe/London",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Earlier"
+      },
+      "expected": {
+        "utc": "2024-03-31T00:30:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "Europe/London",
+          "local": "2024-03-31T00:30:00+00:00",
+          "date": "2024-03-31",
+          "time": "00:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-03-31T00:30:00+00:00",
+            "date": "2024-03-31",
+            "time": "00:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Europe/London gap Later",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-03-31T01:30",
+        "sourceZone": "Europe/London",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Later"
+      },
+      "expected": {
+        "utc": "2024-03-31T01:30:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "Europe/London",
+          "local": "2024-03-31T02:30:00+01:00",
+          "date": "2024-03-31",
+          "time": "02:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 3600,
+          "offset": "+01:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-03-31T01:30:00+00:00",
+            "date": "2024-03-31",
+            "time": "01:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Europe/London fold Earlier",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-10-27T01:30",
+        "sourceZone": "Europe/London",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Earlier"
+      },
+      "expected": {
+        "utc": "2024-10-27T00:30:00Z",
+        "resolution": "fold",
+        "source": {
+          "zone": "Europe/London",
+          "local": "2024-10-27T01:30:00+01:00",
+          "date": "2024-10-27",
+          "time": "01:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 3600,
+          "offset": "+01:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-10-27T00:30:00+00:00",
+            "date": "2024-10-27",
+            "time": "00:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Europe/London fold Later",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-10-27T01:30",
+        "sourceZone": "Europe/London",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Later"
+      },
+      "expected": {
+        "utc": "2024-10-27T01:30:00Z",
+        "resolution": "fold",
+        "source": {
+          "zone": "Europe/London",
+          "local": "2024-10-27T01:30:00+00:00",
+          "date": "2024-10-27",
+          "time": "01:30:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-10-27T01:30:00+00:00",
+            "date": "2024-10-27",
+            "time": "01:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Australia/Lord_Howe gap Earlier",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-10-06T02:15",
+        "sourceZone": "Australia/Lord_Howe",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Earlier"
+      },
+      "expected": {
+        "utc": "2024-10-05T15:15:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "Australia/Lord_Howe",
+          "local": "2024-10-06T01:45:00+10:30",
+          "date": "2024-10-06",
+          "time": "01:45:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 37800,
+          "offset": "+10:30",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-10-05T15:15:00+00:00",
+            "date": "2024-10-05",
+            "time": "15:15:00",
+            "weekday": "Saturday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Australia/Lord_Howe gap Later",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-10-06T02:15",
+        "sourceZone": "Australia/Lord_Howe",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Later"
+      },
+      "expected": {
+        "utc": "2024-10-05T15:45:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "Australia/Lord_Howe",
+          "local": "2024-10-06T02:45:00+11:00",
+          "date": "2024-10-06",
+          "time": "02:45:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 39600,
+          "offset": "+11:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-10-05T15:45:00+00:00",
+            "date": "2024-10-05",
+            "time": "15:45:00",
+            "weekday": "Saturday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Australia/Lord_Howe fold Earlier",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-04-07T01:45",
+        "sourceZone": "Australia/Lord_Howe",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Earlier"
+      },
+      "expected": {
+        "utc": "2024-04-06T14:45:00Z",
+        "resolution": "fold",
+        "source": {
+          "zone": "Australia/Lord_Howe",
+          "local": "2024-04-07T01:45:00+11:00",
+          "date": "2024-04-07",
+          "time": "01:45:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 39600,
+          "offset": "+11:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-04-06T14:45:00+00:00",
+            "date": "2024-04-06",
+            "time": "14:45:00",
+            "weekday": "Saturday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Australia/Lord_Howe fold Later",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-04-07T01:45",
+        "sourceZone": "Australia/Lord_Howe",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Later"
+      },
+      "expected": {
+        "utc": "2024-04-06T15:15:00Z",
+        "resolution": "fold",
+        "source": {
+          "zone": "Australia/Lord_Howe",
+          "local": "2024-04-07T01:45:00+10:30",
+          "date": "2024-04-07",
+          "time": "01:45:00",
+          "weekday": "Sunday",
+          "offsetSeconds": 37800,
+          "offset": "+10:30",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2024-04-06T15:15:00+00:00",
+            "date": "2024-04-06",
+            "time": "15:15:00",
+            "weekday": "Saturday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Pacific/Apia gap Earlier",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2011-12-30T12:00",
+        "sourceZone": "Pacific/Apia",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Earlier"
+      },
+      "expected": {
+        "utc": "2011-12-29T22:00:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "Pacific/Apia",
+          "local": "2011-12-29T12:00:00-10:00",
+          "date": "2011-12-29",
+          "time": "12:00:00",
+          "weekday": "Thursday",
+          "offsetSeconds": -36000,
+          "offset": "-10:00",
+          "dayStatus": "working"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2011-12-29T22:00:00+00:00",
+            "date": "2011-12-29",
+            "time": "22:00:00",
+            "weekday": "Thursday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Pacific/Apia gap Later",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2011-12-30T12:00",
+        "sourceZone": "Pacific/Apia",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Later"
+      },
+      "expected": {
+        "utc": "2011-12-30T22:00:00Z",
+        "resolution": "gap",
+        "source": {
+          "zone": "Pacific/Apia",
+          "local": "2011-12-31T12:00:00+14:00",
+          "date": "2011-12-31",
+          "time": "12:00:00",
+          "weekday": "Saturday",
+          "offsetSeconds": 50400,
+          "offset": "+14:00",
+          "dayStatus": "working"
+        },
+        "rows": [
+          {
+            "zone": "UTC",
+            "local": "2011-12-30T22:00:00+00:00",
+            "date": "2011-12-30",
+            "time": "22:00:00",
+            "weekday": "Friday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 06:59:59",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T06:59:59",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T06:59:59Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T06:59:59+00:00",
+          "date": "2024-01-01",
+          "time": "06:59:59",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T06:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "06:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 07:00:00",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T07:00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T07:00:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T07:00:00+00:00",
+          "date": "2024-01-01",
+          "time": "07:00:00",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "off-hours"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T07:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "07:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 08:59:59",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T08:59:59",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T08:59:59Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T08:59:59+00:00",
+          "date": "2024-01-01",
+          "time": "08:59:59",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "off-hours"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T08:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "08:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 09:00:00",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T09:00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T09:00:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T09:00:00+00:00",
+          "date": "2024-01-01",
+          "time": "09:00:00",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "working"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T09:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "09:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 17:59:59",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T17:59:59",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T17:59:59Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T17:59:59+00:00",
+          "date": "2024-01-01",
+          "time": "17:59:59",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "working"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T17:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "17:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 18:00:00",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T18:00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T18:00:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T18:00:00+00:00",
+          "date": "2024-01-01",
+          "time": "18:00:00",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "off-hours"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T18:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "18:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 21:59:59",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T21:59:59",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T21:59:59Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T21:59:59+00:00",
+          "date": "2024-01-01",
+          "time": "21:59:59",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "off-hours"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T21:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "21:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Hours-of-day status 22:00:00",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T22:00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Europe/London"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expected": {
+        "utc": "2024-01-01T22:00:00Z",
+        "resolution": "unique",
+        "source": {
+          "zone": "UTC",
+          "local": "2024-01-01T22:00:00+00:00",
+          "date": "2024-01-01",
+          "time": "22:00:00",
+          "weekday": "Monday",
+          "offsetSeconds": 0,
+          "offset": "+00:00",
+          "dayStatus": "night"
+        },
+        "rows": [
+          {
+            "zone": "Europe/London",
+            "local": "2024-01-01T22:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "22:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          }
+        ]
+      },
+      "oracle": "Python stdlib datetime/zoneinfo; literal civil inputs"
+    },
+    {
+      "name": "Relative threshold 0 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "0",
+        "signedSeconds": "0",
+        "direction": "present",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 0,
+          "phrase": "now"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 1 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:01Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "1000000000",
+        "signedSeconds": "1",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 1,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 1,
+          "phrase": "in 1 second"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -1 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:59Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-1000000000",
+        "signedSeconds": "-1",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 1,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": -1,
+          "phrase": "1 second ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 59 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:59Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "59000000000",
+        "signedSeconds": "59",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 59,
+          "phrase": "in 59 seconds"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -59 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:01Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-59000000000",
+        "signedSeconds": "-59",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": -59,
+          "phrase": "59 seconds ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 60 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:01:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "60000000000",
+        "signedSeconds": "60",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": 1,
+          "phrase": "in 1 minute"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -60 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-60000000000",
+        "signedSeconds": "-60",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": -1,
+          "phrase": "1 minute ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 89 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:01:29Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "89000000000",
+        "signedSeconds": "89",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 29,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": 1,
+          "phrase": "in 1 minute"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -89 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:58:31Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-89000000000",
+        "signedSeconds": "-89",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 29,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": -1,
+          "phrase": "1 minute ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 90 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:01:30Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "90000000000",
+        "signedSeconds": "90",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 30,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": 2,
+          "phrase": "in 2 minutes"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -90 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:58:30Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-90000000000",
+        "signedSeconds": "-90",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 30,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": -2,
+          "phrase": "2 minutes ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 3599 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:59:59Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "3599000000000",
+        "signedSeconds": "3599",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 59,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": 60,
+          "phrase": "in 60 minutes"
+        },
+        "absoluteTotalHours": "1.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -3599 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:00:01Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-3599000000000",
+        "signedSeconds": "-3599",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 59,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "minute",
+          "roundedValue": -60,
+          "phrase": "60 minutes ago"
+        },
+        "absoluteTotalHours": "1.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 3600 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T01:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "3600000000000",
+        "signedSeconds": "3600",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 1,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": 1,
+          "phrase": "in 1 hour"
+        },
+        "absoluteTotalHours": "1.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -3600 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-3600000000000",
+        "signedSeconds": "-3600",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 1,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": -1,
+          "phrase": "1 hour ago"
+        },
+        "absoluteTotalHours": "1.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 5399 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T01:29:59Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "5399000000000",
+        "signedSeconds": "5399",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 1,
+          "minutes": 29,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": 1,
+          "phrase": "in 1 hour"
+        },
+        "absoluteTotalHours": "1.5"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -5399 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T22:30:01Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-5399000000000",
+        "signedSeconds": "-5399",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 1,
+          "minutes": 29,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": -1,
+          "phrase": "1 hour ago"
+        },
+        "absoluteTotalHours": "1.5"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 5400 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T01:30:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "5400000000000",
+        "signedSeconds": "5400",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 1,
+          "minutes": 30,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": 2,
+          "phrase": "in 2 hours"
+        },
+        "absoluteTotalHours": "1.5"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -5400 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T22:30:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-5400000000000",
+        "signedSeconds": "-5400",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 1,
+          "minutes": 30,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": -2,
+          "phrase": "2 hours ago"
+        },
+        "absoluteTotalHours": "1.5"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 86399 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T23:59:59Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "86399000000000",
+        "signedSeconds": "86399",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 23,
+          "minutes": 59,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": 24,
+          "phrase": "in 24 hours"
+        },
+        "absoluteTotalHours": "24.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -86399 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T00:00:01Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-86399000000000",
+        "signedSeconds": "-86399",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 23,
+          "minutes": 59,
+          "seconds": 59,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "hour",
+          "roundedValue": -24,
+          "phrase": "24 hours ago"
+        },
+        "absoluteTotalHours": "24.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 86400 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-02T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "86400000000000",
+        "signedSeconds": "86400",
+        "direction": "future",
+        "components": {
+          "days": 1,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": 1,
+          "phrase": "tomorrow"
+        },
+        "absoluteTotalHours": "24.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -86400 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-86400000000000",
+        "signedSeconds": "-86400",
+        "direction": "past",
+        "components": {
+          "days": 1,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": -1,
+          "phrase": "yesterday"
+        },
+        "absoluteTotalHours": "24.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 518400 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-07T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "518400000000000",
+        "signedSeconds": "518400",
+        "direction": "future",
+        "components": {
+          "days": 6,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": 6,
+          "phrase": "in 6 days"
+        },
+        "absoluteTotalHours": "144.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -518400 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-26T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-518400000000000",
+        "signedSeconds": "-518400",
+        "direction": "past",
+        "components": {
+          "days": 6,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": -6,
+          "phrase": "6 days ago"
+        },
+        "absoluteTotalHours": "144.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 604800 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-08T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "604800000000000",
+        "signedSeconds": "604800",
+        "direction": "future",
+        "components": {
+          "days": 7,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": 1,
+          "phrase": "next week"
+        },
+        "absoluteTotalHours": "168.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -604800 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-25T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-604800000000000",
+        "signedSeconds": "-604800",
+        "direction": "past",
+        "components": {
+          "days": 7,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": -1,
+          "phrase": "last week"
+        },
+        "absoluteTotalHours": "168.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 2505600 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-30T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "2505600000000000",
+        "signedSeconds": "2505600",
+        "direction": "future",
+        "components": {
+          "days": 29,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": 4,
+          "phrase": "in 4 weeks"
+        },
+        "absoluteTotalHours": "696.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -2505600 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-03T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-2505600000000000",
+        "signedSeconds": "-2505600",
+        "direction": "past",
+        "components": {
+          "days": 29,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": -4,
+          "phrase": "4 weeks ago"
+        },
+        "absoluteTotalHours": "696.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 2592000 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-31T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "2592000000000000",
+        "signedSeconds": "2592000",
+        "direction": "future",
+        "components": {
+          "days": 30,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "month",
+          "roundedValue": 1,
+          "phrase": "next month"
+        },
+        "absoluteTotalHours": "720.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -2592000 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-02T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-2592000000000000",
+        "signedSeconds": "-2592000",
+        "direction": "past",
+        "components": {
+          "days": 30,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "month",
+          "roundedValue": -1,
+          "phrase": "last month"
+        },
+        "absoluteTotalHours": "720.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 31449600 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-12-30T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "31449600000000000",
+        "signedSeconds": "31449600",
+        "direction": "future",
+        "components": {
+          "days": 364,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "month",
+          "roundedValue": 12,
+          "phrase": "in 12 months"
+        },
+        "absoluteTotalHours": "8736.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -31449600 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-01-02T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-31449600000000000",
+        "signedSeconds": "-31449600",
+        "direction": "past",
+        "components": {
+          "days": 364,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "month",
+          "roundedValue": -12,
+          "phrase": "12 months ago"
+        },
+        "absoluteTotalHours": "8736.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold 31536000 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-12-31T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "31536000000000000",
+        "signedSeconds": "31536000",
+        "direction": "future",
+        "components": {
+          "days": 365,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "year",
+          "roundedValue": 1,
+          "phrase": "next year"
+        },
+        "absoluteTotalHours": "8760.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative threshold -31536000 seconds",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-31536000000000000",
+        "signedSeconds": "-31536000",
+        "direction": "past",
+        "components": {
+          "days": 365,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "year",
+          "roundedValue": -1,
+          "phrase": "last year"
+        },
+        "absoluteTotalHours": "8760.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative day symmetric half tie 1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-02T12:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "129600000000000",
+        "signedSeconds": "129600",
+        "direction": "future",
+        "components": {
+          "days": 1,
+          "hours": 12,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": 2,
+          "phrase": "in 2 days"
+        },
+        "absoluteTotalHours": "36.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative day symmetric half tie -1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-30T12:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-129600000000000",
+        "signedSeconds": "-129600",
+        "direction": "past",
+        "components": {
+          "days": 1,
+          "hours": 12,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": -2,
+          "phrase": "2 days ago"
+        },
+        "absoluteTotalHours": "36.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative week symmetric half tie 1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-11T12:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "907200000000000",
+        "signedSeconds": "907200",
+        "direction": "future",
+        "components": {
+          "days": 10,
+          "hours": 12,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": 2,
+          "phrase": "in 2 weeks"
+        },
+        "absoluteTotalHours": "252.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative week symmetric half tie -1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-21T12:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-907200000000000",
+        "signedSeconds": "-907200",
+        "direction": "past",
+        "components": {
+          "days": 10,
+          "hours": 12,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": -2,
+          "phrase": "2 weeks ago"
+        },
+        "absoluteTotalHours": "252.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative month symmetric half tie 1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-02-15T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "3888000000000000",
+        "signedSeconds": "3888000",
+        "direction": "future",
+        "components": {
+          "days": 45,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "month",
+          "roundedValue": 2,
+          "phrase": "in 2 months"
+        },
+        "absoluteTotalHours": "1080.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative month symmetric half tie -1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-11-17T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-3888000000000000",
+        "signedSeconds": "-3888000",
+        "direction": "past",
+        "components": {
+          "days": 45,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "month",
+          "roundedValue": -2,
+          "phrase": "2 months ago"
+        },
+        "absoluteTotalHours": "1080.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative year symmetric half tie 1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2025-07-01T12:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "47304000000000000",
+        "signedSeconds": "47304000",
+        "direction": "future",
+        "components": {
+          "days": 547,
+          "hours": 12,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "year",
+          "roundedValue": 2,
+          "phrase": "in 2 years"
+        },
+        "absoluteTotalHours": "13140.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative year symmetric half tie -1",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2022-07-02T12:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-47304000000000000",
+        "signedSeconds": "-47304000",
+        "direction": "past",
+        "components": {
+          "days": 547,
+          "hours": 12,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "year",
+          "roundedValue": -2,
+          "phrase": "2 years ago"
+        },
+        "absoluteTotalHours": "13140.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional 1 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00.000000001Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "1",
+        "signedSeconds": "0.000000001",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 1
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 0,
+          "phrase": "now"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional -1 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:59.999999999Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-1",
+        "signedSeconds": "-0.000000001",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 1
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 0,
+          "phrase": "now"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional 499999999 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00.499999999Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "499999999",
+        "signedSeconds": "0.499999999",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 499999999
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 0,
+          "phrase": "now"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional -499999999 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:59.500000001Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-499999999",
+        "signedSeconds": "-0.499999999",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 499999999
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 0,
+          "phrase": "now"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional 500000000 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00.5Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "500000000",
+        "signedSeconds": "0.5",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 500000000
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 1,
+          "phrase": "in 1 second"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional -500000000 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:59.5Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-500000000",
+        "signedSeconds": "-0.5",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 500000000
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": -1,
+          "phrase": "1 second ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional 999999999 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00.999999999Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "999999999",
+        "signedSeconds": "0.999999999",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 999999999
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 1,
+          "phrase": "in 1 second"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional -999999999 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:59.000000001Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-999999999",
+        "signedSeconds": "-0.999999999",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 999999999
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": -1,
+          "phrase": "1 second ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional 1500000000 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:01.5Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "1500000000",
+        "signedSeconds": "1.5",
+        "direction": "future",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 1,
+          "nanoseconds": 500000000
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": 2,
+          "phrase": "in 2 seconds"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Relative fractional -1500000000 ns",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2023-12-31T23:59:58.5Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-1500000000",
+        "signedSeconds": "-1.5",
+        "direction": "past",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 1,
+          "nanoseconds": 500000000
+        },
+        "relative": {
+          "unit": "second",
+          "roundedValue": -2,
+          "phrase": "2 seconds ago"
+        },
+        "absoluteTotalHours": "0.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Exact duration future",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-02T02:03:04Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "93784000000000",
+        "signedSeconds": "93784",
+        "direction": "future",
+        "components": {
+          "days": 1,
+          "hours": 2,
+          "minutes": 3,
+          "seconds": 4,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": 1,
+          "phrase": "tomorrow"
+        },
+        "absoluteTotalHours": "26.1"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Exact duration past",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-02T02:03:04Z",
+        "target": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "-93784000000000",
+        "signedSeconds": "-93784",
+        "direction": "past",
+        "components": {
+          "days": 1,
+          "hours": 2,
+          "minutes": 3,
+          "seconds": 4,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "day",
+          "roundedValue": -1,
+          "phrase": "yesterday"
+        },
+        "absoluteTotalHours": "26.1"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Leap February is29days, approximate four weeks",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-02-01T00:00:00Z",
+        "target": "2024-03-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "2505600000000000",
+        "signedSeconds": "2505600",
+        "direction": "future",
+        "components": {
+          "days": 29,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": 4,
+          "phrase": "in 4 weeks"
+        },
+        "absoluteTotalHours": "696.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Common February is28days, approximate four weeks",
+      "id": "relative-time",
+      "request": {
+        "reference": "2023-02-01T00:00:00Z",
+        "target": "2023-03-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "2419200000000000",
+        "signedSeconds": "2419200",
+        "direction": "future",
+        "components": {
+          "days": 28,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": 4,
+          "phrase": "in 4 weeks"
+        },
+        "absoluteTotalHours": "672.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Month-end Jan31toFeb29 is not calendar-month arithmetic",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-31T00:00:00Z",
+        "target": "2024-02-29T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "2505600000000000",
+        "signedSeconds": "2505600",
+        "direction": "future",
+        "components": {
+          "days": 29,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "week",
+          "roundedValue": 4,
+          "phrase": "in 4 weeks"
+        },
+        "absoluteTotalHours": "696.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Leap calendar year is366elapsed days",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2025-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expected": {
+        "signedNanoseconds": "31622400000000000",
+        "signedSeconds": "31622400",
+        "direction": "future",
+        "components": {
+          "days": 366,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "relative": {
+          "unit": "year",
+          "roundedValue": 1,
+          "phrase": "next year"
+        },
+        "absoluteTotalHours": "8784.0"
+      },
+      "oracle": "Exact integer duration arithmetic; original English numeric:auto vocabulary; symmetric half-away rounding"
+    },
+    {
+      "name": "Countdown zero",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-01T00:00:00Z",
+        "targetLocal": "2024-01-01T00:00:00+00:00",
+        "state": "reached",
+        "signedSeconds": "0",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 0,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown one second future",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:01Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-01T00:00:01Z",
+        "targetLocal": "2024-01-01T00:00:01+00:00",
+        "state": "remaining",
+        "signedSeconds": "1",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 1,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 0,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown one second elapsed",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:01Z",
+        "target": "2024-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-01T00:00:00Z",
+        "targetLocal": "2024-01-01T00:00:00+00:00",
+        "state": "elapsed",
+        "signedSeconds": "-1",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 1,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": null,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown same weekday zero calendar-date count",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-05T09:00:00Z",
+        "target": "2024-01-05T17:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-05T17:00:00Z",
+        "targetLocal": "2024-01-05T17:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "28800",
+        "components": {
+          "days": 0,
+          "hours": 8,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 0,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown FridaytoMonday counts Friday only",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-05T09:00:00Z",
+        "target": "2024-01-08T09:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-08T09:00:00Z",
+        "targetLocal": "2024-01-08T09:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "259200",
+        "components": {
+          "days": 3,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 1,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown SaturdaytoMonday countszero",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-06T09:00:00Z",
+        "target": "2024-01-08T09:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-08T09:00:00Z",
+        "targetLocal": "2024-01-08T09:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "172800",
+        "components": {
+          "days": 2,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 0,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown MondaytoMonday countsfive",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T09:00:00Z",
+        "target": "2024-01-08T09:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-08T09:00:00Z",
+        "targetLocal": "2024-01-08T09:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "604800",
+        "components": {
+          "days": 7,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 5,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown leapday",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-02-28T00:00:00Z",
+        "target": "2024-03-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-03-01T00:00:00Z",
+        "targetLocal": "2024-03-01T00:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "172800",
+        "components": {
+          "days": 2,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 2,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown common February",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2023-02-28T00:00:00Z",
+        "target": "2023-03-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2023-03-01T00:00:00Z",
+        "targetLocal": "2023-03-01T00:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "86400",
+        "components": {
+          "days": 1,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 1,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown NewYork spring local day23hours",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-03-10T05:00:00Z",
+        "target": "2024-03-11T04:00:00Z",
+        "zone": "America/New_York",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-03-11T04:00:00Z",
+        "targetLocal": "2024-03-11T00:00:00-04:00",
+        "state": "remaining",
+        "signedSeconds": "82800",
+        "components": {
+          "days": 0,
+          "hours": 23,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 0,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown NewYork fall local day25hours",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-11-03T04:00:00Z",
+        "target": "2024-11-04T05:00:00Z",
+        "zone": "America/New_York",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-11-04T05:00:00Z",
+        "targetLocal": "2024-11-04T00:00:00-05:00",
+        "state": "remaining",
+        "signedSeconds": "90000",
+        "components": {
+          "days": 1,
+          "hours": 1,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 0,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown localdate differsfromUTC",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-04T20:00:00Z",
+        "target": "2024-01-07T20:00:00Z",
+        "zone": "Asia/Kolkata",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-07T20:00:00Z",
+        "targetLocal": "2024-01-08T01:30:00+05:30",
+        "state": "remaining",
+        "signedSeconds": "259200",
+        "components": {
+          "days": 3,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 1,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown yearly NewYear",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-12-31T23:59:59Z",
+        "target": "2025-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2025-01-01T00:00:00Z",
+        "targetLocal": "2025-01-01T00:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "1",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 1,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 1,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown exact fraction",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00.999999999Z",
+        "target": "2024-01-01T00:00:01Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2024-01-01T00:00:01Z",
+        "targetLocal": "2024-01-01T00:00:01+00:00",
+        "state": "remaining",
+        "signedSeconds": "0.000000001",
+        "components": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 1
+        },
+        "weekdaysRemaining": 0,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown long interval uses bounded calendar arithmetic",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2000-01-01T00:00:00Z",
+        "target": "2100-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expected": {
+        "label": "Launch",
+        "targetUtc": "2100-01-01T00:00:00Z",
+        "targetLocal": "2100-01-01T00:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "3155760000",
+        "components": {
+          "days": 36525,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 26089,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    },
+    {
+      "name": "Countdown label is inert Unicode text",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-02T00:00:00Z",
+        "zone": "UTC",
+        "label": "<Launch> 界 & family"
+      },
+      "expected": {
+        "label": "<Launch> 界 & family",
+        "targetUtc": "2024-01-02T00:00:00Z",
+        "targetLocal": "2024-01-02T00:00:00+00:00",
+        "state": "remaining",
+        "signedSeconds": "86400",
+        "components": {
+          "days": 1,
+          "hours": 0,
+          "minutes": 0,
+          "seconds": 0,
+          "nanoseconds": 0
+        },
+        "weekdaysRemaining": 1,
+        "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+      },
+      "oracle": "Python datetime/zoneinfo local dates plus integer duration and whole-week/remainder weekday arithmetic"
+    }
+  ],
+  "stateCases": [
+    {
+      "name": "Stopwatch pause doesnot accrue, resume and chronologicalcopy",
+      "id": "stopwatch",
+      "mode": "Stopwatch",
+      "config": {},
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "running": true,
+            "elapsedMs": "0"
+          }
+        },
+        {
+          "action": "Lap",
+          "atMs": "1250",
+          "expected": {
+            "running": true,
+            "elapsedMs": "1250",
+            "lapsChronological": [
+              {
+                "number": 1,
+                "splitMs": "1250",
+                "cumulativeMs": "1250"
+              }
+            ]
+          }
+        },
+        {
+          "action": "Pause",
+          "atMs": "2500",
+          "expected": {
+            "running": false,
+            "elapsedMs": "2500"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "9000",
+          "expected": {
+            "running": false,
+            "elapsedMs": "2500"
+          }
+        },
+        {
+          "action": "Resume",
+          "atMs": "10000",
+          "expected": {
+            "running": true,
+            "elapsedMs": "2500"
+          }
+        },
+        {
+          "action": "Lap",
+          "atMs": "11000",
+          "expected": {
+            "running": true,
+            "elapsedMs": "3500",
+            "lapsChronological": [
+              {
+                "number": 1,
+                "splitMs": "1250",
+                "cumulativeMs": "1250"
+              },
+              {
+                "number": 2,
+                "splitMs": "2250",
+                "cumulativeMs": "3500"
+              }
+            ],
+            "displayLapOrder": [
+              2,
+              1
+            ],
+            "shortestLapNumbers": [
+              1
+            ],
+            "longestLapNumbers": [
+              2
+            ],
+            "copyText": "1\t00:00:01.250\t00:00:01.250\n2\t00:00:02.250\t00:00:03.500"
+          }
+        },
+        {
+          "action": "Reset",
+          "atMs": "12000",
+          "expected": {
+            "running": false,
+            "elapsedMs": "0",
+            "lapsChronological": [],
+            "copyText": ""
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Equal laps have no artificial best/worst distinction",
+      "id": "stopwatch",
+      "mode": "Stopwatch",
+      "config": {},
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "100",
+          "expected": {}
+        },
+        {
+          "action": "Lap",
+          "atMs": "1100",
+          "expected": {}
+        },
+        {
+          "action": "Lap",
+          "atMs": "2100",
+          "expected": {
+            "elapsedMs": "2000",
+            "shortestLapNumbers": [],
+            "longestLapNumbers": [],
+            "copyText": "1\t00:00:01.000\t00:00:01.000\n2\t00:00:01.000\t00:00:02.000"
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Singlelap hasno fastest/slowest designation",
+      "id": "stopwatch",
+      "mode": "Stopwatch",
+      "config": {},
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {}
+        },
+        {
+          "action": "Lap",
+          "atMs": "1",
+          "expected": {
+            "shortestLapNumbers": [],
+            "longestLapNumbers": [],
+            "copyText": "1\t00:00:00.001\t00:00:00.001"
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Stopwatch hours do not wrap at24",
+      "id": "stopwatch",
+      "mode": "Stopwatch",
+      "config": {},
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {}
+        },
+        {
+          "action": "Pause",
+          "atMs": "90061001",
+          "expected": {
+            "elapsedMs": "90061001",
+            "display": "25:01:01.001"
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer pause/resume and single completion despite repeatedticks",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "minutes": 0,
+        "seconds": 5,
+        "sound": true
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "running": true,
+            "remainingMs": "5000",
+            "completed": false,
+            "newCompletionCount": 0
+          }
+        },
+        {
+          "action": "Pause",
+          "atMs": "2000",
+          "expected": {
+            "running": false,
+            "remainingMs": "3000",
+            "progress": {
+              "elapsedMs": "2000",
+              "durationMs": "5000"
+            }
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "9000",
+          "expected": {
+            "remainingMs": "3000",
+            "newCompletionCount": 0
+          }
+        },
+        {
+          "action": "Resume",
+          "atMs": "10000",
+          "expected": {
+            "running": true,
+            "remainingMs": "3000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "12999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "13000",
+          "expected": {
+            "running": false,
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1,
+            "completionCueRequested": true
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "20000",
+          "expected": {
+            "remainingMs": "0",
+            "newCompletionCount": 0,
+            "completionCueRequested": false
+          }
+        },
+        {
+          "action": "Reset",
+          "atMs": "21000",
+          "expected": {
+            "running": false,
+            "remainingMs": "5000",
+            "completed": false
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Zero timer completes exactlyonce atStart",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "minutes": 0,
+        "seconds": 0,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "running": false,
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1,
+            "completionCueRequested": false,
+            "progress": {
+              "numerator": 1,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "1",
+          "expected": {
+            "newCompletionCount": 0
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "99999",
+          "expected": {
+            "newCompletionCount": 0
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Delayed timer tickclampszero withoutnegativecells",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "minutes": 0,
+        "seconds": 1,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "100",
+          "expected": {}
+        },
+        {
+          "action": "Tick",
+          "atMs": "1000000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1,
+            "completionCueRequested": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "1000001",
+          "expected": {
+            "newCompletionCount": 0
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer 1minute preset",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "presetMinutes": 1,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "60000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "59999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "60000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer 3minute preset",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "presetMinutes": 3,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "180000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "179999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "180000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer 5minute preset",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "presetMinutes": 5,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "300000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "299999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "300000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer 10minute preset",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "presetMinutes": 10,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "600000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "599999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "600000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer 15minute preset",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "presetMinutes": 15,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "900000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "899999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "900000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer 30minute preset",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "presetMinutes": 30,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "1800000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "1799999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "1800000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer 60minute preset",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "presetMinutes": 60,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "3600000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "3599999",
+          "expected": {
+            "remainingMs": "1",
+            "completed": false
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "3600000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Timer maximum independent minuteandsecond fields",
+      "id": "stopwatch",
+      "mode": "Timer",
+      "config": {
+        "minutes": 1440,
+        "seconds": 59,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "86459000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "86459000",
+          "expected": {
+            "remainingMs": "0",
+            "completed": true,
+            "newCompletionCount": 1
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Pomodoro fourth focusgets longbreak thenroundfive",
+      "id": "stopwatch",
+      "mode": "Pomodoro",
+      "config": {
+        "focusMinutes": 1,
+        "shortMinutes": 1,
+        "longMinutes": 2,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "phase": "Focus",
+            "round": 1,
+            "remainingMs": "60000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "60000",
+          "expected": {
+            "phase": "Short break",
+            "round": 1,
+            "remainingMs": "60000",
+            "newCompletionCount": 1
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "120000",
+          "expected": {
+            "phase": "Focus",
+            "round": 2,
+            "remainingMs": "60000",
+            "newCompletionCount": 1
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "180000",
+          "expected": {
+            "phase": "Short break",
+            "round": 2
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "240000",
+          "expected": {
+            "phase": "Focus",
+            "round": 3
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "300000",
+          "expected": {
+            "phase": "Short break",
+            "round": 3
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "360000",
+          "expected": {
+            "phase": "Focus",
+            "round": 4
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "420000",
+          "expected": {
+            "phase": "Long break",
+            "round": 4,
+            "remainingMs": "120000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "540000",
+          "expected": {
+            "phase": "Focus",
+            "round": 5,
+            "remainingMs": "60000"
+          }
+        },
+        {
+          "action": "Reset",
+          "atMs": "540001",
+          "expected": {
+            "running": false,
+            "phase": "Focus",
+            "round": 1,
+            "remainingMs": "60000"
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Delayed Pomodoro preservesphaseoverrun, oneaudiblecue",
+      "id": "stopwatch",
+      "mode": "Pomodoro",
+      "config": {
+        "focusMinutes": 1,
+        "shortMinutes": 1,
+        "longMinutes": 2,
+        "sound": true
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {}
+        },
+        {
+          "action": "Tick",
+          "atMs": "545000",
+          "expected": {
+            "phase": "Focus",
+            "round": 5,
+            "remainingMs": "55000",
+            "newCompletionCount": 8,
+            "completionCueRequested": true
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "545000",
+          "expected": {
+            "phase": "Focus",
+            "round": 5,
+            "remainingMs": "55000",
+            "newCompletionCount": 0,
+            "completionCueRequested": false
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Pomodoro pause freezes remainingphase",
+      "id": "stopwatch",
+      "mode": "Pomodoro",
+      "config": {
+        "focusMinutes": 1,
+        "shortMinutes": 1,
+        "longMinutes": 2,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {}
+        },
+        {
+          "action": "Pause",
+          "atMs": "30000",
+          "expected": {
+            "running": false,
+            "phase": "Focus",
+            "round": 1,
+            "remainingMs": "30000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "90000",
+          "expected": {
+            "remainingMs": "30000",
+            "newCompletionCount": 0
+          }
+        },
+        {
+          "action": "Resume",
+          "atMs": "100000",
+          "expected": {}
+        },
+        {
+          "action": "Tick",
+          "atMs": "130000",
+          "expected": {
+            "running": true,
+            "phase": "Short break",
+            "round": 1,
+            "remainingMs": "60000",
+            "newCompletionCount": 1,
+            "completionCueRequested": false
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Pomodoro default durations",
+      "id": "stopwatch",
+      "mode": "Pomodoro",
+      "config": {
+        "focusMinutes": 25,
+        "shortMinutes": 5,
+        "longMinutes": 15,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "phase": "Focus",
+            "round": 1,
+            "remainingMs": "1500000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "1500000",
+          "expected": {
+            "phase": "Short break",
+            "round": 1,
+            "remainingMs": "300000"
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Pomodoro maximum settings",
+      "id": "stopwatch",
+      "mode": "Pomodoro",
+      "config": {
+        "focusMinutes": 180,
+        "shortMinutes": 60,
+        "longMinutes": 120,
+        "sound": false
+      },
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {
+            "remainingMs": "10800000"
+          }
+        },
+        {
+          "action": "Tick",
+          "atMs": "10800000",
+          "expected": {
+            "phase": "Short break",
+            "remainingMs": "3600000"
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Mode switch clearsactive elapsed andlaps afterconfirmedaction",
+      "id": "stopwatch",
+      "mode": "Stopwatch",
+      "config": {},
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {}
+        },
+        {
+          "action": "Lap",
+          "atMs": "1000",
+          "expected": {}
+        },
+        {
+          "action": "Switch mode",
+          "mode": "Timer",
+          "confirmed": true,
+          "atMs": "2000",
+          "expected": {
+            "mode": "Timer",
+            "running": false,
+            "lapsChronological": [],
+            "remainingMs": "300000"
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    },
+    {
+      "name": "Cancelledmode switch preservesrunning stopwatch",
+      "id": "stopwatch",
+      "mode": "Stopwatch",
+      "config": {},
+      "steps": [
+        {
+          "action": "Start",
+          "atMs": "0",
+          "expected": {}
+        },
+        {
+          "action": "Lap",
+          "atMs": "1000",
+          "expected": {}
+        },
+        {
+          "action": "Switch mode",
+          "mode": "Timer",
+          "confirmed": false,
+          "atMs": "2000",
+          "expected": {
+            "mode": "Stopwatch",
+            "running": true,
+            "elapsedMs": "2000",
+            "lapsChronological": [
+              {
+                "number": 1,
+                "splitMs": "1000",
+                "cumulativeMs": "1000"
+              }
+            ]
+          }
+        }
+      ],
+      "oracle": "Literal authored monotonic-millisecond trace; no real waiting, wall clock or audio"
+    }
+  ],
+  "initialCases": [
+    {
+      "id": "timezone-converter",
+      "reference": "2024-06-01T07:04:56Z",
+      "localZone": "Asia/Kolkata",
+      "expected": {
+        "mode": "Fixed",
+        "local": "2024-06-01T12:00:00",
+        "sourceZone": "Asia/Kolkata",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Tokyo"
+        ],
+        "suggestedAddZone": "Australia/Sydney"
+      }
+    },
+    {
+      "id": "world-clock",
+      "reference": "2024-06-01T07:04:56Z",
+      "localZone": "Asia/Kolkata",
+      "expected": {
+        "mode": "Live",
+        "utc": "2024-06-01T07:04:56Z",
+        "sourceZone": "Asia/Kolkata",
+        "zones": [
+          "UTC",
+          "America/New_York",
+          "Europe/London",
+          "Asia/Tokyo"
+        ]
+      }
+    },
+    {
+      "id": "relative-time",
+      "reference": "2024-03-11T12:00:00Z",
+      "localZone": "America/New_York",
+      "expected": {
+        "targetUtc": "2024-03-08T12:00:00Z",
+        "targetLocal": "2024-03-08T07:00:00-05:00",
+        "policy": "Three elapsed24-hour days before reference, not subtracting three civil dates."
+      }
+    },
+    {
+      "id": "countdown-timer",
+      "reference": "2024-12-31T20:00:00Z",
+      "localZone": "Asia/Kolkata",
+      "expected": {
+        "targetLocal": "2026-01-01T00:00:00+05:30",
+        "targetUtc": "2025-12-31T18:30:00Z",
+        "policy": "NextJanuary1 after reference in the chosen local zone; local date is already2025Jan1."
+      }
+    },
+    {
+      "id": "stopwatch",
+      "mode": "Stopwatch",
+      "expected": {
+        "running": false,
+        "elapsedMs": "0",
+        "lapsChronological": []
+      }
+    },
+    {
+      "id": "stopwatch",
+      "mode": "Timer",
+      "expected": {
+        "running": false,
+        "minutes": 5,
+        "seconds": 0,
+        "remainingMs": "300000",
+        "sound": true
+      }
+    },
+    {
+      "id": "stopwatch",
+      "mode": "Pomodoro",
+      "expected": {
+        "running": false,
+        "phase": "Focus",
+        "round": 1,
+        "focusMinutes": 25,
+        "shortMinutes": 5,
+        "longMinutes": 15,
+        "sound": true
+      }
+    }
+  ],
+  "invalidCases": [
+    {
+      "name": "America/New_York gap Reject",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-03-10T02:30",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "NonexistentLocalTime"
+    },
+    {
+      "name": "America/New_York fold Reject",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-11-03T01:30",
+        "sourceZone": "America/New_York",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "AmbiguousLocalTime"
+    },
+    {
+      "name": "Europe/London gap Reject",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-03-31T01:30",
+        "sourceZone": "Europe/London",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "NonexistentLocalTime"
+    },
+    {
+      "name": "Europe/London fold Reject",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-10-27T01:30",
+        "sourceZone": "Europe/London",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "AmbiguousLocalTime"
+    },
+    {
+      "name": "Australia/Lord_Howe gap Reject",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-10-06T02:15",
+        "sourceZone": "Australia/Lord_Howe",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "NonexistentLocalTime"
+    },
+    {
+      "name": "Australia/Lord_Howe fold Reject",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-04-07T01:45",
+        "sourceZone": "Australia/Lord_Howe",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "AmbiguousLocalTime"
+    },
+    {
+      "name": "Pacific/Apia gap Reject",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2011-12-30T12:00",
+        "sourceZone": "Pacific/Apia",
+        "zones": [
+          "UTC"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "NonexistentLocalTime"
+    },
+    {
+      "name": "timezone-converter invalid calendar date",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-02-30T12:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "timezone-converter local offset silently ignored",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00+05:30",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "timezone-converter local zone annotation",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00[UTC]",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "timezone-converter leap second",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00:60",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "timezone-converter invalid source zone",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00",
+        "sourceZone": "Not/A_Zone",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidTimeZone"
+    },
+    {
+      "name": "timezone-converter invalid destination zone",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "UTC",
+          "Not/A_Zone"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidTimeZone"
+    },
+    {
+      "name": "timezone-converter unsupported disambiguation",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Compatible"
+      },
+      "expectedErrorClass": "InvalidOption"
+    },
+    {
+      "name": "world-clock invalid calendar date",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-02-30T12:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "world-clock local offset silently ignored",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00+05:30",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "world-clock local zone annotation",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00[UTC]",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "world-clock leap second",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00:60",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidLocalTime"
+    },
+    {
+      "name": "world-clock invalid source zone",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00",
+        "sourceZone": "Not/A_Zone",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidTimeZone"
+    },
+    {
+      "name": "world-clock invalid destination zone",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "UTC",
+          "Not/A_Zone"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "InvalidTimeZone"
+    },
+    {
+      "name": "world-clock unsupported disambiguation",
+      "id": "world-clock",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T12:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Compatible"
+      },
+      "expectedErrorClass": "InvalidOption"
+    },
+    {
+      "name": "relative-time invalidtarget 2024-02-30T00:00:00Z",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-02-30T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "relative-time invalidtarget 2024-01-01T00:00:60Z",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:60Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "relative-time invalidtarget 2024-01-01T00:00:00",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "relative-time invalidtarget NaN",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "NaN",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "relative-time invalidtarget Infinity",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "Infinity",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "relative-time invalidtarget 2024-01-01T00:00:00.1234567890Z",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00.1234567890Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "relative-time missingexplicitreference",
+      "id": "relative-time",
+      "request": {
+        "target": "2024-01-02T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "MissingReference"
+    },
+    {
+      "name": "relative-time invalidzone",
+      "id": "relative-time",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-02T00:00:00Z",
+        "zone": "Not/A_Zone"
+      },
+      "expectedErrorClass": "InvalidTimeZone"
+    },
+    {
+      "name": "countdown-timer invalidtarget 2024-02-30T00:00:00Z",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-02-30T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "countdown-timer invalidtarget 2024-01-01T00:00:60Z",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:60Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "countdown-timer invalidtarget 2024-01-01T00:00:00",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "countdown-timer invalidtarget NaN",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "NaN",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "countdown-timer invalidtarget Infinity",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "Infinity",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "countdown-timer invalidtarget 2024-01-01T00:00:00.1234567890Z",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-01T00:00:00.1234567890Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "InvalidInstant"
+    },
+    {
+      "name": "countdown-timer missingexplicitreference",
+      "id": "countdown-timer",
+      "request": {
+        "target": "2024-01-02T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedErrorClass": "MissingReference"
+    },
+    {
+      "name": "countdown-timer invalidzone",
+      "id": "countdown-timer",
+      "request": {
+        "reference": "2024-01-01T00:00:00Z",
+        "target": "2024-01-02T00:00:00Z",
+        "zone": "Not/A_Zone"
+      },
+      "expectedErrorClass": "InvalidTimeZone"
+    },
+    {
+      "name": "Timer invalid minutes -1",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Timer",
+        "config": {
+          "minutes": -1,
+          "seconds": 0
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Timer invalid minutes 1441",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Timer",
+        "config": {
+          "minutes": 1441,
+          "seconds": 0
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Timer invalid minutes 1.5",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Timer",
+        "config": {
+          "minutes": 1.5,
+          "seconds": 0
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Timer invalid seconds -1",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Timer",
+        "config": {
+          "minutes": 5,
+          "seconds": -1
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Timer invalid seconds 60",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Timer",
+        "config": {
+          "minutes": 5,
+          "seconds": 60
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Timer invalid seconds NaN",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Timer",
+        "config": {
+          "minutes": 5,
+          "seconds": "NaN"
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Pomodoro invalid focusMinutes 0",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Pomodoro",
+        "config": {
+          "focusMinutes": 0,
+          "shortMinutes": 5,
+          "longMinutes": 15
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Pomodoro invalid focusMinutes 181",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Pomodoro",
+        "config": {
+          "focusMinutes": 181,
+          "shortMinutes": 5,
+          "longMinutes": 15
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Pomodoro invalid shortMinutes 0",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Pomodoro",
+        "config": {
+          "focusMinutes": 25,
+          "shortMinutes": 0,
+          "longMinutes": 15
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Pomodoro invalid shortMinutes 61",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Pomodoro",
+        "config": {
+          "focusMinutes": 25,
+          "shortMinutes": 61,
+          "longMinutes": 15
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Pomodoro invalid longMinutes 0",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Pomodoro",
+        "config": {
+          "focusMinutes": 25,
+          "shortMinutes": 5,
+          "longMinutes": 0
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Pomodoro invalid longMinutes 121",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Pomodoro",
+        "config": {
+          "focusMinutes": 25,
+          "shortMinutes": 5,
+          "longMinutes": 121
+        }
+      },
+      "expectedErrorClass": "InvalidDuration"
+    },
+    {
+      "name": "Invalidmonotonicstamp -1",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Stopwatch",
+        "steps": [
+          {
+            "action": "Start",
+            "atMs": "-1"
+          }
+        ]
+      },
+      "expectedErrorClass": "InvalidMonotonicTime"
+    },
+    {
+      "name": "Invalidmonotonicstamp 1.5",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Stopwatch",
+        "steps": [
+          {
+            "action": "Start",
+            "atMs": "1.5"
+          }
+        ]
+      },
+      "expectedErrorClass": "InvalidMonotonicTime"
+    },
+    {
+      "name": "Invalidmonotonicstamp 18446744073709551616",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Stopwatch",
+        "steps": [
+          {
+            "action": "Start",
+            "atMs": "18446744073709551616"
+          }
+        ]
+      },
+      "expectedErrorClass": "InvalidMonotonicTime"
+    },
+    {
+      "name": "Invalidmonotonicstamp NaN",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Stopwatch",
+        "steps": [
+          {
+            "action": "Start",
+            "atMs": "NaN"
+          }
+        ]
+      },
+      "expectedErrorClass": "InvalidMonotonicTime"
+    },
+    {
+      "name": "Monotonic clock goesbackwards",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Stopwatch",
+        "steps": [
+          {
+            "action": "Start",
+            "atMs": "100"
+          },
+          {
+            "action": "Tick",
+            "atMs": "99"
+          }
+        ]
+      },
+      "expectedErrorClass": "BackwardsMonotonicTime"
+    },
+    {
+      "name": "Pausedstopwatch cannotlap",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Stopwatch",
+        "steps": [
+          {
+            "action": "Start",
+            "atMs": "0"
+          },
+          {
+            "action": "Pause",
+            "atMs": "10"
+          },
+          {
+            "action": "Lap",
+            "atMs": "11"
+          }
+        ]
+      },
+      "expectedErrorClass": "InvalidAction"
+    },
+    {
+      "name": "Unknownstopwatchmode",
+      "id": "stopwatch",
+      "request": {
+        "mode": "Calendar alarm"
+      },
+      "expectedErrorClass": "InvalidOption"
+    },
+    {
+      "name": "Nozonebudgetbypasswithduplicates",
+      "id": "timezone-converter",
+      "request": {
+        "mode": "Fixed",
+        "local": "2024-01-01T00:00",
+        "sourceZone": "UTC",
+        "zones": [
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo",
+          "Asia/Tokyo"
+        ],
+        "disambiguation": "Reject"
+      },
+      "expectedErrorClass": "ZoneInputBudget"
+    }
+  ],
+  "resourcePlans": [
+    {
+      "name": "Comparison row cap",
+      "policy": "At most32 distinct non-source rows, at most64 raw selections before deduplication; reject excess."
+    },
+    {
+      "name": "Lap cap",
+      "policy": "At most10,000 laps; the10,001st explicit Lap rejects without destroying the first10,000 or stopping elapsed time."
+    },
+    {
+      "name": "Long weekday interval",
+      "policy": "Use whole weeks plus<=6 remaining dates, not an unbounded daily loop."
+    },
+    {
+      "name": "Delayed Pomodoro",
+      "policy": "Compute completed full cycles arithmetically; return transition count and at mostone audible cue request per action, never allocate one item per elapsed phase."
+    }
+  ],
+  "nativePlans": [
+    {
+      "name": "Five distinct routes",
+      "requirement": "Route defaults, allreferencecontrols, keyboard/scroll and light/dark/narrow125% validation; no automatic acceptance for separate timer/pomodoro-timer IDs."
+    },
+    {
+      "name": "Space focus",
+      "requirement": "Toggle only active timing workspace; typed spaces in editable text or combobox/search must not start/pause timers."
+    },
+    {
+      "name": "Local fallback",
+      "requirement": "Show resolved OS zone and any explicit UTC fallback, never silently assume local."
+    },
+    {
+      "name": "Sound and wake",
+      "requirement": "User-started local sound toggle with visible completion; platform adapter must prove suspend/background semantics. No alarms whileappclosed claim."
+    },
+    {
+      "name": "Announcements",
+      "requirement": "Do not announce every repaint/tick to screenreaders; explicit actions and completed phases get restrained status."
+    }
+  ]
+}

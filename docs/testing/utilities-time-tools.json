@@ -1,0 +1,4980 @@
+{
+  "schemaVersion": 1,
+  "status": "artifact-only-derived-runtime-catalogue-not-registered",
+  "provenance": {
+    "source": "fixturesproposal.json",
+    "sha256": "f25776e22107011da93cfa0b7fbd774e51765f6a620352fe11a32708c2fa58ea",
+    "method": "106 exact JSON expectations copied unchanged;22 trace checkpoints recursively projected to JSON-pointer leaves. Objects remain partial; arrays and scalar values remain exact, matching frozen lifecycle subset semantics. Only request keys and transport are mapped.",
+    "presetMapping": "presetMinutes becomes minutes plus seconds=0, preserving the frozen selected duration.",
+    "excluded": "Seven initialization fixtures and57 rejection proposals remain in original file; not silently claimed covered by this runtime projection.",
+    "applicationExecution": false
+  },
+  "cases": [
+    {
+      "name": "Epoch across midnight and half-hour zone",
+      "id": "timezone-converter",
+      "input": "1970-01-01T00:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "UTC,America/New_York,Europe/London,Asia/Kolkata,Asia/Tokyo",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "1970-01-01T00:00:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "1970-01-01T00:00:00+00:00",
+            "date": "1970-01-01",
+            "time": "00:00:00",
+            "weekday": "Thursday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "America/New_York",
+              "local": "1969-12-31T19:00:00-05:00",
+              "date": "1969-12-31",
+              "time": "19:00:00",
+              "weekday": "Wednesday",
+              "offsetSeconds": -18000,
+              "offset": "-05:00",
+              "dayStatus": "off-hours"
+            },
+            {
+              "zone": "Europe/London",
+              "local": "1970-01-01T01:00:00+01:00",
+              "date": "1970-01-01",
+              "time": "01:00:00",
+              "weekday": "Thursday",
+              "offsetSeconds": 3600,
+              "offset": "+01:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Kolkata",
+              "local": "1970-01-01T05:30:00+05:30",
+              "date": "1970-01-01",
+              "time": "05:30:00",
+              "weekday": "Thursday",
+              "offsetSeconds": 19800,
+              "offset": "+05:30",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Tokyo",
+              "local": "1970-01-01T09:00:00+09:00",
+              "date": "1970-01-01",
+              "time": "09:00:00",
+              "weekday": "Thursday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 0
+      }
+    },
+    {
+      "name": "Kathmandu quarter-hour offset",
+      "id": "timezone-converter",
+      "input": "2024-01-01T00:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Asia/Kathmandu",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T00:00:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T00:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "00:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "Asia/Kathmandu",
+              "local": "2024-01-01T05:45:00+05:45",
+              "date": "2024-01-01",
+              "time": "05:45:00",
+              "weekday": "Monday",
+              "offsetSeconds": 20700,
+              "offset": "+05:45",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 1
+      }
+    },
+    {
+      "name": "Converter preserves minute and second precision",
+      "id": "timezone-converter",
+      "input": "2024-06-01T12:34:56",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Asia/Kolkata",
+        "zones": "UTC,Asia/Tokyo",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-06-01T07:04:56Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "Asia/Kolkata",
+            "local": "2024-06-01T12:34:56+05:30",
+            "date": "2024-06-01",
+            "time": "12:34:56",
+            "weekday": "Saturday",
+            "offsetSeconds": 19800,
+            "offset": "+05:30",
+            "dayStatus": "working"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-06-01T07:04:56+00:00",
+              "date": "2024-06-01",
+              "time": "07:04:56",
+              "weekday": "Saturday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            },
+            {
+              "zone": "Asia/Tokyo",
+              "local": "2024-06-01T16:04:56+09:00",
+              "date": "2024-06-01",
+              "time": "16:04:56",
+              "weekday": "Saturday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 2
+      }
+    },
+    {
+      "name": "Duplicate additions suppressed, source omitted, order preserved",
+      "id": "timezone-converter",
+      "input": "2024-01-01T00:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Asia/Tokyo,UTC,Asia/Tokyo,Europe/London,Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T00:00:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T00:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "00:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "Asia/Tokyo",
+              "local": "2024-01-01T09:00:00+09:00",
+              "date": "2024-01-01",
+              "time": "09:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "working"
+            },
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T00:00:00+00:00",
+              "date": "2024-01-01",
+              "time": "00:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 3
+      }
+    },
+    {
+      "name": "World Clock fixed moment uses same comparison controls",
+      "id": "world-clock",
+      "input": "2024-01-01T00:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Asia/Kolkata",
+        "zones": "UTC,America/New_York,Europe/London,Asia/Kolkata,Asia/Tokyo",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2023-12-31T18:30:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "Asia/Kolkata",
+            "local": "2024-01-01T00:00:00+05:30",
+            "date": "2024-01-01",
+            "time": "00:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 19800,
+            "offset": "+05:30",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2023-12-31T18:30:00+00:00",
+              "date": "2023-12-31",
+              "time": "18:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            },
+            {
+              "zone": "America/New_York",
+              "local": "2023-12-31T13:30:00-05:00",
+              "date": "2023-12-31",
+              "time": "13:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": -18000,
+              "offset": "-05:00",
+              "dayStatus": "working"
+            },
+            {
+              "zone": "Europe/London",
+              "local": "2023-12-31T18:30:00+00:00",
+              "date": "2023-12-31",
+              "time": "18:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            },
+            {
+              "zone": "Asia/Tokyo",
+              "local": "2024-01-01T03:30:00+09:00",
+              "date": "2024-01-01",
+              "time": "03:30:00",
+              "weekday": "Monday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 4
+      }
+    },
+    {
+      "name": "World Clock live explicit tick 2024-01-01T00:00:00Z",
+      "id": "world-clock",
+      "input": "",
+      "parameters": {
+        "mode": "Live",
+        "reference": "2024-01-01T00:00:00Z",
+        "source_zone": "America/New_York",
+        "zones": "UTC,America/New_York,Europe/London,Asia/Kolkata,Asia/Tokyo"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T00:00:00Z",
+          "resolution": "explicit-reference",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2023-12-31T19:00:00-05:00",
+            "date": "2023-12-31",
+            "time": "19:00:00",
+            "weekday": "Sunday",
+            "offsetSeconds": -18000,
+            "offset": "-05:00",
+            "dayStatus": "off-hours"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-01-01T00:00:00+00:00",
+              "date": "2024-01-01",
+              "time": "00:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T00:00:00+00:00",
+              "date": "2024-01-01",
+              "time": "00:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Kolkata",
+              "local": "2024-01-01T05:30:00+05:30",
+              "date": "2024-01-01",
+              "time": "05:30:00",
+              "weekday": "Monday",
+              "offsetSeconds": 19800,
+              "offset": "+05:30",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Tokyo",
+              "local": "2024-01-01T09:00:00+09:00",
+              "date": "2024-01-01",
+              "time": "09:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 5
+      }
+    },
+    {
+      "name": "World Clock live explicit tick 2024-01-01T00:00:01Z",
+      "id": "world-clock",
+      "input": "",
+      "parameters": {
+        "mode": "Live",
+        "reference": "2024-01-01T00:00:01Z",
+        "source_zone": "America/New_York",
+        "zones": "UTC,America/New_York,Europe/London,Asia/Kolkata,Asia/Tokyo"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T00:00:01Z",
+          "resolution": "explicit-reference",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2023-12-31T19:00:01-05:00",
+            "date": "2023-12-31",
+            "time": "19:00:01",
+            "weekday": "Sunday",
+            "offsetSeconds": -18000,
+            "offset": "-05:00",
+            "dayStatus": "off-hours"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-01-01T00:00:01+00:00",
+              "date": "2024-01-01",
+              "time": "00:00:01",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T00:00:01+00:00",
+              "date": "2024-01-01",
+              "time": "00:00:01",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Kolkata",
+              "local": "2024-01-01T05:30:01+05:30",
+              "date": "2024-01-01",
+              "time": "05:30:01",
+              "weekday": "Monday",
+              "offsetSeconds": 19800,
+              "offset": "+05:30",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Tokyo",
+              "local": "2024-01-01T09:00:01+09:00",
+              "date": "2024-01-01",
+              "time": "09:00:01",
+              "weekday": "Monday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 6
+      }
+    },
+    {
+      "name": "World Clock live explicit tick 2024-11-03T05:59:59Z",
+      "id": "world-clock",
+      "input": "",
+      "parameters": {
+        "mode": "Live",
+        "reference": "2024-11-03T05:59:59Z",
+        "source_zone": "America/New_York",
+        "zones": "UTC,America/New_York,Europe/London,Asia/Kolkata,Asia/Tokyo"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-11-03T05:59:59Z",
+          "resolution": "explicit-reference",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2024-11-03T01:59:59-04:00",
+            "date": "2024-11-03",
+            "time": "01:59:59",
+            "weekday": "Sunday",
+            "offsetSeconds": -14400,
+            "offset": "-04:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-11-03T05:59:59+00:00",
+              "date": "2024-11-03",
+              "time": "05:59:59",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Europe/London",
+              "local": "2024-11-03T05:59:59+00:00",
+              "date": "2024-11-03",
+              "time": "05:59:59",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Kolkata",
+              "local": "2024-11-03T11:29:59+05:30",
+              "date": "2024-11-03",
+              "time": "11:29:59",
+              "weekday": "Sunday",
+              "offsetSeconds": 19800,
+              "offset": "+05:30",
+              "dayStatus": "working"
+            },
+            {
+              "zone": "Asia/Tokyo",
+              "local": "2024-11-03T14:59:59+09:00",
+              "date": "2024-11-03",
+              "time": "14:59:59",
+              "weekday": "Sunday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 7
+      }
+    },
+    {
+      "name": "World Clock live explicit tick 2024-11-03T06:00:00Z",
+      "id": "world-clock",
+      "input": "",
+      "parameters": {
+        "mode": "Live",
+        "reference": "2024-11-03T06:00:00Z",
+        "source_zone": "America/New_York",
+        "zones": "UTC,America/New_York,Europe/London,Asia/Kolkata,Asia/Tokyo"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-11-03T06:00:00Z",
+          "resolution": "explicit-reference",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2024-11-03T01:00:00-05:00",
+            "date": "2024-11-03",
+            "time": "01:00:00",
+            "weekday": "Sunday",
+            "offsetSeconds": -18000,
+            "offset": "-05:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-11-03T06:00:00+00:00",
+              "date": "2024-11-03",
+              "time": "06:00:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Europe/London",
+              "local": "2024-11-03T06:00:00+00:00",
+              "date": "2024-11-03",
+              "time": "06:00:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            },
+            {
+              "zone": "Asia/Kolkata",
+              "local": "2024-11-03T11:30:00+05:30",
+              "date": "2024-11-03",
+              "time": "11:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 19800,
+              "offset": "+05:30",
+              "dayStatus": "working"
+            },
+            {
+              "zone": "Asia/Tokyo",
+              "local": "2024-11-03T15:00:00+09:00",
+              "date": "2024-11-03",
+              "time": "15:00:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 32400,
+              "offset": "+09:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 8
+      }
+    },
+    {
+      "name": "America/New_York gap Earlier",
+      "id": "timezone-converter",
+      "input": "2024-03-10T02:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "America/New_York",
+        "zones": "UTC",
+        "disambiguation": "Earlier"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-03-10T06:30:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2024-03-10T01:30:00-05:00",
+            "date": "2024-03-10",
+            "time": "01:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": -18000,
+            "offset": "-05:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-03-10T06:30:00+00:00",
+              "date": "2024-03-10",
+              "time": "06:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 9
+      }
+    },
+    {
+      "name": "America/New_York gap Later",
+      "id": "timezone-converter",
+      "input": "2024-03-10T02:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "America/New_York",
+        "zones": "UTC",
+        "disambiguation": "Later"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-03-10T07:30:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2024-03-10T03:30:00-04:00",
+            "date": "2024-03-10",
+            "time": "03:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": -14400,
+            "offset": "-04:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-03-10T07:30:00+00:00",
+              "date": "2024-03-10",
+              "time": "07:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 10
+      }
+    },
+    {
+      "name": "America/New_York fold Earlier",
+      "id": "timezone-converter",
+      "input": "2024-11-03T01:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "America/New_York",
+        "zones": "UTC",
+        "disambiguation": "Earlier"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-11-03T05:30:00Z",
+          "resolution": "fold",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2024-11-03T01:30:00-04:00",
+            "date": "2024-11-03",
+            "time": "01:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": -14400,
+            "offset": "-04:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-11-03T05:30:00+00:00",
+              "date": "2024-11-03",
+              "time": "05:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 11
+      }
+    },
+    {
+      "name": "America/New_York fold Later",
+      "id": "timezone-converter",
+      "input": "2024-11-03T01:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "America/New_York",
+        "zones": "UTC",
+        "disambiguation": "Later"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-11-03T06:30:00Z",
+          "resolution": "fold",
+          "source": {
+            "zone": "America/New_York",
+            "local": "2024-11-03T01:30:00-05:00",
+            "date": "2024-11-03",
+            "time": "01:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": -18000,
+            "offset": "-05:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-11-03T06:30:00+00:00",
+              "date": "2024-11-03",
+              "time": "06:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 12
+      }
+    },
+    {
+      "name": "Europe/London gap Earlier",
+      "id": "timezone-converter",
+      "input": "2024-03-31T01:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Europe/London",
+        "zones": "UTC",
+        "disambiguation": "Earlier"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-03-31T00:30:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "Europe/London",
+            "local": "2024-03-31T00:30:00+00:00",
+            "date": "2024-03-31",
+            "time": "00:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-03-31T00:30:00+00:00",
+              "date": "2024-03-31",
+              "time": "00:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 13
+      }
+    },
+    {
+      "name": "Europe/London gap Later",
+      "id": "timezone-converter",
+      "input": "2024-03-31T01:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Europe/London",
+        "zones": "UTC",
+        "disambiguation": "Later"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-03-31T01:30:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "Europe/London",
+            "local": "2024-03-31T02:30:00+01:00",
+            "date": "2024-03-31",
+            "time": "02:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 3600,
+            "offset": "+01:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-03-31T01:30:00+00:00",
+              "date": "2024-03-31",
+              "time": "01:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 14
+      }
+    },
+    {
+      "name": "Europe/London fold Earlier",
+      "id": "timezone-converter",
+      "input": "2024-10-27T01:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Europe/London",
+        "zones": "UTC",
+        "disambiguation": "Earlier"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-10-27T00:30:00Z",
+          "resolution": "fold",
+          "source": {
+            "zone": "Europe/London",
+            "local": "2024-10-27T01:30:00+01:00",
+            "date": "2024-10-27",
+            "time": "01:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 3600,
+            "offset": "+01:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-10-27T00:30:00+00:00",
+              "date": "2024-10-27",
+              "time": "00:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 15
+      }
+    },
+    {
+      "name": "Europe/London fold Later",
+      "id": "timezone-converter",
+      "input": "2024-10-27T01:30",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Europe/London",
+        "zones": "UTC",
+        "disambiguation": "Later"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-10-27T01:30:00Z",
+          "resolution": "fold",
+          "source": {
+            "zone": "Europe/London",
+            "local": "2024-10-27T01:30:00+00:00",
+            "date": "2024-10-27",
+            "time": "01:30:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-10-27T01:30:00+00:00",
+              "date": "2024-10-27",
+              "time": "01:30:00",
+              "weekday": "Sunday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 16
+      }
+    },
+    {
+      "name": "Australia/Lord_Howe gap Earlier",
+      "id": "timezone-converter",
+      "input": "2024-10-06T02:15",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Australia/Lord_Howe",
+        "zones": "UTC",
+        "disambiguation": "Earlier"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-10-05T15:15:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "Australia/Lord_Howe",
+            "local": "2024-10-06T01:45:00+10:30",
+            "date": "2024-10-06",
+            "time": "01:45:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 37800,
+            "offset": "+10:30",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-10-05T15:15:00+00:00",
+              "date": "2024-10-05",
+              "time": "15:15:00",
+              "weekday": "Saturday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 17
+      }
+    },
+    {
+      "name": "Australia/Lord_Howe gap Later",
+      "id": "timezone-converter",
+      "input": "2024-10-06T02:15",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Australia/Lord_Howe",
+        "zones": "UTC",
+        "disambiguation": "Later"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-10-05T15:45:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "Australia/Lord_Howe",
+            "local": "2024-10-06T02:45:00+11:00",
+            "date": "2024-10-06",
+            "time": "02:45:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 39600,
+            "offset": "+11:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-10-05T15:45:00+00:00",
+              "date": "2024-10-05",
+              "time": "15:45:00",
+              "weekday": "Saturday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 18
+      }
+    },
+    {
+      "name": "Australia/Lord_Howe fold Earlier",
+      "id": "timezone-converter",
+      "input": "2024-04-07T01:45",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Australia/Lord_Howe",
+        "zones": "UTC",
+        "disambiguation": "Earlier"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-04-06T14:45:00Z",
+          "resolution": "fold",
+          "source": {
+            "zone": "Australia/Lord_Howe",
+            "local": "2024-04-07T01:45:00+11:00",
+            "date": "2024-04-07",
+            "time": "01:45:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 39600,
+            "offset": "+11:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-04-06T14:45:00+00:00",
+              "date": "2024-04-06",
+              "time": "14:45:00",
+              "weekday": "Saturday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 19
+      }
+    },
+    {
+      "name": "Australia/Lord_Howe fold Later",
+      "id": "timezone-converter",
+      "input": "2024-04-07T01:45",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Australia/Lord_Howe",
+        "zones": "UTC",
+        "disambiguation": "Later"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-04-06T15:15:00Z",
+          "resolution": "fold",
+          "source": {
+            "zone": "Australia/Lord_Howe",
+            "local": "2024-04-07T01:45:00+10:30",
+            "date": "2024-04-07",
+            "time": "01:45:00",
+            "weekday": "Sunday",
+            "offsetSeconds": 37800,
+            "offset": "+10:30",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2024-04-06T15:15:00+00:00",
+              "date": "2024-04-06",
+              "time": "15:15:00",
+              "weekday": "Saturday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 20
+      }
+    },
+    {
+      "name": "Pacific/Apia gap Earlier",
+      "id": "timezone-converter",
+      "input": "2011-12-30T12:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Pacific/Apia",
+        "zones": "UTC",
+        "disambiguation": "Earlier"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2011-12-29T22:00:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "Pacific/Apia",
+            "local": "2011-12-29T12:00:00-10:00",
+            "date": "2011-12-29",
+            "time": "12:00:00",
+            "weekday": "Thursday",
+            "offsetSeconds": -36000,
+            "offset": "-10:00",
+            "dayStatus": "working"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2011-12-29T22:00:00+00:00",
+              "date": "2011-12-29",
+              "time": "22:00:00",
+              "weekday": "Thursday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 21
+      }
+    },
+    {
+      "name": "Pacific/Apia gap Later",
+      "id": "timezone-converter",
+      "input": "2011-12-30T12:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "Pacific/Apia",
+        "zones": "UTC",
+        "disambiguation": "Later"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2011-12-30T22:00:00Z",
+          "resolution": "gap",
+          "source": {
+            "zone": "Pacific/Apia",
+            "local": "2011-12-31T12:00:00+14:00",
+            "date": "2011-12-31",
+            "time": "12:00:00",
+            "weekday": "Saturday",
+            "offsetSeconds": 50400,
+            "offset": "+14:00",
+            "dayStatus": "working"
+          },
+          "rows": [
+            {
+              "zone": "UTC",
+              "local": "2011-12-30T22:00:00+00:00",
+              "date": "2011-12-30",
+              "time": "22:00:00",
+              "weekday": "Friday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 22
+      }
+    },
+    {
+      "name": "Hours-of-day status 06:59:59",
+      "id": "timezone-converter",
+      "input": "2024-01-01T06:59:59",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T06:59:59Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T06:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "06:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T06:59:59+00:00",
+              "date": "2024-01-01",
+              "time": "06:59:59",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 23
+      }
+    },
+    {
+      "name": "Hours-of-day status 07:00:00",
+      "id": "timezone-converter",
+      "input": "2024-01-01T07:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T07:00:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T07:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "07:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T07:00:00+00:00",
+              "date": "2024-01-01",
+              "time": "07:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 24
+      }
+    },
+    {
+      "name": "Hours-of-day status 08:59:59",
+      "id": "timezone-converter",
+      "input": "2024-01-01T08:59:59",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T08:59:59Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T08:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "08:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T08:59:59+00:00",
+              "date": "2024-01-01",
+              "time": "08:59:59",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 25
+      }
+    },
+    {
+      "name": "Hours-of-day status 09:00:00",
+      "id": "timezone-converter",
+      "input": "2024-01-01T09:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T09:00:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T09:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "09:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T09:00:00+00:00",
+              "date": "2024-01-01",
+              "time": "09:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 26
+      }
+    },
+    {
+      "name": "Hours-of-day status 17:59:59",
+      "id": "timezone-converter",
+      "input": "2024-01-01T17:59:59",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T17:59:59Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T17:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "17:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "working"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T17:59:59+00:00",
+              "date": "2024-01-01",
+              "time": "17:59:59",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "working"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 27
+      }
+    },
+    {
+      "name": "Hours-of-day status 18:00:00",
+      "id": "timezone-converter",
+      "input": "2024-01-01T18:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T18:00:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T18:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "18:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T18:00:00+00:00",
+              "date": "2024-01-01",
+              "time": "18:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 28
+      }
+    },
+    {
+      "name": "Hours-of-day status 21:59:59",
+      "id": "timezone-converter",
+      "input": "2024-01-01T21:59:59",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T21:59:59Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T21:59:59+00:00",
+            "date": "2024-01-01",
+            "time": "21:59:59",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "off-hours"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T21:59:59+00:00",
+              "date": "2024-01-01",
+              "time": "21:59:59",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "off-hours"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 29
+      }
+    },
+    {
+      "name": "Hours-of-day status 22:00:00",
+      "id": "timezone-converter",
+      "input": "2024-01-01T22:00:00",
+      "parameters": {
+        "mode": "Fixed",
+        "source_zone": "UTC",
+        "zones": "Europe/London",
+        "disambiguation": "Reject"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "utc": "2024-01-01T22:00:00Z",
+          "resolution": "unique",
+          "source": {
+            "zone": "UTC",
+            "local": "2024-01-01T22:00:00+00:00",
+            "date": "2024-01-01",
+            "time": "22:00:00",
+            "weekday": "Monday",
+            "offsetSeconds": 0,
+            "offset": "+00:00",
+            "dayStatus": "night"
+          },
+          "rows": [
+            {
+              "zone": "Europe/London",
+              "local": "2024-01-01T22:00:00+00:00",
+              "date": "2024-01-01",
+              "time": "22:00:00",
+              "weekday": "Monday",
+              "offsetSeconds": 0,
+              "offset": "+00:00",
+              "dayStatus": "night"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 30
+      }
+    },
+    {
+      "name": "Relative threshold 0 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "0",
+          "signedSeconds": "0",
+          "direction": "present",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 0,
+            "phrase": "now"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 31
+      }
+    },
+    {
+      "name": "Relative threshold 1 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:01Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "1000000000",
+          "signedSeconds": "1",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 1,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 1,
+            "phrase": "in 1 second"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 32
+      }
+    },
+    {
+      "name": "Relative threshold -1 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:59Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-1000000000",
+          "signedSeconds": "-1",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 1,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": -1,
+            "phrase": "1 second ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 33
+      }
+    },
+    {
+      "name": "Relative threshold 59 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:59Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "59000000000",
+          "signedSeconds": "59",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 59,
+            "phrase": "in 59 seconds"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 34
+      }
+    },
+    {
+      "name": "Relative threshold -59 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:01Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-59000000000",
+          "signedSeconds": "-59",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": -59,
+            "phrase": "59 seconds ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 35
+      }
+    },
+    {
+      "name": "Relative threshold 60 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T00:01:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "60000000000",
+          "signedSeconds": "60",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 1,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": 1,
+            "phrase": "in 1 minute"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 36
+      }
+    },
+    {
+      "name": "Relative threshold -60 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-60000000000",
+          "signedSeconds": "-60",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 1,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": -1,
+            "phrase": "1 minute ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 37
+      }
+    },
+    {
+      "name": "Relative threshold 89 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T00:01:29Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "89000000000",
+          "signedSeconds": "89",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 1,
+            "seconds": 29,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": 1,
+            "phrase": "in 1 minute"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 38
+      }
+    },
+    {
+      "name": "Relative threshold -89 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T23:58:31Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-89000000000",
+          "signedSeconds": "-89",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 1,
+            "seconds": 29,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": -1,
+            "phrase": "1 minute ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 39
+      }
+    },
+    {
+      "name": "Relative threshold 90 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T00:01:30Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "90000000000",
+          "signedSeconds": "90",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 1,
+            "seconds": 30,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": 2,
+            "phrase": "in 2 minutes"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 40
+      }
+    },
+    {
+      "name": "Relative threshold -90 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T23:58:30Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-90000000000",
+          "signedSeconds": "-90",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 1,
+            "seconds": 30,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": -2,
+            "phrase": "2 minutes ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 41
+      }
+    },
+    {
+      "name": "Relative threshold 3599 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T00:59:59Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "3599000000000",
+          "signedSeconds": "3599",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 59,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": 60,
+            "phrase": "in 60 minutes"
+          },
+          "absoluteTotalHours": "1.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 42
+      }
+    },
+    {
+      "name": "Relative threshold -3599 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T23:00:01Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-3599000000000",
+          "signedSeconds": "-3599",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 59,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "minute",
+            "roundedValue": -60,
+            "phrase": "60 minutes ago"
+          },
+          "absoluteTotalHours": "1.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 43
+      }
+    },
+    {
+      "name": "Relative threshold 3600 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T01:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "3600000000000",
+          "signedSeconds": "3600",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 1,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": 1,
+            "phrase": "in 1 hour"
+          },
+          "absoluteTotalHours": "1.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 44
+      }
+    },
+    {
+      "name": "Relative threshold -3600 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T23:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-3600000000000",
+          "signedSeconds": "-3600",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 1,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": -1,
+            "phrase": "1 hour ago"
+          },
+          "absoluteTotalHours": "1.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 45
+      }
+    },
+    {
+      "name": "Relative threshold 5399 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T01:29:59Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "5399000000000",
+          "signedSeconds": "5399",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 1,
+            "minutes": 29,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": 1,
+            "phrase": "in 1 hour"
+          },
+          "absoluteTotalHours": "1.5"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 46
+      }
+    },
+    {
+      "name": "Relative threshold -5399 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T22:30:01Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-5399000000000",
+          "signedSeconds": "-5399",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 1,
+            "minutes": 29,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": -1,
+            "phrase": "1 hour ago"
+          },
+          "absoluteTotalHours": "1.5"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 47
+      }
+    },
+    {
+      "name": "Relative threshold 5400 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T01:30:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "5400000000000",
+          "signedSeconds": "5400",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 1,
+            "minutes": 30,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": 2,
+            "phrase": "in 2 hours"
+          },
+          "absoluteTotalHours": "1.5"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 48
+      }
+    },
+    {
+      "name": "Relative threshold -5400 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T22:30:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-5400000000000",
+          "signedSeconds": "-5400",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 1,
+            "minutes": 30,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": -2,
+            "phrase": "2 hours ago"
+          },
+          "absoluteTotalHours": "1.5"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 49
+      }
+    },
+    {
+      "name": "Relative threshold 86399 seconds",
+      "id": "relative-time",
+      "input": "2024-01-01T23:59:59Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "86399000000000",
+          "signedSeconds": "86399",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 23,
+            "minutes": 59,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": 24,
+            "phrase": "in 24 hours"
+          },
+          "absoluteTotalHours": "24.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 50
+      }
+    },
+    {
+      "name": "Relative threshold -86399 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T00:00:01Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-86399000000000",
+          "signedSeconds": "-86399",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 23,
+            "minutes": 59,
+            "seconds": 59,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "hour",
+            "roundedValue": -24,
+            "phrase": "24 hours ago"
+          },
+          "absoluteTotalHours": "24.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 51
+      }
+    },
+    {
+      "name": "Relative threshold 86400 seconds",
+      "id": "relative-time",
+      "input": "2024-01-02T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "86400000000000",
+          "signedSeconds": "86400",
+          "direction": "future",
+          "components": {
+            "days": 1,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": 1,
+            "phrase": "tomorrow"
+          },
+          "absoluteTotalHours": "24.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 52
+      }
+    },
+    {
+      "name": "Relative threshold -86400 seconds",
+      "id": "relative-time",
+      "input": "2023-12-31T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-86400000000000",
+          "signedSeconds": "-86400",
+          "direction": "past",
+          "components": {
+            "days": 1,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": -1,
+            "phrase": "yesterday"
+          },
+          "absoluteTotalHours": "24.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 53
+      }
+    },
+    {
+      "name": "Relative threshold 518400 seconds",
+      "id": "relative-time",
+      "input": "2024-01-07T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "518400000000000",
+          "signedSeconds": "518400",
+          "direction": "future",
+          "components": {
+            "days": 6,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": 6,
+            "phrase": "in 6 days"
+          },
+          "absoluteTotalHours": "144.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 54
+      }
+    },
+    {
+      "name": "Relative threshold -518400 seconds",
+      "id": "relative-time",
+      "input": "2023-12-26T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-518400000000000",
+          "signedSeconds": "-518400",
+          "direction": "past",
+          "components": {
+            "days": 6,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": -6,
+            "phrase": "6 days ago"
+          },
+          "absoluteTotalHours": "144.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 55
+      }
+    },
+    {
+      "name": "Relative threshold 604800 seconds",
+      "id": "relative-time",
+      "input": "2024-01-08T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "604800000000000",
+          "signedSeconds": "604800",
+          "direction": "future",
+          "components": {
+            "days": 7,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": 1,
+            "phrase": "next week"
+          },
+          "absoluteTotalHours": "168.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 56
+      }
+    },
+    {
+      "name": "Relative threshold -604800 seconds",
+      "id": "relative-time",
+      "input": "2023-12-25T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-604800000000000",
+          "signedSeconds": "-604800",
+          "direction": "past",
+          "components": {
+            "days": 7,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": -1,
+            "phrase": "last week"
+          },
+          "absoluteTotalHours": "168.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 57
+      }
+    },
+    {
+      "name": "Relative threshold 2505600 seconds",
+      "id": "relative-time",
+      "input": "2024-01-30T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "2505600000000000",
+          "signedSeconds": "2505600",
+          "direction": "future",
+          "components": {
+            "days": 29,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": 4,
+            "phrase": "in 4 weeks"
+          },
+          "absoluteTotalHours": "696.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 58
+      }
+    },
+    {
+      "name": "Relative threshold -2505600 seconds",
+      "id": "relative-time",
+      "input": "2023-12-03T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-2505600000000000",
+          "signedSeconds": "-2505600",
+          "direction": "past",
+          "components": {
+            "days": 29,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": -4,
+            "phrase": "4 weeks ago"
+          },
+          "absoluteTotalHours": "696.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 59
+      }
+    },
+    {
+      "name": "Relative threshold 2592000 seconds",
+      "id": "relative-time",
+      "input": "2024-01-31T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "2592000000000000",
+          "signedSeconds": "2592000",
+          "direction": "future",
+          "components": {
+            "days": 30,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "month",
+            "roundedValue": 1,
+            "phrase": "next month"
+          },
+          "absoluteTotalHours": "720.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 60
+      }
+    },
+    {
+      "name": "Relative threshold -2592000 seconds",
+      "id": "relative-time",
+      "input": "2023-12-02T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-2592000000000000",
+          "signedSeconds": "-2592000",
+          "direction": "past",
+          "components": {
+            "days": 30,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "month",
+            "roundedValue": -1,
+            "phrase": "last month"
+          },
+          "absoluteTotalHours": "720.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 61
+      }
+    },
+    {
+      "name": "Relative threshold 31449600 seconds",
+      "id": "relative-time",
+      "input": "2024-12-30T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "31449600000000000",
+          "signedSeconds": "31449600",
+          "direction": "future",
+          "components": {
+            "days": 364,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "month",
+            "roundedValue": 12,
+            "phrase": "in 12 months"
+          },
+          "absoluteTotalHours": "8736.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 62
+      }
+    },
+    {
+      "name": "Relative threshold -31449600 seconds",
+      "id": "relative-time",
+      "input": "2023-01-02T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-31449600000000000",
+          "signedSeconds": "-31449600",
+          "direction": "past",
+          "components": {
+            "days": 364,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "month",
+            "roundedValue": -12,
+            "phrase": "12 months ago"
+          },
+          "absoluteTotalHours": "8736.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 63
+      }
+    },
+    {
+      "name": "Relative threshold 31536000 seconds",
+      "id": "relative-time",
+      "input": "2024-12-31T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "31536000000000000",
+          "signedSeconds": "31536000",
+          "direction": "future",
+          "components": {
+            "days": 365,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "year",
+            "roundedValue": 1,
+            "phrase": "next year"
+          },
+          "absoluteTotalHours": "8760.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 64
+      }
+    },
+    {
+      "name": "Relative threshold -31536000 seconds",
+      "id": "relative-time",
+      "input": "2023-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-31536000000000000",
+          "signedSeconds": "-31536000",
+          "direction": "past",
+          "components": {
+            "days": 365,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "year",
+            "roundedValue": -1,
+            "phrase": "last year"
+          },
+          "absoluteTotalHours": "8760.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 65
+      }
+    },
+    {
+      "name": "Relative day symmetric half tie 1",
+      "id": "relative-time",
+      "input": "2024-01-02T12:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "129600000000000",
+          "signedSeconds": "129600",
+          "direction": "future",
+          "components": {
+            "days": 1,
+            "hours": 12,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": 2,
+            "phrase": "in 2 days"
+          },
+          "absoluteTotalHours": "36.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 66
+      }
+    },
+    {
+      "name": "Relative day symmetric half tie -1",
+      "id": "relative-time",
+      "input": "2023-12-30T12:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-129600000000000",
+          "signedSeconds": "-129600",
+          "direction": "past",
+          "components": {
+            "days": 1,
+            "hours": 12,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": -2,
+            "phrase": "2 days ago"
+          },
+          "absoluteTotalHours": "36.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 67
+      }
+    },
+    {
+      "name": "Relative week symmetric half tie 1",
+      "id": "relative-time",
+      "input": "2024-01-11T12:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "907200000000000",
+          "signedSeconds": "907200",
+          "direction": "future",
+          "components": {
+            "days": 10,
+            "hours": 12,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": 2,
+            "phrase": "in 2 weeks"
+          },
+          "absoluteTotalHours": "252.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 68
+      }
+    },
+    {
+      "name": "Relative week symmetric half tie -1",
+      "id": "relative-time",
+      "input": "2023-12-21T12:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-907200000000000",
+          "signedSeconds": "-907200",
+          "direction": "past",
+          "components": {
+            "days": 10,
+            "hours": 12,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": -2,
+            "phrase": "2 weeks ago"
+          },
+          "absoluteTotalHours": "252.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 69
+      }
+    },
+    {
+      "name": "Relative month symmetric half tie 1",
+      "id": "relative-time",
+      "input": "2024-02-15T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "3888000000000000",
+          "signedSeconds": "3888000",
+          "direction": "future",
+          "components": {
+            "days": 45,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "month",
+            "roundedValue": 2,
+            "phrase": "in 2 months"
+          },
+          "absoluteTotalHours": "1080.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 70
+      }
+    },
+    {
+      "name": "Relative month symmetric half tie -1",
+      "id": "relative-time",
+      "input": "2023-11-17T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-3888000000000000",
+          "signedSeconds": "-3888000",
+          "direction": "past",
+          "components": {
+            "days": 45,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "month",
+            "roundedValue": -2,
+            "phrase": "2 months ago"
+          },
+          "absoluteTotalHours": "1080.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 71
+      }
+    },
+    {
+      "name": "Relative year symmetric half tie 1",
+      "id": "relative-time",
+      "input": "2025-07-01T12:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "47304000000000000",
+          "signedSeconds": "47304000",
+          "direction": "future",
+          "components": {
+            "days": 547,
+            "hours": 12,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "year",
+            "roundedValue": 2,
+            "phrase": "in 2 years"
+          },
+          "absoluteTotalHours": "13140.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 72
+      }
+    },
+    {
+      "name": "Relative year symmetric half tie -1",
+      "id": "relative-time",
+      "input": "2022-07-02T12:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-47304000000000000",
+          "signedSeconds": "-47304000",
+          "direction": "past",
+          "components": {
+            "days": 547,
+            "hours": 12,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "year",
+            "roundedValue": -2,
+            "phrase": "2 years ago"
+          },
+          "absoluteTotalHours": "13140.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 73
+      }
+    },
+    {
+      "name": "Relative fractional 1 ns",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:00.000000001Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "1",
+          "signedSeconds": "0.000000001",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 1
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 0,
+            "phrase": "now"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 74
+      }
+    },
+    {
+      "name": "Relative fractional -1 ns",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:59.999999999Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-1",
+          "signedSeconds": "-0.000000001",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 1
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 0,
+            "phrase": "now"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 75
+      }
+    },
+    {
+      "name": "Relative fractional 499999999 ns",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:00.499999999Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "499999999",
+          "signedSeconds": "0.499999999",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 499999999
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 0,
+            "phrase": "now"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 76
+      }
+    },
+    {
+      "name": "Relative fractional -499999999 ns",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:59.500000001Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-499999999",
+          "signedSeconds": "-0.499999999",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 499999999
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 0,
+            "phrase": "now"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 77
+      }
+    },
+    {
+      "name": "Relative fractional 500000000 ns",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:00.5Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "500000000",
+          "signedSeconds": "0.5",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 500000000
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 1,
+            "phrase": "in 1 second"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 78
+      }
+    },
+    {
+      "name": "Relative fractional -500000000 ns",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:59.5Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-500000000",
+          "signedSeconds": "-0.5",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 500000000
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": -1,
+            "phrase": "1 second ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 79
+      }
+    },
+    {
+      "name": "Relative fractional 999999999 ns",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:00.999999999Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "999999999",
+          "signedSeconds": "0.999999999",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 999999999
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 1,
+            "phrase": "in 1 second"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 80
+      }
+    },
+    {
+      "name": "Relative fractional -999999999 ns",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:59.000000001Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-999999999",
+          "signedSeconds": "-0.999999999",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 999999999
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": -1,
+            "phrase": "1 second ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 81
+      }
+    },
+    {
+      "name": "Relative fractional 1500000000 ns",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:01.5Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "1500000000",
+          "signedSeconds": "1.5",
+          "direction": "future",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 1,
+            "nanoseconds": 500000000
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": 2,
+            "phrase": "in 2 seconds"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 82
+      }
+    },
+    {
+      "name": "Relative fractional -1500000000 ns",
+      "id": "relative-time",
+      "input": "2023-12-31T23:59:58.5Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-1500000000",
+          "signedSeconds": "-1.5",
+          "direction": "past",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 1,
+            "nanoseconds": 500000000
+          },
+          "relative": {
+            "unit": "second",
+            "roundedValue": -2,
+            "phrase": "2 seconds ago"
+          },
+          "absoluteTotalHours": "0.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 83
+      }
+    },
+    {
+      "name": "Exact duration future",
+      "id": "relative-time",
+      "input": "2024-01-02T02:03:04Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "93784000000000",
+          "signedSeconds": "93784",
+          "direction": "future",
+          "components": {
+            "days": 1,
+            "hours": 2,
+            "minutes": 3,
+            "seconds": 4,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": 1,
+            "phrase": "tomorrow"
+          },
+          "absoluteTotalHours": "26.1"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 84
+      }
+    },
+    {
+      "name": "Exact duration past",
+      "id": "relative-time",
+      "input": "2024-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-02T02:03:04Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "-93784000000000",
+          "signedSeconds": "-93784",
+          "direction": "past",
+          "components": {
+            "days": 1,
+            "hours": 2,
+            "minutes": 3,
+            "seconds": 4,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "day",
+            "roundedValue": -1,
+            "phrase": "yesterday"
+          },
+          "absoluteTotalHours": "26.1"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 85
+      }
+    },
+    {
+      "name": "Leap February is29days, approximate four weeks",
+      "id": "relative-time",
+      "input": "2024-03-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-02-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "2505600000000000",
+          "signedSeconds": "2505600",
+          "direction": "future",
+          "components": {
+            "days": 29,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": 4,
+            "phrase": "in 4 weeks"
+          },
+          "absoluteTotalHours": "696.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 86
+      }
+    },
+    {
+      "name": "Common February is28days, approximate four weeks",
+      "id": "relative-time",
+      "input": "2023-03-01T00:00:00Z",
+      "parameters": {
+        "reference": "2023-02-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "2419200000000000",
+          "signedSeconds": "2419200",
+          "direction": "future",
+          "components": {
+            "days": 28,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": 4,
+            "phrase": "in 4 weeks"
+          },
+          "absoluteTotalHours": "672.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 87
+      }
+    },
+    {
+      "name": "Month-end Jan31toFeb29 is not calendar-month arithmetic",
+      "id": "relative-time",
+      "input": "2024-02-29T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-31T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "2505600000000000",
+          "signedSeconds": "2505600",
+          "direction": "future",
+          "components": {
+            "days": 29,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "week",
+            "roundedValue": 4,
+            "phrase": "in 4 weeks"
+          },
+          "absoluteTotalHours": "696.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 88
+      }
+    },
+    {
+      "name": "Leap calendar year is366elapsed days",
+      "id": "relative-time",
+      "input": "2025-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "signedNanoseconds": "31622400000000000",
+          "signedSeconds": "31622400",
+          "direction": "future",
+          "components": {
+            "days": 366,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "relative": {
+            "unit": "year",
+            "roundedValue": 1,
+            "phrase": "next year"
+          },
+          "absoluteTotalHours": "8784.0"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 89
+      }
+    },
+    {
+      "name": "Countdown zero",
+      "id": "countdown-timer",
+      "input": "2024-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-01T00:00:00Z",
+          "targetLocal": "2024-01-01T00:00:00+00:00",
+          "state": "reached",
+          "signedSeconds": "0",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 0,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 90
+      }
+    },
+    {
+      "name": "Countdown one second future",
+      "id": "countdown-timer",
+      "input": "2024-01-01T00:00:01Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-01T00:00:01Z",
+          "targetLocal": "2024-01-01T00:00:01+00:00",
+          "state": "remaining",
+          "signedSeconds": "1",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 1,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 0,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 91
+      }
+    },
+    {
+      "name": "Countdown one second elapsed",
+      "id": "countdown-timer",
+      "input": "2024-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:01Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-01T00:00:00Z",
+          "targetLocal": "2024-01-01T00:00:00+00:00",
+          "state": "elapsed",
+          "signedSeconds": "-1",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 1,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": null,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 92
+      }
+    },
+    {
+      "name": "Countdown same weekday zero calendar-date count",
+      "id": "countdown-timer",
+      "input": "2024-01-05T17:00:00Z",
+      "parameters": {
+        "reference": "2024-01-05T09:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-05T17:00:00Z",
+          "targetLocal": "2024-01-05T17:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "28800",
+          "components": {
+            "days": 0,
+            "hours": 8,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 0,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 93
+      }
+    },
+    {
+      "name": "Countdown FridaytoMonday counts Friday only",
+      "id": "countdown-timer",
+      "input": "2024-01-08T09:00:00Z",
+      "parameters": {
+        "reference": "2024-01-05T09:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-08T09:00:00Z",
+          "targetLocal": "2024-01-08T09:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "259200",
+          "components": {
+            "days": 3,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 1,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 94
+      }
+    },
+    {
+      "name": "Countdown SaturdaytoMonday countszero",
+      "id": "countdown-timer",
+      "input": "2024-01-08T09:00:00Z",
+      "parameters": {
+        "reference": "2024-01-06T09:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-08T09:00:00Z",
+          "targetLocal": "2024-01-08T09:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "172800",
+          "components": {
+            "days": 2,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 0,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 95
+      }
+    },
+    {
+      "name": "Countdown MondaytoMonday countsfive",
+      "id": "countdown-timer",
+      "input": "2024-01-08T09:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T09:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-08T09:00:00Z",
+          "targetLocal": "2024-01-08T09:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "604800",
+          "components": {
+            "days": 7,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 5,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 96
+      }
+    },
+    {
+      "name": "Countdown leapday",
+      "id": "countdown-timer",
+      "input": "2024-03-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-02-28T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-03-01T00:00:00Z",
+          "targetLocal": "2024-03-01T00:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "172800",
+          "components": {
+            "days": 2,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 2,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 97
+      }
+    },
+    {
+      "name": "Countdown common February",
+      "id": "countdown-timer",
+      "input": "2023-03-01T00:00:00Z",
+      "parameters": {
+        "reference": "2023-02-28T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2023-03-01T00:00:00Z",
+          "targetLocal": "2023-03-01T00:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "86400",
+          "components": {
+            "days": 1,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 1,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 98
+      }
+    },
+    {
+      "name": "Countdown NewYork spring local day23hours",
+      "id": "countdown-timer",
+      "input": "2024-03-11T04:00:00Z",
+      "parameters": {
+        "reference": "2024-03-10T05:00:00Z",
+        "zone": "America/New_York",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-03-11T04:00:00Z",
+          "targetLocal": "2024-03-11T00:00:00-04:00",
+          "state": "remaining",
+          "signedSeconds": "82800",
+          "components": {
+            "days": 0,
+            "hours": 23,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 0,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 99
+      }
+    },
+    {
+      "name": "Countdown NewYork fall local day25hours",
+      "id": "countdown-timer",
+      "input": "2024-11-04T05:00:00Z",
+      "parameters": {
+        "reference": "2024-11-03T04:00:00Z",
+        "zone": "America/New_York",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-11-04T05:00:00Z",
+          "targetLocal": "2024-11-04T00:00:00-05:00",
+          "state": "remaining",
+          "signedSeconds": "90000",
+          "components": {
+            "days": 1,
+            "hours": 1,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 0,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 100
+      }
+    },
+    {
+      "name": "Countdown localdate differsfromUTC",
+      "id": "countdown-timer",
+      "input": "2024-01-07T20:00:00Z",
+      "parameters": {
+        "reference": "2024-01-04T20:00:00Z",
+        "zone": "Asia/Kolkata",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-07T20:00:00Z",
+          "targetLocal": "2024-01-08T01:30:00+05:30",
+          "state": "remaining",
+          "signedSeconds": "259200",
+          "components": {
+            "days": 3,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 1,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 101
+      }
+    },
+    {
+      "name": "Countdown yearly NewYear",
+      "id": "countdown-timer",
+      "input": "2025-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2024-12-31T23:59:59Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2025-01-01T00:00:00Z",
+          "targetLocal": "2025-01-01T00:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "1",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 1,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 1,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 102
+      }
+    },
+    {
+      "name": "Countdown exact fraction",
+      "id": "countdown-timer",
+      "input": "2024-01-01T00:00:01Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00.999999999Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2024-01-01T00:00:01Z",
+          "targetLocal": "2024-01-01T00:00:01+00:00",
+          "state": "remaining",
+          "signedSeconds": "0.000000001",
+          "components": {
+            "days": 0,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 1
+          },
+          "weekdaysRemaining": 0,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 103
+      }
+    },
+    {
+      "name": "Countdown long interval uses bounded calendar arithmetic",
+      "id": "countdown-timer",
+      "input": "2100-01-01T00:00:00Z",
+      "parameters": {
+        "reference": "2000-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "Launch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "Launch",
+          "targetUtc": "2100-01-01T00:00:00Z",
+          "targetLocal": "2100-01-01T00:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "3155760000",
+          "components": {
+            "days": 36525,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 26089,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 104
+      }
+    },
+    {
+      "name": "Countdown label is inert Unicode text",
+      "id": "countdown-timer",
+      "input": "2024-01-02T00:00:00Z",
+      "parameters": {
+        "reference": "2024-01-01T00:00:00Z",
+        "zone": "UTC",
+        "label": "<Launch> 界 & family"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json",
+        "value": {
+          "label": "<Launch> 界 & family",
+          "targetUtc": "2024-01-02T00:00:00Z",
+          "targetLocal": "2024-01-02T00:00:00+00:00",
+          "state": "remaining",
+          "signedSeconds": "86400",
+          "components": {
+            "days": 1,
+            "hours": 0,
+            "minutes": 0,
+            "seconds": 0,
+            "nanoseconds": 0
+          },
+          "weekdaysRemaining": 1,
+          "weekdayPolicy": "target-zone dates [reference date, target date), Monday-Friday; no holidays"
+        }
+      },
+      "frozenSource": {
+        "group": "cases",
+        "index": 105
+      }
+    },
+    {
+      "name": "Stopwatch pause doesnot accrue, resume and chronologicalcopy",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Lap\",\"atMs\":\"1250\"},{\"action\":\"Pause\",\"atMs\":\"2500\"},{\"action\":\"Tick\",\"atMs\":\"9000\"},{\"action\":\"Resume\",\"atMs\":\"10000\"},{\"action\":\"Lap\",\"atMs\":\"11000\"},{\"action\":\"Reset\",\"atMs\":\"12000\"}]",
+      "parameters": {
+        "mode": "Stopwatch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/running": true,
+          "/snapshots/0/elapsedMs": "0",
+          "/snapshots/1/running": true,
+          "/snapshots/1/elapsedMs": "1250",
+          "/snapshots/1/lapsChronological": [
+            {
+              "number": 1,
+              "splitMs": "1250",
+              "cumulativeMs": "1250"
+            }
+          ],
+          "/snapshots/2/running": false,
+          "/snapshots/2/elapsedMs": "2500",
+          "/snapshots/3/running": false,
+          "/snapshots/3/elapsedMs": "2500",
+          "/snapshots/4/running": true,
+          "/snapshots/4/elapsedMs": "2500",
+          "/snapshots/5/running": true,
+          "/snapshots/5/elapsedMs": "3500",
+          "/snapshots/5/lapsChronological": [
+            {
+              "number": 1,
+              "splitMs": "1250",
+              "cumulativeMs": "1250"
+            },
+            {
+              "number": 2,
+              "splitMs": "2250",
+              "cumulativeMs": "3500"
+            }
+          ],
+          "/snapshots/5/displayLapOrder": [
+            2,
+            1
+          ],
+          "/snapshots/5/shortestLapNumbers": [
+            1
+          ],
+          "/snapshots/5/longestLapNumbers": [
+            2
+          ],
+          "/snapshots/5/copyText": "1\t00:00:01.250\t00:00:01.250\n2\t00:00:02.250\t00:00:03.500",
+          "/snapshots/6/running": false,
+          "/snapshots/6/elapsedMs": "0",
+          "/snapshots/6/lapsChronological": [],
+          "/snapshots/6/copyText": "",
+          "/running": false,
+          "/elapsedMs": "0",
+          "/lapsChronological": [],
+          "/copyText": ""
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 0,
+        "expectedSnapshotCount": 7
+      }
+    },
+    {
+      "name": "Equal laps have no artificial best/worst distinction",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"100\"},{\"action\":\"Lap\",\"atMs\":\"1100\"},{\"action\":\"Lap\",\"atMs\":\"2100\"}]",
+      "parameters": {
+        "mode": "Stopwatch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/2/elapsedMs": "2000",
+          "/snapshots/2/shortestLapNumbers": [],
+          "/snapshots/2/longestLapNumbers": [],
+          "/snapshots/2/copyText": "1\t00:00:01.000\t00:00:01.000\n2\t00:00:01.000\t00:00:02.000",
+          "/elapsedMs": "2000",
+          "/shortestLapNumbers": [],
+          "/longestLapNumbers": [],
+          "/copyText": "1\t00:00:01.000\t00:00:01.000\n2\t00:00:01.000\t00:00:02.000"
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 1,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Singlelap hasno fastest/slowest designation",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Lap\",\"atMs\":\"1\"}]",
+      "parameters": {
+        "mode": "Stopwatch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/1/shortestLapNumbers": [],
+          "/snapshots/1/longestLapNumbers": [],
+          "/snapshots/1/copyText": "1\t00:00:00.001\t00:00:00.001",
+          "/shortestLapNumbers": [],
+          "/longestLapNumbers": [],
+          "/copyText": "1\t00:00:00.001\t00:00:00.001"
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 2,
+        "expectedSnapshotCount": 2
+      }
+    },
+    {
+      "name": "Stopwatch hours do not wrap at24",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Pause\",\"atMs\":\"90061001\"}]",
+      "parameters": {
+        "mode": "Stopwatch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/1/elapsedMs": "90061001",
+          "/snapshots/1/display": "25:01:01.001",
+          "/elapsedMs": "90061001",
+          "/display": "25:01:01.001"
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 3,
+        "expectedSnapshotCount": 2
+      }
+    },
+    {
+      "name": "Timer pause/resume and single completion despite repeatedticks",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Pause\",\"atMs\":\"2000\"},{\"action\":\"Tick\",\"atMs\":\"9000\"},{\"action\":\"Resume\",\"atMs\":\"10000\"},{\"action\":\"Tick\",\"atMs\":\"12999\"},{\"action\":\"Tick\",\"atMs\":\"13000\"},{\"action\":\"Tick\",\"atMs\":\"20000\"},{\"action\":\"Reset\",\"atMs\":\"21000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "0",
+        "seconds": "5",
+        "sound": "true"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/running": true,
+          "/snapshots/0/remainingMs": "5000",
+          "/snapshots/0/completed": false,
+          "/snapshots/0/newCompletionCount": 0,
+          "/snapshots/1/running": false,
+          "/snapshots/1/remainingMs": "3000",
+          "/snapshots/1/progress/elapsedMs": "2000",
+          "/snapshots/1/progress/durationMs": "5000",
+          "/snapshots/2/remainingMs": "3000",
+          "/snapshots/2/newCompletionCount": 0,
+          "/snapshots/3/running": true,
+          "/snapshots/3/remainingMs": "3000",
+          "/snapshots/4/remainingMs": "1",
+          "/snapshots/4/completed": false,
+          "/snapshots/5/running": false,
+          "/snapshots/5/remainingMs": "0",
+          "/snapshots/5/completed": true,
+          "/snapshots/5/newCompletionCount": 1,
+          "/snapshots/5/completionCueRequested": true,
+          "/snapshots/6/remainingMs": "0",
+          "/snapshots/6/newCompletionCount": 0,
+          "/snapshots/6/completionCueRequested": false,
+          "/snapshots/7/running": false,
+          "/snapshots/7/remainingMs": "5000",
+          "/snapshots/7/completed": false,
+          "/running": false,
+          "/remainingMs": "5000",
+          "/completed": false
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 4,
+        "expectedSnapshotCount": 8
+      }
+    },
+    {
+      "name": "Zero timer completes exactlyonce atStart",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"1\"},{\"action\":\"Tick\",\"atMs\":\"99999\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "0",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/running": false,
+          "/snapshots/0/remainingMs": "0",
+          "/snapshots/0/completed": true,
+          "/snapshots/0/newCompletionCount": 1,
+          "/snapshots/0/completionCueRequested": false,
+          "/snapshots/0/progress/numerator": 1,
+          "/snapshots/0/progress/denominator": 1,
+          "/snapshots/1/newCompletionCount": 0,
+          "/snapshots/2/newCompletionCount": 0,
+          "/newCompletionCount": 0
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 5,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Delayed timer tickclampszero withoutnegativecells",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"100\"},{\"action\":\"Tick\",\"atMs\":\"1000000\"},{\"action\":\"Tick\",\"atMs\":\"1000001\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "0",
+        "seconds": "1",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/1/remainingMs": "0",
+          "/snapshots/1/completed": true,
+          "/snapshots/1/newCompletionCount": 1,
+          "/snapshots/1/completionCueRequested": false,
+          "/snapshots/2/newCompletionCount": 0,
+          "/newCompletionCount": 0
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 6,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer 1minute preset",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"59999\"},{\"action\":\"Tick\",\"atMs\":\"60000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "1",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "60000",
+          "/snapshots/1/remainingMs": "1",
+          "/snapshots/1/completed": false,
+          "/snapshots/2/remainingMs": "0",
+          "/snapshots/2/completed": true,
+          "/snapshots/2/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 7,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer 3minute preset",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"179999\"},{\"action\":\"Tick\",\"atMs\":\"180000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "3",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "180000",
+          "/snapshots/1/remainingMs": "1",
+          "/snapshots/1/completed": false,
+          "/snapshots/2/remainingMs": "0",
+          "/snapshots/2/completed": true,
+          "/snapshots/2/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 8,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer 5minute preset",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"299999\"},{\"action\":\"Tick\",\"atMs\":\"300000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "5",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "300000",
+          "/snapshots/1/remainingMs": "1",
+          "/snapshots/1/completed": false,
+          "/snapshots/2/remainingMs": "0",
+          "/snapshots/2/completed": true,
+          "/snapshots/2/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 9,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer 10minute preset",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"599999\"},{\"action\":\"Tick\",\"atMs\":\"600000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "10",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "600000",
+          "/snapshots/1/remainingMs": "1",
+          "/snapshots/1/completed": false,
+          "/snapshots/2/remainingMs": "0",
+          "/snapshots/2/completed": true,
+          "/snapshots/2/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 10,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer 15minute preset",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"899999\"},{\"action\":\"Tick\",\"atMs\":\"900000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "15",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "900000",
+          "/snapshots/1/remainingMs": "1",
+          "/snapshots/1/completed": false,
+          "/snapshots/2/remainingMs": "0",
+          "/snapshots/2/completed": true,
+          "/snapshots/2/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 11,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer 30minute preset",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"1799999\"},{\"action\":\"Tick\",\"atMs\":\"1800000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "30",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "1800000",
+          "/snapshots/1/remainingMs": "1",
+          "/snapshots/1/completed": false,
+          "/snapshots/2/remainingMs": "0",
+          "/snapshots/2/completed": true,
+          "/snapshots/2/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 12,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer 60minute preset",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"3599999\"},{\"action\":\"Tick\",\"atMs\":\"3600000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "60",
+        "seconds": "0",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "3600000",
+          "/snapshots/1/remainingMs": "1",
+          "/snapshots/1/completed": false,
+          "/snapshots/2/remainingMs": "0",
+          "/snapshots/2/completed": true,
+          "/snapshots/2/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 13,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Timer maximum independent minuteandsecond fields",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"86459000\"}]",
+      "parameters": {
+        "mode": "Timer",
+        "minutes": "1440",
+        "seconds": "59",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "86459000",
+          "/snapshots/1/remainingMs": "0",
+          "/snapshots/1/completed": true,
+          "/snapshots/1/newCompletionCount": 1,
+          "/remainingMs": "0",
+          "/completed": true,
+          "/newCompletionCount": 1
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 14,
+        "expectedSnapshotCount": 2
+      }
+    },
+    {
+      "name": "Pomodoro fourth focusgets longbreak thenroundfive",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"60000\"},{\"action\":\"Tick\",\"atMs\":\"120000\"},{\"action\":\"Tick\",\"atMs\":\"180000\"},{\"action\":\"Tick\",\"atMs\":\"240000\"},{\"action\":\"Tick\",\"atMs\":\"300000\"},{\"action\":\"Tick\",\"atMs\":\"360000\"},{\"action\":\"Tick\",\"atMs\":\"420000\"},{\"action\":\"Tick\",\"atMs\":\"540000\"},{\"action\":\"Reset\",\"atMs\":\"540001\"}]",
+      "parameters": {
+        "mode": "Pomodoro",
+        "focus_minutes": "1",
+        "short_minutes": "1",
+        "long_minutes": "2",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/phase": "Focus",
+          "/snapshots/0/round": 1,
+          "/snapshots/0/remainingMs": "60000",
+          "/snapshots/1/phase": "Short break",
+          "/snapshots/1/round": 1,
+          "/snapshots/1/remainingMs": "60000",
+          "/snapshots/1/newCompletionCount": 1,
+          "/snapshots/2/phase": "Focus",
+          "/snapshots/2/round": 2,
+          "/snapshots/2/remainingMs": "60000",
+          "/snapshots/2/newCompletionCount": 1,
+          "/snapshots/3/phase": "Short break",
+          "/snapshots/3/round": 2,
+          "/snapshots/4/phase": "Focus",
+          "/snapshots/4/round": 3,
+          "/snapshots/5/phase": "Short break",
+          "/snapshots/5/round": 3,
+          "/snapshots/6/phase": "Focus",
+          "/snapshots/6/round": 4,
+          "/snapshots/7/phase": "Long break",
+          "/snapshots/7/round": 4,
+          "/snapshots/7/remainingMs": "120000",
+          "/snapshots/8/phase": "Focus",
+          "/snapshots/8/round": 5,
+          "/snapshots/8/remainingMs": "60000",
+          "/snapshots/9/running": false,
+          "/snapshots/9/phase": "Focus",
+          "/snapshots/9/round": 1,
+          "/snapshots/9/remainingMs": "60000",
+          "/running": false,
+          "/phase": "Focus",
+          "/round": 1,
+          "/remainingMs": "60000"
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 15,
+        "expectedSnapshotCount": 10
+      }
+    },
+    {
+      "name": "Delayed Pomodoro preservesphaseoverrun, oneaudiblecue",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"545000\"},{\"action\":\"Tick\",\"atMs\":\"545000\"}]",
+      "parameters": {
+        "mode": "Pomodoro",
+        "focus_minutes": "1",
+        "short_minutes": "1",
+        "long_minutes": "2",
+        "sound": "true"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/1/phase": "Focus",
+          "/snapshots/1/round": 5,
+          "/snapshots/1/remainingMs": "55000",
+          "/snapshots/1/newCompletionCount": 8,
+          "/snapshots/1/completionCueRequested": true,
+          "/snapshots/2/phase": "Focus",
+          "/snapshots/2/round": 5,
+          "/snapshots/2/remainingMs": "55000",
+          "/snapshots/2/newCompletionCount": 0,
+          "/snapshots/2/completionCueRequested": false,
+          "/phase": "Focus",
+          "/round": 5,
+          "/remainingMs": "55000",
+          "/newCompletionCount": 0,
+          "/completionCueRequested": false
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 16,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Pomodoro pause freezes remainingphase",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Pause\",\"atMs\":\"30000\"},{\"action\":\"Tick\",\"atMs\":\"90000\"},{\"action\":\"Resume\",\"atMs\":\"100000\"},{\"action\":\"Tick\",\"atMs\":\"130000\"}]",
+      "parameters": {
+        "mode": "Pomodoro",
+        "focus_minutes": "1",
+        "short_minutes": "1",
+        "long_minutes": "2",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/1/running": false,
+          "/snapshots/1/phase": "Focus",
+          "/snapshots/1/round": 1,
+          "/snapshots/1/remainingMs": "30000",
+          "/snapshots/2/remainingMs": "30000",
+          "/snapshots/2/newCompletionCount": 0,
+          "/snapshots/4/running": true,
+          "/snapshots/4/phase": "Short break",
+          "/snapshots/4/round": 1,
+          "/snapshots/4/remainingMs": "60000",
+          "/snapshots/4/newCompletionCount": 1,
+          "/snapshots/4/completionCueRequested": false,
+          "/running": true,
+          "/phase": "Short break",
+          "/round": 1,
+          "/remainingMs": "60000",
+          "/newCompletionCount": 1,
+          "/completionCueRequested": false
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 17,
+        "expectedSnapshotCount": 5
+      }
+    },
+    {
+      "name": "Pomodoro default durations",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"1500000\"}]",
+      "parameters": {
+        "mode": "Pomodoro",
+        "focus_minutes": "25",
+        "short_minutes": "5",
+        "long_minutes": "15",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/phase": "Focus",
+          "/snapshots/0/round": 1,
+          "/snapshots/0/remainingMs": "1500000",
+          "/snapshots/1/phase": "Short break",
+          "/snapshots/1/round": 1,
+          "/snapshots/1/remainingMs": "300000",
+          "/phase": "Short break",
+          "/round": 1,
+          "/remainingMs": "300000"
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 18,
+        "expectedSnapshotCount": 2
+      }
+    },
+    {
+      "name": "Pomodoro maximum settings",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Tick\",\"atMs\":\"10800000\"}]",
+      "parameters": {
+        "mode": "Pomodoro",
+        "focus_minutes": "180",
+        "short_minutes": "60",
+        "long_minutes": "120",
+        "sound": "false"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/0/remainingMs": "10800000",
+          "/snapshots/1/phase": "Short break",
+          "/snapshots/1/remainingMs": "3600000",
+          "/phase": "Short break",
+          "/remainingMs": "3600000"
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 19,
+        "expectedSnapshotCount": 2
+      }
+    },
+    {
+      "name": "Mode switch clearsactive elapsed andlaps afterconfirmedaction",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Lap\",\"atMs\":\"1000\"},{\"action\":\"Switch mode\",\"mode\":\"Timer\",\"confirmed\":true,\"atMs\":\"2000\"}]",
+      "parameters": {
+        "mode": "Stopwatch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/2/mode": "Timer",
+          "/snapshots/2/running": false,
+          "/snapshots/2/lapsChronological": [],
+          "/snapshots/2/remainingMs": "300000",
+          "/mode": "Timer",
+          "/running": false,
+          "/lapsChronological": [],
+          "/remainingMs": "300000"
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 20,
+        "expectedSnapshotCount": 3
+      }
+    },
+    {
+      "name": "Cancelledmode switch preservesrunning stopwatch",
+      "id": "stopwatch",
+      "input": "[{\"action\":\"Start\",\"atMs\":\"0\"},{\"action\":\"Lap\",\"atMs\":\"1000\"},{\"action\":\"Switch mode\",\"mode\":\"Timer\",\"confirmed\":false,\"atMs\":\"2000\"}]",
+      "parameters": {
+        "mode": "Stopwatch"
+      },
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/snapshots/2/mode": "Stopwatch",
+          "/snapshots/2/running": true,
+          "/snapshots/2/elapsedMs": "2000",
+          "/snapshots/2/lapsChronological": [
+            {
+              "number": 1,
+              "splitMs": "1000",
+              "cumulativeMs": "1000"
+            }
+          ],
+          "/mode": "Stopwatch",
+          "/running": true,
+          "/elapsedMs": "2000",
+          "/lapsChronological": [
+            {
+              "number": 1,
+              "splitMs": "1000",
+              "cumulativeMs": "1000"
+            }
+          ]
+        }
+      },
+      "frozenSource": {
+        "group": "stateCases",
+        "index": 21,
+        "expectedSnapshotCount": 3
+      }
+    }
+  ],
+  "invalidCases": []
+}

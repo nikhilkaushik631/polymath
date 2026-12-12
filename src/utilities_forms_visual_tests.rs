@@ -649,7 +649,8 @@ fn geometry_checks_reject_footer_occlusion_and_label_partial_editors() {
 
 /// Run explicitly with --ignored --exact and --test-threads=1. Set a NEW absolute
 /// POLYMATH_FORMS_VISUAL_DIR; optionally comma-separated POLYMATH_FORMS_VISUAL_IDS
-/// (1–128 unique registered IDs). Omit IDs for all 267. Never writes baselines.
+/// (1–128 unique registered IDs). Omit IDs to enumerate all 272; dedicated
+/// workflows are explicitly reported as unexercised. Never writes baselines.
 #[test]
 #[ignore = "Explicit GPU evidence capture; needs fresh output directory and serialized runner"]
 fn rendered_registered_forms_desktop_light_and_narrow_dark() {
@@ -690,7 +691,7 @@ fn rendered_registered_forms_desktop_light_and_narrow_dark() {
         image_bytes: 0,
         previous_image: None,
         manifest: json!({
-            "schema_version":1,"status":"in_progress","registered_ids":267,"selected_ids":ids,
+            "schema_version":1,"status":"in_progress","registered_ids":272,"selected_ids":ids,
             "expected_cases":ids.len()*2,"image_budget_bytes":IMAGE_BUDGET,"total_budget_bytes":RUN_BUDGET,
             "deadline_seconds":TIME_LIMIT.as_secs(),"maximum_views_per_case":MAX_VIEWS,
             "image_storage":"Each anchor is rendered; consecutive retained frames with identical dimensions and every RGBA byte reuse one PNG. Only one prior frame is cached, and secret result pixels are never retained.",
@@ -753,10 +754,19 @@ fn rendered_registered_forms_desktop_light_and_narrow_dark() {
                             | "css-minifier"
                             | "html-formatter"
                             | "html-minifier"
+                            | "yaml-formatter"
+                            | "yaml-json"
+                            | "sql-formatter"
+                            | "sql-minifier"
+                            | "timezone-converter"
+                            | "world-clock"
+                            | "relative-time"
+                            | "countdown-timer"
+                            | "stopwatch"
                     ) {
                         row["status"] = json!("dedicated_workflow_not_exercised");
                         row["reason"] = json!(
-                            "Scanner and Developer workflows have dedicated control/preview tests and captures; generic field-widget inspection does not cover them."
+                            "Scanner, Developer and time workflows require dedicated control/preview tests and captures; generic field-widget inspection does not cover them."
                         );
                         evidence.manifest["cases"][index] = row;
                         evidence.report()?;

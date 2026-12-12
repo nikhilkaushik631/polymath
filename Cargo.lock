@@ -10147,6 +10147,7 @@ dependencies = [
  "gridcraft-ui-egui",
  "iana-time-zone",
  "image",
+ "jiff",
  "lightcraft-codecs",
  "lightcraft-engine",
  "lightcraft-geom",

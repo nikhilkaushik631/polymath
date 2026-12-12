@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-12",
-  "status": "core-component-visual-signed-runtime-passed-native-pending",
+  "status": "core-component-visual-signed-runtime-native-passed-release-pending",
   "scope": "Four registered source tools: yaml-formatter, yaml-json, sql-formatter, sql-minifier. This is staged evidence, not packaged release acceptance.",
   "guide": "docs/STRUCTURED_FORMATTERS.md",
   "contract": "docs/testing/structured-formatters-contract.md",
@@ -104,9 +104,237 @@
       "scope": "Native-theme125% component actions, all13SQL choices, YAML/JSONdraft preservation, staleexport/errorguards, exactUnicodeCopy and narroweditorreveal. No OS input."
     },
     "native": {
-      "status": "pending-current-Mac-availability",
+      "status": "passed-scoped-all-four-routes",
       "harness": "tests/structured_formatters_native.py",
-      "scope": "Prepared guarded Open/Copy/Save/cancel/reopen harness. No YAML/SQL native run claimed; earlier HTML/CSS24checks separate."
+      "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+      "distinctSuccessfulChecks": 24,
+      "completedRoutes": {
+        "yaml-formatter": {
+          "checks": 6,
+          "receipt": "artifacts/yaml-sql-verification/native/run-y3msoh70/report.json",
+          "scope": "All six route checks passed before the later YAML-to-JSON locator failure; overall run remains failed."
+        },
+        "yaml-json": {
+          "checks": 6,
+          "receipt": "artifacts/yaml-sql-verification/native/run-ev77yzg3/report.json",
+          "scope": "Focused rerun passed, including saved JSON reopening and separate JSON-to-YAML expectation."
+        },
+        "sql-formatter": {
+          "checks": 6,
+          "receipt": "artifacts/yaml-sql-verification/native/run-ix_wympt/report.json",
+          "scope": "Focused SQL run passed native import, transformation, copy, cancel, save and reopen checks."
+        },
+        "sql-minifier": {
+          "checks": 6,
+          "receipt": "artifacts/yaml-sql-verification/native/run-ix_wympt/report.json",
+          "scope": "Focused SQL run passed native import, transformation, copy, cancel, save and reopen checks."
+        }
+      },
+      "history": [
+        {
+          "receipt": "artifacts/yaml-sql-verification/native/run-uxqj4yz1/report.json",
+          "receiptSha256": "394e16b08e7890269a8f97caf987cc55358c54352b4fa80943a38226b2354629",
+          "status": "failed",
+          "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+          "attemptedTools": [
+            "yaml-formatter"
+          ],
+          "checks": [],
+          "error": "Ambiguous visible control: Format YAML",
+          "harnessSha256": "436798176d6d81785b08a925a64dd475d15c834d2948237f28f97a9c606db323"
+        },
+        {
+          "receipt": "artifacts/yaml-sql-verification/native/run-y3msoh70/report.json",
+          "receiptSha256": "0e94dc20aa319dfe8c66da034bf56bc8550b932fc58e0019b9c2548c912f89f8",
+          "status": "failed",
+          "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+          "attemptedTools": [
+            "yaml-formatter",
+            "yaml-json"
+          ],
+          "checks": [
+            {
+              "name": "yaml-formatter-open-transform",
+              "status": "passed",
+              "scope": "Real Open of arbitrary-extension UTF-8, followed by the native transformation action"
+            },
+            {
+              "name": "yaml-formatter-exact-copy",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "yaml-formatter-save-cancel",
+              "status": "passed",
+              "scope": "Exposed state retained and native rerun remains exact"
+            },
+            {
+              "name": "yaml-formatter-save-exact-bytes",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "yaml-formatter-open-cancel",
+              "status": "passed",
+              "scope": "Exposed draft/result state retained"
+            },
+            {
+              "name": "yaml-formatter-native-reopen",
+              "status": "passed",
+              "scope": "Saved output reopened through native panel; canonical transform remains exact"
+            },
+            {
+              "name": "yaml-json-open-transform",
+              "status": "passed",
+              "scope": "Real Open of arbitrary-extension UTF-8, followed by the native transformation action"
+            },
+            {
+              "name": "yaml-json-exact-copy",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "yaml-json-save-cancel",
+              "status": "passed",
+              "scope": "Exposed state retained and native rerun remains exact"
+            },
+            {
+              "name": "yaml-json-save-exact-bytes",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "yaml-json-open-cancel",
+              "status": "passed",
+              "scope": "Exposed draft/result state retained"
+            }
+          ],
+          "error": "Ambiguous visible control: Open",
+          "harnessSha256": "ab8bf5a65f4029df66b2330aa464c6b913123abf9dccaa9387221714001bfca4"
+        },
+        {
+          "receipt": "artifacts/yaml-sql-verification/native/run-ev77yzg3/report.json",
+          "receiptSha256": "7cd5ddd66759814966dbe5b414967afeee23dc2eaf846dc52a83e0ebf2fadb5d",
+          "status": "passed",
+          "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+          "attemptedTools": [
+            "yaml-json"
+          ],
+          "checks": [
+            {
+              "name": "yaml-json-open-transform",
+              "status": "passed",
+              "scope": "Real Open of arbitrary-extension UTF-8, followed by the native transformation action"
+            },
+            {
+              "name": "yaml-json-exact-copy",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "yaml-json-save-cancel",
+              "status": "passed",
+              "scope": "Exposed state retained and native rerun remains exact"
+            },
+            {
+              "name": "yaml-json-save-exact-bytes",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "yaml-json-open-cancel",
+              "status": "passed",
+              "scope": "Exposed draft/result state retained"
+            },
+            {
+              "name": "yaml-json-native-reopen",
+              "status": "passed",
+              "scope": "Saved JSON opened through native panel then converted to separately expected YAML"
+            }
+          ],
+          "error": null,
+          "harnessSha256": "cc559f0a3b95bca76f14e53a32cf251a4c7657e82d5a71d0fddba0e476cae810"
+        },
+        {
+          "receipt": "artifacts/yaml-sql-verification/native/run-ix_wympt/report.json",
+          "receiptSha256": "60d1cbd8f678689dd294badb25e61d5f9105d3a9fe05d94d5fdd0f876e6bc8e1",
+          "status": "passed",
+          "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+          "attemptedTools": [
+            "sql-formatter",
+            "sql-minifier"
+          ],
+          "checks": [
+            {
+              "name": "sql-formatter-open-transform",
+              "status": "passed",
+              "scope": "Real Open of arbitrary-extension UTF-8, followed by the native transformation action"
+            },
+            {
+              "name": "sql-formatter-exact-copy",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "sql-formatter-save-cancel",
+              "status": "passed",
+              "scope": "Exposed state retained and native rerun remains exact"
+            },
+            {
+              "name": "sql-formatter-save-exact-bytes",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "sql-formatter-open-cancel",
+              "status": "passed",
+              "scope": "Exposed draft/result state retained"
+            },
+            {
+              "name": "sql-formatter-native-reopen",
+              "status": "passed",
+              "scope": "Saved output reopened through native panel; canonical transform remains exact"
+            },
+            {
+              "name": "sql-minifier-open-transform",
+              "status": "passed",
+              "scope": "Real Open of arbitrary-extension UTF-8, followed by the native transformation action"
+            },
+            {
+              "name": "sql-minifier-exact-copy",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "sql-minifier-save-cancel",
+              "status": "passed",
+              "scope": "Exposed state retained and native rerun remains exact"
+            },
+            {
+              "name": "sql-minifier-save-exact-bytes",
+              "status": "passed",
+              "scope": null
+            },
+            {
+              "name": "sql-minifier-open-cancel",
+              "status": "passed",
+              "scope": "Exposed draft/result state retained"
+            },
+            {
+              "name": "sql-minifier-native-reopen",
+              "status": "passed",
+              "scope": "Saved output reopened through native panel; canonical transform remains exact"
+            }
+          ],
+          "harnessSha256": "cc559f0a3b95bca76f14e53a32cf251a4c7657e82d5a71d0fddba0e476cae810"
+        }
+      ],
+      "pendingRoutes": [],
+      "scope": "Real native Open, transform, exact synthetic Copy with clipboard restoration, Save cancel, exact saved bytes, Open cancel and native reopen. Initial options were API seeded; this does not claim native editing of all options. Installed app/DMG acceptance unchanged.",
+      "harnessCorrections": [
+        "Disambiguate transformation button from operation combo using the complete stable Open / Clear source / action toolbar row.",
+        "Disambiguate toolbar Open from editor placeholder through the same verified row; route-scoped reruns avoid repeating completed checks."
+      ]
     },
     "packagedCandidate": {
       "status": "signed-development-candidate",

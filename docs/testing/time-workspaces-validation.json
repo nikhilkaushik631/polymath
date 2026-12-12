@@ -1,0 +1,1370 @@
+{
+  "schemaVersion": 1,
+  "status": "core-host-visual-signed-runtime-and-native-passed-release-pending",
+  "updated": "2026-12-12",
+  "counts": {
+    "sourceRegisteredUtilities": 272,
+    "previousSignedCandidateUtilities": 267,
+    "newTimeRoutes": 5,
+    "derivedRuntimePositives": 128,
+    "exactComputationCases": 106,
+    "lifecycleTraces": 22,
+    "traceCheckpoints": 79,
+    "traceLeafAssertions": 254,
+    "rawRejections": 57,
+    "initializationCases": 7,
+    "acceptedBaseline": 202,
+    "frozenInventory": 548
+  },
+  "signedCandidateBoundary": {
+    "status": "signed272-tool-development-candidate-runtime-and-native-passed",
+    "receipt": {
+      "path": "artifacts/time-workspaces-verification/signed-candidate.json",
+      "sha256": "cdf5119bd98a18ed20b7940a560d65870aa1af8fa09e0953f1366f333f613a61"
+    },
+    "binarySha256": "18a5bd85a35deaf9d10d8118cec66e6fa03430e0807fae6d14570eabf8a72768",
+    "version": "0.9.3",
+    "build": "71",
+    "timeRoutesSignedRuntime": "passed",
+    "deliveredDmg": "unchanged"
+  },
+  "fixtures": {
+    "raw": {
+      "path": "docs/testing/time-workspaces-fixtures.json",
+      "sha256": "f25776e22107011da93cfa0b7fbd774e51765f6a620352fe11a32708c2fa58ea"
+    },
+    "derived": {
+      "path": "docs/testing/utilities-time-tools.json",
+      "sha256": "02e358e17afa00c0a34d7303606fd7f1f5493fb596a0b48996bceb6706388054"
+    },
+    "provenance": {
+      "path": "docs/testing/time-workspaces-provenance.json",
+      "sha256": "680b16518f046dd1b454b42d21e778442c5f9db08be27f55028b0793a4ee960f"
+    },
+    "originalNumericalExpectationsChanged": false,
+    "projectionCorrection": {
+      "reason": "The frozen timing subset matcher recurses into objects but compares arrays/scalars exactly. The first transport incorrectly stored partial progress objects as complete JSON-pointer values. Integrated public case110 exposed this schema mismatch, not a numerical implementation failure.",
+      "oldCatalogueSHA256": "972a0406855207d86f3c1867f552e631e136bc300dbe932b4c0851ee7b8d5516",
+      "newCatalogueSHA256": "02e358e17afa00c0a34d7303606fd7f1f5493fb596a0b48996bceb6706388054",
+      "unchangedOriginalSHA256": "f25776e22107011da93cfa0b7fbd774e51765f6a620352fe11a32708c2fa58ea",
+      "previousTopLevelFieldAssertions": 252,
+      "recursiveLeafAssertions": 254,
+      "preservedCheckpoints": 79,
+      "changedCases": [
+        {
+          "index": 110,
+          "name": "Timer pause/resume and single completion despite repeatedticks",
+          "oldPointers": 27,
+          "newPointers": 28
+        },
+        {
+          "index": 111,
+          "name": "Zero timer completes exactlyonce atStart",
+          "oldPointers": 9,
+          "newPointers": 10
+        }
+      ],
+      "proof": "Every old field value was structurally flattened, then compared to the new field map; all original scalar and exact-array expectations remain unchanged."
+    }
+  },
+  "integratedCore": {
+    "firstCombinedGate": {
+      "path": "artifacts/time-workspaces-verification/core-first.json",
+      "sha256": "e3e50c06359d252b9bf855ce3c207c760982d827c83773082e9455dbc418f6ac",
+      "status": "failed",
+      "exitCode": 101,
+      "seconds": 29.06,
+      "log": {
+        "path": "artifacts/time-workspaces-verification/core-first.log",
+        "sha256": "010dadf3730ad28abd173a50889ac0afa288f017e976f8c999c04e546aca1fe9"
+      },
+      "overallStatus": "failed-historical-preserved",
+      "passedParts": {
+        "unitTests": 344,
+        "registryCoverageTests": 1,
+        "everydayHelperTests": 2,
+        "structuredFormatterTests": 4,
+        "timeIntegrationTests": 3
+      },
+      "failedPart": "One time public-dispatch test treated nested partial progress checkpoints as exact complete objects. Production values and raw goldens were correct."
+    },
+    "correctedFocusedGate": {
+      "path": "artifacts/time-workspaces-verification/core-projection-corrected.json",
+      "sha256": "c32d1e1610a027028edfc7ba31bcd6823f7a749834fa7a8954a467cfdb173816",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 4.62,
+      "log": {
+        "path": "artifacts/time-workspaces-verification/core-projection-corrected.log",
+        "sha256": "866fec5f70ebe732fe3dd1a497a6ae75f4a4b6e3c619519c9e073bedb33b0a69"
+      },
+      "testsPassed": 4,
+      "testsFailed": 0,
+      "coverage": [
+        "128 common API cases",
+        "57 raw rejection classes",
+        "7 initialization defaults",
+        "Frozen original SHA and structural expected-value projection",
+        "Actual trace snapshot array lengths"
+      ]
+    },
+    "productionMetadata": {
+      "path": "artifacts/time-workspaces-verification/production-metadata.json",
+      "sha256": "1b2853af8602f9a83f2ba319b954f374c7e626983373b20e4bda543c33c75788",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.54
+    },
+    "scope": "Pure registered local-tools APIs; not final app host integration, signed runtime, OS file panels or audible playback."
+  },
+  "isolatedPrototype": {
+    "initialUnitGate": {
+      "path": "artifacts/yaml-sql-prototype-verification/time-prototype-unit.json",
+      "sha256": "4692b831f29ef9cb61b1b3cbb8d4e969b84a7d1e64cc9fbaecd1546253fac6d4",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 11.24,
+      "testsPassed": 16
+    },
+    "computationAndClockProbe": {
+      "path": "artifacts/yaml-sql-prototype-verification/time-prototype-fixtures.json",
+      "sha256": "8c80287eec7f7d56d98443a49004c610d3e8b983211ac1f1e00f72763f70e34d",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 1.56,
+      "log": {
+        "path": "artifacts/yaml-sql-prototype-verification/time-prototype-fixtures.log",
+        "sha256": "74014fc4d35b79d40dbd27cd4591353334afb9d7af757d1ba9efe3c7c2ca454e"
+      },
+      "computations": 106,
+      "initializations": 4,
+      "rejections": 38,
+      "failed": 0,
+      "clock": {
+        "api": "macOS CLOCK_MONOTONIC",
+        "samples": 256,
+        "sampledSpanNs": "40000",
+        "equalAdjacentSamples": 215,
+        "physicalSleepTested": false,
+        "scope": "Safe adapter linkage and normalized nondecreasing samples only; documented OS semantics do not establish physical wake behavior."
+      }
+    },
+    "correctedComponentGate": {
+      "path": "artifacts/yaml-sql-prototype-verification/time-ui-corrected.json",
+      "sha256": "e30a6467ebb1f06afbb203d3fd0d99688033e91ba3dbaf08ea5a77e0beeef565",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 7.67,
+      "testsPassed": 27,
+      "testsIgnored": 1
+    },
+    "combinedUiAudioGate": {
+      "path": "artifacts/yaml-sql-prototype-verification/time-ui-audio-combined.json",
+      "sha256": "108899cba5cb2ef137e894cb7ecf6d4cb9011be45294e3fbde68d38fbc1cfd30",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 22.45,
+      "log": {
+        "path": "artifacts/yaml-sql-prototype-verification/time-ui-audio-combined.log",
+        "sha256": "ef6b4aa5f671d9de3e70b56ff6c6b554522dad2eae88a92b9ccb58b5be8f8c22"
+      },
+      "testsPassed": 33,
+      "testsIgnored": 1,
+      "actualAudioPlayback": false,
+      "scope": "Synthetic lifecycle, host, UI and fake audio/drain math tests; native-audio feature compile does not play a cue."
+    }
+  },
+  "prototypeVisual": {
+    "capture": {
+      "path": "artifacts/yaml-sql-prototype-verification/time-visual-corrected.json",
+      "sha256": "972dc297ba232940891bab171dab31aa385038531aed1fc3a4b8639d9a3961d1",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 20.4
+    },
+    "manifest": {
+      "path": "artifacts/next-time-tools/visual-corrected/manifest.json",
+      "sha256": "89a30947d3f6a99f1166678a9b5e886f2108cd1d64abfec7e2115343a11f1b53"
+    },
+    "primaryCaptures": 48,
+    "diagnosticCaptures": 8,
+    "scale": 1.25,
+    "profiles": [
+      "desktop-light",
+      "desktop-dark",
+      "narrow-light",
+      "narrow-dark"
+    ],
+    "reviews": [
+      {
+        "path": "artifacts/next-time-tools/visual-corrected/desktop-light-review.json",
+        "sha256": "722755825be03dbefed8aac3beb8c021846e43c2c96e3a8f4d47e01042848e92"
+      },
+      {
+        "path": "artifacts/next-time-tools/visual-corrected/desktop-dark-review.json",
+        "sha256": "fc4d08f6525c1da18bc431b9c9d9ce85f5f87c3121d7fffd5766e3218fb12e0b"
+      },
+      {
+        "path": "artifacts/next-time-tools/visual-corrected/narrow-light-review.json",
+        "sha256": "45be5d576d34a91b29c5b9230bfcd87d7087d43bee72ea67298a99dfc100a8a3"
+      },
+      {
+        "path": "artifacts/next-time-tools/visual-corrected/narrow-dark-review.json",
+        "sha256": "c4724be5a845ae6ed7c1c4892c50b9121941ba2b13b5cb4684294017eb1d5ec5"
+      }
+    ],
+    "status": "scoped-static-review-passed",
+    "scope": "Isolated component captures with Inter fonts and explicit prototype palette. Changed images individually reviewed; exact-hash unchanged reviews reused. Production shell/theme and native input remain separate.",
+    "findingsResolved": [
+      "Live reference no longer described as a DST resolution",
+      "Readable duration summaries instead of disabled explanatory prose",
+      "Comparison scrolling guidance/complete narrow rows",
+      "Distinct invalid-date heading and idle numeric outlines"
+    ],
+    "diagnosticCorrection": "An earlier inline-image interpretation suggested missing clock digits. Exact byte/pixel comparisons and independent OCR established complete clock strings; no renderer defect was demonstrated.",
+    "diagnosticEvidence": {
+      "path": "artifacts/next-time-tools/visual-corrected/clock-pixel-ocr-diagnostic.json",
+      "sha256": "72e9098fb47d9ff6d64eb292d4fcd7fa024e1e175ef904cd61b60c5d156c089d"
+    }
+  },
+  "audioReview": {
+    "receipt": {
+      "path": "artifacts/next-time-tools/audio-cue-review.json",
+      "sha256": "3d2af4da6d652ecdb901535662b7192d5c377b434101699decc9825b2d82ec54"
+    },
+    "resolvedSourceIssues": [
+      "Durable generation watermark survives status consumption and rejects older worker publications",
+      "Finite sample generation waits for predicted tail delivery before stream completion"
+    ],
+    "limits": [
+      "Predicted CPAL/CoreAudio timestamps are not proof of audible output.",
+      "One-second cooperative polling bound excludes potentially blocking device/factory/start/stop calls.",
+      "Mute is polled; no instantaneous hardware-silence guarantee."
+    ],
+    "nativePlayback": "not-run"
+  },
+  "pending": [
+    "Integrated host application compilation and focused host UI tests",
+    "Production-theme and application-shell rendered review",
+    "Five-route native Copy/Save/keyboard/navigation checks",
+    "Signed candidate containing272 source tools and exact-binary runtime verification",
+    "Physical sleep/wake and user-scheduled audible completion observation",
+    "Release DMG/package acceptance; Android platform adapters remain separate"
+  ],
+  "historicalFailures": [
+    {
+      "stage": {
+        "path": "artifacts/yaml-sql-prototype-verification/time-prototype-lock.json",
+        "sha256": "f6b767b513ca17ca29ec92cc15d30ad8451ff49929769fe2124f7f5a018da937",
+        "status": "failed",
+        "exitCode": 101,
+        "seconds": 0.53
+      },
+      "scope": "Initial isolated offline lock generation failed; later metadata/lock-seed workflow supplied dependencies."
+    },
+    {
+      "stage": {
+        "path": "artifacts/yaml-sql-prototype-verification/time-ui-metadata.json",
+        "sha256": "42330113da517c8e28faaa3b354b2b1e4765466c2b97354c79d79dc6ad20bf54",
+        "status": "failed",
+        "exitCode": 101,
+        "seconds": 0.53
+      },
+      "scope": "Initial isolated UI metadata resolution failed; corrected metadata subsequently passed."
+    },
+    {
+      "stage": {
+        "path": "artifacts/time-workspaces-verification/core-first.json",
+        "sha256": "e3e50c06359d252b9bf855ce3c207c760982d827c83773082e9455dbc418f6ac"
+      },
+      "scope": "Preserved partial-object fixture projection failure; corrected four-test rerun passed."
+    }
+  ],
+  "evidenceLimits": [
+    "No native time-workspace GUI, clipboard, Save panel, actual audio or physical sleep test is claimed.",
+    "A separate active YAML native test is not evidence for time tools.",
+    "Registered source count272 is distinct from signed development candidate267 and accepted202/548 baseline.",
+    "Prior prototype validation.json remains a historical receipt; its267-source/pending-fixes wording is superseded by this record, not silently rewritten."
+  ],
+  "initialAppIntegration": {
+    "status": "scoped-passes-before-invalid-target-correction",
+    "quick": {
+      "path": "artifacts/time-workspaces-verification/host-quick.json",
+      "sha256": "584b707524f440fab55344da2f6c8fa835f807acdb7081f520a0e1bd5f6061e0"
+    },
+    "hostControls": {
+      "passed": 3,
+      "ignoredCapture": 1,
+      "receipt": {
+        "path": "artifacts/time-workspaces-verification/host-time-first.json",
+        "sha256": "a08acb9e807251ea7a6f14c2543c6c99ae2dd2bc08b1031620723f30629b3262"
+      }
+    },
+    "components": {
+      "passed": 13,
+      "receipt": {
+        "path": "artifacts/time-workspaces-verification/host-time-components.json",
+        "sha256": "0a30281309425bd2eff970878f92e602386630956cea83530f5990cbec399fa3"
+      }
+    },
+    "sharedRegressions": {
+      "passed": 16,
+      "receipt": {
+        "path": "artifacts/time-workspaces-verification/shared-regression-results.json",
+        "sha256": "14ffe7688be5bccfde1df5cdd96da765306cdae21dbc3964f9f6bb00dbaf9e18"
+      }
+    },
+    "followup": "Review found invalid external target could retain default exact_target. Source correction and native-field recovery regression added; corrected executable checks and themed captures pending.",
+    "nativeOsInput": "not-run-for-time-tools",
+    "allRegisteredForms": {
+      "registryCount": 272,
+      "profiles": [
+        "desktop-light",
+        "narrow-dark"
+      ],
+      "testsPassed": 4,
+      "ignoredCapture": 1,
+      "receipt": {
+        "path": "artifacts/time-workspaces-verification/host-all-forms.json",
+        "sha256": "023224c8f1728a40049e7dab3ab5407a43ace3d5b318ba189b7ead1560269ce6"
+      },
+      "scope": "Each registered form executes its real action and checks result controls; time workspaces use deterministic clock and native-form controls. No OS input or visual approval. Before final invalid-target correction."
+    },
+    "correctedBuildAttempt": {
+      "status": "stopped-by-storage-reserve-no-corrected-test-result",
+      "receipt": {
+        "path": "artifacts/time-workspaces-verification/host-time-corrected.json",
+        "sha256": "03e0d3f3108e47c23a0965f3e9f145726bdeebe70649379f12b62afe6aebde6d"
+      },
+      "followup": "Completed older test executable retired with hash receipt; host-only linker now drops debug/local symbols during linking. A new bounded build is running; no success inferred."
+    }
+  },
+  "finalHostVerification": {
+    "focusedHost": {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities::ui_tests::time_workspaces_host::",
+        "--",
+        "--test-threads=1"
+      ],
+      "reserveBytes": 3221225472,
+      "freeBeforeBytes": 7420329984,
+      "status": "passed",
+      "minimumFreeBytes": 5631660032,
+      "exitCode": 0,
+      "seconds": 110.91,
+      "freeAfterBytes": 9311080448,
+      "path": "artifacts/time-workspaces-verification/host-time-final.json",
+      "sha256": "84cd8a67cd1ed0abd0dd54341367b30b870e40002ea2e917ea13d2ae6f5ebd59",
+      "log": {
+        "path": "artifacts/time-workspaces-verification/host-time-final.log",
+        "sha256": "41e07f1e8a30f0bff5d9d1842ab54971a7e53c4227edd04a2ef9e3a91885f6cc"
+      }
+    },
+    "components": {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-3d536e8c7ef9247d",
+        "utilities::time_tools::",
+        "--test-threads=1"
+      ],
+      "reserveBytes": 3221225472,
+      "freeBeforeBytes": 9309364224,
+      "status": "passed",
+      "minimumFreeBytes": 9309356032,
+      "exitCode": 0,
+      "seconds": 0.54,
+      "freeAfterBytes": 9309327360,
+      "path": "artifacts/time-workspaces-verification/host-components-final.json",
+      "sha256": "7a2718af70cef4048d94d8f5c2694dfdce0d1b3fc7cf13ad87926b250c7eab2e",
+      "log": {
+        "path": "artifacts/time-workspaces-verification/host-components-final.log",
+        "sha256": "15f8092eaf5003e61abc1a9fa24f1d71954d50ed92fd651b2f53418eb9ba406d"
+      }
+    },
+    "hostTestsPassed": 4,
+    "componentTestsPassed": 13,
+    "historicalAssertionFailure": {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "utilities::ui_tests::time_workspaces_host::",
+        "--",
+        "--test-threads=1"
+      ],
+      "reserveBytes": 3221225472,
+      "freeBeforeBytes": 7701848064,
+      "status": "failed",
+      "minimumFreeBytes": 6851436544,
+      "exitCode": 101,
+      "seconds": 104.84,
+      "freeAfterBytes": 7646265344,
+      "path": "artifacts/time-workspaces-verification/host-time-low-storage.json",
+      "sha256": "9697089d21690bd95cef4e40e24300fc2304ca5f88e41b09dc030cea2bde956e",
+      "log": {
+        "path": "artifacts/time-workspaces-verification/host-time-low-storage.log",
+        "sha256": "b3e497e1cc611e0ff1756d4dd42b97b62903b4d32a02ad2a71f4d1c2d3c1de78"
+      }
+    },
+    "historicalAssertionExplanation": "One newly added regression expected in 1 day, contradicting the original frozen numeric:auto contract tomorrow. Only that test assertion/native expectation changed; no original fixtures or production phrasing changed.",
+    "corrections": [
+      "Invalid external target leaves editable fields without silently using a default result; tested correction through actual fields.",
+      "Wrapped explanations and headings use explicit left alignment.",
+      "Reset text conditionally describes a running clock."
+    ],
+    "quick": {
+      "command": [
+        "./packaging/verify.sh",
+        "quick"
+      ],
+      "reserveBytes": 3221225472,
+      "freeBeforeBytes": 9304821760,
+      "status": "passed",
+      "minimumFreeBytes": 8620302336,
+      "exitCode": 0,
+      "seconds": 58.15,
+      "freeAfterBytes": 9140576256,
+      "path": "artifacts/time-workspaces-verification/host-quick-final.json",
+      "sha256": "3e067d5e6faae38448324e63634eda4894686f5e46e5534c53b07a3755ee94e9"
+    },
+    "render": {
+      "command": [
+        "../../reader/target/debug/deps/polymath_app-3d536e8c7ef9247d",
+        "utilities::ui_tests::time_workspaces_host::time_capture_workspaces_controls_and_errors",
+        "--exact",
+        "--ignored",
+        "--test-threads=1"
+      ],
+      "reserveBytes": 3221225472,
+      "freeBeforeBytes": 9308078080,
+      "status": "passed",
+      "minimumFreeBytes": 8545415168,
+      "exitCode": 0,
+      "seconds": 46.94,
+      "freeAfterBytes": 9264414720,
+      "path": "artifacts/time-workspaces-verification/host-visual-final.json",
+      "sha256": "b728f898a356797ed67b0d3a0d5804a5f192c0c9acb78ebafb8ba786e99148ed"
+    },
+    "testBinarySha256": "f1950625dd10cc8328c5701c78342565c23a9e043dfeaa57d9a2f5a54b0a1c4c",
+    "productionCaptures": 48,
+    "visualReview": {
+      "status": "passed",
+      "captures": 48,
+      "reviews": [
+        {
+          "path": "artifacts/time-workspaces-verification/visual-final/review-desktop-profiles.json",
+          "sha256": "dd22172c12ab3d63d953110b65f0370cb8a9cfbfd831eb810816c309ea7f7c78",
+          "review": {
+            "schemaVersion": 1,
+            "status": "passed-visible-scope",
+            "profiles": [
+              "desktop-dark125%",
+              "desktop-light125%"
+            ],
+            "imagesReviewed": 24,
+            "changedImagesIndividuallyOpened": 10,
+            "exactHashPriorReviewsInherited": 14,
+            "images": [
+              {
+                "file": "desktop-dark-converter-initial.png",
+                "sha256": "d285ebeaf46b8aafb57576086baf7d815d4c3e69e73388af9ab1e407689a1e9b",
+                "bytes": 178320,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "cd2f5b4702f96243fe1001f9a288b58ada82e1ee5a14c25325b69bbc791b9797",
+                "notes": [
+                  "Initial guidance now left-aligned with regular word spacing. Input/action outlines and two-column placement remain clear; no new clipping."
+                ]
+              },
+              {
+                "file": "desktop-dark-converter-result.png",
+                "sha256": "2d40b1fcc7f361bd875eeaf700075b0e036adc918f9aafee1b15ead541ba8bc2",
+                "bytes": 227343,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-dark-converter-result.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-dark.json",
+                "previousReviewSha256": "fb635867a2aca585dd7607d4ec2e9d40b518c8111379ac7cc3c560d450bb77ac",
+                "notes": [
+                  "Same moment header and UTC/New York clocks readable; source controls stay visible. Copy UTC ISO and Save comparison remain visible beneath bounded result list.",
+                  "Third row is partially clipped at scroll viewport; explicit five-zones/scroll instruction and vertical scrollbar indicate more content. Actual scrolling not tested by screenshot."
+                ]
+              },
+              {
+                "file": "desktop-dark-countdown-result.png",
+                "sha256": "f13f13fa829c8262ed6d6a779abc95a42f43972309e6ee121090a07d7a41e5f0",
+                "bytes": 172122,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "f254ce256163d2496659df91b342c279ce37d58e415399b3831a3e1dbb6f4ac8",
+                "notes": [
+                  "Weekday explanation now wraps left-aligned with regular spacing. Target/count/copy/save and primary input action remain visible."
+                ]
+              },
+              {
+                "file": "desktop-dark-pomodoro-running.png",
+                "sha256": "6491f70119eae5be56dc8c76e2adaaef8cdc7a61e6f251b5f6ba167ce6bc9450",
+                "bytes": 162167,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-dark-pomodoro-running.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-dark.json",
+                "previousReviewSha256": "fb635867a2aca585dd7607d4ec2e9d40b518c8111379ac7cc3c560d450bb77ac",
+                "notes": [
+                  "Focus/Round1 and remaining time legible; Pause/Reset, duration summary, fourth-round long-break explanation and Change settings visible.",
+                  "Sound checkbox readable and naturally sized; progress indication has visible percentage and fill."
+                ]
+              },
+              {
+                "file": "desktop-dark-relative-error.png",
+                "sha256": "e115014102f7655b6254fd61649fce41d5c4ba94e1c347f7137e8e328af7e864",
+                "bytes": 147523,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "cecf86f61c5fa57e509fe7aa1cd53c750b3fc928034bac3dc585dd502bc8af94",
+                "notes": [
+                  "Invalid date diagnostic now uses natural word spacing and left-aligned wrap. Input retained and stale export actions absent; red heading remains readable."
+                ]
+              },
+              {
+                "file": "desktop-dark-relative-result.png",
+                "sha256": "12b5d92a72eb23c88c9fb13c80e3e0529eee26700abacf1963d84e175df1c9b3",
+                "bytes": 169581,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "31e93734e178703497316505d3ff896b2a5b2e8b0c8f4f3f76fd4dd04c5f156a",
+                "notes": [
+                  "Wrapped duration/wording explanation is left-aligned without stretched gaps; numeric/result actions remain readable."
+                ]
+              },
+              {
+                "file": "desktop-dark-reset-confirmation.png",
+                "sha256": "d6f680334a51517a273e4b85ebd22db430edb7720a1782b643ee8db23f5e0d89",
+                "bytes": 188990,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "238df2986b3e90cb4c675e7236d14e632a3d838c473fd3fb6884a3f0b857bc87",
+                "notes": [
+                  "Visible corrected wording says A running clock continues while you decide, consistent with paused state. Keep/Reset choices clear, retained laps legible, disabled transport distinct."
+                ]
+              },
+              {
+                "file": "desktop-dark-stopwatch-idle.png",
+                "sha256": "895ddd5e584e2d5222f8713bafd1beeb60fd408e410db191a73fa429b83c400e",
+                "bytes": 144474,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-dark-stopwatch-idle.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-dark.json",
+                "previousReviewSha256": "fb635867a2aca585dd7607d4ec2e9d40b518c8111379ac7cc3c560d450bb77ac",
+                "notes": [
+                  "Full millisecond clock legible; Start primary, Lap disabled, Reset present. Empty-lap guidance and disabled exports establish state.",
+                  "Mode outlines and natural-sized controls preserve hierarchy without oversized card rows."
+                ]
+              },
+              {
+                "file": "desktop-dark-stopwatch-laps.png",
+                "sha256": "f3a209d434220856a82b2ff776a756d618488585e5d56c1787799eb6db0a95fa",
+                "bytes": 158794,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-dark-stopwatch-laps.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-dark.json",
+                "previousReviewSha256": "fb635867a2aca585dd7607d4ec2e9d40b518c8111379ac7cc3c560d450bb77ac",
+                "notes": [
+                  "Paused clock, Resume and chronological-data labels readable; newest-first Lap2 then Lap1 is clear.",
+                  "Longest/shortest split labels and Copy/Save visible. No clipped primary controls."
+                ]
+              },
+              {
+                "file": "desktop-dark-timer-complete.png",
+                "sha256": "4c748e195b96aefd21d39ddc56b77f353e1e76622d12f6b36a5e959e68ad79aa",
+                "bytes": 167565,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-dark-timer-complete.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-dark.json",
+                "previousReviewSha256": "fb635867a2aca585dd7607d4ec2e9d40b518c8111379ac7cc3c560d450bb77ac",
+                "notes": [
+                  "Zero clock, Completed state, 100% progress, Reset, Change settings and duration retained visibly.",
+                  "Audio-unavailable text is synthetic component-test feedback; this image does not prove audible playback or native output-device behavior."
+                ]
+              },
+              {
+                "file": "desktop-dark-timer-idle.png",
+                "sha256": "bac3c7013115cc57ebea2a54bdf65213d03fb4e421d590b0055126789d8b59cf",
+                "bytes": 158407,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-dark-timer-idle.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-dark.json",
+                "previousReviewSha256": "fb635867a2aca585dd7607d4ec2e9d40b518c8111379ac7cc3c560d450bb77ac",
+                "notes": [
+                  "Default five-minute readout, complete seven-preset row, minute/second inputs and sound checkbox visible.",
+                  "Progress label visible; zero-duration policy and keyboard/background disclosure present. Maximum-width numeric values are not covered by this image."
+                ]
+              },
+              {
+                "file": "desktop-dark-world-live.png",
+                "sha256": "b9f6d0ecd1b21bbea2fa51612978c8a64b811e03f6f754660354dff55a196f52",
+                "bytes": 223279,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-dark-world-live.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-dark.json",
+                "previousReviewSha256": "fb635867a2aca585dd7607d4ec2e9d40b518c8111379ac7cc3c560d450bb77ac",
+                "notes": [
+                  "Selected Live control, source-zone label and current civil fields readable; source/UTC clocks correctly separated.",
+                  "Comparison list has partial lower row by design; Copy/Save remain accessible in visible capture. No missing-digit conclusion drawn from inline rendering."
+                ]
+              },
+              {
+                "file": "desktop-light-converter-initial.png",
+                "sha256": "e15b3d0c32c6b4c5b9bc3e9bddf49e1d579c5602a549d6de1aa0e7659f6fc5ab",
+                "bytes": 182947,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "03847f0dc388cb7f2b1720e6d8422a69f41db2780dc7d0dcdbac1f348ebabd90",
+                "notes": [
+                  "Initial guidance now left-aligned with regular word spacing. Input/action outlines and two-column placement remain clear; no new clipping."
+                ]
+              },
+              {
+                "file": "desktop-light-converter-result.png",
+                "sha256": "4727e130138f1ed895a675194316f332c212ae34ae17401baea108a9fbb69b79",
+                "bytes": 234439,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-light-converter-result.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-light-first-eight.json",
+                "previousReviewSha256": "d4f5bf1911c6ae9edaf9a0204bfc0a37a507826a26fa1c41d5d9bbcae40d612b",
+                "notes": [
+                  "Individually viewed in root session before context compaction; primary controls and clock digits readable. Intentional nested result scrolling is not clipping."
+                ]
+              },
+              {
+                "file": "desktop-light-countdown-result.png",
+                "sha256": "14409607e2b1a6877087b6d6dd71102fb0f069b1dbfed7cb3d9964d99d1b9aa8",
+                "bytes": 176535,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "9ae38e3e967089b370b577f1d7dd078135995fde7fa40e2393f1bf5135bbf15a",
+                "notes": [
+                  "Weekday explanation now wraps left-aligned with regular spacing. Target/count/copy/save and primary input action remain visible."
+                ]
+              },
+              {
+                "file": "desktop-light-pomodoro-running.png",
+                "sha256": "ca89057e6e1ebb04a0c30903279fb924a6568c6820a984c67a47468f8eb4b10f",
+                "bytes": 166843,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-light-pomodoro-running.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-light-remaining.json",
+                "previousReviewSha256": "784b39fd60dc227c25b47de7227ba47e8366eee36351194258d8468afb8c6e9b",
+                "notes": [
+                  "Focus/Round1,21:40remaining,13%progress, Pause/Reset, durations and sound control all visible without overlap.",
+                  "Selected-mode border/primary button contrast is visibly distinct; no additional correction requested."
+                ]
+              },
+              {
+                "file": "desktop-light-relative-error.png",
+                "sha256": "23e945fc06c991e103b4a61c53ab7eb65414bf16b421a797ddc956c79e444ea5",
+                "bytes": 150896,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "54b6968b6b4f3b4baac3074177f88b98c754455b1e0236e3c1e12b742b68c30f",
+                "notes": [
+                  "Invalid date diagnostic now uses natural word spacing and left-aligned wrap. Input retained and stale export actions absent; red heading remains readable."
+                ]
+              },
+              {
+                "file": "desktop-light-relative-result.png",
+                "sha256": "f7975c37ed7515446728e129db3a3b2235eb2d48c9b20c0cb039c872a52e0548",
+                "bytes": 173635,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "0c284680dc3bb2a5cb31f2d8876acf41b1db0d018994a4cd8fa209b6ca7499e3",
+                "notes": [
+                  "Wrapped duration/wording explanation is left-aligned without stretched gaps; numeric/result actions remain readable."
+                ]
+              },
+              {
+                "file": "desktop-light-reset-confirmation.png",
+                "sha256": "8e2713543b0ac8a41e8ce055aa2bc92fc71ade12f609b137810107eb59a0daed",
+                "bytes": 194992,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Changed image opened individually with view_image in final review.",
+                "previousImageSha256": "69e6f9f786aca76104dfe044839730650353a95d165834559fbadb570e4df68d",
+                "notes": [
+                  "Visible corrected wording says A running clock continues while you decide, consistent with paused state. Keep/Reset choices clear, retained laps legible, disabled transport distinct."
+                ]
+              },
+              {
+                "file": "desktop-light-stopwatch-idle.png",
+                "sha256": "deb87ea1a7466f4100c2b4206e9ad462a849a21dfa98c322d20f797d1339b0e6",
+                "bytes": 149025,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-light-stopwatch-idle.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-light-first-eight.json",
+                "previousReviewSha256": "d4f5bf1911c6ae9edaf9a0204bfc0a37a507826a26fa1c41d5d9bbcae40d612b",
+                "notes": [
+                  "Individually viewed in root session before context compaction; primary controls and clock digits readable. Intentional nested result scrolling is not clipping."
+                ]
+              },
+              {
+                "file": "desktop-light-stopwatch-laps.png",
+                "sha256": "df6797a858112de127ae683522dc0f6bb020569d2d09fc7e7cc5eea5204ae8ee",
+                "bytes": 163872,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-light-stopwatch-laps.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-light-first-eight.json",
+                "previousReviewSha256": "d4f5bf1911c6ae9edaf9a0204bfc0a37a507826a26fa1c41d5d9bbcae40d612b",
+                "notes": [
+                  "Individually viewed in root session before context compaction; primary controls and clock digits readable. Intentional nested result scrolling is not clipping."
+                ]
+              },
+              {
+                "file": "desktop-light-timer-complete.png",
+                "sha256": "1781077aeb168dedeb131bd42aa44a53cd5b5a553fec18e61242cc2825420d35",
+                "bytes": 172495,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-light-timer-complete.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-light-remaining.json",
+                "previousReviewSha256": "784b39fd60dc227c25b47de7227ba47e8366eee36351194258d8468afb8c6e9b",
+                "notes": [
+                  "Completed text, zero clock,100%progress, Reset and Change settings visible and readable.",
+                  "Muted Completed button is appropriately disabled. Audio-unavailable paragraph is synthetic test feedback, not physical playback evidence."
+                ]
+              },
+              {
+                "file": "desktop-light-timer-idle.png",
+                "sha256": "ee4494e616e904748379caee2ccd2e241975cc5757193ae4985b5eb679e3a437",
+                "bytes": 162759,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-light-timer-idle.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-light-remaining.json",
+                "previousReviewSha256": "784b39fd60dc227c25b47de7227ba47e8366eee36351194258d8468afb8c6e9b",
+                "notes": [
+                  "Five-minute clock and all seven duration presets visible; Start is primary and inputs/checkbox are naturally sized.",
+                  "Zero-progress track is subtle against light background, but the visible0% label and control hierarchy are unambiguous. No measured contrast-ratio claim."
+                ]
+              },
+              {
+                "file": "desktop-light-world-live.png",
+                "sha256": "a544ded6ae2011a51287da796ab679408614103d00b10f32b4005d86f24ce2be",
+                "bytes": 230418,
+                "width": 1600,
+                "height": 1025,
+                "status": "passed-visible-scope",
+                "method": "Exact-byte hash inheritance from actual prior image review.",
+                "previousImage": "artifacts/time-workspaces-verification/visual-first/desktop-light-world-live.png",
+                "previousReview": "artifacts/time-workspaces-verification/visual-first/review-desktop-light-first-eight.json",
+                "previousReviewSha256": "d4f5bf1911c6ae9edaf9a0204bfc0a37a507826a26fa1c41d5d9bbcae40d612b",
+                "notes": [
+                  "Individually viewed in root session before context compaction; primary controls and clock digits readable. Intentional nested result scrolling is not clipping."
+                ]
+              }
+            ],
+            "resolvedFindings": [
+              "Multiline diagnostic/initial/result/weekday prose now left-aligned with natural word spacing in both desktop themes.",
+              "Reset confirmation qualifies a running clock, avoiding contradiction with displayed paused state."
+            ],
+            "remainingFindings": [],
+            "limitations": [
+              "Static production GPU captures only, not native control/input/audio/sleep acceptance.",
+              "No numerical WCAG contrast audit claimed.",
+              "Unchanged scrolling viewport crops retain previous scope/limitations; no claim of missing digits based on inlineviewer.",
+              "Prior image/receipt hashes verified before inheritance; first captures and review receipts preserved."
+            ]
+          }
+        },
+        {
+          "path": "artifacts/time-workspaces-verification/visual-final/narrow-review.json",
+          "sha256": "d5b4b2a3458ee2ebcf0a4a6eda2bf55bf99b24e651e9d049e8201a4bb7105988",
+          "review": {
+            "status": "passed_static_visual_review",
+            "profiles": [
+              "narrow-light",
+              "narrow-dark"
+            ],
+            "count": 24,
+            "actualFinalImagesViewed": 2,
+            "exactHashReviewReuse": 22,
+            "method": "Compared every final PNG SHA256 to previously individually inspected first captures. Opened both changed final images individually. Reuse allowed only on identical hashes.",
+            "scope": "Production-theme 125% static synthetic component views. No native input, file-panel, system clipboard, audio, sleep/wake or exhaustive keyboard acceptance inferred. Previous file-only clock OCR evidence applies to byte-identical captures.",
+            "images": [
+              {
+                "file": "narrow-dark-converter-initial.png",
+                "sha256": "0f077c122d322b95382d28699098a9905b9dbc5367f41d515abbd95a45e853fe",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": [
+                  "Initial viewport intentionally shows the complete input/action stack; comparison rows and later exports continue in the outer vertical scroll area. This image does not prove lower control reachability."
+                ]
+              },
+              {
+                "file": "narrow-dark-converter-result.png",
+                "sha256": "5853b6f5ca7fcff14b11dcfdd939d513708dcc728a9103244005bb179a63d925",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": [
+                  "Initial viewport intentionally shows the complete input/action stack; comparison rows and later exports continue in the outer vertical scroll area. This image does not prove lower control reachability."
+                ]
+              },
+              {
+                "file": "narrow-dark-countdown-result.png",
+                "sha256": "72ca788141eb171c43c1ea8990b4a8fed25ee6a98648425cfdae61369b5b5e60",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": [
+                  "Capture is slightly scrolled to Update result: event input is visible but its Event label is above the viewport. No horizontal overflow observed."
+                ]
+              },
+              {
+                "file": "narrow-dark-pomodoro-running.png",
+                "sha256": "581e44132e1c29ec3b172b41aadf29d49395da31600a1ad423feae2306dc2249",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-dark-relative-error.png",
+                "sha256": "092ce0a9aa06ad91b794592d3f7f54ec7ecc7d84bf03b5cdb32207737132083b",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-dark-relative-result.png",
+                "sha256": "e0d14d1a99a494ab96f4a46898ef028713a42f3947c7cf3d20548b7b796239d0",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-dark-reset-confirmation.png",
+                "sha256": "1ad17822b8d8fadd1e97f81167aab1710d6b8ec619393f20427df3c87dca52b8",
+                "method": "individually opened final PNG with view_image",
+                "priorReceipt": null,
+                "priorReceiptSha256": null,
+                "blockingFindings": [],
+                "notes": [
+                  "Individually viewed final image: corrected A running clock continues wording is present, wraps naturally, both Keep current timer and Reset timer are visible, paused clock and lap details remain readable."
+                ]
+              },
+              {
+                "file": "narrow-dark-stopwatch-idle.png",
+                "sha256": "c93c47ef7961c70a74cf144a00be2013b1414469d395949e73e8d805adff4e29",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-dark-stopwatch-laps.png",
+                "sha256": "7f70294d72f4ff17c5bdf72745dcc1b46bb543bbb297484593eb34dddb36576c",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-dark-timer-complete.png",
+                "sha256": "08644c521e15a9af601c31fba4b3e5e3ba016e734139983ebc30cb1249b570d1",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": [
+                  "Shows disabled Completed, available Reset and readable duration. Audio-unavailable message is injected component-test behavior, not real device audio acceptance."
+                ]
+              },
+              {
+                "file": "narrow-dark-timer-idle.png",
+                "sha256": "25790877e721932d71935c60b863e0b37e17c86f6cf22aacb2130e25a63e8c9f",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-dark-world-live.png",
+                "sha256": "5d32615e28240b2f50efd7bc817e6534b13e8d8b8f44d2f56db969553d75db0f",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-dark-review.json",
+                "priorReceiptSha256": "31f7830cfbdfbc917e818b77ff92af40c46c4af43f1e5b5e36c8b631f98c7fe0",
+                "blockingFindings": [],
+                "notes": [
+                  "Initial viewport intentionally shows the complete input/action stack; comparison rows and later exports continue in the outer vertical scroll area. This image does not prove lower control reachability."
+                ]
+              },
+              {
+                "file": "narrow-light-converter-initial.png",
+                "sha256": "f48a9f1b37d0e01e832228d4615ca8dc14ab1d06259a271d2ae0347bd5686c80",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": [
+                  "Complete input/actions fit width; comparison rows extend below this initial viewport in the outer scroll area. Static image alone does not establish lower-action reachability."
+                ]
+              },
+              {
+                "file": "narrow-light-converter-result.png",
+                "sha256": "420e893a38d81e23ba822ebe56f50e13c0664bb9ae4fd48354bbbca9c038cfd9",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": [
+                  "Complete input/actions fit width; comparison rows extend below this initial viewport in the outer scroll area. Static image alone does not establish lower-action reachability."
+                ]
+              },
+              {
+                "file": "narrow-light-countdown-result.png",
+                "sha256": "92758f2363667e6423301807a01bd5b6ac31cf205119c13696b476ad32836660",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": [
+                  "Capture is slightly scrolled: Event label is above viewport while its input and subsequent fields/results are visible."
+                ]
+              },
+              {
+                "file": "narrow-light-pomodoro-running.png",
+                "sha256": "2f097104dd40cfc170c426b15993f9e7c25c53977518e0a95a77808f1f3ba3ed",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-light-relative-error.png",
+                "sha256": "e6536c52c12110381f653905cad00e4499328f810084932b78cfbf922fa53dce",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-light-relative-result.png",
+                "sha256": "2bed2c73c6c38700e377d873d79c4ca4e492429c4a9bbe0b6669d70b146c2d00",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-light-reset-confirmation.png",
+                "sha256": "a06ec7ee653c4385ba33518dd81e3acdc84079a9f0c81dc5b496399dcbd684d1",
+                "method": "individually opened final PNG with view_image",
+                "priorReceipt": null,
+                "priorReceiptSha256": null,
+                "blockingFindings": [],
+                "notes": [
+                  "Individually viewed final image: corrected A running clock continues wording is present, wraps naturally, both Keep current timer and Reset timer are visible, paused clock and lap details remain readable."
+                ]
+              },
+              {
+                "file": "narrow-light-stopwatch-idle.png",
+                "sha256": "aa582dc9d2b8b5e0c2f400641908ef01d61b59feca27d8b3388f02867c776db8",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-light-stopwatch-laps.png",
+                "sha256": "6496a821e8b6f819882380c5ba4818b9d7350b65b8e07bb42d3225e68e140768",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-light-timer-complete.png",
+                "sha256": "a62981e0cc009eecefeee0bd533fe1ba9a82f436b9b62e435f5e699b8cd9fd60",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": [
+                  "Test-only audio failure message is visible; no physical audio acceptance inferred."
+                ]
+              },
+              {
+                "file": "narrow-light-timer-idle.png",
+                "sha256": "3746000aeae22936939cd11731d775f202386d8604491ec56428c962cb6ce2e2",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": []
+              },
+              {
+                "file": "narrow-light-world-live.png",
+                "sha256": "eb6086fb818072729d9e3e84df0417d4289f3ae4bcc3a7c355ee0adf7d560b1e",
+                "method": "inherited exact SHA256-matching individual first review",
+                "priorReceipt": "artifacts/time-workspaces-verification/visual-first/narrow-light-review.json",
+                "priorReceiptSha256": "1341f0ead32cf0df0ebc1e914898c28798e4faae2e450ee8baf1096738ec158f",
+                "blockingFindings": [],
+                "notes": [
+                  "Complete input/actions fit width; comparison rows extend below this initial viewport in the outer scroll area. Static image alone does not establish lower-action reachability."
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "appBuild": {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--bin",
+        "polymath"
+      ],
+      "reserveBytes": 3221225472,
+      "freeBeforeBytes": 9148186624,
+      "status": "passed",
+      "minimumFreeBytes": 7130337280,
+      "exitCode": 0,
+      "seconds": 79.41,
+      "freeAfterBytes": 8168984576,
+      "path": "artifacts/time-workspaces-verification/app-build-final.json",
+      "sha256": "6f4241fb6aae86c35a3c551ba1b21f334418884660132a8070e8745de2edca99"
+    },
+    "completedTestExecutableCleanup": {
+      "status": "completed-test-executable-retired",
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-3d536e8c7ef9247d",
+      "sha256": "f1950625dd10cc8328c5701c78342565c23a9e043dfeaa57d9a2f5a54b0a1c4c",
+      "logicalBytes": 768597744,
+      "allocatedBytes": 768598016,
+      "completedGates": [
+        "host-time-final",
+        "host-components-final",
+        "host-visual-final"
+      ],
+      "noOpenHandles": true,
+      "freeBefore": 9036890112,
+      "preserved": "Shared dependency libraries, signed candidate, installed apps and delivered DMG/APK",
+      "freeAfter": 9805504512,
+      "receipt": "artifacts/time-workspaces-verification/completed-final-host-test-cleanup.json",
+      "receiptSha256": "53a49450353f13c5a1acd396d8f68b8eed86b41fcbe88b9ad311e5dc33e9e752"
+    }
+  },
+  "previousSignedCandidateBoundary": {
+    "status": "previous267-tool-candidate-no-time-workspace-claim",
+    "receipt": {
+      "path": "artifacts/yaml-sql-verification/signed-candidate.json",
+      "sha256": "37be625c5bd7ad8c49c0c03f51d2207f5a26fce958c7334c02d82a2d53edfc97"
+    },
+    "binarySha256": "03a690f5f24b12835aaf97c2209640a9dd0c6e61f4847f0423b1cd3f97af7172",
+    "version": "0.9.3",
+    "build": "71",
+    "timeRoutesSignedRuntime": "not-run",
+    "deliveredDmg": "unchanged"
+  },
+  "signedRuntime": {
+    "command": [
+      "python3",
+      "tests/utilities_catalogue_smoke.py",
+      "--binary",
+      "dist/Polymath.app/Contents/MacOS/Polymath",
+      "--output",
+      "artifacts/time-workspaces-verification/runtime",
+      "--total-timeout",
+      "360"
+    ],
+    "reserveBytes": 3221225472,
+    "freeBeforeBytes": 9050759168,
+    "status": "passed",
+    "minimumFreeBytes": 9042755584,
+    "exitCode": 0,
+    "seconds": 114.0,
+    "freeAfterBytes": 9045499904,
+    "path": "artifacts/time-workspaces-verification/catalogue-runtime-final.json",
+    "sha256": "24e21f7ceba097cf4d989ab258cad608e32ab76557481993ccbc8c4954f515b4",
+    "positiveCases": 1185,
+    "catalogues": 28,
+    "registeredTools": 272,
+    "report": {
+      "path": "artifacts/time-workspaces-verification/runtime/run-pfhe4egv/report.json",
+      "sha256": "fb1e7e0acc93e723442c260402347004afd87337867b035cf7f6d081f2c5ba67",
+      "verifiedChecks": 1185,
+      "binarySha256": "18a5bd85a35deaf9d10d8118cec66e6fa03430e0807fae6d14570eabf8a72768"
+    }
+  },
+  "nativeControls": {
+    "status": "passed",
+    "report": {
+      "path": "artifacts/time-workspaces-verification/native/run-v61iavlb/report.json",
+      "sha256": "f0004604f4ad6b4b5070889f93ff3af7f3fba89c72e131464fd36a302a499276"
+    },
+    "binarySha256": "18a5bd85a35deaf9d10d8118cec66e6fa03430e0807fae6d14570eabf8a72768",
+    "harnessSha256": "030eab23c2d30a837122f60264acb8c12364579a723154b1e8c617aa97234bce",
+    "checksPassed": 26,
+    "checks": [
+      {
+        "name": "timezone-converter-native-calculate",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "timezone-converter-copy-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "timezone-converter-save-cancel",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "timezone-converter-save-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "world-clock-native-calculate",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "world-clock-copy-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "world-clock-save-cancel",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "world-clock-save-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "relative-time-native-calculate",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "relative-time-copy-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "relative-time-save-cancel",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "relative-time-save-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "countdown-timer-native-calculate",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "countdown-timer-copy-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "countdown-timer-save-cancel",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "countdown-timer-save-exact",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "stopwatch-real-monotonic-pause",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "navigate-world-clock",
+        "status": "passed",
+        "scope": "Actual All utilities, Search tools and named tool control; no API selection"
+      },
+      {
+        "name": "navigate-stopwatch",
+        "status": "passed",
+        "scope": "Actual All utilities, Search tools and named tool control; no API selection"
+      },
+      {
+        "name": "stopwatch-reset-cancel-and-navigation-retention",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "stopwatch-save-cancel",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "stopwatch-save-real-laps",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "stopwatch-copy-matches-validated-native-save",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "stopwatch-confirmed-reset",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "timer-native-muted-start-pause-reset",
+        "status": "passed",
+        "scope": null
+      },
+      {
+        "name": "pomodoro-native-muted-start-pause-reset",
+        "status": "passed",
+        "scope": null
+      }
+    ],
+    "exports": [
+      {
+        "tool": "timezone-converter",
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/time-workspaces-verification/native/run-v61iavlb/timezone-converter.tsv",
+        "bytes": 105,
+        "sha256": "164156827e241d1367917476a10dd4fe8e0262495e6275c7e3fecfca64828bac"
+      },
+      {
+        "tool": "world-clock",
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/time-workspaces-verification/native/run-v61iavlb/world-clock.tsv",
+        "bytes": 109,
+        "sha256": "75445e5f496958d8a8f55a320c48f14c267e9a33b0dffdfdddcb559f32f308fb"
+      },
+      {
+        "tool": "relative-time",
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/time-workspaces-verification/native/run-v61iavlb/relative-time.txt",
+        "bytes": 79,
+        "sha256": "66df05ce89078466baf20912e712d35a9fccd8bf1379476c799415525480434e"
+      },
+      {
+        "tool": "countdown-timer",
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/time-workspaces-verification/native/run-v61iavlb/countdown-timer.txt",
+        "bytes": 98,
+        "sha256": "046a94810a267eafdf0d002c971950ad6c9498493d75a1997e5bccadf89f016e"
+      },
+      {
+        "tool": "stopwatch",
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/time-workspaces-verification/native/run-v61iavlb/stopwatch.tsv",
+        "bytes": 55,
+        "sha256": "24be0813d23abbed379dabf3af312c93f8765a579265d9ec25b0b349cc357e60"
+      }
+    ],
+    "limitations": [
+      "Each route's initial fields/options are API seeded once; every calculation and timing action is native.",
+      "Fixed references make four computation routes exact; retained timing uses the real host monotonic clock.",
+      "Native Sound on completion is switched off and inspected before any Start; physical audio and sleep/wake are not tested.",
+      "Snapshot files are human reports, not accepted time inputs; native reopen is intentionally not claimed.",
+      "Clipboard snapshots remain in RAM; unrelated changes are preserved; identical first updates cannot be attributed.",
+      "Stopwatch Copy bytes are cross-checked against a native Save plus independent lap arithmetic/bounds; elapsed values are never fabricated.",
+      "One initial activation; ownership, unchanged geometry, foreground, English-panel, timeout and storage guards remain active.",
+      "Dashboard search requires exact owned AX editor resolution; unavailable labels abort without guessed input coordinates.",
+      "Focused Mac checks only: no exhaustive IANA/DST, mobile, Windows or complete keyboard/accessibility acceptance."
+    ],
+    "reopen": "Not claimed: time snapshots/lap reports are exports, not workspace input files. Earlier YAML/SQL24 checks include actual reopen."
+  },
+  "remainingGates": [
+    "Release DMG acceptance and delivery",
+    "Physical speaker playback and actual sleep/wake timing",
+    "Android/Windows platform behavior",
+    "Full keyboard/accessibility and exhaustive zone option coverage"
+  ]
+}
