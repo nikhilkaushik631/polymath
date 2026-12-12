@@ -1,0 +1,16 @@
+
+running 11 tests
+test utilities::ui_tests::dashboard::continue_working_includes_native_icon_draft_without_exposing_its_content ... ok
+test utilities::ui_tests::dashboard::dashboard_browse_validates_category_and_preserves_pending_work ... ok
+test utilities::ui_tests::dashboard::dashboard_categories_are_real_and_launch_the_selected_tool ... ok
+test utilities::ui_tests::dashboard::dashboard_desktop_uses_one_navigation_and_keeps_categories_near_search ... ok
+test utilities::ui_tests::dashboard::dashboard_favorites_and_recent_filters_never_execute_or_replace_drafts ... ok
+test utilities::ui_tests::dashboard::dashboard_search_combines_tokens_and_category_and_recovers_from_no_match ... ok
+test utilities::ui_tests::dashboard::dashboard_search_retains_focus_and_typing_across_header_and_rail_breakpoints ... ok
+test utilities::ui_tests::dashboard::desktop_dashboard_return_retains_nondefault_options_and_completed_result ... ok
+test utilities::ui_tests::dashboard::image_category_is_distinct_from_images_workspace_and_contains_all_four_icon_tools ... ok
+test utilities::ui_tests::dashboard::narrow_dashboard_wraps_categories_and_supports_search_and_keyboard_launch ... ok
+test utilities::ui_tests::dashboard::rendered_utilities_workspace_categories ... ignored, Bounded GPU review of overview and nine categories; inspect retained images
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 795 filtered out; finished in 7.12s
+

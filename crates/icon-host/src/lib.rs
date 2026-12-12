@@ -11,6 +11,6 @@ pub use operations::{
 };
 pub use types::*;
 pub use worker::{AvifDecoder, serve, serve_with_decoder};
-pub const WORKER_FLAG: &str = "--polymath-icon-worker-v1";
+pub const WORKER_FLAG: &str = "--polymath-icon-worker-v2";
 #[cfg(test)]
 mod tests;

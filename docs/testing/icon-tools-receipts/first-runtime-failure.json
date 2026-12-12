@@ -1,0 +1,30 @@
+{
+  "status": "failed",
+  "mode": "macOS candidate host control",
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+  "binarySha256": "45e1b24738820469ebacf2f523bff54907f69538113b74fe8c850d920cd738b6",
+  "harnessSha256": "b3afb0bbf8305bada422fd7ffb68f8e04f5a5023aca369fdbe3c5f331d82494e",
+  "expectedCases": 1308,
+  "expectedTools": 291,
+  "resetCalls": 1299,
+  "limitations": [
+    "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+    "No Android/Windows acceptance or security-audit clearance.",
+    "Synthetic local fixture inputs; no clipboard or external-network tool actions."
+  ],
+  "ownedPid": 95908,
+  "error": "Utility returned an error",
+  "passedCases": 1298,
+  "passedUniqueTools": 287,
+  "durationSeconds": 117.687,
+  "failedChecks": [
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 1,
+      "id": "favicon-generator",
+      "status": "failed",
+      "error": "Utility returned an error"
+    }
+  ],
+  "diagnosis": "Internally tagged private Operation buffered floating sourceAspect incompatibly with serde_json/arbitrary_precision enabled in the whole application. Decode succeeded; Prepare failed. Fixed with strict externally tagged private protocol v2, keeping public tool API unchanged."
+}

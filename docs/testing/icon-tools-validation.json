@@ -1,5 +1,5 @@
 {
-  "status": "source-integration-in-progress",
+  "status": "app-runtime-passed-native-and-release-pending",
   "sourceRegistryCount": 291,
   "acceptedBaseline": 202,
   "catalogue": {
@@ -7,25 +7,32 @@
     "positiveCases": 1308,
     "uniqueIds": 291,
     "schemaValidation": "passed",
-    "current291ToolAppRuntime": "pending"
+    "current291ToolAppRuntime": "passed: 1308/1308 cases, 291 unique IDs"
   },
   "verification": {
     "coreTests": 15,
-    "workerTests": 11,
+    "workerTests": 13,
     "independentCheckerTests": 36,
     "independentImageDecoderCases": 32,
     "isolatedHostApiCases": 33,
     "independentExportCases": 7,
     "finalHelperSmoke": "passed",
     "finalGlyphPairsIndividuallyReviewed": 8,
-    "newPopupAndDashboardRegressions": "Color-popup/overlay component regression passed; combined-host/dashboard tests compile, execution pending.",
-    "combinedAppAndTestTargets": "final locked offline compile check passed; combined-host/dashboard tests not executed",
+    "newPopupAndDashboardRegressions": "passed: five actual combined-app icon tests and ten dashboard tests, plus one 20-capture dashboard render test",
+    "combinedAppAndTestTargets": "App build succeeded. Full test-build command stopped at storage floor after linking; emitted test executable passed strict signature verification and an 806-test listing, then 15 focused tests and one bounded capture test passed. Temporary test executable/objects retired.",
     "controllerTests": 27,
     "sharedUtilitiesUnitTests": 358,
     "catalogueIntegrationTests": 3,
     "avifAdapterCases": 10,
     "productionComponentCapturesIndividuallyReviewed": 4,
-    "committedAvifAdapterRegressionTests": 3
+    "committedAvifAdapterRegressionTests": 3,
+    "actualAppBuild": "passed: bounded offline development build, strict signature verification; no release package",
+    "wholeAppCatalogueCases": 1308,
+    "combinedIconWorkflowTests": 5,
+    "combinedDashboardTests": 10,
+    "integratedDashboardCapturesRendered": 20,
+    "integratedDashboardCapturesReviewed": 20,
+    "nativeWorkflowDriver": "prepared only: tests/icon_tools_native.py; AST/import/help checks passed, no native actions executed"
   },
   "evidence": [
     {
@@ -95,15 +102,59 @@
     {
       "path": "artifacts/next-icon-tools/verification/production-icon-avif-committed-regression.json",
       "sha256": "a70023a91aab05722a0de96ee07e2e8bbc8e4b9d6238e7a4f2ecf7799314346e"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/app-build.json",
+      "sha256": "9409f44754390cddc6e29d64c95cc55ebfa59fb687498b6635c0b6e3867e098d"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/catalogue-runtime.json",
+      "sha256": "90f7a42889d924e77b0c6df5f874f6bb62d810d1ddd79edf366a366e63553f46"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/first-runtime-failure.json",
+      "sha256": "e353246721cf488ac79e2a6c7296423ee5f444e41cfe0c5854b280afb91ce45d"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/protocol-tests.json",
+      "sha256": "536dbca0ee146f65e358b1bb687dd2bcbcab4116270e965c5676f8bf72899f16"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/combined-dashboard.log",
+      "sha256": "283a457ca9c27af8b09152285dea070dcc1d1d0bd3be200ccb8963b33f5b62cf"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/combined-icons.log",
+      "sha256": "e4874934406a59e803a0988c3a9385e5c37dafbd54f39def5b93073b22775137"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/combined-tests.json",
+      "sha256": "d32e3dd8f97d1b3cc5ed0f0752e3f2a6cc136257745d92d1eb5c981afcf3b312"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/dashboard-integrated-final-capture.log",
+      "sha256": "4a4698f3c26c2e363dfb45e50d77a3f3a40bcbf9cc9f9cf1ba3da93ad0ad84cd"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/test-build-cleanup.json",
+      "sha256": "3742c2ec77cf11f570041e08e73e7e265cb4c7f9b2484c9839c4dcdde0686d20"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/test-link-storage-stop.json",
+      "sha256": "436462eb3931f77cd4357a5bd59f66e95f7219320fbbf77bfd452d8ac79d6724"
+    },
+    {
+      "path": "docs/testing/icon-tools-receipts/dashboard-review.json",
+      "sha256": "c6318d639f10f5cf6984b1da0e948a145f2f0a840bd76e3f2b192d9297900f9d"
     }
   ],
   "remaining": [
-    "Combined-host and dashboard regression execution",
-    "Whole-app291-tool catalogue runtime",
     "Native Open/Paste/Copy/Save/Cancel/reopen checks",
     "Signed app/DMG release validation and security audit"
   ],
-  "storage": "Obsolete task test executables, app-test objects and superseded own app/prototype libraries retired. Current287 executable/library and shared engine/dependency cache retained. Approximately3.4GiB free; whole-app build reserve remains6GiB.",
+  "storage": "Corrected development link succeeded with a verified compressed backup of the preceding executable, one Cargo job and continuous3GiB stop floor. General full-build reserve remains6GiB; narrowly measured cached relink used4.75GiB start reserve. Shared engine/dependency cache and installed packages retained. Focused test-build command stopped at floor after emitting a valid test executable; after scoped tests passed, retiring that executable and17objects recovered1.12GB. About4.1GiB free. No general reserve reduction.",
   "licenseAudit": "Exact upstream declarations/notices collected; known missing simd_helpers full license text remains disclosed. No compliance certification.",
-  "formatting": "All41 changed/new Rust files pass targeted rustfmt; shell/Python syntax and git diff whitespace checks pass."
+  "formatting": "Changed icon-host Rust files and git diff whitespace checks pass. Whole-workspace cargo fmt --all --check reports pre-existing sibling/vendor formatting differences; those files were not modified.",
+  "runtimeBinarySha256": "57887331524cdcbc48bab47b58f01795ec1f5e36b1de107729e8a5a411daf9a3",
+  "runtimeRegression": "First291-tool app run passed1298 prior cases then failed on icon Prepare. Private protocol v2 fixes full-app JSON feature unification; malformed/duplicate/type checks remain enforced. First failure retained."
 }

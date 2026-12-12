@@ -1,0 +1,552 @@
+{
+  "status": "20 captures reviewed; no confirmed visible blocker",
+  "scope": "Combined-app Utilities egui fixture at125%scale, desktop light and narrow dark. Scroll clipping at viewport edges is expected. Not full-window native input or OS-panel acceptance.",
+  "manifest": {
+    "bytes": 3648231,
+    "captures": [
+      {
+        "bytes": 245104,
+        "category": "",
+        "file": "desktop-light-overview.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "0c112baa828f27aaccee9c1d2418c9d21a6040358d756a9085a24cd6196a31b9"
+      },
+      {
+        "bytes": 198114,
+        "category": "Files",
+        "file": "desktop-light-Files.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "2356b14b02022c612797ead6b300d048723a9a41eafa5b7cf2989bcb94fea9fe"
+      },
+      {
+        "bytes": 286611,
+        "category": "Text",
+        "file": "desktop-light-Text.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "dfdafc7e52c24a4908629417a3643ceb664a0c35be4af0c4cfc8528f69174281"
+      },
+      {
+        "bytes": 280027,
+        "category": "Data",
+        "file": "desktop-light-Data.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "c7b81bbdf0b8e823152e259093d997e5f496cd1f1ed28bd7a897de78c4b0f0ad"
+      },
+      {
+        "bytes": 307567,
+        "category": "Developer",
+        "file": "desktop-light-Developer.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "b54d3d7543e0645b036c34445b41801b1fd8fa4f1b6afd981bb8e386c69b7e67"
+      },
+      {
+        "bytes": 292802,
+        "category": "Calculators",
+        "file": "desktop-light-Calculators.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "dfd1b8224c9348601f0cf2cb47b32a3390605e2a38a9bf9f27fde6ab4f615d12"
+      },
+      {
+        "bytes": 303417,
+        "category": "Design",
+        "file": "desktop-light-Design.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "ad373cecc5bb779a328f21627e00b75564b919c52129825ee5ff0e0703359b8b"
+      },
+      {
+        "bytes": 188789,
+        "category": "Images",
+        "file": "desktop-light-Images.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "87d0a90cf2682db3bf6f8f22d5e50585f8a88294c375112a360ce7e56b7028c7"
+      },
+      {
+        "bytes": 282926,
+        "category": "Security",
+        "file": "desktop-light-Security.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "d612fdb0a7b52555d5740438f53c7ea05058e563859ad40d5b6970c70af6e774"
+      },
+      {
+        "bytes": 291674,
+        "category": "Business",
+        "file": "desktop-light-Business.png",
+        "human_review": "pending",
+        "profile": "desktop-light",
+        "sha256": "094268329196211c81390db21ea5e5a9d9c40612d38673101f3e40f3f250ecd5"
+      },
+      {
+        "bytes": 81152,
+        "category": "",
+        "file": "narrow-dark-overview.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "80f95de776a7233b2b70e6bc8191108b106dc60e36d9fc61bfaea3170cfdab79"
+      },
+      {
+        "bytes": 92164,
+        "category": "Files",
+        "file": "narrow-dark-Files.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "a47645d53c82078cf6fc13aae5bf00d3105481e67c02b8e1408bf23ebf6e90d9"
+      },
+      {
+        "bytes": 98851,
+        "category": "Text",
+        "file": "narrow-dark-Text.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "20056b9d70b5ee3e5c5460fd3df8b469a11054a5437758583b6079255f6ae6b3"
+      },
+      {
+        "bytes": 100391,
+        "category": "Data",
+        "file": "narrow-dark-Data.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "d098e749f784c575ec7be5f0017cc70a2fe44eb69381aee8e9dff7a6c491a4d6"
+      },
+      {
+        "bytes": 100533,
+        "category": "Developer",
+        "file": "narrow-dark-Developer.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "30f12ffd0d1fe93e9a467fa93092a840c72c6544657c6f7d808a787104a4cce6"
+      },
+      {
+        "bytes": 99437,
+        "category": "Calculators",
+        "file": "narrow-dark-Calculators.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "8a9639c8808440d5236e3a64988761bceb463b6a7cb26ae42df61ae1733897e8"
+      },
+      {
+        "bytes": 99189,
+        "category": "Design",
+        "file": "narrow-dark-Design.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "062322fb17dbdfc00503a807b77eef157ecd5566c2b511d84f2eae3777cc85df"
+      },
+      {
+        "bytes": 101480,
+        "category": "Images",
+        "file": "narrow-dark-Images.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "2701c7398a69239f6ee5d166fcbc83279f31a88b2872e6646184ce7f191bd8ae"
+      },
+      {
+        "bytes": 94865,
+        "category": "Security",
+        "file": "narrow-dark-Security.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "4a05f22f8f946eeef627c12464d7d1cddbd12730b07a1444bb773695d21d2697"
+      },
+      {
+        "bytes": 103138,
+        "category": "Business",
+        "file": "narrow-dark-Business.png",
+        "human_review": "pending",
+        "profile": "narrow-dark",
+        "sha256": "0e8659c740cb20c81bdf53f3230807f9f82271b307f6f10c4f0c08efe7ae2872"
+      }
+    ],
+    "scope": "Overview and first visible category tools at 125%; headless GPU, no native OS input or every card/scroll position.",
+    "source_sha256": "1b6ac2d437112ea22a0fbfb9f8a6d470f5ff0700c14e6c5059b95c4cb2649a62",
+    "status": "rendered_pending_human_review"
+  },
+  "rootReview": {
+    "status": "reviewed",
+    "captures": [
+      {
+        "file": "desktop-light-overview.png",
+        "sha256": "0c112baa828f27aaccee9c1d2418c9d21a6040358d756a9085a24cd6196a31b9",
+        "verdict": "pass",
+        "review": "Readable labels/descriptions, distinct category and workspace routes, four icon cards, no observed horizontal overflow or overlap. Vertical scroll clipping at viewport edges is expected."
+      },
+      {
+        "file": "desktop-light-Images.png",
+        "sha256": "87d0a90cf2682db3bf6f8f22d5e50585f8a88294c375112a360ce7e56b7028c7",
+        "verdict": "pass",
+        "review": "Readable labels/descriptions, distinct category and workspace routes, four icon cards, no observed horizontal overflow or overlap. Vertical scroll clipping at viewport edges is expected."
+      },
+      {
+        "file": "narrow-dark-overview.png",
+        "sha256": "80f95de776a7233b2b70e6bc8191108b106dc60e36d9fc61bfaea3170cfdab79",
+        "verdict": "pass",
+        "review": "Readable labels/descriptions, distinct category and workspace routes, four icon cards, no observed horizontal overflow or overlap. Vertical scroll clipping at viewport edges is expected."
+      },
+      {
+        "file": "narrow-dark-Images.png",
+        "sha256": "2701c7398a69239f6ee5d166fcbc83279f31a88b2872e6646184ce7f191bd8ae",
+        "verdict": "pass",
+        "review": "Readable labels/descriptions, distinct category and workspace routes, four icon cards, no observed horizontal overflow or overlap. Vertical scroll clipping at viewport edges is expected."
+      }
+    ],
+    "scope": "Actual combined-app Utilities test fixture GPU renders,125%scale. Desktop light and narrow dark overview/Images. Not OS dialog or full host-chrome acceptance."
+  },
+  "agentReview": {
+    "status": "reviewed-no-confirmed-visible-blocker",
+    "reviewer": "codes_research",
+    "date": "2026-12-12",
+    "scope": "16 integrated egui GPU captures, each individually viewed; desktop-light and narrow-dark at captured125% scale.",
+    "excludedParentReview": [
+      "desktop-light-overview.png",
+      "desktop-light-Images.png",
+      "narrow-dark-overview.png",
+      "narrow-dark-Images.png"
+    ],
+    "manifestSha256": "31fbce9f78f09e091aacd5f226b00e0cd5bf29e9e59972d727f3697872675490",
+    "categoryCountsVisible": {
+      "Files": 6,
+      "Text": 71,
+      "Data": 31,
+      "Developer": 52,
+      "Calculators": 59,
+      "Design": 36,
+      "Security": 15,
+      "Business": 17,
+      "Images": 4
+    },
+    "sumOfSidebarCounts": 291,
+    "countMeaning": "Source Utilities registrations, not accepted coverage of the original548 inventory. Images4 is visible in desktop sidebar, while its dedicated capture is parent-owned.",
+    "limitations": [
+      "No native physical input, keyboard/screen-reader interaction, actual card activation, scrolling or picker validation.",
+      "Only visible cards and captured scroll positions reviewed; not all291 cards.",
+      "Contrast assessed visually, not by measured WCAG ratio.",
+      "Desktop Developer apparent missing-letter concern was not reproduced by parent on the same image."
+    ],
+    "captures": [
+      {
+        "file": "desktop-light-Files.png",
+        "sha256": "2356b14b02022c612797ead6b300d048723a9a41eafa5b7cf2989bcb94fea9fe",
+        "bytes": 198114,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Files",
+        "visibleCount": 6,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable."
+        ]
+      },
+      {
+        "file": "desktop-light-Text.png",
+        "sha256": "dfdafc7e52c24a4908629417a3643ceb664a0c35be4af0c4cfc8528f69174281",
+        "bytes": 286611,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Text",
+        "visibleCount": 71,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable."
+        ]
+      },
+      {
+        "file": "desktop-light-Data.png",
+        "sha256": "c7b81bbdf0b8e823152e259093d997e5f496cd1f1ed28bd7a897de78c4b0f0ad",
+        "bytes": 280027,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Data",
+        "visibleCount": 31,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable."
+        ]
+      },
+      {
+        "file": "desktop-light-Developer.png",
+        "sha256": "b54d3d7543e0645b036c34445b41801b1fd8fa4f1b6afd981bb8e386c69b7e67",
+        "bytes": 307567,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Developer",
+        "visibleCount": 52,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable.",
+          "Inline viewer initially appeared to omit leading CSS letters. Parent independently reopened this exact image and confirmed complete CSS Formatter and CSS Minifier labels; no verified clipping defect. This observation was not used to request a source change."
+        ]
+      },
+      {
+        "file": "desktop-light-Calculators.png",
+        "sha256": "dfd1b8224c9348601f0cf2cb47b32a3390605e2a38a9bf9f27fde6ab4f615d12",
+        "bytes": 292802,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Calculators",
+        "visibleCount": 59,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable."
+        ]
+      },
+      {
+        "file": "desktop-light-Design.png",
+        "sha256": "ad373cecc5bb779a328f21627e00b75564b919c52129825ee5ff0e0703359b8b",
+        "bytes": 303417,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Design",
+        "visibleCount": 36,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable."
+        ]
+      },
+      {
+        "file": "desktop-light-Security.png",
+        "sha256": "d612fdb0a7b52555d5740438f53c7ea05058e563859ad40d5b6970c70af6e774",
+        "bytes": 282926,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Security",
+        "visibleCount": 15,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable."
+        ]
+      },
+      {
+        "file": "desktop-light-Business.png",
+        "sha256": "094268329196211c81390db21ea5e5a9d9c40612d38673101f3e40f3f250ecd5",
+        "bytes": 291674,
+        "dimensions": [
+          1375,
+          975
+        ],
+        "profile": "desktop-light",
+        "category": "Business",
+        "visibleCount": 17,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Two-column cards, sidebar labels/counts, search and Clear filters are readable.",
+          "Business documents shortcut wraps cleanly and remains visually separate from17 calculator cards."
+        ]
+      },
+      {
+        "file": "narrow-dark-Files.png",
+        "sha256": "a47645d53c82078cf6fc13aae5bf00d3105481e67c02b8e1408bf23ebf6e90d9",
+        "bytes": 92164,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Files",
+        "visibleCount": 6,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified."
+        ]
+      },
+      {
+        "file": "narrow-dark-Text.png",
+        "sha256": "20056b9d70b5ee3e5c5460fd3df8b469a11054a5437758583b6079255f6ae6b3",
+        "bytes": 98851,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Text",
+        "visibleCount": 71,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified."
+        ]
+      },
+      {
+        "file": "narrow-dark-Data.png",
+        "sha256": "d098e749f784c575ec7be5f0017cc70a2fe44eb69381aee8e9dff7a6c491a4d6",
+        "bytes": 100391,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Data",
+        "visibleCount": 31,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified."
+        ]
+      },
+      {
+        "file": "narrow-dark-Developer.png",
+        "sha256": "30f12ffd0d1fe93e9a467fa93092a840c72c6544657c6f7d808a787104a4cce6",
+        "bytes": 100533,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Developer",
+        "visibleCount": 52,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified."
+        ]
+      },
+      {
+        "file": "narrow-dark-Calculators.png",
+        "sha256": "8a9639c8808440d5236e3a64988761bceb463b6a7cb26ae42df61ae1733897e8",
+        "bytes": 99437,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Calculators",
+        "visibleCount": 59,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified."
+        ]
+      },
+      {
+        "file": "narrow-dark-Design.png",
+        "sha256": "062322fb17dbdfc00503a807b77eef157ecd5566c2b511d84f2eae3777cc85df",
+        "bytes": 99189,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Design",
+        "visibleCount": 36,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified."
+        ]
+      },
+      {
+        "file": "narrow-dark-Security.png",
+        "sha256": "4a05f22f8f946eeef627c12464d7d1cddbd12730b07a1444bb773695d21d2697",
+        "bytes": 94865,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Security",
+        "visibleCount": 15,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified."
+        ]
+      },
+      {
+        "file": "narrow-dark-Business.png",
+        "sha256": "0e8659c740cb20c81bdf53f3230807f9f82271b307f6f10c4f0c08efe7ae2872",
+        "bytes": 103138,
+        "dimensions": [
+          450,
+          800
+        ],
+        "profile": "narrow-dark",
+        "category": "Business",
+        "visibleCount": 17,
+        "viewedIndividually": true,
+        "verdict": "no-confirmed-visible-blocker",
+        "notes": [
+          "Individually opened with view_image; selected category and displayed heading count agree.",
+          "Visible card titles/descriptions/actions fit their cards; no observed overlap.",
+          "Single-column cards and wrapping category chips are readable; active category has distinct blue fill.",
+          "Captured scroll position leaves header/search partly or wholly above viewport and final card partly below; offscreen controls and full scroll behavior were not verified.",
+          "Business documents shortcut wraps cleanly and remains visually separate from17 calculator cards."
+        ]
+      }
+    ]
+  },
+  "firstCaptureAttempt": "Refused existing empty output folder to preserve evidence; rerun used a fresh destination. No expected image/assertion changed."
+}

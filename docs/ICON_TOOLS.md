@@ -33,7 +33,7 @@ AVIF support uses the existing Lightcraft decoder, with ten independent orientat
 
 ## Verification and remaining work
 
-Production core tests (15), worker tests (11), controller/component tests (27),
+Production core tests (15), worker tests (13), controller/component tests (27),
 32 independent raster-decoder cases and ten AVIF cases, seven independent exports and 33 isolated
 API cases passed. The shared Utilities suite passes 358 unit tests and three
 catalogue checks. The real-child publication check preserves existing files on
@@ -47,10 +47,19 @@ light and dark profiles. The color-popup regression passes with the app’s syst
 font provider; modal/overlay blocking remains in place.
 
 The full catalogue now has 1,308 positive cases across 291 IDs; its schema check
-passes. The current application runtime receipt still covers the preceding
-287-tool executable. Combined app and test-target compilation passes. App runtime, native
-file/clipboard interaction, combined-host/dashboard interaction and signed release acceptance
-remain pending. The icon dependency notice audit also records an upstream
+passes, and all **1,308 cases pass through the actual 291-tool Mac app**.
+The corrected offline development build and strict signature verification pass;
+see the [runtime receipt](testing/icon-tools-receipts/catalogue-runtime.json).
+The first run exposed floating-point metadata deserialization under the full
+app’s JSON features. Private worker protocol v2 fixes this without changing the
+public tool API; regression tests retain duplicate, unknown-field and type rejection.
+Five combined-app icon workflow tests and ten dashboard tests also pass. Twenty
+integrated dashboard captures were individually reviewed at 125% scale in
+desktop light and narrow dark layouts, with no confirmed visual blocker. The
+full test-build command stopped at its storage floor after linking; the emitted
+executable passed strict signature verification and those focused tests. Its
+temporary executable/object files were then retired. Native file/clipboard
+interaction and signed release acceptance remain pending. The icon dependency notice audit also records an upstream
 `simd_helpers` declaration without a supplied full license text.
 
 Run the independent checker tests with
@@ -58,3 +67,19 @@ Run the independent checker tests with
 the catalogue with `python3 tests/utilities_catalogue_smoke.py --validate-only`.
 Production sources are in `crates/icon-tools`, `crates/icon-host`,
 `src/utilities_icons*` and `packaging/PolymathIconText.swift`.
+
+## Native workflow checks
+
+`tests/icon_tools_native.py` is a prepared, unexecuted driver for native Open,
+Update, Copy, Save, dialog cancellation and reopening a saved PNG member. It
+requires an idle Mac, a current signed executable and the existing native helpers:
+
+```sh
+python3 tests/icon_tools_native.py --binary ../../reader/target/debug/polymath --only favicon --ack-idle
+```
+
+Use `--only ico`, `text` or `app` for the other routes. It preserves clipboard
+contents through the existing guard and aborts if another app takes focus.
+AST/import/help checks do not establish native acceptance. Active-worker
+cancellation, file paste/drop, replacement/collision dialogs and exhaustive
+options remain outside this focused driver.

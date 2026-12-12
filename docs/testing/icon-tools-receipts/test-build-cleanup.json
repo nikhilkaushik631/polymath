@@ -1,0 +1,98 @@
+{
+  "status": "completed-test-artifacts-retired",
+  "reason": "15focused app tests and one20-image capture test passed on emitted signature-verified test executable. Parent Cargo command was storage-stopped; receipts/screenshots/source/current app/shared dependency cache preserved.",
+  "files": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480",
+      "bytes": 1051779472,
+      "sha256": "29f01f683eb7c7f680b4f71e3bdd9b6237e3d48a2d525a50700bacbf4778accd"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.81f1ce4z92kc2b6kyzlvw8d7f.rcgu.o",
+      "bytes": 1280,
+      "sha256": "6fa859e5c06660f3b9b87512834e7c0be14a36ca58d8129e9beaf5939796d631"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.00.rcgu.o",
+      "bytes": 1620272,
+      "sha256": "3699fd973dec4ea64b8b2e00da026f8ace079639901d6fd68f9ae1f824048055"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.01.rcgu.o",
+      "bytes": 2878168,
+      "sha256": "ea3b38d54d0f1258162bc59f69c092c320674111f2ff30df8b559e349c77938c"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.02.rcgu.o",
+      "bytes": 2951832,
+      "sha256": "c3d6e4b453802cf55b3983b31c918f728426fd01f602888321f65a8c18718715"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.03.rcgu.o",
+      "bytes": 3582216,
+      "sha256": "8171b3eae156dc7cce295f845b83a96ee53258ad9bbf8baa73291369cbc1e0da"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.04.rcgu.o",
+      "bytes": 9273208,
+      "sha256": "cdbc9e6fa576239af1754c3178faa32f82d0c4cc494b6d0c573be8f5e7b11fe0"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.05.rcgu.o",
+      "bytes": 4932808,
+      "sha256": "ed3e095093c6cf3614e84d2b60e7bfc533a37c8f9bdeb618e1fbd4ececbe7cf6"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.06.rcgu.o",
+      "bytes": 5052288,
+      "sha256": "f62bf0f9961066cd14a8824c00c1097c2d4d8cc17112a19b6c087fae04294ae9"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.07.rcgu.o",
+      "bytes": 3615208,
+      "sha256": "15324e7d155ebfbb596b58ef5c159d1538c7329bee35c23c8dbc2a9c4f2cad02"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.08.rcgu.o",
+      "bytes": 7693912,
+      "sha256": "8cfa77e38cb18ddbe65703913057c3e67caa8bbf8169ed635deae4636a4c75d0"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.09.rcgu.o",
+      "bytes": 2311976,
+      "sha256": "ed8e6646e68dc993630ef006bc6c764dbc324dc6947e34394c33ff5fe96feed1"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.10.rcgu.o",
+      "bytes": 7394320,
+      "sha256": "196dd0463bf28d4e1de48de355bade9460edd5c4762a1daef5d6e11510a41c68"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.11.rcgu.o",
+      "bytes": 2265024,
+      "sha256": "f4262ea8e4aec3d4ac695d836e5d6300bd40fc42fefc1b2fa652d0d8d54908ea"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.12.rcgu.o",
+      "bytes": 2496728,
+      "sha256": "6f9389c8e5121f4e2e1068348daf2ff5d70192a79f08d7fe363ac6c8fc68cb8d"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.13.rcgu.o",
+      "bytes": 4497920,
+      "sha256": "befe504edc1b70fad004a69247696126c76a785c9d7a17cd2900daefd5c262f6"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.14.rcgu.o",
+      "bytes": 3347256,
+      "sha256": "84b907235b60aca422c892f20ca24653f7c1e7ebef408c1b49af4e4e79d9b575"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-117b4fda910ee480.polymath_app.fc59bf6879a04cb1-cgu.15.rcgu.o",
+      "bytes": 4489232,
+      "sha256": "64c1e545bef442cb0bd49df11a4752fe9f53d5c10a099bfbbc86ba2270341327"
+    }
+  ],
+  "freeBefore": 3244179456,
+  "freeAfter": 4364546048
+}

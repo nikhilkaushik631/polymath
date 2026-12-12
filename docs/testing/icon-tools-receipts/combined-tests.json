@@ -1,0 +1,25 @@
+{
+  "binarySha256": "29f01f683eb7c7f680b4f71e3bdd9b6237e3d48a2d525a50700bacbf4778accd",
+  "scope": "Focused emitted whole-app test executable; parent Cargo command stopped at storage floor after linking, not a successful Cargo test build. Strict signature and806-test listing verified before executing these checks.",
+  "checks": [
+    {
+      "group": "utilities::ui_tests::icons_workspaces_host::",
+      "exitCode": 0,
+      "elapsedSeconds": 1.711,
+      "passed": true,
+      "expectedPassed": 5,
+      "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-icon-tools/verification/combined-icons.log"
+    },
+    {
+      "group": "utilities::ui_tests::dashboard::",
+      "exitCode": 0,
+      "elapsedSeconds": 7.159,
+      "passed": true,
+      "expectedPassed": 10,
+      "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-icon-tools/verification/combined-dashboard.log"
+    }
+  ],
+  "freeBefore": 3255214080,
+  "status": "passed",
+  "freeAfter": 3253559296
+}

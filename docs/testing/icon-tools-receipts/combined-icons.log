@@ -1,0 +1,10 @@
+
+running 5 tests
+test utilities::ui_tests::icons_workspaces_host::actual_icon_api_preserves_edited_native_letter_and_navigation_draft ... ok
+test utilities::ui_tests::icons_workspaces_host::icon_api_edit_cancels_and_discards_old_revision_without_losing_new_input ... ok
+test utilities::ui_tests::icons_workspaces_host::icon_api_terminal_is_not_published_until_its_owned_thread_finishes ... ok
+test utilities::ui_tests::icons_workspaces_host::icon_local_popup_survives_timer_shortcut_suppression_but_not_a_foreign_overlay ... ok
+test utilities::ui_tests::icons_workspaces_host::icon_shutdown_cancels_and_holds_close_until_api_thread_is_joined ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 1.63s
+

@@ -19,10 +19,11 @@ Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
 Mac app and DMG delivery are the current priority. The preceding signed
 development candidate was **0.9.4 (build 72)** with 280 Utilities; its bundle was
-retired for storage during verification. The current **287-tool executable** passes
-all **1,298 catalogue cases**. Its Cargo build stopped at the storage reserve after
-linking; the emitted executable passed signature verification. A replacement
-development bundle, successful full build, optimized release and DMG remain pending. See the
+retired for storage during verification. The current **291-tool development executable**
+built successfully and passes all **1,308 catalogue cases**, including the four new
+icon workflows. Its signature verifies. A private-worker JSON compatibility defect
+found by the first full-app run is fixed and regression-tested. A replacement
+development bundle, native workflow acceptance, optimized release and DMG remain pending. See the
 [release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
 
 ## Image tools dashboard
@@ -182,7 +183,7 @@ Three [generated image workspaces](docs/GENERATED_ASSETS.md) are being integrate
 
 Four [SVG workspaces](docs/SVG_WORKSPACES.md) add source preview, inspection, configurable cleanup and transparent PNG export through an isolated local worker. Production source/component checks pass; native and release gates remain separate.
 
-Four [icon workspaces](docs/ICON_TOOLS.md) add website favicons, ICO frames, letter/emoji icons and app PNG packages. Isolated worker/export checks pass; combined-app and release verification remain pending.
+Four [icon workspaces](docs/ICON_TOOLS.md) add website favicons, ICO frames, letter/emoji icons and app PNG packages. The corrected app builds successfully and all 1,308 actual-app catalogue cases pass; native workflow and release verification remain pending.
 
 The current egui source registers **291 Rust utilities** across files, text,
 structured data, code/web, calculations, design, business and security.

@@ -2,7 +2,9 @@
 
 ## Scope and status
 
-Four [SVG workspaces](SVG_WORKSPACES.md) are now registered Mac source candidates: Viewer, Inspector, Optimizer and SVG to PNG. The registry contains **287 Utilities**, with **1,298 positives in 32 catalogues**. Production core/worker tests, combined-app/test-target compilation, 54 controller/component tests, four reviewed ready-state captures, twelve independent API examples and the actual child-process PNG save path pass. Shared Utilities pass 357 unit and 51 integration tests. All **1,298 cases passed through the actual Mac executable**, including twelve SVG cases. Cargo stopped at the storage reserve after linking; the emitted executable passed signature verification, but this is not a successful full build or package receipt. Native dialog/clipboard checks, full-app test-suite execution and release acceptance remain pending. See [production evidence](testing/svg-workspaces-validation.json); earlier [prototype evidence](testing/svg-workspaces-prototype-validation.json) remains historical. The accepted **202/548** baseline and delivered installer are unchanged.
+Four [icon workspaces](ICON_TOOLS.md) are registered under **Utilities → Images**: Favicon Generator, Image to ICO, Letter or Emoji Favicon and App Icon Generator. Current source contains **291 Utilities**, including **93 additional source candidates**, with **1,308 positives in 33 catalogues**. The [icon verification record](testing/icon-tools-validation.json) separates core, worker, controller, decoder and isolated API and actual-app runtime evidence from native/release acceptance. The first combined-app catalogue run passed the preceding 1,298 cases, then exposed an icon worker protocol incompatibility. The corrected protocol passes 13 focused worker tests; the corrected 291-tool development build succeeds, its signature verifies, and all 1,308 runtime cases pass. Native workflow checks and release acceptance remain pending. The accepted **202/548** baseline and delivered installer are unchanged.
+
+The preceding four [SVG workspaces](SVG_WORKSPACES.md) brought the registry to **287 Utilities**, with **1,298 positives in 32 catalogues**: Viewer, Inspector, Optimizer and SVG to PNG. Production core/worker tests, combined-app/test-target compilation, 54 controller/component tests, four reviewed ready-state captures, twelve independent API examples and the actual child-process PNG save path pass. Shared Utilities pass 357 unit and 51 integration tests. All **1,298 cases passed through the actual Mac executable**, including twelve SVG cases. Cargo stopped at the storage reserve after linking; the emitted executable passed signature verification, but this is not a successful full build or package receipt. Native dialog/clipboard checks, full-app test-suite execution and release acceptance remain pending. See [production evidence](testing/svg-workspaces-validation.json); earlier [prototype evidence](testing/svg-workspaces-prototype-validation.json) remains historical. The accepted **202/548** baseline and delivered installer are unchanged.
 
 The preceding generated-assets snapshot contained **283 tools**, with **1,286 positives in 31 catalogues**. Three [generated asset workspaces](GENERATED_ASSETS.md) now have production implementations: CSS grain, backgrounds/textures and placeholder images. The core passes 20 tests; shared tools pass 355 unit tests, four asset integration tests and the catalogue-coverage check. Production host/components pass 26 tests, plus the final source-pane regression; 128 component states were reviewed, including four corrected source captures. Combined-app compilation and library test type-checking pass. Full-app test execution, native Copy/Save, signed runtime and release acceptance remain pending; [validation](testing/generated-assets-validation.json) records the separate repository-wide check failures. The accepted **202/548** release baseline and delivered installer are unchanged.
 
@@ -180,7 +182,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **89 additional tools are registered in source (287 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools, five time workspaces, six file workspaces, two HTTP/cURL workspaces, three generated-asset workspaces and four SVG workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **93 additional tools are registered in source (291 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools, five time workspaces, six file workspaces, two HTTP/cURL workspaces, three generated-asset workspaces, four SVG workspaces and four icon workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -303,7 +305,7 @@ registry with their own contracts and fixtures.
 
 ## Implementation order and completion gates
 
-1. **Complete acceptance for the 198-tool baseline and 58 source candidates:** retain the passing core
+1. **Complete acceptance for the 198-tool baseline and 93 source candidates:** retain the passing core
    receipt, shared-UI and representative macOS native receipts; finish remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
    a tested Mac/Windows installer or Android APK.
 2. **Complete native text/data/developer helpers:** add bounded Rust operations
@@ -388,8 +390,8 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **287 Utilities source registrations**, including 89 candidates.
-It does not increase the completed 202/548 baseline. The 261 IDs outside Utilities
+This table counts the **291 Utilities source registrations**, including 93 candidates.
+It does not increase the completed 202/548 baseline. The 257 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
@@ -401,12 +403,12 @@ include the four validated PDF tools and other existing editor capabilities.
 | Design | 33 | 28 | 5 | Utilities / Images / Slides |
 | Security | 20 | 12 | 8 | Utilities; existing document protection where applicable |
 | Pdf | 61 | 0 | 61 | PDF Tools / Reader / Compress |
-| Images | 86 | 1 | 85 | Images / Reader / Compress |
+| Images | 86 | 5 | 81 | Images / Reader / Compress |
 | Media | 40 | 0 | 40 | Video / Reader / Compress |
 | Files | 12 | 5 | 7 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **287** | **261** | |
+| **Total** | **548** | **291** | **257** | |
 
 ## Per-tool ledger
 
@@ -828,7 +830,7 @@ in this pass.
 | Add Border & Frame<br>`image-border` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/cmd/print.rs); Print layout has image border/stroke/background; standalone padded/shadowed raster export needs a wrapper/new rendering path. |
 | Add Caption to Image<br>`add-caption` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/watermark.rs); Text watermark renderer reusable; outlined arbitrary text/caption bars/meme layout workflow needs new controls and rendering. |
 | Add Text to Image<br>`add-text-to-image` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/watermark.rs); Text watermark renderer reusable; outlined arbitrary text/caption bars/meme layout workflow needs new controls and rendering. |
-| App Icon Generator<br>`app-icon-generator` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Batch raster resizing exists; complete platform-specific icon size manifests/folder structure need new exporter. |
+| App Icon Generator<br>`app-icon-generator` | Utilities → Images | implemented source; acceptance pending | [Registry](../crates/local-tools/src/icons.rs), [icon guide](ICON_TOOLS.md) and [verification](testing/icon-tools-validation.json). Exports 19 iOS/Android PNG sizes in a ZIP from an image, letters or emoji; no ICNS or platform project metadata claim. Corrected full-app runtime, native and release acceptance remain pending. |
 | AVIF to JPG<br>`avif-to-jpg` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | AVIF to PNG<br>`avif-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | Batch Compressor<br>`batch-compress` | Compress | existing capability / unverified | [Mapped source](../src/compress_engine.rs); Image compression queue exists; reference inventory-specific live quality preview/one-click WebP/folder workflow requires a wrapper. Presets may resize and only publish smaller results. |
@@ -849,7 +851,7 @@ in this pass.
 | Duotone Effect<br>`duotone-generator` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-tonal-validation.json); dedicated effect with controls, strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Edge Detection<br>`edge-detection` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Emboss Effect<br>`emboss-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
-| Favicon Generator<br>`favicon-generator` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Favicon Generator<br>`favicon-generator` | Utilities → Images | implemented source; acceptance pending | [Registry](../crates/local-tools/src/icons.rs), [icon guide](ICON_TOOLS.md) and [verification](testing/icon-tools-validation.json). Exports website PNGs, a multi-frame ICO, web manifest and installation HTML from an image, letters or emoji. Corrected full-app runtime, native and release acceptance remain pending. |
 | Film Grain<br>`film-grain` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-tonal-validation.json); dedicated effect with controls, strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | Gamma Correction<br>`gamma-correction` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-tonal-validation.json); dedicated effect with controls, strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | GIF Maker<br>`gif-maker` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
@@ -874,14 +876,14 @@ in this pass.
 | Image Splitter<br>`image-split` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Image to ASCII Art<br>`image-to-ascii` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Image to Base64<br>`image-to-base64` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Image to ICO<br>`image-to-ico` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Image to ICO<br>`image-to-ico` | Utilities → Images | implemented source; acceptance pending | [Registry](../crates/local-tools/src/icons.rs), [icon guide](ICON_TOOLS.md) and [verification](testing/icon-tools-validation.json). Exports a PNG-backed ICO with selected 16, 24, 32, 48, 64, 128 and 256-pixel frames. Corrected full-app runtime, native and release acceptance remain pending. |
 | Image Viewer<br>`image-viewer` | Images / Reader | existing capability / unverified | [Mapped source](../src/image_view.rs); Fit/zoom/pan/fullscreen and reader tabs exist; verify sequential keyboard browsing matches target workflow. |
 | Image Watermark<br>`image-watermark` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Existing export/crop/orientation/metadata workflows cover core operation; add direct utility entrypoint and validate parameter/format behavior. |
 | Invert Colors<br>`invert-image` | Images / Reader | source candidate / focused verification | [Implementation and evidence](testing/image-spatial-validation.json); dedicated image preset with strength, preview and new-copy export. Native/release acceptance and GIF/SVG parity remain pending. |
 | JPG to PNG<br>`jpg-to-png` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | JPG to WebP<br>`jpg-to-webp` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/options.rs); Import/export codecs support conversion foundation and batch export; add specific entrypoint, validate alpha/color/metadata and Android codec cases. |
 | Laptop Mockup<br>`laptop-mockup` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
-| Letter / Emoji Favicon<br>`text-favicon` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
+| Letter / Emoji Favicon<br>`text-favicon` | Utilities → Images | implemented source; acceptance pending | [Registry](../crates/local-tools/src/icons.rs), [icon guide](ICON_TOOLS.md) and [verification](testing/icon-tools-validation.json). Shapes one to four letter/emoji graphemes with installed Mac fonts and exports website icons with weight, color, shape and padding controls. Corrected full-app runtime, native and release acceptance remain pending. |
 | macOS Window Frame<br>`macos-window-frame` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |
 | Meme Generator<br>`meme-generator` | Images / Reader | existing capability / unverified | [Mapped source](../../lightcraft/crates/engine/src/export/watermark.rs); Text watermark renderer reusable; outlined arbitrary text/caption bars/meme layout workflow needs new controls and rendering. |
 | Palette from Image<br>`image-palette` | Images / Reader | planned | No dedicated equivalent found in scoped source audit; implement and validate this workflow. |

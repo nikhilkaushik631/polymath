@@ -6,10 +6,12 @@ use std::io::{Read, Write};
 use std::sync::Arc;
 pub(crate) const META_LIMIT: usize = 64 * 1024;
 pub(crate) const BODY_LIMIT: usize = 64 * 1024 * 1024;
-const MAGIC: &[u8; 8] = b"PMICO1\r\n";
+const MAGIC: &[u8; 8] = b"PMICO2\r\n";
+// An external tag lets serde deserialize each typed variant directly. Internal
+// tagging buffers floats through serde Content, which cannot interpret the
+// arbitrary-precision number representation enabled by the full application.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(
-    tag = "kind",
     rename_all = "camelCase",
     rename_all_fields = "camelCase",
     deny_unknown_fields

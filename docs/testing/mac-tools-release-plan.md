@@ -8,14 +8,14 @@ acceptance is recorded here. The installed apps and existing deliveries remain u
 ## Scope and acceptance
 
 The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **287 Utilities**,
-including **89 additional source candidates**, plus 41 separately tracked image
+198 Utilities and four PDF operations. Current source registers **291 Utilities**,
+including **93 additional source candidates**, plus 41 separately tracked image
 tasks, 36 Media tool candidates and ten Business Documents source types. See the current
 [image validation](image-tonal-validation.json) and
 [document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
 No registration or headless pass alone promotes a tool to packaged acceptance.
 
-The current corpus contains **32 catalogues and 1,298 positive cases**. Four [SVG workspaces](../SVG_WORKSPACES.md) are registered with scoped production checks; their app/runtime/release gates are recorded separately. The three
+The current corpus contains **33 catalogues and 1,308 positive cases**. Four [icon workspaces](../ICON_TOOLS.md) are source candidates under Utilities → Images; [their verification record](icon-tools-validation.json) separates production/isolated checks from full-app, native and release acceptance. The first combined catalogue run passed the preceding 1,298 cases before an icon protocol failure. The corrected private protocol passes 13 focused worker tests. The corrected 291-tool development build and strict signature verification pass, together with all 1,308 actual-app cases; native and release checks remain pending. Four [SVG workspaces](../SVG_WORKSPACES.md) are registered with scoped production checks; their app/runtime/release gates are recorded separately. The three
 generated image workspaces pass production core/component tests and app compilation;
 [their validation record](generated-assets-validation.json) distinguishes those
 checks from full-app, native and release gates. The preceding signed 280-tool
@@ -24,13 +24,21 @@ it was idle, freeing space for the current full-app test. Installed egui and the
 verified DMG remain intact. GPUI was already absent from Applications at this check.
 That test link subsequently hit the storage guard without executing a test.
 Lossless compression of generated cache libraries recovered space while preserving
-their bytes, modes, timestamps and paths. Require at least **6 GiB free before the
-next full-app test/build link**; keep the existing 3 GiB runtime guard. The guard
+their bytes, modes, timestamps and paths. Use **6 GiB free for a general full-app test/build link**; keep the existing
+3 GiB runtime stop guard. The measured protocol-only cached relink used a
+4.75 GiB start reserve after preserving the previous executable in a verified
+compressed backup; it completed in 84 seconds and used 782 MB. The subsequent
+focused test link reuses this graph with a 4 GiB start reserve and the same stop
+floor. That test-build command stopped at the floor after linking; its valid
+emitted executable subsequently passed 15focused tests and one 20-capture render
+test. Retiring the test executable and 17 objects recovered 1.12 GB. This is scoped
+test execution evidence, not a successful Cargo test-build receipt. These retries
+do not lower the general full-build reserve. The guard
 polls free space and can overshoot during fast linker allocation; it is not a disk quota.
 The historical snapshots below retain their original counts and test scope.
 
 The QR/barcode batch adds six source routes with eight QR modes and five barcode
-formats; [contract](code-generators-contract.md). The current fixture corpus has
+formats; [contract](code-generators-contract.md). That historical fixture corpus had
 26 sets, 933 positive cases and 263 IDs, including HTML/CSS formatting candidates.
 The signed development app includes all 263 registered tools and passed all
 933 runtime cases. Native file-panel and release checks remain pending. The prior bundle was retired to free
