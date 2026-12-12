@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "test",
+    "--offline",
+    "--manifest-path",
+    "artifacts/next-request-workspace/core-prototype/Cargo.toml",
+    "--",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 3.054,
+  "freeBefore": 7126188032,
+  "freeAfter": 6877896704
+}

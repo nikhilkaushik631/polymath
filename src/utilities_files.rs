@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 #[path = "utilities_files/backend.rs"]
 mod backend;
 #[path = "utilities_files/io.rs"]
-mod file_io;
+pub(super) mod file_io;
 #[path = "utilities_files/model.rs"]
 pub(super) mod model;
 #[path = "utilities_files/worker.rs"]

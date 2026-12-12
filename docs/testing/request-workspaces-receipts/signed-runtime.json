@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Signed Mac candidate positive data-only host-dispatch catalogue; not native Send/Cancel/Copy/Save acceptance",
+  "candidate": {
+    "app": "dist/Polymath.app",
+    "version": "0.9.4",
+    "build": "72",
+    "binarySha256": "802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d",
+    "binaryBytes": 1110326736,
+    "signatureVerification": "codesign --verify --deep --strict"
+  },
+  "counts": {
+    "passedCases": 1260,
+    "expectedCases": 1260,
+    "passedUniqueTools": 280,
+    "catalogues": 30,
+    "newRequestCases": 54,
+    "acceptedBaseline": 202,
+    "frozenInventory": 548
+  },
+  "evidence": {
+    "signedCandidate": {
+      "path": "artifacts/file-controller-verification/request-signed-candidate-reset.json",
+      "sha256": "8652c3286554b58ace97d4c00512f843cd62eaf3b6a23aee7dc399983e347e65"
+    },
+    "bundle": {
+      "path": "artifacts/file-controller-verification/request-bundle-reset-resume.json",
+      "sha256": "1b361554598fea8cc871e4f411da56755e8fbcda05ba11fe0a3e5a1543457723"
+    },
+    "runtime": {
+      "path": "artifacts/request-signed-runtime-reset/run-mxvommul/report.json",
+      "sha256": "e8e10e496baca9586f8220c7eac919543a710baa13424c388a00deb9c94912ec"
+    }
+  },
+  "runtime": {
+    "harnessSha256": "783967545d898efaa13d7e24b6d46a55a0cf674db1fb409602aae05d9c6a54c9",
+    "binarySha256After": "802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d",
+    "durationSeconds": 109.236,
+    "resetCalls": 1261,
+    "operationCalls": 1261,
+    "extraRoundtripCalls": 1
+  },
+  "localVerification": {
+    "candidateFilePresent": true,
+    "executableHashMatchesReceipt": true,
+    "bundleVersionMatchesReceipt": true,
+    "allCheckRecordsPassed": true
+  },
+  "installedAppsUnchanged": true,
+  "deliveredDmgUnchanged": true,
+  "limitations": [
+    "Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+    "No Android/Windows acceptance or security-audit clearance.",
+    "Synthetic local fixture inputs; no clipboard or external-network tool actions.",
+    "Native request workflow remains pending; this run sent no external request and did not test clipboard or file panels.",
+    "Trusted external TLS success and signed native transport-child launch are not established by data-only catalogue execution."
+  ]
+}

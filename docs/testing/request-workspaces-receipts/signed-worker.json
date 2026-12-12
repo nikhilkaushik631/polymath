@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "binarySha256": "802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d",
+  "cases": [
+    {
+      "route": "raw",
+      "elapsedSeconds": 0.057,
+      "workerExit": 0,
+      "stderrBytes": 0,
+      "status": 200,
+      "bodySha256": "29f805f79e0e0a9dfac9bef5c5a42b4061e86407abe0c3677d8b3e0684e98b8e",
+      "bodyBytes": 21,
+      "redirects": 0,
+      "passed": true
+    },
+    {
+      "route": "json",
+      "elapsedSeconds": 0.031,
+      "workerExit": 0,
+      "stderrBytes": 0,
+      "status": 200,
+      "bodySha256": "1f41d2590d3edfe5146d83f815321a231e22b86b26a2c39f0c60f216311d584e",
+      "bodyBytes": 51,
+      "redirects": 0,
+      "passed": true
+    },
+    {
+      "route": "gzip",
+      "elapsedSeconds": 0.03,
+      "workerExit": 0,
+      "stderrBytes": 0,
+      "status": 200,
+      "bodySha256": "29f805f79e0e0a9dfac9bef5c5a42b4061e86407abe0c3677d8b3e0684e98b8e",
+      "bodyBytes": 21,
+      "redirects": 0,
+      "passed": true
+    },
+    {
+      "route": "redirect",
+      "elapsedSeconds": 0.03,
+      "workerExit": 0,
+      "stderrBytes": 0,
+      "status": 200,
+      "bodySha256": "29f805f79e0e0a9dfac9bef5c5a42b4061e86407abe0c3677d8b3e0684e98b8e",
+      "bodyBytes": 21,
+      "redirects": 1,
+      "passed": true
+    },
+    {
+      "route": "status",
+      "elapsedSeconds": 0.026,
+      "workerExit": 0,
+      "stderrBytes": 0,
+      "status": 418,
+      "bodySha256": "29f805f79e0e0a9dfac9bef5c5a42b4061e86407abe0c3677d8b3e0684e98b8e",
+      "bodyBytes": 21,
+      "redirects": 0,
+      "passed": true
+    },
+    {
+      "route": "untrusted-tls",
+      "elapsedSeconds": 0.082,
+      "workerExit": 0,
+      "stderrBytes": 0,
+      "failureClass": "connection",
+      "passed": true
+    }
+  ],
+  "scope": "Signed child only; owned loopback HTTP and untrusted TLS. No GUI input or parent-supervisor acceptance.",
+  "externalRequests": 0,
+  "nativeInput": false,
+  "loopbackRequests": [
+    "/raw",
+    "/json",
+    "/gzip",
+    "/redirect",
+    "/raw",
+    "/status"
+  ],
+  "schemaVersion": 1,
+  "sourceReport": {
+    "path": "artifacts/request-signed-worker-first/report.json",
+    "sha256": "13479da3f0cafda331ec0b594805ed7ca4d59692811db3971d319dd95b0383ee"
+  },
+  "harness": {
+    "path": "tests/request_signed_worker.py",
+    "sha256": "53fe644780443ccf674dbe61f604e964cc04ef3cdedfbaf0675a652cda686227"
+  },
+  "candidateVersion": "0.9.4",
+  "candidateBuild": "72",
+  "limitations": [
+    "No native GUI Send/Cancel/Copy/Save actions were executed.",
+    "Direct signed-child tests do not establish parent-supervisor cancellation or lifecycle acceptance.",
+    "Only owned loopback endpoints were used; trusted TLS success remains pending."
+  ]
+}

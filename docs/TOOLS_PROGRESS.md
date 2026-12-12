@@ -2,9 +2,11 @@
 
 ## Scope and status
 
-Native File Hash and File Compare passed seven scoped Copy/Save/cancellation checks on the signed candidate; [receipt](testing/file-tools-receipts/native-hash-compare.json). Folder, Hex, ZIP, file-list paste and retention checks remain pending.
+The [HTTP Client and cURL Converter](REQUEST_WORKSPACES.md) bring source registrations to **280** and the corpus to **1,260 positives in 30 catalogues**. All 1,260 cases passed on the signed **0.9.4, build 72** development candidate, executable SHA-256 `802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d`; see the [signed-runtime receipt](testing/request-workspaces-receipts/signed-runtime.json). Core and transport checks, 25 request tests, four integrated workflow tests and final source verification pass. Eight final desktop/narrow light/dark captures were reviewed. Native request checks remain pending, and the delivered DMG is unchanged. The earlier reset/repaint race after 1,208 passing runtime cases is fixed; its failure receipts remain preserved. Superseded development bundles were retired for storage. The accepted release baseline remains **202/548**.
 
-Six [file workspaces](FILE_WORKSPACES.md) bring the source registry to **278 Utilities**, with **1,206 bounded positive cases in 29 catalogues**. Production file-core/shared-tool tests passed (29 + 351), app integration compiled and 67 focused app tests passed. The narrow Hash scroll defect and reset-cleanup race are corrected. Five full-app workspace tests, eight dashboard tests, 48 reviewed captures and all 1,206 signed-runtime cases pass. Native OS workflow and release acceptance remain pending. The signed development candidate contains **278 tools**; the accepted baseline stays **202/548**. See [file validation](testing/file-tools-validation.json).
+Native File Hash and File Compare passed seven scoped Copy/Save/cancellation checks on the signed candidate; [receipt](testing/file-tools-receipts/native-hash-compare.json). Folder, Hex, ZIP, file-list paste and retention checks remain pending. The latest folder attempt produced correct totals on retry but stopped at an offscreen test-window input guard; the harness now sets and verifies a bounded initial viewport. An earlier transient analysis error remains unresolved.
+
+Six preceding [file workspaces](FILE_WORKSPACES.md) brought the source registry to **278 Utilities**, with **1,206 bounded positive cases in 29 catalogues**. Production file-core/shared-tool tests passed (29 + 351), app integration compiled and 67 focused app tests passed. The narrow Hash scroll defect and reset-cleanup race are corrected. Five full-app workspace tests, eight dashboard tests, 48 reviewed captures and all 1,206 signed-runtime cases pass. Native OS workflow and release acceptance remain pending. That signed development snapshot contained **278 tools**; the accepted baseline stays **202/548**. See [file validation](testing/file-tools-validation.json).
 
 Five preceding [time workspaces](TIME_WORKSPACES.md) brought the source registry to
 **272 Utilities**, with **1,185 positive cases in 28 catalogues**. The focused
@@ -174,7 +176,7 @@ idle foreground session; physical input/listening and package acceptance remain
 pending. These IDs are not newly accepted or packaged.
 
 **202 tools have implementations with passing core/focused tests: 198 in Utilities and four in PDF Tools.**
-The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **80 additional tools are registered in source (278 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools, five time workspaces and six file workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
+The verified Utilities baseline is 198; four PDF operations use the existing document workspace. **82 additional tools are registered in source (280 Utilities total): eight Design generators, six text codecs, seven Business calculators, seven supplied-rate calculators, six request/URL tools, four calendar, amount-in-words, clock and supplied-rate tax helpers, two markup extractors, four social-text tools, four Developer references, six QR/barcode generators, a QR scanner, three Git/Cron workflows, three identifier/regex/time tools, four HTML/CSS formatters/minifiers, four YAML/JSON/SQL tools, five time workspaces, six file workspaces and two HTTP/cURL workspaces.** They remain outside the completed **202/548** count; 346 inventory IDs are outside that acceptance baseline.
 
 The preceding four-helper batch is registered in **Calculators**. Schema validation
 for that snapshot confirmed **18 catalogues, 403 cases and 236 unique IDs**. The [registered integration checks](testing/utilities-236-integration-receipt.json) passed 167 core unit/nine integration tests, 67 focused UI checks, 39 independent full-JSON goldens and eight new GPU form cases. Quick verification and the Mac debug build also passed; native export/reopen and package acceptance remain pending. Historical 232-tool receipts below remain
@@ -276,7 +278,7 @@ The following status-summary table is the historical 267-Utility snapshot; the c
 
 At the 198-tool baseline, Utilities UI groups are Text 65, Data 29, Developer 22, Calculators 43, Design 14,
 Security 15 and Business 10. These differ from the inventory's primary categories below.
-All 198 baseline IDs and 80 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 31, Developer 50, Calculators 59, Design 29, Security 15, Business 17 and Files 6 (278 total).
+All 198 baseline IDs and 82 candidate IDs match the reference inventory, with no extras. Current source groups are Text 71, Data 31, Developer 52, Calculators 59, Design 29, Security 15, Business 17 and Files 6 (280 total).
 
 Scoped Mac acceptance means one positive case per tool, native outer-form scrolling,
 visible result actions, and reviewed 320×640 light/dark captures. It does not cover
@@ -382,15 +384,15 @@ options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
 ## Remaining work by primary category
 
-This table counts the **278 Utilities source registrations**, including 80 candidates.
-It does not increase the completed 202/548 baseline. The 270 IDs outside Utilities
+This table counts the **280 Utilities source registrations**, including 82 candidates.
+It does not increase the completed 202/548 baseline. The 268 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
 | Category | Inventory IDs | Registered in Utilities source | Outside Utilities | Recommended home for remaining work |
 | --- | ---: | ---: | ---: | --- |
 | Text | 61 | 53 | 8 | Utilities / Writer |
 | Data | 25 | 21 | 4 | Utilities / Sheets |
-| Developer | 91 | 80 | 11 | Utilities / Reader |
+| Developer | 91 | 82 | 9 | Utilities / Reader |
 | Utilities | 79 | 69 | 10 | Utilities |
 | Design | 33 | 22 | 11 | Utilities / Images / Slides |
 | Security | 20 | 11 | 9 | Utilities; existing document protection where applicable |
@@ -400,7 +402,7 @@ include the four validated PDF tools and other existing editor capabilities.
 | Files | 12 | 5 | 7 | Files / Archives / Images |
 | Business | 23 | 13 | 10 | Utilities / Sheets |
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
-| **Total** | **548** | **278** | **270** | |
+| **Total** | **548** | **280** | **268** | |
 
 ## Per-tool ledger
 
@@ -524,7 +526,7 @@ in this pass.
 | CSS Minifier<br>`css-minifier` | Utilities | implemented source; acceptance pending | Dedicated source/result workspace with language drafts, explicit formatting/minification, comments and indentation options, exact Copy/Save, bounded input/output. Core and component checks passed; see [validation](testing/markup-formatters-validation.json). Native/package gates remain. |
 | CSS Playground<br>`css-playground` | Utilities | planned | No standalone CSS Playground workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
 | CSV to SQL INSERT<br>`csv-to-sql` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/data.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
-| cURL Converter<br>`curl-converter` | Utilities | planned | No standalone cURL Converter workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| cURL Converter<br>`curl-converter` | Utilities → Developer | source candidate; app integration in progress | [Request workspaces](REQUEST_WORKSPACES.md); offline import/validation/code generation and explicit native HTTP Send. Core and transport checks passed; native/package gates pending. |
 | cURL Generator<br>`curl-generator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
 | Diff Checker<br>`diff-checker` | Utilities | existing capability / unverified | [Mapped source](../../writer/crates/engine/src/cmd/tools/compare.rs); Writer compares documents or supplied revised plain text and creates revisions; no arbitrary-code/JSON side-by-side diff utility. Markdown source semantics are not preserved by rich-document comparison. |
 | fetch() Code Generator<br>`fetch-generator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |
@@ -540,7 +542,7 @@ in this pass.
 | HTML Encoder<br>`html-entities` | Utilities | implemented, core passed; acceptance incomplete | [Registry](../crates/local-tools/src/text.rs); core unit and catalogue tests passed; full UI/platform acceptance incomplete. |
 | HTML Formatter<br>`html-formatter` | Utilities | implemented source; acceptance pending | Dedicated source/result workspace with language drafts, explicit formatting/minification, comments and indentation options, exact Copy/Save, bounded input/output. Core and component checks passed; see [validation](testing/markup-formatters-validation.json). Native/package gates remain. |
 | HTML Minifier<br>`html-minifier` | Utilities | implemented source; acceptance pending | Dedicated source/result workspace with language drafts, explicit formatting/minification, comments and indentation options, exact Copy/Save, bounded input/output. Core and component checks passed; see [validation](testing/markup-formatters-validation.json). Native/package gates remain. |
-| HTTP Client<br>`http-client` | Utilities | planned | No standalone HTTP Client workflow found in the host workspace/action inventory. Requires a dedicated input/options/result workflow; generic document editing is not parity. |
+| HTTP Client<br>`http-client` | Utilities → Developer | source candidate; app integration in progress | [Request workspaces](REQUEST_WORKSPACES.md); offline import/validation/code generation and explicit native HTTP Send. Core and transport checks passed; native/package gates pending. |
 | HTTP Headers Reference<br>`http-headers-reference` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |
 | HTTP Status Codes<br>`http-status` | Utilities | source candidate / scoped Mac checks passed | [Developer reference guide](DEVELOPER_REFERENCES.md), [observed contract](testing/developer-reference-contract.md) and [independent fixtures](testing/utilities-developer-references.json). Local structured lookup, dedicated native entry/detail view; MIME includes bounded content inspection. [Scoped Mac verification](testing/developer-references-validation.json): native query/search/copy/save/reopen passed for all four tools; light/dark forms reviewed. Final release acceptance remains pending. |
 | HTTPie Command Generator<br>`httpie-generator` | Utilities | implemented source; acceptance pending | [Rust source](../crates/local-tools/src/request_tools.rs); registered with named options and bounded outputs. [Contracts and fixtures](testing/next-request-tools-batch.md). [232-tool core suite](testing/utilities-232-core-receipt.json) passed 156 unit tests and seven integration tests; [headless form checks](testing/utilities-232-ui-receipt.json) passed. [Mac debug build/quick verification](testing/utilities-232-host-build-receipt.json) and [host catalogue checks](testing/utilities-232-host-catalogue-receipt.json) passed; native and package validation pending. |

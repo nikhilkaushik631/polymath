@@ -1,0 +1,17 @@
+[package]
+name = "polymath-request-tools"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Offline bounded cURL import, HTTP request validation and exact-payload code generation"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
+base64 = "=0.22.1"
+url = "=2.5.8"
+
+[[example]]
+name = "request-source-fixture"
+path = "examples/request_source_fixture.rs"

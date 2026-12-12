@@ -25,6 +25,7 @@ mod network_random;
 mod numbers;
 mod qr_scanner;
 mod request_tools;
+mod request_workspaces;
 mod security;
 mod social;
 mod sql_sources;
@@ -178,6 +179,7 @@ pub fn tools() -> impl Iterator<Item = &'static Tool> {
         .chain(structured_formatters::TOOLS)
         .chain(time_workspaces::TOOLS)
         .chain(file_workspaces::TOOLS)
+        .chain(request_workspaces::TOOLS)
         .chain(code_generators::TOOLS)
         .chain(qr_scanner::TOOLS)
 }
@@ -259,6 +261,8 @@ pub fn run(id: &str, input: &str, params: &Parameters) -> Result<Output, String>
         code_generators::run(id, input, params)
     } else if developer_ids_time::TOOLS.iter().any(|t| t.id == id) {
         developer_ids_time::run(id, input, params)
+    } else if request_workspaces::TOOLS.iter().any(|t| t.id == id) {
+        request_workspaces::run(id, input, params)
     } else if file_workspaces::TOOLS.iter().any(|t| t.id == id) {
         file_workspaces::run(id, input, params)
     } else if time_workspaces::TOOLS.iter().any(|t| t.id == id) {

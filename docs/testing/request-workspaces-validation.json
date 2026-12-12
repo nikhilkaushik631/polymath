@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "status": "signed-runtime-passed-native-and-release-pending",
+  "updated": "2026-12-12",
+  "counts": {
+    "sourceRegisteredUtilities": 280,
+    "previousSignedCandidateUtilities": 278,
+    "newRoutes": 2,
+    "newRuntimePositiveCases": 54,
+    "rejectionRecords": 68,
+    "acceptedBaseline": 202,
+    "frozenInventory": 548,
+    "registeredRuntimeCases": 1260,
+    "registeredCatalogues": 30,
+    "signedCandidateUtilities": 280
+  },
+  "fixtures": {
+    "raw": {
+      "path": "docs/testing/request-workspaces-research/fixtures-proposal.json",
+      "sha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55"
+    },
+    "catalogue": {
+      "path": "docs/testing/utilities-request-workspaces.json",
+      "sha256": "e926a9816f117b67ec83cb5792c15e22bdd2b8f9211b11643732411f55fdb6be"
+    },
+    "originalFixtureChanged": false,
+    "generatorReproducesRawBytes": true,
+    "schemaCheck": "Registered loader validated 1,260 positive cases / 280 IDs / 30 catalogues; no application execution"
+  },
+  "stages": {
+    "productionCore": {
+      "status": "passed",
+      "requestCoreTests": 20,
+      "localToolsTests": 353,
+      "receipt": {
+        "path": "artifacts/file-controller-verification/request-production-core.json",
+        "sha256": "4085e173e799f24f1bc110e4313ff4a99305e470ac3cae67b0dfa3fb82777377"
+      },
+      "log": {
+        "path": "artifacts/file-controller-verification/request-production-core.log",
+        "sha256": "cdee27ba2a588224bb97a3b0cb69756bd2553ccd6a21a70ddf196279efd5c6a9"
+      }
+    },
+    "productionHost": {
+      "status": "passed",
+      "unitTests": 22,
+      "ownedLoopbackTests": 2,
+      "ownedLifecycleAndTlsTests": 2,
+      "receipt": {
+        "path": "artifacts/file-controller-verification/request-production-host.json",
+        "sha256": "7aa283cacef5080e5be4d93dd3c7afbfa243f07e2ceefa2db340714e1d5a64ee"
+      },
+      "log": {
+        "path": "artifacts/file-controller-verification/request-production-host.log",
+        "sha256": "5170c2bf3e08b3cc5b8930c737f818a1a3de1c03a5479001f8966867f7006a0c"
+      },
+      "externalEndpointRequests": 0
+    },
+    "independentSourceOracle": {
+      "status": "passed-isolated-prototype",
+      "checks": 114,
+      "receipt": {
+        "path": "artifacts/next-request-workspace/core-prototype/verification/independent-oracle-reviewed.json",
+        "sha256": "e157941aff2250d141fc40efd793d57342b28b223f5392eb7e1ce9cc752c858b"
+      },
+      "executesGeneratedPrograms": false,
+      "phpSyntaxParser": "unavailable"
+    },
+    "isolatedUi": {
+      "status": "passed-before-app-integration",
+      "tests": 13,
+      "ignoredCaptureHook": 1,
+      "receipt": {
+        "path": "artifacts/next-request-workspace/ui-verification/ui-corrected-2.json",
+        "sha256": "b7b78124b28e305043cc858ab5a6075a72216b640f145b010a0dceaa776f946b"
+      },
+      "log": {
+        "path": "artifacts/next-request-workspace/ui-verification/ui-corrected-2.log",
+        "sha256": "3596b9d8b1bbba42a21cdebd2128b5d7146a1fbeed881a2fcc8c2797772ffb9c"
+      }
+    },
+    "appIntegration": {
+      "status": "passed-scoped",
+      "componentAndControllerTests": 25,
+      "ignoredComponentCapture": 1,
+      "hostWorkflowTests": 4,
+      "ignoredHostCapture": 1,
+      "requestTests": {
+        "path": "artifacts/file-controller-verification/request-reset-direct.json",
+        "sha256": "a9993d02b5f69df18fd569756b8fd65bc0343d1d0a523fb86eea6d00c9c8f2d8"
+      },
+      "hostTests": {
+        "path": "artifacts/file-controller-verification/request-host-reset-direct.json",
+        "sha256": "b3aeb75eb115a46ecfcd54cbef933c39fb35f9406a48f08b7f960e4f8cb759ac"
+      },
+      "allRegisteredForms": {
+        "status": "passed-before-request-only-layout-refinement",
+        "forms": 280,
+        "profiles": [
+          "desktop-light",
+          "narrow-dark"
+        ],
+        "tests": 4,
+        "ignoredCapture": 1,
+        "receipt": {
+          "path": "artifacts/file-controller-verification/request-all-forms-first.json",
+          "sha256": "a02f14d41b605fb25359757bf42097def3d308e1305903527a1a46624fb6915b"
+        },
+        "followup": "Final3request host checks cover changed routes, geometry, import and offline catalogue adapter."
+      },
+      "dashboard": {
+        "tests": 8,
+        "ignoredCapture": 1,
+        "receipt": {
+          "path": "artifacts/file-controller-verification/request-dashboard.json",
+          "sha256": "7f787cbc582f6ee82d37e46055d2b7c0be7e5fe4b4521c17edc5a9175ea378e4"
+        }
+      },
+      "visual": {
+        "images": 8,
+        "review": {
+          "path": "artifacts/file-controller-verification/request-host-captures-reset/review.json",
+          "sha256": "beb4904afdbec2272c5bcc59d71e2dcdd34689ed45be974520821a3240457b3a"
+        },
+        "receipt": {
+          "path": "artifacts/file-controller-verification/request-host-captures-reset-final.json",
+          "sha256": "699e89e05deac8cb5e40a2294f956a78da6e0df4c6ddd8083cfaa07ffa4b19fb"
+        },
+        "scope": "Fourconverter captures reviewed;fourHTTP byte-identical to prior reviewed finalforms"
+      }
+    },
+    "signedRuntime": {
+      "status": "passed",
+      "passedCases": 1260,
+      "expectedCases": 1260,
+      "passedUniqueTools": 280,
+      "catalogues": 30,
+      "candidateBinarySha256": "802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d",
+      "receipt": {
+        "path": "docs/testing/request-workspaces-receipts/signed-runtime.json",
+        "sha256": "b6d7b95806b2470b689b8d2b0ed045a27f6c601abe95ec4589ae5a5042d7dd52"
+      },
+      "scope": "Positive data-only host-dispatch cases; no native Send, clipboard, file-panel or external endpoint execution."
+    },
+    "nativeWorkflow": {
+      "status": "prepared-not-run",
+      "harness": {
+        "path": "tests/request_workspaces_native.py",
+        "sha256": "0515487080751f447a7cd77ad80709625770a874af0b762cb4252a16ccb533b3"
+      },
+      "plan": {
+        "path": "docs/testing/request-workspaces-native-plan.md",
+        "sha256": "af9cd7f0500ae75fef9b28974c14fa95ef2db7996f658ebc95719953b81ec701"
+      },
+      "preparationChecks": [
+        "Python AST passed",
+        "--help import/argument path passed",
+        "Removed trailing blank line from shared viewport helper; AST passed, behavior unchanged."
+      ],
+      "scopes": [
+        "http",
+        "converter",
+        "cancel"
+      ],
+      "nativeInputExecuted": false,
+      "appLaunched": false,
+      "syntheticServerStarted": false,
+      "viewportGuard": {
+        "path": "tests/native_owned_viewport.py",
+        "sha256": "7747a50ec0b7aaec62895a85e98f5a9bb7a99a5283d58a0b0aa47b8b15e26782"
+      }
+    },
+    "releaseDmg": {
+      "status": "unchanged"
+    },
+    "android": {
+      "status": "not-in-this-batch"
+    },
+    "cataloguePreparation": {
+      "status": "passed-schema-only",
+      "receipt": {
+        "path": "artifacts/request-workspaces-verification/catalogue-preparation.json",
+        "sha256": "971fbceb32402e3ae7d2cfd113314bd53ce041f7d8b27d49cfa2764b0ee184da"
+      }
+    },
+    "productionHostWire": {
+      "status": "passed",
+      "tests": 7,
+      "receipt": {
+        "path": "artifacts/next-request-workspace/host-prototype/verification/production-wire-third.json",
+        "sha256": "224f0fefb2bd3fd18a79ff802a0952b421b90e6371f08741f48c9ad324cdb58a"
+      },
+      "log": {
+        "path": "artifacts/next-request-workspace/host-prototype/verification/production-wire-third.log",
+        "sha256": "b1c2e2e594072dd2473ae16e18dbff0d8d322c32309c8339d822b56757887d4a"
+      },
+      "scope": [
+        "same-origin 302 method/body rewrite and 307 exact replay",
+        "cross-origin all-user-header stripping and body replay refusal",
+        "exact byte limit, non-UTF-8 and JSON lexeme preservation",
+        "gzip bytes/CRC/truncation/expanded limit",
+        "oversized and truncated body rejection",
+        "cancel after headers and socket closure",
+        "ambient proxy environment ignored"
+      ],
+      "externalEndpointRequests": 0
+    },
+    "quick": {
+      "status": "passed-after-reset-fix",
+      "receipt": {
+        "path": "artifacts/file-controller-verification/request-reset-quick.json",
+        "sha256": "630e32425085a462d75910c4e48c5e16961f7f1c3e36a2514316c6107bf70386"
+      }
+    },
+    "build": {
+      "status": "passed-after-reset-fix",
+      "receipt": {
+        "path": "artifacts/file-controller-verification/request-app-build-reset.json",
+        "sha256": "908ac3f2a32bb5a0e41e4d47eb5b24fa7a116f90b63b566713c6c7c8228c581b"
+      }
+    },
+    "signedCandidate": {
+      "status": "passed",
+      "version": "0.9.4",
+      "build": "72",
+      "binarySha256": "802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d",
+      "bundlePresent": true,
+      "receipt": {
+        "path": "docs/testing/request-workspaces-receipts/signed-runtime.json",
+        "sha256": "b6d7b95806b2470b689b8d2b0ed045a27f6c601abe95ec4589ae5a5042d7dd52"
+      },
+      "installedAppsUnchanged": true,
+      "deliveredDmgUnchanged": true
+    },
+    "resetFixBuild": {
+      "status": "historical-cargo-storage-floor-stop-followed-by-passing-linked-tests-and-rebuild",
+      "receipt": {
+        "path": "artifacts/file-controller-verification/request-reset-regression.json",
+        "sha256": "bdfc0b7453af6ad4be210f42a0eb50f20d86f5764da8cbd904e256e9ca695a3b"
+      }
+    },
+    "resetFixTests": {
+      "status": "passed-direct-linked-executable",
+      "tests": 25,
+      "ignored": 1,
+      "receipt": {
+        "path": "artifacts/file-controller-verification/request-reset-direct.json",
+        "sha256": "a9993d02b5f69df18fd569756b8fd65bc0343d1d0a523fb86eea6d00c9c8f2d8"
+      },
+      "cargoBuildWasInterrupted": true
+    },
+    "signedWorker": {
+      "status": "passed-scoped",
+      "tests": 6,
+      "binarySha256": "802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d",
+      "receipt": {
+        "path": "docs/testing/request-workspaces-receipts/signed-worker.json",
+        "sha256": "48b35d5c0d42e6449ece54e6a2b76b0cee2115c1354f5fc1e19dfc95b02cc60c"
+      },
+      "scope": [
+        "raw binary bytes",
+        "JSON number lexemes",
+        "gzip decode",
+        "redirect",
+        "HTTP 418 response",
+        "untrusted TLS rejection"
+      ],
+      "externalEndpointRequests": 0,
+      "nativeInputExecuted": false,
+      "parentSupervisorAcceptance": false,
+      "trustedTlsSuccess": false
+    }
+  },
+  "historicalEvidence": {
+    "preservedCoreFailure": {
+      "path": "artifacts/next-request-workspace/core-prototype/verification/core-first.json",
+      "sha256": "b4c04cb1573b9995a3fca321b15af641ca40307224711ac1ecbf18b1715cf3b6"
+    },
+    "preservedOracleFailure": {
+      "path": "artifacts/next-request-workspace/core-prototype/verification/independent-oracle-first.json",
+      "sha256": "907ac2d63f97e4b15c5cf237de6b0d30cbe01256b9d19b81aa8f500f5a75f13c"
+    },
+    "preservedHostFailuresAndLimits": {
+      "path": "artifacts/next-request-workspace/host-prototype/verification/verified-source.json",
+      "sha256": "043e2b047b3ecf773d1166a8b81e99f574834fc8367dd3f51381435db3c91dab"
+    },
+    "preservedProductionWireAttempts": [
+      {
+        "status": "failed-lock-update-required",
+        "receipt": {
+          "path": "artifacts/next-request-workspace/host-prototype/verification/production-wire-first.json",
+          "sha256": "f7ddc81e25d132a5ff68feb36776bf25b9013af6a95a9e72f19ea017c090e145"
+        },
+        "log": {
+          "path": "artifacts/next-request-workspace/host-prototype/verification/production-wire-first.log",
+          "sha256": "132e64c1484dbeb3ad0dd338fde8510709db64ec242fd6391b773526ba4c5a07"
+        }
+      },
+      {
+        "status": "failed-5-passed-2-failed",
+        "receipt": {
+          "path": "artifacts/next-request-workspace/host-prototype/verification/production-wire-second.json",
+          "sha256": "25022e51b8d038b0f59b216eaa26a3de276c4acada06d04bf799fb76d59a6c4d"
+        },
+        "log": {
+          "path": "artifacts/next-request-workspace/host-prototype/verification/production-wire-second.log",
+          "sha256": "aa7c97204863607e4fcd147c1113be167047363e5dbf6358d87aeff0ce889686"
+        },
+        "failures": [
+          "cancel_after_headers_prevents_late_body_publication_and_closes_owned_connection",
+          "exact_receive_budget_and_non_utf8_and_json_lexemes_survive_whole_wire"
+        ]
+      }
+    ],
+    "appIntegrationFailures": [
+      {
+        "path": "artifacts/file-controller-verification/request-app-first.json",
+        "sha256": "b7e88621a98ba5ddac31538ca7d61de4dcbd8e05fc46ee8adab2cc3e5083489a"
+      },
+      {
+        "path": "artifacts/file-controller-verification/request-app-second.json",
+        "sha256": "7c7e1904a739450ef98c5512caf6837d2ab5872ba24a093716e0940df527325c"
+      },
+      {
+        "path": "artifacts/file-controller-verification/request-app-third.json",
+        "sha256": "f0ae89793fb5840bd1ae420803152ddd50ca65bcc31db4b2240df851a35b6e1a"
+      },
+      {
+        "path": "artifacts/file-controller-verification/request-app-direct.json",
+        "sha256": "2747f187f324d324f1f3fcc31cc22724ab63efb626036fb618c3fabb30d08a6c"
+      },
+      {
+        "path": "artifacts/file-controller-verification/request-host-chrome-second.json",
+        "sha256": "a0923594a35d82cf730420c193ddf9be100cb3d43b448bf22bfe193029889028"
+      }
+    ],
+    "initialHostLayoutReview": {
+      "path": "artifacts/file-controller-verification/request-host-captures/review.json",
+      "sha256": "3856f651f3049b7770800f0ffc8c78b0f2d7dae2e4a48005768629ede3bf5f01"
+    },
+    "runtimeResetRace": {
+      "status": "historical-failed-candidate-resolved-in-signed-reset-rerun",
+      "passedCases": 1208,
+      "expectedCases": 1260,
+      "receipt": {
+        "path": "artifacts/request-signed-runtime/run-ifubt75i/report.json",
+        "sha256": "8f83e228d6108e8622b00949eb33cdd229f5a1620bfe0c0b71f658086fa7b656"
+      },
+      "focusedReproduction": {
+        "path": "artifacts/request-runtime-three/run-hpgi95z0/report.json",
+        "sha256": "e7ffb941246d36e69e4986d3cda14d05c331e0c02ab629ebf5c2f385108c76ac"
+      },
+      "finding": "The earlier converter reset queued default generation on the next paint and raced the next guarded API call after 1,208 passing cases. No request was sent. The fix passed focused regressions and the replacement signed candidate passed all 1,260 cases; original failure receipts remain unchanged."
+    },
+    "captureFilterMiss": {
+      "path": "artifacts/file-controller-verification/request-host-captures-reset.json",
+      "sha256": "c319524a60601e46e9144eeb9db709a79121e87a131c5c6d6525ea74e0fd364b"
+    },
+    "captureRelativePathRejected": {
+      "path": "artifacts/file-controller-verification/request-host-captures-reset-correct-filter.json",
+      "sha256": "6fd89ffcf727813936f1a9d48c3e684b6667f97968c0b94717a5c0f04d2f357d"
+    },
+    "bundleReserveStop": {
+      "path": "artifacts/file-controller-verification/request-bundle-reset.json",
+      "sha256": "0174aa731c9f4f1bdbdde61dbe9d7ed6b23ddd9a1109728da940dc8af11f4576"
+    },
+    "retiredSignedCandidate": {
+      "status": "historical-failed-runtime-candidate-retired-for-storage",
+      "receipt": {
+        "path": "artifacts/file-controller-verification/request-signed-candidate.json",
+        "sha256": "8f0a371a12053b9cd81921cc188b4e1f2712bfd6d0e240d1c963cc08287588e8"
+      },
+      "bundleReceipt": {
+        "path": "artifacts/file-controller-verification/request-bundle.json",
+        "sha256": "d1a1c60e3e7b21e25fd05880cb0bb371836370ad3bb616f04a0f7f4a9d161ba0"
+      },
+      "bundlePresent": false
+    }
+  },
+  "limitations": [
+    "Source/tool registration is not signed-app or native acceptance.",
+    "No external endpoint requests, real credentials or user request documents used.",
+    "Signed transport-child loopback checks passed separately; native Send/Cancel, signed parent-supervisor acceptance and trusted TLS success remain pending.",
+    "Generic catalogue source markers do not prove generated target runtime/wire equivalence.",
+    "Native transport refinements supersede two original proposed transport expectations; historical raw fixture stays unchanged.",
+    "Header parser417792-byte envelope is distinct from accepted64KiB normalized-header bound.",
+    "Multiple bounded buffers can coexist; receive byte limits are not totalheap limits."
+  ]
+}

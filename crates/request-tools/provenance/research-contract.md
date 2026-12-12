@@ -1,0 +1,83 @@
+# Request workspaces: frozen research contract, revision 1
+
+Scope: desktop `http-client` and `curl-converter`, both frozen inventory IDs. Research only; no implementation or acceptance claim. Facts below distinguish observed reference behavior from original Polymath policies. No reference interface, source code or generated template is copied into the proposed application. Existing four snippet-generator IDs are reused, not recounted.
+
+## Reference capability inventory
+
+Both routes mount the same request workspace. HTTP Client starts on Headers & body; cURL Converter starts on Code with Import open. Defaults before a saved draft: GET, `https://httpbin.org/get?hello=world`, one enabled `Accept: application/json` header, no body, cURL output, response Body view. The two routes share a saved request draft, debounced 500 ms. The isolated research context demonstrated that converter edits reappear in HTTP Client. Persisting credentials is not an appropriate default for Polymath.
+
+Controls actually hydrated:
+
+- Method: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS. URL text field; Enter in URL starts Send. Send changes to Cancel during a request. Import cURL remains available. No separate query editor, auth panel, file upload, proxy, redirect selector, timeout field, history list or response download button was found.
+- Headers & body: repeatable enabled checkbox + header name + value + remove button, Add header. Body modes No body, JSON, Text, Form. Nonempty modes expose a plain textarea; Form means already encoded `name=Ada&role=admin` text, not a multipart field editor. Same body text is retained when changing modes. No automatic JSON validation control is exposed.
+- Code: exactly eight targets: cURL, fetch, Axios, HTTPie, Python, Node.js, Go, PHP; a complete code preview and Copy. Generators use Python requests, Node fetch, Go net/http and PHP cURL. Code updates from edited request state. No actual code execution or code download button observed.
+- Import: textarea, Import, Cancel and Close. Invalid import stays open with an error. Successful import replaces request fields. Cancel keeps the request. Quoting/missing values and no command/URL errors are visible.
+- Response: status/status text, elapsed milliseconds, received byte count, MIME type, Copy body, Body and Headers(count) tabs. Body is scrollable, text is UTF-8 decoded, JSON-looking content is pretty-printed. Error panel gives a broad network/CORS/certificate explanation; cancel/timeout share a message. No response action was exercised against a real endpoint.
+- Source-inspected transport facts: fetch with omitted browser credentials, no-referrer and no-store; 30-second abort; browser default redirects; response is fully read into an ArrayBuffer, then preview slices the first 2,000,000 bytes. Enabled headers are inserted with set, collapsing duplicate names. Nonempty bodies are omitted for GET/HEAD; absent Content-Type is inferred from mode. Those are behavior observations, not a sound native resource policy.
+
+Observed defects explicitly not to reproduce: unknown/attached flags ignored; data-urlencode not encoded; `-F`, `-G`, multiple URLs and shell operators silently discarded; `@file` data treated as literal; empty data incorrectly defaults to GET; double-quoted backslash before ordinary letters is stripped; Unicode Basic auth can throw; duplicate fields collapse; code generation and JSON response pretty-print round integer 9007199254740993 to 9007199254740992. Complete bodies must not be represented by a truncated preview.
+
+Evidence: 26 actual synthetic import UI cases in import-observations.json and import-edge-observations.json; shared bundle 36,981 bytes SHA256 `84b69c99d83262b85958845bd32a55ed885aee6e9d67ec0c54023bdfc4b385e7`. Bundle was read only for behavior, not retained as app code. Synthetic Send/Cancel used an in-page mock fetch Response/abort Promise: no endpoint request was issued. Native browser Copy/download controls were not invoked.
+
+## Original request model and behavior
+
+Additive model clarification (prototype planning): `compressed` is an explicit boolean, default false, preserving the already specified `--compressed` behavior. The frozen independent fixture bytes are unchanged.
+
+Pure model: `{method,url,headers:[{name,value,enabled}],suppressedHeaders:[name],body:{mode,base64},redirects:{follow,max},timeoutMs,connectTimeoutMs,compressed:false,notes:[]}`. Body bytes are authoritative; body mode describes editing/content-type intent, not permission to normalize/reparse bytes. UTF-8 text inputs retain CRLF, whitespace, Unicode and large JSON numeric lexemes. A zero-length explicitly selected body remains distinct from no body. Query lives in the URL, preserving ordered repeated keys and existing percent escapes. If a later row editor is added, it must preserve that distinction.
+
+UI has the seven observed methods. Imported custom token methods are an explicit unsupported-method error in this batch, never converted to GET. GET/HEAD plus an explicit body is an explicit method/body conflict; the draft remains and nothing is sent or generated as an apparently equivalent request. This is a documented supported subset, not a claim to implement all cURL/HTTP semantics.
+
+Header names follow HTTP token grammar; values cannot contain CR/LF/NUL. Preserve enabled duplicate rows and their order in the model/display; wire order within each repeated field name is required, while order among different field names may be normalized by the transport. `Name:` imported as a suppression directive is distinct from `Name;` (an intentionally empty field). Explicit User-Agent, Cookie, Referer and Authorization are allowed data; browser restrictions do not silently remove them in the native host. Do not use machine cookies, netrc, keychain, environment proxies, curlrc or ambient credentials. Reject imported Host, Content-Length, Transfer-Encoding, Connection, TE, Trailer, Upgrade and Proxy-* fields explicitly rather than applying transport-framing overrides. The transport owns correct framing. No HTML or returned code is rendered/executed.
+
+Auth has no extra required reference panel: ordinary Authorization header and cURL Basic import suffice. `-u user:password` requires an explicit colon (no interactive prompt), splits once, UTF-8 encodes then Base64; document charset behavior. Authorization values stay in transient memory by default. No secret-bearing draft persistence or report logging without a separate explicit user action. Generated code intentionally contains the supplied credentials only in its displayed/copyable output.
+
+## cURL import grammar and flags
+
+A command is parsed as data, never passed to a shell. Support literal command name `curl`, POSIX single/double quotes and quote concatenation, unquoted backslash escapes, LF/CRLF line continuation and empty arguments. Inside double quotes, preserve backslashes except POSIX escapable characters. Single-quoted dollar/backtick text is literal; quoted punctuation such as semicolon in a header is data. Reject unquoted command separators, pipelines, redirection, unquoted comments, variable/command/arithmetic expansion, backticks, process substitution, Windows caret/backtick shell grammar, ANSI-C `$'…'` quoting, unmatched quotes and dangling escapes. These are parser errors, never shell execution. Record exact unsupported syntax locations without echoing entire credential-bearing input.
+
+Support separated value arguments, attached short values (`-XPOST`, `-HName:value`) and long `--name=value`. Boolean bundles may contain only supported valueless options; malformed mixtures fail. Exactly one absolute HTTP(S) URL, optionally via `--url`; no URL glob expansion, no userinfo, no fragment, no second URL or `--next`. A final `--` terminates options. IPv6 brackets are URL syntax, not globbing. Unsupported scheme fails.
+
+| Flags | Proposed precise action |
+| --- | --- |
+| `-X`, `--request` | Seven-method case-normalized selection; repeated explicit method uses last. |
+| `--url`, positional URL | One URL only; reject ambiguity rather than choose first. |
+| `-H`, `--header` | Ordered repeated fields, Name: suppresses, Name; sends empty. Reject `@file` header lists. |
+| `-d`, `--data`, `--data-ascii` | Inline UTF-8 data, repeated pieces joined with `&`; mere presence selects POST unless explicit method. Leading `@` means an unsupported file-reference error, never literal data. |
+| `--data-raw` | Same inline join behavior, but `@` is literal. Preserve literal line breaks. |
+| `--data-binary` | Exact inline UTF-8 bytes; leading `@` rejected. Multiple inline data pieces follow cURL's joined-data behavior. |
+| `--data-urlencode` | Implement inline content, `=content`, and `name=content` forms with UTF-8 percent encoding of the content. Reject `@file`/`name@file`. Repeated pieces join with `&`; existing encoded name is retained. |
+| `--json` | Exact literal bytes; leading @ file/stdin references are rejected. Implicit JSON Content-Type and Accept unless explicitly overridden/suppressed. Repeated JSON pieces concatenate without `&`. Reject mixed --json and non-JSON data flags rather than choose one. |
+| `-u`, `--user`, `--basic` | Explicit UTF-8 Basic header; no interactive lookup. Conflicting explicit Authorization and Basic credentials rejected. |
+| `-A`, `--user-agent`; `-b`, `--cookie`; `-e`, `--referer` | Explicit header data. Cookie filename syntax (no '=') and referer auto mode rejected. No cookie store. |
+| `-I`, `--head` | HEAD; body conflict rejected. |
+| `-G`, `--get` | Native extension correcting reference omission: move encoded data into URL query in order, use GET/HEAD, no body; preserve existing query. If raw data would introduce whitespace, a fragment delimiter or invalid percent escape into the query, reject it and recommend --data-urlencode; never silently normalize it. |
+| `-L`, `--location`, `--max-redirs` | Explicit follow toggle and bounded redirect count. Imported curl defaults to no follow. Native new HTTP request defaults to bounded follow to match the reference's fetch behavior. |
+| `-m`, `--max-time`, `--connect-timeout` | Explicit finite decimal seconds mapped exactly to integer milliseconds, within native bounds; nonzero positive values only. |
+| `--compressed` | Request supported compressed response types; enforce both wire and decoded byte bounds. No unlimited automatic inflation. |
+| `-g`, `--globoff`, `-q`, `--disable` | Supported no-op notes: importer never expands URLs or reads a configuration file. |
+| `-s`, `--silent`, `-S`, `--show-error`, `-v`, `--verbose`, `-i`, `--include`/`--show-headers` | Presentation-only notes, not changed wire semantics; no credential logging. |
+| `-o`, `--output`, `-w`, `--write-out` | Consume required value, preserve an explicit ignored-output/presentation note. Never write the named path or evaluate write-out syntax. Native Save chooses its own new destination. |
+
+All remaining flags reject explicitly, including proxy (`-x`, --proxy), insecure TLS (`-k`), client certificates/keys, upload-file, multipart `-F`/--form, retry/parallel/multi-transfer options, resolve/connect-to, UNIX sockets, netrc/configuration, output directories, cookie jar, remote-name and protocol overrides. They were not genuinely implemented by the reference parser; silently ignoring them is not parity. Future support must be explicit. Do not advertise arbitrary cURL compatibility.
+
+## Code generation: eight targets, exact payloads
+
+All eight observed targets are required. Author independent templates; no copied reference output. Shared generated request must preserve exact raw body bytes, method, URL and explicit enabled headers; never parse JSON through f64/JavaScript Number just to generate code. UTF-8 byte preservation includes quotes/backslashes/CRLF and NUL in a programmatically supplied byte body. The text cURL importer rejects literal NUL command input; a future native file-body selection is a separate authority.
+
+cURL and PHP cURL can emit repeatable header arguments; Go should use Add rather than Set when repeated fields are intentional. Python may use an original stdlib HTTP client form if requests cannot represent duplicates without loss. For this batch Fetch/Node fetch/Axios/HTTPie reject any enabled repeated header name case-insensitively with an explicit unsupported-target projection error. Python uses stdlib http.client for repeatable headers; Go uses Header.Add; cURL and PHP use repeated header arguments. Every target must still succeed for the common unique-header request subset. Do not silently merge non-combinable fields or drop duplicates. Generated code is never executed by the app. Copy code copies complete source; native Save code is a proposed enhancement, not an observed reference download control.
+
+## Explicit native network and response policy
+
+Only Send (or the documented focused URL shortcut) issues an endpoint request. Import, code generation, draft edits, navigation, Copy and opening the app do not. The pure inline tools API remains data-only; native Send requires a UI-owned request intent, not arbitrary network authority via JSON. Explicit localhost URLs are useful and permitted. Credentials and private request/response bodies must not enter status/diagnostic logs.
+
+Proposed fixed bounds for initial implementation: request input/model ≤1 MiB; URL ≤16 KiB; ≤128 header rows and ≤64 KiB combined header bytes; generated code ≤4 MiB. Defaults: overall deadline30s, connect10s; editable finite milliseconds range1..120000, connect≤overall; ≤10 redirects (default5 when enabled). One active family request; Cancel aborts DNS/connect/read/body and prevents late result publication. Clear distinction between cancelled, timeout, TLS, DNS, body limit and protocol failure. No automatic retries. TLS verification stays on. Strip credential headers on cross-origin redirects; do not forward HTTPS credentials to HTTP. Redirect rules for methods and bodies need independent status-specific tests; a retry or redirect must not silently resend a nonreplayable body.
+
+Receive budget defaults16 MiB, configurable1..64 MiB, enforced incrementally on wire and decoded body; bounded headers64 KiB/128 rows. Preview≤256 KiB, but complete result bytes remain authoritative and Save/Copy clearly distinguish raw versus formatted preview. If budget is hit, fail the request as incomplete; do not offer truncated bytes as the completed response. Future larger response streaming is an explicit new-output workflow, not an implicit unbounded cache. Clear/downloaded response retention is session-only and bounded. On close/cancel release buffers and any owned temporary spool. No silent 512 MiB input workaround is involved here; this is a distinct endpoint receive resource bound.
+
+Raw response bytes, exact size, status and repeated headers are retained. Plain JSON pretty view must preserve numeric lexemes or be disabled with raw view still available. Binary response exposes bounded hex/text preview with explicit UTF-8-loss indicator; raw Save preserves bytes. Copy body is exact text only when decoding is lossless, otherwise offer labelled Base64 or raw Save. Copy headers and Save body/code are original native enhancements. Response HTML is inert text. A new request invalidates prior current-result actions; failed imports keep the old draft and explicitly label any prior response as belonging to the previous request.
+
+## Verification contract
+
+`fixtures-proposal.json` contains independently authored parser/model, codegen and transport/lifecycle expectations. Values come from literal bytes, Python Base64/percent encoding and integer arithmetic, not reference or production outputs. Observed defects remain observations only. Wire tests use a private synthetic loopback server, never user services. Large-body/deadline/cancel use injected transport/clock; no arbitrary real sleeps. Code target tests should intercept generated program transport or parse safe ASTs; do not contact endpoints to verify generated code. Exact compressed bytes are not an oracle. Real TLS, native Copy/Save, signed runtime, source bounds and both themes/widths each need separate receipts before acceptance.
+
+Frozen proposal decisions: bounded in-memory response storage, explicit duplicate-target rejection for fetch/Node fetch/Axios/HTTPie, Python stdlib repeatable fields, strict --get raw query validation, and the stated framing-header denylist. These are deliberate native policies requiring root contract approval before implementation, not observed reference behavior. Reference functional controls remain fully inventoried; no active implementation is implied.

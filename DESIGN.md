@@ -385,7 +385,7 @@ unsaved work. Persist only favorites and recent IDs, never text, results,
 credentials or secret options.
 
 The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**; the additional 65 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
+(202/548)**; the additional 82 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
 [Utilities](docs/UTILITIES.md) for current evidence; installer, APK and physical-device
 acceptance remain separate.
 
@@ -400,3 +400,20 @@ both themes. The resulting minimum-height fix keeps long results readable in
 long forms. See the [latest-form receipt](docs/testing/utilities-198-native-receipt.json).
 
 Code generators use a contextual content selector, labeled inputs and a separate Appearance and size group. Keep a stable preview beside desktop controls; stack and scroll the panes in narrow layouts. Provide explicit Generate, Save PNG and Save SVG actions. Collapse encoded content until requested, especially WiFi credentials. Preview fitting must preserve the export dimensions and quiet zone. Clear stale images on input changes while retaining hidden mode drafts.
+
+### HTTP and cURL workspaces
+
+Give HTTP Client and cURL Converter distinct cards in Developer, sharing one
+transient request draft. HTTP leads with method, URL and **Send request**; the
+converter leads with cURL import and generated source. Keep Send exclusive to
+HTTP. Group body and header editing in labeled sections, with advanced transport
+options under Limits. Use desktop columns and a single scrolling narrow layout;
+keep Cancel reachable while a request runs. The converter offers eight named
+source targets with separate Copy and Save actions.
+
+Responses show status, timing and size above Body and Headers views. Render
+received content as inert selectable text, marking binary data as Base64 and
+bounded previews explicitly. Keep complete output separate from the preview;
+editing a request marks its old response stale. Use visible borders on editable
+fields and keep scrolling editor outlines inside their clips. Never persist
+request credentials or use real endpoints as decorative examples.

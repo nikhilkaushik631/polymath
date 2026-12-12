@@ -1,0 +1,211 @@
+{
+  "scope": "Observed UI imports only; no Send, shell, clipboard or file action. Reference defects are not proposed expected behavior.",
+  "source": "https://jellykit.site/tools/curl-converter/",
+  "cases": [
+    {
+      "name": "basic",
+      "command": "curl 'https://example.invalid/a?q=1&q=2'",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid/a?q=1&q=2",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "duplicate",
+      "command": "curl https://example.invalid -H 'X-A: one' -H 'X-A: two' -H 'Empty;'",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [
+          {
+            "name": "X-A",
+            "value": "one"
+          },
+          {
+            "name": "X-A",
+            "value": "two"
+          }
+        ],
+        "body": null
+      }
+    },
+    {
+      "name": "data-repeat",
+      "command": "curl https://example.invalid -d 'a=1' -d 'b=two words'",
+      "observed": {
+        "method": "POST",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "a=1&b=two words"
+      }
+    },
+    {
+      "name": "urlencode",
+      "command": "curl https://example.invalid --data-urlencode 'a=two words&x'",
+      "observed": {
+        "method": "POST",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "a=two words&x"
+      }
+    },
+    {
+      "name": "file-reference",
+      "command": "curl https://example.invalid --data-binary @secret.txt",
+      "observed": {
+        "method": "POST",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "@secret.txt"
+      }
+    },
+    {
+      "name": "json",
+      "command": "curl https://example.invalid --json '{\"n\":9007199254740993}'",
+      "observed": {
+        "method": "POST",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "{\"n\":9007199254740993}"
+      }
+    },
+    {
+      "name": "basic-auth",
+      "command": "curl https://example.invalid -u test:pass -A 'Agent/1' -b 'a=1' -e https://example.invalid/ref",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Basic dGVzdDpwYXNz"
+          },
+          {
+            "name": "User-Agent",
+            "value": "Agent/1"
+          },
+          {
+            "name": "Cookie",
+            "value": "a=1"
+          },
+          {
+            "name": "Referer",
+            "value": "https://example.invalid/ref"
+          }
+        ],
+        "body": null
+      }
+    },
+    {
+      "name": "attached",
+      "command": "curl https://example.invalid -XPOST -H'X-A: b' --data=x",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "unknown",
+      "command": "curl https://example.invalid --unknown value",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "unclosed",
+      "command": "curl 'https://example.invalid",
+      "observed": {
+        "error": "IMPORT A CURL COMMAND\ncURL\n\nIn browser dev tools: Network → right-click a request → Copy as cURL\n\nUnclosed quote in the command.\n\nCancel\nImport"
+      }
+    },
+    {
+      "name": "missing-value",
+      "command": "curl https://example.invalid -H",
+      "observed": {
+        "error": "IMPORT A CURL COMMAND\ncURL\n\nIn browser dev tools: Network → right-click a request → Copy as cURL\n\n-H needs a value.\n\nCancel\nImport"
+      }
+    },
+    {
+      "name": "head-body",
+      "command": "curl https://example.invalid -I -d abc",
+      "observed": {
+        "method": "HEAD",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "abc"
+      }
+    },
+    {
+      "name": "multiline",
+      "command": "curl \\\n'https://example.invalid/a' \\\n-H 'X-A: b'",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid/a",
+        "headers": [
+          {
+            "name": "X-A",
+            "value": "b"
+          }
+        ],
+        "body": null
+      }
+    },
+    {
+      "name": "shell",
+      "command": "curl https://example.invalid ; echo hi",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "literal-dollar",
+      "command": "curl https://example.invalid -d '$HOME $(id)'",
+      "observed": {
+        "method": "POST",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "$HOME $(id)"
+      }
+    },
+    {
+      "name": "form",
+      "command": "curl https://example.invalid -F 'a=b'",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "get-data",
+      "command": "curl https://example.invalid -G -d 'a=b'",
+      "observed": {
+        "method": "POST",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "a=b"
+      }
+    },
+    {
+      "name": "timeouts",
+      "command": "curl https://example.invalid --max-time 5 --connect-timeout 1 --proxy http://proxy.invalid -o out.txt -w test",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    }
+  ]
+}

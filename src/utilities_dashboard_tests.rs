@@ -58,7 +58,10 @@ fn dashboard_categories_are_real_and_launch_the_selected_tool() {
     assert!(harness.query_by_label("Tool library").is_some());
     assert!(
         harness
-            .query_by_label(&format!("{} tools · works offline", core::tools().count()))
+            .query_by_label(&format!(
+                "{} tools · local processing; HTTP sends on request",
+                core::tools().count()
+            ))
             .is_some()
     );
     let categories: BTreeSet<_> = core::tools().map(|tool| tool.category).collect();

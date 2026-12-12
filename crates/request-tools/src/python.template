@@ -1,0 +1,69 @@
+import base64
+import http.client
+import time
+import urllib.parse
+
+current_url = ${URL}
+method = ${METHOD}
+headers = ${HEADERS}
+body = ${BODY}
+follow = ${FOLLOW}
+max_redirects = ${MAX_REDIRECTS}
+deadline = time.monotonic() + ${TIMEOUT_MS} / 1000
+connect_seconds = ${CONNECT_MS} / 1000
+
+def remaining():
+    seconds = deadline - time.monotonic()
+    if seconds <= 0:
+        raise TimeoutError('Overall request deadline exceeded')
+    return seconds
+
+def origin(url):
+    return (url.scheme, url.hostname, url.port or (443 if url.scheme == 'https' else 80))
+
+for hop in range(max_redirects + 1):
+    parsed = urllib.parse.urlsplit(current_url)
+    if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username is not None or parsed.password is not None:
+        raise ValueError('Redirect target is not an allowed HTTP URL')
+    connection_type = http.client.HTTPSConnection if parsed.scheme == 'https' else http.client.HTTPConnection
+    connection = connection_type(parsed.hostname, parsed.port, timeout=min(connect_seconds, remaining()))
+    path = (parsed.path or '/') + ('?' + parsed.query if parsed.query else '')
+    try:
+        connection.putrequest(method, path, skip_accept_encoding=True)
+        for name, value in headers:
+            connection.putheader(name, value.encode('utf-8'))
+        if body is not None:
+            connection.putheader('Content-Length', str(len(body)))
+        connection.endheaders(body)
+        if connection.sock is not None:
+            connection.sock.settimeout(remaining())
+        response = connection.getresponse()
+        location = response.getheader('Location')
+        if follow and location and response.status in (301, 302, 303, 307, 308):
+            if hop >= max_redirects:
+                raise RuntimeError('Redirect limit reached')
+            next_url = urllib.parse.urljoin(current_url, location)
+            next_parsed = urllib.parse.urlsplit(next_url)
+            if origin(parsed) != origin(next_parsed):
+                headers = [(name, value) for name, value in headers if name.lower() not in ('authorization', 'cookie')]
+            if (response.status in (301, 302) and method == 'POST') or (response.status == 303 and method != 'HEAD'):
+                method = 'GET'
+                body = None
+                headers = [(name, value) for name, value in headers if name.lower() != 'content-type']
+            current_url = next_url
+            continue
+        chunks = []
+        while True:
+            if connection.sock is not None:
+                connection.sock.settimeout(remaining())
+            else:
+                remaining()
+            chunk = response.read1(65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+        print(response.status, response.getheaders())
+        print(b''.join(chunks))
+        break
+    finally:
+        connection.close()

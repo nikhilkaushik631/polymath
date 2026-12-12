@@ -1,0 +1,1283 @@
+{
+  "schemaVersion": 1,
+  "status": "independent-proposal-not-implementation-fixtures",
+  "provenance": "Original literal commands and scenarios. Python Base64/urllib percent encoding/integer arithmetic only; never executes shell, Polymath or reference code. Header names/values and byte payloads are exact; codegen expectedWire needs independent target interceptors before acceptance.",
+  "parseCases": [
+    {
+      "name": "get-repeat-query",
+      "command": "curl 'https://example.invalid/api?x=1&x=2'",
+      "expectedFields": {
+        "/method": "GET",
+        "/url": "https://example.invalid/api?x=1&x=2",
+        "/headers": [],
+        "/body/mode": "none",
+        "/body/base64": "",
+        "/redirects/follow": false
+      }
+    },
+    {
+      "name": "method-GET",
+      "command": "curl -X get https://example.invalid/",
+      "expectedFields": {
+        "/method": "GET",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "method-POST",
+      "command": "curl -X post https://example.invalid/",
+      "expectedFields": {
+        "/method": "POST",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "method-PUT",
+      "command": "curl -X put https://example.invalid/",
+      "expectedFields": {
+        "/method": "PUT",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "method-PATCH",
+      "command": "curl -X patch https://example.invalid/",
+      "expectedFields": {
+        "/method": "PATCH",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "method-DELETE",
+      "command": "curl -X delete https://example.invalid/",
+      "expectedFields": {
+        "/method": "DELETE",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "method-HEAD",
+      "command": "curl -X head https://example.invalid/",
+      "expectedFields": {
+        "/method": "HEAD",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "method-OPTIONS",
+      "command": "curl -X options https://example.invalid/",
+      "expectedFields": {
+        "/method": "OPTIONS",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "attached-short-and-long-equals",
+      "command": "curl --url=https://example.invalid/ -XPOST -H'X-A: one' --data-raw=abc",
+      "expectedFields": {
+        "/method": "POST",
+        "/headers/0/name": "X-A",
+        "/headers/0/value": "one",
+        "/body/base64": "YWJj"
+      }
+    },
+    {
+      "name": "lf-continuation",
+      "command": "curl \\\n'https://example.invalid/' \\\n-H 'X-A: one'",
+      "expectedFields": {
+        "/method": "GET",
+        "/headers/0/value": "one"
+      }
+    },
+    {
+      "name": "crlf-continuation",
+      "command": "curl \\\r\n'https://example.invalid/'",
+      "expectedFields": {
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "quote-concatenation",
+      "command": "curl https://example.invalid/ --data-raw 'a'\"b\"c",
+      "expectedFields": {
+        "/body/base64": "YWJj"
+      }
+    },
+    {
+      "name": "literal-single-quoted-expansions",
+      "command": "curl https://example.invalid/ --data-raw '$HOME $(id) `id`;x'",
+      "expectedFields": {
+        "/body/base64": "JEhPTUUgJChpZCkgYGlkYDt4"
+      }
+    },
+    {
+      "name": "double-quoted-ordinary-backslash",
+      "command": "curl https://example.invalid/ --data-raw \"a\\qb\"",
+      "expectedFields": {
+        "/body/base64": "YVxxYg=="
+      }
+    },
+    {
+      "name": "explicit-empty-data",
+      "command": "curl https://example.invalid/ -d ''",
+      "expectedFields": {
+        "/method": "POST",
+        "/body/base64": ""
+      }
+    },
+    {
+      "name": "repeated-inline-data",
+      "command": "curl https://example.invalid/ -d 'a=1' -d 'a=2'",
+      "expectedFields": {
+        "/body/base64": "YT0xJmE9Mg=="
+      }
+    },
+    {
+      "name": "raw-at-is-data",
+      "command": "curl https://example.invalid/ --data-raw '@not-a-file'",
+      "expectedFields": {
+        "/body/base64": "QG5vdC1hLWZpbGU="
+      }
+    },
+    {
+      "name": "raw-crlf-unicode",
+      "command": "curl https://example.invalid/ --data-binary 'é\r\n密'",
+      "expectedFields": {
+        "/body/base64": "w6kNCuWvhg=="
+      }
+    },
+    {
+      "name": "urlencode-named",
+      "command": "curl https://example.invalid/ --data-urlencode 'name=two words&x'",
+      "expectedFields": {
+        "/body/base64": "bmFtZT10d28lMjB3b3JkcyUyNng="
+      }
+    },
+    {
+      "name": "urlencode-nameless",
+      "command": "curl https://example.invalid/ --data-urlencode '=é/密'",
+      "expectedFields": {
+        "/body/base64": "JUMzJUE5JTJGJUU1JUFGJTg2"
+      }
+    },
+    {
+      "name": "urlencode-plain",
+      "command": "curl https://example.invalid/ --data-urlencode 'two words'",
+      "expectedFields": {
+        "/body/base64": "dHdvJTIwd29yZHM="
+      }
+    },
+    {
+      "name": "json-large-number",
+      "command": "curl https://example.invalid/ --json '{\"n\":9007199254740993}'",
+      "expectedFields": {
+        "/method": "POST",
+        "/body/mode": "json",
+        "/body/base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ=="
+      }
+    },
+    {
+      "name": "json-pieces",
+      "command": "curl https://example.invalid/ --json '{\"n\":' --json '1}'",
+      "expectedFields": {
+        "/body/base64": "eyJuIjoxfQ=="
+      }
+    },
+    {
+      "name": "duplicate-header-order",
+      "command": "curl https://example.invalid/ -H 'X-A: one' -H 'x-a: two'",
+      "expectedFields": {
+        "/headers": [
+          {
+            "name": "X-A",
+            "value": "one",
+            "enabled": true
+          },
+          {
+            "name": "x-a",
+            "value": "two",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-and-suppressed-header",
+      "command": "curl https://example.invalid/ -H 'X-Empty;' -H 'Accept:'",
+      "expectedFields": {
+        "/headers": [
+          {
+            "name": "X-Empty",
+            "value": "",
+            "enabled": true
+          }
+        ],
+        "/suppressedHeaders": [
+          "accept"
+        ]
+      }
+    },
+    {
+      "name": "basic-auth-utf8",
+      "command": "curl https://example.invalid/ -u 'é:密:x'",
+      "expectedFields": {
+        "/headers/0/name": "Authorization",
+        "/headers/0/value": "Basic w6k65a+GOng="
+      }
+    },
+    {
+      "name": "explicit-cookie-user-agent-referer",
+      "command": "curl https://example.invalid/ -b 'a=1; b=2' -A 'Agent/1' -e https://example.invalid/ref",
+      "expectedFields": {
+        "/headers": [
+          {
+            "name": "Cookie",
+            "value": "a=1; b=2",
+            "enabled": true
+          },
+          {
+            "name": "User-Agent",
+            "value": "Agent/1",
+            "enabled": true
+          },
+          {
+            "name": "Referer",
+            "value": "https://example.invalid/ref",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "get-encoded-data",
+      "command": "curl 'https://example.invalid/?old=1' -G --data-urlencode 'a=two words'",
+      "expectedFields": {
+        "/method": "GET",
+        "/url": "https://example.invalid/?old=1&a=two%20words",
+        "/body/mode": "none",
+        "/body/base64": ""
+      }
+    },
+    {
+      "name": "redirect-timeout-policy",
+      "command": "curl https://example.invalid/ -L --max-redirs 3 --max-time 5.125 --connect-timeout 1.5",
+      "expectedFields": {
+        "/redirects/follow": true,
+        "/redirects/max": 3,
+        "/timeoutMs": 5125,
+        "/connectTimeoutMs": 1500
+      }
+    },
+    {
+      "name": "options-end",
+      "command": "curl -- https://example.invalid/",
+      "expectedFields": {
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "output-is-note",
+      "command": "curl https://example.invalid/ -o /synthetic/never-written -w '%{status}'",
+      "expectedFields": {
+        "/method": "GET",
+        "/url": "https://example.invalid/"
+      }
+    },
+    {
+      "name": "head",
+      "command": "curl -I https://example.invalid/",
+      "expectedFields": {
+        "/method": "HEAD",
+        "/body/mode": "none"
+      }
+    }
+  ],
+  "invalidCases": [
+    {
+      "name": "unclosed",
+      "command": "curl 'https://example.invalid",
+      "errorClass": "invalid-syntax"
+    },
+    {
+      "name": "missing-value",
+      "command": "curl https://example.invalid/ -H",
+      "errorClass": "missing-option-value"
+    },
+    {
+      "name": "attached-unknown",
+      "command": "curl https://example.invalid/ --unknown=value",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "bare-command",
+      "command": "https://example.invalid/",
+      "errorClass": "invalid-command"
+    },
+    {
+      "name": "two-urls",
+      "command": "curl https://one.invalid/ https://two.invalid/",
+      "errorClass": "multiple-transfers"
+    },
+    {
+      "name": "semicolon",
+      "command": "curl https://example.invalid/ ; echo x",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "pipe",
+      "command": "curl https://example.invalid/ | cat",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "redirect",
+      "command": "curl https://example.invalid/ > out",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "env",
+      "command": "curl \"$URL\"",
+      "errorClass": "shell-expansion"
+    },
+    {
+      "name": "command-expansion",
+      "command": "curl https://example.invalid/ -d \"$(id)\"",
+      "errorClass": "shell-expansion"
+    },
+    {
+      "name": "backtick",
+      "command": "curl https://example.invalid/ -d \"`id`\"",
+      "errorClass": "shell-expansion"
+    },
+    {
+      "name": "ansi-c",
+      "command": "curl https://example.invalid/ -d $'a\\n'",
+      "errorClass": "unsupported-shell-dialect"
+    },
+    {
+      "name": "file-body",
+      "command": "curl https://example.invalid/ --data-binary @secret",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "stdin-body",
+      "command": "curl https://example.invalid/ -d @-",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "file-json",
+      "command": "curl https://example.invalid/ --json @secret",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "file-header",
+      "command": "curl https://example.invalid/ -H @headers",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "file-urlencode",
+      "command": "curl https://example.invalid/ --data-urlencode name@secret",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "cookie-file",
+      "command": "curl https://example.invalid/ -b cookies.txt",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "basic-prompt",
+      "command": "curl https://example.invalid/ -u user",
+      "errorClass": "interactive-auth"
+    },
+    {
+      "name": "auth-conflict",
+      "command": "curl https://example.invalid/ -u u:p -H 'Authorization: Bearer token'",
+      "errorClass": "conflicting-auth"
+    },
+    {
+      "name": "header-injection",
+      "command": "curl https://example.invalid/ -H 'X-A: one\r\nX-B: two'",
+      "errorClass": "invalid-header"
+    },
+    {
+      "name": "framing",
+      "command": "curl https://example.invalid/ -H 'Content-Length: 9'",
+      "errorClass": "transport-header"
+    },
+    {
+      "name": "head-body",
+      "command": "curl https://example.invalid/ -I -d abc",
+      "errorClass": "method-body-conflict"
+    },
+    {
+      "name": "get-body",
+      "command": "curl https://example.invalid/ -X GET -d abc",
+      "errorClass": "method-body-conflict"
+    },
+    {
+      "name": "custom-method",
+      "command": "curl https://example.invalid/ -X PROPFIND",
+      "errorClass": "unsupported-method"
+    },
+    {
+      "name": "json-data-mix",
+      "command": "curl https://example.invalid/ --json '{}' -d x",
+      "errorClass": "conflicting-body-options"
+    },
+    {
+      "name": "get-raw-space",
+      "command": "curl https://example.invalid/ -G -d 'a=two words'",
+      "errorClass": "invalid-query-data"
+    },
+    {
+      "name": "userinfo",
+      "command": "curl https://u:p@example.invalid/",
+      "errorClass": "url-userinfo"
+    },
+    {
+      "name": "fragment",
+      "command": "curl https://example.invalid/#fragment",
+      "errorClass": "url-fragment"
+    },
+    {
+      "name": "scheme",
+      "command": "curl file:///synthetic",
+      "errorClass": "unsupported-scheme"
+    },
+    {
+      "name": "zero-timeout",
+      "command": "curl https://example.invalid/ --max-time 0",
+      "errorClass": "invalid-timeout"
+    },
+    {
+      "name": "fraction-sub-ms",
+      "command": "curl https://example.invalid/ --max-time 0.0001",
+      "errorClass": "invalid-timeout"
+    },
+    {
+      "name": "too-many-redirects",
+      "command": "curl https://example.invalid/ -L --max-redirs 11",
+      "errorClass": "invalid-redirect-limit"
+    },
+    {
+      "name": "nul",
+      "command": "curl https://example.invalid/ -d \"a\u0000b\"",
+      "errorClass": "invalid-syntax"
+    },
+    {
+      "name": "unsupported-proxy",
+      "command": "curl https://example.invalid/ --proxy http://proxy.invalid",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-insecure",
+      "command": "curl https://example.invalid/ --insecure",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-config",
+      "command": "curl https://example.invalid/ --config /synthetic/config",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-netrc",
+      "command": "curl https://example.invalid/ --netrc",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-cert",
+      "command": "curl https://example.invalid/ --cert /synthetic/cert",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-key",
+      "command": "curl https://example.invalid/ --key /synthetic/key",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-upload-file",
+      "command": "curl https://example.invalid/ --upload-file /synthetic/file",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-form",
+      "command": "curl https://example.invalid/ --form a=b",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-retry",
+      "command": "curl https://example.invalid/ --retry 2",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-parallel",
+      "command": "curl https://example.invalid/ --parallel",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-resolve",
+      "command": "curl https://example.invalid/ --resolve example.invalid:443:127.0.0.1",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-unix-socket",
+      "command": "curl https://example.invalid/ --unix-socket /synthetic/socket",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-cookie-jar",
+      "command": "curl https://example.invalid/ --cookie-jar /synthetic/cookies",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "unsupported-next",
+      "command": "curl https://example.invalid/ --next https://two.invalid/",
+      "errorClass": "unsupported-option"
+    }
+  ],
+  "codegenCases": [
+    {
+      "name": "exact-payload-curl",
+      "target": "curl",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "exact-payload-fetch",
+      "target": "fetch",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "exact-payload-axios",
+      "target": "axios",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "exact-payload-httpie",
+      "target": "httpie",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "exact-payload-python",
+      "target": "python",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "exact-payload-node",
+      "target": "node",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "exact-payload-go",
+      "target": "go",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "exact-payload-php",
+      "target": "php",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-Note",
+            "value": "quote \" and slash \\",
+            "enabled": true
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "expectedWire": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          [
+            "X-Note",
+            "quote \" and slash \\"
+          ],
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      },
+      "assertions": [
+        "No code execution in app",
+        "No ambient credentials/config references",
+        "Complete Copy/Save bytes",
+        "Body preserves numeric lexeme and CRLF; independent interceptor must see exact bytes"
+      ]
+    },
+    {
+      "name": "duplicate-rejected-fetch",
+      "target": "fetch",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-A",
+            "value": "one",
+            "enabled": true
+          },
+          {
+            "name": "x-a",
+            "value": "two",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "duplicate-rejected-axios",
+      "target": "axios",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-A",
+            "value": "one",
+            "enabled": true
+          },
+          {
+            "name": "x-a",
+            "value": "two",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "duplicate-rejected-httpie",
+      "target": "httpie",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-A",
+            "value": "one",
+            "enabled": true
+          },
+          {
+            "name": "x-a",
+            "value": "two",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "duplicate-rejected-node",
+      "target": "node",
+      "request": {
+        "method": "POST",
+        "url": "https://example.invalid/api?x=1&x=2",
+        "headers": [
+          {
+            "name": "X-A",
+            "value": "one",
+            "enabled": true
+          },
+          {
+            "name": "x-a",
+            "value": "two",
+            "enabled": true
+          }
+        ],
+        "body": {
+          "mode": "json",
+          "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+        },
+        "redirects": {
+          "follow": false,
+          "max": 5
+        },
+        "timeoutMs": 30000,
+        "connectTimeoutMs": 10000
+      },
+      "errorClass": "unsupported-target-projection"
+    }
+  ],
+  "transportCases": [
+    {
+      "name": "no-implicit-network",
+      "scenario": {
+        "events": [
+          "open",
+          "edit",
+          "import",
+          "generate-code",
+          "copy-code"
+        ]
+      },
+      "expected": {
+        "requests": 0
+      }
+    },
+    {
+      "name": "send-once",
+      "scenario": {
+        "events": [
+          "explicit-send",
+          "complete"
+        ]
+      },
+      "expected": {
+        "requests": 1,
+        "currentResult": true
+      }
+    },
+    {
+      "name": "cancel-before-send",
+      "scenario": {
+        "events": [
+          "explicit-send",
+          "cancel",
+          "transport-ready"
+        ]
+      },
+      "expected": {
+        "requests": 0,
+        "state": "cancelled"
+      }
+    },
+    {
+      "name": "cancel-late-result",
+      "scenario": {
+        "events": [
+          "explicit-send",
+          "headers",
+          "cancel",
+          "late-body"
+        ]
+      },
+      "expected": {
+        "currentResult": false,
+        "state": "cancelled"
+      }
+    },
+    {
+      "name": "overall-timeout",
+      "scenario": {
+        "clockMs": [
+          0,
+          29999,
+          30000
+        ],
+        "transport": "pending"
+      },
+      "expected": {
+        "stateAt29999": "running",
+        "stateAt30000": "timeout"
+      }
+    },
+    {
+      "name": "connect-timeout",
+      "scenario": {
+        "clockMs": [
+          0,
+          10000
+        ],
+        "transport": "connect-pending"
+      },
+      "expected": {
+        "stateAt10000": "connect-timeout"
+      }
+    },
+    {
+      "name": "budget-exact",
+      "scenario": {
+        "limitBytes": 1048576,
+        "chunks": [
+          524288,
+          524288
+        ]
+      },
+      "expected": {
+        "complete": true,
+        "bytes": 1048576
+      }
+    },
+    {
+      "name": "budget-exceeded",
+      "scenario": {
+        "limitBytes": 1048576,
+        "chunks": [
+          524288,
+          524289
+        ]
+      },
+      "expected": {
+        "complete": false,
+        "errorClass": "response-limit",
+        "saveEnabled": false
+      }
+    },
+    {
+      "name": "inflate-budget",
+      "scenario": {
+        "wireBytes": 1024,
+        "decodedBytes": 1048577,
+        "limitBytes": 1048576
+      },
+      "expected": {
+        "errorClass": "response-limit"
+      }
+    },
+    {
+      "name": "json-precision",
+      "scenario": {
+        "responseBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ=="
+      },
+      "expected": {
+        "rawBodyBase64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ==",
+        "prettyNumberLexeme": "9007199254740993"
+      }
+    },
+    {
+      "name": "invalid-utf8",
+      "scenario": {
+        "responseBase64": "AP8="
+      },
+      "expected": {
+        "rawBodyBase64": "AP8=",
+        "textCopyEnabled": false,
+        "rawSaveEnabled": true
+      }
+    },
+    {
+      "name": "cross-origin-redirect",
+      "scenario": {
+        "status": 302,
+        "from": "https://one.invalid/",
+        "to": "https://two.invalid/",
+        "headers": [
+          "Authorization",
+          "Cookie",
+          "X-Note"
+        ]
+      },
+      "expected": {
+        "forwardedHeaders": [
+          "X-Note"
+        ]
+      }
+    },
+    {
+      "name": "stale-ticket",
+      "scenario": {
+        "events": [
+          "send-ticket1",
+          "edit",
+          "send-ticket2",
+          "complete-ticket1"
+        ]
+      },
+      "expected": {
+        "ticket1Accepted": false
+      }
+    },
+    {
+      "name": "certificate-failure",
+      "scenario": {
+        "transport": "invalid-certificate"
+      },
+      "expected": {
+        "errorClass": "tls",
+        "insecureRetry": false
+      }
+    }
+  ],
+  "resourceCases": [
+    {
+      "field": "commandUtf8Bytes",
+      "limit": 1048576
+    },
+    {
+      "field": "urlUtf8Bytes",
+      "limit": 16384
+    },
+    {
+      "field": "headerRows",
+      "limit": 128
+    },
+    {
+      "field": "headerUtf8Bytes",
+      "limit": 65536
+    },
+    {
+      "field": "generatedCodeBytes",
+      "limit": 4194304
+    }
+  ]
+}

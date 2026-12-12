@@ -27,6 +27,7 @@ import zipfile
 from markup_formatters_native import MarkupRun
 from native_clipboard_guard import ClipboardGuard
 from utilities_native import ROOT, HELPERS, digest
+from native_owned_viewport import OwnedViewportMixin
 
 A_SHA = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 B_SHA = hashlib.sha256(b"abd").hexdigest()
@@ -131,10 +132,13 @@ class OwnedFileClipboard:
         return self.result
 
 
-class FileRun(MarkupRun):
+
+
+class FileRun(OwnedViewportMixin, MarkupRun):
     def __init__(self, args):
         super().__init__(args)
         self.seeded = set()
+        self.initialize_owned_viewport()
         self.sparse = None
         self.file_clipboard = None
         self.collision_target = None
@@ -148,6 +152,7 @@ class FileRun(MarkupRun):
         self.report["limitations"] = [
             "Empty route selection and bounded inspect only through API; no path injection, run, import, export or fake drop API.",
             "Synthetic fixture allocated disk blocks stay <=2 MiB; a >512 MiB logical sparse file tests only bounded hex windows.",
+            "One initial owned-window activation/resize to1100×760 at80,80 occurs before native input; verified display containment is required. Later focus changes never trigger reactivation or resizing.",
             "Native file pickers, actions and file-list paste use owned foreground/window guards; unfamiliar panels abort.",
             "File-list clipboard uses one owned Finder-compatible file URL; all prior item/type data remains in RAM and is restored only while still owned.",
             "Drop is separately requested and interactive; no Finder window control or cross-process drag guard weakening.",
@@ -197,6 +202,7 @@ class FileRun(MarkupRun):
         if not isinstance(files, dict) or files.get("tool") != self.tool:
             raise AssertionError("Candidate lacks bounded native file-workspace inspection")
         if files.get("has_error") and not allow_error:
+            self.native.shot("file-operation-error")
             raise AssertionError("Native file operation failed; see owned screenshot")
         return state
 
@@ -218,6 +224,7 @@ class FileRun(MarkupRun):
         self.wait(self.ready, "empty native file workspace")
         if self.call("app.utilities.inspect").get("tool_count", 0) < 278:
             raise AssertionError("Candidate predates the six native file tools")
+        self.setup_initial_window()
 
     def navigate(self, tool):
         self.click("All utilities")

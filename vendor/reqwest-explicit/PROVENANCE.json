@@ -1,0 +1,36 @@
+{
+  "status": "promoted-production-source; isolated host tests passed; app integration pending",
+  "package": "reqwest",
+  "upstreamVersion": "0.13.5",
+  "localVersion": "0.13.5-polymath.1",
+  "registryChecksum": "16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029",
+  "upstreamVcsCommit": "de55373434f07f42926599dbb5a88550d8e55112",
+  "license": "MIT OR Apache-2.0",
+  "source": "existing Cargo registry cache; no download",
+  "changedFiles": [
+    {
+      "path": "Cargo.toml",
+      "upstreamSha256": "ab36603e15fa21c4fe1f4e9810245dcb06499cdcf6e6b07296e5d2a3c25c69a1",
+      "patchedSha256": "ad81cef6e8bb247d3c8cef41215461cba8a1004a7da81fa7aaaae1deaf9aa33a"
+    },
+    {
+      "path": "src/async_impl/client.rs",
+      "upstreamSha256": "5b7e2556d122a75cd8d3ef62a33d45e430c8eff229a33bc3f53fc7e9af2d97de",
+      "patchedSha256": "88eb08b85e56fa0be2799c51d0dbdde1b1d537575eafcd1b3a16c744cc42c503"
+    }
+  ],
+  "patchSha256": "77a48290cd2d57a84122bc0576995c9b3de40865b5848cf8265ee2593aa09286",
+  "licenses": [
+    {
+      "path": "LICENSE-MIT",
+      "sha256": "dd87e27dfbaa888cb77ea34592648a7743636b8dce07e49543bddda0fcfc73bc"
+    },
+    {
+      "path": "LICENSE-APACHE",
+      "sha256": "751963a8b88c0e3a9f27e98933079fbcf09b9998b2c13ac49c2e4d58444520d6"
+    }
+  ],
+  "globalPatch": false,
+  "allocationPolicyChanged": false,
+  "verificationReceipt": "artifacts/next-request-workspace/host-prototype/verification/verified-source.json"
+}

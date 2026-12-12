@@ -1,0 +1,46 @@
+{
+  "status": "immutable-historical-research-copy",
+  "sourceDirectory": "artifacts/next-request-workspace",
+  "files": {
+    "contract.md": {
+      "sha256": "f96d768f92675f0198184fbca68db24848f0da899e6c0929bb2045ae184d0bb4",
+      "bytes": 16664
+    },
+    "sources.json": {
+      "sha256": "37b9f273c8b5efba9d996248f8fa1cbe46c5cf1187dd4ebb6eaabf87171e37bd",
+      "bytes": 4409
+    },
+    "fixtures-proposal.json": {
+      "sha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55",
+      "bytes": 33598
+    },
+    "generate-fixtures.py": {
+      "sha256": "9e910b6b410f7fab05f31a81a983a0080fbcdd819c6a6d712a58e6fb8fa2f11d",
+      "bytes": 11449
+    },
+    "import-observations.json": {
+      "sha256": "1ae7292307138ecdefa30f035443d393c8d0853016afeb25d5f9b937d6627299",
+      "bytes": 5601
+    },
+    "import-edge-observations.json": {
+      "sha256": "bca1b214c7e1d51b860db2a11b9845a81c038e70e9df09cd37fa2fa4e0eb30cc",
+      "bytes": 2463
+    }
+  },
+  "generatorReproduction": "exact byte match in a private temporary directory; no application or network execution",
+  "policySupersessions": [
+    {
+      "rawScenario": "cross-origin-redirect",
+      "originalExpectation": "forward X-Note while stripping Authorization/Cookie",
+      "currentApprovedNativePolicy": "strip all supplied headers/suppression directives; refuse cross-origin body replay and HTTPS downgrade",
+      "originalFixtureChanged": false
+    },
+    {
+      "rawScenario": "certificate-failure",
+      "originalExpectation": "tls error class",
+      "currentPrototype": "TLS/DNS/refused causes share bounded connection error; finer classification pending",
+      "originalFixtureChanged": false
+    }
+  ],
+  "appAcceptance": "No claim that every historical transport proposal passes; pure parser/codegen expectations remain frozen."
+}

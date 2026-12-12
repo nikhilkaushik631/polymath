@@ -21,3 +21,6 @@ vendor/zip-bounded/pull_request_template.md -whitespace -text
 docs/testing/file-tools-history/parser-guarded-huge-extensible.log -whitespace -text
 docs/testing/file-tools-receipts/core-inline.log -whitespace -text
 docs/testing/file-tools-receipts/ui-ui-export-recovery.log -whitespace -text
+
+# Preserve the pinned upstream request transport license byte-for-byte.
+vendor/reqwest-explicit/LICENSE-MIT -whitespace -text

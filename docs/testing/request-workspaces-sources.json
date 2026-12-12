@@ -1,0 +1,33 @@
+{
+  "status": "production-source-candidate",
+  "originalResearch": {
+    "path": "docs/testing/request-workspaces-research/sources.json",
+    "sha256": "37b9f273c8b5efba9d996248f8fa1cbe46c5cf1187dd4ebb6eaabf87171e37bd"
+  },
+  "immutableFixture": {
+    "path": "docs/testing/request-workspaces-research/fixtures-proposal.json",
+    "sha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55"
+  },
+  "originalGenerator": {
+    "path": "docs/testing/request-workspaces-research/generate-fixtures.py",
+    "sha256": "9e910b6b410f7fab05f31a81a983a0080fbcdd819c6a6d712a58e6fb8fa2f11d"
+  },
+  "promotion": {
+    "path": "docs/testing/request-workspaces-research/promotion-provenance.json",
+    "sha256": "bff15587a8c911749cfb6fc296704c5bd54535eeaa21b89c1abeeba9b9068c2a"
+  },
+  "runtimeGenerator": {
+    "path": "docs/testing/request-workspaces-generate-runtime-fixtures.py",
+    "sha256": "9c8d21a16bdd2a35bc509986ba24cfd5f846aae0c5098133306d94a874012ead"
+  },
+  "runtimeCatalogue": {
+    "path": "docs/testing/utilities-request-workspaces.json",
+    "sha256": "e926a9816f117b67ec83cb5792c15e22bdd2b8f9211b11643732411f55fdb6be"
+  },
+  "productionSourcePromotion": {
+    "path": "crates/request-tools/provenance/promotion.json",
+    "sha256": "d94c4d62c585c28b564a964e9f637fd3c844ffc0321c723d080aa101803c9d00"
+  },
+  "derivationUsesProductionOutput": false,
+  "sourceBrandingUsedInApp": false
+}

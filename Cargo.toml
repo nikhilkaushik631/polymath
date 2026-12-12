@@ -1,7 +1,7 @@
 [package]
 name = "polymath"
 autobins = false
-version = "0.9.3"
+version = "0.9.4"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "One local Polymath workspace for documents, images, audio, and video"
@@ -15,8 +15,8 @@ name = "polymath_app"
 path = "src/main.rs"
 
 [workspace]
-members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools"]
-exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs", "vendor/zip-bounded"]
+members = ["crates/mobile-ui", "crates/android-platform", "crates/pocket-voice", "crates/local-tools", "crates/local-file-tools", "crates/request-tools", "crates/request-host"]
+exclude = ["android/native", "vendor/rfd", "vendor/arboard", "vendor/twitter_text_config", "vendor/quircs", "vendor/zip-bounded", "vendor/reqwest-explicit"]
 
 [dependencies]
 craft-gif = { path = "../framework/craft-libs/crates/gif", features = ["frames"] }
@@ -25,6 +25,7 @@ cssparser = "=0.38.0"
 url = "2.5"
 polymath-mobile-ui = { path = "crates/mobile-ui" }
 polymath-local-tools = { path = "crates/local-tools" }
+polymath-request-tools = { path = "crates/request-tools" }
 craft = { path = "../framework/craft-libs/crates/craft", default-features = false, features = ["automation", "dialogs", "platform", "pages", "print", "ui", "window"] }
 eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "persistence", "system_fonts"] }
 egui = "0.37"
@@ -72,6 +73,7 @@ zip = { version = "3", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 polymath-file-tools = { path = "crates/local-file-tools" }
+polymath-request-host = { path = "crates/request-host" }
 zeroize = "=1.9.1"
 rustix = { version = "=1.1.6", features = ["fs", "time"] }
 wry = { version = "=0.58.2", default-features = false, features = ["os-webview"] }
@@ -85,6 +87,7 @@ polymath-macos-reopen = { path = "crates/macos-reopen" }
 [dev-dependencies]
 egui_kittest = { version = "0.37", features = ["eframe", "wgpu"] }
 egui_system_font_provider = "0.37"
+tempfile = "=3.27.0"
 
 [profile.release]
 lto = "thin"

@@ -1,0 +1,50 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -13,7 +13,7 @@
+ edition = "2021"
+ rust-version = "1.85.0"
+ name = "reqwest"
+-version = "0.13.5"
++version = "0.13.5-polymath.1"
+ authors = ["Sean McArthur <sean@seanmonstar.com>"]
+ build = false
+ include = [
+--- a/src/async_impl/client.rs
++++ b/src/async_impl/client.rs
+@@ -1146,6 +1146,16 @@
+         };
+         self
+     }
++    /// Remove all client-wide default headers, including `Accept: */*`.
++    ///
++    /// Explicit per-request headers are unchanged. This opt-in extension lets a
++    /// native request inspector faithfully represent a suppressed header. The
++    /// upstream defaults are unchanged unless this method is called.
++    pub fn clear_default_headers(mut self) -> ClientBuilder {
++        self.config.headers.clear();
++        self
++    }
++
+     /// Sets the default headers for every request.
+     ///
+     /// # Example
+@@ -3189,6 +3199,19 @@
+     }
+ 
+     #[test]
++    fn clear_default_headers_is_opt_in_and_clears_only_client_defaults() {
++        let original = super::ClientBuilder::new();
++        assert_eq!(original.config.headers.get(super::ACCEPT).unwrap(), "*/*");
++        let cleared = super::ClientBuilder::new()
++            .user_agent("synthetic")
++            .clear_default_headers();
++        assert!(cleared.config.headers.is_empty());
++        let rebuilt = cleared.user_agent("explicit");
++        assert_eq!(rebuilt.config.headers.get(super::USER_AGENT).unwrap(), "explicit");
++        assert!(!rebuilt.config.headers.contains_key(super::ACCEPT));
++    }
++
++    #[test]
+     fn test_future_size() {
+         let s = std::mem::size_of::<super::Pending>();
+         assert!(s < 128, "size_of::<Pending>() == {s}, too big");

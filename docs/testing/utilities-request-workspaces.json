@@ -1,0 +1,1449 @@
+{
+  "schemaVersion": 1,
+  "scope": "Data-only import/validate/code generation. No Send, endpoint execution, native clipboard/dialog or external target program execution.",
+  "provenance": {
+    "source": "request-workspaces-research/fixtures-proposal.json",
+    "sourceSha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55",
+    "generator": "request-workspaces-generate-runtime-fixtures.py",
+    "derivation": "Structural operation wrapping and JSON-pointer prefixing only for frozen import/rejection cases. Source markers use independent literal raw bytes and Python JSON escaping; additional original review cases are separately named. No production outputs used.",
+    "sourceMarkerLimit": "Markers plus metadata do not establish executable target/wire parity; retain114-case independent AST/source oracle evidence separately."
+  },
+  "cases": [
+    {
+      "name": "import-get-repeat-query",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl 'https://example.invalid/api?x=1&x=2'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "GET",
+          "/request/url": "https://example.invalid/api?x=1&x=2",
+          "/request/headers": [],
+          "/request/body/mode": "none",
+          "/request/body/base64": "",
+          "/request/redirects/follow": false
+        }
+      }
+    },
+    {
+      "name": "import-method-GET",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -X get https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "GET",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-method-POST",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -X post https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "POST",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-method-PUT",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -X put https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "PUT",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-method-PATCH",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -X patch https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "PATCH",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-method-DELETE",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -X delete https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "DELETE",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-method-HEAD",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -X head https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "HEAD",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-method-OPTIONS",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -X options https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "OPTIONS",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-attached-short-and-long-equals",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl --url=https://example.invalid/ -XPOST -H'X-A: one' --data-raw=abc\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "POST",
+          "/request/headers/0/name": "X-A",
+          "/request/headers/0/value": "one",
+          "/request/body/base64": "YWJj"
+        }
+      }
+    },
+    {
+      "name": "import-lf-continuation",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl \\\\\\n'https://example.invalid/' \\\\\\n-H 'X-A: one'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "GET",
+          "/request/headers/0/value": "one"
+        }
+      }
+    },
+    {
+      "name": "import-crlf-continuation",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl \\\\\\r\\n'https://example.invalid/'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-quote-concatenation",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-raw 'a'\\\"b\\\"c\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "YWJj"
+        }
+      }
+    },
+    {
+      "name": "import-literal-single-quoted-expansions",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-raw '$HOME $(id) `id`;x'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "JEhPTUUgJChpZCkgYGlkYDt4"
+        }
+      }
+    },
+    {
+      "name": "import-double-quoted-ordinary-backslash",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-raw \\\"a\\\\qb\\\"\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "YVxxYg=="
+        }
+      }
+    },
+    {
+      "name": "import-explicit-empty-data",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -d ''\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "POST",
+          "/request/body/base64": ""
+        }
+      }
+    },
+    {
+      "name": "import-repeated-inline-data",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -d 'a=1' -d 'a=2'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "YT0xJmE9Mg=="
+        }
+      }
+    },
+    {
+      "name": "import-raw-at-is-data",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-raw '@not-a-file'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "QG5vdC1hLWZpbGU="
+        }
+      }
+    },
+    {
+      "name": "import-raw-crlf-unicode",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-binary 'é\\r\\n密'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "w6kNCuWvhg=="
+        }
+      }
+    },
+    {
+      "name": "import-urlencode-named",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-urlencode 'name=two words&x'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "bmFtZT10d28lMjB3b3JkcyUyNng="
+        }
+      }
+    },
+    {
+      "name": "import-urlencode-nameless",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-urlencode '=é/密'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "JUMzJUE5JTJGJUU1JUFGJTg2"
+        }
+      }
+    },
+    {
+      "name": "import-urlencode-plain",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-urlencode 'two words'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "dHdvJTIwd29yZHM="
+        }
+      }
+    },
+    {
+      "name": "import-json-large-number",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --json '{\\\"n\\\":9007199254740993}'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "POST",
+          "/request/body/mode": "json",
+          "/request/body/base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ=="
+        }
+      }
+    },
+    {
+      "name": "import-json-pieces",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --json '{\\\"n\\\":' --json '1}'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/body/base64": "eyJuIjoxfQ=="
+        }
+      }
+    },
+    {
+      "name": "import-duplicate-header-order",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -H 'X-A: one' -H 'x-a: two'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/headers": [
+            {
+              "name": "X-A",
+              "value": "one",
+              "enabled": true
+            },
+            {
+              "name": "x-a",
+              "value": "two",
+              "enabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "import-empty-and-suppressed-header",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -H 'X-Empty;' -H 'Accept:'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/headers": [
+            {
+              "name": "X-Empty",
+              "value": "",
+              "enabled": true
+            }
+          ],
+          "/request/suppressedHeaders": [
+            "accept"
+          ]
+        }
+      }
+    },
+    {
+      "name": "import-basic-auth-utf8",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -u 'é:密:x'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/headers/0/name": "Authorization",
+          "/request/headers/0/value": "Basic w6k65a+GOng="
+        }
+      }
+    },
+    {
+      "name": "import-explicit-cookie-user-agent-referer",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -b 'a=1; b=2' -A 'Agent/1' -e https://example.invalid/ref\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/headers": [
+            {
+              "name": "Cookie",
+              "value": "a=1; b=2",
+              "enabled": true
+            },
+            {
+              "name": "User-Agent",
+              "value": "Agent/1",
+              "enabled": true
+            },
+            {
+              "name": "Referer",
+              "value": "https://example.invalid/ref",
+              "enabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "import-get-encoded-data",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl 'https://example.invalid/?old=1' -G --data-urlencode 'a=two words'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "GET",
+          "/request/url": "https://example.invalid/?old=1&a=two%20words",
+          "/request/body/mode": "none",
+          "/request/body/base64": ""
+        }
+      }
+    },
+    {
+      "name": "import-redirect-timeout-policy",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -L --max-redirs 3 --max-time 5.125 --connect-timeout 1.5\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/redirects/follow": true,
+          "/request/redirects/max": 3,
+          "/request/timeoutMs": 5125,
+          "/request/connectTimeoutMs": 1500
+        }
+      }
+    },
+    {
+      "name": "import-options-end",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -- https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-output-is-note",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -o /synthetic/never-written -w '%{status}'\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "GET",
+          "/request/url": "https://example.invalid/"
+        }
+      }
+    },
+    {
+      "name": "import-head",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -I https://example.invalid/\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "HEAD",
+          "/request/body/mode": "none"
+        }
+      }
+    },
+    {
+      "name": "validate-complete-model",
+      "id": "http-client",
+      "input": "{\"operation\":\"validate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "validate",
+          "/valid": true
+        }
+      }
+    },
+    {
+      "name": "exact-payload-curl",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"curl\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "curl",
+          "/code/language": "shell"
+        }
+      },
+      "expectedContains": [
+        "{\\\"n\\\":9007199254740993,\\\"text\\\":\\\"é\\\\n\\\"}\\r\\n"
+      ]
+    },
+    {
+      "name": "exact-payload-fetch",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"fetch\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "fetch",
+          "/code/language": "javascript"
+        }
+      },
+      "expectedContains": [
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      ]
+    },
+    {
+      "name": "exact-payload-axios",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"axios\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "axios",
+          "/code/language": "javascript"
+        }
+      },
+      "expectedContains": [
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      ]
+    },
+    {
+      "name": "exact-payload-httpie",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"httpie\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "httpie",
+          "/code/language": "shell"
+        }
+      },
+      "expectedContains": [
+        "{\\\"n\\\":9007199254740993,\\\"text\\\":\\\"é\\\\n\\\"}\\r\\n"
+      ]
+    },
+    {
+      "name": "exact-payload-python",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"python\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "python",
+          "/code/language": "python"
+        }
+      },
+      "expectedContains": [
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      ]
+    },
+    {
+      "name": "exact-payload-node",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"node\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "node",
+          "/code/language": "javascript"
+        }
+      },
+      "expectedContains": [
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      ]
+    },
+    {
+      "name": "exact-payload-go",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"go\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "go",
+          "/code/language": "go"
+        }
+      },
+      "expectedContains": [
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      ]
+    },
+    {
+      "name": "exact-payload-php",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"php\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "php",
+          "/code/language": "php"
+        }
+      },
+      "expectedContains": [
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo="
+      ]
+    },
+    {
+      "name": "bundle-head-location",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -IL https://example.invalid\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "HEAD",
+          "/request/redirects/follow": true
+        }
+      }
+    },
+    {
+      "name": "bundle-get-silent",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl -Gs --data-urlencode 'x=two words' https://example.invalid\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/method": "GET",
+          "/request/url": "https://example.invalid?x=two%20words"
+        }
+      }
+    },
+    {
+      "name": "compressed-explicit",
+      "id": "http-client",
+      "input": "{\"operation\":\"import\",\"command\":\"curl --compressed https://example.invalid\"}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "import",
+          "/request/compressed": true
+        }
+      }
+    },
+    {
+      "name": "python-utf8-header",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"python\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Name\",\"value\":\"café 密\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "python"
+        }
+      },
+      "expectedContains": [
+        "connection.putheader(name, value.encode('utf-8'))",
+        "café 密"
+      ]
+    },
+    {
+      "name": "go-user-agent-suppression",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"go\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000,\"suppressedHeaders\":[\"user-agent\"]}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "go"
+        }
+      },
+      "expectedContains": [
+        "req.Header[\\\"User-Agent\\\"] = []string{}"
+      ]
+    },
+    {
+      "name": "binary-literal-curl",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"curl\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "curl"
+        }
+      },
+      "expectedContains": [
+        "\\\\0000\\\\0377\\\\0015\\\\0012\\\\0047\\\\0044\\\\0134\\\\0177"
+      ]
+    },
+    {
+      "name": "binary-literal-fetch",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"fetch\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "fetch"
+        }
+      },
+      "expectedContains": [
+        "AP8NCickXH8="
+      ]
+    },
+    {
+      "name": "binary-literal-axios",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"axios\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "axios"
+        }
+      },
+      "expectedContains": [
+        "AP8NCickXH8="
+      ]
+    },
+    {
+      "name": "binary-literal-httpie",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"httpie\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "httpie"
+        }
+      },
+      "expectedContains": [
+        "\\\\0000\\\\0377\\\\0015\\\\0012\\\\0047\\\\0044\\\\0134\\\\0177"
+      ]
+    },
+    {
+      "name": "binary-literal-python",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"python\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "python"
+        }
+      },
+      "expectedContains": [
+        "AP8NCickXH8="
+      ]
+    },
+    {
+      "name": "binary-literal-node",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"node\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "node"
+        }
+      },
+      "expectedContains": [
+        "AP8NCickXH8="
+      ]
+    },
+    {
+      "name": "binary-literal-go",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"go\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "go"
+        }
+      },
+      "expectedContains": [
+        "AP8NCickXH8="
+      ]
+    },
+    {
+      "name": "binary-literal-php",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"php\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"text\",\"base64\":\"AP8NCickXH8=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "expectedExtension": "json",
+      "expected": {
+        "type": "json_fields",
+        "fields": {
+          "/operation": "generate",
+          "/code/target": "php"
+        }
+      },
+      "expectedContains": [
+        "AP8NCickXH8="
+      ]
+    }
+  ],
+  "invalidCases": [
+    {
+      "name": "import-unclosed",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl 'https://example.invalid\"}",
+      "parameters": {},
+      "errorContains": "invalid-syntax:",
+      "errorClass": "invalid-syntax"
+    },
+    {
+      "name": "import-missing-value",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -H\"}",
+      "parameters": {},
+      "errorContains": "missing-option-value:",
+      "errorClass": "missing-option-value"
+    },
+    {
+      "name": "import-attached-unknown",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --unknown=value\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-bare-command",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"https://example.invalid/\"}",
+      "parameters": {},
+      "errorContains": "invalid-command:",
+      "errorClass": "invalid-command"
+    },
+    {
+      "name": "import-two-urls",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://one.invalid/ https://two.invalid/\"}",
+      "parameters": {},
+      "errorContains": "multiple-transfers:",
+      "errorClass": "multiple-transfers"
+    },
+    {
+      "name": "import-semicolon",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ ; echo x\"}",
+      "parameters": {},
+      "errorContains": "shell-syntax:",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "import-pipe",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ | cat\"}",
+      "parameters": {},
+      "errorContains": "shell-syntax:",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "import-redirect",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ > out\"}",
+      "parameters": {},
+      "errorContains": "shell-syntax:",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "import-env",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl \\\"$URL\\\"\"}",
+      "parameters": {},
+      "errorContains": "shell-expansion:",
+      "errorClass": "shell-expansion"
+    },
+    {
+      "name": "import-command-expansion",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -d \\\"$(id)\\\"\"}",
+      "parameters": {},
+      "errorContains": "shell-expansion:",
+      "errorClass": "shell-expansion"
+    },
+    {
+      "name": "import-backtick",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -d \\\"`id`\\\"\"}",
+      "parameters": {},
+      "errorContains": "shell-expansion:",
+      "errorClass": "shell-expansion"
+    },
+    {
+      "name": "import-ansi-c",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -d $'a\\\\n'\"}",
+      "parameters": {},
+      "errorContains": "unsupported-shell-dialect:",
+      "errorClass": "unsupported-shell-dialect"
+    },
+    {
+      "name": "import-file-body",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-binary @secret\"}",
+      "parameters": {},
+      "errorContains": "file-reference:",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "import-stdin-body",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -d @-\"}",
+      "parameters": {},
+      "errorContains": "file-reference:",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "import-file-json",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --json @secret\"}",
+      "parameters": {},
+      "errorContains": "file-reference:",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "import-file-header",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -H @headers\"}",
+      "parameters": {},
+      "errorContains": "file-reference:",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "import-file-urlencode",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --data-urlencode name@secret\"}",
+      "parameters": {},
+      "errorContains": "file-reference:",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "import-cookie-file",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -b cookies.txt\"}",
+      "parameters": {},
+      "errorContains": "file-reference:",
+      "errorClass": "file-reference"
+    },
+    {
+      "name": "import-basic-prompt",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -u user\"}",
+      "parameters": {},
+      "errorContains": "interactive-auth:",
+      "errorClass": "interactive-auth"
+    },
+    {
+      "name": "import-auth-conflict",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -u u:p -H 'Authorization: Bearer token'\"}",
+      "parameters": {},
+      "errorContains": "conflicting-auth:",
+      "errorClass": "conflicting-auth"
+    },
+    {
+      "name": "import-header-injection",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -H 'X-A: one\\r\\nX-B: two'\"}",
+      "parameters": {},
+      "errorContains": "invalid-header:",
+      "errorClass": "invalid-header"
+    },
+    {
+      "name": "import-framing",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -H 'Content-Length: 9'\"}",
+      "parameters": {},
+      "errorContains": "transport-header:",
+      "errorClass": "transport-header"
+    },
+    {
+      "name": "import-head-body",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -I -d abc\"}",
+      "parameters": {},
+      "errorContains": "method-body-conflict:",
+      "errorClass": "method-body-conflict"
+    },
+    {
+      "name": "import-get-body",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -X GET -d abc\"}",
+      "parameters": {},
+      "errorContains": "method-body-conflict:",
+      "errorClass": "method-body-conflict"
+    },
+    {
+      "name": "import-custom-method",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -X PROPFIND\"}",
+      "parameters": {},
+      "errorContains": "unsupported-method:",
+      "errorClass": "unsupported-method"
+    },
+    {
+      "name": "import-json-data-mix",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --json '{}' -d x\"}",
+      "parameters": {},
+      "errorContains": "conflicting-body-options:",
+      "errorClass": "conflicting-body-options"
+    },
+    {
+      "name": "import-get-raw-space",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -G -d 'a=two words'\"}",
+      "parameters": {},
+      "errorContains": "invalid-query-data:",
+      "errorClass": "invalid-query-data"
+    },
+    {
+      "name": "import-userinfo",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://u:p@example.invalid/\"}",
+      "parameters": {},
+      "errorContains": "url-userinfo:",
+      "errorClass": "url-userinfo"
+    },
+    {
+      "name": "import-fragment",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/#fragment\"}",
+      "parameters": {},
+      "errorContains": "url-fragment:",
+      "errorClass": "url-fragment"
+    },
+    {
+      "name": "import-scheme",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl file:///synthetic\"}",
+      "parameters": {},
+      "errorContains": "unsupported-scheme:",
+      "errorClass": "unsupported-scheme"
+    },
+    {
+      "name": "import-zero-timeout",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --max-time 0\"}",
+      "parameters": {},
+      "errorContains": "invalid-timeout:",
+      "errorClass": "invalid-timeout"
+    },
+    {
+      "name": "import-fraction-sub-ms",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --max-time 0.0001\"}",
+      "parameters": {},
+      "errorContains": "invalid-timeout:",
+      "errorClass": "invalid-timeout"
+    },
+    {
+      "name": "import-too-many-redirects",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -L --max-redirs 11\"}",
+      "parameters": {},
+      "errorContains": "invalid-redirect-limit:",
+      "errorClass": "invalid-redirect-limit"
+    },
+    {
+      "name": "import-nul",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ -d \\\"a\\u0000b\\\"\"}",
+      "parameters": {},
+      "errorContains": "invalid-syntax:",
+      "errorClass": "invalid-syntax"
+    },
+    {
+      "name": "import-unsupported-proxy",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --proxy http://proxy.invalid\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-insecure",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --insecure\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-config",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --config /synthetic/config\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-netrc",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --netrc\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-cert",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --cert /synthetic/cert\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-key",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --key /synthetic/key\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-upload-file",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --upload-file /synthetic/file\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-form",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --form a=b\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-retry",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --retry 2\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-parallel",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --parallel\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-resolve",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --resolve example.invalid:443:127.0.0.1\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-unix-socket",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --unix-socket /synthetic/socket\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-cookie-jar",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --cookie-jar /synthetic/cookies\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "import-unsupported-next",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid/ --next https://two.invalid/\"}",
+      "parameters": {},
+      "errorContains": "unsupported-option:",
+      "errorClass": "unsupported-option"
+    },
+    {
+      "name": "duplicate-rejected-fetch",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-A\",\"value\":\"one\",\"enabled\":true},{\"name\":\"x-a\",\"value\":\"two\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"fetch\"}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "duplicate-rejected-axios",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-A\",\"value\":\"one\",\"enabled\":true},{\"name\":\"x-a\",\"value\":\"two\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"axios\"}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "duplicate-rejected-httpie",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-A\",\"value\":\"one\",\"enabled\":true},{\"name\":\"x-a\",\"value\":\"two\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"httpie\"}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "duplicate-rejected-node",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-A\",\"value\":\"one\",\"enabled\":true},{\"name\":\"x-a\",\"value\":\"two\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000},\"target\":\"node\"}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "adapter-network-send",
+      "id": "http-client",
+      "input": "{\"operation\":\"send\",\"url\":\"https://example.invalid\"}",
+      "parameters": {},
+      "errorContains": "invalid-input:",
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "adapter-execute-code",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"execute\",\"code\":\"secret\"}",
+      "parameters": {},
+      "errorContains": "invalid-input:",
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "adapter-file-path",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid\",\"path\":\"/private/synthetic\"}",
+      "parameters": {},
+      "errorContains": "invalid-input:",
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "adapter-unknown-target",
+      "id": "http-client",
+      "input": "{\"operation\":\"generate\",\"target\":\"shell-execute\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"a\\\\b\\\"c\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000,\"compressed\":false}}",
+      "parameters": {},
+      "errorContains": "invalid-input:",
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "adapter-missing-command",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\"}",
+      "parameters": {},
+      "errorContains": "invalid-input:",
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "adapter-unknown-request-option",
+      "id": "http-client",
+      "input": "{\"operation\":\"validate\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/?x=1&x=2\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"a\\\\b\\\"c\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000,\"compressed\":false,\"proxy\":\"synthetic\"}}",
+      "parameters": {},
+      "errorContains": "invalid-input:",
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "adapter-unsupported-shell",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid | id\"}",
+      "parameters": {},
+      "errorContains": "shell-syntax:",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "bare-lf",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid\\n--data x\"}",
+      "parameters": {},
+      "errorContains": "shell-syntax:",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "bare-crlf",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"import\",\"command\":\"curl https://example.invalid\\r\\n--data x\"}",
+      "parameters": {},
+      "errorContains": "shell-syntax:",
+      "errorClass": "shell-syntax"
+    },
+    {
+      "name": "nonascii-header-fetch",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"fetch\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Name\",\"value\":\"café 密\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "nonascii-header-node",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"node\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Name\",\"value\":\"café 密\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "nonascii-header-axios",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"axios\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Name\",\"value\":\"café 密\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "nonascii-header-httpie",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"httpie\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"X-Name\",\"value\":\"café 密\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "python-nonascii-url",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"python\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/é?x=密\",\"headers\":[{\"name\":\"X-Note\",\"value\":\"quote \\\" and slash \\\\\",\"enabled\":true},{\"name\":\"Content-Type\",\"value\":\"application/json\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "go-empty-user-agent",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"go\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"User-Agent\",\"value\":\"\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    },
+    {
+      "name": "go-duplicate-user-agent",
+      "id": "curl-converter",
+      "input": "{\"operation\":\"generate\",\"target\":\"go\",\"request\":{\"method\":\"POST\",\"url\":\"https://example.invalid/api?x=1&x=2\",\"headers\":[{\"name\":\"User-Agent\",\"value\":\"one\",\"enabled\":true},{\"name\":\"user-agent\",\"value\":\"two\",\"enabled\":true}],\"body\":{\"mode\":\"json\",\"base64\":\"eyJuIjo5MDA3MTk5MjU0NzQwOTkzLCJ0ZXh0Ijoiw6lcbiJ9DQo=\"},\"redirects\":{\"follow\":false,\"max\":5},\"timeoutMs\":30000,\"connectTimeoutMs\":10000}}",
+      "parameters": {},
+      "errorContains": "unsupported-target-projection:",
+      "errorClass": "unsupported-target-projection"
+    }
+  ],
+  "resourceAssertions": [
+    "production inline::tests::serialized_input_is_bounded_before_parsing",
+    "production inline::tests::bounded_writer_preserves_prefix_and_never_crosses_limit",
+    "production inline::tests::generated_source_can_fit_while_escaped_json_explicitly_exceeds_transport_cap"
+  ]
+}

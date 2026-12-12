@@ -696,3 +696,200 @@ def collect_file_workspace_notices(suite, out, lock, registry):
     return manifest
 
 collect_file_workspace_notices(suite, out, lock, registry)
+
+
+# Native HTTP workspaces select their own reqwest fork. This conservative locked
+# closure includes optional and other-platform branches; it does not alter other
+# consumers or fetch missing notices. Exact local provenance is kept separate.
+def collect_request_workspace_notices(suite, out, lock, registry):
+    import stat, uuid
+
+    def resolve(reference):
+        parts = reference.split()
+        found = [p for p in lock['package'] if p['name'] == parts[0]
+                 and (len(parts) == 1 or p['version'] == parts[1])]
+        if len(found) != 1:
+            raise SystemExit(f'Ambiguous request-workspace dependency: {reference}')
+        return found[0]
+
+    roots = ['polymath-request-tools 0.1.0', 'polymath-request-host 0.0.0']
+    pending = [resolve(r) for r in roots]
+    closure = {}
+    while pending:
+        package = pending.pop()
+        key = (package['name'], package['version'])
+        if key in closure:
+            continue
+        if len(closure) >= 384:
+            raise SystemExit('Request-workspace notice closure exceeds384 packages.')
+        closure[key] = package
+        pending.extend(resolve(d) for d in package.get('dependencies', []))
+    fork_key = ('reqwest', '0.13.5-polymath.1')
+    if fork_key not in closure or closure[fork_key].get('source'):
+        raise SystemExit('Request workspaces must select the isolated local reqwest fork.')
+    local = {('polymath-request-tools', '0.1.0'): suite / 'crates/request-tools',
+             ('polymath-request-host', '0.0.0'): suite / 'crates/request-host',
+             fork_key: suite / 'vendor/reqwest-explicit'}
+    totals = {'bytes': 0, 'files': 0}
+    def read(source, path, limit=2_000_000):
+        if (path.is_symlink() or not path.resolve().is_relative_to(source.resolve())
+                or not path.is_file() or path.stat().st_size > limit):
+            raise SystemExit(f'Unsafe or oversized request-workspace notice source: {path}')
+        data = path.read_bytes()
+        data.decode('utf-8')
+        return data
+
+    def write(relative, data, replace=False):
+        if (relative.is_absolute() or '..' in relative.parts or len(data) > 2_000_000
+                or totals['bytes'] + len(data) > 16_000_000 or totals['files'] >= 1024):
+            raise SystemExit('Request-workspace notices exceed reviewed path/count/byte bounds.')
+        data.decode('utf-8')
+        # Anchor to destination directory and refuse symlink components. Immutable
+        # texts must match an existing copy; only the derived manifest is refreshed.
+        fd = os.open(out, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        temporary = f'.request-notice-{uuid.uuid4().hex}.tmp'
+        created = False
+        try:
+            for component in relative.parts[:-1]:
+                try:
+                    os.mkdir(component, 0o755, dir_fd=fd)
+                except FileExistsError:
+                    pass
+                child = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                os.close(fd)
+                fd = child
+            name = relative.name
+            try:
+                existing = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                existing = None
+            if existing is not None:
+                if not stat.S_ISREG(existing.st_mode) or existing.st_size > 2_000_000:
+                    raise SystemExit('Request-workspace notice destination must be a bounded regular file.')
+                if not replace:
+                    old_fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)
+                    with os.fdopen(old_fd, 'rb') as stream:
+                        old = stream.read(2_000_001)
+                    if old != data:
+                        raise SystemExit(f'Conflicting existing request-workspace notice: {relative}')
+            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                 0o644, dir_fd=fd)
+            created = True
+            with os.fdopen(descriptor, 'wb') as stream:
+                stream.write(data)
+                stream.flush()
+            os.replace(temporary, name, src_dir_fd=fd, dst_dir_fd=fd)
+            created = False
+        finally:
+            if created:
+                os.unlink(temporary, dir_fd=fd)
+            os.close(fd)
+        totals['bytes'] += len(data)
+        totals['files'] += 1
+        return {'path': relative.as_posix(), 'bytes': len(data),
+                'sha256': hashlib.sha256(data).hexdigest()}
+
+    fork = local[fork_key]
+    provenance = json.loads(read(fork, fork / 'PROVENANCE.json', 65_536))
+    if (provenance['package'] != 'reqwest' or provenance['upstreamVersion'] != '0.13.5'
+            or provenance['localVersion'] != fork_key[1]
+            or provenance['license'] != 'MIT OR Apache-2.0'
+            or provenance['registryChecksum'] != '16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029'
+            or provenance.get('globalPatch') is not False):
+        raise SystemExit('Explicit-header reqwest provenance identity changed.')
+    vcs = json.loads(read(fork, fork / '.cargo_vcs_info.json', 16_384))
+    if (vcs['git']['sha1'] != provenance['upstreamVcsCommit']
+            or vcs['git']['sha1'] != 'de55373434f07f42926599dbb5a88550d8e55112'):
+        raise SystemExit('Explicit-header reqwest upstream revision changed.')
+    if ({p['path'] for p in provenance['changedFiles']} != {'Cargo.toml', 'src/async_impl/client.rs'}
+            or len(provenance['changedFiles']) != 2):
+        raise SystemExit('Explicit-header reqwest change set differs from reviewed patch.')
+    for entry in provenance['changedFiles']:
+        if hashlib.sha256(read(fork, fork / entry['path'])).hexdigest() != entry['patchedSha256']:
+            raise SystemExit('Explicit-header reqwest patched source hash changed.')
+    pin = next(p for p in provenance['changedFiles'] if p['path'] == 'Cargo.toml')
+    if hashlib.sha256(read(fork, fork / 'Cargo.toml.upstream')).hexdigest() != pin['upstreamSha256']:
+        raise SystemExit('Explicit-header reqwest upstream manifest changed.')
+    original = tomllib.loads(read(fork, fork / 'Cargo.toml.orig').decode())['package']
+    if original['name'] != 'reqwest' or original['version'] != '0.13.5':
+        raise SystemExit('Explicit-header reqwest original package identity changed.')
+    for entry in provenance['licenses']:
+        if entry['path'] not in ('LICENSE-MIT', 'LICENSE-APACHE'):
+            raise SystemExit('Unexpected reqwest license provenance path.')
+        if hashlib.sha256(read(fork, fork / entry['path'])).hexdigest() != entry['sha256']:
+            raise SystemExit('Explicit-header reqwest license hash changed.')
+    if hashlib.sha256(read(fork, fork / 'POLYMATH.patch')).hexdigest() != provenance['patchSha256']:
+        raise SystemExit('Explicit-header reqwest patch hash changed.')
+    inactive = {
+        ('jni', '0.22.4'): 'Android/doc-only optional verifier branch',
+        ('jni-macros', '0.22.4'): 'Android JNI branch',
+        ('jni-sys-macros', '0.4.1'): 'Android JNI branch',
+        ('rustls-platform-verifier-android', '0.2.0'): 'Android-only verifier branch',
+        ('r-efi', '6.0.0'): 'UEFI-only entropy branch',
+        ('valuable', '0.1.1'): 'Optional tracing_unstable branch; not enabled in Mac packaging',
+    }
+    flags = os.environ.get('RUSTFLAGS', '') + os.environ.get('CARGO_ENCODED_RUSTFLAGS', '')
+    if 'tracing_unstable' in flags:
+        raise SystemExit('tracing_unstable enables an uncollected valuable license; review before packaging.')
+    manifest = {
+        'scope': 'Locked native request core/host and isolated reqwest closure; optional and platform branches included conservatively, not an active-feature SBOM.',
+        'cargoLockSha256': hashlib.sha256((suite / 'Cargo.lock').read_bytes()).hexdigest(),
+        'roots': roots, 'packages': [], 'missingLicenseTexts': [],
+        'localFork': {'name': fork_key[0], 'version': fork_key[1],
+                      'upstreamVersion': provenance['upstreamVersion'],
+                      'upstreamRegistryChecksum': provenance['registryChecksum'],
+                      'upstreamRevision': provenance['upstreamVcsCommit'],
+                      'note': 'Local path fork; upstream checksum is provenance, not checksum of local modified content.'},
+    }
+    for (name, version), package in sorted(closure.items()):
+        if package.get('source'):
+            sources = sorted(registry.glob(f'*/{name}-{version}'))
+            if len(sources) != 1:
+                raise SystemExit(f'Missing/ambiguous cached request notice source: {name}-{version}')
+            source = sources[0]
+            source_kind = 'locked registry cache'
+        else:
+            source = local.get((name, version))
+            if source is None:
+                raise SystemExit(f'Unreviewed local request dependency: {name}-{version}')
+            source_kind = 'local upstream fork' if (name, version) == fork_key else 'local authored crate'
+        cargo_bytes = read(source, source / 'Cargo.toml')
+        metadata = tomllib.loads(cargo_bytes.decode())['package']
+        if metadata['name'] != name or metadata['version'] != version:
+            raise SystemExit(f'Request notice package identity mismatch: {name}-{version}')
+        # Include nested bundled crypto notices, including AWS-LC and ring's
+        # third-party code. Do not stop at a root license that points elsewhere.
+        candidates = {p for p in source.rglob('*') if p.is_file() and p.name.upper().startswith(
+            ('LICENSE', 'LICENCE', 'COPYING', 'NOTICE', 'COPYRIGHT', 'AUTHORS'))}
+        if relative := metadata.get('license-file'):
+            candidates.add(source / relative)
+        if (name, version) == fork_key:
+            candidates.update(source / f for f in ('PROVENANCE.json', 'PATCHES.md', 'POLYMATH.patch',
+                                                   'Cargo.toml.orig', 'Cargo.toml.upstream', '.cargo_vcs_info.json'))
+        if len(candidates) > 512:
+            raise SystemExit(f'Too many request notices for {name}-{version}.')
+        entry = {'name': name, 'version': version, 'sourceKind': source_kind,
+                 'source': package.get('source'), 'crateChecksum': package.get('checksum'),
+                 'declaredLicense': metadata.get('license'),
+                 'cargoManifestSha256': hashlib.sha256(cargo_bytes).hexdigest(), 'files': []}
+        has_license = False
+        for notice in sorted(candidates):
+            data = read(source, notice)
+            relative = Path('bundled-dependencies') / f'{name}-{version}' / notice.relative_to(source)
+            entry['files'].append(write(relative, data))
+            has_license |= notice.name.upper().startswith(('LICENSE', 'LICENCE', 'COPYING'))
+        if not has_license:
+            excluded = inactive.get((name, version))
+            manifest['missingLicenseTexts'].append({
+                'name': name, 'version': version, 'macPackagingBlocker': excluded is None,
+                'reason': 'Published cached crate has no supplied license text; no substitute or download used.',
+                'excludedBranch': excluded})
+        manifest['packages'].append(entry)
+    manifest['totalNoticeBytes'] = totals['bytes']
+    manifest['noticeFileCount'] = totals['files']
+    write(Path('request-workspace-dependencies.json'), (json.dumps(manifest, indent=2) + '\n').encode(), replace=True)
+    if any(p['macPackagingBlocker'] for p in manifest['missingLicenseTexts']):
+        raise SystemExit('Request-workspace license closure is incomplete; inspect its manifest.')
+    return manifest
+
+collect_request_workspace_notices(suite, out, lock, registry)

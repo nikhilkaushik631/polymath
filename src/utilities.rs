@@ -57,6 +57,10 @@ mod time_tools;
 #[path = "utilities_files.rs"]
 mod file_tools;
 
+#[cfg(target_os = "macos")]
+#[path = "utilities_requests.rs"]
+mod request_tools;
+
 #[derive(Clone)]
 struct RunRequest {
     input: String,
@@ -212,9 +216,103 @@ pub(crate) struct Utilities {
     time_shortcuts_allowed: bool,
     #[cfg(target_os = "macos")]
     file_service: file_tools::Service,
+    #[cfg(target_os = "macos")]
+    request_service: request_tools::Service,
 }
 
 impl Utilities {
+    fn request_workspace_has_work(&self, id: &str) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.request_service.has_work(id)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = id;
+            false
+        }
+    }
+
+    pub(crate) fn shutdown_requests(&mut self) {
+        #[cfg(target_os = "macos")]
+        self.request_service.shutdown();
+    }
+
+    pub(crate) fn requests_busy(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.request_service.busy()
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            false
+        }
+    }
+
+    fn request_target_active(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.selected.is_some_and(request_tools::supports)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            false
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn request_workspace_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+        tool: &Tool,
+        dark: bool,
+        mobile: bool,
+    ) {
+        self.tool_header_ui(ui, tool, dark, mobile);
+        if self.selected != Some(tool.id) {
+            return;
+        }
+        if let Some(session) = self.sessions.get_mut(tool.id) {
+            if session.confirm_clear {
+                ui.label("Clear the shared HTTP and cURL draft and results? Saved files are kept.");
+                let mut clear = false;
+                ui.horizontal_wrapped(|ui| {
+                    if form_style::secondary_button(ui, "Keep work", dark, mobile).clicked() {
+                        session.confirm_clear = false;
+                    }
+                    clear = ui
+                        .add_enabled_ui(!self.request_service.busy() && self.job.is_none(), |ui| {
+                            form_style::secondary_button(ui, "Clear tool", dark, mobile)
+                        })
+                        .inner
+                        .clicked();
+                });
+                if clear {
+                    match self.request_service.reset(tool.id) {
+                        Ok(()) => Self::clear_session(session, tool),
+                        Err(error) => session.error = Some(error),
+                    }
+                } else {
+                    return;
+                }
+            }
+            if let Some(error) = &session.error {
+                ui.colored_label(
+                    ui_kit::theme(dark, Workspace::Utilities)
+                        .palette
+                        .destructive,
+                    error,
+                );
+            }
+        }
+        let shortcuts = self.time_shortcuts_allowed
+            && !egui::Popup::is_any_open(ui.ctx())
+            && !ui.ctx().memory(|memory| memory.top_modal_layer().is_some());
+        self.request_service
+            .show(ui, frame, tool.id, dark, self.job.is_some(), shortcuts);
+    }
+
     fn file_workspace_has_work(&self, id: &str) -> bool {
         #[cfg(target_os = "macos")]
         {
@@ -332,7 +430,7 @@ impl Utilities {
 
     pub fn has_unsaved_work(&self) -> bool {
         #[cfg(target_os = "macos")]
-        if self.file_service.has_any_work() {
+        if self.file_service.has_any_work() || self.request_service.has_any_work() {
             return true;
         }
         #[cfg(not(target_os = "android"))]
@@ -351,7 +449,7 @@ impl Utilities {
 
     pub fn is_busy(&self) -> bool {
         #[cfg(target_os = "macos")]
-        if self.file_service.busy() {
+        if self.file_service.busy() || self.request_service.busy() {
             return true;
         }
         #[cfg(not(target_os = "android"))]
@@ -419,6 +517,7 @@ impl Utilities {
                         && !session.markup_formatters.has_draft_work()
                         && !session.time.has_draft_work()
                         && !self.file_workspace_has_work(id)
+                        && !self.request_workspace_has_work(id)
                         && (id != "stopwatch" || !self.time_service.has_retained_work())
                         && self.job.as_ref().is_none_or(|job| job.tool != id))
                     .then_some(id)
@@ -426,7 +525,10 @@ impl Utilities {
                 if let Some(id) = removable {
                     self.sessions.remove(id);
                     #[cfg(target_os = "macos")]
-                    self.file_service.release(id);
+                    {
+                        self.file_service.release(id);
+                        self.request_service.release(id);
+                    }
                 } else {
                     return Err("Eight tools contain work. Save the results you need, then choose Reset tool → Clear tool on an earlier tool before opening another.".into());
                 }
@@ -434,7 +536,10 @@ impl Utilities {
             self.sessions.insert(tool.id, Self::new_session(tool));
         }
         #[cfg(target_os = "macos")]
-        self.file_service.prepare(tool.id)?;
+        {
+            self.file_service.prepare(tool.id)?;
+            self.request_service.prepare(tool.id)?;
+        }
         if self.selected != Some(tool.id) {
             self.suspend();
             self.design_cache = None;
@@ -472,6 +577,7 @@ impl Utilities {
         {
             self.file_service.release(tool.id);
             self.file_service.prepare(tool.id)?;
+            self.request_service.reset(tool.id)?;
         }
         if self
             .design_cache
@@ -591,6 +697,12 @@ impl Utilities {
         let files = self.selected.and_then(|id| self.file_service.inspect(id));
         #[cfg(not(target_os = "macos"))]
         let files: Option<serde_json::Value> = None;
+        #[cfg(target_os = "macos")]
+        let requests = self
+            .selected
+            .and_then(|id| self.request_service.inspect(id));
+        #[cfg(not(target_os = "macos"))]
+        let requests: Option<serde_json::Value> = None;
         let session = self.selected.and_then(|id| self.sessions.get(id));
         let design = self.selected.filter(|id| design_generator(id)).map(|id| {
             let cache = self.design_cache.as_ref().filter(|cache| session.is_some_and(|session| cache.matches_session(id, session)));
@@ -622,7 +734,8 @@ impl Utilities {
             ,"scanner": session.filter(|_| self.selected == Some("qr-scanner")).map(|session| session.scanner.inspect()),
             "time": session.filter(|_| self.selected.is_some_and(time_tools::supports)).map(|session| session.time.inspect()),
             "timing": self.time_service.inspect(),
-            "files": files
+            "files": files,
+            "requests": requests
         })
     }
 
@@ -975,7 +1088,10 @@ impl Utilities {
 
     pub fn tick(&mut self, ctx: &egui::Context) {
         #[cfg(target_os = "macos")]
-        self.file_service.tick(ctx);
+        {
+            self.file_service.tick(ctx);
+            self.request_service.tick(ctx);
+        }
         let visible = self.time_workspace_active
             && ctx.input(|input| input.viewport().focused.unwrap_or(false));
         self.time_service.tick(
@@ -1278,6 +1394,7 @@ impl Utilities {
             }
             if !self.is_busy()
                 && !self.file_target_active()
+                && !self.request_target_active()
                 && ui.input_mut(|input| {
                     input.consume_key(egui::Modifiers::COMMAND, egui::Key::Enter)
                 })
@@ -1808,7 +1925,7 @@ impl Utilities {
             ui.add_space(12.0);
             ui.label(
                 RichText::new(
-                    "Your input stays on this device. Copy or save results when you need them.",
+                    "Tools process input locally. HTTP Client connects only when you choose Send request.",
                 )
                 .color(colors.muted),
             );
@@ -1823,6 +1940,11 @@ impl Utilities {
         };
         let busy = self.job.is_some();
         let mut run = false;
+        #[cfg(target_os = "macos")]
+        if request_tools::supports(tool.id) {
+            self.request_workspace_ui(ui, frame, tool, dark, mobile);
+            return;
+        }
         #[cfg(target_os = "macos")]
         if file_tools::supports(tool.id) {
             self.file_workspace_ui(ui, frame, tool, dark, mobile);

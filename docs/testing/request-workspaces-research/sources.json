@@ -1,0 +1,113 @@
+{
+  "status": "contract-research-complete-proposed-native-policies-await-root-agreement",
+  "date": "2026-12-12",
+  "scope": [
+    "http-client",
+    "curl-converter"
+  ],
+  "browserContext": "polymath-request-contract-20261212",
+  "sources": [
+    {
+      "url": "https://jellykit.site/tools/curl-converter/",
+      "kind": "hydrated UI",
+      "observations": "Eight code targets, shared request controls, initial import dialog, 26 synthetic import cases. No shell/clipboard/download/endpoint request."
+    },
+    {
+      "url": "https://jellykit.site/tools/http-client/",
+      "kind": "hydrated UI and in-page mocked transport",
+      "observations": "Shared draft, response status/size/MIME/body/header controls, Copy body present, Cancel abort signal and error recovery. Send used mock Response/pending Promise only, not network."
+    },
+    {
+      "url": "https://jellykit.site/_next/static/chunks/3-_q0zk1cxelw.js",
+      "kind": "already-loaded source inspected for behavior only",
+      "bytes": 36981,
+      "sha256": "84b69c99d83262b85958845bd32a55ed885aee6e9d67ec0c54023bdfc4b385e7",
+      "retainedSourceCode": false,
+      "facts": [
+        "Parser recognized option set and ignored-option behavior",
+        "30-second AbortController timeout",
+        "No browser credentials/cache/referrer",
+        "Full ArrayBuffer read followed by 2,000,000-byte decoded preview",
+        "Eight generator target APIs",
+        "500ms shared draft persistence"
+      ]
+    },
+    {
+      "url": "https://curl.se/docs/manpage.html",
+      "kind": "primary option semantics",
+      "sections": [
+        "data",
+        "data-binary",
+        "data-raw",
+        "data-urlencode",
+        "json",
+        "header",
+        "location"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "kind": "primary HTTP semantics",
+      "sections": [
+        "5.3 Field Order",
+        "9 Method Definitions",
+        "10.2 Location"
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_02",
+      "kind": "attempted primary shell reference",
+      "status": "web tool inaccessible; POSIX quoting proposal must be independently validated before implementation acceptance"
+    }
+  ],
+  "observedDefects": [
+    "Duplicate request headers collapsed with Headers.set",
+    "Unknown/attached cURL flags silently ignored",
+    "data-urlencode treated as raw text",
+    "File-valued payloads treated as literals",
+    "Empty data changes default method incorrectly",
+    "Large integer JSON lexemes changed in several target generators and response pretty view",
+    "Response body allocation unbounded before preview slicing"
+  ],
+  "syntheticTransport": {
+    "actualEndpointRequests": 0,
+    "response": "418 Synthetic status, application/json, exact body {\"n\":9007199254740993,\"message\":\"synthetic\"}",
+    "observedPreviewNumber": "9007199254740992",
+    "cancel": "Mock AbortSignal rejected with AbortError, UI returned to Send and displayed cancellation/30-second wording",
+    "download": "No visible response/code download control; generic marketing download text is not observed capability"
+  },
+  "cleanup": {
+    "page4": "closed",
+    "page3": "navigated to about:blank; owned last tab retained because browser tool cannot close final page",
+    "originalFetch": "restored before closing page4",
+    "preexistingPages": "none navigated or closed"
+  },
+  "storage": "Only original prose, small observation JSON and independent synthetic fixtures retained; no third-party source/UI copied into app.",
+  "artifacts": [
+    {
+      "path": "contract.md",
+      "sha256": "fb803cc3334503f79c76e102d2ddb4d8e6336660fecb71a9de83310e13948fbe",
+      "bytes": 16433
+    },
+    {
+      "path": "generate-fixtures.py",
+      "sha256": "9e910b6b410f7fab05f31a81a983a0080fbcdd819c6a6d712a58e6fb8fa2f11d",
+      "bytes": 11449
+    },
+    {
+      "path": "fixtures-proposal.json",
+      "sha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55",
+      "bytes": 33598
+    },
+    {
+      "path": "import-observations.json",
+      "sha256": "1ae7292307138ecdefa30f035443d393c8d0853016afeb25d5f9b937d6627299",
+      "bytes": 5601
+    },
+    {
+      "path": "import-edge-observations.json",
+      "sha256": "bca1b214c7e1d51b860db2a11b9845a81c038e70e9df09cd37fa2fa4e0eb30cc",
+      "bytes": 2463
+    }
+  ]
+}

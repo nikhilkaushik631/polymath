@@ -1,0 +1,170 @@
+{
+  "status": "promoted-source-awaiting-production-build",
+  "createdAt": "2026-12-12T08:29:57.176799+00:00",
+  "artifactSource": "artifacts/next-request-workspace/core-prototype",
+  "productionPackage": "polymath-request-tools",
+  "copiedModules": {
+    "lib.rs": {
+      "sourceSha256": "a28174003c744043240af3eaa5723fd199e03610cb0650fb36b79e87d87d54f1",
+      "destinationSha256": "8135ee794b6d38321cf480418c30ae45cec234fcbf7f1daebac9c4410553864c",
+      "adaptation": "crate documentation only"
+    },
+    "model.rs": {
+      "sourceSha256": "9f85d0b2842b42fa873b79f7ce9897457b00c48597c0d7e834e8be3f4e474503",
+      "destinationSha256": "9f85d0b2842b42fa873b79f7ce9897457b00c48597c0d7e834e8be3f4e474503",
+      "adaptation": "byte-identical"
+    },
+    "import.rs": {
+      "sourceSha256": "c40b57b6c10f2f5b2f0750511830d38cd866af4a47fa1d4aa6cdea7e2c989d86",
+      "destinationSha256": "c40b57b6c10f2f5b2f0750511830d38cd866af4a47fa1d4aa6cdea7e2c989d86",
+      "adaptation": "byte-identical"
+    },
+    "codegen.rs": {
+      "sourceSha256": "ec121aa953ed490c3c5535f6c1a1fbc2a0cd1976866e4d10dea13e4aae89736c",
+      "destinationSha256": "ec121aa953ed490c3c5535f6c1a1fbc2a0cd1976866e4d10dea13e4aae89736c",
+      "adaptation": "byte-identical"
+    },
+    "tests.rs": {
+      "sourceSha256": "255852832c68e6251c39731e92aeb8df20a8eaf6a5ed6b2350cc595d8aa5e6e3",
+      "destinationSha256": "d9374cb4b582ecb3dda6c2ea08e97aed182fbaca19c0ccc0b9c05ce4b9344651",
+      "adaptation": "test fixture include path only"
+    },
+    "python.template": {
+      "sourceSha256": "b0739bd79c1c9aa0591d5ef218c621c0b57ce6a6cd55daf8571f29c32685acd1",
+      "destinationSha256": "b0739bd79c1c9aa0591d5ef218c621c0b57ce6a6cd55daf8571f29c32685acd1",
+      "adaptation": "byte-identical"
+    }
+  },
+  "frozenFixtureSha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55",
+  "fixtureDestination": "tests/fixtures/research-contract.json",
+  "artifactEvidence": {
+    "rustTests": 15,
+    "independentSourceChecks": 114,
+    "notProductionBuild": true
+  },
+  "allowedAdaptations": [
+    "crate documentation",
+    "test include path",
+    "development example crate import/name",
+    "independent oracle fixture path",
+    "exact already-cached dependency pins"
+  ],
+  "sourceOrigin": "Original Polymath implementation; reference behavior researched, no reference interface/code/templates copied",
+  "licenses": [
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "capabilitiesNotIncluded": [
+    "network transport",
+    "native Send authority",
+    "root registry integration",
+    "GUI",
+    "Android integration"
+  ],
+  "dependencyLock": "Root owns workspace/lock registration; no Cargo.lock copied into production crate",
+  "productionChecksRun": [
+    "Python oracle AST only",
+    "rustfmt syntax formatting only; no Cargo"
+  ],
+  "files": {
+    "Cargo.toml": {
+      "bytes": 495,
+      "sha256": "4911ccc8d36fb4aaeb24ef4ad328fefa50e88655357e6ec3fa5e270eea620c8f"
+    },
+    "LICENSE-APACHE": {
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1199,
+      "sha256": "3ae056c0a00784806ade9cc7be0cd7675b4f3df208531b74e7c0a62515751daf"
+    },
+    "README.md": {
+      "bytes": 4704,
+      "sha256": "25b4ffcbed4eeda00d6839d06a6b7913d359c473771c18c9095cfd919e340a1a"
+    },
+    "examples/request_source_fixture.rs": {
+      "bytes": 2530,
+      "sha256": "00d645b1608830305da5c6053c12fd5e59d2f3c4a2166f8d93871b0cf4965b86"
+    },
+    "integration/REGISTRY_ADAPTER.md": {
+      "bytes": 2034,
+      "sha256": "9a43f646192c49671e1b03a13576370d940b3dcc299668fa39fc8c6d90d8c7e5"
+    },
+    "integration/request_workspaces.rs.proposal": {
+      "bytes": 2646,
+      "sha256": "d462a0055f226302fff9e8dec00b429bcec83f56cab91276d2b80528399554b5"
+    },
+    "provenance/core-reviewed.json": {
+      "bytes": 326,
+      "sha256": "1cd8402e3404de374f334fbfa30b32aae44d98da1778e0baaa00533079adfed2"
+    },
+    "provenance/independent-oracle-reviewed.json": {
+      "bytes": 4021,
+      "sha256": "e157941aff2250d141fc40efd793d57342b28b223f5392eb7e1ce9cc752c858b"
+    },
+    "provenance/research-contract.md": {
+      "bytes": 16664,
+      "sha256": "f96d768f92675f0198184fbca68db24848f0da899e6c0929bb2045ae184d0bb4"
+    },
+    "provenance/research-sources.json": {
+      "bytes": 4409,
+      "sha256": "37b9f273c8b5efba9d996248f8fa1cbe46c5cf1187dd4ebb6eaabf87171e37bd"
+    },
+    "provenance/source-freeze.json": {
+      "bytes": 2662,
+      "sha256": "c77f73e7cb2e1ed2fd2e772910005d4f976ef02e72ceef6fa10b34e1b512dc1e"
+    },
+    "src/codegen.rs": {
+      "bytes": 17630,
+      "sha256": "ec121aa953ed490c3c5535f6c1a1fbc2a0cd1976866e4d10dea13e4aae89736c"
+    },
+    "src/import.rs": {
+      "bytes": 20555,
+      "sha256": "c40b57b6c10f2f5b2f0750511830d38cd866af4a47fa1d4aa6cdea7e2c989d86"
+    },
+    "src/inline.rs": {
+      "bytes": 7479,
+      "sha256": "493184d2a1575d68e87891d17cc4f4e128cea183b780bac6de33175328d5bdc6"
+    },
+    "src/lib.rs": {
+      "bytes": 368,
+      "sha256": "03b1fc8083e8c724bb8184d6da6fe6392c6c296f36ca68e38213d650c5de3ea2"
+    },
+    "src/model.rs": {
+      "bytes": 10162,
+      "sha256": "9f85d0b2842b42fa873b79f7ce9897457b00c48597c0d7e834e8be3f4e474503"
+    },
+    "src/python.template": {
+      "bytes": 2899,
+      "sha256": "b0739bd79c1c9aa0591d5ef218c621c0b57ce6a6cd55daf8571f29c32685acd1"
+    },
+    "src/tests.rs": {
+      "bytes": 10110,
+      "sha256": "d9374cb4b582ecb3dda6c2ea08e97aed182fbaca19c0ccc0b9c05ce4b9344651"
+    },
+    "tests/fixtures/inline-adapter.json": {
+      "bytes": 13741,
+      "sha256": "193b4198217293a588380ef44a544785d2a939b56bc089557bbda4e1f61a330b"
+    },
+    "tests/fixtures/research-contract.json": {
+      "bytes": 33598,
+      "sha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55"
+    },
+    "tests/independent_source_oracle.py": {
+      "bytes": 18839,
+      "sha256": "e4dcf1c63960a4eeed71b87cada49f973078ca7bd81d887c0d6e91121306e49e"
+    }
+  },
+  "additionalOriginalProductionFiles": [
+    "src/inline.rs",
+    "tests/fixtures/inline-adapter.json"
+  ],
+  "unregisteredAdapter": "crates/local-tools/src/request_workspaces.rs",
+  "countsUnchanged": 278,
+  "pendingChecks": {
+    "inlineUnitTests": 5,
+    "independentInlinePositive": 11,
+    "independentInlineNegative": 8
+  }
+}

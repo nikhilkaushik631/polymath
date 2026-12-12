@@ -2,7 +2,7 @@
 
 `tests/file_workspaces_native.py` has passed the Hash and Compare scopes against the signed candidate; [seven-check receipt](file-tools-receipts/native-hash-compare.json). Other scopes remain pending. It imports the existing owned-process, foreground, stable-control, English file-panel, RAM-only clipboard, and private control-bridge guards. No app launch, screenshot, clipboard change or native input was performed while preparing this harness. AST parsing and `--help` are the preparation checks.
 
-Run only after a signed candidate exists and the user gives fresh idle-Mac availability. `--ack-idle` records that operator confirmation; it cannot supply permission by itself. The script verifies the existing executable's signature and SHA, launches only that owned candidate with a private loopback control endpoint, and stops on a focus/window-ownership change or unknown dialog. It does not build or change global settings.
+Run only after a signed candidate exists and the user gives fresh idle-Mac availability. `--ack-idle` records that operator confirmation; it cannot supply permission by itself. The script verifies the existing executable's signature and SHA, launches only that owned candidate with a private loopback control endpoint, and stops on a focus/window-ownership change or unknown dialog. It does not build or change global settings. Before the first native event it uses the existing owned-window helper once to position a 1100 × 760 window at (80, 80), verifies the foreground PID and containment in an active display, and consumes initial activation. Later focus changes never trigger reactivation or resizing.
 
 ## Bounded subsets
 
@@ -46,3 +46,7 @@ The file-list clipboard helper snapshots all available data before mutation (32 
 - The sparse test establishes accepted logical size and exact bounded navigation/export, not sustained physical gigabyte throughput. The sparse path is removed on completion; its allocation evidence stays in the report.
 - ZIP output is independently parsed with Python's standard library without extracting it through Python. Only the app performs the extraction being tested. The fixture contains no encrypted, malformed or traversal entries; those retain separate core/host boundary tests.
 - Each passing check and output SHA is recorded separately. A prepared harness, a successful import or a screenshot alone is never reported as full native acceptance.
+
+## December 12 continuation
+
+The first remaining-scope attempt (`run-caqd4_0o`) stopped after folder analysis reported an error; its pre-click screenshot did not capture the error text. A Size-only retry (`run-leowlrwn`) produced the correct eight bytes, two files and one empty folder, then the native guard rejected an offscreen pointer target. Neither run passed acceptance. The harness now captures operation errors and verifies an initial viewport wholly inside an active display. AST/help and pure geometry checks passed; the corrected native run remains pending.

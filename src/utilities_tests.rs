@@ -70,7 +70,10 @@ fn finish_job(harness: &mut Harness<'_, Fixture>) {
 #[test]
 fn search_select_run_and_copy_use_real_selectable_output() {
     let mut harness = fixture(960.0, 760.0, false, false);
-    let count_label = format!("{} tools · works offline", core::tools().count());
+    let count_label = format!(
+        "{} tools · local processing; HTTP sends on request",
+        core::tools().count()
+    );
     assert!(harness.query_by_label(&count_label).is_some());
     assert!(harness.query_by_label("Coming soon").is_none());
     harness
@@ -1183,3 +1186,7 @@ mod time_workspaces_host;
 #[cfg(target_os = "macos")]
 #[path = "utilities_files_host_tests.rs"]
 mod file_workspaces_host;
+
+#[cfg(target_os = "macos")]
+#[path = "utilities_requests_host_tests.rs"]
+mod request_workspaces_host;

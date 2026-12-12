@@ -1,0 +1,542 @@
+{
+  "provenance": "Original literal expectations authored before first production adapter build; Base64 from Python stdlib, no implementation output. Frozen research-contract fixture unchanged.",
+  "cases": [
+    {
+      "name": "import-http-client",
+      "id": "http-client",
+      "input": {
+        "operation": "import",
+        "command": "curl -X POST --data-raw 'abc' https://example.invalid"
+      },
+      "expectedFields": {
+        "/operation": "import",
+        "/request/method": "POST",
+        "/request/body/base64": "YWJj",
+        "/request/url": "https://example.invalid"
+      }
+    },
+    {
+      "name": "import-curl-converter",
+      "id": "curl-converter",
+      "input": {
+        "operation": "import",
+        "command": "curl -X POST --data-raw 'abc' https://example.invalid"
+      },
+      "expectedFields": {
+        "/operation": "import",
+        "/request/method": "POST",
+        "/request/body/base64": "YWJj",
+        "/request/url": "https://example.invalid"
+      }
+    },
+    {
+      "name": "validate-literal",
+      "id": "http-client",
+      "input": {
+        "operation": "validate",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "validate",
+        "/valid": true
+      }
+    },
+    {
+      "name": "source-curl",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "curl",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "curl"
+      },
+      "sourceContains": [
+        "--data-raw",
+        "'{\"n\":9007199254740993}\r\n'"
+      ]
+    },
+    {
+      "name": "source-fetch",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "fetch",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "fetch"
+      },
+      "sourceContains": [
+        "Uint8Array.from(atob(",
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+      ]
+    },
+    {
+      "name": "source-axios",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "axios",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "axios"
+      },
+      "sourceContains": [
+        "transformRequest: [data => data]",
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+      ]
+    },
+    {
+      "name": "source-httpie",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "httpie",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "httpie"
+      },
+      "sourceContains": [
+        "--raw={\"n\":9007199254740993}\r\n"
+      ]
+    },
+    {
+      "name": "source-python",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "python",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "python"
+      },
+      "sourceContains": [
+        "connection.putheader(name, value.encode('utf-8'))",
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+      ]
+    },
+    {
+      "name": "source-node",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "node",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "node"
+      },
+      "sourceContains": [
+        "Uint8Array.from(atob(",
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+      ]
+    },
+    {
+      "name": "source-go",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "go",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "go"
+      },
+      "sourceContains": [
+        "req.Header.Add(",
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+      ]
+    },
+    {
+      "name": "source-php",
+      "id": "curl-converter",
+      "input": {
+        "operation": "generate",
+        "target": "php",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "expectedFields": {
+        "/operation": "generate",
+        "/code/target": "php"
+      },
+      "sourceContains": [
+        "CURLOPT_POSTFIELDS => base64_decode(",
+        "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+      ]
+    }
+  ],
+  "invalidCases": [
+    {
+      "name": "unknown-route",
+      "id": "send-request",
+      "input": {
+        "operation": "import",
+        "command": "curl https://example.invalid"
+      },
+      "errorClass": "unknown-tool"
+    },
+    {
+      "name": "network-send",
+      "id": "http-client",
+      "input": {
+        "operation": "send",
+        "url": "https://example.invalid"
+      },
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "execute-code",
+      "id": "curl-converter",
+      "input": {
+        "operation": "execute",
+        "code": "secret"
+      },
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "file-path",
+      "id": "curl-converter",
+      "input": {
+        "operation": "import",
+        "command": "curl https://example.invalid",
+        "path": "/private/synthetic"
+      },
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "unknown-target",
+      "id": "http-client",
+      "input": {
+        "operation": "generate",
+        "target": "shell-execute",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false
+        }
+      },
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "missing-command",
+      "id": "curl-converter",
+      "input": {
+        "operation": "import"
+      },
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "unknown-request-option",
+      "id": "http-client",
+      "input": {
+        "operation": "validate",
+        "request": {
+          "method": "POST",
+          "url": "https://example.invalid/?x=1&x=2",
+          "headers": [
+            {
+              "name": "X-Note",
+              "value": "a\\b\"c",
+              "enabled": true
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json",
+              "enabled": true
+            }
+          ],
+          "body": {
+            "mode": "json",
+            "base64": "eyJuIjo5MDA3MTk5MjU0NzQwOTkzfQ0K"
+          },
+          "redirects": {
+            "follow": false,
+            "max": 5
+          },
+          "timeoutMs": 30000,
+          "connectTimeoutMs": 10000,
+          "compressed": false,
+          "proxy": "synthetic"
+        }
+      },
+      "errorClass": "invalid-input"
+    },
+    {
+      "name": "unsupported-shell",
+      "id": "curl-converter",
+      "input": {
+        "operation": "import",
+        "command": "curl https://example.invalid | id"
+      },
+      "errorClass": "shell-syntax"
+    }
+  ]
+}

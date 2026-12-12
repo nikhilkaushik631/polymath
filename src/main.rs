@@ -1873,8 +1873,13 @@ impl eframe::App for Polymath {
         }
         if self.force_quit {
             self.audiobook.cancel();
+            self.utilities.shutdown_requests();
         }
-        if self.force_quit && (self.desktop_transfer_busy() || self.audiobook.busy()) {
+        if self.force_quit
+            && (self.desktop_transfer_busy()
+                || self.audiobook.busy()
+                || self.utilities.requests_busy())
+        {
             #[cfg(not(target_os = "android"))]
             self.android_files.cancel();
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -1907,6 +1912,7 @@ impl eframe::App for Polymath {
         if self.force_quit
             && !self.desktop_transfer_busy()
             && !self.audiobook.busy()
+            && !self.utilities.requests_busy()
             && ctx.input(|i| i.viewport().close_requested())
         {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -1918,7 +1924,11 @@ impl eframe::App for Polymath {
         // Complete the shared runtime lifecycle even while the native window is hidden.
         // Every root close uses Polymath's combined unsaved-work guard, never one editor's.
         craft::ui::shell::embed::logic(ctx, || {
-            if self.force_quit && !self.desktop_transfer_busy() && !self.audiobook.busy() {
+            if self.force_quit
+                && !self.desktop_transfer_busy()
+                && !self.audiobook.busy()
+                && !self.utilities.requests_busy()
+            {
                 return craft::ui::shell::embed::CloseDecision::Close;
             }
             if !self.quit_requested {
@@ -2520,6 +2530,13 @@ pub fn run_desktop() -> eframe::Result {
     if std::env::args().nth(1).as_deref() == Some("--utility-regex-worker") {
         if std::env::args().count() == 2 {
             utilities_regex_worker::serve();
+        }
+        return Ok(());
+    }
+    #[cfg(target_os = "macos")]
+    if std::env::args().nth(1).as_deref() == Some(polymath_request_host::WORKER_FLAG) {
+        if std::env::args().count() != 2 || polymath_request_host::serve_child().is_err() {
+            std::process::exit(1);
         }
         return Ok(());
     }

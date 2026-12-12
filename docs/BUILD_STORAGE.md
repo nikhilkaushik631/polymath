@@ -1,6 +1,34 @@
 # Build storage on this Mac
 
-Last updated: 11 December 2026.
+Last updated: 12 December 2026.
+
+## Current request-tool validation
+
+The HTTP workspace test link reached the 3 GiB emergency reserve and its owned
+Cargo process group was stopped. The linker still completed a valid test
+executable; signature and test-list checks passed. Focused checks use that exact
+binary directly, avoiding another link. This is not a successful Cargo build
+receipt. Disk measurements can continue falling briefly while a stopped process
+releases resources, so the emergency threshold is not a hard filesystem quota.
+
+Two obsolete 278-tool debug app copies were then retired after exact hash, owner,
+inode and open-file checks. This recovered about **2.04 GiB** at measurement;
+free space rose from 3,474,526,208 to 5,660,270,592 bytes. The signed 0.9.3
+candidate, new test executable, shared dependencies, installed apps, delivered
+DMG/APK and models were preserved. The receipt is
+`artifacts/next-request-workspace/host-prototype/verification/old-debug-app-retirement.json`.
+Do not recreate or delete these old copies based on the historical inventories
+below. Recheck space before each new build; current validation runs retain a
+3 GiB emergency guard and use one compiler at a time.
+
+A second link also reached that reserve as macOS swap grew; its complete test
+binary was verified and exercised directly. Rather than infer that older
+dependency variants were unused, 128 generated `.rlib`/`.rmeta` files received
+transparent APFS compression. Exact bytes, modes and modification times were
+verified before replacement; no cache entry was removed. Allocated savings were
+**1,476,382,720 bytes (1.38 GiB)**, leaving 4,984,041,472 bytes free at that
+measurement. See
+`artifacts/next-request-workspace/host-prototype/verification/enumerated-cache-compression.json`.
 
 ## Current layout: internal Mac storage
 
@@ -199,3 +227,7 @@ the next build. These were repeated builds, not an additive savings claim.
 The final Mac debug build passed; the last measurement was about 6.7 GiB free.
 No dependency libraries, installed apps, installers, documents, models or SSD
 files were removed. See the [workspace receipt](testing/utilities-workspace-polish-receipt.json).
+
+The final request-layout test executable (SHA-256 `134c1c52091c1704f2c940b26e27821181ebf9febdb8833a15c7f03232049b2a`, 1,119,102,496 bytes) was retired after its 24 request tests, three host tests and eight-capture gate completed. Exact identity/hash, ownership and no-open-handle checks are recorded in `artifacts/file-controller-verification/completed-layout-test-retirement.json`. Reusable libraries and the signed candidate were preserved. This recovered about 1.04 GiB before the app build; transient free-space figures are not a storage guarantee.
+
+The first signed 0.9.4 candidate exposed a converter reset/repaint race at runtime case 1,209. Its failure receipts are retained. The superseded 0.9.3 and failed 0.9.4 development bundles were later removed after exact executable SHA/ownership/no-open-handle checks when the regression build reached the 3 GiB reserve; installed apps and delivered packages remain intact. `request-candidate-storage-retirement.json` records every removed bundle entry. Cargo was interrupted, but its signature-verified linked test executable subsequently passed 25 request tests, four host tests and eight scoped captures; it was then retired with a separate identity receipt. This is direct executable validation, not a successful Cargo test invocation.

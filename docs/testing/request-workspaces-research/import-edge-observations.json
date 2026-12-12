@@ -1,0 +1,84 @@
+{
+  "scope": "Additional observed UI import cases; visible method select can differ from internal state for unsupported custom methods. No shell or endpoint request executed.",
+  "cases": [
+    {
+      "name": "empty-data",
+      "command": "curl https://example.invalid -d ''",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "header-empty-colon",
+      "command": "curl https://example.invalid -H 'X-A:'",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [
+          {
+            "name": "X-A",
+            "value": ""
+          }
+        ],
+        "body": null
+      }
+    },
+    {
+      "name": "double-backslash",
+      "command": "curl https://example.invalid --data-raw \"a\\qb\"",
+      "observed": {
+        "method": "POST",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": "aqb"
+      }
+    },
+    {
+      "name": "unicode-auth",
+      "command": "curl https://example.invalid -u 'é:密'",
+      "observed": {
+        "error": "IMPORT A CURL COMMAND\ncURL\n\nIn browser dev tools: Network → right-click a request → Copy as cURL\n\nFailed to execute 'btoa' on 'Window': The string to be encoded contains characters outside of the Latin1 range.\n\nCancel\nImport"
+      }
+    },
+    {
+      "name": "multiple-urls",
+      "command": "curl https://one.invalid https://two.invalid",
+      "observed": {
+        "method": "GET",
+        "url": "https://one.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "custom-method",
+      "command": "curl https://example.invalid -X PROPFIND",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "compressed-location",
+      "command": "curl https://example.invalid --compressed --location",
+      "observed": {
+        "method": "GET",
+        "url": "https://example.invalid",
+        "headers": [],
+        "body": null
+      }
+    },
+    {
+      "name": "long-equals",
+      "command": "curl --url=https://example.invalid -X POST",
+      "observed": {
+        "error": "IMPORT A CURL COMMAND\ncURL\n\nIn browser dev tools: Network → right-click a request → Copy as cURL\n\nNo URL found in the command.\n\nCancel\nImport"
+      }
+    }
+  ]
+}

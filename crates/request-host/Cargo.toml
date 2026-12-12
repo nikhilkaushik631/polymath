@@ -1,0 +1,27 @@
+[package]
+name = "polymath-request-host"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+[lib]
+path = "src/lib.rs"
+[[bin]]
+name = "polymath-request-host-test-worker"
+path = "tests/support/worker.rs"
+required-features = ["test-worker"]
+
+[features]
+default = []
+test-worker = []
+[dependencies]
+request_core = { package = "polymath-request-tools", path = "../request-tools" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
+base64 = "=0.22.1"
+url = "=2.5.8"
+reqwest_transport = { package = "reqwest", path = "../../vendor/reqwest-explicit", version = "=0.13.5-polymath.1", default-features = false, features = ["rustls"] }
+tokio = { version = "=1.53.1", default-features = false, features = ["rt", "time", "net"] }
+flate2 = "=1.1.10"
+
+[dev-dependencies]
+rustls = { version = "=0.23.46", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }

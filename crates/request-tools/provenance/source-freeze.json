@@ -1,0 +1,92 @@
+{
+  "status": "isolated-core-and-source-projection-passed-native-pending",
+  "recordedAt": "2026-12-12T08:23:42.501629+00:00",
+  "frozenIndependentFixtureSha256": "8a9edd1b97a8ecc0de7f65536e4cfcbf19d15269b3607c9b6a5e54fc980d1d55",
+  "files": {
+    "Cargo.lock": {
+      "bytes": 9772,
+      "sha256": "05910af54bdf458ef4a5340fc780eea508a81f07c57bd1fd7e286c92cbd7bc19"
+    },
+    "Cargo.toml": {
+      "bytes": 362,
+      "sha256": "a6b069182613ef25754a8171b12f5cdd1e5bd80660060449b778b2a03fd6037e"
+    },
+    "INTEGRATION.md": {
+      "bytes": 9375,
+      "sha256": "6fec0e6f058b337df2161079d45d81e9b8146ac59ee068dd9442266fddb29dee"
+    },
+    "codegen.rs": {
+      "bytes": 17630,
+      "sha256": "ec121aa953ed490c3c5535f6c1a1fbc2a0cd1976866e4d10dea13e4aae89736c"
+    },
+    "import.rs": {
+      "bytes": 20555,
+      "sha256": "c40b57b6c10f2f5b2f0750511830d38cd866af4a47fa1d4aa6cdea7e2c989d86"
+    },
+    "independent-oracle.py": {
+      "bytes": 18837,
+      "sha256": "cf2888f9c2c03a99117af5486b96c111c1b577d9e91bb55ac1ab248806931bb4"
+    },
+    "lib.rs": {
+      "bytes": 311,
+      "sha256": "a28174003c744043240af3eaa5723fd199e03610cb0650fb36b79e87d87d54f1"
+    },
+    "model.rs": {
+      "bytes": 10162,
+      "sha256": "9f85d0b2842b42fa873b79f7ce9897457b00c48597c0d7e834e8be3f4e474503"
+    },
+    "probe.rs": {
+      "bytes": 2467,
+      "sha256": "16a471340996cf6dc75540366cde42f78a3ff716bade6032076bf72dc279218f"
+    },
+    "python.template": {
+      "bytes": 2899,
+      "sha256": "b0739bd79c1c9aa0591d5ef218c621c0b57ce6a6cd55daf8571f29c32685acd1"
+    },
+    "tests.rs": {
+      "bytes": 10095,
+      "sha256": "255852832c68e6251c39731e92aeb8df20a8eaf6a5ed6b2350cc595d8aa5e6e3"
+    }
+  },
+  "checks": {
+    "rustTests": 15,
+    "independentSourceChecks": 114,
+    "availableSyntaxParsers": [
+      "sh -n",
+      "node --check --input-type=module",
+      "gofmt",
+      "Python AST"
+    ],
+    "unavailableSyntaxParsers": [
+      "PHP"
+    ]
+  },
+  "historicalFailures": [
+    "verification/core-first.json",
+    "verification/independent-oracle-first.json"
+  ],
+  "passingEvidence": [
+    "verification/core-reviewed.json",
+    "verification/probe-reviewed.json",
+    "verification/independent-oracle-reviewed.json"
+  ],
+  "limits": {
+    "startFreeGiBMinimum": 3.5,
+    "stopFreeGiB": 3,
+    "deadlineSeconds": 600,
+    "maxLogMiB": 4,
+    "offline": true,
+    "cargoJobs": 1,
+    "incremental": false
+  },
+  "notVerified": [
+    "generated target program execution",
+    "HTTP wire/runtime parity",
+    "native transport",
+    "native UI",
+    "TLS",
+    "clipboard/save",
+    "nonlexical source spans"
+  ],
+  "compilerSlot": "returned to root"
+}

@@ -802,9 +802,12 @@ fn library_title(ui: &mut egui::Ui, dark: bool) {
             .color(colors.ink),
     );
     ui.label(
-        RichText::new(format!("{} tools · works offline", core::tools().count()))
-            .size(12.0)
-            .color(colors.muted),
+        RichText::new(format!(
+            "{} tools · local processing; HTTP sends on request",
+            core::tools().count()
+        ))
+        .size(12.0)
+        .color(colors.muted),
     );
 }
 

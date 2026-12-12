@@ -39,6 +39,7 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
         include_str!("../docs/testing/utilities-business-metrics.json"),
         include_str!("../docs/testing/utilities-financial-math.json"),
         include_str!("../docs/testing/utilities-request-tools.json"),
+        include_str!("../docs/testing/utilities-request-workspaces.json"),
     ] {
         let document: serde_json::Value = serde_json::from_str(source).expect("fixture JSON");
         for case in document["cases"].as_array().expect("fixture cases") {
@@ -55,14 +56,14 @@ fn first_cases() -> BTreeMap<String, serde_json::Value> {
     );
     assert_eq!(
         ids.len(),
-        278,
+        280,
         "update explicit form coverage with each registration batch"
     );
     cases
 }
 
 /// Check the deterministic fixture contracts without re-running the implementation.
-fn check_fixture_result(
+pub(super) fn check_fixture_result(
     id: &str,
     case: &serde_json::Value,
     state: &serde_json::Value,
@@ -163,6 +164,11 @@ fn exercise_forms(width: f32, height: f32, mobile: bool, dark: bool) {
             .expect("bounded fixture");
         if time_tools::supports(&id) {
             super::time_workspaces_host::exercise_form(&mut harness, &id, &case);
+            continue;
+        }
+        #[cfg(target_os = "macos")]
+        if request_tools::supports(&id) {
+            super::request_workspaces_host::exercise_form(&mut harness, &id, &case);
             continue;
         }
         #[cfg(target_os = "macos")]
