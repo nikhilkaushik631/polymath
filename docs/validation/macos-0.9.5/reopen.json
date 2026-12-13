@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "tests/reopen_smoke.py"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 4.909,
+  "freeBefore": 6744993792,
+  "freeAfter": 6751760384
+}

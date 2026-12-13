@@ -1,0 +1,3 @@
+SKIP: global Control-R dispatch is deferred to an isolated session; no system-wide key was posted.
+PASS: closing hides the owned window; PID-targeted document-open/reopen Apple events restore it; Quit stops both owned helpers.
+NOT TESTED: Finder/Launch Services routing between copies sharing a bundle ID, or global Control-R dispatch.

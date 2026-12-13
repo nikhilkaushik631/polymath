@@ -1,19 +1,22 @@
 # Mac tools release plan
 
-Status: **release planned; source/UI progress updated 12 December 2026**. Mac app and DMG
-first. Source remains **0.9.4/build 72**; allocate the next package revision before
-bundling. No new signed release build, installer, audit clearance or Android
-acceptance is recorded here. The installed apps and existing deliveries remain unchanged.
+Status: **signed development app and DMG 0.9.5/build 73 delivered, 13 December 2026**.
+[Delivery receipt](../validation/macos-0.9.5.json). The cached offline build and
+focused runtime/document/window/helper checks pass; the mounted installer matches
+all 1,353 signed payload files. The installed app was updated and old builds retired.
+Optimized-release, comprehensive UI and full security-audit gates remain open.
 
-## Scope and acceptance
+## Current selected scope
 
-The [tracker](../TOOLS_PROGRESS.md) retains the **202/548 accepted baseline**:
-198 Utilities and four PDF operations. Current source registers **291 Utilities**,
-including **93 additional source candidates**, plus 41 separately tracked image
-tasks, 36 Media tool candidates and ten Business Documents source types. See the current
-[image validation](image-tonal-validation.json) and
-[document preview validation](business-document-preview-validation.json). Front/back PDF interleaving remains a candidate with 30 focused tests.
-No registration or headless pass alone promotes a tool to packaged acceptance.
+The [manual decisions](../tool-scope/README.md) replace the all-548 rollout:
+341 rejected, 10 kept, 197 pending. The delivered app has 71 Utilities, 27 Image
+tools, 21 Media tools, 15 PDF entries (13 runnable) and one business generator.
+Final-package verification passed 273 retained cases and 469 rejected routes.
+
+## Historical development evidence
+
+The snapshots below predate manual selection. Their tool counts, pending statuses
+and receipts describe those earlier builds, not the current delivered package.
 
 The current corpus contains **33 catalogues and 1,308 positive cases**. Four [icon workspaces](../ICON_TOOLS.md) are source candidates under Utilities → Images; [their verification record](icon-tools-validation.json) separates production/isolated checks from full-app, native and release acceptance. The first combined catalogue run passed the preceding 1,298 cases before an icon protocol failure. The corrected private protocol passes 13 focused worker tests. The corrected 291-tool development build and strict signature verification pass, together with all 1,308 actual-app cases; native and release checks remain pending. Four [SVG workspaces](../SVG_WORKSPACES.md) are registered with scoped production checks; their app/runtime/release gates are recorded separately. The three
 generated image workspaces pass production core/component tests and app compilation;

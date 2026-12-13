@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "version": "0.9.5",
+  "build": 73,
+  "payloadFiles": 1353,
+  "allPayloadFilesMatchCandidate": true,
+  "deepStrictSignature": true,
+  "dmgSha256": "132721a68fe4c381a1dce65160fe5147406ab02cf51c68b797ad1589d6a4f526",
+  "dmgBytes": 994242225,
+  "binarySha256": "ad3d40f2bdd0ee7e7abe3e26b2fb2e569ee055c79b77262ee8d7d4010b1a2314"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "r-efi",
+  "version": "6.0.0",
+  "registryChecksum": "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
+  "declaredLicense": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+  "upstreamRevision": "7e1b0322d31d625f81a5656096330934f9cd835d",
+  "selectedSuppliedLicense": "MIT",
+  "licenseTextSource": "cached-package-file",
+  "file": "AUTHORS",
+  "bytes": 3733,
+  "sha256": "d027e91dbc9cdbb2f1190068e498bd6b61cff022b6a032b191021ba658d96111",
+  "verification": "Cached AUTHORS matches the file in the registry archive whose SHA256 equals Cargo.lock. Full upstream AUTHORS is retained verbatim, including MIT grant, disclaimer, copyright and author list."
+}

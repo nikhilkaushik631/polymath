@@ -1,22 +1,19 @@
 # Migration packaging
 
-The latest recorded platform deliveries are **macOS 0.9.0/build 68**, **Android
-0.9.1/code 69** and **Windows 0.9.2/build 70**. The installed egui app remains
-**0.8.6/build 64**; the separate GPUI app is preserved. See the
-[release records](RELEASES.md), [Mac receipt](validation/macos-0.9.0.json),
-[APK receipt](validation/android-0.9.1.json) and
-[Windows receipt](validation/windows-0.9.2.json). Source versions, verified
-packages and installed applications are separate.
+The Mac app and DMG are **0.9.5/build 73**. Android remains **0.9.1/code 69**
+and Windows **0.9.2/build 70**. See [Mac delivery](validation/macos-0.9.5.json),
+[APK delivery](validation/android-0.9.1.json), [Windows delivery](validation/windows-0.9.2.json)
+and [release records](RELEASES.md). GPUI was already absent from Applications.
 
-## Next delivery: Mac first
+## Mac delivery and remaining gates
 
-The next planned package is **macOS 0.9.3/build 71**. It is not built or delivered
-yet. The tool rollout currently has **202 implementations with passing core or
-focused tests**, including 198 Utilities and four PDF tools. Broader acceptance
-and packaging remain incomplete; front/back PDF interleaving is under
-implementation and is not included in that count. Follow the
-[Mac tools release plan](testing/mac-tools-release-plan.md) before creating and
-promoting its signed DMG. Android tooling updates come after the Mac delivery.
+The signed development-profile package contains the [selected tool scope](tool-scope/README.md):
+71 Utilities, 27 Image tools, 21 Media tools, 15 PDF directory entries and one
+business generator. The cached offline build, runtime cases, document save/reopen,
+offline LaTeX, window lifecycle, signing and mounted-DMG checks pass. The old
+app, installer and duplicate development executable were removed after verification.
+An optimized release, comprehensive UI acceptance and full security audit remain
+pending; see the [delivery limits](validation/macos-0.9.5.json).
 
 The existing Android 0.9.1 APK includes the portrait redesign, compact Reader
 controls and contextual read-aloud/local Raphael narration. Focused emulator
@@ -100,8 +97,8 @@ metadata and reference-sample bytes. New cloning defaults remain LuxTTS for
 English and Chatterbox for other supported languages. Raphael Pocket uses its
 separate runtime and retains the same reference and pace.
 
-The validated full 0.7.0 runtime, 0.5.0 rollback and installed 0.8.6 app remain
-intact. The superseded 0.6.1 binary was previously removed after hash verification
+The current lean 0.7.0 runtime and user voice models remain intact. The superseded
+0.5.0 rollback runtime and installed 0.8.6 app were removed after replacement verification. The superseded 0.6.1 binary was previously removed after hash verification
 (618,027,232 bytes); its receipt remains at
 `artifacts/upstream-migration/superseded-voicebox-cleanup.json`.
 

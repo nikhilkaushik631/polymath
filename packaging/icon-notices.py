@@ -62,6 +62,7 @@ def collect(destination):
             notices.add(source / metadata["license-file"])
         fallback = None
         provenance = None
+        reviewed_cached_license = False
         if name in ("profiling", "profiling-procmacros"):
             fallback = root / "packaging/licenses/profiling"
             provenance = json.loads((fallback / "provenance.json").read_text())
@@ -73,6 +74,27 @@ def collect(destination):
                     or hashlib.sha256(text).hexdigest() != provenance["sha256"]):
                 raise ValueError("Pinned profiling license provenance changed")
             notices.update(fallback / n for n in ("LICENSE-MIT", "provenance.json"))
+        if name == "r-efi" and version in ("5.3.0", "6.0.0"):
+            # These releases put their complete MIT text and attribution in
+            # AUTHORS, not a LICENSE-named file. Retain the entire upstream file;
+            # do not treat arbitrary author lists as complete license texts.
+            fallback = root / "packaging/licenses/icon-dependencies" / f"{name}-{version}"
+            provenance = json.loads((fallback / "provenance.json").read_text())
+            vcs = json.loads((source / ".cargo_vcs_info.json").read_text())
+            authors = source / "AUTHORS"
+            data = authors.read_bytes()
+            if (provenance["name"] != name or provenance["version"] != version
+                    or provenance["registryChecksum"] != package.get("checksum")
+                    or provenance["declaredLicense"] != metadata.get("license")
+                    or provenance["upstreamRevision"] != vcs["git"]["sha1"]
+                    or provenance["selectedSuppliedLicense"] != "MIT"
+                    or provenance["licenseTextSource"] != "cached-package-file"
+                    or provenance["file"] != "AUTHORS"
+                    or provenance["bytes"] != len(data)
+                    or provenance["sha256"] != hashlib.sha256(data).hexdigest()):
+                raise ValueError("Pinned r-efi AUTHORS license provenance changed: " + version)
+            notices.update((authors, fallback / "provenance.json"))
+            reviewed_cached_license = True
         if (name, version) in (("zune-core", "0.4.12"), ("zune-jpeg", "0.4.21"),
                                ("simd_helpers", "0.1.0")):
             fallback = root / "packaging/licenses/icon-dependencies" / f"{name}-{version}"
@@ -115,7 +137,7 @@ def collect(destination):
             notices.add(fallback / "provenance.json")
         if len(notices) > 256:
             raise ValueError("Excessive icon notice files: " + name)
-        has_license = any(any(t in p.name.upper() for t in ("LICENSE", "LICENCE", "COPYING")) for p in notices)
+        has_license = reviewed_cached_license or any(any(t in p.name.upper() for t in ("LICENSE", "LICENCE", "COPYING")) for p in notices)
         if not has_license:
             exclusion = None
             if (name, version) in (("r-efi", "5.3.0"), ("r-efi", "6.0.0")):
@@ -167,7 +189,7 @@ def collect(destination):
             files.append({"path": str(relative), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
         entries.append({"name": name, "version": version, "declaredLicense": metadata.get("license"),
                         "registryChecksum": package.get("checksum"), "hasFullLicenseText": has_license,
-                        "licenseTextSource": "reviewed-pinned-fallback" if fallback and has_license else ("cached-package" if has_license else "unavailable"),
+                        "licenseTextSource": "reviewed-cached-authors" if reviewed_cached_license else ("reviewed-pinned-fallback" if fallback and has_license else ("cached-package" if has_license else "unavailable")),
                         "files": files})
     result = {"scope": "Conservative locked icon/SVG closure, including locked optional/platform branches; OS fonts are not copied.",
               "cargoLockSha256": hashlib.sha256(lock_bytes).hexdigest(), "packages": entries, "noticeBytes": total,

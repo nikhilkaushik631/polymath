@@ -1,5 +1,20 @@
 # Version and build numbers
 
+## Mac delivery — 0.9.5/build 73, 2026-12-13
+
+The signed development-profile app is installed at `/Applications/Polymath.app`;
+the verified DMG is `../../installers/Polymath.dmg`. The offline build completed.
+All 1,353 mounted payload files match the signed candidate. Runtime checks pass
+273 retained cases and 469 rejected routes; document save/reopen, offline LaTeX,
+window lifecycle and narration HUD checks pass. [Receipt](validation/macos-0.9.5.json).
+
+This is an unoptimized, stripped build using the existing cache. Full optimized
+release/UI/security acceptance remains pending. The package retains the explicit
+upstream `simd_helpers` missing-license-text notice; packaging completeness is not
+claimed. Obsolete cached libraries recovered 3.28 GiB; superseded app, DMG and
+candidate executables were retired. Android/Windows deliveries are unchanged.
+The separate GPUI app was already absent from Applications and was not rebuilt.
+
 ## Windows delivery — 0.9.2/build 70, 2026-12-05
 
 The native MSVC candidate is packaged with Inno Setup at
@@ -18,13 +33,10 @@ artifacts were not rebuilt or installed by this delivery.
 
 ## Installed apps and installer storage
 
-As of 2026-12-04, `/Applications/Polymath.app` remains egui 0.8.6/build 64,
-and `/Applications/Polymath GPUI.app` remains the separate GPUI migration app.
-The verified 0.9.0/build 68 Mac installer is delivered at
-`../../installers/Polymath.dmg`; installation is still the owner's choice.
-It replaces the earlier shared installer without an extra duplicate payload.
-Keep one installed app per framework and remove superseded development copies
-after the replacement has been verified.
+As of 2026-12-13, the installed egui app and shared DMG are 0.9.5/build 73.
+Keep one installed app per framework. Retire superseded generated copies only
+after verifying the replacement; preserve source, current dependency caches and
+user documents. This update used a signed development build to limit disk usage.
 
 ## Versioning
 

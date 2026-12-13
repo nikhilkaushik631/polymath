@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "version": "0.9.5",
+  "build": 73,
+  "payloadFiles": 1353,
+  "allPayloadFilesMatchCandidate": true,
+  "deepStrictSignature": true,
+  "dmgSha256": "132721a68fe4c381a1dce65160fe5147406ab02cf51c68b797ad1589d6a4f526",
+  "dmgBytes": 994242225,
+  "binarySha256": "ad3d40f2bdd0ee7e7abe3e26b2fb2e569ee055c79b77262ee8d7d4010b1a2314",
+  "installedPath": "/Applications/Polymath.app",
+  "dmgPath": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath.dmg",
+  "runningPid": 8772,
+  "normalLaunchNoOwnedTcpListener": true,
+  "oldAppRemovedBytes": 891976689,
+  "oldDmgReplacedBytes": 912484544,
+  "candidateMovedNotDuplicated": true,
+  "freeBytesAfter": 7310024704,
+  "date": "2026-12-13",
+  "sourceBase": "9dd74929388875cb1b0ea489bcd9217760fec075",
+  "sourceOverlay": "Cargo 0.9.5/build73 version only; no production Rust behavior changes since 9dd7492. Packaging adds two verified r-efi notices. Native test fixtures and cleanup updated.",
+  "buildProfile": "dev, unoptimized, stripped; cached offline build completed",
+  "scope": {
+    "removedExistingEntries": 266,
+    "utilities": 71,
+    "images": 27,
+    "media": 21,
+    "pdfDirectory": 15,
+    "pdfRunnable": 13,
+    "businessGenerators": 1
+  },
+  "checks": {
+    "retainedCases": 273,
+    "rejectedUtilityRoutes": 440,
+    "rejectedImageMediaRoutes": 29,
+    "nativeDocumentSaveReopen": true,
+    "nativeScreenshotsSkipped": true,
+    "offlineLatex": true,
+    "backgroundAndReopen": true,
+    "narrationHud": true,
+    "iconHelper": true,
+    "voiceSupervisorCleanup": true
+  },
+  "cleanup": {
+    "obsoleteCachedLibraries": 1688,
+    "measuredLibraryBytesRecovered": 3527008256,
+    "supersededDevelopmentExecutableBytes": 1056662016,
+    "sharedCurrentDependencyGraphPreserved": true,
+    "testDataCleanup": "Private native QA data is removed after owned app/helpers exit; screenshots/receipts retained.",
+    "userDocumentsAndVoiceModelsPreserved": true
+  },
+  "limits": [
+    "Development-profile package; optimized release build not performed.",
+    "Whole-workspace formatting check reports existing differences in untouched vendored/sibling code.",
+    "Global shortcut/Finder routing and full UI/theme/keyboard acceptance remain unverified.",
+    "simd_helpers 0.1.0 exact upstream revision lacks full license text; metadata and explicit missing-text notice retained. macPackagingComplete remains false.",
+    "Full security audit remains incomplete; functional smoke results are not audit clearance.",
+    "No APK, Windows or GPUI package changed. GPUI app was already absent from /Applications."
+  ],
+  "normalLaunchOwnedHelperCount": 2,
+  "normalLaunchNoOwnedHelperTcpListener": true,
+  "sourceFilesSha256": {
+    "Cargo.toml": "dda5bbfa81a035abf3ab787f8f38a566f463a2d9f00c77ce7b6be3568bb2d11a",
+    "Cargo.lock": "1fd3e728a01f20163b8c409fd0059a4ef2b47171cfc40de8373b35a227254a98",
+    "packaging/plist.py": "e69c50e9cdfc96abd61220e9f6d1cc2965a6b61569fcab9e638c7195c2dc1d7d",
+    "packaging/icon-notices.py": "bc76521b69281b92fc9cd239b6e6bec3300ff4b1be1d2f16d24b3a534c6055ce",
+    "tests/native_smoke.py": "9ecd7be97ee21197eb5a8d59c2428f65c73a971cb66e7f30fa52e29c8ffd4b00",
+    "docs/tool-scope/user-choices.json": "a0d222271f1d657bb500eb240a3baa43c5f8049b127ebc98e009a76e78a9635d"
+  }
+}

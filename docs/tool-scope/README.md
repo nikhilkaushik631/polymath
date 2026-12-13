@@ -55,7 +55,8 @@ checks and 12 focused native component tests. Browser review passes 14 checks;
 the scope predicate matches all 548 exported decisions. See
 [current validation and limitations](VALIDATION.md).
 
-Cargo and symbol stripping stopped at the storage guard. The emitted executable
-was signature-verified and tested directly; no completed full build or new DMG
-is claimed. Historical receipts remain evidence for their recorded snapshots.
+The follow-up offline development build completed. The signed **0.9.5/build 73**
+app and verified DMG are delivered; see the [delivery receipt](../validation/macos-0.9.5.json).
+Optimized-release and comprehensive UI/security acceptance remain pending.
+Historical interrupted-build receipts remain evidence for their recorded snapshots.
 The old 202/548 baseline is not a target for this reduced selection.

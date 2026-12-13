@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "status": "scoped-verification-passed-release-pending",
+  "status": "scoped-verification-passed-development-mac-delivered",
   "choices": {
     "reject": 341,
     "keep": 10,
@@ -14,12 +14,6 @@
     "pdfDirectory": 15,
     "pdfRunnable": 13,
     "businessGenerators": 1
-  },
-  "candidate": {
-    "path": "../../reader/target/debug/polymath",
-    "sha256": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
-    "strictSignatureVerified": true,
-    "cargoBuildCompleted": false
   },
   "passed": {
     "authoritativeChoiceAssertions": 548,
@@ -47,10 +41,10 @@
     ]
   },
   "limitations": [
-    "Cargo build/relink and symbol stripping stopped at3GiB storage reserve. The emitted signed executable was verified and exercised directly; no completed build or new DMG/APK is claimed.",
-    "Historical full UI suites still contain rejected-tool fixtures; only focused scope suites were run.",
-    "No new implementation for197pending choices; remaining kept-tool gaps are documented separately.",
-    "No final release security audit or installer update in this pass."
+    "Signed development-profile Mac app and DMG delivered; optimized-release and full security audit remain pending.",
+    "Complete UI/theme/keyboard acceptance remains pending; native release smoke now uses current tool selections.",
+    "No new implementation for 197 pending choices; kept-tool gaps remain documented.",
+    "APK and Windows artifacts are unchanged."
   ],
   "sourceSha256": {
     "crates/local-tools/src/lib.rs": "825ee803b2e505ed00138b3d231a9eabf61bfb05bd496d572bfbfb41fffcd47a",
@@ -93,5 +87,26 @@
     "storage.json": "9a5a1eac7d7bb553268990049538eecd734fb08880170e27f6bb801712b286eb",
     "strip-storage-stop.json": "189760d9343eca8ddf2bf515c125ffa21e68f6102ef80c5756fa06159e7a992c"
   },
-  "freeBytesAtRecord": 3759349760
+  "freeBytesAtRecord": 7310036992,
+  "earlierCandidate": {
+    "path": "../../reader/target/debug/polymath",
+    "sha256": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
+    "strictSignatureVerified": true,
+    "cargoBuildCompleted": false
+  },
+  "candidate": {
+    "path": "/Applications/Polymath.app",
+    "sha256": "ad3d40f2bdd0ee7e7abe3e26b2fb2e569ee055c79b77262ee8d7d4010b1a2314",
+    "strictSignatureVerified": true,
+    "cargoBuildCompleted": true,
+    "profile": "dev"
+  },
+  "deliveryReceipt": "../validation/macos-0.9.5.json",
+  "earlierBuildLimitations": [
+    "Cargo build/relink and symbol stripping stopped at3GiB storage reserve. The emitted signed executable was verified and exercised directly; no completed build or new DMG/APK is claimed.",
+    "Historical full UI suites still contain rejected-tool fixtures; only focused scope suites were run.",
+    "No new implementation for197pending choices; remaining kept-tool gaps are documented separately.",
+    "No final release security audit or installer update in this pass."
+  ],
+  "earlierFreeBytesAtRecord": 3759349760
 }

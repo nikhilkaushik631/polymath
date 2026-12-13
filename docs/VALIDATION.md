@@ -1,5 +1,20 @@
 # Local validation
 
+## Mac delivery — 0.9.5/build 73, 2026-12-13
+
+The signed development-profile app is installed at `/Applications/Polymath.app`;
+the verified DMG is `../../installers/Polymath.dmg`. The offline build completed.
+All 1,353 mounted payload files match the signed candidate. Runtime checks pass
+273 retained cases and 469 rejected routes; document save/reopen, offline LaTeX,
+window lifecycle and narration HUD checks pass. [Receipt](validation/macos-0.9.5.json).
+
+This is an unoptimized, stripped build using the existing cache. Full optimized
+release/UI/security acceptance remains pending. The package retains the explicit
+upstream `simd_helpers` missing-license-text notice; packaging completeness is not
+claimed. Obsolete cached libraries recovered 3.28 GiB; superseded app, DMG and
+candidate executables were retired. Android/Windows deliveries are unchanged.
+The separate GPUI app was already absent from Applications and was not rebuilt.
+
 ## Windows native delivery — 0.9.2/build 70, 2026-12-05
 
 The actual Inno installer compiled and installed with exit 0. All 116 installed

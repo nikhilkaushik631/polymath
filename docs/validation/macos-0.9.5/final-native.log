@@ -1,0 +1,10 @@
+Started one Polymath process: 8666
+PASS: Markdown content and quoted/numeric CSV cells.
+PASS: Excel templates open in Sheets and preview in Reader.
+PASS: DOCX, XLSX and PPTX render in Reader without changing their originals; Markdown and text open in Reader and edit in Writer.
+PASS: source files open read-only in Reader; PDF Tools have a separate workspace.
+Opened and inspected: reader
+Opened and inspected: writer
+Opened and inspected: sheets
+Opened and inspected: slides
+PASS: routing, light/dark rendering, repeated switches, document and Utilities close guards, save and reopen. Owned test process is cleaned up below.

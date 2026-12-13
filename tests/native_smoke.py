@@ -3,7 +3,110 @@
 from pathlib import Path
 import hashlib,importlib.util,json,os,shutil,socket,stat,subprocess,sys,tempfile,time
 from images_smoke import fixture as image_fixture
+from utilities_catalogue_smoke import load_catalogues, apply_manual_scope, RETIRED_TOOL_MESSAGE
 ROOT=Path(__file__).resolve().parent.parent
+
+def cleanup_candidate_data(process, private_data, identity, timeout=10):
+ """Remove this run's data only after the owned app and observed helpers exit."""
+ known = {process.pid}
+ def live_owned():
+  rows = subprocess.check_output(['/bin/ps','-axo','pid=,ppid=,pgid='],text=True,timeout=5)
+  records = [tuple(map(int,line.split())) for line in rows.splitlines() if line.strip()]
+  changed = True
+  while changed:
+   changed = False
+   for pid, parent, group in records:
+    if (parent in known or group == process.pid) and pid not in known:
+     known.add(pid);changed = True
+  return {pid for pid, _, _ in records if pid in known}
+
+ # The POSIX candidate has its own session. Capture descendants before ending
+ # its leader so a reparented helper is still tracked during asynchronous exit.
+ verified = os.name == 'posix' and process.poll() is None
+ if verified:
+  try:live_owned()
+  except (OSError,ValueError,subprocess.SubprocessError):verified = False
+ if process.poll() is None:
+  process.terminate();process.wait(timeout=15)
+ if not verified:
+  print(f'Preserved private test data: helper ownership could not be verified: {private_data}',file=sys.stderr)
+  return False
+ deadline = time.monotonic()+timeout
+ while True:
+  try:live = live_owned()
+  except (OSError,ValueError,subprocess.SubprocessError):
+   print(f'Preserved private test data: process check failed: {private_data}',file=sys.stderr)
+   return False
+  if not live:break
+  if time.monotonic()>=deadline:
+   print(f'Preserved private test data: owned helpers still running: {private_data}',file=sys.stderr)
+   return False
+  time.sleep(.1)
+ # Never follow a replacement path or remove any sibling run's directory.
+ metadata = private_data.lstat()
+ if (not stat.S_ISDIR(metadata.st_mode) or private_data.is_symlink()
+     or (metadata.st_dev,metadata.st_ino) != identity):
+  print(f'Preserved private test data: directory identity changed: {private_data}',file=sys.stderr)
+  return False
+ shutil.rmtree(private_data)
+ return True
+
+def check_utilities(call, shot):
+ """Exercise retained tools and fail if retired routes change the active draft."""
+ all_cases, _, all_ids = load_catalogues()
+ _, enabled_ids, rejected_ids, _ = apply_manual_scope(all_cases, all_ids)
+ utilities = call('app.utilities.list')['tools']
+ assert len(utilities) == len({tool['id'] for tool in utilities}) == 71
+ assert {tool['id'] for tool in utilities} == enabled_ids
+ assert {'json-formatter','http-client','folder-inspector','hex-viewer','add-days'} <= enabled_ids
+ shot('utilities-catalogue-light')
+
+ def run(tool_id, source=None, parameters=None):
+  request = {'id':tool_id}
+  if source is not None:request.update(input=source, parameters=parameters or {})
+  call('app.utilities.run',request)
+  deadline = time.monotonic()+10
+  while True:
+   state = call('app.utilities.inspect')
+   assert state['selected'] == tool_id and state.get('error') is None, f'{tool_id}: failed operation'
+   assert type(state.get('running')) is bool, 'Missing utility operation state'
+   if not state['running']:return state
+   if time.monotonic()>deadline:raise RuntimeError(f'{tool_id} did not finish')
+   time.sleep(.05)
+
+ source = '{"name":"Polymath café","exact":9007199254740993}'
+ expected = json.dumps(json.loads(source),ensure_ascii=False,sort_keys=True,indent=4)
+ state = run('json-formatter',source,{'indent':'4 spaces'})
+ assert state['output'] == expected and state['extension'] == 'json'
+ assert json.loads(state['output'])['exact'] == 9007199254740993
+ assert state['unsaved'] is True
+ shot('utilities-data-light')
+ call('app.theme',{'dark':True});shot('utilities-data-dark');call('app.theme',{'dark':False})
+ protected = ('selected','output','extension','error','unsaved','running','tool_count','browse')
+ baseline = {key:state[key] for key in protected}
+ # These formerly positive release fixtures are now explicit user rejections.
+ for tool_id in ('uppercase','utm-cleaner','percentile-calculator'):
+  assert tool_id in rejected_ids and tool_id not in enabled_ids
+  for method in ('app.utilities.open','app.utilities.run'):
+   try:
+    call(method,{'id':tool_id,'input':'{"replacement":false}','parameters':{'indent':'2 spaces'}})
+   except RuntimeError as error:
+    assert str(error) == RETIRED_TOOL_MESSAGE, f'{method}: unrelated error instead of scope rejection'
+   else:
+    raise AssertionError(f'{method}: rejected tool was accepted: {tool_id}')
+   current = call('app.utilities.inspect')
+   assert {key:current[key] for key in protected} == baseline, 'Rejected route changed the retained draft'
+   # Omit input/options: successful replay proves the original draft survived.
+   replay = run('json-formatter')
+   assert {key:replay[key] for key in protected} == baseline, 'Rejected route changed retained input/options'
+
+ for source, days, expected in (('2024-02-28','2','2024-03-01'),('2024-03-01','-2','2024-02-28')):
+  state = run('add-days',source,{'days':days})
+  assert state['output'] == expected and state['extension'] == 'txt'
+ assert state['unsaved'] is True
+ shot('utilities-date-light')
+ # Both retained drafts intentionally remain dirty for the later quit-guard test.
+
 binary = Path(os.environ.get("POLYMATH_QA_BINARY", ROOT / "dist/Polymath-verify.app/Contents/MacOS/Polymath"))
 if not binary.is_file():
     raise SystemExit(f"Missing native test candidate: {binary}. Build dist/Polymath-verify.app or set POLYMATH_QA_BINARY to the verified new binary; no older build will be used.")
@@ -41,8 +144,10 @@ presentation = Presentation()
 slide = presentation.slides.add_slide(presentation.slide_layouts[0])
 slide.shapes.title.text = 'Polymath slide check'
 presentation.save(fixtures['slides'])
-log=(out/'app.log').open('w');env=os.environ.copy();env.update(POLYMATH_NO_PREFS='1',PDFCRAFT_SYSTEM_FONTS='0',POLYMATH_DATA_DIR=str((out/f'app-data-{time.time_ns()}').resolve()))
-process=subprocess.Popen([str(binary),'--control',str(endpoint)],stdout=log,stderr=log,env=env)
+private_data=Path(tempfile.mkdtemp(prefix='app-data-',dir=out.resolve()))
+private_metadata=private_data.lstat();private_identity=(private_metadata.st_dev,private_metadata.st_ino)
+log=(out/'app.log').open('w');env=os.environ.copy();env.update(POLYMATH_NO_PREFS='1',PDFCRAFT_SYSTEM_FONTS='0',POLYMATH_DATA_DIR=str(private_data))
+process=subprocess.Popen([str(binary),'--control',str(endpoint)],stdout=log,stderr=log,env=env,start_new_session=os.name=='posix')
 def call(method,params=None):return bridge.request(endpoint,method,params)
 def execute(workspace,command,params=None):return call('engine.execute',{'workspace':workspace,'command':command,'params':params or {}})
 def inspect(workspace):return call('document.inspect',{'workspace':workspace})
@@ -90,38 +195,7 @@ try:
  shot('compress-empty-light')
  call('app.theme',{'dark':True});shot('compress-empty-dark');call('app.theme',{'dark':False})
  assert call('app.workspace',{'workspace':'utilities'})['workspace']=='utilities'
- utilities=call('app.utilities.list')['tools']
- assert len(utilities)==len({tool['id'] for tool in utilities})==188
- shot('utilities-catalogue-light')
- call('app.utilities.run',{'id':'uppercase','input':'Polymath café'})
- deadline=time.monotonic()+10
- while call('app.utilities.inspect')['running']:
-  if time.monotonic()>deadline:raise RuntimeError('Native utility did not finish')
-  time.sleep(.05)
- assert call('app.utilities.inspect')['output']=='POLYMATH CAFÉ'
- shot('utilities-text-light')
- call('app.theme',{'dark':True});shot('utilities-text-dark');call('app.theme',{'dark':False})
- call('app.utilities.run',{'id':'json-formatter','input':'{"name":"Polymath","exact":9007199254740993}'})
- deadline=time.monotonic()+10
- while call('app.utilities.inspect')['running']:
-  if time.monotonic()>deadline:raise RuntimeError('JSON utility did not finish')
-  time.sleep(.05)
- assert json.loads(call('app.utilities.inspect')['output'])['exact']==9007199254740993
- shot('utilities-data-light')
- for tool_id,source,parameters,expected in (
-  ('utm-cleaner','https://example.com/read?x=a%20b&utm_source=email&x=a+b&flag#part',{},'https://example.com/read?x=a%20b&x=a+b&flag#part'),
-  ('percentile-calculator',','.join(map(str,range(1,101))),{'percentile':'7','method':'Nearest rank'},7),
- ):
-  call('app.utilities.run',{'id':tool_id,'input':source,'parameters':parameters})
-  deadline=time.monotonic()+10
-  while call('app.utilities.inspect')['running']:
-   if time.monotonic()>deadline:raise RuntimeError(f'{tool_id} did not finish')
-   time.sleep(.05)
-  state=call('app.utilities.inspect')
-  assert not state.get('error'),f'{tool_id}: {state.get("error")}'
-  actual=json.loads(state['output'])['value'] if tool_id=='percentile-calculator' else state['output']
-  assert actual==expected,f'{tool_id}: unexpected output'
- shot('utilities-percentile-light')
+ check_utilities(call,shot)
  call('app.workspace',{'workspace':'home'})
  image=out/'visual-audit-image.png';image_fixture(image)
  assert call('app.open',{'path':str(image)})['workspace']=='reader'
@@ -306,5 +380,9 @@ try:
  call('app.quit.cancel')
  print('PASS: routing, light/dark rendering, repeated switches, document and Utilities close guards, save and reopen. Owned test process is cleaned up below.',flush=True)
 finally:
- if process.poll() is None:process.terminate();process.wait(timeout=15)
- endpoint.unlink(missing_ok=True);log.close();control_dir.cleanup()
+ try:
+  cleanup_candidate_data(process,private_data,private_identity)
+ finally:
+  log.close()
+  if process.poll() is not None:
+   endpoint.unlink(missing_ok=True);control_dir.cleanup()

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "tests/background_smoke.py"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 8.159,
+  "freeBefore": 6747078656,
+  "freeAfter": 6745485312
+}

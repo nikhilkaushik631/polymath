@@ -1,0 +1,2 @@
+PASS: red-button close and PID-targeted reopen Apple events restore a visible owned window twice, without agent control.
+NOT TESTED: Finder/Launch Services routing between copies sharing a bundle ID.

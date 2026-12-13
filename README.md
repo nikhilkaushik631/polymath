@@ -2,6 +2,8 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
+Current Mac app and DMG: **0.9.5 (build 73)**, a signed development-profile update. See the [delivery receipt](docs/validation/macos-0.9.5.json) for checks and remaining release limits.
+
 ## Selected tool scope
 
 The [user's saved choices](docs/tool-scope/user-choices.json) now control the tool
@@ -14,9 +16,10 @@ existing workflows for the ten kept tools and build only verified gaps.
 Current source exposes **71 Utilities, 27 Image tools, 21 Media tools,
 15 PDF directory entries (13 runnable), and 1 business generator**. Shared
 engines, file formats, existing documents and undo remain intact. The reduced
-scope passed 273 retained runtime cases, 469 rejected-route checks and 12 focused
-component tests on an emitted signed candidate. Cargo stopped at the storage
-reserve; no completed full build or new installer acceptance is claimed. Earlier 291/41/36-tool receipts below are historical, and
+scope passed 273 retained runtime cases and 469 rejected-route checks on the
+packaged 0.9.5 app, plus 12 earlier focused component tests. The offline development
+build, signature, mounted-DMG integrity and document save/reopen checks pass.
+Earlier 291/41/36-tool receipts below are historical, and
 202/548 is no longer the implementation target. See [scope and kept tools](docs/tool-scope/README.md).
 
 ## Delivered packages and earlier development builds
@@ -29,7 +32,7 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The verified Mac DMG is **0.9.0 (build 68)** with bundled offline LaTeX compilation; the installed Mac app remains 0.8.6. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The Mac DMG and installed app are **0.9.5 (build 73)** with the reduced tool selection and bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
 offers narration only when the current document or selection has readable text.
@@ -41,8 +44,8 @@ development candidate was **0.9.4 (build 72)** with 280 Utilities; its bundle wa
 retired for storage during verification. The pre-selection **291-tool development executable**
 built successfully and passed all **1,308 catalogue cases**, including the four new
 icon workflows. Its signature verifies. A private-worker JSON compatibility defect
-found by the first full-app run is fixed and regression-tested. A replacement
-development bundle, native workflow acceptance, optimized release and DMG remain pending. See the
+found by the first full-app run is fixed and regression-tested. The replacement 0.9.5 development app and DMG are now delivered with focused native
+workflow checks. Optimized-release and comprehensive UI acceptance remain pending. See the
 [release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
 
 ## Image tools dashboard

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "tests/read_aloud_hud_smoke.py"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 7.643,
+  "freeBefore": 6750699520,
+  "freeAfter": 6748635136
+}

@@ -21,10 +21,12 @@ See the [machine-readable validation](../testing/tool-scope-validation.json) and
 
 ## Build and visual limits
 
-Cargo build/relink and symbol stripping stopped at the3GiB storage reserve.
-The emitted executable passed strict signature verification and the runtime
-checks above; this is **not a completed Cargo build or a new installer**.
-Installed applications, the DMG and APK remain unchanged.
+The initial build stopped at the storage reserve. After old-cache cleanup, the
+**0.9.5/build 73 development build completed** and the signed app/DMG were delivered.
+The final binary repeats all 273 retained cases and 469 rejection checks. Document
+save/reopen, LaTeX, window lifecycle and helper checks also pass. See the
+[delivery receipt](../validation/macos-0.9.5.json). The APK is unchanged; optimized
+release, complete UI acceptance and full security audit remain pending.
 
 Native Utilities light/dark and Images/Media light views were inspected. The
 capture sequence stopped on a screenshot timeout; the PDF image showed the
@@ -34,8 +36,9 @@ assume rejected tools are available also need fixture updates; no full-suite pas
 is claimed. Shared engines and existing document access are intentionally retained.
 
 Temporary test binaries, interrupted strip output and superseded candidate/runtime
-artifacts were retired. The current candidate uses hard links instead of duplicate
-binary copies. The shared dependency cache and user documents were preserved.
+artifacts were retired. The verified candidate was moved into Applications without an extra bundle
+copy. Obsolete cached libraries were pruned while preserving the current dependency
+graph and user documents. Native QA now cleans its private data after helpers exit.
 
 ## Repeat checks
 

@@ -1,0 +1,7 @@
+PASS: Real compiled PDF: math, table, image, include and reference
+PASS: Recompile reloads saved source and replaces clean preview
+PASS: Invalid LaTeX reports bounded compiler diagnostics
+PASS: Cancel ends an unfinished build
+PASS: Completion preserves navigation; explicit Show PDF opens result
+PASS: Compilation leaves source files and project folder unchanged
+Receipt: /Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/latex/native-20261213T174130-377466/receipt.json

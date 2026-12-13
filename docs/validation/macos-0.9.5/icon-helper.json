@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "tests/icon_text_smoke.py"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 0.655,
+  "freeBefore": 6792122368,
+  "freeAfter": 6791868416
+}

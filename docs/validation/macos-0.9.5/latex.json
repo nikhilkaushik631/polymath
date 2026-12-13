@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "tests/latex_smoke.py"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 43.01,
+  "freeBefore": 6754222080,
+  "freeAfter": 6747475968
+}
