@@ -538,11 +538,16 @@ impl Drop for MediaTools {
         }
     }
 }
+fn enabled_tools() -> impl Iterator<Item = &'static Tool> {
+    TOOLS
+        .iter()
+        .filter(|tool| polymath_local_tools::tool_scope::is_enabled(tool.id))
+}
+
 impl MediaTools {
     pub fn tools() -> serde_json::Value {
         serde_json::Value::Array(
-            TOOLS
-                .iter()
+            enabled_tools()
                 .map(|tool| serde_json::json!({"id":tool.id,"name":tool.name,"group":tool.group,"required_sources":if audio_lab::generator_kind(tool.kind).is_some(){0}else if tool.kind==Kind::Join{2}else{1}}))
                 .collect(),
         )
@@ -584,6 +589,9 @@ impl MediaTools {
         self.status = "Ready · settings changed".into();
     }
     pub fn select(&mut self, id: &str) -> Result<(), String> {
+        if !polymath_local_tools::tool_scope::is_enabled(id) {
+            return Err("This media tool was removed from your tool selection.".into());
+        }
         self.ensure_idle()?;
         let i = TOOLS
             .iter()

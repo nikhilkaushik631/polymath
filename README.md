@@ -2,6 +2,25 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
+## Selected tool scope
+
+The [user's saved choices](docs/tool-scope/user-choices.json) now control the tool
+rollout: **341 rejected, 10 kept, 197 pending**. This replaces the all-548 plan.
+The [web selector](web/tool-review/README.md) hides rejected tools by default;
+its filters retain access to decisions. Rejected dedicated app entries and direct
+tool execution are removed. Pending tools receive no new implementation; reuse
+existing workflows for the ten kept tools and build only verified gaps.
+
+Current source exposes **71 Utilities, 27 Image tools, 21 Media tools,
+15 PDF directory entries (13 runnable), and 1 business generator**. Shared
+engines, file formats, existing documents and undo remain intact. The reduced
+scope passed 273 retained runtime cases, 469 rejected-route checks and 12 focused
+component tests on an emitted signed candidate. Cargo stopped at the storage
+reserve; no completed full build or new installer acceptance is claimed. Earlier 291/41/36-tool receipts below are historical, and
+202/548 is no longer the implementation target. See [scope and kept tools](docs/tool-scope/README.md).
+
+## Delivered packages and earlier development builds
+
 Windows **0.9.2 (build 70)** is packaged as
 `dist/windows/Polymath-Setup-0.9.2-x64.exe` using Inno Setup and installed per user.
 The installed copy passed core editor save/reopen, LaTeX, Whiteboard, video and
@@ -19,8 +38,8 @@ Focused final-APK emulator checks passed, and the matching APK is on Desktop.
 
 Mac app and DMG delivery are the current priority. The preceding signed
 development candidate was **0.9.4 (build 72)** with 280 Utilities; its bundle was
-retired for storage during verification. The current **291-tool development executable**
-built successfully and passes all **1,308 catalogue cases**, including the four new
+retired for storage during verification. The pre-selection **291-tool development executable**
+built successfully and passed all **1,308 catalogue cases**, including the four new
 icon workflows. Its signature verifies. A private-worker JSON compatibility defect
 found by the first full-app run is fixed and regression-tested. A replacement
 development bundle, native workflow acceptance, optimized release and DMG remain pending. See the
@@ -28,13 +47,14 @@ development bundle, native workflow acceptance, optimized release and DMG remain
 
 ## Image tools dashboard
 
-The Mac source candidate adds **41 image tasks** under **Images → Image tools**.
+The scoped Mac source exposes **27 image tasks** under **Images → Image tools**.
+The earlier 41-task implementation and verification are retained below as history.
 Searchable cards group conversion, resizing/cropping/rotation, effects and inspection.
 Tool pages use compact labeled controls, Original/Result previews, a scrolling
 body and a fixed Preview/Save action bar. Batch tasks save copies to a folder or
 ZIP; the photo editor keeps its separate session.
 
-The 19 effects cover color adjustment, tonal filters, blur, sharpening, grain,
+The earlier 19-effect set covered color adjustment, tonal filters, blur, sharpening, grain,
 vignette, sketch and halftone. Color fields accept typed hex values; a bounded
 picker has a visible Done action. Gamma displays a decimal value. All effects
 share Strength, keyboard-editable controls and explicit preview before export.
@@ -42,18 +62,19 @@ The layout and algorithms are original Polymath work; the external inventory
 supplies only the capability checklist.
 
 See [Images](docs/IMAGES.md) for formats and limits, and the
-[current validation](docs/testing/image-tonal-validation.json) for component,
+[historical 41-task validation](docs/testing/image-tonal-validation.json) for component,
 pixel and visual evidence: 54 focused tests, 58 reviewed captures and 181
-running-app cases pass on the signature-verified linked candidate. Cargo stopped
+running-app cases passed on that signature-verified linked candidate. Cargo stopped
 at the storage reserve after linking; this is not a successful full release
 build. Earlier [spatial](docs/testing/image-spatial-validation.json)
 and [27-task runtime](docs/testing/image-effects-validation.json) receipts retain
-their separate snapshots. Signed DMG delivery remains pending; the 548-tool
-acceptance baseline is unchanged.
+their separate snapshots. These receipts do not validate the reduced selection
+or establish a new signed DMG.
 
 ## Native utilities in development
 
-The **Video → Media tools** source library has **36 desktop tasks**: video trim,
+The **Video → Media tools** source library exposes **21 desktop tasks** after
+selection. The following historical 36-task implementation covered video trim,
 audio removal/extraction, audio trim/join/volume/fades/channel conversion,
 inspection, waveform PNGs, WAV precision/resampling, speed, tempo and pitch;
 eight new video candidates add resizing, cropping, rotation, speed changes,
@@ -73,10 +94,10 @@ Three new Animation source candidates add composited GIF frame extraction,
 ordered still-image animation, and short video-to-GIF conversion. Their controls
 and layouts are original to Polymath. The full pass has 90 component tests, 417 independent output cases and
 486 reviewed visual states. See [GIF validation](docs/testing/gif-tools-validation.json)
-and the [original contract](docs/testing/gif-tools-contract-draft.md). The current Mac
-debug build and all 36 authenticated Media workflows now pass. A signed development
-candidate is available at `dist/Polymath.app`; foreground input/listening and release
-DMG acceptance remain pending. Installed packages are unchanged.
+and the [original contract](docs/testing/gif-tools-contract-draft.md). That historical Mac
+debug build and all 36 authenticated Media workflows passed. This receipt does
+not verify the reduced selection; foreground input/listening and release DMG
+acceptance remain separate. Installed packages are unchanged.
 Original Polymath cards group the tasks; dedicated forms provide waveform ranges,
 frame previews, Original/Result playback and safe new-copy exports. The existing
 Video timeline retains its own session.
@@ -98,8 +119,9 @@ cases, with all 178 earlier Media output cases rerun successfully. A real
 See [Audio lab validation](docs/testing/audio-lab-validation.json) for visual
 review and remaining running-app/package gates. These are source candidates.
 
-The Mac source also adds an original **Business documents** workspace with ten
-document types, editable item rows, preserved drafts, exact decimal totals,
+The Mac **Business documents** chooser retains **one generator, Invoice**.
+Nine rejected creation entries are removed. Existing saved files for all ten
+document types retain editable item rows, preserved drafts, exact decimal totals,
 Writer handoff, actual PDF page preview and strict PDF export. The original
 grouped chooser and workbench support light/dark themes and narrow windows.
 It is a separate workflow candidate, not
@@ -125,7 +147,7 @@ component UI checks, bundled synthetic camera tests and the final source check.
 The same candidate passed four native large-media checks using synthetic
 513 MiB WAV and 5 GiB MP4 sparse fixtures. Physical-camera acceptance and DMG
 delivery remain separate pending gates;
-the accepted inventory baseline stays **202/548**. See the
+that snapshot retained the historical **202/548** acceptance baseline. See the
 [scanner validation record](docs/testing/qr-scanner-validation.json).
 
 Six [QR and barcode generators](docs/CODE_GENERATORS.md) add eight QR content modes,
@@ -177,7 +199,7 @@ regex worker timeout and recovery also passed. Five native Nano ID generation,
 copy, save/cancel and reopen checks passed; remaining native checks and
 release delivery remain pending; see the [verification record](docs/testing/developer-ids-time-validation.json).
 
-The new [HTTP Client and cURL Converter](docs/REQUEST_WORKSPACES.md) are included in the signed **0.9.4, build 72** development candidate. Offline import and eight code targets share a draft; only an explicit native Send action uses the network. Production core, transport and focused app checks pass, together with **all 1,260 data-only runtime cases across 280 tools and 30 catalogues**. The executable SHA-256 is `802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d`; see the [signed-runtime receipt](docs/testing/request-workspaces-receipts/signed-runtime.json). Native request workflow checks remain pending. The delivered DMG is unchanged, and the accepted baseline remains **202/548**.
+The new [HTTP Client and cURL Converter](docs/REQUEST_WORKSPACES.md) are included in the signed **0.9.4, build 72** development candidate. Offline import and eight code targets share a draft; only an explicit native Send action uses the network. Production core, transport and focused app checks pass, together with **all 1,260 data-only runtime cases across 280 tools and 30 catalogues**. The executable SHA-256 is `802fab0d1dc79a6036eb1aef88bef8075c444ff75be5477fae715be930df5a4d`; see the [signed-runtime receipt](docs/testing/request-workspaces-receipts/signed-runtime.json). Native request workflow checks remain pending. The delivered DMG was unchanged; **202/548** records that historical acceptance baseline.
 
 Three [generated image workspaces](docs/GENERATED_ASSETS.md) are being integrated in the Mac source: CSS grain, backgrounds/textures and placeholder images. Combined-app compilation and the 20 promoted rendering tests pass; native workflow and new package acceptance remain pending.
 
@@ -185,14 +207,15 @@ Four [SVG workspaces](docs/SVG_WORKSPACES.md) add source preview, inspection, co
 
 Four [icon workspaces](docs/ICON_TOOLS.md) add website favicons, ICO frames, letter/emoji icons and app PNG packages. The corrected app builds successfully and all 1,308 actual-app catalogue cases pass; native workflow and release verification remain pending.
 
-The current egui source registers **291 Rust utilities** across files, text,
-structured data, code/web, calculations, design, business and security.
-All IDs match the 548-item inventory. **257 IDs remain outside this registry**,
-including separately tracked PDF and editor workflows. The acceptance baseline
-is still **198 Utilities plus four PDF operations (202/548)**; the additional
-93 source candidates have not been promoted to packaged acceptance.
+The current egui source exposes **71 Utilities** from the earlier 291-tool
+registry. Underlying implementations and historical fixtures are preserved;
+rejected IDs are excluded from lookup/execution and navigation. The former
+**198 Utilities plus four PDF operations (202/548)** baseline describes an older
+acceptance snapshot, not the current target.
 
-The local [tool review page](web/tool-review/README.md) explains all **548 tools** and lets you review them by category, keeping or rejecting each option.
+The local [tool review page](web/tool-review/README.md) explains all **548 tools**,
+shows the saved decisions and hides rejected tools by default. The [scope record](docs/tool-scope/README.md)
+defines which entries remain available and what work is authorized.
 
 The dashboard groups tools into nine categories with distinct, keyboard-accessible
 tiles. Wide layouts place search beside the title and keep Favorites, Recently
@@ -214,8 +237,8 @@ local, with bounded input, output and parser work. See the [contracts](docs/test
 
 The preceding Developer batch adds searchable **ASCII, HTTP status, HTTP header and MIME references**, with individual entry copy actions and complete JSON exports. MIME inspection reads at most 64 KiB from a selected file and distinguishes detected content from extension suggestions. All reference data is bundled for offline use. See [Developer references](docs/DEVELOPER_REFERENCES.md).
 
-The current corpus contains **33 catalogues, 1,308 positive cases and 291 IDs**.
-The new icon batch still needs combined-app runtime verification.
+The historical pre-selection corpus contains **33 catalogues, 1,308 positive
+cases and 291 IDs**. It is not acceptance evidence for the reduced selection.
 The preceding signed Mac development candidate included these references
 and the removal of the 512 MiB audio/video opening restriction. It passed all 553
 runtime cases; the reference core passed 231 unit and 20 integration tests, and

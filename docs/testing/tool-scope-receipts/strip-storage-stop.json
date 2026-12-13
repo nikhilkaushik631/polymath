@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/usr/bin/strip",
+    "-S",
+    "-x",
+    "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-209fcc71193eafbf"
+  ],
+  "exitCode": -15,
+  "stoppedReason": "storage-floor",
+  "elapsedSeconds": 3.378,
+  "freeBefore": 3548987392,
+  "freeAfter": 2491998208
+}

@@ -71,7 +71,7 @@ impl PdfToolsDashboard {
     }
 
     fn filtered(&self) -> impl Iterator<Item = &'static PdfTool> + '_ {
-        catalogue::PDF_TOOLS.iter().filter(|tool| {
+        catalogue::enabled().filter(|tool| {
             self.group.is_none_or(|group| tool.group == group) && tool.matches(&self.query)
         })
     }
@@ -453,6 +453,18 @@ mod tests {
         assert_eq!(state.query, "rotate");
         assert!(state.select("pdf-delete-pages", true).is_err());
         assert!(state.select("page.delete", true).is_err());
+    }
+
+    #[test]
+    fn rejected_task_cannot_be_opened_by_id_or_found_in_search() {
+        let mut state = PdfToolsDashboard::default();
+        state.query = "split".into();
+        assert!(!state.filtered().any(|tool| tool.id == "pdf-split"));
+        assert_eq!(
+            state.select("pdf-split", true),
+            Err("This tool was removed by your tool selection.")
+        );
+        assert!(state.visible);
     }
 
     #[test]

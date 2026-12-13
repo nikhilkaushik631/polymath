@@ -2,6 +2,18 @@
 use crate::{Workspace, ui_kit};
 use egui::{RichText, vec2};
 use polymath_local_tools::{self as core, FieldKind, Output, Parameters, Tool};
+
+/// Native app/API catalogue; shared engines keep their complete registry for reuse.
+pub(crate) fn available_tools() -> impl Iterator<Item = &'static Tool> {
+    core::tools().filter(|tool| core::tool_scope::is_enabled(tool.id))
+}
+
+fn available_tool(id: &str) -> Option<&'static Tool> {
+    core::find(id).filter(|tool| core::tool_scope::is_enabled(tool.id))
+}
+
+const RETIRED_TOOL_MESSAGE: &str = "This tool was removed by your saved tool choices.";
+
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -873,10 +885,12 @@ impl Utilities {
     }
 
     pub fn restore_preferences(&mut self, mut preferences: Preferences) {
-        preferences.favorites.retain(|id| core::find(id).is_some());
+        preferences
+            .favorites
+            .retain(|id| available_tool(id).is_some());
         preferences.favorites.sort();
         preferences.favorites.dedup();
-        preferences.recent.retain(|id| core::find(id).is_some());
+        preferences.recent.retain(|id| available_tool(id).is_some());
         preferences.recent.truncate(12);
         self.preferences = preferences;
     }
@@ -986,7 +1000,10 @@ impl Utilities {
     }
 
     pub fn select(&mut self, id: &str) -> Result<(), String> {
-        let tool = core::find(id).ok_or_else(|| "Unknown utility.".to_owned())?;
+        if !core::tool_scope::is_enabled(id) {
+            return Err(RETIRED_TOOL_MESSAGE.into());
+        }
+        let tool = available_tool(id).ok_or_else(|| "Unknown utility.".to_owned())?;
         if !self.sessions.contains_key(tool.id) {
             if self.sessions.len() >= MAX_SESSIONS {
                 let removable = self.sessions.iter().find_map(|(&id, session)| {
@@ -1050,7 +1067,7 @@ impl Utilities {
         if self.is_busy() {
             return Err("Wait for the current utility operation to finish".into());
         }
-        let tool = core::find(id).ok_or("Unknown utility.")?;
+        let tool = available_tool(id).ok_or("Unknown utility.")?;
         let session = self
             .sessions
             .get_mut(tool.id)
@@ -1107,7 +1124,7 @@ impl Utilities {
     pub fn set_input(&mut self, input: String, parameters: Parameters) -> Result<(), String> {
         let tool = self
             .selected
-            .and_then(core::find)
+            .and_then(available_tool)
             .ok_or("Choose a utility first.")?;
         if business_metric(tool.id) && (input.len() > 64 || !input.trim().is_empty()) {
             return Err(
@@ -1238,7 +1255,7 @@ impl Utilities {
             "selected": self.selected,
             "browse": {"category": self.category, "query": self.query, "favorites_only": self.favorites_only, "recent_only": self.recent_only},
             "running": self.is_busy() || session.is_some_and(|s| s.time.is_pending()),
-            "tool_count": core::tools().count(),
+            "tool_count": available_tools().count(),
             "output": session.and_then(|s| s.output.as_ref()).map(|o| &o.text),
             "extension": session.and_then(|s| s.output.as_ref()).map(|o| o.extension),
             "error": session.and_then(|s| s.error.as_ref()),
@@ -1417,7 +1434,7 @@ impl Utilities {
                 })
                 .inner
                 .clicked();
-            if tool.id == "palette-generator" {
+            if tool.id == "palette-generator" && core::tool_scope::is_enabled("contrast-checker") {
                 open_contrast = ui
                     .add_enabled_ui(enabled, |ui| {
                         form_style::secondary_button(ui, "Open contrast checker", dark, mobile)
@@ -1542,6 +1559,10 @@ impl Utilities {
     }
 
     fn start_request(&mut self, ctx: &egui::Context, id: &'static str, mut request: RunRequest) {
+        if !core::tool_scope::is_enabled(id) {
+            self.notice = Some(RETIRED_TOOL_MESSAGE.into());
+            return;
+        }
         #[cfg(target_os = "macos")]
         if icon_tools::supports(id) {
             self.start_icon_request(ctx, id, request);
@@ -1713,13 +1734,13 @@ impl Utilities {
                 }
                 Ok(Some(Event::Saved)) => {
                     session.unsaved =
-                        core::find(id).is_some_and(|tool| session.has_input_work(tool));
+                        available_tool(id).is_some_and(|tool| session.has_input_work(tool));
                     session.note = Some("Result saved.".into());
                 }
                 Ok(Some(Event::Copied(complete))) => {
                     if complete {
                         session.unsaved =
-                            core::find(id).is_some_and(|tool| session.has_input_work(tool));
+                            available_tool(id).is_some_and(|tool| session.has_input_work(tool));
                     }
                     session.note = Some("Copied. Clipboard-history exclusion requested.".into());
                 }
@@ -1917,6 +1938,13 @@ impl Utilities {
     pub fn show(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, dark: bool, mobile: bool) {
         self.design_preview_visible = false;
         self.design_canvas = None;
+        if self
+            .selected
+            .is_some_and(|id| !core::tool_scope::is_enabled(id))
+        {
+            self.selected = None;
+            self.notice = Some(RETIRED_TOOL_MESSAGE.into());
+        }
         let colors = ui_kit::chrome(dark);
         if !egui::Popup::is_any_open(ui.ctx())
             && !ui.ctx().memory(|memory| memory.top_modal_layer().is_some())
@@ -2451,7 +2479,7 @@ impl Utilities {
         compact: bool,
     ) {
         let colors = ui_kit::chrome(dark);
-        let Some(tool) = self.selected.and_then(core::find) else {
+        let Some(tool) = self.selected.and_then(available_tool) else {
             ui.add_space(24.0);
             ui.heading("Choose a tool");
             ui.label("Format data, work with text or calculate a result. Search or browse the tools on the left.");
@@ -2463,7 +2491,7 @@ impl Utilities {
                 .color(colors.muted),
             );
             for id in self.preferences.recent.clone().iter().take(5) {
-                if let Some(tool) = core::find(id)
+                if let Some(tool) = available_tool(id)
                     && ui.button(tool.name).clicked()
                 {
                     let _ = self.select(tool.id);
@@ -2808,7 +2836,7 @@ impl Utilities {
                         });
                     }
                     ui.add_space(if reference::supports(tool.id) { 4.0 } else { 12.0 });
-                    if tool.id == "unicode-converter" {
+                    if tool.id == "unicode-converter" && core::tool_scope::is_enabled("unicode-inspector") {
                         open_scalar_inspector = form_style::secondary_button(ui, "Open Unicode scalar inspector", dark, mobile)
                             .on_hover_text("Inspect U+ code points. This tool's input and result, and any existing inspector work, are kept.")
                             .clicked();
@@ -3684,6 +3712,77 @@ fn android_export_bytes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn manual_rejections_are_hidden_and_cannot_replace_a_kept_draft() {
+        let mut state = Utilities::default();
+        state.select("json-formatter").unwrap();
+        state
+            .set_input(r#"{"retained":true}"#.into(), Parameters::new())
+            .unwrap();
+        let revision = state.sessions["json-formatter"].revision;
+        let retired: Vec<_> = core::tools()
+            .filter(|tool| !core::tool_scope::is_enabled(tool.id))
+            .collect();
+        assert_eq!(retired.len(), 220);
+        assert_eq!(available_tools().count(), 71);
+        assert_eq!(state.inspect()["tool_count"], 71);
+        for tool in retired {
+            assert_eq!(state.select(tool.id).unwrap_err(), RETIRED_TOOL_MESSAGE);
+            assert!(available_tool(tool.id).is_none());
+            assert!(
+                !state
+                    .filtered_tools()
+                    .iter()
+                    .any(|listed| listed.id == tool.id)
+            );
+        }
+        assert_eq!(state.selected, Some("json-formatter"));
+        assert_eq!(state.sessions.len(), 1);
+        assert_eq!(state.current_input(), r#"{"retained":true}"#);
+        assert_eq!(state.sessions["json-formatter"].revision, revision);
+    }
+
+    #[test]
+    fn five_explicitly_kept_utilities_remain_selectable() {
+        let mut state = Utilities::default();
+        for id in [
+            "json-formatter",
+            "http-client",
+            "folder-inspector",
+            "hex-viewer",
+            "add-days",
+        ] {
+            assert!(available_tools().any(|tool| tool.id == id), "{id}");
+            state.select(id).unwrap();
+            assert_eq!(state.selected, Some(id));
+        }
+    }
+
+    #[test]
+    fn restored_library_shortcuts_remove_manual_rejections() {
+        let mut state = Utilities::default();
+        state.restore_preferences(Preferences {
+            favorites: vec!["sort-lines".into(), "json-formatter".into()],
+            recent: vec!["sort-lines".into(), "add-days".into()],
+            ..Default::default()
+        });
+        assert_eq!(state.preferences.favorites, ["json-formatter"]);
+        assert_eq!(state.preferences.recent, ["add-days"]);
+    }
+
+    #[test]
+    fn stale_rejected_selection_cannot_start_a_worker() {
+        let mut state = Utilities::default();
+        let tool = core::find("sort-lines").unwrap();
+        assert!(!core::tool_scope::is_enabled(tool.id));
+        state.sessions.insert(tool.id, Utilities::new_session(tool));
+        state.selected = Some(tool.id);
+        assert!(state.set_input("b\na".into(), Parameters::new()).is_err());
+        state.start(&egui::Context::default());
+        assert!(state.job.is_none());
+        assert_eq!(state.notice.as_deref(), Some(RETIRED_TOOL_MESSAGE));
+    }
 
     #[test]
     fn markup_file_import_preserves_bytes_and_rejects_invalid_or_oversized_sources() {

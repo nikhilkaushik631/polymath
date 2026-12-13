@@ -1,0 +1,2241 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "scope": "Images and Media inventory IDs versus baseline development implementations, before manual removal. No build or new capability execution occurred in this source audit.",
+  "sourceCommit": "93965ccdb17d49e5a2c8a7c31d608a317e2c275d",
+  "decisionPolicy": "The77 existing routes identify reusable implementations. recommendedDecision fields are historical duplicate-work recommendations, not user decisions. Current entries follow the authoritative user snapshot.",
+  "counts": {
+    "existingImageRoutes": 41,
+    "existingMediaRoutes": 36,
+    "existingTotal": 77,
+    "alreadyInUtilitiesHandledSeparately": 5,
+    "partialOrMissingExcluded": 44
+  },
+  "evidenceScopes": {
+    "images-development-runtime": {
+      "paths": [
+        "docs/testing/image-tonal-validation.json",
+        "docs/testing/image-tonal-native-receipt.json"
+      ],
+      "basis": "All41 current registered presets occur in passed actual-app cases;181 cases total including independently decoded exports. Relevant source files match recorded validation hashes. Shared ui_kit later changed, so historical visual receipts are not claimed to prove every current chrome pixel."
+    },
+    "media-development-runtime": {
+      "paths": [
+        "docs/testing/gif-tools-validation.json",
+        "docs/MEDIA_TOOLS.md"
+      ],
+      "basis": "36 registered Media routes and36 authenticated host workflows passed on the recorded candidate;417 independent component/output cases and scoped GPU review recorded. All24 media source/test files in its evidence hash map still match."
+    }
+  },
+  "existing": [
+    {
+      "id": "audio-converter",
+      "name": "Audio to WAV Converter",
+      "category": "media",
+      "appName": "Convert audio",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Convert audio",
+      "existingBehavior": "Choose the sample rate and WAV precision for a new copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Convert audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 162,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-fade",
+      "name": "Audio Fade In / Out",
+      "category": "media",
+      "appName": "Fade audio",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Fade audio",
+      "existingBehavior": "Shape a smooth beginning and ending for a new audio copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Fade audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 130,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-inspector",
+      "name": "Audio Inspector",
+      "category": "media",
+      "appName": "Inspect audio",
+      "route": "Video \u2192 Media tools \u2192 Inspect \u2192 Inspect audio",
+      "existingBehavior": "Read audio properties and measured signal levels.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Inspect \u2192 Inspect audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 146,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-joiner",
+      "name": "Audio Joiner",
+      "category": "media",
+      "appName": "Join audio",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Join audio",
+      "existingBehavior": "Arrange clips in order and export one audio file.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Join audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 106,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-pitch",
+      "name": "Pitch Shifter",
+      "category": "media",
+      "appName": "Shift audio pitch",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Shift audio pitch",
+      "existingBehavior": "Raise or lower pitch while keeping the duration.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Shift audio pitch instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 186,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-spectrogram",
+      "name": "Audio Spectrogram",
+      "category": "media",
+      "appName": "View audio spectrogram",
+      "route": "Video \u2192 Media tools \u2192 Inspect \u2192 View audio spectrogram",
+      "existingBehavior": "See frequency energy over time and save a labeled image.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Inspect \u2192 View audio spectrogram instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/analysis.rs"
+      ],
+      "registryLine": 290,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-speed",
+      "name": "Change Audio Speed",
+      "category": "media",
+      "appName": "Change audio speed",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Change audio speed",
+      "existingBehavior": "Change duration and pitch together, like changing tape speed.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Change audio speed instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 170,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-tempo",
+      "name": "Change Tempo (Keep Pitch)",
+      "category": "media",
+      "appName": "Change audio tempo",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Change audio tempo",
+      "existingBehavior": "Change duration while keeping the original pitch.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Change audio tempo instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 178,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-trimmer",
+      "name": "Audio Trimmer",
+      "category": "media",
+      "appName": "Trim audio",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Trim audio",
+      "existingBehavior": "Keep the part you need, with optional fades.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Trim audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 98,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-volume",
+      "name": "Change Audio Volume",
+      "category": "media",
+      "appName": "Adjust audio volume",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Adjust audio volume",
+      "existingBehavior": "Reduce or amplify a soundtrack in a new copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Adjust audio volume instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 114,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "audio-waveform",
+      "name": "Waveform Viewer",
+      "category": "media",
+      "appName": "View audio waveform",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 View audio waveform",
+      "existingBehavior": "Inspect the sound envelope and save its waveform image.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 View audio waveform instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 154,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "avif-to-jpg",
+      "name": "AVIF to JPG",
+      "category": "images",
+      "appName": "AVIF to JPEG",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 AVIF to JPEG",
+      "existingBehavior": "Decode AVIF and export an 8-bit JPEG copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 AVIF to JPEG instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 196,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "avif-to-png",
+      "name": "AVIF to PNG",
+      "category": "images",
+      "appName": "AVIF to PNG",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 AVIF to PNG",
+      "existingBehavior": "Decode AVIF and export an 8-bit PNG copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 AVIF to PNG instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 206,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "batch-convert",
+      "name": "Batch Converter",
+      "category": "images",
+      "appName": "Batch convert",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 Batch convert",
+      "existingBehavior": "Convert an ordered queue into copies or a ZIP archive.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 Batch convert instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 116,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "batch-crop",
+      "name": "Batch Crop to Ratio",
+      "category": "images",
+      "appName": "Batch crop",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Batch crop",
+      "existingBehavior": "Crop each image to a centered aspect ratio.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Batch crop instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 246,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "batch-resize",
+      "name": "Batch Resize",
+      "category": "images",
+      "appName": "Batch resize",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Batch resize",
+      "existingBehavior": "Apply one resize rule to every queued image.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Batch resize instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 226,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "batch-rotate",
+      "name": "Batch Rotate",
+      "category": "images",
+      "appName": "Batch rotate",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Batch rotate",
+      "existingBehavior": "Rotate the queued images without modifying sources.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Batch rotate instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 266,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "binaural-beats",
+      "name": "Binaural Beats",
+      "category": "media",
+      "appName": "Generate stereo beats",
+      "route": "Video \u2192 Media tools \u2192 Generate \u2192 Generate stereo beats",
+      "existingBehavior": "Set separate left and right tones with a frequency offset.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Generate \u2192 Generate stereo beats instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/generate.rs"
+      ],
+      "registryLine": 306,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "blur-image",
+      "name": "Blur Image",
+      "category": "images",
+      "appName": "Blur image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Blur image",
+      "existingBehavior": "Soften the whole image with an adjustable Gaussian blur.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Blur image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/spatial.rs"
+      ],
+      "registryLine": 376,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "bmp-to-png",
+      "name": "BMP to PNG",
+      "category": "images",
+      "appName": "BMP to PNG",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 BMP to PNG",
+      "existingBehavior": "Convert a BMP image into PNG.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 BMP to PNG instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 186,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "colorize-image",
+      "name": "Colorize Image",
+      "category": "images",
+      "appName": "Colorize image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Colorize image",
+      "existingBehavior": "Map light and dark detail from black to a chosen tint.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Colorize image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 446,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "dtmf-generator",
+      "name": "DTMF Tone Generator",
+      "category": "media",
+      "appName": "Generate keypad tones",
+      "route": "Video \u2192 Media tools \u2192 Generate \u2192 Generate keypad tones",
+      "existingBehavior": "Turn a keypad sequence into a WAV recording.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Generate \u2192 Generate keypad tones instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/generate.rs"
+      ],
+      "registryLine": 314,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "duotone-generator",
+      "name": "Duotone Effect",
+      "category": "images",
+      "appName": "Duotone",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Duotone",
+      "existingBehavior": "Map shadows and highlights to two chosen colors.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Duotone instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 436,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "edge-detection",
+      "name": "Edge Detection",
+      "category": "images",
+      "appName": "Edge detection",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Edge detection",
+      "existingBehavior": "Trace brightness changes as light outlines on a dark background.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Edge detection instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/spatial.rs"
+      ],
+      "registryLine": 386,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "emboss-image",
+      "name": "Emboss Effect",
+      "category": "images",
+      "appName": "Emboss image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Emboss image",
+      "existingBehavior": "Create a raised-relief effect with neutral-gray shading.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Emboss image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/spatial.rs"
+      ],
+      "registryLine": 396,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "extract-audio",
+      "name": "Extract Audio from Video",
+      "category": "media",
+      "appName": "Extract audio",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Extract audio",
+      "existingBehavior": "Save a chosen soundtrack as WAV or M4A.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Extract audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 90,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "film-grain",
+      "name": "Film Grain",
+      "category": "images",
+      "appName": "Film grain",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Film grain",
+      "existingBehavior": "Add repeatable monochrome grain with adjustable intensity.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Film grain instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 486,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "frequency-sweep",
+      "name": "Frequency Sweep",
+      "category": "media",
+      "appName": "Generate a frequency sweep",
+      "route": "Video \u2192 Media tools \u2192 Generate \u2192 Generate a frequency sweep",
+      "existingBehavior": "Move smoothly between two frequencies.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Generate \u2192 Generate a frequency sweep instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/generate.rs"
+      ],
+      "registryLine": 322,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "gamma-correction",
+      "name": "Gamma Correction",
+      "category": "images",
+      "appName": "Gamma correction",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Gamma correction",
+      "existingBehavior": "Adjust midtone brightness without moving black and white endpoints.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Gamma correction instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 456,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "gif-frames",
+      "name": "GIF Frame Extractor",
+      "category": "media",
+      "appName": "Extract GIF frames",
+      "route": "Video \u2192 Media tools \u2192 Animation \u2192 Extract GIF frames",
+      "existingBehavior": "Inspect animation timing and save full frames as PNG or ZIP.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Animation \u2192 Extract GIF frames instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_animation.rs",
+        "src/media_tools_core/animation.rs"
+      ],
+      "registryLine": 338,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "gif-maker-media",
+      "name": "Images to GIF",
+      "category": "media",
+      "appName": "Create an animated GIF",
+      "route": "Video \u2192 Media tools \u2192 Animation \u2192 Create an animated GIF",
+      "existingBehavior": "Arrange still images into a timed animation.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Animation \u2192 Create an animated GIF instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_animation.rs",
+        "src/media_tools_core/animation.rs"
+      ],
+      "registryLine": 346,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "grayscale-image",
+      "name": "Grayscale Image",
+      "category": "images",
+      "appName": "Grayscale image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Grayscale image",
+      "existingBehavior": "Turn color into weighted grayscale while keeping transparency.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Grayscale image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/effects.rs"
+      ],
+      "registryLine": 326,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "halftone-generator",
+      "name": "Halftone Generator",
+      "category": "images",
+      "appName": "Halftone",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Halftone",
+      "existingBehavior": "Recreate tone with a grid of black dots.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Halftone instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 506,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "hue-shift",
+      "name": "Hue Shift",
+      "category": "images",
+      "appName": "Hue shift",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Hue shift",
+      "existingBehavior": "Rotate colors around the hue wheel.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Hue shift instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 466,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-convert",
+      "name": "Image Converter",
+      "category": "images",
+      "appName": "Convert image",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 Convert image",
+      "existingBehavior": "Convert local images into PNG, JPEG, WebP or AVIF copies.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 Convert image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 106,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-crop",
+      "name": "Image Cropper",
+      "category": "images",
+      "appName": "Crop image",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Crop image",
+      "existingBehavior": "Choose an exact pixel rectangle after orientation.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Crop image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 236,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-dimensions",
+      "name": "Image Dimensions",
+      "category": "images",
+      "appName": "Image dimensions",
+      "route": "Images \u2192 Image tools \u2192 Inspect & privacy \u2192 Image dimensions",
+      "existingBehavior": "Read source and orientation-adjusted pixel dimensions.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Inspect & privacy \u2192 Image dimensions instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 306,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-flip",
+      "name": "Image Flipper",
+      "category": "images",
+      "appName": "Flip image",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Flip image",
+      "existingBehavior": "Mirror pixels horizontally or vertically.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Flip image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 276,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-metadata",
+      "name": "Image Metadata",
+      "category": "images",
+      "appName": "Image metadata",
+      "route": "Images \u2192 Image tools \u2192 Inspect & privacy \u2192 Image metadata",
+      "existingBehavior": "Inspect dimensions, format and metadata block sizes.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Inspect & privacy \u2192 Image metadata instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 296,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-resize",
+      "name": "Image Resizer",
+      "category": "images",
+      "appName": "Resize image",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Resize image",
+      "existingBehavior": "Fit within a box or set exact pixel dimensions.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Resize image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 216,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-rotate",
+      "name": "Image Rotator",
+      "category": "images",
+      "appName": "Rotate image",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Rotate image",
+      "existingBehavior": "Rotate a copy by 90, 180 or 270 degrees.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Rotate image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 256,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "image-watermark",
+      "name": "Image Watermark",
+      "category": "images",
+      "appName": "Text watermark",
+      "route": "Images \u2192 Image tools \u2192 Transform \u2192 Text watermark",
+      "existingBehavior": "Add a positioned text mark to an image copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Transform \u2192 Text watermark instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/watermark.rs"
+      ],
+      "registryLine": 286,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "invert-image",
+      "name": "Invert Colors",
+      "category": "images",
+      "appName": "Invert image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Invert image",
+      "existingBehavior": "Create a color negative while keeping transparency.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Invert image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/effects.rs"
+      ],
+      "registryLine": 336,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "jpg-to-png",
+      "name": "JPG to PNG",
+      "category": "images",
+      "appName": "JPEG to PNG",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 JPEG to PNG",
+      "existingBehavior": "Re-encode a JPEG as a PNG image.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 JPEG to PNG instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 126,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "jpg-to-webp",
+      "name": "JPG to WebP",
+      "category": "images",
+      "appName": "JPEG to WebP",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 JPEG to WebP",
+      "existingBehavior": "Re-encode a JPEG as a WebP image.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 JPEG to WebP instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 136,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "metronome",
+      "name": "Metronome",
+      "category": "media",
+      "appName": "Generate a metronome",
+      "route": "Video \u2192 Media tools \u2192 Generate \u2192 Generate a metronome",
+      "existingBehavior": "Create an accented beat with a selected tempo and meter.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Generate \u2192 Generate a metronome instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/generate.rs"
+      ],
+      "registryLine": 330,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "mute-video",
+      "name": "Remove Audio from Video",
+      "category": "media",
+      "appName": "Remove video audio",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Remove video audio",
+      "existingBehavior": "Save the video with every audio track removed.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Remove video audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 82,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "noise-generator",
+      "name": "White / Pink / Brown Noise",
+      "category": "media",
+      "appName": "Generate noise",
+      "route": "Video \u2192 Media tools \u2192 Generate \u2192 Generate noise",
+      "existingBehavior": "Create repeatable white, pink or brown noise as a WAV file.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Generate \u2192 Generate noise instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/generate.rs"
+      ],
+      "registryLine": 274,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "normalize-audio",
+      "name": "Normalize Audio",
+      "category": "media",
+      "appName": "Normalize audio",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Normalize audio",
+      "existingBehavior": "Set a shared peak level while preserving channel balance.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Normalize audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/analysis.rs"
+      ],
+      "registryLine": 282,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "photo-to-sketch",
+      "name": "Photo to Pencil Sketch",
+      "category": "images",
+      "appName": "Pencil sketch",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Pencil sketch",
+      "existingBehavior": "Turn brightness edges into dark lines on a light background.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Pencil sketch instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 496,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "pixel-art-maker",
+      "name": "Pixelate Image",
+      "category": "images",
+      "appName": "Pixelate image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Pixelate image",
+      "existingBehavior": "Make square color blocks across the whole image.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Pixelate image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/spatial.rs"
+      ],
+      "registryLine": 406,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "png-to-jpg",
+      "name": "PNG to JPG",
+      "category": "images",
+      "appName": "PNG to JPEG",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 PNG to JPEG",
+      "existingBehavior": "Flatten transparency onto your chosen background.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 PNG to JPEG instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 146,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "png-to-webp",
+      "name": "PNG to WebP",
+      "category": "images",
+      "appName": "PNG to WebP",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 PNG to WebP",
+      "existingBehavior": "Keep transparent pixels when converting PNG.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 PNG to WebP instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 156,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "posterize-image",
+      "name": "Posterize Image",
+      "category": "images",
+      "appName": "Posterize image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Posterize image",
+      "existingBehavior": "Reduce each color channel to evenly spaced levels.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Posterize image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/effects.rs"
+      ],
+      "registryLine": 356,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "remove-metadata",
+      "name": "Remove Metadata",
+      "category": "images",
+      "appName": "Remove metadata",
+      "route": "Images \u2192 Image tools \u2192 Inspect & privacy \u2192 Remove metadata",
+      "existingBehavior": "Re-encode without EXIF, XMP or ICC metadata.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Inspect & privacy \u2192 Remove metadata instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 316,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "remove-silence",
+      "name": "Remove Silence",
+      "category": "media",
+      "appName": "Remove silence",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Remove silence",
+      "existingBehavior": "Shorten quiet gaps while keeping padding around the sound.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Remove silence instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/finish.rs"
+      ],
+      "registryLine": 266,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "reverse-audio",
+      "name": "Reverse Audio",
+      "category": "media",
+      "appName": "Reverse audio",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Reverse audio",
+      "existingBehavior": "Play a whole audio track backwards and save a WAV copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Reverse audio instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/finish.rs"
+      ],
+      "registryLine": 258,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "sepia-filter",
+      "name": "Sepia Filter",
+      "category": "images",
+      "appName": "Sepia filter",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Sepia filter",
+      "existingBehavior": "Give the image warm brown tones.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Sepia filter instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 426,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "sharpen-image",
+      "name": "Sharpen Image",
+      "category": "images",
+      "appName": "Sharpen image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Sharpen image",
+      "existingBehavior": "Increase edge contrast with adjustable strength.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Sharpen image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/spatial.rs"
+      ],
+      "registryLine": 416,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "solarize-image",
+      "name": "Solarize",
+      "category": "images",
+      "appName": "Solarize image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Solarize image",
+      "existingBehavior": "Invert color channels at or above a chosen cutoff.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Solarize image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/effects.rs"
+      ],
+      "registryLine": 366,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "stereo-to-mono",
+      "name": "Stereo \u2194 Mono",
+      "category": "media",
+      "appName": "Convert audio channels",
+      "route": "Video \u2192 Media tools \u2192 Audio \u2192 Convert audio channels",
+      "existingBehavior": "Mix to mono, duplicate, swap, or isolate a stereo channel.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Audio \u2192 Convert audio channels instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 138,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "threshold-image",
+      "name": "Black & White Threshold",
+      "category": "images",
+      "appName": "Threshold image",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Threshold image",
+      "existingBehavior": "Split image brightness into black and white at a chosen cutoff.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Threshold image instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/effects.rs"
+      ],
+      "registryLine": 346,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "tone-generator",
+      "name": "Tone Generator",
+      "category": "media",
+      "appName": "Generate a tone",
+      "route": "Video \u2192 Media tools \u2192 Generate \u2192 Generate a tone",
+      "existingBehavior": "Choose a frequency and waveform for a new sound.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Generate \u2192 Generate a tone instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_core/generate.rs"
+      ],
+      "registryLine": 298,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-compress",
+      "name": "Compress Video",
+      "category": "media",
+      "appName": "Compress video",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Compress video",
+      "existingBehavior": "Balance dimensions and quality for a smaller copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Compress video instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 234,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-converter",
+      "name": "Video Converter (WebM / MP4)",
+      "category": "media",
+      "appName": "Convert video",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Convert video",
+      "existingBehavior": "Save a compatible MP4 or WebM copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Convert video instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 226,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-crop",
+      "name": "Crop Video",
+      "category": "media",
+      "appName": "Crop video",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Crop video",
+      "existingBehavior": "Choose an aspect ratio and position the visible area.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Crop video instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 202,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-frames",
+      "name": "Video Frame Extractor",
+      "category": "media",
+      "appName": "Extract video frames",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Extract video frames",
+      "existingBehavior": "Save one frame or a collection of evenly spaced stills.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Extract video frames instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 242,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-inspector",
+      "name": "Video Metadata",
+      "category": "media",
+      "appName": "Inspect media",
+      "route": "Video \u2192 Media tools \u2192 Inspect \u2192 Inspect media",
+      "existingBehavior": "Read duration, tracks, codecs and display dimensions.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Inspect \u2192 Inspect media instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 122,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-resize",
+      "name": "Resize Video",
+      "category": "media",
+      "appName": "Resize video",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Resize video",
+      "existingBehavior": "Scale a video down while keeping its proportions.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Resize video instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 194,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-rotate",
+      "name": "Rotate / Flip Video",
+      "category": "media",
+      "appName": "Rotate video",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Rotate video",
+      "existingBehavior": "Turn or mirror a video in a new copy.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Rotate video instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 210,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-speed",
+      "name": "Change Video Speed",
+      "category": "media",
+      "appName": "Change video speed",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Change video speed",
+      "existingBehavior": "Change playback speed while preserving audio pitch.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Change video speed instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 218,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-thumbnails",
+      "name": "Video Thumbnails",
+      "category": "media",
+      "appName": "Make a thumbnail sheet",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Make a thumbnail sheet",
+      "existingBehavior": "Create a contact sheet to scan a video at a glance.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Make a thumbnail sheet instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "registryLine": 250,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-to-gif",
+      "name": "Video to GIF",
+      "category": "media",
+      "appName": "Video to GIF",
+      "route": "Video \u2192 Media tools \u2192 Animation \u2192 Video to GIF",
+      "existingBehavior": "Turn a short video interval into a looping animation.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Animation \u2192 Video to GIF instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_animation.rs",
+        "src/media_tools_core/animation.rs"
+      ],
+      "registryLine": 354,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "video-trim",
+      "name": "Trim Video",
+      "category": "media",
+      "appName": "Trim video",
+      "route": "Video \u2192 Media tools \u2192 Video \u2192 Trim video",
+      "existingBehavior": "Keep a precise time range in a new MP4.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Video \u2192 Media tools \u2192 Video \u2192 Trim video instead of building another tool.",
+      "sourcePaths": [
+        "src/media_tools.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_core/process.rs"
+      ],
+      "registryLine": 74,
+      "evidenceScope": "media-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate; external local FFmpeg/FFprobe must be available for relevant audio/video paths.",
+        "Whole-library36 authenticated host workflows passed; no claim of physical input/listening or final installer acceptance.",
+        "Bounded durations/files/outputs are intentional. GIF inputs/outputs use the documented still/frame/animation workflows; Reader currently shows GIFs as still images."
+      ]
+    },
+    {
+      "id": "vignette-effect",
+      "name": "Vignette",
+      "category": "images",
+      "appName": "Vignette",
+      "route": "Images \u2192 Image tools \u2192 Effects \u2192 Vignette",
+      "existingBehavior": "Darken the edges around a clear center.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Effects \u2192 Vignette instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/tonal.rs"
+      ],
+      "registryLine": 476,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "webp-to-jpg",
+      "name": "WebP to JPG",
+      "category": "images",
+      "appName": "WebP to JPEG",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 WebP to JPEG",
+      "existingBehavior": "Flatten transparency onto your chosen background.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 WebP to JPEG instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 166,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "webp-to-png",
+      "name": "WebP to PNG",
+      "category": "images",
+      "appName": "WebP to PNG",
+      "route": "Images \u2192 Image tools \u2192 Convert \u2192 WebP to PNG",
+      "existingBehavior": "Convert WebP to a transparency-capable PNG.",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in Polymath. Reuse Images \u2192 Image tools \u2192 Convert \u2192 WebP to PNG instead of building another tool.",
+      "sourcePaths": [
+        "src/image_tools.rs",
+        "src/image_tools_core.rs"
+      ],
+      "registryLine": 176,
+      "evidenceScope": "images-development-runtime",
+      "knownGaps": [
+        "Mac development source/candidate, not a new delivered DMG or APK.",
+        "32 MiB input,16 MP general raster limit; AVIF4 MP and its separate decoder budget.",
+        "Static8-bit sRGB output; orientation baked and EXIF/XMP/ICC removed; no GIF/SVG input in these presets.",
+        "Text watermark supports bundled-font ASCII only. Native file-picker/all-option/reference-parity acceptance is not claimed."
+      ]
+    }
+  ],
+  "delegatedToUtilities": [
+    "app-icon-generator",
+    "favicon-generator",
+    "image-to-ico",
+    "placeholder-image",
+    "text-favicon"
+  ],
+  "excluded": [
+    {
+      "id": "add-caption",
+      "name": "Add Caption to Image",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "add-text-to-image",
+      "name": "Add Text to Image",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "batch-compress",
+      "name": "Batch Compressor",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Existing Compress accepts an image queue. Dedicated live quality-preview/one-click WebP semantics are unverified; reuse Compress for ordinary batch compression.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "browser-mockup",
+      "name": "Browser Mockup",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "circle-crop",
+      "name": "Circle Crop",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "color-extractor",
+      "name": "Color Extractor",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "contact-sheet",
+      "name": "Contact Sheet",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "gif-maker",
+      "name": "GIF Maker",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Possible alias of the implemented gif-maker-media workflow. Basic still-images-to-GIF behavior is present, but exact equivalence between the two reference IDs was not established. Reuse existing workflow if the user only needs that behavior; do not automatically build a duplicate.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "gif-to-png",
+      "name": "GIF to PNG",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Existing Media GIF Frame Extractor can save a selected composited frame as PNG or all frames as ZIP. This likely covers the ordinary need, but this exact inventory route has not been mapped/verified. Review before any new implementation.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "green-screen-remover",
+      "name": "Green Screen Remover",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-border",
+      "name": "Add Border & Frame",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-color-blindness",
+      "name": "Color Blindness Check (Image)",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-combine",
+      "name": "Image Combiner",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-compare",
+      "name": "Image Compare",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-compress",
+      "name": "Image Compressor",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Existing Compress handles images, but it may resize and publishes only smaller outputs. Dedicated quality-preview/one-click WebP equivalence is not established; reuse Compress for ordinary compression.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-effects",
+      "name": "Image Effects",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Existing Images effects group already supplies19 whole-image effects. Do not build another generic effects workspace without a concrete kept missing operation; exact reference bundle parity is not established.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-filters",
+      "name": "Image Filters",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Existing image effects and photo-editor adjustments cover ordinary filtering. Exact named preset semantics are unverified; reuse existing workflows unless a kept requirement identifies a gap.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-optimizer",
+      "name": "Image Optimizer",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-palette",
+      "name": "Palette from Image",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-pixelate",
+      "name": "Pixelate",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Existing pixel-art-maker applies whole-image pixelation. This name may mean local privacy redaction; selection/privacy-safe flattening is not established. Do not confuse it with the implemented whole-image route.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-redact",
+      "name": "Blur & Redact",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-split",
+      "name": "Image Splitter",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-to-ascii",
+      "name": "Image to ASCII Art",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-to-base64",
+      "name": "Image to Base64",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-transform",
+      "name": "Rotate, Flip & Crop (Batch)",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "image-viewer",
+      "name": "Image Viewer",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Reader already opens images with fit/zoom/pan/fullscreen. The core viewing need is built; reference-specific sequential keyboard browsing was not verified. Avoid another viewer unless a kept missing behavior is identified.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "laptop-mockup",
+      "name": "Laptop Mockup",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "macos-window-frame",
+      "name": "macOS Window Frame",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "meme-generator",
+      "name": "Meme Generator",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "phone-mockup",
+      "name": "Phone Mockup",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "photo-editor",
+      "name": "Photo Editor",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "The existing non-destructive Images editor supports crop/develop/local adjustments. Freely layered composition and generic annotations are not established. Avoid another photo editor without a specific kept missing feature.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "remove-background",
+      "name": "Remove Solid Background",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "remove-white-background",
+      "name": "Remove White Background",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "rounded-corners",
+      "name": "Rounded Corners",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "screen-recorder",
+      "name": "Screen Recorder",
+      "category": "media",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "screenshot-stitch-horizontal",
+      "name": "Stitch Images (Side by Side)",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "screenshot-stitch-vertical",
+      "name": "Stitch Screenshots (Vertical)",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "screenshot-studio",
+      "name": "Screenshot Studio",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "signature-extractor",
+      "name": "Signature Extractor",
+      "category": "images",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "sprite-sheet-generator",
+      "name": "Sprite Sheet Generator",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "voice-recorder",
+      "name": "Voice Recorder",
+      "category": "media",
+      "status": "partial-or-alias-review",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "Some existing engine primitives are mapped, but a verified dedicated workflow is not established. Review the kept need and reuse those primitives rather than assume a new tool is necessary.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "webcam-photo",
+      "name": "Webcam Photo",
+      "category": "media",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "webcam-recorder",
+      "name": "Webcam Recorder",
+      "category": "media",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    },
+    {
+      "id": "windows-window-frame",
+      "name": "Windows Window Frame",
+      "category": "images",
+      "status": "not-found-in-scoped-audit",
+      "recommendedDecision": "leave-user-choice",
+      "reason": "No dedicated implemented route found in this scoped Images/Media source audit. This is not a recommendation to implement it; only a user-kept, useful gap should proceed.",
+      "ledgerEvidence": "docs/TOOLS_PROGRESS.md"
+    }
+  ],
+  "sourceSha256": {
+    "src/image_tools.rs": "0cac2df61fc2861ae577467fe6fb9d4568fd27cdc4e6991af0b50384238ac7e7",
+    "src/image_tools_core.rs": "f4f69795aca51c9728b19965d80eba08083e504b184d07c9d34a8fd1e695e8e1",
+    "src/image_tools_core/effects.rs": "0f5b10f7165e9bddb25dc855de419038cc9e1f900843ea4ab8fb28fd1ac5cd6a",
+    "src/image_tools_core/spatial.rs": "7c81d0932570b6f5d8df118f48cd2e735f7a25054b6d6f928eac4f58df08b6b8",
+    "src/image_tools_core/tonal.rs": "0490d9df49551240a395943af9a8ac379078574586975d29e7dbce303100064c",
+    "src/image_tools_core/watermark.rs": "4da16f8ca10c19a19907d391213f012946a4a1361a87be08ed4531f57b4950b5",
+    "src/media_tools.rs": "fd247b8bf1ceaa467e4b173d333159d226b67b247cfce05ff7890f6a5ac6a11d",
+    "src/media_tools_animation.rs": "92eb9ca89f02eef1015c56cf3e5e8c2d247245998b5289e6aea7397aa525cf6e",
+    "src/media_tools_audio_lab.rs": "e5c74397c4a1a719c41a381335033ac0882a88343cd4d1167ffd9e57b82a17ab",
+    "src/media_tools_core.rs": "d743890bc1783897c1030af71e332f72e0b504ca5c385552481a5c4b68a0e7cf",
+    "src/media_tools_core/analysis.rs": "fb976ff1b6b6c3db45636234128bff27cd51b10aa91c99a8a048324062835437",
+    "src/media_tools_core/animation.rs": "1116b4d79ebe8fbc34d637759813848610f7251b5047d40a7b4e56271da7fa2d",
+    "src/media_tools_core/finish.rs": "4669755540040d8b0fbcace9548974390c14c9c7b3e8afab3f22c2442598d987",
+    "src/media_tools_core/generate.rs": "9b3b6ad644e4521d6399128b63aceadfaefc3c1723478c719d866fa3b35b70d7",
+    "src/media_tools_core/process.rs": "d527517467619267f923cc9c4f38062ad32b29dddaa2ac2343762213b6cfbf30",
+    "src/media_tools_core/video.rs": "543bf752b1048f06dbec11d61401ff9cb3d54d2bb34fcc6d75ecca4e0f915dd3",
+    "src/media_tools_video.rs": "582b7b0eaffdf8392948a9445b4843b0421e1cac34d3ec26592305259af6cff6"
+  },
+  "validationHashComparisons": [
+    {
+      "family": "images",
+      "matchingSourceFiles": [
+        "src/image_tools.rs",
+        "src/image_tools_config.rs",
+        "src/image_tools_presentation.rs",
+        "src/image_tools_export.rs",
+        "src/image_tools_tests.rs",
+        "src/image_tools_core.rs",
+        "src/image_tools_core/effects.rs",
+        "src/image_tools_core/spatial.rs",
+        "src/image_tools_core/tests.rs",
+        "src/image_tools_core/spatial_tests.rs",
+        "src/image_tools_core/watermark.rs",
+        "src/image_tools_core/tonal.rs",
+        "src/image_tools_core/tonal_tests.rs"
+      ],
+      "changedSourceFiles": []
+    },
+    {
+      "family": "media",
+      "matchingSourceFiles": [
+        "src/media_tools.rs",
+        "src/media_tools_animation.rs",
+        "src/media_tools_animation_tests.rs",
+        "src/media_tools_audio_finish_tests.rs",
+        "src/media_tools_audio_lab.rs",
+        "src/media_tools_audio_lab_tests.rs",
+        "src/media_tools_config.rs",
+        "src/media_tools_core.rs",
+        "src/media_tools_host.rs",
+        "src/media_tools_playback.rs",
+        "src/media_tools_presentation.rs",
+        "src/media_tools_tests.rs",
+        "src/media_tools_video.rs",
+        "src/media_tools_core/analysis.rs",
+        "src/media_tools_core/animation.rs",
+        "src/media_tools_core/animation_gif.rs",
+        "src/media_tools_core/animation_images.rs",
+        "src/media_tools_core/animation_video.rs",
+        "src/media_tools_core/finish.rs",
+        "src/media_tools_core/generate.rs",
+        "src/media_tools_core/noise.rs",
+        "src/media_tools_core/process.rs",
+        "src/media_tools_core/tests.rs",
+        "src/media_tools_core/video.rs"
+      ],
+      "changedSourceFiles": []
+    }
+  ],
+  "auditContext": "Pre-application reuse audit, retained for implementation mappings only. Recommendations do not override docs/tool-scope/user-choices.json. Manual Reject choices now remove dedicated entries; shared engines and existing documents remain available."
+}

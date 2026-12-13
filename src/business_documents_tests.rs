@@ -228,7 +228,10 @@ fn business_component_pdf_preview_navigates_pages_and_scrolls_at_fit_width() {
 fn business_component_document_library_cards_are_actionable_and_preserve_drafts() {
     for (width, dark) in [(1100.0, false), (420.0, true)] {
         let mut harness = fixture(width, 780.0, dark, None);
-        for kind in DocumentKind::ALL {
+        for kind in DocumentKind::ALL
+            .into_iter()
+            .filter(|kind| polymath_local_tools::tool_scope::is_enabled(kind.id()))
+        {
             click(&mut harness, kind.title());
             assert_eq!(harness.state().documents.selected, Some(kind));
             click(&mut harness, "Document types");
@@ -341,7 +344,10 @@ fn business_component_footer_paint_is_clear_and_actions_fully_visible() {
 
 #[test]
 fn business_component_search_finds_specific_document_jobs() {
-    for kind in DocumentKind::ALL {
+    for kind in DocumentKind::ALL
+        .into_iter()
+        .filter(|kind| polymath_local_tools::tool_scope::is_enabled(kind.id()))
+    {
         assert!(BusinessDocuments::search_matches(kind.id()).contains(&kind));
         assert!(BusinessDocuments::search_matches(kind.title()).contains(&kind));
     }
@@ -351,9 +357,32 @@ fn business_component_search_finds_specific_document_jobs() {
     );
     assert_eq!(
         BusinessDocuments::search_matches("PAYMENT RECEIPT"),
-        vec![DocumentKind::Receipt]
+        Vec::<DocumentKind>::new()
     );
-    assert_eq!(BusinessDocuments::search_matches(" \t ").len(), 10);
+    assert_eq!(BusinessDocuments::search_matches(" \t ").len(), 1);
+}
+
+#[test]
+fn rejected_business_tools_cannot_create_drafts_or_replace_current_work() {
+    let mut state = BusinessDocuments::default();
+    state.install(invoice());
+    state.drafts[0].dirty = true;
+    let before = state.drafts[0].draft.clone();
+    for kind in DocumentKind::ALL
+        .into_iter()
+        .filter(|kind| !polymath_local_tools::tool_scope::is_enabled(kind.id()))
+    {
+        assert!(BusinessDocuments::search_matches(kind.id()).is_empty());
+        state.select(kind);
+        assert_eq!(state.selected, Some(DocumentKind::Invoice));
+        assert_eq!(state.drafts.len(), 1);
+        assert_eq!(state.drafts[0].draft, before);
+        assert!(state.drafts[0].dirty);
+        assert_eq!(
+            state.error.as_deref(),
+            Some("This tool was removed by your tool selection.")
+        );
+    }
 }
 
 #[test]
@@ -364,8 +393,11 @@ fn business_component_switching_preserves_draft_review_and_undo() {
     state.drafts[0].dirty = true;
     state.drafts[0].undo = Some(draft.clone());
     state.drafts[0].review = Some(draft.validate());
-    for kind in DocumentKind::ALL {
-        state.select(kind);
+    for kind in DocumentKind::ALL
+        .into_iter()
+        .filter(|kind| *kind != DocumentKind::Invoice)
+    {
+        state.install(Draft::new(kind));
     }
     state.select(DocumentKind::Invoice);
     let session = state
@@ -514,7 +546,12 @@ fn business_component_field_history_and_cursor_stay_with_each_document_kind() {
     )
     .unwrap();
 
-    harness.state_mut().documents.select(DocumentKind::Quote);
+    // Existing saved documents retain their editor and undo isolation even
+    // when their creation tool has been removed from the catalogue.
+    harness
+        .state_mut()
+        .documents
+        .install(Draft::new(DocumentKind::Quote));
     harness.run_steps(4);
     let quote_id = harness
         .get_by_role_and_label(Role::TextInput, "Number / reference")
@@ -705,7 +742,8 @@ fn business_component_all_document_types_have_bounded_fields_and_actions() {
     for (width, height, dark) in [(1100.0, 780.0, false), (420.0, 760.0, true)] {
         let mut harness = fixture(width, height, dark, None);
         for kind in DocumentKind::ALL {
-            harness.state_mut().documents.select(kind);
+            // Existing document files remain editable for every stored kind.
+            harness.state_mut().documents.install(Draft::new(kind));
             harness.run_steps(4);
             for label in ["Number / reference", "Issue date · YYYY-MM-DD"] {
                 visible(&mut harness, Role::TextInput, label);

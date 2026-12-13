@@ -173,6 +173,9 @@ pub struct PdfTool {
 impl PdfTool {
     /// Informational gate only. Reader remains responsible for permission/read-only checks.
     pub fn disabled_reason(&self, has_active_pdf: bool) -> Option<&'static str> {
+        if !polymath_local_tools::tool_scope::is_enabled(self.id) {
+            return Some("This tool was removed by your tool selection.");
+        }
         if let PdfToolRoute::NeedsImplementation(gap) = self.route {
             return Some(gap.guidance());
         }
@@ -200,6 +203,12 @@ impl PdfTool {
             .split_whitespace()
             .all(|token| haystack.contains(&token.to_lowercase()))
     }
+}
+
+pub fn enabled() -> impl Iterator<Item = &'static PdfTool> {
+    PDF_TOOLS
+        .iter()
+        .filter(|tool| polymath_local_tools::tool_scope::is_enabled(tool.id))
 }
 
 pub fn find(id: &str) -> Option<&'static PdfTool> {
@@ -590,14 +599,17 @@ mod tests {
                 "inspection task must name its exact tab"
             );
             assert!(tool.disabled_reason(false).is_some());
-            assert!(tool.disabled_reason(true).is_none());
+            assert_eq!(
+                tool.disabled_reason(true).is_none(),
+                polymath_local_tools::tool_scope::is_enabled(tool.id)
+            );
         }
         assert_eq!(
             PDF_TOOLS
                 .iter()
                 .filter(|tool| tool.disabled_reason(true).is_none())
                 .count(),
-            19
+            13
         );
         assert_eq!(
             PDF_TOOLS
@@ -627,6 +639,28 @@ mod tests {
                 .is_none()
         );
         assert!(find("page.delete").is_none());
+    }
+
+    #[test]
+    fn rejected_pdf_tasks_are_hidden_and_direct_selection_is_disabled() {
+        for id in [
+            "pdf-split",
+            "pdf-header-footer",
+            "pdf-fonts",
+            "pdf-inspector",
+            "pdf-version",
+            "pdf-size-analyzer",
+            "pdf-reverse",
+            "pdf-flatten",
+        ] {
+            assert!(!enabled().any(|tool| tool.id == id));
+            assert_eq!(
+                find(id).expect("mapped task").disabled_reason(true),
+                Some("This tool was removed by your tool selection.")
+            );
+        }
+        assert_eq!(enabled().count(), 15);
+        assert!(enabled().any(|tool| tool.id == "pdf-merge"));
     }
 
     #[test]

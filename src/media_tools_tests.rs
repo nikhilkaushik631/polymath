@@ -116,9 +116,9 @@ pub(super) fn populated(h: &mut Harness<'_, Fixture>, id: &str) {
 #[test]
 fn media_catalog_ids_are_unique_and_each_native_route_opens() {
     let mut h = fixture(1100.0, 780.0, false);
-    let ids: std::collections::BTreeSet<_> = TOOLS.iter().map(|t| t.id).collect();
-    assert_eq!(ids.len(), 36);
-    for tool in TOOLS {
+    let ids: std::collections::BTreeSet<_> = enabled_tools().map(|t| t.id).collect();
+    assert_eq!(ids.len(), 21);
+    for tool in enabled_tools() {
         h.get_by_role_and_label(Role::Button, tool.name)
             .scroll_to_me();
         h.run_steps(4);
@@ -1908,4 +1908,57 @@ fn compact_join_rows_reorder_selected_clip_and_busy_state_preserves_queue() {
             .collect::<Vec<_>>(),
         before
     );
+}
+
+#[test]
+fn tool_scope_rejected_media_routes_are_absent_and_selection_preserves_draft() {
+    let listed = MediaTools::tools();
+    let listed = listed.as_array().unwrap();
+    assert_eq!(listed.len(), 21);
+    let mut media = MediaTools::default();
+    media.select("audio-volume").unwrap();
+    media
+        .configure(serde_json::json!({"gain_percent": 120}))
+        .unwrap();
+    let before = media.inspect();
+    for tool in TOOLS {
+        let appears = listed.iter().any(|item| item["id"] == tool.id);
+        if polymath_local_tools::tool_scope::is_enabled(tool.id) {
+            assert!(appears);
+        } else {
+            assert!(!appears);
+            assert!(media.select(tool.id).unwrap_err().contains("removed"));
+            assert_eq!(media.inspect(), before);
+        }
+    }
+}
+
+#[test]
+fn tool_scope_rejected_media_configuration_is_atomic() {
+    let mut media = MediaTools::default();
+    media.selected = TOOLS.iter().position(|tool| tool.id == "video-trim");
+    let before = media.inspect();
+    assert!(
+        media
+            .configure(serde_json::json!({"video_start": 1.0}))
+            .unwrap_err()
+            .contains("removed")
+    );
+    assert_eq!(media.inspect(), before);
+}
+
+#[test]
+fn tool_scope_media_library_search_excludes_rejected_cards() {
+    let mut h = fixture(1100.0, 780.0, false);
+    h.state_mut().tools.query = "video-trim".into();
+    h.run_steps(3);
+    assert!(h.query_by_label("No media tools found").is_some());
+    h.state_mut().tools.query = "audio-volume".into();
+    h.run_steps(3);
+    let tool = enabled_tools()
+        .find(|tool| tool.id == "audio-volume")
+        .unwrap();
+    h.get_by_role_and_label(Role::Button, tool.name).click();
+    h.run_steps(3);
+    assert_eq!(h.state().tools.inspect()["tool"], "audio-volume");
 }

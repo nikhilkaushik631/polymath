@@ -34,14 +34,14 @@
       <section class="directory" aria-label="Review tools">
         <div class="filters">
           <label class="search-label" for="search"><span class="visually-hidden">Search all tools</span><span class="search-symbol" aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search tools by name or category…" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
-          <label class="select-label">Decision<select id="status-filter"><option value="all">All decisions</option><option value="pending">To review</option><option value="keep">Keep</option><option value="reject">Reject</option></select></label>
+          <label class="select-label">Decision<select id="status-filter"><option value="active">Not rejected</option><option value="all">All decisions</option><option value="pending">To review</option><option value="keep">Keep</option><option value="reject">Reject</option></select></label>
           <label class="select-label">Sort by<select id="sort"><option value="name">Name A–Z</option><option value="category">Category</option></select></label>
         </div>
         <div class="directory-heading"><div><h2 id="section-title">All tools</h2><span id="result-count"></span></div><button id="clear-filters">Clear filters</button></div>
         <div class="bulk-actions"><span>For the matching tools:</span><button id="keep-visible">Keep all matching</button><button id="reject-visible">Reject all matching</button></div>
         <div id="tools" class="tool-grid"></div>
       </section>
-      <footer class="main-footer"><p>This is a selection board. Your choices do not install or remove tools.</p><button id="export-csv">Download as CSV</button></footer>
+      <footer class="main-footer"><p>Rejected tools are hidden here by default. Export choices to apply them to the next app build.</p><button id="export-csv">Download as CSV</button></footer>
     </main>
   </div>
   <div id="announcement" class="announcement" role="status" aria-live="polite"></div>

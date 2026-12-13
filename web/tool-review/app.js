@@ -128,9 +128,9 @@
 
     function matchedTools() {
       const words = normalize(ui.search.value.trim().slice(0, 200)).split(/\s+/).filter(Boolean);
-      const filter = STATES.has(ui["status-filter"].value) ? ui["status-filter"].value : "all";
+      const filter = (STATES.has(ui["status-filter"].value) || ui["status-filter"].value === "active") ? ui["status-filter"].value : "all";
       return tools.filter(tool => (!category || tool.category === category)
-        && (filter === "all" || decisions.get(tool.id) === filter)
+        && (filter === "all" || (filter === "active" ? decisions.get(tool.id) !== "reject" : decisions.get(tool.id) === filter))
         && words.every(word => searchable.get(tool.id).includes(word)))
         .sort((a, b) => (ui.sort.value === "category" ? collator.compare(a.category, b.category) : 0)
           || collator.compare(a.name, b.name) || collator.compare(a.id, b.id));
@@ -169,7 +169,7 @@
       const totals = { pending: 0, keep: 0, reject: 0 };
       for (const state of decisions.values()) totals[state]++;
       const reviewed = totals.keep + totals.reject;
-      ui["section-title"].textContent = category || "All tools";
+      ui["section-title"].textContent = category || (ui["status-filter"].value === "active" ? "Not rejected" : "All tools");
       ui["result-count"].textContent = `${visible.length} of ${tools.length} tools`;
       ui.progress.max = tools.length;
       ui.progress.value = reviewed;
@@ -183,7 +183,7 @@
       }));
       ui.undo.disabled = undoBatch === null;
       ui.undo.setAttribute("aria-label", undoBatch ? `Undo last change to ${undoBatch.length} ${undoBatch.length === 1 ? "tool" : "tools"}` : "No change to undo");
-      ui["clear-filters"].disabled = !category && !ui.search.value && ui["status-filter"].value === "all";
+      ui["clear-filters"].disabled = !category && !ui.search.value && ui["status-filter"].value === "active";
       for (const [state, id] of [["keep", "keep-visible"], ["reject", "reject-visible"]]) {
         const count = visible.filter(tool => decisions.get(tool.id) !== state).length;
         ui[id].disabled = count === 0;
@@ -258,10 +258,10 @@
     function clearFilters() {
       category = null;
       ui.search.value = "";
-      ui["status-filter"].value = "all";
+      ui["status-filter"].value = "active";
       render(null);
       ui.search.focus();
-      announce(`All ${tools.length} tools are shown.`);
+      announce(`${visible.length} tools shown. Rejected tools are hidden.`);
     }
     function filterSignature() {
       return JSON.stringify([category, ui.search.value, ui["status-filter"].value, ui.sort.value,

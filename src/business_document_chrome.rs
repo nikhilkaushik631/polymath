@@ -118,13 +118,18 @@ pub(crate) fn library(
         "Purchasing & delivery",
         "Time & expenses",
     ] {
+        let kinds: Vec<_> = DocumentKind::ALL
+            .into_iter()
+            .filter(|kind| {
+                kind.group() == group && polymath_local_tools::tool_scope::is_enabled(kind.id())
+            })
+            .collect();
+        if kinds.is_empty() {
+            continue;
+        }
         ui.add_space(16.0);
         heading(ui, group, 16.0, dark);
         ui.add_space(6.0);
-        let kinds: Vec<_> = DocumentKind::ALL
-            .into_iter()
-            .filter(|kind| kind.group() == group)
-            .collect();
         for row in kinds.chunks(columns) {
             ui.columns(columns, |columns| {
                 let layouts: Vec<_> = columns

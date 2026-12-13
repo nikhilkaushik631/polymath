@@ -9,6 +9,21 @@ A single local macOS application for previewing PDFs, office documents and sourc
 ## Direction
 One application, one window, one installer. Home is the workspace switcher; a compact global bar returns to it. Reader is a focused read-only PDF, office, image and source viewer; an Edit action opens the original in the right workspace. Video has a local timeline for trim, order, audio, basic clip transitions, timed text and MP4 export. Compress gathers PDF, Office, image, audio and video files in a batch queue and publishes smaller copies. Whiteboard offers local ink, shapes, notes, image placement and object transforms on a pannable canvas. A Music launch card opens local audio in the Reader player and its folder queue. Writer is also the common editor for Markdown and plain text, with a native Save As format choice. PDF Tools is a separate workspace backed by the same PDF session. Workspace switches keep unsaved documents and undo histories. Native folder permissions, no account, no cloud integration, no update checks. Preserve the five engines, original licenses, document colors, and photo colors.
 
+## Selected tool scope
+
+The [saved user decisions](docs/tool-scope/user-choices.json) replace the all-548
+rollout: **341 rejected, 10 kept, 197 pending**. The web selector hides rejected
+entries by default. App menus/search and direct tool entry points exclude
+rejected IDs; pending tools receive no new implementation. Kept tools reuse
+existing capabilities where possible.
+
+Current source exposes **71 Utilities, 27 Image tools, 21 Media tools,
+15 PDF directory entries (13 runnable), and one business generator**. Removing
+these dedicated entries does not delete shared engines, supported file formats,
+existing document editing or undo. The emitted candidate passes scope-specific runtime and component checks;
+Cargo completion and installer acceptance remain blocked by the storage reserve. Earlier 291/41/36-tool receipts and the 202/548 baseline are
+historical, not the current target. See [tool scope](docs/tool-scope/README.md).
+
 ## Appearance
 Neutral surfaces in light and dark modes, with restrained workspace accents: blue for Reader and PDF Tools, teal for Writer, green for Sheets, terracotta for Slides, amber for Images, and coral for Video. A distinct original Polymath application icon and matching workspace and utility symbols. Text and controls default to 125% scale; sidebars remain narrow.
 
@@ -19,7 +34,7 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities brings **291 registered native Rust operations** into the shared app.
+Utilities exposes **71 enabled native Rust operations** in the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
 design, security and privacy, and business arithmetic. Its tool-library overview
 has readable category cards, brief summaries and registry-derived counts. A
@@ -36,10 +51,11 @@ workspaces. Eight in-memory sessions preserve work while browsing categories or
 switching tools, with confirmation before reset or replacement. Only favorites
 and recent tool IDs enter preferences; inputs, outputs and secrets do not.
 
-The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**. Ninety-three additional Utilities are registered source candidates.
-The current fixture corpus contains **33 catalogues, 1,308 positive cases and
-291 IDs**; registration and fixture coverage do not establish packaged acceptance.
+The historical baseline was **198 Utilities plus four PDF operations
+(202/548)**; it is no longer the rollout target. The pre-selection fixture corpus
+contained **33 catalogues, 1,308 positive cases and 291 IDs**. The following
+batch descriptions retain implementation and validation history; they do not
+claim those dedicated entries remain enabled or verify the reduced selection.
 
 The [HTML/CSS formatting workbench](docs/MARKUP_FORMATTERS.md) adds four source
 candidates with separate language drafts and exact source-only output. Verification

@@ -1,0 +1,6221 @@
+{
+  "status": "passed",
+  "mode": "macOS candidate host control",
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-209fcc71193eafbf",
+  "binarySha256": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
+  "harnessSha256": "19648fbb9d02f81fb7094540f9a5f226f849d80e013794285f76542a592b5453",
+  "expectedCases": 273,
+  "expectedTools": 71,
+  "validatedFixtureCases": 1308,
+  "validatedFixtureTools": 291,
+  "catalogues": [
+    {
+      "path": "docs/testing/utilities-text-security.json",
+      "sha256": "4d09fb0a922bfc260a097f134934c2c05fa36b8ef792d11a270112f7a4ead047",
+      "cases": 73
+    },
+    {
+      "path": "docs/testing/utilities-data.json",
+      "sha256": "6285e1a2aa6648d5afd1a18226072c1c79e4e4d8e1ceb067ae5f4f1ae6cc049c",
+      "cases": 30
+    },
+    {
+      "path": "docs/testing/utilities-numbers.json",
+      "sha256": "50e921c41264083919b4da809490c1a0848eb55e74bfd3875b1caffdef0de9db",
+      "cases": 48
+    },
+    {
+      "path": "docs/testing/utilities-developer.json",
+      "sha256": "673697965e25de33484abc5132885b8d4572197be3e3e6269bbb13405bb754bb",
+      "cases": 12
+    },
+    {
+      "path": "docs/testing/utilities-network-random.json",
+      "sha256": "64d98bc35ccc7b8f749b0aa2b5d9564aad25bea3390389fefbe3cc68213c427f",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-statistics.json",
+      "sha256": "2af9006d5a1ac595e704d740609add4c990678e6d4fbd3bce4f7f6d0e60be3ee",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-business.json",
+      "sha256": "01d9e346dccca7683d50a44bf00d5077902a3c4db2db4fa794823b21ffa929cf",
+      "cases": 10
+    },
+    {
+      "path": "docs/testing/utilities-mock-data.json",
+      "sha256": "765d90487c452ad9c006253e2bf39e5c3093c59ea10a3225e002d74068fabf47",
+      "cases": 5
+    },
+    {
+      "path": "docs/testing/utilities-text-extra.json",
+      "sha256": "954fc8604a34ce526175f798273349acd12b23a6a0450e61f875a318df874dc7",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-xml.json",
+      "sha256": "f602126385fb8c38a44a95bfc26c5a1f50f9d8b4cb79f5d554202a0bac52db02",
+      "cases": 6
+    },
+    {
+      "path": "docs/testing/utilities-network-extra.json",
+      "sha256": "7e5f93b9a29f57fc8d1e8c769d8befe80ae4ea9e8189312db2a37d75c1b2bb01",
+      "cases": 9
+    },
+    {
+      "path": "docs/testing/utilities-everyday-numbers.json",
+      "sha256": "5b69a99f65d8a3bcdd6e1f51cdf41b453a4543ab16434772abd9395ab0840085",
+      "cases": 8
+    },
+    {
+      "path": "docs/testing/utilities-design-generators.json",
+      "sha256": "0baf49f587a3c2aec313eed944c307008986b0e15e15619393a4af7942e85954",
+      "cases": 27
+    },
+    {
+      "path": "docs/testing/utilities-text-codecs.json",
+      "sha256": "14426fadb07e1b5c03c8f164fe73294ba4c3557c7e1cb376e94f71af2f86ddf1",
+      "cases": 25
+    },
+    {
+      "path": "docs/testing/utilities-business-metrics.json",
+      "sha256": "a2d75dabf148e80f38bef2b82ea6383f281023681d306d373c5a98e71a0d5469",
+      "cases": 25
+    },
+    {
+      "path": "docs/testing/utilities-financial-math.json",
+      "sha256": "1ab94ddde6673f8e786b5228cd5e983427272b65acb99844f9b3b7792aacb785",
+      "cases": 37
+    },
+    {
+      "path": "docs/testing/utilities-request-tools.json",
+      "sha256": "acb85528875977b3dd3de23603938eb527000a05a3eb17ceffa30071265a984a",
+      "cases": 27
+    },
+    {
+      "path": "docs/testing/utilities-everyday-helpers.json",
+      "sha256": "6f59a0908036250e9b55664ea180645f2bd7ace02ff0cf33b7c32e5b4def7742",
+      "cases": 39
+    },
+    {
+      "path": "docs/testing/utilities-markup-tools.json",
+      "sha256": "935254a1c28ffb1a4b9f91a4331fee2ccc4ccde7dd835e34bed8d1a3b780e271",
+      "cases": 40
+    },
+    {
+      "path": "docs/testing/utilities-social-tools.json",
+      "sha256": "c9fbb058f01f5a770007bfe06b0d4b15e1501afd0348c819ad0880b8ed3140eb",
+      "cases": 70
+    },
+    {
+      "path": "docs/testing/utilities-developer-references.json",
+      "sha256": "aa5d060a81aa15eb274747694c42cb7155cd1fffd299a55b13e4339be0c85393",
+      "cases": 40
+    },
+    {
+      "path": "docs/testing/utilities-code-generators.json",
+      "sha256": "bf485b9574454cded82310b6894de621666652590f3bf55f2061d13ba85b91af",
+      "cases": 52
+    },
+    {
+      "path": "docs/testing/utilities-qr-scanner.json",
+      "sha256": "fb3df397a2a726ba0527fc03dfc5c2167f74399c337192fd28e8e261d10e9eec",
+      "cases": 15
+    },
+    {
+      "path": "docs/testing/utilities-developer-workflows.json",
+      "sha256": "181e85648a6329cfa9f87e76a316eb2452761a534e7831eb106d6d7355c1c1c7",
+      "cases": 75
+    },
+    {
+      "path": "docs/testing/utilities-developer-ids-time.json",
+      "sha256": "834146eb92e5cae1426cf032f3fa036d85c791f97ec489cdf273d237820cc266",
+      "cases": 125
+    },
+    {
+      "path": "docs/testing/utilities-markup-formatters.json",
+      "sha256": "63fe95b31f37feb53b3b24713fde5817eb2078d016d75546add22a4bda67a565",
+      "cases": 113
+    },
+    {
+      "path": "docs/testing/utilities-structured-formatters.json",
+      "sha256": "4d1c0e16e0c8d56d21325fb45d972d4ab5972cc1da86a0e750be0286fdf9f886",
+      "cases": 124
+    },
+    {
+      "path": "docs/testing/utilities-time-tools.json",
+      "sha256": "02e358e17afa00c0a34d7303606fd7f1f5493fb596a0b48996bceb6706388054",
+      "cases": 128
+    },
+    {
+      "path": "docs/testing/file-tools-runtime-fixtures.json",
+      "sha256": "3453965ec6270ab84def8df076f7cf08107ebb5966194ade3cbbfe496a62bc35",
+      "cases": 21
+    },
+    {
+      "path": "docs/testing/utilities-request-workspaces.json",
+      "sha256": "e926a9816f117b67ec83cb5792c15e22bdd2b8f9211b11643732411f55fdb6be",
+      "cases": 54
+    },
+    {
+      "path": "docs/testing/utilities-asset-workspaces.json",
+      "sha256": "4dc6b69337f2ef69ebdbec93f44443848f488f07eb96d1aacc8f45b1480696e3",
+      "cases": 26
+    },
+    {
+      "path": "docs/testing/utilities-svg-tools.json",
+      "sha256": "38d775048702417f02ae820cfa79f9450332ff477f9a55703d9e60d7b3631f93",
+      "cases": 12
+    },
+    {
+      "path": "docs/testing/utilities-icon-tools.json",
+      "sha256": "1cdc5d527ea0f9a0bee917e02fbb82a7c27be0d0aaecb80fc7dee29b62d45c7b",
+      "cases": 10
+    }
+  ],
+  "manualScope": {
+    "path": "docs/tool-scope/user-choices.json",
+    "sha256": "a0d222271f1d657bb500eb240a3baa43c5f8049b127ebc98e009a76e78a9635d",
+    "decisionCounts": {
+      "reject": 341,
+      "pending": 197,
+      "keep": 10
+    },
+    "enabledUtilities": [
+      "add-days",
+      "age-calculator",
+      "app-icon-generator",
+      "area-converter",
+      "ascii-table",
+      "aspect-ratio",
+      "average-calculator",
+      "barcode-generator",
+      "bold-text-generator",
+      "break-even-calculator",
+      "bubble-text",
+      "bytes-converter",
+      "camel-case",
+      "caption-formatter",
+      "case-converter",
+      "character-counter",
+      "color-tools",
+      "commission-calculator",
+      "countdown-timer",
+      "cpc-calculator",
+      "csv-analyzer",
+      "csv-cleaner",
+      "csv-delimiter-converter",
+      "csv-duplicates",
+      "csv-formatter",
+      "csv-to-json",
+      "csv-to-tsv",
+      "csv-validator",
+      "cursive-text-generator",
+      "discount-calculator",
+      "dpi-calculator",
+      "duplicate-word-finder",
+      "extract-emails",
+      "favicon-generator",
+      "file-compare",
+      "folder-inspector",
+      "grid-calculator",
+      "hex-viewer",
+      "html-formatter",
+      "http-client",
+      "http-status",
+      "image-to-ico",
+      "ip-converter",
+      "ip-range-to-cidr",
+      "ipv6-calculator",
+      "json-formatter",
+      "json-to-csv",
+      "jwt-decoder",
+      "jwt-generator",
+      "markup-calculator",
+      "palette-generator",
+      "password-generator",
+      "pin-generator",
+      "qr-generator",
+      "qr-scanner",
+      "repeated-phrase-finder",
+      "revenue-calculator",
+      "salary-calculator",
+      "shuffle-lines",
+      "svg-optimizer",
+      "svg-to-png",
+      "temperature-converter",
+      "text-favicon",
+      "totp-generator",
+      "tsv-to-csv",
+      "vcard-qr",
+      "world-clock",
+      "xml-formatter",
+      "xml-validator",
+      "yaml-formatter",
+      "zip-create"
+    ],
+    "retiredUtilities": [
+      "amount-in-words",
+      "ascii-converter",
+      "axios-generator",
+      "base32-encoder",
+      "base64",
+      "base64-decode",
+      "binary-converter",
+      "border-radius",
+      "cagr-calculator",
+      "chmod-calculator",
+      "cidr-splitter",
+      "clamp-generator",
+      "code-point-converter",
+      "compound-interest",
+      "constant-case",
+      "contrast-checker",
+      "conventional-commit",
+      "conversion-rate",
+      "cpm-calculator",
+      "cron-helper",
+      "css-blob-generator",
+      "css-button-generator",
+      "css-formatter",
+      "css-minifier",
+      "css-noise-generator",
+      "css-pattern-generator",
+      "css-shadow",
+      "csv-merge-columns",
+      "csv-missing",
+      "csv-sort-filter",
+      "csv-split-column",
+      "csv-to-sql",
+      "ctr-calculator",
+      "curl-converter",
+      "curl-generator",
+      "date-difference",
+      "decrypt-text",
+      "dice-roller",
+      "dot-case",
+      "duration-calculator",
+      "ean-barcode",
+      "electricity-cost-calculator",
+      "encrypt-text",
+      "exponent-calculator",
+      "extract-hashtags",
+      "extract-mentions",
+      "extract-numbers",
+      "extract-phone-numbers",
+      "extract-urls",
+      "factorial-calculator",
+      "fancy-text-generator",
+      "fancy-to-plain-text",
+      "fetch-generator",
+      "file-hash",
+      "file-size-analyzer",
+      "find-replace",
+      "fraction-calculator",
+      "freelance-rate-calculator",
+      "fuel-cost-calculator",
+      "gcd-lcm",
+      "git-branch-name",
+      "git-commands",
+      "github-url-parser",
+      "gitignore-generator",
+      "glassmorphism-generator",
+      "golden-ratio",
+      "gradient-generator",
+      "hash-generator",
+      "hashtag-formatter",
+      "hex-decoder",
+      "hex-encoder",
+      "html-decode",
+      "html-entities",
+      "html-minifier",
+      "http-headers-reference",
+      "httpie-generator",
+      "inflation-calculator",
+      "iso-8601-formatter",
+      "italic-text-generator",
+      "json-diff",
+      "json-escape",
+      "json-flatten",
+      "json-minifier",
+      "json-path",
+      "json-schema",
+      "json-sort-keys",
+      "json-to-sql",
+      "json-to-typescript",
+      "json-unescape",
+      "json-unflatten",
+      "json-validator",
+      "jwt-inspect",
+      "kebab-case",
+      "length-converter",
+      "line-break-formatter",
+      "line-counter",
+      "line-numbers",
+      "logarithm-calculator",
+      "lorem-ipsum",
+      "lowercase",
+      "markdown-link-extractor",
+      "mesh-gradient-generator",
+      "mime-lookup",
+      "mock-csv",
+      "mock-json",
+      "modulo-calculator",
+      "morse-code",
+      "nanoid-generator",
+      "neo-brutalism-generator",
+      "neumorphism-generator",
+      "noise-texture-generator",
+      "number-base-converter",
+      "number-to-words",
+      "octal-converter",
+      "pace-calculator",
+      "paragraph-counter",
+      "pascal-case",
+      "path-case",
+      "percentage-calculator",
+      "percentage-change",
+      "percentile-calculator",
+      "placeholder-image",
+      "prime-checker",
+      "profit-margin",
+      "proportion-calculator",
+      "px-to-rem",
+      "quadratic-solver",
+      "query-string-builder",
+      "query-string-parser",
+      "random-base64",
+      "random-hex",
+      "random-number",
+      "random-picker",
+      "random-string",
+      "ratio-calculator",
+      "reading-time",
+      "regex-escape",
+      "regex-library",
+      "regex-match-extractor",
+      "regex-splitter",
+      "regex-tester",
+      "relative-time",
+      "remove-duplicate-lines",
+      "remove-empty-lines",
+      "remove-extra-spaces",
+      "resolution-calculator",
+      "responsive-font-calculator",
+      "reverse-lines",
+      "roas-calculator",
+      "roi-calculator",
+      "roman-numerals",
+      "rot13",
+      "rule-of-72",
+      "savings-goal",
+      "secret-generator",
+      "semver-calculator",
+      "semver-parser",
+      "sentence-case",
+      "sentence-counter",
+      "simple-interest",
+      "sip-calculator",
+      "slug-generator",
+      "small-caps-text",
+      "smart-quotes",
+      "snake-case",
+      "sort-lines",
+      "spacing-calculator",
+      "speed-converter",
+      "split-bill",
+      "sql-formatter",
+      "sql-in-clause",
+      "sql-insert-generator",
+      "sql-minifier",
+      "standard-deviation",
+      "statistics-calculator",
+      "stopwatch",
+      "strikethrough-text",
+      "strip-html-tags",
+      "subnet-calculator",
+      "svg-inspector",
+      "svg-tools",
+      "text-analyzer",
+      "text-cleaner",
+      "text-diff",
+      "text-redactor",
+      "text-shadow-generator",
+      "thread-splitter",
+      "time-calculator",
+      "timestamp-converter",
+      "timezone-converter",
+      "tip-calculator",
+      "title-case",
+      "trim-whitespace",
+      "type-scale",
+      "unicode-converter",
+      "unicode-inspector",
+      "unit-converter",
+      "unit-price",
+      "unix-timestamp",
+      "upc-barcode",
+      "uppercase",
+      "upside-down-text",
+      "url-cleaner",
+      "url-decoder",
+      "url-encoder",
+      "url-parser",
+      "utm-builder",
+      "utm-cleaner",
+      "uuid-generator",
+      "vat-calculator",
+      "viewport-calculator",
+      "volume-converter",
+      "week-number",
+      "weight-converter",
+      "weighted-average",
+      "whitespace-visualizer",
+      "wifi-qr",
+      "word-counter",
+      "working-days",
+      "yaml-json"
+    ],
+    "expectedRejectionCalls": 440
+  },
+  "imageMediaScope": {
+    "path": "docs/testing/tool-scope-images-media.json",
+    "sha256": "b6a271106382eae27623688aa5cf9335b1ce919e5425bc33f110827fb87c1293",
+    "workspaces": {
+      "image": {
+        "enabled": [
+          "avif-to-jpg",
+          "avif-to-png",
+          "batch-convert",
+          "batch-crop",
+          "batch-resize",
+          "batch-rotate",
+          "blur-image",
+          "bmp-to-png",
+          "colorize-image",
+          "edge-detection",
+          "grayscale-image",
+          "image-convert",
+          "image-crop",
+          "image-dimensions",
+          "image-flip",
+          "image-resize",
+          "image-rotate",
+          "image-watermark",
+          "invert-image",
+          "jpg-to-png",
+          "jpg-to-webp",
+          "photo-to-sketch",
+          "png-to-jpg",
+          "png-to-webp",
+          "sharpen-image",
+          "threshold-image",
+          "webp-to-png"
+        ],
+        "retired": [
+          "duotone-generator",
+          "emboss-image",
+          "film-grain",
+          "gamma-correction",
+          "halftone-generator",
+          "hue-shift",
+          "image-metadata",
+          "pixel-art-maker",
+          "posterize-image",
+          "remove-metadata",
+          "sepia-filter",
+          "solarize-image",
+          "vignette-effect",
+          "webp-to-jpg"
+        ]
+      },
+      "media": {
+        "enabled": [
+          "audio-converter",
+          "audio-inspector",
+          "audio-joiner",
+          "audio-spectrogram",
+          "audio-speed",
+          "audio-tempo",
+          "audio-trimmer",
+          "audio-volume",
+          "binaural-beats",
+          "extract-audio",
+          "gif-frames",
+          "gif-maker-media",
+          "mute-video",
+          "normalize-audio",
+          "video-compress",
+          "video-crop",
+          "video-frames",
+          "video-resize",
+          "video-rotate",
+          "video-speed",
+          "video-to-gif"
+        ],
+        "retired": [
+          "audio-fade",
+          "audio-pitch",
+          "audio-waveform",
+          "dtmf-generator",
+          "frequency-sweep",
+          "metronome",
+          "noise-generator",
+          "remove-silence",
+          "reverse-audio",
+          "stereo-to-mono",
+          "tone-generator",
+          "video-converter",
+          "video-inspector",
+          "video-thumbnails",
+          "video-trim"
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "catalogue": "text-security",
+      "caseIndex": 5,
+      "id": "camel-case",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "camel-case"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 13,
+      "id": "case-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 11,
+      "resetIds": [
+        "case-converter"
+      ],
+      "durationSeconds": 0.062
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 15,
+      "id": "character-counter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 100,
+      "resetIds": [
+        "character-counter"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 32,
+      "id": "duplicate-word-finder",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 88,
+      "resetIds": [
+        "duplicate-word-finder"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 33,
+      "id": "repeated-phrase-finder",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 49,
+      "resetIds": [
+        "repeated-phrase-finder"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 34,
+      "id": "extract-emails",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 33,
+      "resetIds": [
+        "extract-emails"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 55,
+      "id": "bold-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 17,
+      "resetIds": [
+        "bold-text-generator"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 57,
+      "id": "bubble-text",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 12,
+      "resetIds": [
+        "bubble-text"
+      ],
+      "durationSeconds": 0.01
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 60,
+      "id": "jwt-decoder",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 400,
+      "resetIds": [
+        "jwt-decoder"
+      ],
+      "durationSeconds": 0.06
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 61,
+      "id": "jwt-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 201,
+      "resetIds": [
+        "jwt-generator"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 64,
+      "id": "totp-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 191,
+      "resetIds": [
+        "totp-generator"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 65,
+      "id": "password-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 49,
+      "resetIds": [
+        "password-generator"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "text-security",
+      "caseIndex": 66,
+      "id": "pin-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 26,
+      "resetIds": [
+        "pin-generator"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 1,
+      "id": "json-formatter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 26,
+      "resetIds": [
+        "json-formatter"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 13,
+      "id": "json-to-csv",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 22,
+      "resetIds": [
+        "json-to-csv"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 15,
+      "id": "csv-formatter",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 29,
+      "resetIds": [
+        "csv-formatter"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 16,
+      "id": "csv-validator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 73,
+      "resetIds": [
+        "csv-validator"
+      ],
+      "durationSeconds": 0.008
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 17,
+      "id": "csv-analyzer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 187,
+      "resetIds": [
+        "csv-analyzer"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 19,
+      "id": "csv-cleaner",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 17,
+      "resetIds": [
+        "csv-cleaner"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 20,
+      "id": "csv-delimiter-converter",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 18,
+      "resetIds": [
+        "csv-delimiter-converter"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 21,
+      "id": "csv-to-json",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 30,
+      "resetIds": [
+        "csv-to-json"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 22,
+      "id": "csv-to-tsv",
+      "status": "passed",
+      "extension": "tsv",
+      "outputBytes": 28,
+      "resetIds": [
+        "csv-to-tsv"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 23,
+      "id": "tsv-to-csv",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 20,
+      "resetIds": [
+        "tsv-to-csv"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "data",
+      "caseIndex": 24,
+      "id": "csv-duplicates",
+      "status": "passed",
+      "extension": "csv",
+      "outputBytes": 7,
+      "resetIds": [
+        "csv-duplicates"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 3,
+      "id": "area-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "area-converter"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 6,
+      "id": "bytes-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 5,
+      "resetIds": [
+        "bytes-converter"
+      ],
+      "durationSeconds": 0.008
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 7,
+      "id": "temperature-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "temperature-converter"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 12,
+      "id": "average-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 152,
+      "resetIds": [
+        "average-calculator"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 15,
+      "id": "aspect-ratio",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 72,
+      "resetIds": [
+        "aspect-ratio"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 17,
+      "id": "dpi-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 41,
+      "resetIds": [
+        "dpi-calculator"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 29,
+      "id": "add-days",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "add-days"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 35,
+      "id": "color-tools",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 139,
+      "resetIds": [
+        "color-tools"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "numbers",
+      "caseIndex": 39,
+      "id": "grid-calculator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 40,
+      "resetIds": [
+        "grid-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "developer",
+      "caseIndex": 12,
+      "id": "shuffle-lines",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 6,
+      "resetIds": [
+        "shuffle-lines"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 1,
+      "id": "ip-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "ip-converter"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "network-random",
+      "caseIndex": 2,
+      "id": "ip-converter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "ip-converter"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 1,
+      "id": "discount-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 424,
+      "resetIds": [
+        "discount-calculator"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 5,
+      "id": "commission-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 430,
+      "resetIds": [
+        "commission-calculator"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 6,
+      "id": "markup-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 419,
+      "resetIds": [
+        "markup-calculator"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 8,
+      "id": "break-even-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 493,
+      "resetIds": [
+        "break-even-calculator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "business",
+      "caseIndex": 9,
+      "id": "cpc-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 340,
+      "resetIds": [
+        "cpc-calculator"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 1,
+      "id": "cursive-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 14,
+      "resetIds": [
+        "cursive-text-generator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "text-extra",
+      "caseIndex": 2,
+      "id": "cursive-text-generator",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 8,
+      "resetIds": [
+        "cursive-text-generator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 1,
+      "id": "xml-validator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 189,
+      "resetIds": [
+        "xml-validator"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 2,
+      "id": "xml-validator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 198,
+      "resetIds": [
+        "xml-validator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 3,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 54,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 4,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 44,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 5,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 50,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "xml",
+      "caseIndex": 6,
+      "id": "xml-formatter",
+      "status": "passed",
+      "extension": "xml",
+      "outputBytes": 53,
+      "resetIds": [
+        "xml-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 1,
+      "id": "ip-range-to-cidr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 189,
+      "resetIds": [
+        "ip-range-to-cidr"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 2,
+      "id": "ip-range-to-cidr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 182,
+      "resetIds": [
+        "ip-range-to-cidr"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 3,
+      "id": "ip-range-to-cidr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 147,
+      "resetIds": [
+        "ip-range-to-cidr"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 6,
+      "id": "ipv6-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 269,
+      "resetIds": [
+        "ipv6-calculator"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "network-extra",
+      "caseIndex": 7,
+      "id": "ipv6-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 302,
+      "resetIds": [
+        "ipv6-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 1,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 390,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 2,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 543,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 3,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 883,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 4,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 889,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 5,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 413,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "design-generators",
+      "caseIndex": 6,
+      "id": "palette-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 432,
+      "resetIds": [
+        "palette-generator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 8,
+      "id": "revenue-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 581,
+      "resetIds": [
+        "revenue-calculator"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 9,
+      "id": "revenue-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 576,
+      "resetIds": [
+        "revenue-calculator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 10,
+      "id": "revenue-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 623,
+      "resetIds": [
+        "revenue-calculator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 18,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 904,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 19,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 907,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 20,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 892,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "business-metrics",
+      "caseIndex": 21,
+      "id": "salary-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 887,
+      "resetIds": [
+        "salary-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 1,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 496,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 2,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 496,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 3,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 494,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 4,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 492,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 5,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 491,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 6,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 485,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 7,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 505,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 8,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 489,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "everyday-helpers",
+      "caseIndex": 9,
+      "id": "age-calculator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 489,
+      "resetIds": [
+        "age-calculator"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 1,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 45,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 2,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 16,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.062
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 3,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 4,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 4,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 5,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 6,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 22,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 7,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 10,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 8,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 9,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 9,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 10,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 32,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 11,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 7,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "social-tools",
+      "caseIndex": 12,
+      "id": "caption-formatter",
+      "status": "passed",
+      "extension": "txt",
+      "outputBytes": 0,
+      "resetIds": [
+        "caption-formatter"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 1,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1088,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 2,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1091,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 3,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1089,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 4,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1097,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 5,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1097,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 6,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1088,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.009
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 7,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1098,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 8,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1089,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 9,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1103,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 10,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1094,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 11,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1096,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 12,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1094,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 13,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1090,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 14,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1099,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 15,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 31521,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.078
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 16,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 8870,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 17,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 23503,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.075
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 18,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 13460,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.072
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 19,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 3123,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 20,
+      "id": "ascii-table",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 870,
+      "resetIds": [
+        "ascii-table"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 21,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1183,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 22,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1237,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 23,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1230,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 24,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1224,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.009
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 25,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1233,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.008
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 26,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1252,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 27,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 814,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "developer-references",
+      "caseIndex": 28,
+      "id": "http-status",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 828,
+      "resetIds": [
+        "http-status"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 1,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 13382,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.073
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 2,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 10534,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 3,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 13179,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.072
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 4,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7778,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 5,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7459,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 6,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7674,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.071
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 7,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 10689,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.075
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 8,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 13212,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.077
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 9,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7187,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 10,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7055,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 11,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7371,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 12,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7772,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.071
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 13,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7243,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.071
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 19,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 10626,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.074
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 20,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 10107,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.075
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 21,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 26019,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.082
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 22,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 10159,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 23,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 17517,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 24,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 9836,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 25,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7404,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 26,
+      "id": "vcard-qr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 21843,
+      "resetIds": [
+        "vcard-qr"
+      ],
+      "durationSeconds": 0.076
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 27,
+      "id": "vcard-qr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 41806,
+      "resetIds": [
+        "vcard-qr"
+      ],
+      "durationSeconds": 0.085
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 28,
+      "id": "vcard-qr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 26530,
+      "resetIds": [
+        "vcard-qr"
+      ],
+      "durationSeconds": 0.075
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 29,
+      "id": "vcard-qr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 10260,
+      "resetIds": [
+        "vcard-qr"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 30,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 5558,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 31,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 6968,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 32,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 4086,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 33,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 5950,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.071
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 38,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 2844,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 39,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 2844,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 41,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 3173,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 42,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 4262,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.07
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 43,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 5012,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 44,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 4173,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 46,
+      "id": "qr-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 10216,
+      "resetIds": [
+        "qr-generator"
+      ],
+      "durationSeconds": 0.069
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 48,
+      "id": "vcard-qr",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 56829,
+      "resetIds": [
+        "vcard-qr"
+      ],
+      "durationSeconds": 0.088
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 49,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 3405,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 50,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 3413,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "code-generators",
+      "caseIndex": 52,
+      "id": "barcode-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 34206,
+      "resetIds": [
+        "barcode-generator"
+      ],
+      "durationSeconds": 0.078
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 1,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1047,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 2,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1047,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 3,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1047,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.059
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 4,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1047,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 5,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1046,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 6,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1046,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 7,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1090,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.06
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 8,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1165,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 9,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1906,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 10,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 229,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 11,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1048,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 12,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1111,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 13,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1047,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 14,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1110,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "qr-scanner",
+      "caseIndex": 15,
+      "id": "qr-scanner",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1116,
+      "resetIds": [
+        "qr-scanner"
+      ],
+      "durationSeconds": 0.062
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 9,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 20,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 10,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "css",
+      "outputBytes": 12,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 11,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 30,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.06
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 12,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 29,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 18,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 51,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 20,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 59,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 22,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 47,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 46,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 66,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 49,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 0,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 51,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 12,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 52,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 11,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 53,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 18,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 54,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 4,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 55,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 3,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.058
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 106,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 15,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 107,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 12,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 108,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 14,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "markup-formatters",
+      "caseIndex": 109,
+      "id": "html-formatter",
+      "status": "passed",
+      "extension": "html",
+      "outputBytes": 32,
+      "resetIds": [
+        "html-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 1,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 19,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 2,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 33,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 3,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 19,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 7,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 45,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 9,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 57,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 11,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 22,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 13,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 29,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 21,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 14,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 80,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 115,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 81,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 27,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 88,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 24,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 89,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 21,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "structured-formatters",
+      "caseIndex": 90,
+      "id": "yaml-formatter",
+      "status": "passed",
+      "extension": "yaml",
+      "outputBytes": 11,
+      "resetIds": [
+        "yaml-formatter"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 5,
+      "id": "world-clock",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1319,
+      "resetIds": [
+        "world-clock"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 6,
+      "id": "world-clock",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1327,
+      "resetIds": [
+        "world-clock"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 7,
+      "id": "world-clock",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1327,
+      "resetIds": [
+        "world-clock"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 8,
+      "id": "world-clock",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1325,
+      "resetIds": [
+        "world-clock"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 9,
+      "id": "world-clock",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1325,
+      "resetIds": [
+        "world-clock"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 91,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 389,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 92,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 391,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 93,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 393,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.061
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 94,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 395,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 95,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 396,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 96,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 396,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 97,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 396,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 98,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 396,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 99,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 395,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 100,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 396,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.068
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 101,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 395,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 102,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 396,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 103,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 391,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 104,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 401,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.066
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 105,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 408,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "time-tools",
+      "caseIndex": 106,
+      "id": "countdown-timer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 410,
+      "resetIds": [
+        "countdown-timer"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 6,
+      "id": "file-compare",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 311,
+      "resetIds": [
+        "file-compare"
+      ],
+      "durationSeconds": 0.09
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 8,
+      "id": "folder-inspector",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 477,
+      "resetIds": [
+        "folder-inspector"
+      ],
+      "durationSeconds": 0.084
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 9,
+      "id": "hex-viewer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 91,
+      "resetIds": [
+        "hex-viewer"
+      ],
+      "durationSeconds": 0.08
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 10,
+      "id": "hex-viewer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 48,
+      "resetIds": [
+        "hex-viewer"
+      ],
+      "durationSeconds": 0.08
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 11,
+      "id": "hex-viewer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 52,
+      "resetIds": [
+        "hex-viewer"
+      ],
+      "durationSeconds": 0.021
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 12,
+      "id": "hex-viewer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 260,
+      "resetIds": [
+        "hex-viewer"
+      ],
+      "durationSeconds": 0.02
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 13,
+      "id": "hex-viewer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 29,
+      "resetIds": [
+        "hex-viewer"
+      ],
+      "durationSeconds": 0.02
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 14,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 538,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.079
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 15,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 98,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.081
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 16,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 32,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.021
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 17,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 641,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.022
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 18,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 645,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.079
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 19,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 645,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.082
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 20,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 645,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.077
+    },
+    {
+      "catalogue": "file-tools",
+      "caseIndex": 21,
+      "id": "zip-create",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 269,
+      "resetIds": [
+        "zip-create"
+      ],
+      "durationSeconds": 0.08
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 1,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 274,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.067
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 3,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 264,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.007
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 5,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 265,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 7,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 264,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.006
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 9,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 311,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 11,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 263,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 13,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 288,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 15,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 264,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.005
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 17,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 280,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 19,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 292,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 21,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 280,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 23,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 401,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 25,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 315,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 27,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 441,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 29,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 260,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 31,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 355,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 33,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 37,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 42,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 262,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 43,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 348,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "request-workspaces",
+      "caseIndex": 44,
+      "id": "http-client",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 261,
+      "resetIds": [
+        "http-client"
+      ],
+      "durationSeconds": 0.004
+    },
+    {
+      "catalogue": "svg-tools",
+      "caseIndex": 3,
+      "id": "svg-optimizer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 882,
+      "resetIds": [
+        "svg-optimizer"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "svg-tools",
+      "caseIndex": 4,
+      "id": "svg-to-png",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1223,
+      "resetIds": [
+        "svg-to-png"
+      ],
+      "durationSeconds": 0.158
+    },
+    {
+      "catalogue": "svg-tools",
+      "caseIndex": 9,
+      "id": "svg-optimizer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 980,
+      "resetIds": [
+        "svg-optimizer"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "svg-tools",
+      "caseIndex": 10,
+      "id": "svg-optimizer",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1043,
+      "resetIds": [
+        "svg-optimizer"
+      ],
+      "durationSeconds": 0.06
+    },
+    {
+      "catalogue": "svg-tools",
+      "caseIndex": 11,
+      "id": "svg-to-png",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1223,
+      "resetIds": [
+        "svg-to-png"
+      ],
+      "durationSeconds": 0.064
+    },
+    {
+      "catalogue": "svg-tools",
+      "caseIndex": 12,
+      "id": "svg-to-png",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 1137,
+      "resetIds": [
+        "svg-to-png"
+      ],
+      "durationSeconds": 0.063
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 1,
+      "id": "favicon-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 50022,
+      "resetIds": [
+        "favicon-generator"
+      ],
+      "durationSeconds": 0.295
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 2,
+      "id": "image-to-ico",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 11622,
+      "resetIds": [
+        "image-to-ico"
+      ],
+      "durationSeconds": 0.124
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 3,
+      "id": "text-favicon",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 163933,
+      "resetIds": [
+        "text-favicon"
+      ],
+      "durationSeconds": 2.31
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 4,
+      "id": "app-icon-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 81854,
+      "resetIds": [
+        "app-icon-generator"
+      ],
+      "durationSeconds": 0.64
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 5,
+      "id": "text-favicon",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 461660,
+      "resetIds": [
+        "text-favicon"
+      ],
+      "durationSeconds": 1.847
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 6,
+      "id": "image-to-ico",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 3322,
+      "resetIds": [
+        "image-to-ico"
+      ],
+      "durationSeconds": 0.122
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 7,
+      "id": "image-to-ico",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 22535,
+      "resetIds": [
+        "image-to-ico"
+      ],
+      "durationSeconds": 0.065
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 8,
+      "id": "image-to-ico",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 7102,
+      "resetIds": [
+        "image-to-ico"
+      ],
+      "durationSeconds": 0.121
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 9,
+      "id": "image-to-ico",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 3127,
+      "resetIds": [
+        "image-to-ico"
+      ],
+      "durationSeconds": 0.124
+    },
+    {
+      "catalogue": "icon-tools",
+      "caseIndex": 10,
+      "id": "favicon-generator",
+      "status": "passed",
+      "extension": "json",
+      "outputBytes": 90114,
+      "resetIds": [
+        "favicon-generator"
+      ],
+      "durationSeconds": 0.127
+    }
+  ],
+  "retirementChecks": [
+    {
+      "id": "amount-in-words",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "amount-in-words",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "ascii-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "ascii-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "axios-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "axios-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "base32-encoder",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "base32-encoder",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "base64",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "base64",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "base64-decode",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "base64-decode",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "binary-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "binary-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "border-radius",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "border-radius",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "cagr-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "cagr-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "chmod-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "chmod-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "cidr-splitter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "cidr-splitter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "clamp-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "clamp-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "code-point-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "code-point-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "compound-interest",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "compound-interest",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "constant-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "constant-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "contrast-checker",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "contrast-checker",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "conventional-commit",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "conventional-commit",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "conversion-rate",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "conversion-rate",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "cpm-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "cpm-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "cron-helper",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "cron-helper",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "css-blob-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "css-blob-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "css-button-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "css-button-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "css-formatter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "css-formatter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "css-minifier",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "css-minifier",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "css-noise-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "css-noise-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "css-pattern-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "css-pattern-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "css-shadow",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "css-shadow",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "csv-merge-columns",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "csv-merge-columns",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "csv-missing",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "csv-missing",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "csv-sort-filter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "csv-sort-filter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "csv-split-column",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "csv-split-column",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "csv-to-sql",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "csv-to-sql",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "ctr-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "ctr-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "curl-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "curl-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "curl-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "curl-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "date-difference",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "date-difference",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "decrypt-text",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "decrypt-text",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "dice-roller",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "dice-roller",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "dot-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "dot-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "duration-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "duration-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "ean-barcode",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "ean-barcode",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "electricity-cost-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "electricity-cost-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "encrypt-text",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "encrypt-text",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "exponent-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "exponent-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "extract-hashtags",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "extract-hashtags",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "extract-mentions",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "extract-mentions",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "extract-numbers",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "extract-numbers",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "extract-phone-numbers",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "extract-phone-numbers",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "extract-urls",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "extract-urls",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "factorial-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "factorial-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "fancy-text-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "fancy-text-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "fancy-to-plain-text",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "fancy-to-plain-text",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "fetch-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "fetch-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "file-hash",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "file-hash",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "file-size-analyzer",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "file-size-analyzer",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "find-replace",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "find-replace",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "fraction-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "fraction-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "fuel-cost-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "fuel-cost-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "gcd-lcm",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "gcd-lcm",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "git-branch-name",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "git-branch-name",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "git-commands",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "git-commands",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "github-url-parser",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "github-url-parser",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "gitignore-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "gitignore-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "glassmorphism-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "glassmorphism-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "golden-ratio",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "golden-ratio",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "gradient-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "gradient-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "hash-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "hash-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "hashtag-formatter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "hashtag-formatter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "hex-decoder",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "hex-decoder",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "hex-encoder",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "hex-encoder",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "html-decode",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "html-decode",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "html-entities",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "html-entities",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "html-minifier",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "html-minifier",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "http-headers-reference",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "http-headers-reference",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "httpie-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "httpie-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "inflation-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "inflation-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "iso-8601-formatter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "iso-8601-formatter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "italic-text-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "italic-text-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-diff",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-diff",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-escape",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-escape",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-flatten",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-flatten",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-minifier",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-minifier",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-path",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-path",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-schema",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-schema",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-sort-keys",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-sort-keys",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-to-sql",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-to-sql",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-to-typescript",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-to-typescript",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-unescape",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-unescape",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-unflatten",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-unflatten",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "json-validator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "json-validator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "jwt-inspect",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "jwt-inspect",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "kebab-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "kebab-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "length-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "length-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "line-break-formatter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "line-break-formatter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "line-counter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "line-counter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "line-numbers",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "line-numbers",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "logarithm-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "logarithm-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "lorem-ipsum",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "lorem-ipsum",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "lowercase",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "lowercase",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "markdown-link-extractor",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "markdown-link-extractor",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "mesh-gradient-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "mesh-gradient-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "mime-lookup",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "mime-lookup",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "mock-csv",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "mock-csv",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "mock-json",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "mock-json",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "modulo-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "modulo-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "morse-code",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "morse-code",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "nanoid-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "nanoid-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "neo-brutalism-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "neo-brutalism-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "neumorphism-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "neumorphism-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "noise-texture-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "noise-texture-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "number-base-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "number-base-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "number-to-words",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "number-to-words",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "octal-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "octal-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "pace-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "pace-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "paragraph-counter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "paragraph-counter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "pascal-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "pascal-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "path-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "path-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "percentage-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "percentage-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "percentage-change",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "percentage-change",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "percentile-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "percentile-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "placeholder-image",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "placeholder-image",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "prime-checker",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "prime-checker",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "profit-margin",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "profit-margin",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "proportion-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "proportion-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "px-to-rem",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "px-to-rem",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "quadratic-solver",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "quadratic-solver",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "query-string-builder",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "query-string-builder",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "query-string-parser",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "query-string-parser",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "random-base64",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "random-base64",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "random-hex",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "random-hex",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "random-number",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "random-number",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "random-picker",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "random-picker",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "random-string",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "random-string",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "ratio-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "ratio-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "reading-time",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "reading-time",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "regex-escape",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "regex-escape",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "regex-library",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "regex-library",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "regex-match-extractor",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "regex-match-extractor",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "regex-splitter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "regex-splitter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "regex-tester",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "regex-tester",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "relative-time",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "relative-time",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "remove-duplicate-lines",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "remove-duplicate-lines",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "remove-empty-lines",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "remove-empty-lines",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "remove-extra-spaces",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "remove-extra-spaces",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "resolution-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "resolution-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "responsive-font-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "responsive-font-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "reverse-lines",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "reverse-lines",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "roas-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "roas-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "roi-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "roi-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "roman-numerals",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "roman-numerals",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "rot13",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "rot13",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "rule-of-72",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "rule-of-72",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "savings-goal",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "savings-goal",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "secret-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "secret-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "semver-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "semver-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "semver-parser",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "semver-parser",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sentence-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sentence-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sentence-counter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sentence-counter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "simple-interest",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "simple-interest",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sip-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sip-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "slug-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "slug-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "small-caps-text",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "small-caps-text",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "smart-quotes",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "smart-quotes",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "snake-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "snake-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sort-lines",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sort-lines",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "spacing-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "spacing-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "speed-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "speed-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "split-bill",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "split-bill",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sql-formatter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sql-formatter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sql-in-clause",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sql-in-clause",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sql-insert-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sql-insert-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "sql-minifier",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "sql-minifier",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "standard-deviation",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "standard-deviation",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "statistics-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "statistics-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "stopwatch",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "stopwatch",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "strikethrough-text",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "strikethrough-text",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "strip-html-tags",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "strip-html-tags",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "subnet-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "subnet-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "svg-inspector",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "svg-inspector",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "svg-tools",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "svg-tools",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "text-analyzer",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "text-analyzer",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "text-cleaner",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "text-cleaner",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "text-diff",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "text-diff",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "text-redactor",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "text-redactor",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "text-shadow-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "text-shadow-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "thread-splitter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "thread-splitter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "time-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "time-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "timestamp-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "timestamp-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "timezone-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "timezone-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "tip-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "tip-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "title-case",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "title-case",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "trim-whitespace",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "trim-whitespace",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "type-scale",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "type-scale",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "unicode-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "unicode-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "unicode-inspector",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "unicode-inspector",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "unit-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "unit-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "unit-price",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "unit-price",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "unix-timestamp",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "unix-timestamp",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "upc-barcode",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "upc-barcode",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "uppercase",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "uppercase",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "upside-down-text",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "upside-down-text",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "url-cleaner",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "url-cleaner",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "url-decoder",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "url-decoder",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "url-encoder",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "url-encoder",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "url-parser",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "url-parser",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "utm-builder",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "utm-builder",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "utm-cleaner",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "utm-cleaner",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "uuid-generator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "uuid-generator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "vat-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "vat-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "viewport-calculator",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "viewport-calculator",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "volume-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "volume-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "week-number",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "week-number",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "weight-converter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "weight-converter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "weighted-average",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "weighted-average",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "whitespace-visualizer",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "whitespace-visualizer",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "wifi-qr",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "wifi-qr",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "word-counter",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "word-counter",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "working-days",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "working-days",
+      "method": "app.utilities.run",
+      "status": "passed"
+    },
+    {
+      "id": "yaml-json",
+      "method": "app.utilities.open",
+      "status": "passed"
+    },
+    {
+      "id": "yaml-json",
+      "method": "app.utilities.run",
+      "status": "passed"
+    }
+  ],
+  "imageMediaRetirementChecks": [
+    {
+      "workspace": "image",
+      "id": "duotone-generator",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "emboss-image",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "film-grain",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "gamma-correction",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "halftone-generator",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "hue-shift",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "image-metadata",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "pixel-art-maker",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "posterize-image",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "remove-metadata",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "sepia-filter",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "solarize-image",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "vignette-effect",
+      "status": "passed"
+    },
+    {
+      "workspace": "image",
+      "id": "webp-to-jpg",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "audio-fade",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "audio-pitch",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "audio-waveform",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "dtmf-generator",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "frequency-sweep",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "metronome",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "noise-generator",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "remove-silence",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "reverse-audio",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "stereo-to-mono",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "tone-generator",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "video-converter",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "video-inspector",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "video-thumbnails",
+      "status": "passed"
+    },
+    {
+      "workspace": "media",
+      "id": "video-trim",
+      "status": "passed"
+    }
+  ],
+  "resetCalls": 274,
+  "scopeProbeRuns": 441,
+  "limitations": [
+    "Enabled positive cases and manual retirement guards; no visual, keyboard, file-picker or all-option acceptance.",
+    "No Android/Windows acceptance or security-audit clearance.",
+    "Synthetic local fixture inputs; no clipboard or external-network tool actions."
+  ],
+  "ownedPid": 5920,
+  "binarySha256After": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
+  "operationCalls": 714,
+  "extraRoundtripCalls": 0,
+  "passedImageMediaRetirementChecks": 29,
+  "passedRetirementChecks": 440,
+  "passedCases": 273,
+  "passedUniqueTools": 71,
+  "durationSeconds": 33.922
+}

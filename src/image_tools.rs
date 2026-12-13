@@ -1627,6 +1627,9 @@ impl ImageTools {
         }
     }
     pub fn select(&mut self, id: &str) -> Result<(), String> {
+        if !polymath_local_tools::tool_scope::is_enabled(id) {
+            return Err("This image tool was removed from your tool selection.".into());
+        }
         if self.is_busy() {
             return Err("Wait for the current image task or cancel it first.".into());
         }
@@ -1697,9 +1700,14 @@ impl ImageTools {
     }
 }
 
-pub(crate) fn tools() -> Vec<serde_json::Value> {
+fn enabled_presets() -> impl Iterator<Item = &'static Preset> {
     PRESETS
         .iter()
+        .filter(|preset| polymath_local_tools::tool_scope::is_enabled(preset.id))
+}
+
+pub(crate) fn tools() -> Vec<serde_json::Value> {
+    enabled_presets()
         .map(|p| serde_json::json!({"id":p.id,"name":p.name,"group":p.group,"batch":p.batch}))
         .collect()
 }

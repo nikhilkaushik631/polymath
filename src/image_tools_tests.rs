@@ -95,12 +95,12 @@ impl Drop for Files {
 }
 
 #[test]
-fn all_forty_one_image_forms_keep_actions_reachable_and_preserve_sources() {
-    let ids: std::collections::BTreeSet<_> = PRESETS.iter().map(|p| p.id).collect();
-    assert_eq!(ids.len(), 41);
+fn enabled_image_forms_keep_actions_reachable_and_preserve_sources() {
+    let ids: std::collections::BTreeSet<_> = enabled_presets().map(|p| p.id).collect();
+    assert_eq!(ids.len(), 27);
     for (width, height, dark) in [(1100.0, 780.0, false), (360.0, 640.0, true)] {
         let mut h = fixture(width, height, dark);
-        for preset in PRESETS {
+        for preset in enabled_presets() {
             h.state_mut().tools = ImageTools::default();
             h.state_mut().tools.select(preset.id).unwrap();
             h.state_mut()
@@ -1195,4 +1195,62 @@ fn capture_tools(ids: &[&str]) {
         }
     }
     std::fs::write(output.join("manifest.json"),serde_json::to_vec_pretty(&serde_json::json!({"scope":"Synthetic GPU layouts, no native input/pickers or package acceptance","captures":rows,"bytes":total})).unwrap()).unwrap();
+}
+
+#[test]
+fn tool_scope_rejected_image_routes_are_absent_and_selection_preserves_draft() {
+    let listed: Vec<_> = tools()
+        .into_iter()
+        .map(|tool| tool["id"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(listed.len(), 27);
+    assert!(listed.iter().any(|id| id == "photo-to-sketch"));
+    let mut images = ImageTools::default();
+    images.select("photo-to-sketch").unwrap();
+    images
+        .configure(serde_json::json!({"sketch_strength": 7}))
+        .unwrap();
+    images
+        .add_paths(vec!["scope-synthetic.png".into()])
+        .unwrap();
+    let before = images.inspect();
+    for preset in PRESETS {
+        if polymath_local_tools::tool_scope::is_enabled(preset.id) {
+            assert!(listed.iter().any(|id| id == preset.id));
+        } else {
+            assert!(!listed.iter().any(|id| id == preset.id));
+            assert!(images.select(preset.id).unwrap_err().contains("removed"));
+            assert_eq!(images.inspect(), before);
+        }
+    }
+}
+
+#[test]
+fn tool_scope_rejected_image_configuration_is_atomic() {
+    let mut images = ImageTools::default();
+    images.selected = PRESETS.iter().position(|p| p.id == "gamma-correction");
+    let before = images.inspect();
+    assert!(
+        images
+            .configure(serde_json::json!({"gamma_hundredths": 180}))
+            .unwrap_err()
+            .contains("removed")
+    );
+    assert_eq!(images.inspect(), before);
+}
+
+#[test]
+fn tool_scope_image_library_search_excludes_rejected_cards() {
+    let mut h = fixture(1100.0, 780.0, false);
+    h.state_mut().tools.query = "gamma-correction".into();
+    h.run_steps(3);
+    assert!(h.query_by_label("No image tools found").is_some());
+    h.state_mut().tools.query = "photo-to-sketch".into();
+    h.run_steps(3);
+    let preset = enabled_presets()
+        .find(|p| p.id == "photo-to-sketch")
+        .unwrap();
+    h.get_by_role_and_label(Role::Button, preset.name).click();
+    h.run_steps(3);
+    assert_eq!(h.state().tools.inspect()["tool"], "photo-to-sketch");
 }

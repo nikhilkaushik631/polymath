@@ -15,6 +15,7 @@ assets or network API are needed. Keep using the same browser and address to
 retain its saved choices. Export JSON before clearing browser storage or moving
 between `file://` and localhost; use Import choices to restore it.
 
+- Rejected cards are hidden by default; choose Reject or All decisions to review them.
 - Search names/categories, filter decisions, and sort the catalogue.
 - Keep or Reject each tool; Reset returns it to review.
 - Bulk choices apply to the matching filter after confirmation.
@@ -39,8 +40,8 @@ undo a confirmed bulk action, cancel another, export/import JSON, and verify the
 are local to this browser; export a copy for handing the approved scope back to
 the development workflow.
 
-Browser verification passed 13 checks, including reload persistence, bulk cancel/undo,
-548-row JSON/CSV round trips, invalid imports, and desktop/mobile overflow in both
+Browser verification passed 14 checks, including reload persistence, bulk cancel/undo,
+548-row JSON/CSV round trips, the authoritative 341 Reject / 10 Keep / 197 Pending import, invalid imports, and desktop/mobile overflow in both
 themes. See `validation.json`. `verify-browser.mjs` repeats these checks against a
 local Chrome debugging port in a fresh isolated browser context, using Node built-ins.
 No existing browser tabs or review choices are modified by that script.

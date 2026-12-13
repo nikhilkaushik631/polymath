@@ -1,5 +1,25 @@
 # Utilities
 
+## Selected scope
+
+The current source exposes **71 Utilities**, after removing 220 dedicated entries
+from the former 291-tool registry. The [saved choices](tool-scope/user-choices.json)
+contain **341 reject, 10 keep, 197 pending** across the full inventory. The web
+selector hides rejects by default; rejected app tools disappear from navigation
+and refuse direct selection/execution. No new pending tools are authorized.
+
+Other scoped surfaces retain **27 Image tools, 21 Media tools, 15 PDF directory
+entries (13 runnable), and one business generator**. Shared engines, generic
+document operations, file-format support and existing files remain available.
+The [scope guide](tool-scope/README.md) distinguishes reuse from needed gaps.
+
+The reduced selection passes 273 retained runtime cases, 469 rejected-route checks
+and 12 focused component tests. A completed Cargo build and new installer remain
+pending after the storage guard stopped linking. See [validation](tool-scope/VALIDATION.md).
+Earlier 291/41/36-tool receipts and the **202/548** acceptance baseline are
+historical, not the active target. The catalogues and controls below preserve
+implementation history; rejected entries are not current menu options.
+
 ## Tool workspace layout
 
 The library groups tools into seven task categories, with distinct clickable tiles,
@@ -40,13 +60,13 @@ query/filter/results layout. The signed 0.9.3/build71 development candidate pass
 all 553 runtime cases across 246 Utilities. Their [verification record](testing/developer-references-validation.json)
 tracks core checks, first-result visibility, scoped native actions and release gates.
 
-## Availability and rollout
+## Historical implementation and verification
 
 Three [generated asset tools](GENERATED_ASSETS.md) add native CSS grain, fourteen background styles and placeholder images. The source exposes full image controls and explicit exports; pure API calls render bounded previews and supported CSS/SVG without native output actions. Their production integration and acceptance are tracked separately from the previous signed candidate.
 
-The current egui source registers **291 native Rust utilities**. The detailed
-catalogue below records the 198-tool acceptance baseline; 93 additional
-source candidates are listed separately below, as of 12 December 2026. It does not describe a newly delivered installer or APK: the
+The scoped egui source exposes **71 native Rust utilities**. The detailed
+catalogue below retains the historical 198-tool baseline and 93 later candidates,
+recorded before the 13 December 2026 selection. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
 remain the authority for packaged versions and device checks. GPUI integration
 is separate. All 198 operations passed 106 core unit tests and seven integration
@@ -56,11 +76,10 @@ sensitive-copy metadata and whole-host save/reopen checks also passed. Native Ut
 The ten newest forms also passed [198-tool native checks](testing/utilities-198-native-receipt.json).
 Remaining forms, Android/Windows interaction and new packages remain pending; see the [validation receipt](testing/utilities-validation.md).
 
-All 291 source tool IDs match the 548-item reference inventory: **257 IDs remain outside
-this registry**, with no extra or mismatched IDs. This is not a claim of feature
+Before selection, all 291 source tool IDs matched the 548-item reference inventory:
+**257 IDs were outside that registry**, with no extra or mismatched IDs. This is not a claim of feature
 parity. Existing Reader, PDF Tools, Images, Video and other workspaces can already
-cover some of those tasks; a task needs its own implementation and validation
-before it counts in this catalogue.
+cover some of those tasks; a kept task needs verified workflow parity before it counts as accepted.
 
 The following tables describe the **198-tool baseline**, before the 93 source candidates.
 
@@ -75,7 +94,7 @@ The following tables describe the **198-tool baseline**, before the 93 source ca
 | Business | 10 |
 | **Total** | **198** |
 
-The inventory IDs outside the **current 291-tool source registry**, grouped by
+The inventory IDs outside the **historical 291-tool source registry**, grouped by
 their original primary category, are:
 
 | Category | Not in this registry |
@@ -137,7 +156,7 @@ and Business calculators use bounded Rust operations without a runtime download.
 | Text (4) | Caption Formatter; Line Break Formatter; Hashtag Formatter; Thread Splitter | Registered source candidates; [70 positive/14 negative fixtures](testing/utilities-social-tools.json) and 19 Social unit tests passed within the 209-unit/15-integration core run. Host checks passed 86 tests with two ignored, including all 242 desktop/narrow forms. Three final focused workflow/visibility checks passed using the recovered test executable after a Cargo storage-guard interruption, not a Cargo pass. [Final GPU review](testing/utilities-242-final-render-review.json) covers 12 cases/38 images; the thread preview and singular post count are corrected. Mac development build/quick check, all 513 runtime fixtures and six scoped native Run clicks passed. Release/DMG/audit and broader native editing/file-panel acceptance remain pending. [Contracts](testing/social-tools-contract.md); [batch evidence](testing/utilities-social-validation.json). Caption/line-break share one engine; thread modes have explicit counting limits rather than blanket publishing compatibility. |
 | Developer (3) | Git Command Reference, Gitignore Generator, Cron Expression Helper | Dedicated source workflows: 38 commands, 20 templates, five/six-field cron with bundled IANA zones. [Guide](DEVELOPER_WORKFLOWS.md), [contract](testing/developer-workflow-contract.md) and [75 positive/27 rejection fixtures](testing/utilities-developer-workflows.json). [Signed-candidate runtime and scoped native checks](testing/developer-workflows-validation.json) passed; final DMG acceptance pending. |
 
-Current source fixtures comprise **33 catalogues, 1,308 positive cases and 291 IDs**.
+The historical pre-selection fixtures comprise **33 catalogues, 1,308 positive cases and 291 IDs**.
 The four new social-text forms retain local import, explicit Run and complete result
 copy/save. Thread results expose per-post copy and counts; Threads/Bluesky modes
 follow composer graphemes, while X, Mastodon and SMS use their declared weighted
@@ -165,7 +184,7 @@ appears as separate monochrome components; bytes and counts passed, but full
 Unicode shaping is not established. These checks do not cover full native field
 editing or file-panel workflows. A current DMG, release validation and audit
 remain pending. See the [batch receipt](testing/utilities-social-validation.json).
-The accepted **202/548** baseline is unchanged.
+That historical receipt retained the **202/548** baseline; it is no longer the rollout target.
 
 The preceding markup snapshot covered **19 catalogues, 443 positive cases and 238 IDs**.
 The [markup validation receipt](testing/utilities-markup-validation.json) separates
@@ -235,7 +254,7 @@ it does **not** cover the subsequent shared layout described below.
 The raw receipt retains capture paths relative to
 `artifacts/utilities-design-render/run-3m_zp0vn/`; subsequent human reviews are
 recorded separately. Guarded input attempts remain incomplete. Pointer-driven
-resizing, clipboard/export panels and DMG/APK acceptance remain pending. The acceptance baseline stays
+resizing, clipboard/export panels and DMG/APK acceptance remain pending. That snapshot retained the historical acceptance baseline
 **202/548**; the earlier 67-test receipt remains historical evidence for its own
 snapshot. The same attempt also contained a separate failing PDF GPU fixture;
 its status is not included in the Utilities pass count.
@@ -301,9 +320,9 @@ Earlier isolated dashboard/form GPU fixtures used egui’s default fonts rather
 than the Inter faces installed by the running host. The corrected fixture now
 installs host Inter before its first frame. Historical screenshots still document
 their captured layouts, but do not establish production Inter metrics or verify
-this refinement. That polish evidence covers **236 Utilities**. Current source
-counts are **242 Utilities and 27 image candidates**, with the **202/548 accepted
-baseline** unchanged; no new package claim is made.
+this refinement. That polish evidence covers **236 Utilities**. At the following snapshot,
+counts were **242 Utilities and 27 image candidates**, with the historical
+**202/548 acceptance baseline** unchanged; no new package claim was made.
 
 The following 232-tool receipts describe the preceding snapshot, not validation
 of subsequent source additions.
@@ -336,17 +355,14 @@ Earlier font-failure receipts remain available. The [219-tool Mac debug build](t
 and quick verification passed; native acceptance and package delivery remain
 pending.
 
-Current source group totals are Text 71, Data 31, Developer 52, Calculators 59,
-Design 36, Security 15, Business 17, Files 6 and Images 4: **291**. The acceptance baseline remains
-198 Utilities plus four separately validated PDF Tools operations (**202/548**).
-The 257 IDs outside Utilities include those PDF workflows; this is not a count
-of tasks with no implementation anywhere in Polymath.
+The historical pre-selection group totals were Text 71, Data 31, Developer 52,
+Calculators 59, Design 36, Security 15, Business 17, Files 6 and Images 4: **291**.
+The old 202/548 baseline and 257 IDs outside Utilities described that snapshot;
+they are not the active backlog or a count of missing app capabilities.
 
-The next rollout steps are remaining native text/data/developer operations,
-file-based operations backed by the existing engines, and platform checks for
-each batch. A listed reference task is not an enabled button or a promised
-implementation. Advanced media, image, PDF, network and device operations need
-separate execution paths and validation.
+Next, verify removal gates and the ten kept tools. Reuse existing workflows and
+implement only confirmed gaps. Leave pending tools unchanged. Platform and
+package acceptance require separate checks.
 
 For existing file tools, open images and media in **Reader**. Choose **Edit image**
 to enter **Images**; audio/video timeline editing lives in **Video**, where
@@ -861,8 +877,9 @@ receipts do not establish all-form coverage, native acceptance of the expanded
 
 ## Maintaining this guide
 
-The registry in [`crates/local-tools`](../crates/local-tools/src/lib.rs) is the
-source of truth; [`src/utilities.rs`](../src/utilities.rs) owns session and UI
+The [user decision snapshot](tool-scope/user-choices.json) controls tool scope.
+The filtered registry in [`crates/local-tools`](../crates/local-tools/src/lib.rs)
+controls app availability; [`src/utilities.rs`](../src/utilities.rs) owns session and UI
 limits. Update this catalogue, counts and platform status when adding tools.
 Count distinct registered IDs against the reference inventory, rather than
 subtracting every new internal helper from 548. Record targeted core tests,

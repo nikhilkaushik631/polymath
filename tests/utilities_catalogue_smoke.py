@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Exercise all 1308 shared positive cases / 291 Utilities IDs in one Mac candidate.
+"""Validate all 1308 shared fixtures, then exercise 273 cases / 71 enabled Utilities.
+
+The exact saved manual review retires 220 native Utilities. Before positive cases,
+verify both Open and Run reject every retired ID without changing a kept draft.
 
 No build, screenshots, clipboard, file picker or external network action. This
 checks packaged host dispatch and results, not visual or all-option acceptance.
@@ -42,6 +45,14 @@ CATALOGUES = (
 )
 EXPECTED_CASES = 1308
 EXPECTED_TOOLS = 291
+EXPECTED_ENABLED_TOOLS = 71
+EXPECTED_ENABLED_CASES = 273
+EXPECTED_RETIRED_TOOLS = 220
+SCOPE_PATH = ROOT / "docs/tool-scope/user-choices.json"
+SCOPE_SHA256 = "a0d222271f1d657bb500eb240a3baa43c5f8049b127ebc98e009a76e78a9635d"
+SURFACE_AUDIT_PATH = ROOT / "docs/testing/tool-scope-images-media.json"
+SURFACE_AUDIT_SHA256 = "b6a271106382eae27623688aa5cf9335b1ce919e5425bc33f110827fb87c1293"
+RETIRED_TOOL_MESSAGE = "This tool was removed by your saved tool choices."
 MAX_RESPONSE = 8 * 1024 * 1024
 
 
@@ -220,6 +231,66 @@ def load_catalogues():
         receipts.append({"path": str(path.relative_to(ROOT)), "sha256": digest(path), "cases": len(source_cases)})
     require(len(cases) == EXPECTED_CASES and len(owners) == EXPECTED_TOOLS, "Unexpected catalogue coverage")
     return cases, receipts, set(owners)
+
+
+def apply_manual_scope(cases, ids):
+    """Require the exact review and retain every fixture for every enabled ID."""
+    require(digest(SCOPE_PATH) == SCOPE_SHA256, "Manual review source SHA mismatch")
+    document = strict_json(SCOPE_PATH.read_text())
+    require(document.get("schemaVersion") == 1
+            and document.get("kind") == "polymath-tool-review"
+            and document.get("catalogueCount") == 548, "Unsupported manual review")
+    decisions = document.get("decisions")
+    require(isinstance(decisions, list) and len(decisions) == 548, "Manual review decision count mismatch")
+    states = {}
+    for choice in decisions:
+        require(isinstance(choice, dict) and isinstance(choice.get("id"), str)
+                and choice["id"] not in states
+                and choice.get("state") in ("keep", "pending", "reject"), "Invalid or duplicate manual decision")
+        states[choice["id"]] = choice["state"]
+    require(Counter(states.values()) == {"reject": 341, "keep": 10, "pending": 197}, "Manual decision totals mismatch")
+    require(ids <= states.keys(), "Fixture tool missing from manual review")
+    retired = ids & {tool_id for tool_id, state in states.items() if state == "reject"}
+    enabled = ids - retired
+    active_cases = [record for record in cases if record["case"]["id"] in enabled]
+    require(len(retired) == EXPECTED_RETIRED_TOOLS and len(enabled) == EXPECTED_ENABLED_TOOLS,
+            "Manual Utilities scope count mismatch")
+    require(len(active_cases) == EXPECTED_ENABLED_CASES
+            and {record["case"]["id"] for record in active_cases} == enabled,
+            "Enabled fixture coverage mismatch")
+    return active_cases, enabled, retired, {
+        "path": str(SCOPE_PATH.relative_to(ROOT)), "sha256": SCOPE_SHA256,
+        "decisionCounts": dict(Counter(states.values())),
+        "enabledUtilities": sorted(enabled), "retiredUtilities": sorted(retired),
+        "expectedRejectionCalls": 2 * EXPECTED_RETIRED_TOOLS,
+    }
+
+
+def load_image_media_scope():
+    """Use the hashed historical inventory only for baseline IDs, never decisions."""
+    require(digest(SCOPE_PATH) == SCOPE_SHA256, "Manual review source SHA mismatch")
+    require(digest(SURFACE_AUDIT_PATH) == SURFACE_AUDIT_SHA256, "Image/media baseline SHA mismatch")
+    choices = strict_json(SCOPE_PATH.read_text())
+    states = {choice["id"]: choice["state"] for choice in choices["decisions"]}
+    audit = strict_json(SURFACE_AUDIT_PATH.read_text())
+    require(audit.get("schemaVersion") == 1 and isinstance(audit.get("existing"), list),
+            "Invalid image/media baseline")
+    result = {}
+    require(len(audit["existing"]) == 77, "Image/media baseline count mismatch")
+    for category, prefix, total, enabled_count, retired_count in (
+        ("images", "image", 41, 27, 14), ("media", "media", 36, 21, 15),
+    ):
+        rows = [row for row in audit["existing"] if row.get("category") == category]
+        ids = {row["id"] for row in rows}
+        require(len(rows) == total and len(ids) == total and ids <= states.keys(),
+                "Invalid image/media baseline IDs")
+        retired = {tool_id for tool_id in ids if states[tool_id] == "reject"}
+        enabled = ids - retired
+        require(len(enabled) == enabled_count and len(retired) == retired_count,
+                "Image/media manual scope count mismatch")
+        result[prefix] = {"enabled": sorted(enabled), "retired": sorted(retired)}
+    return {"path": str(SURFACE_AUDIT_PATH.relative_to(ROOT)),
+            "sha256": SURFACE_AUDIT_SHA256, "workspaces": result}
 
 
 def lines(text, count):
@@ -539,21 +610,21 @@ class Candidate:
                 and isinstance(record.get("token"), str) and bool(record["token"]), "Incomplete endpoint record")
         return record
 
-    def call(self, method, params=None, deadline=None):
+    def call(self, method, params=None, deadline=None, expected_error=None):
         deadline = min(self.deadline, deadline or self.deadline)
         remaining = deadline - time.monotonic()
         require(remaining > 0, "Candidate deadline exceeded")
         record = self.record()
         payload = {"id": 1, "token": record["token"], "method": method, "params": params or {}}
         with socket.create_connection(("127.0.0.1", record["port"]), timeout=min(5, remaining)) as connection:
-            connection.settimeout(min(10, max(.001, deadline - time.monotonic())))
+            connection.settimeout(min(getattr(self, "response_timeout", 10), max(.001, deadline - time.monotonic())))
             connection.sendall((json.dumps(payload) + "\n").encode())
             raw = bytearray()
             while b"\n" not in raw:
                 remaining = deadline - time.monotonic()
                 require(remaining > 0, "Candidate request deadline exceeded")
                 require(len(raw) <= MAX_RESPONSE, "Response above byte limit")
-                connection.settimeout(min(10, remaining))
+                connection.settimeout(min(getattr(self, "response_timeout", 10), remaining))
                 chunk = connection.recv(min(65536, MAX_RESPONSE + 1 - len(raw)))
                 if not chunk:
                     break
@@ -561,6 +632,10 @@ class Candidate:
         raw = bytes(raw)
         require(len(raw) <= MAX_RESPONSE and raw.endswith(b"\n"), "Response missing or above byte limit")
         result = strict_json(raw)
+        if expected_error is not None:
+            require(result.get("ok") is False and result.get("error") == expected_error,
+                    "Retired tool request was not explicitly rejected: " + method)
+            return None
         require(result.get("ok") is True, "Candidate rejected control request: " + method)
         return result.get("result")
 
@@ -570,6 +645,15 @@ class Candidate:
         merged = {**defaults[tool_id], **parameters}
         self.operation_calls += 1
         self.call("app.utilities.run", {"id": tool_id, "input": text, "parameters": merged}, deadline)
+        return self.wait_result(tool_id, deadline)
+
+    def rerun_draft(self, tool_id, deadline):
+        # Omit both input and parameters: the host must retain the existing draft.
+        self.operation_calls += 1
+        self.call("app.utilities.run", {"id": tool_id}, deadline)
+        return self.wait_result(tool_id, deadline)
+
+    def wait_result(self, tool_id, deadline):
         state = self.call("app.utilities.inspect", deadline=deadline)
         while True:
             require(state.get("selected") == tool_id, "Selected tool differs from request")
@@ -583,6 +667,67 @@ class Candidate:
             state = self.call("app.utilities.inspect", deadline=deadline)
 
 
+def check_retired_routes(candidate, retired, cases, defaults, report, case_timeout):
+    require(len(retired) == EXPECTED_RETIRED_TOOLS, "Incomplete retirement probe set")
+    fixture = next(record for record in cases if record["case"]["id"] == "json-formatter")
+    case = fixture["case"]
+    deadline = min(time.monotonic() + case_timeout, candidate.deadline)
+    baseline = candidate.run(case["id"], case["input"], fixture["parameters"], defaults, deadline)
+    check_output(fixture, baseline, None)
+    require(baseline.get("unsaved") is True and baseline.get("running") is False, "Missing retained draft baseline")
+    stable_fields = ("selected", "output", "extension", "error", "unsaved", "running", "tool_count", "browse")
+    expected = {key: baseline[key] for key in stable_fields}
+    for tool_id in sorted(retired):
+        for method in ("app.utilities.open", "app.utilities.run"):
+            deadline = min(time.monotonic() + case_timeout, candidate.deadline)
+            check = {"id": tool_id, "method": method, "status": "running"}
+            report["retirementChecks"].append(check)
+            candidate.call(method, {"id": tool_id, "input": '{"replacement":false}',
+                                   "parameters": {"indent": "2 spaces"}}, deadline,
+                           expected_error=RETIRED_TOOL_MESSAGE)
+            current = candidate.call("app.utilities.inspect", deadline=deadline)
+            require({key: current.get(key) for key in stable_fields} == expected,
+                    "Rejected route changed the retained draft state")
+            # Re-run without supplying replacement data to verify both original
+            # input and non-default indentation survived the rejected request.
+            replay = candidate.rerun_draft(case["id"], deadline)
+            check_output(fixture, replay, None)
+            require({key: replay.get(key) for key in stable_fields} == expected,
+                    "Rejected route changed retained input or options")
+            check["status"] = "passed"
+        if len(report["retirementChecks"]) % 50 == 0:
+            print(json.dumps({"rejectedRoutesVerified": len(report["retirementChecks"]),
+                              "totalRejectedRoutes": 2 * EXPECTED_RETIRED_TOOLS}), flush=True)
+    require(len(report["retirementChecks"]) == 2 * EXPECTED_RETIRED_TOOLS
+            and all(check["status"] == "passed" for check in report["retirementChecks"]),
+            "Incomplete retirement verification")
+    cleared = candidate.call("app.utilities.reset", {"id": case["id"]})
+    require(cleared.get("running") is False, "Retirement probe draft reset failed")
+    report["resetCalls"] += 1
+    report["scopeProbeRuns"] = candidate.operation_calls
+
+
+def check_image_media_routes(candidate, scope, report):
+    for workspace, ids in scope["workspaces"].items():
+        prefix = f"app.{workspace}_tools"
+        tools = candidate.call(prefix + ".list")["tools"]
+        require(isinstance(tools, list) and len(tools) == len(ids["enabled"])
+                and {tool["id"] for tool in tools} == set(ids["enabled"]),
+                "Image/media registry differs from exact manual scope")
+        baseline = candidate.call(prefix + ".inspect")
+        for tool_id in ids["retired"]:
+            check = {"workspace": workspace, "id": tool_id, "status": "running"}
+            report["imageMediaRetirementChecks"].append(check)
+            candidate.call(prefix + ".open", {"id": tool_id},
+                           expected_error=f"This {workspace} tool was removed from your tool selection.")
+            require(candidate.call(prefix + ".inspect") == baseline,
+                    "Rejected image/media selection changed its workspace")
+            check["status"] = "passed"
+    require(len(report["imageMediaRetirementChecks"]) == 29
+            and all(check["status"] == "passed" for check in report["imageMediaRetirementChecks"]),
+            "Incomplete image/media retirement verification")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, help="Existing candidate executable; required except with --validate-only")
@@ -591,9 +736,17 @@ def main():
     parser.add_argument("--total-timeout", type=float, default=900)
     parser.add_argument("--validate-only", action="store_true", help="Validate all fixture schemas without launching an app")
     args = parser.parse_args()
-    cases, catalogues, ids = load_catalogues()
+    all_cases, catalogues, all_ids = load_catalogues()
+    cases, ids, retired, scope = apply_manual_scope(all_cases, all_ids)
+    image_media_scope = load_image_media_scope()
     if args.validate_only:
-        print(json.dumps({"status": "schemas-validated-only", "catalogues": len(catalogues), "cases": len(cases), "uniqueTools": len(ids)}))
+        print(json.dumps({"status": "schemas-validated-only", "catalogues": len(catalogues),
+                          "cases": len(all_cases), "uniqueTools": len(all_ids),
+                          "enabledCases": len(cases), "enabledTools": len(ids),
+                          "retiredTools": len(retired), "rejectionChecks": 2 * len(retired),
+                          "scopeSha256": scope["sha256"],
+                          "imageMediaTools": {name: len(values["enabled"]) for name, values in image_media_scope["workspaces"].items()},
+                          "imageMediaRejectedOpenChecks": 29}))
         return 0
     if sys.platform != "darwin" or args.binary is None:
         parser.error("Execution requires macOS and an explicit --binary candidate")
@@ -614,9 +767,11 @@ def main():
         env["HOME"] = os.environ["HOME"]  # Preserve the system home; app data is explicitly isolated.
     report = {"status": "running", "mode": "macOS candidate host control", "binary": str(binary),
               "binarySha256": digest(binary), "harnessSha256": digest(Path(__file__)),
-              "expectedCases": EXPECTED_CASES, "expectedTools": EXPECTED_TOOLS, "catalogues": catalogues,
-              "checks": [], "resetCalls": 0,
-              "limitations": ["Positive host-dispatch cases only; no visual, keyboard, file-picker or all-option acceptance.",
+              "expectedCases": EXPECTED_ENABLED_CASES, "expectedTools": EXPECTED_ENABLED_TOOLS,
+              "validatedFixtureCases": EXPECTED_CASES, "validatedFixtureTools": EXPECTED_TOOLS,
+              "catalogues": catalogues, "manualScope": scope, "imageMediaScope": image_media_scope,
+              "checks": [], "retirementChecks": [], "imageMediaRetirementChecks": [], "resetCalls": 0, "scopeProbeRuns": 0,
+              "limitations": ["Enabled positive cases and manual retirement guards; no visual, keyboard, file-picker or all-option acceptance.",
                                                 "No Android/Windows acceptance or security-audit clearance.",
                                                 "Synthetic local fixture inputs; no clipboard or external-network tool actions."]}
     process = None
@@ -643,12 +798,14 @@ def main():
                 require(time.monotonic() < startup_deadline, "Candidate startup timed out")
                 time.sleep(.1)
         tools = candidate.call("app.utilities.list")["tools"]
-        require(len(tools) == EXPECTED_TOOLS and len({t["id"] for t in tools}) == EXPECTED_TOOLS,
+        require(len(tools) == EXPECTED_ENABLED_TOOLS and len({t["id"] for t in tools}) == EXPECTED_ENABLED_TOOLS,
                 "Registry count or duplicate ID mismatch")
-        require({t["id"] for t in tools} == ids, "Candidate registry differs from fixture IDs")
+        require({t["id"] for t in tools} == ids, "Candidate registry differs from exact enabled fixture IDs")
         defaults = {tool["id"]: {field["key"]: field["default"] for field in tool["fields"]} for tool in tools}
         require(all(len(defaults[tool["id"]]) == len(tool["fields"]) for tool in tools), "Duplicate registry option key")
         require(all(isinstance(v, str) for values in defaults.values() for v in values.values()), "Invalid registry defaults")
+        check_image_media_routes(candidate, image_media_scope, report)
+        check_retired_routes(candidate, retired, cases, defaults, report, args.case_timeout)
         for record in cases:
             case = record["case"]
             case_start = time.monotonic()
@@ -678,16 +835,24 @@ def main():
             check.update(status="passed", extension=state["extension"], outputBytes=len(state["output"].encode()),
                          resetIds=sorted(used_ids), durationSeconds=round(time.monotonic() - case_start, 3))
             if len(report["checks"]) % 25 == 0:
-                print(json.dumps({"passedCases": len(report["checks"]), "totalCases": EXPECTED_CASES}), flush=True)
+                print(json.dumps({"passedCases": len(report["checks"]), "totalCases": EXPECTED_ENABLED_CASES}), flush=True)
+        require(len(report["checks"]) == EXPECTED_ENABLED_CASES
+                and {check["id"] for check in report["checks"]} == ids
+                and all(check["status"] == "passed" for check in report["checks"]),
+                "Incomplete enabled tool acceptance")
         report["binarySha256After"] = digest(binary)
         require(report["binarySha256After"] == report["binarySha256"], "Candidate binary changed during acceptance")
         report.update(status="passed", operationCalls=candidate.operation_calls,
-                      extraRoundtripCalls=candidate.operation_calls - len(cases))
+                      extraRoundtripCalls=candidate.operation_calls - report["scopeProbeRuns"] - len(cases))
     except (Exception, KeyboardInterrupt) as error:
         # Unexpected parser/library exception strings can embed output. Keep only known safe
         # assertion messages; no generated keys, passwords or request payloads enter receipts.
         message = str(error) if isinstance(error, CheckFailure) else type(error).__name__
         report.update(status="failed", error=message)
+        if report["imageMediaRetirementChecks"] and report["imageMediaRetirementChecks"][-1]["status"] == "running":
+            report["imageMediaRetirementChecks"][-1].update(status="failed", error=message)
+        if report["retirementChecks"] and report["retirementChecks"][-1]["status"] == "running":
+            report["retirementChecks"][-1].update(status="failed", error=message)
         if report["checks"] and report["checks"][-1]["status"] == "running":
             report["checks"][-1].update(status="failed", error=message)
     finally:
@@ -708,6 +873,8 @@ def main():
                     report["endpointCleanup"] = "Ownership could not be verified"
             except (OSError, ValueError, CheckFailure):
                 report["endpointCleanup"] = "Ownership could not be verified"
+        report["passedImageMediaRetirementChecks"] = sum(check["status"] == "passed" for check in report["imageMediaRetirementChecks"])
+        report["passedRetirementChecks"] = sum(check["status"] == "passed" for check in report["retirementChecks"])
         report["passedCases"] = sum(check["status"] == "passed" for check in report["checks"])
         report["passedUniqueTools"] = len({check["id"] for check in report["checks"] if check["status"] == "passed"})
         report["durationSeconds"] = round(time.monotonic() - started, 3)

@@ -80,7 +80,7 @@ const GROUPS: &[Group] = &[
 impl Utilities {
     /// Navigation changes neither input nor job state and never evicts a draft.
     pub fn browse(&mut self, category: &str) -> Result<(), String> {
-        if !category.is_empty() && !core::tools().any(|tool| tool.category == category) {
+        if !category.is_empty() && !available_tools().any(|tool| tool.category == category) {
             return Err("Choose an existing tool category.".into());
         }
         self.back();
@@ -102,10 +102,10 @@ impl Utilities {
         }
     }
 
-    fn filtered_tools(&self) -> Vec<&'static Tool> {
+    pub(super) fn filtered_tools(&self) -> Vec<&'static Tool> {
         let query = self.query.to_lowercase();
         let words: Vec<_> = query.split_whitespace().collect();
-        let mut tools: Vec<_> = core::tools()
+        let mut tools: Vec<_> = available_tools()
             .filter(|tool| {
                 (self.category.is_empty() || self.category == tool.category)
                     && (!self.favorites_only
@@ -197,8 +197,11 @@ impl Utilities {
                         .color(colors.muted),
                 );
                 ui.add_space(8.0);
-                for group in GROUPS {
-                    let count = core::tools()
+                for group in GROUPS
+                    .iter()
+                    .filter(|group| available_tools().any(|tool| tool.category == group.name))
+                {
+                    let count = available_tools()
                         .filter(|tool| tool.category == group.name)
                         .count();
                     if nav_row(
@@ -209,7 +212,7 @@ impl Utilities {
                         browsing
                             && self
                                 .selected
-                                .and_then(core::find)
+                                .and_then(available_tool)
                                 .map_or(self.category == group.name, |tool| {
                                     tool.category == group.name
                                 }),
@@ -339,7 +342,7 @@ impl Utilities {
                         if narrow && !overview {
                             ui.add_space(8.0);
                             ui.horizontal_wrapped(|ui| {
-                                for group in GROUPS {
+                                for group in GROUPS.iter().filter(|group| available_tools().any(|tool| tool.category == group.name)) {
                                     if ui
                                         .add(
                                             egui::Button::new(group.navigation_label())
@@ -385,7 +388,7 @@ impl Utilities {
                                 .sessions
                                 .iter()
                                 .filter_map(|(id, session)| {
-                                    let tool = core::find(id)?;
+                                    let tool = available_tool(id)?;
                                     (session.has_input_work(tool)
                                         || self.request_workspace_has_work(id)
                                         || self.file_workspace_has_work(id)
@@ -400,7 +403,7 @@ impl Utilities {
                                 .preferences
                                 .favorites
                                 .iter()
-                                .filter_map(|id| core::find(id))
+                                .filter_map(|id| available_tool(id))
                                 .take(4)
                                 .collect();
                             self.tool_section(ui, "Your favorites", &favorites, dark);
@@ -409,7 +412,7 @@ impl Utilities {
                                 .preferences
                                 .recent
                                 .iter()
-                                .filter_map(|id| core::find(id))
+                                .filter_map(|id| available_tool(id))
                                 .filter(|tool| {
                                     !drafts.iter().any(|draft| draft.id == tool.id)
                                         && !favorites.iter().any(|favorite| favorite.id == tool.id)
@@ -428,7 +431,10 @@ impl Utilities {
                             } else {
                                 1
                             };
-                            for chunk in GROUPS.chunks(columns) {
+                            let groups: Vec<_> = GROUPS.iter()
+                                .filter(|group| available_tools().any(|tool| tool.category == group.name))
+                                .collect();
+                            for chunk in groups.chunks(columns) {
                                 ui.columns(columns, |uis| {
                                     let height = uis
                                         .iter()
@@ -648,7 +654,7 @@ impl Utilities {
         let colors = ui_kit::chrome(dark);
         let accent = Workspace::Utilities.accent(dark);
         let width = ui.available_width();
-        let count = core::tools()
+        let count = available_tools()
             .filter(|tool| tool.category == group.name)
             .count();
         let GroupCardLayout {
@@ -823,7 +829,7 @@ fn library_title(ui: &mut egui::Ui, dark: bool) {
     ui.label(
         RichText::new(format!(
             "{} tools · local processing; HTTP sends on request",
-            core::tools().count()
+            available_tools().count()
         ))
         .size(12.0)
         .color(colors.muted),

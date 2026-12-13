@@ -1,0 +1,30 @@
+{
+  "status": "failed",
+  "binary": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+  "binarySha256": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
+  "scope": "Rendered current native libraries; no mouse/keyboard, picker or release acceptance.",
+  "captures": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-render/run-c2cf7i23/utilities-light.png",
+      "sha256": "e4ee7140363d2df72a7ce61fb60f0b358e084517892c23235681620e0428103c"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-render/run-c2cf7i23/images-light.png",
+      "sha256": "0505ce65b73f0f48efb79e16defa049b065ce89b80173e27414346f813c14771"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-render/run-c2cf7i23/media-light.png",
+      "sha256": "f00697f4ca33252011df89321b4801549810690061a39e521e310c9d9542040a"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-render/run-c2cf7i23/pdf-light.png",
+      "sha256": "f781afe77d476015c0d596722a04fdd1bb92d364650a647f26472c5c06a43d76"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-render/run-c2cf7i23/utilities-dark.png",
+      "sha256": "d257e36b90465f2d8f7dbd3a703403f80ecb8ca724c30aa84264352391afbe18"
+    }
+  ],
+  "activeStep": "images:capture",
+  "error": "CheckFailure: Candidate rejected control request: ui.screenshot"
+}

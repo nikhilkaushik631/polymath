@@ -14,14 +14,14 @@ impl ImageTools {
         let colors = ui_kit::chrome(dark);
         egui::ScrollArea::vertical().id_salt("image-tools-library").auto_shrink([false,false]).show(ui,|ui|{
             ui.label(RichText::new("Image tools").size(26.0).strong());
-            ui.label(RichText::new(format!("{} local tasks · originals stay unchanged",PRESETS.len())).size(13.0).color(colors.muted));
+            ui.label(RichText::new(format!("{} local tasks · originals stay unchanged",enabled_presets().count())).size(13.0).color(colors.muted));
             ui.add_space(14.0);
             let label=ui.label(RichText::new("Search image tools").strong());
             let search=ui.add_sized([ui.available_width(),44.0],egui::TextEdit::singleline(&mut self.query).hint_text("Name, format or task").margin(vec2(12.0,10.0)).char_limit(100)).labelled_by(label.id);
             focus(ui,&search,dark);
             ui.add_space(8.0);
             ui.horizontal_wrapped(|ui|{
-                for group in std::iter::once("All tools").chain(GROUPS.iter().map(|g|g.0)){
+                for group in std::iter::once("All tools").chain(GROUPS.iter().map(|g|g.0).filter(|group|enabled_presets().any(|preset|preset.group==*group))){
                     let selected=if group=="All tools"{self.library_group.is_empty()}else{self.library_group==group};
                     let button=ui.add(egui::Button::new(group).selected(selected).min_size(vec2(0.0,44.0)).corner_radius(8).stroke(Stroke::new(1.0,if selected{crate::Workspace::Images.accent(dark)}else{colors.line})));
                     focus(ui,&button,dark);
@@ -34,7 +34,7 @@ impl ImageTools {
             let query=self.query.to_lowercase();let words:Vec<_>=query.split_whitespace().collect();let mut total=0;
             for (group,_) in GROUPS {
                 if !self.library_group.is_empty()&&self.library_group!=*group{continue;}
-                let tools:Vec<_>=PRESETS.iter().filter(|p|p.group==*group&&{
+                let tools:Vec<_>=enabled_presets().filter(|p|p.group==*group&&{
                     let text=format!("{} {} {} {}",p.id,p.name,p.description,p.group).to_lowercase();words.iter().all(|word|text.contains(word))
                 }).collect();
                 if tools.is_empty(){continue;}total+=tools.len();

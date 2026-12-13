@@ -59,6 +59,15 @@
       }
     },
     {
+      "name": "manual choices hide rejected cards without losing decisions",
+      "result": {
+        "pass": true,
+        "active": 207,
+        "rejected": 341,
+        "kept": 10
+      }
+    },
+    {
       "name": "desktop-light no overflow",
       "result": {
         "pass": true,
@@ -103,12 +112,12 @@
     "mobile-dark.jpg",
     "desktop-dark.jpg"
   ],
-  "date": "2026-12-12",
-  "evidence": "artifacts/tool-review-web-final/",
+  "date": "2026-12-13",
+  "evidence": "artifacts/tool-scope-review/browser/",
   "files": {
-    "index.html": "9cb27cab967317d5afc86361aa84d0109626e0dc5db3547f41c80933e3edbaf1",
+    "index.html": "591222d203ee575127603488e545d9d3afbbc4c7312e11c4135b0193f7eebb72",
     "style.css": "11a92cc7ed532c8aa56b3ae48bad05b14640414d4db03c6374f3463a0a7dcbd5",
-    "app.js": "7e78f379be5926267e81cc4bed8bac174d667b99fd4460859f47d22bcfa922eb",
+    "app.js": "c4ddfaf043ce2963818028636bb18a8751d5923a4205ffa4e0a7bef8456a7caf",
     "catalogue.js": "a876b08dababb7478f1049d1f4ad379c9b998e13f11d3f7f741c93c7f02235f8",
     "all-tools.html": "06156d6d07487c774b9ef0b011317624a17f5443177e69e3bcedee2efa8c11c6"
   }

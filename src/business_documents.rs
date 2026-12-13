@@ -45,6 +45,7 @@ impl BusinessDocuments {
         let query = query.to_lowercase();
         DocumentKind::ALL
             .into_iter()
+            .filter(|kind| polymath_local_tools::tool_scope::is_enabled(kind.id()))
             .filter(|kind| {
                 let haystack = format!(
                     "{} {} {} business documents",
@@ -70,6 +71,10 @@ impl BusinessDocuments {
     }
 
     pub fn select(&mut self, kind: DocumentKind) {
+        if !polymath_local_tools::tool_scope::is_enabled(kind.id()) {
+            self.error = Some("This tool was removed by your tool selection.".into());
+            return;
+        }
         if !self.drafts.iter().any(|s| s.draft.kind() == kind) {
             self.drafts.push(DraftSession {
                 draft: Draft::new(kind),
@@ -84,6 +89,8 @@ impl BusinessDocuments {
         self.error = None;
     }
 
+    // Scope choices remove creation tools, not access to existing user files.
+    // Loading a saved draft preserves its editor, data and per-document undo.
     fn install(&mut self, draft: Draft) {
         let kind = draft.kind();
         if let Some(session) = self.drafts.iter_mut().find(|s| s.draft.kind() == kind) {

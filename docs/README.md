@@ -4,6 +4,14 @@ The project maintains separate **Polymath** (egui) and **Polymath GPUI** edition
 
 Each app combines the workspaces in one local macOS window. Home opens a workspace; the shared top bar returns to Home without closing the documents in other workspaces. **Open file** opens a read-only Reader tab first. Choose Edit to hand the original to its editor.
 
+The [selected tool scope](tool-scope/README.md) supersedes the all-548 rollout:
+**341 rejected, 10 kept, 197 pending**. The web selector hides rejected tools by
+default; app tool entries follow the saved choices. Current source exposes
+**71 Utilities, 27 Image tools, 21 Media tools, 15 PDF entries (13 runnable),
+and one business generator**. Shared document operations and existing files
+remain supported. Earlier 291/41/36-tool receipts are historical; 202/548 is no
+longer the target. Reduced-scope build/runtime acceptance remains pending.
+
 For UI implementation and compatible egui libraries, see [Native UI stack](UI_STACK.md) and the [design guide](../DESIGN.md).
 The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen findings and fixes.
 
@@ -14,8 +22,8 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | LaTeX | [LaTeX](LATEX.md) | Explicit offline macOS compilation, source/PDF preview and saving |
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
-| PDF Tools | [PDF Tools](PDF_TOOLS.md) | Local PDF operations; four new integrations in source with validation pending |
-| Utilities | [Utilities](UTILITIES.md) | 291 source utilities; options, bounds, scoped core/UI evidence and remaining package/platform gates |
+| PDF Tools | [PDF Tools](PDF_TOOLS.md) | 15 dedicated entries, 13 runnable; shared Reader operations retained |
+| Utilities | [Utilities](UTILITIES.md) | 71 enabled source utilities; options, bounds and historical verification records |
 | Generated images | [Generated assets](GENERATED_ASSETS.md) | CSS grain, background textures and placeholder images; native export acceptance pending |
 | SVG workspaces | [SVG development status](SVG_WORKSPACES.md) | Viewer, inspector, optimizer and PNG conversion source workspaces; scoped verification and remaining release gates |
 | Icon workspaces | [Icon development status](ICON_TOOLS.md) | Website favicons, ICO frames, letter/emoji icons and app PNG packages; integration and release checks pending |
@@ -28,17 +36,17 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Developer workflows | [Git and Cron tools](DEVELOPER_WORKFLOWS.md) | Command reference, Gitignore templates and offline Cron schedule previews |
 | QR and barcodes | [Code generators](CODE_GENERATORS.md) | Eight QR payload modes, five linear formats, native previews and SVG/PNG export |
 | Developer references | [Reference desk](DEVELOPER_REFERENCES.md) | Offline ASCII, HTTP status/header and MIME lookup; bounded file-type inspection |
-| Business documents | [Business documents](BUSINESS_DOCUMENTS.md) | Ten desktop document workflow candidates; editable drafts, decimal calculations, Writer/PDF export and pending acceptance |
-| Tool rollout | [Implementation and test tracker](TOOLS_PROGRESS.md) | All 548 tools, workspace placement, progress and executable test examples |
+| Business documents | [Business documents](BUSINESS_DOCUMENTS.md) | One creation tool (Invoice); existing saved documents retain editing and export |
+| Tool rollout | [Implementation and test tracker](TOOLS_PROGRESS.md) | Saved selection, current scope, historical inventory and test evidence |
 | Build storage | [Build storage](BUILD_STORAGE.md) | Current internal Mac cache, disk limits and retained inactive SSD cache |
 | OCR | [Local OCR](OCR.md) | On-demand English OCR and model choices for this Mac |
 | Writer | [Writer](WRITER.md) | DOCX, Markdown and plain text editing and Save As |
 | Sheets | [Sheets](SHEETS.md) | Spreadsheet and CSV editing |
 | Slides | [Slides](SLIDES.md) | Presentation editing and export |
-| Images | [Images](IMAGES.md) | Local photo library and non-destructive edits |
+| Images | [Images](IMAGES.md) | Local photo library, non-destructive edits and 27 enabled tool presets |
 | Media | [Media](MEDIA.md) | Local audio/video player, supported codecs and open-source options |
 | Video editor | [Video editor](VIDEO_EDITOR.md) | Trim and arrange clips, manage audio, compress and export an MP4 |
-| Media tools | [Media tools](MEDIA_TOOLS.md) | 36 desktop source candidates for audio/video transforms, inspection and frame extraction; separate from the timeline |
+| Media tools | [Media tools](MEDIA_TOOLS.md) | 21 enabled desktop tool entries; shared processing and timeline retained |
 | Compress | [Compress](COMPRESSION.md) | Batch PDF, Office, image, audio and video compression |
 | Whiteboard | [Whiteboard](WHITEBOARD.md) | Draw, handwrite, arrange shapes and notes, place images, and export SVG |
 | Voice | [Voice](VOICE.md) | Dictation, Indian-language choices, PDF narration |

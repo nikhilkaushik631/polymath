@@ -40,6 +40,7 @@ mod text_extra;
 pub mod time_computations;
 pub mod time_timing;
 pub mod time_workspaces;
+pub mod tool_scope;
 mod xml;
 mod yaml_sources;
 

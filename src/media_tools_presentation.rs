@@ -291,7 +291,7 @@ impl MediaTools {
                 ui.label(
                     RichText::new(format!(
                         "{} local tasks · create, inspect and edit",
-                        TOOLS.len()
+                        enabled_tools().count()
                     ))
                     .color(colors.muted),
                 );
@@ -314,6 +314,10 @@ impl MediaTools {
                         "Generate",
                         "Inspect",
                     ] {
+                        if group != "All tools" && !enabled_tools().any(|tool| tool.group == group)
+                        {
+                            continue;
+                        }
                         let active = if group == "All tools" {
                             self.group.is_empty()
                         } else {
@@ -361,8 +365,7 @@ impl MediaTools {
                     if !self.group.is_empty() && self.group != group {
                         continue;
                     }
-                    let filtered: Vec<_> = TOOLS
-                        .iter()
+                    let filtered: Vec<_> = enabled_tools()
                         .filter(|t| {
                             t.group == group
                                 && words.iter().all(|w| {

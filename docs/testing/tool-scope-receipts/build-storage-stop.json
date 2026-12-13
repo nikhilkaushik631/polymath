@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "--bin",
+    "polymath"
+  ],
+  "exitCode": -15,
+  "stoppedReason": "storage-floor",
+  "elapsedSeconds": 71.475,
+  "freeBefore": 5522554880,
+  "freeAfter": 3216801792
+}

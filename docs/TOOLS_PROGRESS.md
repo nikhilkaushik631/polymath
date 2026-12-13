@@ -1,6 +1,39 @@
 # Tool implementation and test progress
 
-## Scope and status
+## Current scope: user decisions
+
+The [13 December 2026 user snapshot](tool-scope/user-choices.json) supersedes the
+all-548 implementation plan: **341 reject, 10 keep, 197 pending**. Rejected tools
+are removed from dedicated entry points and direct selection. Reuse existing
+features for kept tools and implement only verified gaps. **Do not implement new
+pending tools.** Existing pending entries remain available until reviewed.
+
+| Source surface | Removed / previous entries | Remaining |
+| --- | ---: | ---: |
+| Utilities | 220 / 291 | 71 |
+| Images tools | 14 / 41 | 27 |
+| Media tools | 15 / 36 | 21 |
+| PDF task directory | 8 / 23 | 15, including 13 runnable |
+| Business generators | 9 / 10 | 1 |
+
+Shared Reader/editor operations, file-format support, existing user documents and
+undo remain available. Opening a saved business draft is intentionally preserved;
+creating a rejected generator through its dedicated entry is blocked. These
+source counts are verified by 273 retained runtime cases, 469 rejected-route
+checks and 12 focused component tests. The emitted executable passes strict
+signature verification; Cargo stopped at the storage reserve. This is not a
+completed full build or new installer delivery. See [current validation](tool-scope/VALIDATION.md).
+See [scope rules and the ten kept tools](tool-scope/README.md).
+
+## Historical implementation and validation records
+
+The following batch narratives, counts, test receipts and per-tool ledger describe
+the earlier source snapshots. They are retained for provenance, not current menu
+availability or authorization to continue every planned tool. In particular,
+**202/548 is a historical acceptance baseline**, not the reduced-scope target.
+The decision snapshot above takes precedence over older “planned” or “remaining”
+instructions below. Historical validation does not verify the scope changes.
+
 
 Four [icon workspaces](ICON_TOOLS.md) are registered under **Utilities → Images**: Favicon Generator, Image to ICO, Letter or Emoji Favicon and App Icon Generator. Current source contains **291 Utilities**, including **93 additional source candidates**, with **1,308 positives in 33 catalogues**. The [icon verification record](testing/icon-tools-validation.json) separates core, worker, controller, decoder and isolated API and actual-app runtime evidence from native/release acceptance. The first combined-app catalogue run passed the preceding 1,298 cases, then exposed an icon worker protocol incompatibility. The corrected protocol passes 13 focused worker tests; the corrected 291-tool development build succeeds, its signature verifies, and all 1,308 runtime cases pass. Native workflow checks and release acceptance remain pending. The accepted **202/548** baseline and delivered installer are unchanged.
 
@@ -303,32 +336,21 @@ shared examples. The preceding XML pair provides validation and conservative
 formatting. Business, Unicode presentation and mock-data tools remain in the
 registry with their own contracts and fixtures.
 
-## Implementation order and completion gates
+## Current implementation order and completion gates
 
-1. **Complete acceptance for the 198-tool baseline and 93 source candidates:** retain the passing core
-   receipt, shared-UI and representative macOS native receipts; finish remaining forms, platform checks and the final security review. Fix failures before packaging. Source progress remains separate from
-   a tested Mac/Windows installer or Android APK.
-2. **Complete native text/data/developer helpers:** add bounded Rust operations
-   to Utilities where a text form is appropriate, reusing parsers and algorithms.
-   Add the ID, options, limits and executable fixture together.
-3. **Integrate document and image operations:** use PDF Tools, Reader, Images and
-   existing editors for files, selections, previews, undo and exports. A small
-   existing engine command is a foundation, not proof of a complete tool.
-4. **Integrate files and media:** keep archive/file work in Files and Archives,
-   compression in Compress, playback in Reader, and video/audio editing in Video.
-   Report codec/runtime availability per platform; never present a desktop-only
-   implementation as an Android capability.
-5. **Finish remaining category-specific tools:** add explicit requirements and
-   fixtures for business, design, social and security operations. Endpoint tools
-   require a deliberate network action; local tools remain server-free.
+1. Verify that rejected entries disappear from each tool directory/search and
+   cannot be selected or run through direct app/worker entry points.
+2. Check the ten kept IDs against existing workflows. Reuse matching behavior;
+   define and implement only missing requirements. Leave pending tools unchanged.
+3. Exercise retained tools with positive, invalid and boundary inputs, plus
+   export/reopen where relevant. Check that shared document opening, editing and
+   undo still work after removing dedicated tool entries.
+4. Run coordinated Mac build/runtime checks before packaging. Record source,
+   development runtime and signed installer acceptance separately; do not infer
+   Windows or Android acceptance from Mac tests.
 
-For each ID, record its actual native entry point, supported options and limits,
-then run a positive example, invalid input, boundary cases and source-preserving
-export/reopen checks where relevant. Exercise narrow Android layouts and native
-file providers before claiming phone acceptance. Review secret handling and
-resource bounds before adding a security or expansion-heavy operation. Update
-its row and link a test receipt only after those checks succeed. A running job,
-a successful build or an existing toolbar button alone does not complete a row.
+A successful build or existing button alone does not complete a tool. Preserve
+old receipts and add current evidence instead of relabeling historical results.
 
 ## How to test the implemented tools
 
@@ -388,9 +410,9 @@ replace native UI, Android provider, clipboard, lifecycle or packaged-app tests.
 The direct editor accepts 16 KiB; import/API accepts up to 1 MiB including
 options, and output is bounded to 4 MiB. Include those boundaries in acceptance.
 
-## Remaining work by primary category
+## Historical inventory coverage by primary category
 
-This table counts the **291 Utilities source registrations**, including 93 candidates.
+This historical table counts the **291 Utilities source registrations**, including 93 candidates, before applying the user selection. It is not an active backlog.
 It does not increase the completed 202/548 baseline. The 257 IDs outside Utilities
 include the four validated PDF tools and other existing editor capabilities.
 
@@ -410,7 +432,11 @@ include the four validated PDF tools and other existing editor capabilities.
 | Social | 17 | 4 | 13 | Utilities / Images / Slides |
 | **Total** | **548** | **291** | **257** | |
 
-## Per-tool ledger
+## Historical per-tool implementation ledger
+
+Consult the [user decisions](tool-scope/user-choices.json) before acting on any
+row. A historical planned row does not authorize implementation; rejected rows
+remain here only to retain source and validation context.
 
 Source links identify mapped code, not completed acceptance. Existing capability
 rows may have only a partial foundation; their next-step notes preserve that gap.

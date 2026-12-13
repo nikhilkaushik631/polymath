@@ -1,0 +1,143 @@
+{
+  "strip-cleanup.json": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-209fcc71193eafbf.strip",
+    "bytes": 1056662040,
+    "reason": "Incomplete temporary copy from storage-guard-stopped strip; original signed executable retained"
+  },
+  "retired-candidates.json": {
+    "reason": "Retire previously failed candidate archive and completed scope-test executable; preserve validated287backup, libraries and user files",
+    "removed": [
+      {
+        "path": "artifacts/verified-binary-backups/polymath-291-failed-45e1b24738820469.gz",
+        "bytes": 236256466,
+        "sha256": "74a35083cd7b73cdf6cbf2adf13b8780870cfad414f363558c1995beed6d073f"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_local_tools-6b29ae6239a02b3a",
+        "bytes": 80485184,
+        "sha256": "686a2ac71fdfa55eebbf55ad0e4c2e8a1912738914d359926232e7e89a348d37"
+      }
+    ]
+  },
+  "old-runtime-cleanup.json": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/installers/voicebox/voicebox-server-0.5.0",
+    "bytes": 508262080,
+    "sha256": "c8e7fd28b0177ad2c0bd9feb8de5f5415f73fbf3588afedd0f03a0621263967a",
+    "replacement": "/Users/nikhilkaushik/Projects/polymath/installers/voicebox/voicebox-server-0.7.0-polymath-lean",
+    "reason": "Superseded standalone0.5.0installer runtime; current packaging defaults to0.7.0lean. Installed app bundles untouched."
+  },
+  "scoped-backup.json": {
+    "sourceSha256": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
+    "backup": "artifacts/verified-binary-backups/polymath-scoped-e5be36d95736.gz",
+    "bytes": 313919579,
+    "decompressedHashVerified": true,
+    "retiredPreviousBackupBytes": 261345558,
+    "reason": "Verified273runtimecases and469rejectroutes; temporarily archive the1GiB candidate for bounded component tests"
+  },
+  "verified-backup.json": {
+    "source": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "sourceBytes": 779150512,
+    "sourceSha256": "57887331524cdcbc48bab47b58f01795ec1f5e36b1de107729e8a5a411daf9a3",
+    "backup": "artifacts/verified-binary-backups/polymath-291-57887331524c.gz",
+    "compressedBytes": 261345558,
+    "decompressedHashVerified": true,
+    "supersededBackupBytes": 294303933
+  },
+  "test-cleanup.json": {
+    "removedTestExecutables": [
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/asset_workspaces_catalogue-038a27cc0e65a625",
+        "bytes": 75801488,
+        "sha256": "5cdbe19242ec6e5e7dbf3e40e3355ba4b011345151ab12f5601c9578667097ad"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/catalogue_coverage-a25644017147e1eb",
+        "bytes": 6245008,
+        "sha256": "40f7bbcfe2c9b608a7fd2efc36abad985c15e4d146d347d89f1874209d33d71b"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/code_generators_catalogue-1bfac69ad305c572",
+        "bytes": 75602864,
+        "sha256": "0f65e7557b1df53b3ed79d61a74e5f16b245c9ab109b8af294f3bb94531d4af0"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/data_catalogue-8733dfe2bea42333",
+        "bytes": 75843024,
+        "sha256": "c0df9319270712721480045025b52e17c6f484246f90952624b042c002fcf8a6"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/developer_ids_time_catalogue-96b6150e2b801908",
+        "bytes": 75788480,
+        "sha256": "7cf6a7ad765555182dd288e77c733814bddea84879a27a24272cc548cab77b45"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/developer_references_catalogue-ea143b022f46d384",
+        "bytes": 75727360,
+        "sha256": "527b6560dbba3b42a53041eae47605d273b7c890985a3f74e81ce281c3b7f732"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/developer_workflows_catalogue-6efdaed5e0b14760",
+        "bytes": 75594880,
+        "sha256": "bd973cf220a7efe74c14c98dbb0076a81beeddbf6c5a6b91c904dac748bfb2a8"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/everyday_helpers_catalogue-c1d726afb55789e4",
+        "bytes": 75896416,
+        "sha256": "d788efd4a3a2c4321682e88ca2882903070739ec84efea007cb5f83f833bfb68"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/markup_catalogue-3633d30d81d4496a",
+        "bytes": 75707536,
+        "sha256": "53857f4f20c9954bd56d335cb6dc20cc3200403bd98a99a91dc2597ebaa4231b"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/markup_formatters_catalogue-909b53e24e019c6c",
+        "bytes": 76929792,
+        "sha256": "7b0ac417a0bae19926e016234fb185b7fc57175e5d32ccf36c98a1a6e9be1876"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/numbers_catalogue-6653a6fd04f4976d",
+        "bytes": 75811168,
+        "sha256": "667a23c4579041da1d16ea0a63bcbb1dea3383999ca85193ec32287085168df4"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/qr_scanner-45c90dea3523ada5",
+        "bytes": 77260208,
+        "sha256": "6d84516da4bce46c6b545ab5b02fe1c83529087b7db93f1155c0c1d7dbcccd53"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/social_catalogue-835a8ab30269e14e",
+        "bytes": 75608464,
+        "sha256": "7546cb12948d75b5bc39527440f7fa1749abc48a69a0edcf98656dcb87f7204b"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/structured_formatters_catalogue-8db3230dd0bef203",
+        "bytes": 76270544,
+        "sha256": "0546ef69b690b9da2f87d367f0e01b38626ef5d4060bbb7148b8c145021366ce"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/text_security_catalogue-272e075e08607691",
+        "bytes": 76004384,
+        "sha256": "587feaef0c43f344d64ccc153ea425093797780c4183a181327f8a59adab1ebc"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/time_workspaces_catalogue-cc1d99de501dec0d",
+        "bytes": 75897200,
+        "sha256": "f147786411eee5f954e05790e83f1fe4ea529049e530cfd80de80bcef522b1e8"
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/twitter_config_compatibility-8408982b7f91dcd5",
+        "bytes": 13256656,
+        "sha256": "3ba8dcc9ecd6879784347dcfe23ae9560d728a9fb8a458f3ff991d7f4cf680a1"
+      }
+    ],
+    "bytes": 1159245472
+  },
+  "candidate-restored.json": {
+    "sha256": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "bytes": 1056662016,
+    "archiveRemoved": true,
+    "freeBytes": 3788066816
+  }
+}

@@ -174,7 +174,7 @@ impl Polymath {
                 "geometry": crate::html_presentation_ui::inspect_geometry(ctx),
             })),
             "app.utilities.list" => control::ok(json!({
-                "tools": polymath_local_tools::tools().map(|tool| json!({
+                "tools": crate::utilities::available_tools().map(|tool| json!({
                     "id": tool.id, "name": tool.name, "category": tool.category,
                     "description": tool.description, "input_label": tool.input_label,
                     "fields": tool.fields.iter().map(|field| json!({

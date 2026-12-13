@@ -52,6 +52,12 @@ struct Configuration {
 }
 impl MediaTools {
     pub fn configure(&mut self, value: serde_json::Value) -> Result<(), String> {
+        if self
+            .selected
+            .is_some_and(|index| !polymath_local_tools::tool_scope::is_enabled(TOOLS[index].id))
+        {
+            return Err("This media tool was removed from your tool selection.".into());
+        }
         self.ensure_idle()?;
         if !value.is_object() || serde_json::to_vec(&value).map_err(|e| e.to_string())?.len() > 8192
         {

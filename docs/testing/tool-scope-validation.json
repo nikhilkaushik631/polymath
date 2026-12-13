@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-13",
+  "status": "scoped-verification-passed-release-pending",
+  "choices": {
+    "reject": 341,
+    "keep": 10,
+    "pending": 197
+  },
+  "removedExistingEntries": 266,
+  "remaining": {
+    "utilities": 71,
+    "images": 27,
+    "media": 21,
+    "pdfDirectory": 15,
+    "pdfRunnable": 13,
+    "businessGenerators": 1
+  },
+  "candidate": {
+    "path": "../../reader/target/debug/polymath",
+    "sha256": "e5be36d95736d4bdffe776e97527de8a54c2cd0acbf82f00ce217fcfff2c645a",
+    "strictSignatureVerified": true,
+    "cargoBuildCompleted": false
+  },
+  "passed": {
+    "authoritativeChoiceAssertions": 548,
+    "predicateTests": 1,
+    "retainedRuntimeCases": 273,
+    "retainedUtilities": 71,
+    "rejectedUtilityOpenRunChecks": 440,
+    "rejectedImageMediaOpenChecks": 29,
+    "nativeComponentTests": 12,
+    "browserChecks": 14,
+    "harnessUnitTests": 6,
+    "offlineCargoCheck": true
+  },
+  "visualReview": {
+    "reviewed": [
+      "native Utilities light/dark",
+      "native Images light",
+      "native Media light",
+      "browser desktop light",
+      "browser mobile dark"
+    ],
+    "incomplete": [
+      "Native capture sequence stopped on a screenshot timeout; not full theme or interaction acceptance.",
+      "PDF capture shows shared Reader landing page, not the filtered task directory."
+    ]
+  },
+  "limitations": [
+    "Cargo build/relink and symbol stripping stopped at3GiB storage reserve. The emitted signed executable was verified and exercised directly; no completed build or new DMG/APK is claimed.",
+    "Historical full UI suites still contain rejected-tool fixtures; only focused scope suites were run.",
+    "No new implementation for197pending choices; remaining kept-tool gaps are documented separately.",
+    "No final release security audit or installer update in this pass."
+  ],
+  "sourceSha256": {
+    "crates/local-tools/src/lib.rs": "825ee803b2e505ed00138b3d231a9eabf61bfb05bd496d572bfbfb41fffcd47a",
+    "crates/local-tools/src/tool_scope.rs": "fc84fb2dc65534faeb25b4401a85cfb8ad3444c95f8036da0d671ee5ef943a11",
+    "docs/tool-scope/user-choices.json": "a0d222271f1d657bb500eb240a3baa43c5f8049b127ebc98e009a76e78a9635d",
+    "src/automation.rs": "866c3e4743f4639076ad1b56b9c754fccfb3902fa421d7c945dc615779068192",
+    "src/business_document_chrome.rs": "2f762d249ef457b11d32e81f16d041b618e91f86df5a9d38e4cca983a93954ab",
+    "src/business_documents.rs": "af16a163f4926939bea47235315e7eb1c8ec9dd25304cae687d0786bd3b8e74d",
+    "src/business_documents_tests.rs": "fb4aa518037046b734d330bc0bab6338438b07829631a5a43dc79b61e19f6a6e",
+    "src/image_tools.rs": "a95b49f2e4f0d8cec58bd5ddd2a81e31c5c568fa69a9046288d7695e70b268b0",
+    "src/image_tools_config.rs": "1e9f19dac4600ecae33676f44f8233cf8cecefd7d48424d6cc886ad758c3b701",
+    "src/image_tools_presentation.rs": "393f39dba51e092093c92e5fb2785c168c7f771d509b6c865883b4aacfc51b82",
+    "src/image_tools_tests.rs": "86c480ece658d4df91c2bc62aec3c4f2935e64b168fd18297b14756ddec0717a",
+    "src/media_tools.rs": "53a538df9ed4929837deaf72a189d249a161b5a2c739bfe627f9f6363438b465",
+    "src/media_tools_config.rs": "e3921815eb3ee4f75abf301e91893d59d1241dc5f694053c46a808940951103b",
+    "src/media_tools_presentation.rs": "7501a37bb327eed5164034334121fdd809f1721324b4ca850ce9489653773c08",
+    "src/media_tools_tests.rs": "19031b9ae33dba1769912b707d4c118273d75e24615bf163639be8eca0bedd4c",
+    "src/pdf_tool_catalogue.rs": "74d3e87c4dd9212af20a1b3852e4c5a3d23f79bf4fcd48c1d7af7836f87ccc50",
+    "src/pdf_tools_dashboard.rs": "705eff9ac9f4bad3493972cb4afc32c88a5ab0f0780a16046cb4c85f5ee95e61",
+    "src/utilities.rs": "5dcfb5b49adab20052a4e6d646530aa1b9d4a0f2959e68e235628fd71d0dc871",
+    "src/utilities_dashboard.rs": "b3a97c74735f4da23caaab2104f44ab5267deff6bdda6854bf2ba45e8b6ecff5",
+    "tests/tool_scope_component.py": "c7f10981f87594b74b98f5eb5dccffd4a86dcfbfdb25bb0e8accee7cf76cc5e0",
+    "tests/tool_scope_render_smoke.py": "b64ee7d53ae9df85bc9622b43dc16e0c634cc08bcccdbe21de546638848373d8",
+    "tests/utilities_catalogue_smoke.py": "defa305a00c72ff5b1bbb8a476951971fd367837714b7096d74344b1497eb472",
+    "tests/utilities_scope_harness_test.py": "11e1be7c5e9c33fa9ce482bb46c67ee188bf42ae34c5d36bbf5a18cf8b8f20db",
+    "web/tool-review/README.md": "867fe44ff2d2602990827d1de75f0e0247bb4849941e83888a58dd6cd5a293cd",
+    "web/tool-review/app.js": "c4ddfaf043ce2963818028636bb18a8751d5923a4205ffa4e0a7bef8456a7caf",
+    "web/tool-review/index.html": "591222d203ee575127603488e545d9d3afbbc4c7312e11c4135b0193f7eebb72",
+    "web/tool-review/validation.json": "a9aba7daabf0313db29939351bd10c4087d742b24e0ef68c9ee7a5d8abb2f9bc",
+    "web/tool-review/verify-browser.mjs": "6c5581186e9039df760f9a4bed0f264c1b87d75c260bb23332771975e2b0ecac"
+  },
+  "receipts": {
+    "build-storage-stop.json": "a92f5a411a8399c319e226f4817c2b771b496d321c4c828928b2a71f2caf8dc6",
+    "check.json": "e03a93685893d8b7c1586b89f80253d32b9de3d469ec7be84e823acc1ccdebca",
+    "components.json": "91a277cafb9b8b0bcad66565e7b586ecef7d86804dabbf8eb24aa4380bfed53c",
+    "core.json": "695f7d2554076c6ac9f36f5cfe6f55eb31e1e5e6a4aeb69d5936666fe3e29169",
+    "native-captures.json": "ad99f7504e6d5111ccb72c1d842d5bf47548059aac3a9be6a436817e0d6ed7a1",
+    "relink-storage-stop.json": "be0c1a012182da9266e8cfda4ffdd2329dc43906b764ea0d8c1fcd4f16d38745",
+    "runtime.json": "1f709c0f772bfc997172ef9b706a31869520940de4fdf0e641ac2264d4d6efb7",
+    "storage.json": "9a5a1eac7d7bb553268990049538eecd734fb08880170e27f6bb801712b286eb",
+    "strip-storage-stop.json": "189760d9343eca8ddf2bf515c125ffa21e68f6102ef80c5756fa06159e7a992c"
+  },
+  "freeBytesAtRecord": 3759349760
+}

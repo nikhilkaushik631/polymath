@@ -1,0 +1,1245 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-12-13",
+  "sourceHead": "93965ccdb17d49e5a2c8a7c31d608a317e2c275d",
+  "scope": "Mac source/application capability audit of PDF, Data/CSV and Business. No builds, runtime tests or native interactions executed in this audit.",
+  "decisionPolicy": "Reject means exclude redundant new implementation, not remove existing features. Source implementation and scoped test evidence are distinguished from shipped installer acceptance. Guarded/partial/uncertain matches keep the user decision and need verification before new work.",
+  "existingCount": 46,
+  "existingByCategory": {
+    "pdf": 36,
+    "business": 10
+  },
+  "alreadyCoveredByUtilitiesCount": 34,
+  "excludedCount": 29,
+  "existing": [
+    {
+      "id": "bill-generator",
+      "name": "Simple Bill Generator",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Simple Bill Generator",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "credit-note",
+      "name": "Credit Note",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Credit Note",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "docx-to-pdf",
+      "name": "Word to PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Writer",
+      "howToAccess": "Open Word document \u2192 Edit in Writer \u2192 Save As \u2192 PDF copy",
+      "sources": [
+        "docs/WRITER.md",
+        "../writer/crates/ui-egui/src/file_dialogs.rs",
+        "../writer/crates/engine/src/cmd/file.rs"
+      ],
+      "evidenceScope": "Existing Writer import/edit and explicit PDF-copy export routes. This is saved conversion, not only Reader office preview.",
+      "limitations": "Complex layout/font fidelity and source-format preservation require document-specific checks; no duplicate converter needed."
+    },
+    {
+      "id": "expense-report",
+      "name": "Expense Report",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Expense Report",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "images-to-pdf",
+      "name": "Images to PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Images to PDF \u2192 choose images \u2192 create new PDF",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/workflows/files.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "invoice-generator",
+      "name": "Invoice Generator",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Invoice Generator",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "invoice-hours",
+      "name": "Timesheet to Invoice",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Timesheet to Invoice",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "markdown-to-pdf",
+      "name": "Markdown to PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Writer",
+      "howToAccess": "Open Markdown \u2192 Edit in Writer \u2192 Save As \u2192 PDF copy",
+      "sources": [
+        "docs/WRITER.md",
+        "../writer/crates/ui-egui/src/file_dialogs.rs",
+        "../writer/crates/engine/src/cmd/file.rs"
+      ],
+      "evidenceScope": "Existing Writer import/edit and explicit PDF-copy export routes. This is saved conversion, not only Reader office preview.",
+      "limitations": "Complex layout/font fidelity and source-format preservation require document-specific checks; no duplicate converter needed."
+    },
+    {
+      "id": "packing-slip",
+      "name": "Packing Slip",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Packing Slip",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "pdf-add-date",
+      "name": "Add Date to PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 All Reader tools \u2192 Edit a PDF \u2192 Add date",
+      "sources": [
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/marks_ui.rs",
+        "docs/testing/pdf-tools-batch-validation.md"
+      ],
+      "evidenceScope": "123 focused tests and scoped native sequence passed for fourPDF presets; part of 202 accepted baseline. This audit reruns no tests.",
+      "limitations": "Existing scoped Mac acceptance; broader options, other platforms and final package remain separate."
+    },
+    {
+      "id": "pdf-annotate",
+      "name": "PDF Annotator",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Annotate PDF \u2192 comments, notes and highlights",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-attachments",
+      "name": "PDF Attachment Extractor",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Attachments panel \u2192 select embedded file \u2192 Save",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/panels/attachments.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-bates",
+      "name": "Bates Numbering",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Bates numbering \u2192 prefix/digit width/start \u2192 apply",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/marks_ui.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-compress",
+      "name": "Compress PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Compress / PDF Tools",
+      "howToAccess": "Home \u2192 Compress \u2192 add PDF \u2192 choose preset \u2192 save a new copy",
+      "sources": [
+        "src/compress_engine.rs",
+        "src/compress_view.rs"
+      ],
+      "evidenceScope": "compress_pdf invokes real PDF optimize_job and writes a new output; refuses a result that is not smaller.",
+      "limitations": "Not guaranteed to reduce every PDF; current source-preservation and exact output quality should be tested rather than rebuild the compressor."
+    },
+    {
+      "id": "pdf-editor",
+      "name": "PDF Editor",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Open PDF \u2192 Edit in PDF Tools \u2192 Edit a PDF",
+      "sources": [
+        "../reader/crates/ui-egui/src/commands.rs",
+        "src/main.rs"
+      ],
+      "evidenceScope": "Actual edit.edit_text handler enters existing PDF editing tools.",
+      "limitations": "Editing support depends on PDF content/fonts. New feature gaps should extend Reader, not add a parallel editor."
+    },
+    {
+      "id": "pdf-extract",
+      "name": "Extract Pages",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Extract pages \u2192 select page subset \u2192 export",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/page_dialogs.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-extract-odd-even",
+      "name": "Extract Odd or Even Pages",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 All Reader tools \u2192 Organize pages \u2192 Extract odd/even pages",
+      "sources": [
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/page_dialogs.rs",
+        "docs/testing/pdf-tools-batch-validation.md"
+      ],
+      "evidenceScope": "123 focused tests and scoped native sequence passed for fourPDF presets; part of 202 accepted baseline. This audit reruns no tests.",
+      "limitations": "Existing scoped Mac acceptance; broader options, other platforms and final package remain separate."
+    },
+    {
+      "id": "pdf-fonts",
+      "name": "PDF Font Inspector",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Document fonts \u2192 Properties \u2192 Fonts",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/properties.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-header-footer",
+      "name": "PDF Header & Footer",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Header and footer \u2192 configure text \u2192 apply",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/marks_ui.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-images",
+      "name": "Extract PDF Images",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Extract embedded images \u2192 save contained image assets",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/workflows/export_ui.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-inspector",
+      "name": "PDF Metadata",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Document properties \u2192 Description/custom metadata",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/properties.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-interleave",
+      "name": "Merge Front & Back Scans",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "PDF Tools \u2192 All Reader tools \u2192 Interleave front/back scans \u2192 add fronts then backs \u2192 Interleave",
+      "sources": [
+        "../reader/crates/engine/src/interleave.rs",
+        "../reader/crates/ui-egui/src/workflows/combine_ui/interleave.rs",
+        "docs/testing/pdf-interleave-validation.md"
+      ],
+      "evidenceScope": "30 focused regressions plus scoped native confirmation passed; actual assembly/source-preservation exists.",
+      "limitations": "Native save/reopen and release acceptance remain pending; do not rebuild the interleave engine."
+    },
+    {
+      "id": "pdf-merge",
+      "name": "Merge PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Merge PDFs \u2192 add/reorder files \u2192 Combine",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/workflows/combine_ui/session.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-organizer",
+      "name": "Page Organizer",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "PDF Tools \u2192 Reorder pages \u2192 page grid",
+      "sources": [
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs"
+      ],
+      "evidenceScope": "Existing organize page panel, shared with pdf-reorder; do not duplicate the page grid.",
+      "limitations": "The separate directory gaps for delete/duplicate/reverse remain recorded and are not counted as complete task flows."
+    },
+    {
+      "id": "pdf-page-counter",
+      "name": "PDF Page Counter",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Reader",
+      "howToAccess": "Open PDF \u2192 Document properties \u2192 Advanced \u2192 Number of pages",
+      "sources": [
+        "../reader/crates/ui-egui/src/dialogs/properties.rs"
+      ],
+      "evidenceScope": "Actual Properties report derives Number of pages from the open document page list.",
+      "limitations": "A persistent compact Android page counter is a separate presentation gap; this recommendation is Mac-first and does not assert Android UI parity."
+    },
+    {
+      "id": "pdf-page-dimensions",
+      "name": "PDF Page Size & Orientation",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 All Reader tools \u2192 Properties \u2192 Page dimensions",
+      "sources": [
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/properties/geometry.rs",
+        "docs/testing/pdf-tools-batch-validation.md"
+      ],
+      "evidenceScope": "123 focused tests and scoped native sequence passed for fourPDF presets; part of 202 accepted baseline. This audit reruns no tests.",
+      "limitations": "Existing scoped Mac acceptance; broader options, other platforms and final package remain separate."
+    },
+    {
+      "id": "pdf-page-numbers",
+      "name": "Add Page Numbers",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Page numbers \u2192 starting number/position \u2192 apply",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/marks_ui.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows. docs/testing/pdf-rotation-numbering-validation.md records 28 focused tests including actual rotate/numbering semantics.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-presentation",
+      "name": "PDF Presentation Mode",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Reader",
+      "howToAccess": "Reader \u2192 Full screen; navigate pages with the existing reading controls",
+      "sources": [
+        "../reader/crates/ui-egui/src/app/window.rs",
+        "../reader/crates/ui-egui/src/commands.rs"
+      ],
+      "evidenceScope": "Existing ScreenMode::FullScreen and view.full_screen command.",
+      "limitations": "PDF reading fullscreen is separate from Slides presenter view; exact keyboard/escape runtime acceptance not rerun here."
+    },
+    {
+      "id": "pdf-reorder",
+      "name": "Reorder Pages",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Reorder pages \u2192 organize page grid",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-rotate",
+      "name": "Rotate Pages",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Rotate pages \u2192 choose range/direction \u2192 apply",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/page_dialogs.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows. docs/testing/pdf-rotation-numbering-validation.md records 28 focused tests including actual rotate/numbering semantics.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-size-analyzer",
+      "name": "PDF Size Analyzer",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Space audit \u2192 Properties \u2192 Space Audit",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/properties.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-split",
+      "name": "Split PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Split PDF \u2192 choose split rules \u2192 export",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/page_dialogs.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-to-images",
+      "name": "PDF to Images",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 PDF to images \u2192 choose PNG/JPEG/TIFF/WebP and range/DPI \u2192 export",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/workflows/export_ui.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-to-jpg",
+      "name": "PDF to JPG",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "PDF Tools \u2192 PDF to images \u2192 Format JPEG \u2192 range/DPI \u2192 export",
+      "sources": [
+        "../reader/crates/ui-egui/src/workflows/export_ui.rs",
+        "../reader/crates/engine/src/export.rs",
+        "docs/testing/pdf-tools-batch-validation.md"
+      ],
+      "evidenceScope": "Actual existing selectable image-export encoder, not a separate missing converter. Generic export changes covered by focused Reader export tests; exact format-native acceptance not newly run.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-to-png",
+      "name": "PDF to PNG",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "PDF Tools \u2192 PDF to images \u2192 Format PNG \u2192 range/DPI \u2192 export",
+      "sources": [
+        "../reader/crates/ui-egui/src/workflows/export_ui.rs",
+        "../reader/crates/engine/src/export.rs",
+        "docs/testing/pdf-tools-batch-validation.md"
+      ],
+      "evidenceScope": "Actual existing selectable image-export encoder, not a separate missing converter. Generic export changes covered by focused Reader export tests; exact format-native acceptance not newly run.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-to-text",
+      "name": "PDF to Text",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 PDF to text \u2192 export existing text",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/workflows/export_ui.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-to-webp",
+      "name": "PDF to WebP",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 All Reader tools \u2192 Export \u2192 WebP",
+      "sources": [
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/workflows/export_ui.rs",
+        "docs/testing/pdf-tools-batch-validation.md"
+      ],
+      "evidenceScope": "123 focused tests and scoped native sequence passed for fourPDF presets; part of 202 accepted baseline. This audit reruns no tests.",
+      "limitations": "Existing scoped Mac acceptance; broader options, other platforms and final package remain separate."
+    },
+    {
+      "id": "pdf-version",
+      "name": "PDF Version Checker",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 PDF version \u2192 Properties \u2192 Advanced",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/properties.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pdf-viewer",
+      "name": "PDF Viewer",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Reader",
+      "howToAccess": "Home \u2192 Open file \u2192 choose PDF",
+      "sources": [
+        "src/main.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "docs/READER.md"
+      ],
+      "evidenceScope": "Reader is an existing integrated PDF viewer with navigation, fit/zoom and selection; baseline application feature.",
+      "limitations": "Platform-specific selection/rendering defects are fixes to Reader, not a new viewer implementation."
+    },
+    {
+      "id": "pdf-watermark",
+      "name": "Add Watermark",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "PDF Tools / Reader",
+      "howToAccess": "Home \u2192 PDF Tools \u2192 Watermark \u2192 text/image and appearance \u2192 apply",
+      "sources": [
+        "src/pdf_tool_catalogue.rs",
+        "src/pdf_tools_dashboard.rs",
+        "../reader/crates/ui-egui/src/commands.rs",
+        "../reader/crates/ui-egui/src/dialogs/marks_ui.rs"
+      ],
+      "evidenceScope": "Concrete Reader workflow and host directory route inspected. docs/testing/pdf-properties-directory-refinement-receipt.json records scoped directory/Properties tests, not all 19 end-to-end workflows. docs/testing/pdf-watermark-layout-receipt.json records two behavioral tests and four reviewed dialog renders.",
+      "limitations": "Native full-option and delivered-package acceptance is not established by this source audit."
+    },
+    {
+      "id": "pptx-to-pdf",
+      "name": "PowerPoint to PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Slides",
+      "howToAccess": "Open PPTX \u2192 Edit in Slides \u2192 File \u2192 Export \u2192 PDF",
+      "sources": [
+        "docs/SLIDES.md",
+        "../slides/crates/engine/src/cmd/file.rs"
+      ],
+      "evidenceScope": "Actual file.export supports pdf; save_bytes/pdf_bytes call deckcraft_pdf::export.",
+      "limitations": "Unsupported PowerPoint effects/font substitutions can affect fidelity; export and inspect the existing output instead of building another converter."
+    },
+    {
+      "id": "proforma-invoice",
+      "name": "Proforma Invoice",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Proforma Invoice",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "purchase-order",
+      "name": "Purchase Order Generator",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Purchase Order Generator",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "quote-generator",
+      "name": "Quote / Estimate Generator",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Quote / Estimate Generator",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "receipt-generator",
+      "name": "Receipt Generator",
+      "category": "business",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Utilities \u2192 Business documents",
+      "howToAccess": "Utilities \u2192 Business documents \u2192 Receipt Generator",
+      "sources": [
+        "crates/local-tools/src/documents.rs",
+        "src/business_documents.rs",
+        "docs/testing/business-documents-validation.md",
+        "docs/testing/business-document-preview-validation.json"
+      ],
+      "evidenceScope": "Concrete DocumentKind, native editable draft, PDF export and Writer handoff; 49 independent decimal fixtures, 11 independent PDF outputs and 23 follow-up component/lifecycle tests recorded.",
+      "limitations": "Full-host native file-panel and final-package acceptance remain pending. Reuse the existing workbench; do not recreate these ten document tools."
+    },
+    {
+      "id": "text-to-pdf",
+      "name": "Text to PDF",
+      "category": "pdf",
+      "recommendedDecision": "reject",
+      "reason": "Already implemented in an existing Polymath workspace; reuse it instead of building a duplicate.",
+      "workspace": "Writer",
+      "howToAccess": "Open plain text \u2192 Edit in Writer \u2192 Save As \u2192 PDF copy",
+      "sources": [
+        "docs/WRITER.md",
+        "../writer/crates/ui-egui/src/file_dialogs.rs",
+        "../writer/crates/engine/src/cmd/file.rs"
+      ],
+      "evidenceScope": "Existing Writer import/edit and explicit PDF-copy export routes. This is saved conversion, not only Reader office preview.",
+      "limitations": "Complex layout/font fidelity and source-format preservation require document-specific checks; no duplicate converter needed."
+    }
+  ],
+  "alreadyCoveredByUtilities": [
+    {
+      "id": "break-even-calculator",
+      "name": "Break-even Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "commission-calculator",
+      "name": "Commission Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "conversion-rate",
+      "name": "Conversion Rate Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "cpc-calculator",
+      "name": "CPC Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "cpm-calculator",
+      "name": "CPM Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-analyzer",
+      "name": "CSV Analyzer",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-cleaner",
+      "name": "CSV Cleaner",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-delimiter-converter",
+      "name": "CSV Delimiter Converter",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-duplicates",
+      "name": "Duplicate Row Finder",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-formatter",
+      "name": "CSV Formatter",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-merge-columns",
+      "name": "Column Merger",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-missing",
+      "name": "Missing Value Analyzer",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-sort-filter",
+      "name": "Sort & Filter Data",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-split-column",
+      "name": "Column Splitter",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-to-json",
+      "name": "CSV to JSON",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-to-tsv",
+      "name": "CSV to TSV",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "csv-validator",
+      "name": "CSV Validator",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "ctr-calculator",
+      "name": "CTR Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "freelance-rate-calculator",
+      "name": "Freelance Rate Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "json-diff",
+      "name": "JSON Diff",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "json-formatter",
+      "name": "JSON Formatter",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "json-schema",
+      "name": "JSON Schema Generator",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "json-to-csv",
+      "name": "JSON to CSV",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "json-validator",
+      "name": "JSON Validator",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "markup-calculator",
+      "name": "Markup Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "percentile-calculator",
+      "name": "Percentile Calculator",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "profit-margin",
+      "name": "Profit Margin Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "revenue-calculator",
+      "name": "Revenue Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "roas-calculator",
+      "name": "ROAS Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "roi-calculator",
+      "name": "ROI Calculator",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "salary-calculator",
+      "name": "Hourly \u2194 Annual Salary",
+      "category": "business",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "standard-deviation",
+      "name": "Standard Deviation Calculator",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "statistics-calculator",
+      "name": "Statistics Calculator",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    },
+    {
+      "id": "tsv-to-csv",
+      "name": "TSV to CSV",
+      "category": "data",
+      "evidence": "docs/testing/icon-tools-receipts/catalogue-runtime.json"
+    }
+  ],
+  "excludedFromAutomaticReject": [
+    {
+      "id": "csv-chart",
+      "name": "CSV Charts",
+      "category": "data",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Sheets can import CSV and create charts; no dedicated CSV chart wizard/dimension inference/export workflow established.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "csv-studio",
+      "name": "CSV Studio",
+      "category": "data",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Sheets edits CSV/TSV and Utilities has CSV operations; unified table/profile/chart/export studio integration remains partial.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "html-to-pdf",
+      "name": "HTML to PDF",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "No browser-quality HTML/CSS rendering-to-PDF route established; viewing HTML source is not equivalent.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "json-studio",
+      "name": "JSON Studio",
+      "category": "data",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Highlighted JSON viewing plus separate formatter/query/schema tools do not establish a unified visual JSON studio.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "json-viewer",
+      "name": "JSON Viewer",
+      "category": "data",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Reader highlighted source exists, but expandable visual JSON tree workflow is not established.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-booklet",
+      "name": "PDF Booklet Maker",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Print imposition exists; standalone saved transformed-PDF workflow and exact ordering acceptance are not established.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-change-password",
+      "name": "Change PDF Password",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Known-password protection UI exists; password-change save/reopen semantics need targeted verification before auto-reject.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-color-space",
+      "name": "PDF Color Space Inspector",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Color conversion is adjacent, but a dedicated read-only resource color-space report is not established.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-compare",
+      "name": "Compare PDFs",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Text/visual compare exists; full comparison/export behavior and exact inventory requirement need confirmation.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-crop",
+      "name": "Crop PDF",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Page-box editing exists; exact crop workflow/parity and automatic-margin behavior not established.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-delete-blank",
+      "name": "Remove Pages by Range",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Inventory name means explicit range removal, not blank detection; current directory delete task remains guarded.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-delete-pages",
+      "name": "Delete Pages",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Directory route is explicitly guarded by ConfirmDelete: needs revision-bound page-range confirmation.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-duplicate",
+      "name": "Duplicate Pages",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Directory route is explicitly guarded by ConfirmDuplicate: needs insertion-position confirmation.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-flatten",
+      "name": "Flatten PDF Form",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Directory route is explicitly guarded by ConfirmFlatten: needs interactive-form confirmation.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-margins",
+      "name": "Add Margins to PDF",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Page-box controls exist; margin expansion and content-placement behavior require validation.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-n-up",
+      "name": "N-up PDF (Pages per Sheet)",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Print N-up exists; standalone transformed-PDF export parity not established.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-protect",
+      "name": "Protect PDF",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Known-password protection UI exists; encryption/permission saved-output acceptance not established by this audit.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-redact",
+      "name": "Redact PDF (secure)",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Existing mark/apply/sanitize commands require saved-byte sensitive-text/resource-removal verification before secure-redaction equivalence.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-remove-metadata",
+      "name": "Remove PDF Metadata",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Properties/edit/sanitize are adjacent; complete chosen metadata removal and saved-byte verification are not established.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-resize",
+      "name": "Resize PDF Pages",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Page-box resizing exists; content-scaling behavior needs verification.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-restrict",
+      "name": "Restrict PDF Permissions",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Permissions UI exists; enforce saved restrictions against unauthorized operations before treating the whole workflow as complete.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-reverse",
+      "name": "Reverse Pages",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Directory route is explicitly guarded by ConfirmReverse: needs scope confirmation.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-screenshot",
+      "name": "PDF Screenshot",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Page raster export exists, but region/selection screenshot workflow is not confirmed.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-sign",
+      "name": "Sign PDF",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Signature-related workflows exist; distinguish visible signature mark from certificate-based PDF signing and validate the required mode.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-structure",
+      "name": "PDF Structure Inspector",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "PDF internals exist; no confirmed complete object/xref-tree inspection workflow.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-studio",
+      "name": "PDF Studio",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Reader/PDF Tools cover many individual tasks; a unified studio is an overlapping product concept, not a verified exact tool match.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-to-html",
+      "name": "PDF to HTML",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Existing text/HTML-adjacent export does not establish layout-preserving PDF-to-HTML conversion.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-unlock",
+      "name": "Unlock PDF",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Authorized unlock/remove-security paths exist; no unknown-password bypass is implied. Verify actual saved unprotected output.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    },
+    {
+      "id": "pdf-word-counter",
+      "name": "PDF Word Counter",
+      "category": "pdf",
+      "recommendedDecision": "leave-user-choice-unchanged",
+      "reason": "Text extraction exists; integrated PDF word-count behavior and scanned-page policy need verification.",
+      "nextAction": "Verify or extend the existing workspace only if the user keeps this requirement; do not automatically rebuild it."
+    }
+  ],
+  "sourceManifest": {
+    "../reader/crates/engine/src/export.rs": "f8871c4c49290f804c7078388fd3b2716adc1dfa45bdce07200947ef36dcaad2",
+    "../reader/crates/engine/src/interleave.rs": "1306949201692cd92493f4bae374ad1608e310eaabb475d005a8487672e04926",
+    "../reader/crates/ui-egui/src/app/window.rs": "609f3f176116741427f7471d651f3240c7348e5744842b846552c29c17a19ae7",
+    "../reader/crates/ui-egui/src/commands.rs": "5014618b32eab44cb33257c93b9d13b61c09945ae0c21a290a2a7f15b26e36ab",
+    "../reader/crates/ui-egui/src/dialogs/marks_ui.rs": "4377d5a87296c260c1a9e1c56115f1f51809c45379e0afda94486ca31b1d8c4b",
+    "../reader/crates/ui-egui/src/dialogs/page_dialogs.rs": "372a13a474533ed1f6d537b0ad1226505774f601e51abd65f1935711ed449146",
+    "../reader/crates/ui-egui/src/dialogs/properties.rs": "e7fb9af7a828184b525603235da2e8f2d4c6820e350687bb5c7d65a27571fca0",
+    "../reader/crates/ui-egui/src/dialogs/properties/geometry.rs": "6a7796b51e39df646f53de8cbe0c68baa16dfdcaae57fd96092d6e52fc6929b4",
+    "../reader/crates/ui-egui/src/panels/attachments.rs": "085078571a3fd774cedb198776401abd732cdb0be2b3aae562cda33a5015c0fd",
+    "../reader/crates/ui-egui/src/workflows/combine_ui/interleave.rs": "3c88b54f3b81b8e26f1db19763c1a30a7da18d3334b7a669f4739aeb785833c2",
+    "../reader/crates/ui-egui/src/workflows/combine_ui/session.rs": "fba5d1774ae22a79ca39d94153d40eede57dc698dff74a95e73047d8c348f306",
+    "../reader/crates/ui-egui/src/workflows/export_ui.rs": "8766d191a855ca0710a331dba6e5b41959f4cac8d6a4e9c1a8d2bfa3764c8668",
+    "../reader/crates/ui-egui/src/workflows/files.rs": "a88da82abb158fb1aa2155c501da8cd826da0feee8e84d0044d240f2a1569beb",
+    "../slides/crates/engine/src/cmd/file.rs": "8531ca814015fe9d0cd6dfcc6b73e0bd171b22432634f8ca2b1dfc3793bfe2d7",
+    "../writer/crates/engine/src/cmd/file.rs": "b68cbc463a5062eaef0ebc7f0d7da162faa9a447078f0b06fb7bf3cd8eb09a32",
+    "../writer/crates/ui-egui/src/file_dialogs.rs": "81965697a983cf20ac31ef29f4557b110490da3893e8508821ecf37581669642",
+    "crates/local-tools/src/documents.rs": "59cd2ebae2bca39b03b7b4b5ef315506959d89370703792a6252ae30f5df14bd",
+    "docs/READER.md": "579230df8bd5b574de67013d8a6078b965b223c209378d54feebadfd4c44e117",
+    "docs/SLIDES.md": "215ec51bd8e7271d8c5dbc0cacf7a179b80849470ee54108bc93cdb217c024f4",
+    "docs/WRITER.md": "7f9a02657a739a257b92533ccc86b477c3374a7f6c7f34efe58090eab36e386f",
+    "docs/testing/business-document-preview-validation.json": "c4cc90d7eb3cab02e41833af52c79133479d46aa34e58a90dd26d016602efb61",
+    "docs/testing/business-documents-validation.md": "e74b2631952e7a171dac9f0b4ea084081afc9fa25bb6e8de7060aef308848296",
+    "docs/testing/pdf-interleave-validation.md": "0a26fd2721a4b25f139efe2e81d695c3d394c8fde73be062b061ced4a9b20295",
+    "docs/testing/pdf-tools-batch-validation.md": "dcb4bd31b278c765cddd5c3ed7e3c1f7b80d68bbbc3aebb3051099a4c29ee6a6",
+    "src/business_documents.rs": "a81b42ebf5935f6e1b3d555c6276c4343728b036fb8d32d5644d8403106f812e",
+    "src/compress_engine.rs": "5584b39a58c9b22c012d2a9b530de6e613bc1ad36db929d6629f303d6873218e",
+    "src/compress_view.rs": "2895ec8f23bb21373219414aee586bcf4b4cd6b61451ebe267d2c02bb3055b35",
+    "src/main.rs": "4a1015b88eb24a9f1c69a54cdb49a3ba41bacaf13fa9122d76dd8d98274b1af4",
+    "src/pdf_tool_catalogue.rs": "65ff0eb1b55dadbcd503e5e4213b7e669ce0c8308ec09767daaf00c5801bd57b",
+    "src/pdf_tools_dashboard.rs": "7b5a31c4edbb46278bb1823b853d93410b78d5d397d14d9d69846c65990a3ae1"
+  },
+  "auditContext": "Pre-application reuse audit, retained for implementation mappings only. Recommendations do not override docs/tool-scope/user-choices.json. Manual Reject choices now remove dedicated entries; shared engines and existing documents remain available."
+}

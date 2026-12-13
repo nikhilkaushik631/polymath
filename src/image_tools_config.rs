@@ -49,6 +49,12 @@ struct Configuration {
 }
 impl ImageTools {
     pub fn configure(&mut self, value: serde_json::Value) -> Result<(), String> {
+        if self
+            .selected
+            .is_some_and(|index| !polymath_local_tools::tool_scope::is_enabled(PRESETS[index].id))
+        {
+            return Err("This image tool was removed from your tool selection.".into());
+        }
         if self.is_busy() {
             return Err("Wait for the current image task first.".into());
         }
