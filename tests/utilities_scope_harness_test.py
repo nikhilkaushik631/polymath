@@ -41,7 +41,7 @@ class DraftCandidate:
         self.state = {
             "selected": "json-formatter", "output": '{\n    "a": 1,\n    "b": 2\n}',
             "extension": "json", "error": None, "unsaved": True, "running": False,
-            "tool_count": 71, "browse": {},
+            "tool_count": 67, "browse": {},
         }
 
     def run(self, *args):
@@ -56,7 +56,10 @@ class DraftCandidate:
 
     def call(self, method, params=None, deadline=None, expected_error=None):
         if expected_error is not None:
-            if expected_error != smoke.RETIRED_TOOL_MESSAGE:
+            entries = smoke.load_consolidation()
+            message = (smoke.consolidation_message(entries[params["id"]])
+                       if params["id"] in entries else smoke.RETIRED_TOOL_MESSAGE)
+            if expected_error != message:
                 raise AssertionError("Unexpected rejection contract")
             self.rejections.append((method, params["id"]))
             return None
@@ -75,11 +78,56 @@ class ScopeHarnessTests(unittest.TestCase):
 
     def test_full_schema_and_exact_scoped_coverage(self):
         self.assertEqual((len(self.all_cases), len(self.all_ids)), (1308, 291))
-        self.assertEqual((len(self.cases), len(self.ids), len(self.retired)), (273, 71, 220))
+        self.assertEqual((len(self.cases), len(self.ids), len(self.retired)), (273, 67, 220))
         surfaces = smoke.load_image_media_scope()["workspaces"]
         self.assertEqual((len(surfaces["image"]["enabled"]), len(surfaces["media"]["enabled"])), (27, 21))
         self.assertFalse(self.ids & self.retired)
-        self.assertEqual(self.ids | self.retired, self.all_ids)
+        self.assertEqual(self.ids | self.retired | set(smoke.load_consolidation()), self.all_ids)
+
+    def test_consolidated_cases_keep_original_assertions_and_exact_parameters(self):
+        remapped = {r["originalId"]: r for r in self.cases if "originalId" in r}
+        entries = smoke.load_consolidation()
+        self.assertEqual(set(remapped), set(entries))
+        expected = {
+            "camel-case": {"case": "camelCase"},
+            "csv-formatter": {"output_delimiter": "Comma"},
+            "csv-to-tsv": {"delimiter": "Comma", "output_delimiter": "Tab"},
+            "tsv-to-csv": {"delimiter": "Tab", "output_delimiter": "Comma"},
+        }
+        for tool_id, record in remapped.items():
+            original = next(r for r in self.all_cases if r["case"]["id"] == tool_id)
+            self.assertEqual(record["case"]["id"], entries[tool_id]["canonicalId"])
+            self.assertEqual(record["parameters"], expected[tool_id])
+            self.assertEqual(record["checks"], original["checks"])
+            self.assertEqual(record["extension"], original["extension"])
+            self.assertEqual(record["case"]["input"], original["case"]["input"])
+        formatter = next(r for r in self.all_cases if r["case"]["id"] == "csv-formatter")
+        for delimiter in ("Comma", "Tab", "Semicolon", "Pipe"):
+            alternate = {**formatter, "parameters": {"delimiter": delimiter}}
+            self.assertEqual(smoke.remap_consolidated_fixture(alternate, entries)["parameters"],
+                             {"delimiter": delimiter, "output_delimiter": delimiter})
+        self.assertNotIn("originalId", formatter)
+
+    def test_changed_consolidation_hash_is_rejected(self):
+        original_digest = smoke.digest
+        with patch.object(smoke, "digest", side_effect=lambda path:
+                          "different" if path == smoke.CONSOLIDATION_PATH else original_digest(path)):
+            with self.assertRaisesRegex(smoke.CheckFailure, "Consolidation source SHA mismatch"):
+                smoke.apply_manual_scope(self.all_cases, self.all_ids)
+
+    def test_every_consolidated_route_preserves_draft(self):
+        entries = smoke.load_consolidation()
+        candidate = DraftCandidate()
+        report = {"consolidationChecks": [], "resetCalls": 0}
+        smoke.check_retired_routes(candidate, set(entries), self.cases, {}, report, 30, entries)
+        self.assertEqual(set(candidate.rejections), {(method, tool_id) for tool_id in entries
+                         for method in ("app.utilities.open", "app.utilities.run")})
+        self.assertEqual(len(candidate.rejections), 8)
+        self.assertEqual(report["scopeProbeRuns"], 9)
+        self.assertTrue(all(check["status"] == "passed" for check in report["consolidationChecks"]))
+        with self.assertRaises(smoke.CheckFailure):
+            smoke.check_retired_routes(DraftCandidate(corrupt=True), set(entries), self.cases, {},
+                                       {"consolidationChecks": [], "resetCalls": 0}, 30, entries)
 
     def test_changed_review_hash_is_rejected(self):
         with patch.object(smoke, "digest", return_value="different"):

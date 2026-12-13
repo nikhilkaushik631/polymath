@@ -17,11 +17,17 @@ entries by default. App menus/search and direct tool entry points exclude
 rejected IDs; pending tools receive no new implementation. Kept tools reuse
 existing capabilities where possible.
 
-Current source exposes **71 Utilities, 27 Image tools, 21 Media tools,
+Current source exposes **67 Utilities, 27 Image tools, 21 Media tools,
 15 PDF directory entries (13 runnable), and one business generator**. Removing
 these dedicated entries does not delete shared engines, supported file formats,
-existing document editing or undo. The emitted candidate passes scope-specific runtime and component checks;
-Cargo completion and installer acceptance remain blocked by the storage reserve. Earlier 291/41/36-tool receipts and the 202/548 baseline are
+existing document editing or undo. Four exact duplicate shortcuts are consolidated
+into Case Converter and CSV Delimiter Converter; saved selections remain unchanged.
+The original-module audit found no further complete equivalents among the retained
+Utilities. The signed 0.9.6/build74 app passed 273 retained runtime cases, 477
+rejected-route checks and focused native UI/document checks. The app and verified
+DMG were delivered on 14 December 2026; all 1,353 mounted files match. See the
+[delivery receipt](docs/validation/macos-0.9.6.json). Optimized release and full
+security audit remain pending. Earlier 291/41/36-tool receipts and the 202/548 baseline are
 historical, not the current target. See [tool scope](docs/tool-scope/README.md).
 
 ## Appearance
@@ -34,11 +40,14 @@ The egui Android host exposes the shared editor suite through phone navigation, 
 
 ## Utilities in the current egui source
 
-Utilities exposes **71 enabled native Rust operations** in the shared app.
+Utilities exposes **67 enabled native Rust operations** in the shared app.
 They cover text, structured data, code and web helpers, math and conversions,
-design, security and privacy, and business arithmetic. Its tool-library overview
-has readable category cards, brief summaries and registry-derived counts. A
-212-point desktop rail opens the overview, categories, favorites and recent tools.
+design, security and privacy, and business arithmetic. Its redesigned tool-library overview starts with the five retained Utilities
+selected by the owner, then real draft sessions and grouped individual tool cards.
+Original Polymath cards and an aligned Input/Result workbench share compact native
+navigation. A compact desktop rail opens the overview, categories, favorites and
+recent tools. Categories scroll independently, workspace links remain fixed,
+and short-window menus stay within the available area.
 Search matches every entered token across names, IDs, descriptions and categories.
 Continue working shows actual in-memory drafts and results; favorites and recent
 entries use the user's recorded tool IDs.

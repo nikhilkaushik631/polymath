@@ -1,0 +1,237 @@
+{
+  "status": "passed",
+  "scope": "Independent visual review of the final native Utilities dashboard, sidebar, Workspaces popup, and JSON tool error states using Impeccable product UI guidance.",
+  "runDirectory": "artifacts/utilities-redesign-0.9.6/native-menu/run-28k144yd",
+  "binarySha256": "e0f72fc3dde2588f7bc0362ecd3a4f5dd39f110d4934ce3a1973b40fc39e18d0",
+  "nativeReportSha256": "5b71f70dcd3fab22cea429c3b45ba88ae536b40346d56699fec1c1d00dfc0981",
+  "nativeReportStatus": "passed",
+  "nativeInteractionAccepted": true,
+  "toolCount": 67,
+  "inspectedCaptures": [
+    {
+      "file": "desktop-light.png",
+      "sha256": "be5a66ade2ba57e0168fc58190de17ff2c9e0b8b5510f24ab42e921994f665ba",
+      "pixelDimensions": [
+        3200,
+        1864
+      ],
+      "actualBoundsMacPoints": {
+        "Height": 932,
+        "X": 80,
+        "Width": 1600,
+        "Y": 80
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "desktop-dark.png",
+      "sha256": "c7fce75cb52675c6ea18c9df52cc4a264fb9fecdb7dd0e9c53b023aa8dcb049a",
+      "pixelDimensions": [
+        3200,
+        1864
+      ],
+      "actualBoundsMacPoints": {
+        "Y": 80,
+        "Height": 932,
+        "X": 80,
+        "Width": 1600
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "medium-light.png",
+      "sha256": "457d18c6c6b2cc17b8fb94ac66bce964f951bb587ddef0eeedfeedcf3c1c1048",
+      "pixelDimensions": [
+        2560,
+        1600
+      ],
+      "actualBoundsMacPoints": {
+        "Height": 800,
+        "X": 80,
+        "Y": 80,
+        "Width": 1280
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "medium-dark.png",
+      "sha256": "e02897c3229fa7b83cb0a2f970d7f36af026ab68e51a03753fa9bc8a93030b8e",
+      "pixelDimensions": [
+        2560,
+        1600
+      ],
+      "actualBoundsMacPoints": {
+        "Height": 800,
+        "Width": 1280,
+        "Y": 80,
+        "X": 80
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "narrow-request-light.png",
+      "sha256": "7fbe1f5e4a84ebb499c43f769a8bf0ff4d2f7ef7c1800168e7ea18d90c38d151",
+      "pixelDimensions": [
+        1960,
+        1364
+      ],
+      "actualBoundsMacPoints": {
+        "X": 80,
+        "Height": 682,
+        "Y": 80,
+        "Width": 980
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "narrow-request-dark.png",
+      "sha256": "39400e0e1f8d7fb0f34ad231f972a867e56770216510b04bf456deafb401f86b",
+      "pixelDimensions": [
+        1960,
+        1364
+      ],
+      "actualBoundsMacPoints": {
+        "Width": 980,
+        "Height": 682,
+        "Y": 80,
+        "X": 80
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "sidebar-menu-light.png",
+      "sha256": "bd9c00f1e075946b676a50621ea4785da221b5fad6fade3ccfd908090a5e9179",
+      "pixelDimensions": [
+        1960,
+        1364
+      ],
+      "actualBoundsMacPoints": {
+        "X": 80,
+        "Y": 80,
+        "Width": 980,
+        "Height": 682
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "sidebar-menu-dark.png",
+      "sha256": "dfcb3c7b98ceca6bf9d4b6b21411c6fc6fb0e4a329f13181eacd116b71d57327",
+      "pixelDimensions": [
+        1960,
+        1364
+      ],
+      "actualBoundsMacPoints": {
+        "X": 80,
+        "Height": 682,
+        "Y": 80,
+        "Width": 980
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "tool-error.png",
+      "sha256": "cb4aea4e6739bc39087fc79d94a975b13561304a7c052740c5cc258a1abf4d8b",
+      "pixelDimensions": [
+        3200,
+        1788
+      ],
+      "actualBoundsMacPoints": {
+        "X": 80,
+        "Height": 894,
+        "Width": 1600,
+        "Y": 80
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "tool-error-narrow.png",
+      "sha256": "df5d09477f7ae047f7cfb8053dca2d79c722ba58ef96cb80a1776e52fb8e7480",
+      "pixelDimensions": [
+        1960,
+        1364
+      ],
+      "actualBoundsMacPoints": {
+        "X": 80,
+        "Y": 80,
+        "Height": 682,
+        "Width": 980
+      },
+      "visuallyInspected": true
+    },
+    {
+      "file": "tool-narrow.png",
+      "sha256": "519b0942bffefbaf0e5039d640744465ff25070b5867b6a08ec284a1860ec954",
+      "pixelDimensions": [
+        1960,
+        1364
+      ],
+      "actualBoundsMacPoints": {
+        "Height": 682,
+        "X": 80,
+        "Width": 980,
+        "Y": 80
+      },
+      "visuallyInspected": true
+    }
+  ],
+  "observations": [
+    "Desktop and medium light/dark layouts keep labels, count badges, selected navigation marker, cards, and search readable without horizontal clipping.",
+    "At medium height, category navigation scrolls separately from the five fixed workspace destinations. At the actual short 980-by-682 Mac-point bounds, a fixed Workspaces button keeps those destinations reachable.",
+    "Both short-window Workspaces popups now have a compact approximately 254-Mac-point outer width, estimated from the 2x screenshots. All five labels and their trailing arrows fit without clipping. The prior oversized-popup finding is resolved.",
+    "Desktop invalid JSON feedback appears visibly in the Result pane; short-window feedback appears above the input. Both show the triangle-alert icon and a specific error while retaining the Run action.",
+    "The narrow tool form remains usable with vertical scrolling and a visible bottom Run action."
+  ],
+  "boundedPopupVerification": {
+    "method": "Direct visual inspection of both 2x screenshot panel bounds; approximate outer span 508 pixels / 2",
+    "approximateOuterWidthMacPoints": 254,
+    "below320MacPoints": true,
+    "allFiveDestinationsVisible": true,
+    "notAnAXGeometryAssertion": true
+  },
+  "nativeChecks": [
+    {
+      "id": "short-sidebar-workspaces-light",
+      "status": "passed",
+      "allFiveDestinationsVisible": true,
+      "escapeDismissedMenuWithoutClosingApp": true
+    },
+    {
+      "id": "short-sidebar-workspaces-dark",
+      "status": "passed",
+      "allFiveDestinationsVisible": true,
+      "escapeDismissedMenuWithoutClosingApp": true
+    },
+    {
+      "id": "category-search-run-return",
+      "status": "passed",
+      "nativeRunCalls": 1,
+      "retainedOutputExtensionAndUnsaved": true,
+      "privateInputOptionsVerified": false
+    },
+    {
+      "id": "narrow-form-and-invalid-input",
+      "status": "passed",
+      "resizePreservedOutput": true,
+      "staleOutputCleared": true
+    }
+  ],
+  "blockingFindings": [],
+  "nonblockingFindings": [],
+  "resolvedFindings": [
+    "Oversized short-window Workspaces popup",
+    "Previously hidden invalid-input error feedback",
+    "Missing triangle-alert glyph"
+  ],
+  "preservedHistory": [
+    "initial-visual-review.json",
+    "before-sidebar-visual-review.json",
+    "intermediate-sidebar-visual-review.json"
+  ],
+  "limitations": [
+    "The requested 800-by-650 Mac window was constrained to actual 980-by-682 bounds. This is Mac desktop acceptance, not phone or APK acceptance.",
+    "Only the listed screenshots were independently inspected; this does not accept every tool or all import/export/clipboard workflows.",
+    "Popup width is a screenshot estimate rather than a native AX row-geometry measurement.",
+    "No claim of complete accessibility, security, Windows, installer, or APK validation.",
+    "Private input/options retention is not established by this visual review; the native report explicitly leaves that check to focused headless regressions."
+  ]
+}

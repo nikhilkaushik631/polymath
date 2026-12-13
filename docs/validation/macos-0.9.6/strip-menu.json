@@ -1,0 +1,12 @@
+{
+  "beforeBytes": 1120456800,
+  "beforeSha256": "554993d7a95609f9b4795a874f18fd2bed1158157757de8f28dfa8aa56a402cf",
+  "stripCommand": [
+    "/usr/bin/strip",
+    "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/Polymath"
+  ],
+  "freeBefore": 5429313536,
+  "afterBytes": 779714512,
+  "afterSha256": "e0f72fc3dde2588f7bc0362ecd3a4f5dd39f110d4934ce3a1973b40fc39e18d0",
+  "freeAfter": 5769732096
+}

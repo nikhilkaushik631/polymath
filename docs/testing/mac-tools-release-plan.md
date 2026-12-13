@@ -1,17 +1,28 @@
 # Mac tools release plan
 
-Status: **signed development app and DMG 0.9.5/build 73 delivered, 13 December 2026**.
-[Delivery receipt](../validation/macos-0.9.5.json). The cached offline build and
-focused runtime/document/window/helper checks pass; the mounted installer matches
-all 1,353 signed payload files. The installed app was updated and old builds retired.
+Status: **signed development app and DMG 0.9.6/build74 delivered,
+14 December 2026**. The installed app is running and passed native UI/document
+checks, signature verification and a normal-launch check with no TCP listener.
+All 1,353 mounted installer files match. The [delivery receipt](../validation/macos-0.9.6.json)
+records the final binary/DMG hashes and retained evidence. Old app/DMG copies,
+test binaries and loose executables were removed; 7.645 GB was free at delivery.
 Optimized-release, comprehensive UI and full security-audit gates remain open.
 
 ## Current selected scope
 
 The [manual decisions](../tool-scope/README.md) replace the all-548 rollout:
-341 rejected, 10 kept, 197 pending. The delivered app has 71 Utilities, 27 Image
+341 rejected, 10 kept, 197 pending. Current source exposes 67 Utilities, 27 Image
 tools, 21 Media tools, 15 PDF entries (13 runnable) and one business generator.
-Final-package verification passed 273 retained cases and 469 rejected routes.
+Four exact duplicate shortcuts are consolidated without changing manual choices
+or removing shared algorithms. The original-module audit found no further complete
+equivalent among the retained Utilities. The final signed 0.9.6 app passed
+273 retained cases and 477 rejected routes (440 manual Utilities, eight consolidated
+shortcuts and 29 Image/Media). Original Polymath cards, the Input/Result workbench
+and compact navigation replace the earlier Utilities presentation. Categories
+scroll independently, workspace links stay fixed and short-window menus are
+bounded. Final checks passed six redesign Rust tests, three scope tests, nine
+Python tests and native document workflows. Native capture produced 18 images,
+11 independently reviewed, covering sidebar/menu widths, Escape and the JSON flow.
 
 ## Historical development evidence
 

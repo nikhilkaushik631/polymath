@@ -1,19 +1,27 @@
 # Migration packaging
 
-The Mac app and DMG are **0.9.5/build 73**. Android remains **0.9.1/code 69**
-and Windows **0.9.2/build 70**. See [Mac delivery](validation/macos-0.9.5.json),
+The installed Mac app and verified DMG are **0.9.6/build74**, delivered on
+**14 December 2026**. Android remains **0.9.1/code69** and Windows **0.9.2/build70**.
+See [Mac delivery](validation/macos-0.9.6.json),
 [APK delivery](validation/android-0.9.1.json), [Windows delivery](validation/windows-0.9.2.json)
 and [release records](RELEASES.md). GPUI was already absent from Applications.
 
 ## Mac delivery and remaining gates
 
-The signed development-profile package contains the [selected tool scope](tool-scope/README.md):
-71 Utilities, 27 Image tools, 21 Media tools, 15 PDF directory entries and one
-business generator. The cached offline build, runtime cases, document save/reopen,
-offline LaTeX, window lifecycle, signing and mounted-DMG checks pass. The old
-app, installer and duplicate development executable were removed after verification.
-An optimized release, comprehensive UI acceptance and full security audit remain
-pending; see the [delivery limits](validation/macos-0.9.5.json).
+The current [selected tool scope](tool-scope/README.md) contains 67 Utilities,
+27 Image tools, 21 Media tools, 15 PDF directory entries (13 runnable) and one
+business generator. Four exact duplicate shortcuts reuse existing Utilities;
+manual choices remain 341 reject, ten keep and 197 pending. Shared engines and
+existing document access are retained. The final signed 0.9.6/build74 app passed
+273 retained runtime cases, 477 rejected-route checks and focused native
+UI/document checks, including the compact sidebar and bounded short-window menu.
+Its installed signature and normal launch verified, with no TCP listener.
+`/Applications/Polymath.app` is installed and running; the canonical
+`../../installers/Polymath.dmg` was replaced after all 1,353 mounted files matched.
+The DMG is 995,883,404 bytes. Old app/DMG copies, test binaries and loose
+executables were removed; 7.645 GB was free at delivery. An optimized release,
+comprehensive UI acceptance and full security audit remain pending; see
+[scope validation](tool-scope/VALIDATION.md).
 
 The existing Android 0.9.1 APK includes the portrait redesign, compact Reader
 controls and contextual read-aloud/local Raphael narration. Focused emulator

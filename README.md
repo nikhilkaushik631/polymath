@@ -2,7 +2,7 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-Current Mac app and DMG: **0.9.5 (build 73)**, a signed development-profile update. See the [delivery receipt](docs/validation/macos-0.9.5.json) for checks and remaining release limits.
+The Mac app and DMG are **0.9.6 (build 74)**, delivered on **14 December 2026**. The signed development-profile app is installed and running; all 1,353 mounted installer files match. See [current validation](docs/tool-scope/VALIDATION.md) and the [delivery receipt](docs/validation/macos-0.9.6.json).
 
 ## Selected tool scope
 
@@ -13,14 +13,31 @@ its filters retain access to decisions. Rejected dedicated app entries and direc
 tool execution are removed. Pending tools receive no new implementation; reuse
 existing workflows for the ten kept tools and build only verified gaps.
 
-Current source exposes **71 Utilities, 27 Image tools, 21 Media tools,
+Current source exposes **67 Utilities, 27 Image tools, 21 Media tools,
 15 PDF directory entries (13 runnable), and 1 business generator**. Shared
 engines, file formats, existing documents and undo remain intact. The reduced
-scope passed 273 retained runtime cases and 469 rejected-route checks on the
-packaged 0.9.5 app, plus 12 earlier focused component tests. The offline development
-build, signature, mounted-DMG integrity and document save/reopen checks pass.
+scope passed **273 runtime cases across 67 Utilities and 477 rejected-route checks**
+on the final signed 0.9.6 app. Native UI and document checks passed; the installed
+app verified with no TCP listener. Sidebar categories scroll independently,
+workspace links stay fixed and short-window menus remain bounded.
 Earlier 291/41/36-tool receipts below are historical, and
 202/548 is no longer the implementation target. See [scope and kept tools](docs/tool-scope/README.md).
+
+## Utilities library
+
+Utilities has an original Polymath layout: compact category navigation, searchable
+individual tool cards, independent favorites and real draft shortcuts. The five
+explicitly kept tools appear first. Forms use a stable Input/Result split on wide
+windows and a scrolling stack on smaller windows, with a fixed Run action and
+visible validation errors. Light/dark themes and the existing 125% scale remain.
+
+Four duplicate shortcuts are consolidated: Camel Case is in Case Converter;
+CSV formatting and CSV↔TSV are in CSV Delimiter Converter. Their old names remain
+searchable and saved favorites migrate. Your manual selections and original
+Reader, Writer, Sheets, PDF Tools, Images and Video workflows are preserved.
+The original-module audit found no complete equivalent for any further retained
+Utility; partial overlap alone does not justify removal.
+See [Utilities](docs/UTILITIES.md) and the [consolidation mappings](docs/tool-scope/utility-consolidation.json).
 
 ## Delivered packages and earlier development builds
 
@@ -32,7 +49,7 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The Mac DMG and installed app are **0.9.5 (build 73)** with the reduced tool selection and bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app and delivered DMG are **0.9.6 (build 74)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
 offers narration only when the current document or selection has readable text.
@@ -44,8 +61,8 @@ development candidate was **0.9.4 (build 72)** with 280 Utilities; its bundle wa
 retired for storage during verification. The pre-selection **291-tool development executable**
 built successfully and passed all **1,308 catalogue cases**, including the four new
 icon workflows. Its signature verifies. A private-worker JSON compatibility defect
-found by the first full-app run is fixed and regression-tested. The replacement 0.9.5 development app and DMG are now delivered with focused native
-workflow checks. Optimized-release and comprehensive UI acceptance remain pending. See the
+found by the first full-app run is fixed and regression-tested. The subsequent 0.9.5 development app and DMG passed focused native
+workflow checks; that receipt is historical evidence for its own snapshot. Optimized-release and comprehensive UI acceptance remain pending. See the
 [release plan](docs/testing/mac-tools-release-plan.md) for checks and storage controls.
 
 ## Image tools dashboard
@@ -210,7 +227,7 @@ Four [SVG workspaces](docs/SVG_WORKSPACES.md) add source preview, inspection, co
 
 Four [icon workspaces](docs/ICON_TOOLS.md) add website favicons, ICO frames, letter/emoji icons and app PNG packages. The corrected app builds successfully and all 1,308 actual-app catalogue cases pass; native workflow and release verification remain pending.
 
-The current egui source exposes **71 Utilities** from the earlier 291-tool
+The current egui source exposes **67 Utilities** from the earlier 291-tool
 registry. Underlying implementations and historical fixtures are preserved;
 rejected IDs are excluded from lookup/execution and navigation. The former
 **198 Utilities plus four PDF operations (202/548)** baseline describes an older

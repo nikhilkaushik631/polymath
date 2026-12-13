@@ -606,3 +606,200 @@ fn continue_working_includes_native_icon_draft_without_exposing_its_content() {
         "returning to a draft must not generate or export"
     );
 }
+
+#[test]
+fn utilities_redesign_selected_tool_star_and_card_rail_have_independent_actions() {
+    let tool = available_tool("json-formatter").unwrap();
+    for (width, mobile) in [(1100.0, false), (412.0, true)] {
+        for dark in [false, true] {
+            let mut harness = fixture(width, 850.0, mobile, dark);
+            let add = format!("Add {} to favorites", tool.name);
+            let remove = format!("Remove {} from favorites", tool.name);
+            visible_control(&mut harness, Role::Button, &add);
+            harness.get_by_role_and_label(Role::Button, &add).click();
+            harness.run_steps(3);
+            assert!(harness.state().utilities.selected.is_none());
+            assert!(harness.state().utilities.sessions.is_empty());
+            assert_eq!(harness.state().utilities.preferences.favorites, [tool.id]);
+            assert!(harness.state().utilities.preferences_changed);
+            assert_eq!(
+                harness
+                    .query_all_by_role_and_label(Role::Button, tool.name)
+                    .count(),
+                1
+            );
+
+            // Keyboard activation of the independent star also must not launch.
+            harness.get_by_role_and_label(Role::Button, &remove).focus();
+            harness.run_steps(2);
+            harness.key_press(egui::Key::Space);
+            harness.run_steps(3);
+            assert!(harness.state().utilities.preferences.favorites.is_empty());
+            assert!(harness.state().utilities.selected.is_none());
+
+            let card = visible_control(&mut harness, Role::Button, tool.name);
+            let star = harness.get_by_role_and_label(Role::Button, &add).rect();
+            let rail = egui::pos2(star.center().x, (star.bottom() + card.bottom()) * 0.5);
+            assert!(rail.y > star.bottom() && rail.y < card.bottom());
+            assert!(harness.ctx.content_rect().contains(rail));
+            harness.event(egui::Event::PointerMoved(rail));
+            for pressed in [true, false] {
+                harness.event(egui::Event::PointerButton {
+                    pos: rail,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            }
+            harness.run_steps(3);
+            assert_eq!(harness.state().utilities.selected, Some(tool.id));
+            assert!(harness.state().utilities.preferences.favorites.is_empty());
+            assert!(harness.state().utilities.job.is_none());
+            assert!(harness.state().utilities.sessions[tool.id].output.is_none());
+        }
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+#[test]
+fn utilities_redesign_invoice_search_keeps_enabled_document_route_without_rejected_generators() {
+    for dark in [false, true] {
+        let mut harness = fixture(1100.0, 780.0, false, dark);
+        let state = &mut harness.state_mut().utilities;
+        state.select("json-formatter").unwrap();
+        state
+            .set_input(r#"{"retained":true}"#.into(), Parameters::new())
+            .unwrap();
+        state.browse("").unwrap();
+        harness.run_steps(3);
+        harness
+            .get_by_role_and_label(Role::TextInput, "Search tools")
+            .focus();
+        harness.run_steps(2);
+        harness.event(egui::Event::Text("invoice".into()));
+        harness.run_steps(3);
+        assert!(harness.query_by_label("No tools found").is_none());
+        assert_eq!(
+            harness
+                .query_all_by_role_and_label(Role::Button, "Invoice · Documents")
+                .count(),
+            1,
+        );
+        for rejected in ["Time invoice · Documents", "Proforma invoice · Documents"] {
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, rejected)
+                    .is_none()
+            );
+        }
+        click_dashboard_button(&mut harness, "Invoice · Documents");
+        assert!(harness.state().utilities.business_documents_visible);
+        assert!(harness.state().utilities.selected.is_none());
+        assert_eq!(
+            harness.state().utilities.sessions["json-formatter"].input,
+            r#"{"retained":true}"#
+        );
+        assert!(harness.state().utilities.sessions["json-formatter"].unsaved);
+        assert!(harness.state().utilities.job.is_none());
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+#[test]
+fn utilities_redesign_sidebar_keeps_categories_and_workspaces_reachable_at_125_percent() {
+    for dark in [false, true] {
+        for (height, compact) in [(560.0, true), (900.0, false)] {
+            let mut h = fixture(1100.0, height, false, dark);
+            h.ctx.set_zoom_factor(1.25);
+            h.set_size(vec2(1100.0, height));
+            h.run_steps(4);
+            h.state_mut().utilities.select("json-formatter").unwrap();
+            h.state_mut()
+                .utilities
+                .set_input("{\"keep\":true}".into(), Parameters::new())
+                .unwrap();
+            h.state_mut().utilities.browse("").unwrap();
+            h.run_steps(3);
+            let footer_label = if compact { "Workspaces" } else { "Compress" };
+            let footer = h.get_by_role_and_label(Role::Button, footer_label).rect();
+            assert!(h.ctx.content_rect().contains_rect(footer));
+            for label in ["Overview", "Favorites", "Recently used"] {
+                assert!(
+                    h.ctx
+                        .content_rect()
+                        .contains_rect(h.get_by_role_and_label(Role::Button, label).rect())
+                );
+            }
+            for category in ["Business", "Security", "Data"] {
+                click_dashboard_button(&mut h, category);
+                assert_eq!(h.state().utilities.category, category);
+                assert_eq!(
+                    h.get_by_role_and_label(Role::Button, category)
+                        .accesskit_node()
+                        .toggled(),
+                    Some(egui::accesskit::Toggled::True)
+                );
+                let after = h.get_by_role_and_label(Role::Button, footer_label).rect();
+                assert!(
+                    (footer.top() - after.top()).abs() < 1.0,
+                    "Category scrolling moved workspace navigation"
+                );
+            }
+            if compact {
+                h.get_by_role_and_label(Role::Button, "Workspaces").focus();
+                h.run_steps(2);
+                h.key_press(egui::Key::Space);
+                h.run_steps(3);
+                for label in [
+                    "Documents",
+                    "PDF Tools",
+                    "Images",
+                    "Media tools",
+                    "Compress",
+                ] {
+                    assert!(
+                        h.get_by_role_and_label(Role::Button, label).rect().width() <= 210.0,
+                        "Workspace menu expanded over the tool canvas"
+                    );
+                    assert!(
+                        h.ctx
+                            .content_rect()
+                            .contains_rect(h.get_by_role_and_label(Role::Button, label).rect())
+                    );
+                }
+                h.key_press(egui::Key::Escape);
+                h.run_steps(3);
+                assert!(
+                    h.query_by_role_and_label(Role::Button, "Compress")
+                        .is_none()
+                );
+            }
+            for (label, workspace) in [
+                ("PDF Tools", Workspace::Tools),
+                ("Images", Workspace::Images),
+                ("Media tools", Workspace::Video),
+                ("Compress", Workspace::Compress),
+            ] {
+                if compact {
+                    click_dashboard_button(&mut h, "Workspaces");
+                }
+                click_dashboard_button(&mut h, label);
+                assert_eq!(
+                    h.state_mut().utilities.take_workspace_request(),
+                    Some(workspace)
+                );
+                assert!(h.state().utilities.job.is_none());
+                assert_eq!(
+                    h.state().utilities.sessions["json-formatter"].input,
+                    "{\"keep\":true}"
+                );
+            }
+            if compact {
+                click_dashboard_button(&mut h, "Workspaces");
+            }
+            click_dashboard_button(&mut h, "Documents");
+            assert!(h.state().utilities.business_documents_visible);
+            assert!(h.state().utilities.sessions["json-formatter"].unsaved);
+        }
+    }
+}

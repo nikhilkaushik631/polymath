@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "kind": "polymath-utility-consolidation",
+  "scope": "Utilities catalogue only; shared engines and original document modules remain available",
+  "manualChoicesSha256": "a0d222271f1d657bb500eb240a3baa43c5f8049b127ebc98e009a76e78a9635d",
+  "entries": [
+    {
+      "id": "camel-case",
+      "canonicalId": "case-converter",
+      "canonicalName": "Case Converter",
+      "parameters": {
+        "case": "camelCase"
+      }
+    },
+    {
+      "id": "csv-formatter",
+      "canonicalId": "csv-delimiter-converter",
+      "canonicalName": "CSV Delimiter Converter",
+      "parameters": {},
+      "copyInputDelimiterToOutput": true
+    },
+    {
+      "id": "csv-to-tsv",
+      "canonicalId": "csv-delimiter-converter",
+      "canonicalName": "CSV Delimiter Converter",
+      "parameters": {
+        "delimiter": "Comma",
+        "output_delimiter": "Tab"
+      }
+    },
+    {
+      "id": "tsv-to-csv",
+      "canonicalId": "csv-delimiter-converter",
+      "canonicalName": "CSV Delimiter Converter",
+      "parameters": {
+        "delimiter": "Tab",
+        "output_delimiter": "Comma"
+      }
+    }
+  ]
+}

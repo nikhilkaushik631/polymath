@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate all 1308 shared fixtures, then exercise 273 cases / 71 enabled Utilities.
+"""Validate all 1308 shared fixtures, then exercise 273 cases / 67 enabled Utilities.
 
 The exact saved manual review retires 220 native Utilities. Before positive cases,
 verify both Open and Run reject every retired ID without changing a kept draft.
@@ -45,11 +45,15 @@ CATALOGUES = (
 )
 EXPECTED_CASES = 1308
 EXPECTED_TOOLS = 291
-EXPECTED_ENABLED_TOOLS = 71
+EXPECTED_ENABLED_TOOLS = 67
+EXPECTED_MANUAL_ENABLED_TOOLS = 71
+EXPECTED_CONSOLIDATED_TOOLS = 4
 EXPECTED_ENABLED_CASES = 273
 EXPECTED_RETIRED_TOOLS = 220
 SCOPE_PATH = ROOT / "docs/tool-scope/user-choices.json"
 SCOPE_SHA256 = "a0d222271f1d657bb500eb240a3baa43c5f8049b127ebc98e009a76e78a9635d"
+CONSOLIDATION_PATH = ROOT / "docs/tool-scope/utility-consolidation.json"
+CONSOLIDATION_SHA256 = "86224bd662461aba21b840c2653a1a65e36acff034ba3c3478e45ca802f24f93"
 SURFACE_AUDIT_PATH = ROOT / "docs/testing/tool-scope-images-media.json"
 SURFACE_AUDIT_SHA256 = "b6a271106382eae27623688aa5cf9335b1ce919e5425bc33f110827fb87c1293"
 RETIRED_TOOL_MESSAGE = "This tool was removed by your saved tool choices."
@@ -253,17 +257,63 @@ def apply_manual_scope(cases, ids):
     retired = ids & {tool_id for tool_id, state in states.items() if state == "reject"}
     enabled = ids - retired
     active_cases = [record for record in cases if record["case"]["id"] in enabled]
-    require(len(retired) == EXPECTED_RETIRED_TOOLS and len(enabled) == EXPECTED_ENABLED_TOOLS,
+    require(len(retired) == EXPECTED_RETIRED_TOOLS and len(enabled) == EXPECTED_MANUAL_ENABLED_TOOLS,
             "Manual Utilities scope count mismatch")
     require(len(active_cases) == EXPECTED_ENABLED_CASES
             and {record["case"]["id"] for record in active_cases} == enabled,
             "Enabled fixture coverage mismatch")
+    manual_enabled = enabled.copy()
+    entries = load_consolidation()
+    require(set(entries) <= enabled and {item["canonicalId"] for item in entries.values()} <= enabled - set(entries),
+            "Consolidation must retain enabled canonical tools")
+    active_cases = [remap_consolidated_fixture(record, entries) for record in active_cases]
+    enabled -= set(entries)
+    require(len(enabled) == EXPECTED_ENABLED_TOOLS and len(active_cases) == EXPECTED_ENABLED_CASES
+            and {record["case"]["id"] for record in active_cases} == enabled,
+            "Consolidated fixture coverage mismatch")
     return active_cases, enabled, retired, {
         "path": str(SCOPE_PATH.relative_to(ROOT)), "sha256": SCOPE_SHA256,
         "decisionCounts": dict(Counter(states.values())),
         "enabledUtilities": sorted(enabled), "retiredUtilities": sorted(retired),
         "expectedRejectionCalls": 2 * EXPECTED_RETIRED_TOOLS,
+        "manualEnabledUtilities": sorted(manual_enabled),
+        "consolidation": {"path": str(CONSOLIDATION_PATH.relative_to(ROOT)), "sha256": CONSOLIDATION_SHA256,
+                          "entries": entries, "expectedRejectionCalls": 2 * EXPECTED_CONSOLIDATED_TOOLS},
     }
+
+
+def load_consolidation():
+    require(digest(CONSOLIDATION_PATH) == CONSOLIDATION_SHA256, "Consolidation source SHA mismatch")
+    document = strict_json(CONSOLIDATION_PATH.read_text())
+    require(document.get("schemaVersion") == 1 and document.get("kind") == "polymath-utility-consolidation"
+            and document.get("manualChoicesSha256") == SCOPE_SHA256, "Invalid consolidation manifest")
+    rows = document.get("entries")
+    require(isinstance(rows, list) and len(rows) == EXPECTED_CONSOLIDATED_TOOLS, "Consolidation count mismatch")
+    entries = {}
+    for row in rows:
+        require(isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] not in entries
+                and isinstance(row.get("canonicalId"), str) and isinstance(row.get("canonicalName"), str)
+                and isinstance(row.get("parameters"), dict)
+                and all(isinstance(k, str) and isinstance(v, str) for k, v in row["parameters"].items()),
+                "Invalid consolidation entry")
+        entries[row["id"]] = row
+    return entries
+
+
+def remap_consolidated_fixture(record, entries):
+    original_id = record["case"]["id"]
+    entry = entries.get(original_id)
+    if entry is None:
+        return record
+    parameters = {**record["parameters"], **entry["parameters"]}
+    if entry.get("copyInputDelimiterToOutput"):
+        parameters["output_delimiter"] = parameters.get("delimiter", "Comma")
+    return {**record, "originalId": original_id,
+            "case": {**record["case"], "id": entry["canonicalId"]}, "parameters": parameters}
+
+
+def consolidation_message(entry):
+    return f"This tool is available in {entry['canonicalName']}. Use that existing tool instead."
 
 
 def load_image_media_scope():
@@ -667,8 +717,10 @@ class Candidate:
             state = self.call("app.utilities.inspect", deadline=deadline)
 
 
-def check_retired_routes(candidate, retired, cases, defaults, report, case_timeout):
-    require(len(retired) == EXPECTED_RETIRED_TOOLS, "Incomplete retirement probe set")
+def check_retired_routes(candidate, retired, cases, defaults, report, case_timeout, consolidation=None):
+    expected_count = EXPECTED_RETIRED_TOOLS if consolidation is None else EXPECTED_CONSOLIDATED_TOOLS
+    report_key = "retirementChecks" if consolidation is None else "consolidationChecks"
+    require(len(retired) == expected_count, "Incomplete retirement probe set")
     fixture = next(record for record in cases if record["case"]["id"] == "json-formatter")
     case = fixture["case"]
     deadline = min(time.monotonic() + case_timeout, candidate.deadline)
@@ -681,10 +733,11 @@ def check_retired_routes(candidate, retired, cases, defaults, report, case_timeo
         for method in ("app.utilities.open", "app.utilities.run"):
             deadline = min(time.monotonic() + case_timeout, candidate.deadline)
             check = {"id": tool_id, "method": method, "status": "running"}
-            report["retirementChecks"].append(check)
+            report[report_key].append(check)
             candidate.call(method, {"id": tool_id, "input": '{"replacement":false}',
                                    "parameters": {"indent": "2 spaces"}}, deadline,
-                           expected_error=RETIRED_TOOL_MESSAGE)
+                           expected_error=(RETIRED_TOOL_MESSAGE if consolidation is None
+                                           else consolidation_message(consolidation[tool_id])))
             current = candidate.call("app.utilities.inspect", deadline=deadline)
             require({key: current.get(key) for key in stable_fields} == expected,
                     "Rejected route changed the retained draft state")
@@ -695,11 +748,11 @@ def check_retired_routes(candidate, retired, cases, defaults, report, case_timeo
             require({key: replay.get(key) for key in stable_fields} == expected,
                     "Rejected route changed retained input or options")
             check["status"] = "passed"
-        if len(report["retirementChecks"]) % 50 == 0:
-            print(json.dumps({"rejectedRoutesVerified": len(report["retirementChecks"]),
-                              "totalRejectedRoutes": 2 * EXPECTED_RETIRED_TOOLS}), flush=True)
-    require(len(report["retirementChecks"]) == 2 * EXPECTED_RETIRED_TOOLS
-            and all(check["status"] == "passed" for check in report["retirementChecks"]),
+        if len(report[report_key]) % 50 == 0:
+            print(json.dumps({"rejectedRoutesVerified": len(report[report_key]),
+                              "totalRejectedRoutes": 2 * expected_count}), flush=True)
+    require(len(report[report_key]) == 2 * expected_count
+            and all(check["status"] == "passed" for check in report[report_key]),
             "Incomplete retirement verification")
     cleared = candidate.call("app.utilities.reset", {"id": case["id"]})
     require(cleared.get("running") is False, "Retirement probe draft reset failed")
@@ -744,7 +797,8 @@ def main():
                           "cases": len(all_cases), "uniqueTools": len(all_ids),
                           "enabledCases": len(cases), "enabledTools": len(ids),
                           "retiredTools": len(retired), "rejectionChecks": 2 * len(retired),
-                          "scopeSha256": scope["sha256"],
+                          "scopeSha256": scope["sha256"], "consolidationSha256": CONSOLIDATION_SHA256,
+                          "consolidatedRejectionChecks": 2 * EXPECTED_CONSOLIDATED_TOOLS,
                           "imageMediaTools": {name: len(values["enabled"]) for name, values in image_media_scope["workspaces"].items()},
                           "imageMediaRejectedOpenChecks": 29}))
         return 0
@@ -770,7 +824,7 @@ def main():
               "expectedCases": EXPECTED_ENABLED_CASES, "expectedTools": EXPECTED_ENABLED_TOOLS,
               "validatedFixtureCases": EXPECTED_CASES, "validatedFixtureTools": EXPECTED_TOOLS,
               "catalogues": catalogues, "manualScope": scope, "imageMediaScope": image_media_scope,
-              "checks": [], "retirementChecks": [], "imageMediaRetirementChecks": [], "resetCalls": 0, "scopeProbeRuns": 0,
+              "checks": [], "retirementChecks": [], "consolidationChecks": [], "imageMediaRetirementChecks": [], "resetCalls": 0, "scopeProbeRuns": 0,
               "limitations": ["Enabled positive cases and manual retirement guards; no visual, keyboard, file-picker or all-option acceptance.",
                                                 "No Android/Windows acceptance or security-audit clearance.",
                                                 "Synthetic local fixture inputs; no clipboard or external-network tool actions."]}
@@ -806,11 +860,15 @@ def main():
         require(all(isinstance(v, str) for values in defaults.values() for v in values.values()), "Invalid registry defaults")
         check_image_media_routes(candidate, image_media_scope, report)
         check_retired_routes(candidate, retired, cases, defaults, report, args.case_timeout)
+        consolidation = scope["consolidation"]["entries"]
+        check_retired_routes(candidate, set(consolidation), cases, defaults, report, args.case_timeout, consolidation)
         for record in cases:
             case = record["case"]
             case_start = time.monotonic()
             deadline = min(case_start + args.case_timeout, candidate.deadline)
             check = {"catalogue": record["catalogue"], "caseIndex": record["index"], "id": case["id"], "status": "running"}
+            if "originalId" in record:
+                check["originalId"] = record["originalId"]
             report["checks"].append(check)
             state = candidate.run(case["id"], case["input"], record["parameters"], defaults, deadline)
             used_ids = {case["id"]}

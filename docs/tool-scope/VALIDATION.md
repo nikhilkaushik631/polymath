@@ -4,36 +4,65 @@ The 13 December 2026 choices remove **266 existing dedicated entries** and exclu
 all **341 rejected inventory IDs** from future implementation. The ten Keep
 choices are preserved; 197 pending choices do not authorize new development.
 
-## Passed checks
+## Current Utilities verification
 
-- The production Rust predicate matches all 548 exported decisions and their SHA-256.
-- The emitted Mac candidate passes **273 cases across 71 retained Utilities**.
-- **440 Utilities open/run attempts** and **29 Image/Media opens** correctly reject
-  removed IDs without replacing the current draft or selection.
-- **12 component regressions** verify PDF, business, Image and Media scope,
+Four additional duplicate shortcuts are consolidated separately from manual
+choices, leaving **67 Utilities**. Their algorithms remain in the shared core;
+old entry points refuse execution, search aliases find the canonical tools and
+saved favorites/recent entries migrate without duplicates. The original-module
+audit found no further complete equivalent among retained Utilities.
+
+The final signed **0.9.6/build74** app and DMG were delivered on
+**14 December 2026**. Verification passed:
+
+- **273 runtime cases across 67 retained Utilities**.
+- **477 rejected-route checks**: 440 manually rejected Utilities open/run attempts,
+  eight consolidated shortcut attempts and 29 Image/Media opens.
+- Six redesign Rust tests, three scope tests and nine Python harness tests.
+- 18 native captures, including 11 independently reviewed images, covering the
+  library/workbench, bounded sidebar/menu widths, Escape and the JSON workflow.
+  Category scrolling is independent, workspace links remain fixed and
+  short-window menus stay bounded. Native document checks also passed.
+- Installed-app signature and normal-launch verification, with no TCP listener.
+
+The app is installed and running at `/Applications/Polymath.app`; the canonical
+`../../installers/Polymath.dmg` was replaced after verification. All **1,353 mounted
+files match**. The [delivery receipt](../validation/macos-0.9.6.json) records hashes
+and a 2.25 MB evidence folder. Old app/DMG copies, test binaries and loose
+executables were removed; 7.645 GB was free at delivery.
+
+Development-profile builds are unoptimized. Optimized release, comprehensive UI
+acceptance and full security audit remain pending; existing upstream license
+coverage gaps are unchanged. The Android APK is unchanged. Functional checks do
+not provide security clearance.
+
+## Historical manual-selection verification
+
+The following evidence belongs to the earlier 0.9.5 snapshot, before the four
+Utilities consolidations:
+
+- The production Rust predicate matched all 548 exported decisions and their SHA-256.
+- The emitted candidate passed 273 cases across 71 retained Utilities.
+- 440 Utilities open/run attempts and 29 Image/Media opens correctly rejected
+  removed IDs without replacing the current draft or selection: 469 checks total.
+- 12 component regressions verified PDF, business, Image and Media scope,
   search, card availability and preservation of current work.
-- **14 browser checks** cover all548 descriptions, imports/exports, persistence,
-  the207 non-rejected cards, undo and narrow-screen layouts.
-- Six harness tests, the offline app check, scoped formatting and whitespace checks pass.
+- 14 browser checks covered all 548 descriptions, imports/exports, persistence,
+  the 207 non-rejected cards, undo and narrow-screen layouts.
+- Six harness tests, the offline app check, scoped formatting and whitespace checks passed.
 
-See the [machine-readable validation](../testing/tool-scope-validation.json) and
-[recorded runtime](../testing/tool-scope-receipts/runtime.json).
-
-## Build and visual limits
+See the [historical machine-readable validation](../testing/tool-scope-validation.json),
+[recorded runtime](../testing/tool-scope-receipts/runtime.json) and
+[0.9.5 delivery receipt](../validation/macos-0.9.5.json).
 
 The initial build stopped at the storage reserve. After old-cache cleanup, the
-**0.9.5/build 73 development build completed** and the signed app/DMG were delivered.
-The final binary repeats all 273 retained cases and 469 rejection checks. Document
-save/reopen, LaTeX, window lifecycle and helper checks also pass. See the
-[delivery receipt](../validation/macos-0.9.5.json). The APK is unchanged; optimized
-release, complete UI acceptance and full security audit remain pending.
-
-Native Utilities light/dark and Images/Media light views were inspected. The
-capture sequence stopped on a screenshot timeout; the PDF image showed the
-shared Reader landing page rather than the filtered task directory. Complete
-visual/theme/keyboard acceptance remains pending. Historical UI suites that
-assume rejected tools are available also need fixture updates; no full-suite pass
-is claimed. Shared engines and existing document access are intentionally retained.
+0.9.5/build73 development build completed and its signed app/DMG were delivered.
+Document save/reopen, LaTeX, window lifecycle and helper checks also passed.
+That native capture sequence stopped on a screenshot timeout; its PDF capture
+showed the shared Reader landing page rather than the filtered task directory.
+Those limitations belong to that recorded sequence, not a full-suite pass.
+Historical UI suites that assume rejected tools are available still need fixture
+updates. Shared engines and existing document access are intentionally retained.
 
 Temporary test binaries, interrupted strip output and superseded candidate/runtime
 artifacts were retired. The verified candidate was moved into Applications without an extra bundle

@@ -1,0 +1,10 @@
+{
+  "command": [
+    "./packaging/bundle.sh"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 31.298,
+  "freeBefore": 5511659520,
+  "freeAfter": 4302319616
+}

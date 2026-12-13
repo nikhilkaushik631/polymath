@@ -1,0 +1,15 @@
+{
+  "freeBefore": 6812532736,
+  "binarySha256": "e0f72fc3dde2588f7bc0362ecd3a4f5dd39f110d4934ce3a1973b40fc39e18d0",
+  "version": "0.9.6",
+  "build": 74,
+  "status": "passed",
+  "installedPath": "/Applications/Polymath.app",
+  "runningPid": 15865,
+  "normalLaunchNoOwnedTcpListener": true,
+  "normalLaunchOwnedHelperCount": 2,
+  "candidateMovedNotDuplicated": true,
+  "oldAppRemovedBytes": 1569886036,
+  "rollback": "Previous 0.9.5 verified canonical DMG preserved until replacement DMG verification",
+  "freeBytesAfter": 7675056128
+}

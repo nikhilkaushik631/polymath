@@ -54,7 +54,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=160)
     parser.add_argument("--capture-only", action="store_true")
     parser.add_argument("--desktop-width", type=int, choices=(1280, 1600), default=1280,
-                        help="1600 exercises the three-column category layout at125%% scale")
+                        help="1600 exercises the wide tool-card layout at125%% scale")
     args = parser.parse_args()
     if sys.platform != "darwin" or not 60 <= args.timeout <= 165:
         parser.error("Requires macOS and timeout60–165seconds; cleanup is separately bounded")
@@ -72,7 +72,7 @@ def main():
         "visualReview": "pending",
         "limitations": [
             "Visual quality requires review of the retained screenshots.",
-            "One uppercase fixture; output/extension/unsaved preservation only. Headless regressions verify private input/options retention.",
+            "One kept JSON formatter fixture; output/extension/unsaved preservation only. Headless regressions verify private input/options retention.",
             "No complete catalogue, import/export, clipboard or native field-editing acceptance.",
             "Requested narrow Mac geometry may be constrained by the native minimum; actual bounds are recorded.",
             "No Android, Windows, packaged release or security-audit acceptance.",
@@ -108,14 +108,18 @@ def main():
     def capture(name, expected=(), expected_dark=None):
         budget()
         theme_receipt = None
+        missing = []
         for attempt in range(3):
             path, rows = native.shot(name)
-            if expected_dark is None:
-                break
-            theme_receipt = captured_theme(path)
-            report.setdefault("themeCaptures", []).append({"file": path.name, "attempt": attempt + 1,
-                "expected": "dark" if expected_dark else "light", **theme_receipt})
-            if theme_receipt["theme"] == ("dark" if expected_dark else "light"):
+            text = " ".join(row["text"] for row in rows).casefold()
+            missing = [label for label in expected if label.casefold() not in text]
+            theme_ready = True
+            if expected_dark is not None:
+                theme_receipt = captured_theme(path)
+                report.setdefault("themeCaptures", []).append({"file": path.name, "attempt": attempt + 1,
+                    "expected": "dark" if expected_dark else "light", **theme_receipt})
+                theme_ready = theme_receipt["theme"] == ("dark" if expected_dark else "light")
+            if theme_ready and not missing:
                 break
             budget()
             time.sleep(.2)
@@ -177,14 +181,18 @@ def main():
             require(.9 <= scales[0] <= 4.1 and abs(scales[0] - scales[1]) <= .02,
                     "Capture aspect/scale does not match normal window geometry")
             rows = strict_json(native.call("ocr-rects", str(path)))
-            if label == "Text":
+            if label == "Data":
                 matches = strict_json(native.call("ocr-phrase", str(path), label))
-                # The Text navigation target is in the leftmost fifth of this
-                # verified desktop window; Text & writing lives in main content.
+                # The Data navigation target is in the leftmost fifth of this
+                # verified desktop window; Structured data lives in main content.
                 matches = [box for box in matches if box["x"] + box["width"] < .2
                            and (1 - box["y"] - box["height"]) * bounds["Height"] > 100]
             elif label == "All utilities":
                 matches = strict_json(native.call("ocr-phrase", str(path), label))
+            elif label == "Workspaces":
+                matches = strict_json(native.call("ocr-phrase", str(path), label))
+                matches = [box for box in matches if box["x"] + box["width"] < .25
+                           and (1 - box["y"] - box["height"]) > .5]
             else:
                 matches = exact_control_boxes(rows, label)
                 filters = strict_json(native.call("ocr-phrase", str(path), "Clear filters"))
@@ -257,52 +265,73 @@ def main():
         native = FormNative(binary, helper, output, report, candidate)
         native.activation_helper = activation
         tools = candidate.call("app.utilities.list")["tools"]
-        uppercase = next(tool for tool in tools if tool["id"] == "uppercase")
+        formatter = next(tool for tool in tools if tool["id"] == "json-formatter")
+        require(len(tools) == 67 and all(tool["id"] != "uppercase" for tool in tools), "Enabled scope changed")
         report["toolCount"] = len(tools)
         candidate.call("app.utilities.browse", {"category": ""})
-        for width, height, constrained, layout in [(args.desktop_width, 900, False, "desktop"), (800, 650, True, "narrow-request")]:
+        for width, height, constrained, layout in [(args.desktop_width, 900, False, "desktop"), (1280, 800, False, "medium"), (800, 650, True, "narrow-request")]:
             resize(width, height, constrained)
             for dark in (False, True):
                 candidate.call("app.theme", {"dark": dark})
                 time.sleep(.15)
-                capture(layout + ("-dark" if dark else "-light"), ("Tool library", "Search tools"), expected_dark=dark)
+                capture(layout + ("-dark" if dark else "-light"), ("Selected tools", "Search tools"), expected_dark=dark)
+                if layout == "narrow-request" and not args.capture_only:
+                    click_button("Workspaces")
+                    suffix = "-dark" if dark else "-light"
+                    capture("sidebar-menu" + suffix,
+                            ("Documents", "PDF Tools", "Images", "Media tools", "Compress"),
+                            expected_dark=dark)
+                    native.event("keymod", 53, "", "direct")
+                    capture("sidebar-menu-dismissed" + suffix,
+                            ("Selected tools", "Workspaces"), expected_dark=dark)
+                    dismissed_text = " ".join(row["text"] for row in report["captures"][-1]["ocr"]).casefold()
+                    require("media tools" not in dismissed_text and "compress" not in dismissed_text,
+                            "Escape did not dismiss the workspace menu")
+                    require(process.poll() is None, "Escape closed the app instead of the workspace menu")
+                    report["checks"].append({"id": "short-sidebar-workspaces" + suffix,
+                                             "status": "passed", "allFiveDestinationsVisible": True,
+                                             "escapeDismissedMenuWithoutClosingApp": True})
         if args.capture_only:
             report["status"] = "captures-only"
         else:
             resize(args.desktop_width, 900)
             candidate.call("app.theme", {"dark": False})
-            click_button("Text")
-            wait(lambda: inspect().get("browse", {}).get("category") == "Text", "Native category click did not filter Text")
+            click_button("Data")
+            wait(lambda: inspect().get("browse", {}).get("category") == "Data", "Native category click did not filter Data")
             native.raise_window()
             native.event("keymod", 40, "cmd", "direct")  # Cmd+K
-            native.event("text", "uppercase")
-            wait(lambda: inspect().get("browse", {}).get("query") == "uppercase", "Cmd+K did not focus the tool search")
-            capture("category-search", (uppercase["name"], "Search tools"))
-            click_button(uppercase["name"])
-            wait(lambda: inspect().get("selected") == "uppercase", "Native tool selection failed")
-            prepared = candidate.call("app.utilities.open", {"id": "uppercase", "input": "Polymath café", "parameters": {}})
+            native.event("text", "json formatter")
+            wait(lambda: inspect().get("browse", {}).get("query") == "json formatter", "Cmd+K did not focus the tool search")
+            capture("category-search", (formatter["name"], "Search tools"))
+            click_button(formatter["name"])
+            wait(lambda: inspect().get("selected") == "json-formatter", "Native tool selection failed")
+            prepared = candidate.call("app.utilities.open", {"id": "json-formatter", "input": '{"title":"Polymath café","exact":9007199254740993}', "parameters": {"indent":"4 spaces"}})
             require(prepared.get("output") is None and prepared.get("running") is False, "Synthetic input unexpectedly executed")
+            capture("tool-before-run", (formatter["name"], "Result will appear here", "Run tool"))
             native.click_run()
             report["nativeRunCalls"] += 1
 
             def completed():
                 state = inspect()
-                require(state.get("error") is None and state.get("selected") == "uppercase", "Uppercase native run failed")
-                return state if not state.get("running") and state.get("output") == "POLYMATH CAFÉ" else None
+                require(state.get("error") is None and state.get("selected") == "json-formatter", "JSON formatter native run failed")
+                return state if not state.get("running") and state.get("output") == json.dumps({"title":"Polymath café","exact":9007199254740993}, ensure_ascii=False, sort_keys=True, indent=4) else None
 
-            original = wait(completed, "Native Run did not produce the expected uppercase result")
-            capture("tool-workspace", ("Uppercase", "Reset tool", "Result"))
+            original = wait(completed, "Native Run did not produce the expected formatted JSON result")
+            capture("tool-workspace", (formatter["name"], "Reset tool", "Result"))
+            candidate.call("app.theme", {"dark": True})
+            capture("tool-workspace-dark", (formatter["name"], "Result"), expected_dark=True)
+            candidate.call("app.theme", {"dark": False})
             native.scroll(2000)
             click_button("All utilities")
             wait(lambda: inspect().get("selected") is None, "All utilities did not return to the dashboard")
             returned = inspect()
-            require(returned.get("browse", {}).get("category") == "Text"
-                    and returned["browse"].get("query") == "uppercase", "Returning lost category/search context")
-            capture("return-preserves-search", (uppercase["name"], "Search tools"))
-            click_button(uppercase["name"])
+            require(returned.get("browse", {}).get("category") == "Data"
+                    and returned["browse"].get("query") == "json formatter", "Returning lost category/search context")
+            capture("return-preserves-search", (formatter["name"], "Search tools"))
+            click_button(formatter["name"])
             def reopened():
                 state = inspect()
-                return state if state.get("selected") == "uppercase" else None
+                return state if state.get("selected") == "json-formatter" else None
 
             restored = wait(reopened, "Native reopen failed")
             require(all(key in restored and key in original and restored[key] == original[key]
@@ -314,6 +343,21 @@ def main():
             report["checks"].append({"id": "category-search-run-return", "status": "passed",
                                      "nativeRunCalls": 1, "retainedOutputExtensionAndUnsaved": True,
                                      "privateInputOptionsVerified": False})
+            resize(800, 650, constrained=True)
+            capture("tool-narrow", (formatter["name"], "Run tool"))
+            require(inspect().get("output") == original["output"], "Resizing changed the result")
+            resize(args.desktop_width, 900)
+            candidate.call("app.utilities.open", {"id": "json-formatter", "input": "{invalid-json", "parameters": {"indent":"4 spaces"}})
+            native.click_run()
+            report["nativeRunCalls"] += 1
+            failed = wait(lambda: (state if state.get("error") and not state.get("running") else None)
+                          if (state := inspect()) else None, "Malformed JSON did not show a bounded error")
+            require(failed.get("output") is None, "Malformed input kept a stale successful result")
+            capture("tool-error", ("Unable to run this tool", "Run tool"))
+            resize(800, 650, constrained=True)
+            capture("tool-error-narrow", ("Unable to run this tool", "Run tool"))
+            report["checks"].append({"id": "narrow-form-and-invalid-input", "status": "passed",
+                                      "resizePreservedOutput": True, "staleOutputCleared": True})
             report["nativeInteractionAccepted"] = True
             report["status"] = "passed"
         require(digest(binary) == report["binarySha256"], "Candidate changed during dashboard checks")

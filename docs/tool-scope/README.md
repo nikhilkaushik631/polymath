@@ -23,11 +23,18 @@ drafts through their dedicated tool entry. PDF fullscreen remains available.
 
 | Surface | Before | Removed entries | Remaining entries |
 | --- | ---: | ---: | ---: |
-| Utilities | 291 | 220 | 71 |
+| Utilities | 291 | 220 rejected + 4 consolidated | 67 |
 | Images tools | 41 | 14 | 27 |
 | Media tools | 36 | 15 | 21 |
 | PDF task directory | 23 | 8 | 15 (13 runnable) |
 | Business document generators | 10 | 9 | 1 |
+
+Four duplicate Utilities are consolidated into existing Case Converter and CSV
+Delimiter Converter workflows. The [separate manifest](utility-consolidation.json)
+records the mappings; the original manual-choice snapshot is unchanged. Search
+aliases and saved favorites/recent entries point to the existing tools. Audits of
+the original modules found no further complete equivalent among the retained
+Utilities; partial overlap is not sufficient to retire a workflow.
 
 These are entry-point counts, not completed-feature or release counts. Two
 remaining PDF entries still require confirmation workflows. The 341 rejected
@@ -50,13 +57,16 @@ inventory IDs also include tools without an existing dedicated entry.
 
 ## Verification status
 
-The emitted Mac candidate passes 273 retained Utilities cases, 469 rejected-route
-checks and 12 focused native component tests. Browser review passes 14 checks;
-the scope predicate matches all 548 exported decisions. See
+The signed **0.9.6/build74** app passed 273 cases across 67 retained Utilities and
+477 rejected-route checks, plus focused native UI/document checks. The installed
+app verified with no TCP listener. Earlier scope verification includes 12 focused
+component tests, 14 browser checks and exact matching of all 548 decisions. See
 [current validation and limitations](VALIDATION.md).
 
-The follow-up offline development build completed. The signed **0.9.5/build 73**
-app and verified DMG are delivered; see the [delivery receipt](../validation/macos-0.9.5.json).
-Optimized-release and comprehensive UI/security acceptance remain pending.
+The final native sidebar and **0.9.6/build74** app/DMG were verified and delivered
+on **14 December 2026**. Categories scroll independently, workspace links stay
+fixed and short-window menus are bounded. All 1,353 mounted files match the
+installed app; see the [delivery receipt](../validation/macos-0.9.6.json).
+Optimized-release, comprehensive UI and full security acceptance remain pending.
 Historical interrupted-build receipts remain evidence for their recorded snapshots.
 The old 202/548 baseline is not a target for this reduced selection.

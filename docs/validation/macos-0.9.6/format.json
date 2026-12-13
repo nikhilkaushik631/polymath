@@ -1,0 +1,7 @@
+{
+  "changedRustFormatExitCode": 0,
+  "wholeWorkspaceQuick": "Blocked at formatting by untouched vendored/sibling files; incremental check not reached",
+  "wholeWorkspaceLog": "quick.log",
+  "sidebarChangedRustFormatExitCode": 0,
+  "sidebarWhitespaceExitCode": 0
+}

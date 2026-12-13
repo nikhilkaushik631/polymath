@@ -278,39 +278,46 @@ should appear as decoration or automatically populated content.
 
 ### General tool library
 
-The current egui source exposes **259 registered utilities** through a native tool
-library. On desktop, use a **212-point navigation rail** for Overview, Favorites,
-Recently used and the seven categories. The main area shows either the overview,
-a filtered category/search directory, or the selected tool form; avoid a second
-full tool list beside the form. Category cards use readable names, short task
-descriptions and counts derived from the registry. Make the entire compact card
-clickable. Individual tools use separate bordered tiles with an icon badge,
-name, short description and trailing chevron, rather than bare text links.
-Wide tool directories use two columns above 660 points of content width, with
-equal-height cards per row measured from wrapped text. Narrow directories use
-one natural-height column. Category cards use three columns above 960 points of content width,
-two above 540 and one below. Give the icon and title one measured header with a trailing
-chevron, followed by the description and plain count metadata. Avoid repeated footer
-dividers or a second Explore action inside an already clickable card. Counts never squeeze long titles. On narrow overview screens, omit the duplicate category
-shortcut row; the category tiles are the navigation. Provide visible hover, pressed and keyboard-focus
-states and an accessible button name. Search and filter controls retain visible outlines in both themes. Their
-names are Text & writing, Structured data, Code & web, Math & conversions,
-Design, Security & privacy, and Business & money.
+The current scope is **67 enabled Utilities**. The native library is a working
+index, not a promotional category page. Keep Polymath's neutral canvas, Inter
+Regular/Medium/Semibold and existing muted teal accent. The original direction is
+compact, readable and immediately actionable; no external catalogue's visual
+system is copied. Treat landing-page typography, hero images and perpetual motion
+suggestions as inapplicable to this native product workspace.
 
-Wide desktop libraries place the title and count beside Search tools, so categories
-begin close to the header. Favorites, recent tools and Files & media have one
-desktop destination in the navigation rail; narrow libraries retain inline
-controls. Category pairs share their measured row height. Individual utility
-icons reflect the task where possible, with the category symbol as fallback.
+Use a 188-point desktop navigation rail with compact 30-point rows and 16-point
+icons. Keep Overview, Favorites and Recently used above an independently scrolling
+category list. Align category counts in quiet badges; mark the current category
+with a tinted row and narrow accent stroke. Keep the Workspaces section below the
+category scroll. Short windows replace its five routes with one keyboard-accessible
+Workspaces menu so module destinations remain reachable. Focused rows scroll into
+view, and Escape dismisses the menu. Put Search tools in the compact content header with
+its Cmd/Ctrl+K shortcut. The overview starts with **Selected tools**: JSON
+Formatter, HTTP Client, Folder Inspector, Hex Viewer and Add or subtract days, filtered through
+the enabled registry. These are actual saved Keep choices, not fabricated favorites
+or usage. Show Continue working only for real in-memory drafts/jobs. Below these,
+group the remaining individual tools by task category without duplicate cards.
 
-The overview shows Continue working only for sessions containing actual work,
-results, errors or a running job. Favorites and recent entries come from stored
-tool IDs; do not invent activity, saved documents or usage metrics. Search matches
-all whitespace-separated tokens against tool names, IDs, descriptions and
-categories, ignoring case. Keep category, favorites and recent filters visible,
-with Clear filters and an explanatory empty state. Files & media links open the
-existing PDF Tools, Images, Video and Compress workspaces; they are not duplicate
-utility implementations or additional items in the 263-tool count.
+Each tool is a distinct, full-target action with a meaningful icon, real name,
+short description and separate accessible favorite control. Keep category headings
+compact and counts factual. Avoid a wall of category cards, giant document banners,
+marketing metrics or repeated navigation links. Use three columns on wide content,
+two on medium content and one on narrow windows, with measured text wrapping and
+matched row heights. No descriptions or controls may overflow their card.
+
+Use one consistent 8–12 point corner scale, neutral strokes and surfaces,
+restrained hover/pressed feedback and a visible keyboard focus ring. Search,
+category and favorites filters must remain usable with a no-match explanation and
+clear reset action. No custom scrollbar or idle animation. On narrow windows,
+collapse navigation into wrapping controls and preserve a single vertical page.
+
+Favorites and recent entries come from recorded tool IDs. Search matches all
+whitespace-separated tokens across names, IDs, descriptions and categories.
+Changing category or returning from a tool must preserve its draft, options,
+result, error and running job. File/media links route to existing workspaces;
+they do not add duplicate utility implementations. Documents remains an existing
+workspace route, with copy limited to the enabled generator rather than rejected
+quote/shipping generators.
 
 The selected tool has a compact icon/title header and a short description.
 On wide, tall desktop windows, that header spans both panes so Input and Result
@@ -384,8 +391,8 @@ options and result. Confirm replacement before opening the import picker over
 unsaved work. Persist only favorites and recent IDs, never text, results,
 credentials or secret options.
 
-The acceptance baseline remains **198 Utilities plus four PDF operations
-(202/548)**; the additional 82 Utilities are source candidates. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
+The earlier **202/548** acceptance baseline is historical and is superseded by
+the saved scope selection. The dashboard has its own [native workflow and six-capture visual review](docs/testing/utilities-dashboard-receipt.json); it does not inherit platform acceptance from earlier catalogue layouts. See
 [Utilities](docs/UTILITIES.md) for current evidence; installer, APK and physical-device
 acceptance remain separate.
 

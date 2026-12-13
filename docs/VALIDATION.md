@@ -1,5 +1,35 @@
 # Local validation
 
+## Mac Utilities delivery — 0.9.6/build 74, 2026-12-14
+
+The installed `/Applications/Polymath.app` and shared `../../installers/Polymath.dmg`
+now contain the original Polymath Utilities redesign. Individual tool cards,
+favorites, real draft shortcuts and a stable Input/Result work area replace the
+old category wall. The compact sidebar scrolls categories independently, keeps
+workspace destinations reachable, and uses a bounded menu in short windows.
+
+Four exact duplicate entries are consolidated into Case Converter and CSV
+Delimiter Converter, leaving **67 Utilities**. Manual choices remain unchanged;
+original document modules retain their workflows. Final checks pass **273 cases
+across all 67 tools, 477 blocked-route checks, 9 focused Rust regressions and 9
+Python harness tests**. Native checks cover light/dark layouts, workspace menus
+and Escape, category/search/Run/return, retained drafts, visible errors and
+editor save/reopen. Eighteen owned-window captures were recorded; eleven were
+independently reviewed. All **1,353 mounted payload files** match the installed
+signed app. Normal launch has no owned TCP listener.
+
+[Delivery receipt](validation/macos-0.9.6.json) ·
+[Visual evidence](validation/macos-0.9.6/README.md) ·
+[Scope review](tool-scope/utility-text-data-duplicates-review.md)
+
+This is an offline, unoptimized development build with its executable stripped
+and re-signed before final checks. Optimized-release, complete application UI and
+full security-audit acceptance remain open. The existing `simd_helpers` missing
+license-text notice remains; packaging completeness is not claimed. Superseded
+apps, installer and temporary executables were retired while preserving the
+current dependency cache, documents and voice models. Android, Windows and GPUI
+packages are unchanged.
+
 ## Mac delivery — 0.9.5/build 73, 2026-12-13
 
 The signed development-profile app is installed at `/Applications/Polymath.app`;

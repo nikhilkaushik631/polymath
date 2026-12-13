@@ -1,0 +1,12 @@
+{
+  "reason": "Signed sidebar candidate verified; retire exact loose build copies",
+  "paths": [
+    "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+    "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-2f9fbeb74ae14b9a"
+  ],
+  "sha256": "4983f9862e18350fc9da3f4f5eae4d2f3f78bfc0b6e82880a67c6dfd94c1cbfd",
+  "bytesEach": 1126990880,
+  "freeBefore": 4302209024,
+  "candidateSha256": "554993d7a95609f9b4795a874f18fd2bed1158157757de8f28dfa8aa56a402cf",
+  "freeAfter": 5429362688
+}

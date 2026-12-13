@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "tests/utilities_dashboard_native.py",
+    "--binary",
+    "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/Polymath",
+    "--output",
+    "artifacts/utilities-redesign-0.9.6/native-menu",
+    "--desktop-width",
+    "1600"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 116.016,
+  "freeBefore": 5769707520,
+  "freeAfter": 5731205120
+}

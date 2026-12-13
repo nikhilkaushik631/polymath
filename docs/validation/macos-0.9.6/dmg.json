@@ -1,0 +1,11 @@
+{
+  "command": [
+    "./packaging/build-dmg.sh",
+    "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/verify"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 39.992,
+  "freeBefore": 7675006976,
+  "freeAfter": 6653337600
+}

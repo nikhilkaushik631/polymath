@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "tests/native_smoke.py"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 50.234,
+  "freeBefore": 5726642176,
+  "freeAfter": 6813851648
+}

@@ -1,0 +1,37 @@
+Verified Tectonic 0.17.0: 8 runtime files
+/Library/Developer/CommandLineTools/usr/bin/install_name_tool: warning: changes being made to the file will invalidate the code signature in: /Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/android-build/AndroidLibraries/libusb-1.0.0.dylib
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/android-build/AndroidLibraries/libmtp.9.dylib: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/android-build/AndroidLibraries/libusb-1.0.0.dylib: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/android-build/PolymathAndroid: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/android-build/PolymathAndroid
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/packaging/PolymathClipboard.swift:272:10: warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 270 |         .preferredColorScheme(.dark)
+ 271 |         .onAppear { searchFocused = true }
+ 272 |         .onChange(of: library.query) { _ in library.selectFirstVisible() }
+     |          `- warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 273 |         .onChange(of: library.filter) { _ in library.selectFirstVisible() }
+ 274 |     }
+
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/packaging/PolymathClipboard.swift:273:10: warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 271 |         .onAppear { searchFocused = true }
+ 272 |         .onChange(of: library.query) { _ in library.selectFirstVisible() }
+ 273 |         .onChange(of: library.filter) { _ in library.selectFirstVisible() }
+     |          `- warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 274 |     }
+ 275 |
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathGlobalDictation: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathRecorder: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathCamera: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathIconText: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathAI: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathDefaults: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathWhisper: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathVoicebox: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathPocketRuntime: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathPocketSpeech: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathTectonic: replacing existing signature
+{"status": "collected-with-missing-full-license-texts", "packages": 202, "noticeBytes": 1850738, "missingFullLicenseTexts": 1, "macPackagingComplete": false}
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app: replacing existing signature
+/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app

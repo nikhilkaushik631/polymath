@@ -5,14 +5,40 @@ use polymath_local_tools::{self as core, FieldKind, Output, Parameters, Tool};
 
 /// Native app/API catalogue; shared engines keep their complete registry for reuse.
 pub(crate) fn available_tools() -> impl Iterator<Item = &'static Tool> {
-    core::tools().filter(|tool| core::tool_scope::is_enabled(tool.id))
+    core::tools().filter(|tool| {
+        core::tool_scope::is_enabled(tool.id) && consolidated_tool(tool.id).is_none()
+    })
 }
 
 fn available_tool(id: &str) -> Option<&'static Tool> {
-    core::find(id).filter(|tool| core::tool_scope::is_enabled(tool.id))
+    core::find(id).filter(|tool| {
+        core::tool_scope::is_enabled(tool.id) && consolidated_tool(tool.id).is_none()
+    })
 }
 
 const RETIRED_TOOL_MESSAGE: &str = "This tool was removed by your saved tool choices.";
+
+/// Remove redundant app entries only. Keep shared engines and the original
+/// manual-choice snapshot unchanged; canonical tools retain these operations.
+fn consolidated_tool(id: &str) -> Option<&'static str> {
+    match id {
+        "camel-case" => Some("Case Converter"),
+        "csv-formatter" | "csv-to-tsv" | "tsv-to-csv" => Some("CSV Delimiter Converter"),
+        _ => None,
+    }
+}
+
+fn canonical_utility_id(id: &str) -> &str {
+    match id {
+        "camel-case" => "case-converter",
+        "csv-formatter" | "csv-to-tsv" | "tsv-to-csv" => "csv-delimiter-converter",
+        _ => id,
+    }
+}
+
+#[cfg(test)]
+#[path = "utilities_consolidation_tests.rs"]
+mod consolidation_tests;
 
 use serde::{Deserialize, Serialize};
 use std::{
@@ -885,12 +911,24 @@ impl Utilities {
     }
 
     pub fn restore_preferences(&mut self, mut preferences: Preferences) {
+        for id in preferences
+            .favorites
+            .iter_mut()
+            .chain(preferences.recent.iter_mut())
+        {
+            if let Some(existing) = available_tool(canonical_utility_id(id)) {
+                *id = existing.id.into();
+            }
+        }
         preferences
             .favorites
             .retain(|id| available_tool(id).is_some());
         preferences.favorites.sort();
         preferences.favorites.dedup();
-        preferences.recent.retain(|id| available_tool(id).is_some());
+        let mut seen = std::collections::BTreeSet::new();
+        preferences
+            .recent
+            .retain(|id| available_tool(id).is_some() && seen.insert(id.clone()));
         preferences.recent.truncate(12);
         self.preferences = preferences;
     }
@@ -1002,6 +1040,11 @@ impl Utilities {
     pub fn select(&mut self, id: &str) -> Result<(), String> {
         if !core::tool_scope::is_enabled(id) {
             return Err(RETIRED_TOOL_MESSAGE.into());
+        }
+        if let Some(existing) = consolidated_tool(id) {
+            return Err(format!(
+                "This tool is available in {existing}. Use that existing tool instead."
+            ));
         }
         let tool = available_tool(id).ok_or_else(|| "Unknown utility.".to_owned())?;
         if !self.sessions.contains_key(tool.id) {
@@ -2002,7 +2045,7 @@ impl Utilities {
                     }
                 } else {
                     egui::Panel::left("utilities-catalogue")
-                        .exact_size(212.0)
+                        .exact_size(188.0)
                         .frame(egui::Frame::new().fill(colors.surface).inner_margin(16))
                         .show_inside(ui, |ui| self.navigation_ui(ui, dark));
                     egui::CentralPanel::default()
@@ -2426,18 +2469,31 @@ impl Utilities {
     }
 
     fn tool_header_ui(&mut self, ui: &mut egui::Ui, tool: &Tool, dark: bool, mobile: bool) {
+        let colors = ui_kit::chrome(dark);
         let favorite = self.preferences.favorites.iter().any(|id| id == tool.id);
         let busy = self.is_busy();
+        let inline_title = !mobile && ui.available_width() >= 680.0;
         let mut reset = false;
         ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 6.0;
             if form_style::header_button(ui, "All utilities", dark, mobile, true).clicked() {
                 self.back();
             }
-            // Keep navigation separate from actions without changing keyboard order.
-            // Narrow forms wrap naturally instead of reserving an empty toolbar.
-            let remaining = ui.available_rect_before_wrap().width();
-            if !mobile && remaining >= 520.0 {
-                ui.add_space((remaining - 310.0).max(0.0));
+            if inline_title {
+                ui.separator();
+                let title_width = (ui.available_width() - 254.0).max(130.0);
+                ui.allocate_ui_with_layout(
+                    vec2(title_width, 32.0),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.add(
+                            egui::Label::new(
+                                form_style::weighted(ui, tool.name, 18.0, true).color(colors.ink),
+                            )
+                            .wrap(),
+                        );
+                    },
+                );
             }
             if form_style::header_button(
                 ui,
@@ -2461,9 +2517,29 @@ impl Utilities {
             }
             reset = form_style::header_button(ui, "Reset tool", dark, mobile, !busy).clicked();
         });
-        ui.add_space(4.0);
-        form_style::tool_heading(ui, tool, dark);
-        ui.add_space(4.0);
+        if inline_title {
+            let summary = tool
+                .description
+                .split_once(". ")
+                .map_or(tool.description, |(first, _)| first);
+            ui.add(egui::Label::new(RichText::new(summary).size(12.0).color(colors.muted)).wrap());
+            if summary.len() < tool.description.len() {
+                ui.collapsing("About this tool", |ui| {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(tool.description)
+                                .size(12.0)
+                                .color(colors.muted),
+                        )
+                        .wrap(),
+                    );
+                });
+            }
+        } else {
+            ui.add_space(4.0);
+            form_style::tool_heading(ui, tool, dark);
+        }
+        ui.add_space(6.0);
         ui.separator();
         if reset && let Some(session) = self.sessions.get_mut(tool.id) {
             session.confirm_clear = true;
@@ -2562,7 +2638,7 @@ impl Utilities {
             ui.add_space(8.0);
         }
         let available = ui.available_rect_before_wrap();
-        let footer_height = if mobile { 82.0 } else { 62.0 };
+        let footer_height = if mobile { 82.0 } else { 54.0 };
         let split = (available.bottom() - footer_height).max(available.top());
         let body_rect =
             egui::Rect::from_min_max(available.min, egui::pos2(available.right(), split));
@@ -2583,7 +2659,7 @@ impl Utilities {
         let side_result = !compact
             && !mobile
             && body_rect.width() >= 760.0
-            && (has_output || codes::supports(tool.id))
+            && (!design_generator(tool.id) || has_output)
             && !reference::supports(tool.id);
         // Independently clipped form/result regions cannot cover the persistent footer.
         ui.scope_builder(egui::UiBuilder::new().max_rect(body_rect), |ui| {
@@ -2593,7 +2669,7 @@ impl Utilities {
             let width=ui.available_width();
             let panel=egui::Panel::right(("utilities-result-side",tool.id))
                 .resizable(true).default_size(width*0.53).min_size(360.0).max_size(width-320.0)
-                .frame(egui::Frame::new().fill(colors.canvas).inner_margin(16))
+                .frame(egui::Frame::new().fill(colors.surface).inner_margin(16))
                 .show(ui,|ui|{
                     let rect=ui.available_rect_before_wrap();
                     ui.take_available_space();
@@ -2670,6 +2746,12 @@ impl Utilities {
                     ui.add_space(8.0);
                 }
                 let Some(session) = self.sessions.get_mut(tool.id) else { return };
+                if session.error.is_none() {
+                    ui.ctx().data_mut(|data| data.remove::<egui::Id>(egui::Id::new(("utility-error-reveal", tool.id))));
+                } else if !side_result && let Some(error) = &session.error {
+                    utility_error_ui(ui, tool.id, error);
+                    ui.add_space(8.0);
+                }
                 ui.add_enabled_ui(!busy, |ui| {
                     if codes::supports(tool.id) {
                         if let Some(field) = tool.fields.iter().find(|field| field.key == codes::selector(tool.id)) {
@@ -2688,7 +2770,10 @@ impl Utilities {
                         let input_preview_id = ui.make_persistent_id((tool.id, "input-preview"));
                         let reveal_input = ui.input(|input| [input_id, input_preview_id].iter().any(|id|
                             input.has_accesskit_action_request(*id, egui::accesskit::Action::ScrollIntoView)));
-                        let input_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "input-scroll")).max_height(220.0);
+                        let input_height = if side_result && tool.fields.is_empty() {
+                            (ui.available_height() - 88.0).clamp(220.0, 480.0)
+                        } else { 220.0 };
+                        let input_scroll = egui::ScrollArea::vertical().id_salt((tool.id, "input-scroll")).max_height(input_height);
                         let input_scroll = if reference::supports(tool.id) || codes::supports(tool.id) {input_scroll.min_scrolled_height(0.0)} else {input_scroll};
                         let input_scroll = input_scroll.show(ui, |ui| {
                             if session.input.len() > PREVIEW_BYTES {
@@ -2710,7 +2795,9 @@ impl Utilities {
                                     ui.add(egui::TextEdit::multiline(&mut buffer)
                                         .id(input_id).hint_text(input_hint)
                                         .font(form_style::input_font(ui,tool))
-                                        .desired_rows(if codes::supports(tool.id) { 4 } else { form_style::input_rows(tool, mobile) })
+                                        .desired_rows(if codes::supports(tool.id) { 4 } else if side_result && tool.fields.is_empty() {
+                                            ((input_height - 20.0) / ui.text_style_height(&egui::TextStyle::Monospace)).max(5.0) as usize
+                                        } else { form_style::input_rows(tool, mobile) })
                                         .desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).background_color(colors.surface))
                                 };
                                 input_outline(ui, &response, dark);
@@ -2791,6 +2878,8 @@ impl Utilities {
                         } else {
                         ui.add_space(if reference::supports(tool.id) { 4.0 } else { 16.0 });
                         if !reference::supports(tool.id) && !codes::supports(tool.id) {
+                        ui.separator();
+                        ui.add_space(4.0);
                         form_style::section_heading(ui, "Options", dark);
                         ui.add_space(4.0);
                         }
@@ -2844,14 +2933,10 @@ impl Utilities {
 
                 });
 
-                if let Some(error) = &session.error {
-                    ui.colored_label(ui.visuals().error_fg_color, preview(error));
-                    if error.len() > PREVIEW_BYTES { ui.label("Error message shortened to keep the interface responsive."); }
-                }
                 if let Some(note) = &session.note { ui.label(RichText::new(note).color(colors.muted)); }
                 if !design_generator(tool.id) && !codes::supports(tool.id) && !side_result {
                     ui.add_space(if reference::supports(tool.id) { 4.0 } else { 16.0 });
-                    (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy);
+                    (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy,false);
                 }
                 ui.add_space(12.0);
             });
@@ -2873,7 +2958,7 @@ impl Utilities {
                     (export,open_contrast)=self.design_result_ui(ui,tool,dark,busy,mobile);
                 } else if let Some(session)=self.sessions.get_mut(tool.id) {
                     egui::ScrollArea::vertical().id_salt(("utility-result-side-scroll",tool.id)).auto_shrink([false,false]).show(ui,|ui|{
-                        (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy);
+                        (export,secure_copy)=standard_result_ui(ui,tool,session,dark,mobile,busy,true);
                     });
                 }
             });
@@ -2885,7 +2970,7 @@ impl Utilities {
             ui.painter().hline(
                 footer_rect.x_range(),
                 footer_rect.top(),
-                egui::Stroke::new(1.0, Workspace::Utilities.accent(dark).gamma_multiply(0.45)),
+                egui::Stroke::new(1.0, colors.line),
             );
             egui::Frame::new()
                 .fill(colors.surface)
@@ -3007,7 +3092,7 @@ fn input_outline(ui: &egui::Ui, response: &egui::Response, dark: bool) {
     ui.painter().rect_stroke(
         response.rect,
         6,
-        egui::Stroke::new(if response.has_focus() { 1.5 } else { 1.0 }, color),
+        egui::Stroke::new(if response.has_focus() { 2.0 } else { 1.0 }, color),
         egui::StrokeKind::Inside,
     );
 }
@@ -3318,6 +3403,41 @@ fn request_tool(id: &str) -> bool {
     )
 }
 
+/// Keep validation feedback at the active work area and reveal each new error once.
+fn utility_error_ui(ui: &mut egui::Ui, tool_id: &str, error: &str) {
+    let color = ui.visuals().error_fg_color;
+    let shown = preview(error);
+    let marker = egui::Id::new(("utility-error-reveal", tool_id));
+    let error_id = egui::Id::new(shown);
+    let reveal = ui.ctx().data_mut(|data| {
+        let changed = data.get_temp::<egui::Id>(marker) != Some(error_id);
+        data.insert_temp(marker, error_id);
+        changed
+    });
+    let response = ui
+        .horizontal_top(|ui| {
+            ui.add(crate::icons::image("triangle-alert", 16.0, color));
+            ui.vertical(|ui| {
+                ui.label(
+                    form_style::weighted(ui, "Unable to run this tool", 13.0, true).color(color),
+                );
+                egui::ScrollArea::vertical()
+                    .id_salt(("utility-error-detail", tool_id))
+                    .max_height(112.0)
+                    .show(ui, |ui| {
+                        ui.add(egui::Label::new(RichText::new(shown).color(color)).wrap());
+                    });
+                if error.len() > PREVIEW_BYTES {
+                    ui.label("Error message shortened to keep the interface responsive.");
+                }
+            });
+        })
+        .response;
+    if reveal {
+        response.scroll_to_me(Some(egui::Align::Min));
+    }
+}
+
 fn standard_result_ui(
     ui: &mut egui::Ui,
     tool: &Tool,
@@ -3325,6 +3445,7 @@ fn standard_result_ui(
     dark: bool,
     mobile: bool,
     busy: bool,
+    error_in_result: bool,
 ) -> (bool, Option<(String, bool)>) {
     let colors = ui_kit::chrome(dark);
     let mut export = false;
@@ -3408,8 +3529,30 @@ fn standard_result_ui(
                         ui.label("Showing the first 16 KiB. Copy result and Save result include the complete output.");
                     }
                     if use_input { session.input = output.text.clone(); session.changed(); }
+                } else if let Some(error) = &session.error {
+                    if error_in_result {
+                        utility_error_ui(ui, tool.id, error);
+                    } else {
+                        ui.label("Correct the input above, then run the tool again.");
+                    }
                 } else {
-                    ui.add(egui::Label::new(RichText::new(if reference::supports(tool.id) {"Search the local reference to see matching entries. Leave the query empty to browse all entries."}else{"Run the tool to see a selectable result here."}).size(12.0).color(colors.muted)).wrap());
+                    ui.add_space(12.0);
+                    ui.horizontal_top(|ui| {
+                        ui.add(crate::icons::image(if busy { "loader-circle" } else { "file-output" }, 20.0, colors.muted));
+                        ui.vertical(|ui| {
+                            ui.label(form_style::weighted(ui, if busy { "Preparing your result" } else { "Result will appear here" }, 14.0, true).color(colors.ink));
+                            let message = if busy {
+                                "Your input is being processed on this device."
+                            } else if reference::supports(tool.id) {
+                                "Search the local reference to see matching entries. Leave the query empty to browse all entries."
+                            } else if tool.input_label.is_empty() {
+                                "Adjust the options, then run the tool. Copy and Save appear here with the result."
+                            } else {
+                                "Enter your input, adjust any options, then run the tool. Copy and Save appear here with the result."
+                            };
+                            ui.add(egui::Label::new(RichText::new(message).size(12.0).color(colors.muted)).wrap());
+                        });
+                    });
                 }
                 });
     });
@@ -3714,6 +3857,116 @@ mod tests {
     use super::*;
 
     #[test]
+    fn utilities_redesign_standard_workbench_keeps_result_pane_and_run_fixed_before_and_after_output()
+     {
+        use egui::accesskit::Role;
+        use egui_kittest::{
+            Harness,
+            kittest::{NodeT, Queryable},
+        };
+        struct Fixture {
+            utilities: Utilities,
+            dark: bool,
+        }
+        impl eframe::App for Fixture {
+            fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+                self.utilities.show(ui, frame, self.dark, false);
+            }
+        }
+        for dark in [false, true] {
+            let mut utilities = Utilities::default();
+            utilities.select("json-formatter").unwrap();
+            utilities
+                .set_input(
+                    r#"{"name":"Polymath","items":[1,2]}"#.into(),
+                    Parameters::new(),
+                )
+                .unwrap();
+            let mut harness = Harness::builder()
+                .with_size(vec2(1500.0, 1000.0))
+                .with_context_setup(crate::home_fonts::install)
+                .build_eframe(move |_| Fixture { utilities, dark });
+            harness.ctx.set_zoom_factor(1.25);
+            harness.run_steps(4);
+            let region = |harness: &Harness<'_, Fixture>, kind| {
+                harness
+                    .ctx
+                    .data(|data| {
+                        data.get_temp::<egui::Rect>(egui::Id::unique((kind, "json-formatter")))
+                    })
+                    .expect("workbench region")
+            };
+            let panel = region(&harness, "utility-result-panel");
+            let footer = region(&harness, "utility-footer-clip");
+            let run = harness
+                .get_by_role_and_label(Role::Button, "Run tool")
+                .rect();
+            assert!(footer.contains_rect(run));
+            // egui treats touching rectangle edges as an intersection. The
+            // result panel and footer intentionally share the body boundary.
+            assert!(
+                panel.bottom() <= footer.top() + 0.5,
+                "result panel must not extend into the footer: panel={panel:?}, footer={footer:?}"
+            );
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, "Copy result")
+                    .is_none()
+            );
+            let input = harness.state().utilities.current_input().to_owned();
+            let output = core::run("json-formatter", &input, &Parameters::new()).unwrap();
+            harness
+                .state_mut()
+                .utilities
+                .sessions
+                .get_mut("json-formatter")
+                .unwrap()
+                .output = Some(output.clone());
+            harness.run_steps(4);
+            assert_eq!(region(&harness, "utility-result-panel"), panel);
+            assert_eq!(region(&harness, "utility-footer-clip"), footer);
+            for label in ["Copy result", "Save result"] {
+                assert!(
+                    panel.contains_rect(harness.get_by_role_and_label(Role::Button, label).rect())
+                );
+            }
+            assert_eq!(harness.state().utilities.current_input(), input);
+            assert_eq!(
+                harness.state().utilities.sessions["json-formatter"].output,
+                Some(output)
+            );
+            harness
+                .state_mut()
+                .utilities
+                .set_input(r#"{"updated":true}"#.into(), Parameters::new())
+                .unwrap();
+            harness.run_steps(4);
+            assert_eq!(region(&harness, "utility-result-panel"), panel);
+            harness
+                .state_mut()
+                .utilities
+                .sessions
+                .get_mut("json-formatter")
+                .unwrap()
+                .error = Some("Expected a JSON object key at line 1 column 2.".into());
+            harness.run_steps(4);
+            assert!(panel.contains_rect(harness.get_by_label("Unable to run this tool").rect()));
+            assert!(harness.query_by_label("Result will appear here").is_none());
+            assert_eq!(
+                harness
+                    .get_by_role_and_label(Role::Button, "Run tool")
+                    .rect(),
+                run
+            );
+            assert!(
+                harness
+                    .query_by_role_and_label(Role::Button, "Copy result")
+                    .is_none()
+            );
+        }
+    }
+
+    #[test]
     fn manual_rejections_are_hidden_and_cannot_replace_a_kept_draft() {
         let mut state = Utilities::default();
         state.select("json-formatter").unwrap();
@@ -3725,8 +3978,8 @@ mod tests {
             .filter(|tool| !core::tool_scope::is_enabled(tool.id))
             .collect();
         assert_eq!(retired.len(), 220);
-        assert_eq!(available_tools().count(), 71);
-        assert_eq!(state.inspect()["tool_count"], 71);
+        assert_eq!(available_tools().count(), 67);
+        assert_eq!(state.inspect()["tool_count"], 67);
         for tool in retired {
             assert_eq!(state.select(tool.id).unwrap_err(), RETIRED_TOOL_MESSAGE);
             assert!(available_tool(tool.id).is_none());

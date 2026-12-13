@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "tests/utilities_catalogue_smoke.py",
+    "--binary",
+    "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/dist/Polymath-verify.app/Contents/MacOS/Polymath",
+    "--output",
+    "artifacts/utilities-redesign-0.9.6/catalogue-menu"
+  ],
+  "exitCode": 0,
+  "stoppedReason": null,
+  "elapsedSeconds": 45.914,
+  "freeBefore": 5731143680,
+  "freeAfter": 5726662656
+}

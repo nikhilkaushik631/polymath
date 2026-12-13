@@ -2,8 +2,8 @@
 
 ## Selected scope
 
-The current source exposes **71 Utilities**, after removing 220 dedicated entries
-from the former 291-tool registry. The [saved choices](tool-scope/user-choices.json)
+The current source exposes **67 Utilities**, after removing 220 manually rejected entries
+and consolidating four duplicate shortcuts from the former 291-tool registry. The [saved choices](tool-scope/user-choices.json)
 contain **341 reject, 10 keep, 197 pending** across the full inventory. The web
 selector hides rejects by default; rejected app tools disappear from navigation
 and refuse direct selection/execution. No new pending tools are authorized.
@@ -13,33 +13,56 @@ entries (13 runnable), and one business generator**. Shared engines, generic
 document operations, file-format support and existing files remain available.
 The [scope guide](tool-scope/README.md) distinguishes reuse from needed gaps.
 
-The reduced selection passes 273 retained runtime cases, 469 rejected-route checks
-and 12 focused component tests. A completed Cargo build and new installer remain
-pending after the storage guard stopped linking. See [validation](tool-scope/VALIDATION.md).
+The signed 0.9.6/build74 app passed **273 runtime cases across 67 Utilities** and
+**477 rejected-route checks**: 440 manual Utilities rejects, eight consolidated
+shortcut attempts and 29 Image/Media rejects. Focused native UI and document checks
+passed, including the final sidebar. The app and verified DMG were delivered on
+14 December 2026; all 1,353 mounted files match. See the
+[delivery receipt](validation/macos-0.9.6.json). Optimized-release and full
+security-audit acceptance remain pending. See [validation](tool-scope/VALIDATION.md).
 Earlier 291/41/36-tool receipts and the **202/548** acceptance baseline are
 historical, not the active target. The catalogues and controls below preserve
 implementation history; rejected entries are not current menu options.
 
+## Consolidated duplicates
+
+Four extra entries now use existing Utilities: Camel Case is an option in
+Case Converter; CSV Formatter, CSV to TSV and TSV to CSV use CSV Delimiter
+Converter. Choose the same input/output delimiter to normalize formatting, or
+Comma/Tab to convert. Searching their previous names finds the existing tool;
+favorites and recent entries migrate without duplicates. The original algorithms
+remain available to shared engines. The [consolidation manifest](tool-scope/utility-consolidation.json)
+is separate from your unchanged manual choices.
+
+The original modules were also audited: [Files/visual tools](tool-scope/utility-duplicates-review.md)
+and [Text/Data](tool-scope/utility-text-data-duplicates-review.md). Related features
+with incomplete workflow coverage remain available; no further complete equivalent
+was found among the retained Utilities. Original PDF Tools and Reader actions are
+preserved.
+
 ## Tool workspace layout
 
-The library groups tools into seven task categories, with distinct clickable tiles,
-registry-derived counts and a trailing navigation chevron. Category tiles use
-three columns on wide canvases, two on medium canvases and one on narrow screens.
-Favorites, recent tools and file
-workspaces remain in the desktop navigation rail. Search and category filters
-preserve in-progress tool drafts.
+The library starts with the five existing Utilities explicitly kept in the saved
+selection, followed by real drafts and grouped tool cards. Nine registry-backed
+categories, favorites, recent tools and file workspaces remain in a compact
+desktop rail. Categories scroll independently while workspace links remain fixed;
+a bounded menu keeps actions reachable in short windows. Each card has its own
+icon, description and independent
+favorite button. Wide content uses three columns, medium content two and narrow
+content one; card heights follow wrapped text. Search and category filters
+preserve in-progress tool drafts. Cmd/Ctrl+K focuses search.
 
 Wide desktop forms place one title above aligned input and result panes, with
 space beside the resize divider. Navigation sits before trailing favorite/reset
-actions; a compact title keeps more room for the task. Both panes share the same
-neutral canvas, with raised input and result editors. Short windows keep the header scrollable.
+actions; a compact title keeps more room for the task. The Result pane remains visible before and after running a tool, with a neutral
+surface and attached Copy/Save actions. Short windows keep the header scrollable.
 Import, Copy, Save and reuse controls pair labels with Lucide icons; text-writing
 results use a reading font, while code and structured results stay monospaced.
 Calculator summaries emphasize the main value before supporting details; complete
 output remains available below. Run remains in its fixed footer. Compact layouts
 retain 48-point touch targets.
 
-The [compact workbench verification](testing/utilities-compact-ui-validation.json)
+The historical [compact workbench verification](testing/utilities-compact-ui-validation.json)
 records 513 passing runtime fixtures across all 242 tools on the final signed
 development executable. The initial dashboard navigation check passed; screenshot
 review caught and corrected a wrapping header action. Final native input checks
@@ -64,7 +87,7 @@ tracks core checks, first-result visibility, scoped native actions and release g
 
 Three [generated asset tools](GENERATED_ASSETS.md) add native CSS grain, fourteen background styles and placeholder images. The source exposes full image controls and explicit exports; pure API calls render bounded previews and supported CSS/SVG without native output actions. Their production integration and acceptance are tracked separately from the previous signed candidate.
 
-The scoped egui source exposes **71 native Rust utilities**. The detailed
+The scoped egui source exposes **67 native Rust utilities**. The detailed
 catalogue below retains the historical 198-tool baseline and 93 later candidates,
 recorded before the 13 December 2026 selection. It does not describe a newly delivered installer or APK: the
 [release status](../README.md) and [platform build guide](PLATFORM_BUILDS.md)
@@ -395,7 +418,7 @@ for clock bounds, rounding and unsupported cases. Registration is not acceptance
 
 ## Use a utility
 
-1. Open **Utilities** from Home. The dashboard groups tools into seven categories,
+1. Open **Utilities** from Home. The dashboard groups tools into nine categories,
    with separate clickable tiles for each tool. Search by task or format, use
    **Favorites only** or **Recent tools**, or select a category. **Cmd+K** returns
    to the library and focuses search while keeping the current category.

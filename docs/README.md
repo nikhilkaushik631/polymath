@@ -7,13 +7,17 @@ Each app combines the workspaces in one local macOS window. Home opens a workspa
 The [selected tool scope](tool-scope/README.md) supersedes the all-548 rollout:
 **341 rejected, 10 kept, 197 pending**. The web selector hides rejected tools by
 default; app tool entries follow the saved choices. Current source exposes
-**71 Utilities, 27 Image tools, 21 Media tools, 15 PDF entries (13 runnable),
+**67 Utilities, 27 Image tools, 21 Media tools, 15 PDF entries (13 runnable),
 and one business generator**. Shared document operations and existing files
 remain supported. Earlier 291/41/36-tool receipts are historical; 202/548 is no
-longer the target. Reduced-scope build/runtime acceptance remains pending.
+longer the target. Four duplicate Utilities entries use their existing canonical
+tools; see the [consolidation mappings](tool-scope/utility-consolidation.json).
+Current delivery checks and limits are recorded in [Validation](VALIDATION.md).
 
 For UI implementation and compatible egui libraries, see [Native UI stack](UI_STACK.md) and the [design guide](../DESIGN.md).
 The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen findings and fixes.
+
+Feature guides also retain earlier implementation details. Tool availability follows the current selected scope above.
 
 | Area | Guide | What it covers |
 | --- | --- | --- |
@@ -23,7 +27,7 @@ The [UI/UX Pro Max review](UI_UX_REVIEW.md) records the latest native-screen fin
 | Android files | [Android files](ANDROID_FILES.md) | Browse USB phone folders and copy individual files |
 | Archives | [Archives](ARCHIVES.md) | Browse and extract ZIP, RAR and 7z files |
 | PDF Tools | [PDF Tools](PDF_TOOLS.md) | 15 dedicated entries, 13 runnable; shared Reader operations retained |
-| Utilities | [Utilities](UTILITIES.md) | 71 enabled source utilities; options, bounds and historical verification records |
+| Utilities | [Utilities](UTILITIES.md) | 67 enabled utilities; library, sidebar, options and verification records |
 | Generated images | [Generated assets](GENERATED_ASSETS.md) | CSS grain, background textures and placeholder images; native export acceptance pending |
 | SVG workspaces | [SVG development status](SVG_WORKSPACES.md) | Viewer, inspector, optimizer and PNG conversion source workspaces; scoped verification and remaining release gates |
 | Icon workspaces | [Icon development status](ICON_TOOLS.md) | Website favicons, ICO frames, letter/emoji icons and app PNG packages; integration and release checks pending |

@@ -56,7 +56,7 @@ def check_utilities(call, shot):
  all_cases, _, all_ids = load_catalogues()
  _, enabled_ids, rejected_ids, _ = apply_manual_scope(all_cases, all_ids)
  utilities = call('app.utilities.list')['tools']
- assert len(utilities) == len({tool['id'] for tool in utilities}) == 71
+ assert len(utilities) == len({tool['id'] for tool in utilities}) == 67
  assert {tool['id'] for tool in utilities} == enabled_ids
  assert {'json-formatter','http-client','folder-inspector','hex-viewer','add-days'} <= enabled_ids
  shot('utilities-catalogue-light')
