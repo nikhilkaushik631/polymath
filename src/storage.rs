@@ -116,11 +116,7 @@ mod windows_opt_in_tests {
 }
 
 fn clipboard_shortcut_default() -> String {
-    if cfg!(target_os = "windows") {
-        "ctrl+option+shift+v".into()
-    } else {
-        "cmd+w".into()
-    }
+    crate::clipboard_history::ClipboardHistory::default_shortcut().into()
 }
 fn read_aloud_shortcut_default() -> String {
     crate::clipboard_history::ClipboardHistory::default_read_aloud_shortcut().into()
@@ -208,13 +204,8 @@ impl Polymath {
         } else {
             p.clipboard_enabled
         };
-        self.clipboard_history.shortcut = if p.clipboard_shortcut.is_empty()
-            || (cfg!(target_os = "windows") && p.clipboard_shortcut.contains("cmd"))
-        {
-            clipboard_shortcut_default()
-        } else {
-            p.clipboard_shortcut
-        };
+        self.clipboard_history.shortcut =
+            crate::clipboard_history::ClipboardHistory::restored_shortcut(&p.clipboard_shortcut);
         self.clipboard_history.read_aloud_shortcut =
             restored_read_aloud_shortcut(&p.read_aloud_shortcut, p.windows_actions_version);
         // 0.7.6 only supported an in-app ⌘R. Upgrade that default to the

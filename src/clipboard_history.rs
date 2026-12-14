@@ -55,7 +55,7 @@ impl Default for ClipboardHistory {
     fn default() -> Self {
         Self {
             enabled: !cfg!(target_os = "windows"),
-            shortcut: "cmd+w".into(),
+            shortcut: Self::default_shortcut().into(),
             read_aloud_shortcut: Self::default_read_aloud_shortcut().into(),
             reader_shortcut: "ctrl+r".into(),
             status: "Starting…".into(),
@@ -74,6 +74,25 @@ impl Default for ClipboardHistory {
 }
 
 impl ClipboardHistory {
+    pub(crate) fn default_shortcut() -> &'static str {
+        if cfg!(target_os = "windows") {
+            "ctrl+option+shift+v"
+        } else {
+            "cmd+d"
+        }
+    }
+
+    pub(crate) fn restored_shortcut(shortcut: &str) -> String {
+        if shortcut.is_empty()
+            || (cfg!(target_os = "macos") && shortcut == "cmd+w")
+            || (cfg!(target_os = "windows") && shortcut.contains("cmd"))
+        {
+            Self::default_shortcut().into()
+        } else {
+            shortcut.into()
+        }
+    }
+
     pub(crate) fn default_read_aloud_shortcut() -> &'static str {
         if cfg!(target_os = "windows") {
             "ctrl+option+shift+r"
@@ -446,12 +465,32 @@ mod tests {
             assert!(ClipboardHistory::global_shortcut_allowed("ctrl+shift+b"));
             return;
         }
-        assert_eq!(history.display_shortcut(), "⌘W");
+        assert_eq!(history.display_shortcut(), "⌘D");
         assert_eq!(history.display_read_aloud_shortcut(), "⌃⌥R");
         history.shortcut = "ctrl+option+shift+v".into();
         assert_eq!(history.display_shortcut(), "⌃⌥⇧V");
         history.read_aloud_shortcut = "cmd+shift+u".into();
         assert_eq!(history.display_read_aloud_shortcut(), "⌘⇧U");
+    }
+
+    #[test]
+    fn restores_clipboard_shortcut_without_overwriting_custom_keys() {
+        assert_eq!(
+            ClipboardHistory::restored_shortcut(""),
+            ClipboardHistory::default_shortcut()
+        );
+        assert_eq!(
+            ClipboardHistory::restored_shortcut("ctrl+option+v"),
+            "ctrl+option+v"
+        );
+        if cfg!(target_os = "macos") {
+            assert_eq!(ClipboardHistory::restored_shortcut("cmd+w"), "cmd+d");
+            assert_eq!(ClipboardHistory::restored_shortcut("cmd+d"), "cmd+d");
+            assert_eq!(
+                ClipboardHistory::restored_shortcut("cmd+shift+v"),
+                "cmd+shift+v"
+            );
+        }
     }
 
     #[test]

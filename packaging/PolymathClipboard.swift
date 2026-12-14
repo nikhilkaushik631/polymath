@@ -380,6 +380,11 @@ private struct ClipPanelView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture(count: 2).onEnded {
+            library.selectedID = clip.id
+            paste(clip)
+        })
+        .accessibilityHint("Select to preview. Double-click to paste into \(targetName).")
         .help(clip.title)
     }
 
@@ -963,13 +968,19 @@ private final class ClipboardBridge: NSObject, NSMenuDelegate {
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+            guard let destination, !destination.isTerminated,
+                  NSWorkspace.shared.frontmostApplication?.processIdentifier == destination.processIdentifier
+            else {
+                self.send("Copied · return to the destination app and press ⌘V")
+                return
+            }
             guard let down = CGEvent(keyboardEventSource: nil, virtualKey: 9, keyDown: true),
                   let up = CGEvent(keyboardEventSource: nil, virtualKey: 9, keyDown: false)
             else { return }
             down.flags = .maskCommand
             up.flags = .maskCommand
-            down.post(tap: .cghidEventTap)
-            up.post(tap: .cghidEventTap)
+            down.postToPid(destination.processIdentifier)
+            up.postToPid(destination.processIdentifier)
         }
     }
 

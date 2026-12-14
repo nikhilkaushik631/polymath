@@ -1,5 +1,23 @@
 # Version and build numbers
 
+## Clipboard interaction fix — 0.9.7/build 75, 2026-12-15
+
+Clipboard History defaults to Command+D and migrates the previous Mac Command+W
+setting; other custom shortcuts remain unchanged. A single click selects a clip;
+double-clicking pastes that row exactly once. Automatic paste verifies the previous
+app has focus and targets its process. If focus changes or Accessibility is
+unavailable, the clip remains copied for manual Command+V.
+
+The installed app and DMG use the existing development profile and unchanged
+engine/runtime pins. The native production-row test, separate native-editor paste,
+clipboard persistence/pinning and hotkey registration, three focused Rust tests,
+and app close/reopen/Quit checks passed. The original system clipboard was
+restored after the synthetic external-paste check. Whole-workspace formatting is
+blocked by pre-existing formatting differences in vendored hayro-jbig2; changed
+Rust files and whitespace pass. No optimized-release or full security-audit claim.
+
+[Delivery receipt](validation/macos-0.9.7.json).
+
 ## Mac Utilities delivery — 0.9.6/build 74, 2026-12-14
 
 The installed `/Applications/Polymath.app` and shared `../../installers/Polymath.dmg`

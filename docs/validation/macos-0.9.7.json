@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-15",
+  "version": "0.9.7",
+  "build": 75,
+  "status": "passed-focused-clipboard-and-package-checks",
+  "buildProfile": "dev, locked/offline, unoptimized; stripped and signed",
+  "installedPath": "/Applications/Polymath.app",
+  "dmgPath": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath.dmg",
+  "payloadFiles": 1353,
+  "allPayloadFilesMatchInstalled": true,
+  "deepStrictSignature": true,
+  "dmgBytes": 995913630,
+  "dmgSha256": "ef639aa83d01ad0d990c73f44e01188b156e1ae9f150f64afc374931380631d4",
+  "binarySha256": "86462ac9a711f8f78709ed48db35197c03cda947380e67dd56ad39e9bd4f928d",
+  "clipboardHelperSha256": "173dc301c42b51c06cd660f3f5b4073694b5206b810f44fa66dcb5e004185b08",
+  "changes": [
+    "Command+D default and previous Command+W preference migration; other custom shortcuts preserved",
+    "Double-click pastes clicked row once; single click selects",
+    "Verify destination focus and direct paste events to its PID"
+  ],
+  "tests": {
+    "rustClipboardModule": 3,
+    "actualSwiftUIRows": "passed single-click selection and exactly-once double-click paste",
+    "nativePaste": "passed production clipboard paste to synthetic external native editor; system clipboard restored",
+    "clipboardSelfTest": "passed text/image/file persistence, restore and pinning",
+    "commandDRegistration": "passed signed helper Carbon registration",
+    "lifecycle": "passed owned-window close/reopen and Quit of owned helpers",
+    "build": "passed locked/offline development build",
+    "formatChangedFiles": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "limitations": [
+    "Whole-workspace cargo fmt gate reports existing hayro-jbig2 formatting differences; no unrelated formatting changed",
+    "Global physical Command+D key dispatch was not synthesized; registration and installed helper arguments verified",
+    "Not an optimized build or comprehensive security audit"
+  ],
+  "launch": {
+    "pid": 39508,
+    "clipboardHelperPid": 39535,
+    "clipboardShortcut": "cmd+d",
+    "ownedTcpListeners": false
+  },
+  "sourceBase": "5a0e63a9c630d33baf487d3331d804356d8f1405",
+  "freeBytesAfter": 6856630272,
+  "sourceFilesSha256": {
+    "Cargo.toml": "1461dc81449e10fee058bb35f71fb32c38f851e7b63376b194cb84665a705868",
+    "Cargo.lock": "b488c2b64859cbc8943218bfe8e1adde78d71d989734fb4100993e4e7db6b1fa",
+    "src/clipboard_history.rs": "9f05f674f18291053ae4021e2f9e53ec9b47c6cb97d3fa5007cd51eaca0d460d",
+    "src/storage.rs": "293934b7cae1cd00e030df0a766c694b6705c0d6addd300b322f83e8545a03a8",
+    "packaging/PolymathClipboard.swift": "6f7a761f330c6b9328a1521eedf9326d033bb50c81720bf0a8f26406968b0bfb",
+    "packaging/PolymathGlobalDictation.swift": "f857b7f11bf93224d03c00063407abb244b7a4a8f95a4038d85eddb44343845c",
+    "packaging/plist.py": "f668fefdf9cce5e558bdc3b9b1d464528a6fc62a202caeefa159a35a814347e5",
+    "tests/clipboard_interaction.py": "85c2ba4156f58630d52cb466a44f09e2a0e48fe6df12617278181bf53e359b1b",
+    "tests/ClipboardInteraction.swift": "ccef423f0437364591b7ccac36b0c7af3633cc759fe434e78fe6a401f462ac86",
+    "tests/clipboard_native.py": "fb3d04867f678c9a14203a98f28644725fbdbc2a17c4739461a7702e57b4f3f8"
+  }
+}

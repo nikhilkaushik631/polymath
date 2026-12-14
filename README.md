@@ -2,7 +2,7 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-The Mac app and DMG are **0.9.6 (build 74)**, delivered on **14 December 2026**. The signed development-profile app is installed and running; all 1,353 mounted installer files match. See [current validation](docs/tool-scope/VALIDATION.md) and the [delivery receipt](docs/validation/macos-0.9.6.json).
+The Mac app and DMG are **0.9.7 (build 75)**, delivered on **15 December 2026**. Clipboard History opens with **Command+D**; double-clicking a clip pastes it into the previous app. The signed development-profile app includes focused native clipboard and lifecycle verification. See [clipboard behavior](docs/CLIPBOARD_HISTORY.md) and the [delivery receipt](docs/validation/macos-0.9.7.json).
 
 ## Selected tool scope
 
@@ -49,7 +49,7 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app and delivered DMG are **0.9.6 (build 74)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app and delivered DMG are **0.9.7 (build 75)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
 offers narration only when the current document or selection has readable text.

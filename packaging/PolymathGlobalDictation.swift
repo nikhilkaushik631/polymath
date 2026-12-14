@@ -471,7 +471,7 @@ private struct PolymathHelperMain {
             DictationBridge(language: "auto", parentPID: 0).testPaste(args[index + 1])
         } else if args.count > 1 && args[1] == "--clipboard" {
             let parent = args.count > 2 ? pid_t(args[2]) ?? 0 : 0
-            let shortcut = args.count > 3 ? args[3] : "cmd+w"
+            let shortcut = args.count > 3 ? args[3] : "cmd+d"
             let enabled = args.count <= 4 || args[4] != "paused"
             let readShortcut = args.count > 5 ? args[5] : "ctrl+option+r"
             let readerShortcut = args.count > 6 ? args[6] : "ctrl+r"

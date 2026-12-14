@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-HELPER = ROOT / "dist/Polymath.app/Contents/MacOS/PolymathGlobalDictation"
+HELPER = Path(os.environ.get("POLYMATH_CLIPBOARD_HELPER", ROOT / "dist/Polymath.app/Contents/MacOS/PolymathGlobalDictation"))
 
 
 def main() -> None:
@@ -27,7 +27,7 @@ def main() -> None:
         environment = os.environ.copy()
         environment["POLYMATH_CLIPBOARD_DIR"] = directory
         process = subprocess.Popen(
-            [str(HELPER), "--clipboard", str(os.getpid()), "cmd+w"],
+            [str(HELPER), "--clipboard", str(os.getpid()), "cmd+d"],
             env=environment,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -41,7 +41,7 @@ def main() -> None:
             status = json.loads(process.stdout.readline())
             assert status["kind"] == "status"
             assert status["text"].startswith("Ready"), status["text"]
-            print("Signed clipboard helper: self-test and Command+W registration passed")
+            print("Signed clipboard helper: self-test and Command+D registration passed")
         finally:
             if process.stdin is not None:
                 process.stdin.write('{"quit":true}\n')
