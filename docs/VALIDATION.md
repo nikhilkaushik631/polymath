@@ -1,5 +1,24 @@
 # Local validation
 
+## Local Mac player update — 0.9.8/build 76, 2026-12-15
+
+Installed and launched at `/Applications/Polymath.app`. Explicit audio opens start
+playback; video waits for Play, and restored tabs stay silent. A pinned desktop
+transport adds Stop, mute, volume, speed, playlist and fullscreen. Narrow layouts
+wrap controls onto separate rows. Fractional seek positions no longer round on
+render. Clipboard Command+D remains intact.
+
+Four focused source regressions, native 513 MiB WAV/5 GiB MP4 open/play/pause/seek
+checks, playlist advancement, visible video decoding, fullscreen actions and
+window close/reopen/Quit checks passed. Light/dark native captures were inspected.
+This uses the locked, offline development profile, stripped and locally signed;
+whole-workspace formatting is blocked by existing vendored hayro-jbig2 differences.
+Physical player shortcuts and audible listening were not assessed. The previous
+installed bundle and loose build executables were retired; dependency caches remain.
+The DMG stays 0.9.7/build75; Android, Windows and GPUI packages are unchanged.
+
+[Local-app receipt](validation/macos-0.9.8.json).
+
 ## Mac Utilities delivery — 0.9.6/build 74, 2026-12-14
 
 The installed `/Applications/Polymath.app` and shared `../../installers/Polymath.dmg`

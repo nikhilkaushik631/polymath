@@ -10118,7 +10118,7 @@ dependencies = [
 
 [[package]]
 name = "polymath"
-version = "0.9.7"
+version = "0.9.8"
 dependencies = [
  "android-activity",
  "arboard",

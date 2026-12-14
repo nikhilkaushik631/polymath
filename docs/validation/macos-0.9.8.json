@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-15",
+  "version": "0.9.8",
+  "build": 76,
+  "status": "installed and launched; focused player checks passed",
+  "buildProfile": "locked/offline development build, stripped and signed",
+  "installedPath": "/Applications/Polymath.app",
+  "installedPid": 45262,
+  "binarySha256": "bd53d2ec6d7c9738a31e8ee20fdc4cba77401aeb32a20582d3ea4e72d0c15146",
+  "deepStrictSignature": true,
+  "normalLaunchTcpListeners": false,
+  "payloadFiles": 1353,
+  "changedPayloadFilesFrom097": [
+    "Contents/Info.plist",
+    "Contents/MacOS/Polymath"
+  ],
+  "dmgUpdated": false,
+  "dmgVersion": "0.9.7/build75",
+  "tests": {
+    "sourceRegressionTests": {
+      "passed": 4,
+      "scope": "Before final fractional-seek fix; subsequent final-binary native check verifies fractional seek"
+    },
+    "largeMedia": {
+      "status": "passed",
+      "scope": "Check large local media in an owned Mac candidate through its private bridge.\n\nOriginal sparse fixtures cross 512 MiB with <1 MiB allocated each. The MP4 also\ncrosses 4 GiB to check 64-bit file offsets. No OS input,\nwindow activation, user files or audible playback. Records sampled RSS, not an\nOS-enforced memory limit. Codec sample accuracy is covered by component tests.\n",
+      "checks": [
+        {
+          "file": "large-audio.wav",
+          "method": "app.open",
+          "duration": 2801.664,
+          "seekSeconds": 2800.664,
+          "status": "passed"
+        },
+        {
+          "file": "large-audio.wav",
+          "method": "app.preview",
+          "duration": 2801.664,
+          "seekSeconds": 2800.664,
+          "status": "passed"
+        },
+        {
+          "file": "large-video.mp4",
+          "method": "app.open",
+          "duration": 0.523,
+          "seekSeconds": 0.2615,
+          "status": "passed"
+        },
+        {
+          "file": "large-video.mp4",
+          "method": "app.preview",
+          "duration": 0.523,
+          "seekSeconds": 0.2615,
+          "status": "passed"
+        }
+      ],
+      "binarySha256": "bd53d2ec6d7c9738a31e8ee20fdc4cba77401aeb32a20582d3ea4e72d0c15146",
+      "scriptSha256": "597bf138c9268a8b56826128bf072a67f1b41a1e2955feaebd3fb26f953ac0a9",
+      "freeBefore": 11472556032,
+      "peakSampledRssBytes": 292421632,
+      "fixtures": {
+        "large-audio.wav": {
+          "bytes": 537919488,
+          "allocatedBytes": 20480,
+          "mtimeNs": 1797282469436936792,
+          "headTailSha256": "817fc0dc7de5afdde7af9af0d1cb7cae99707ff12989019f7dba6bcd3fcad3b2"
+        },
+        "large-video.mp4": {
+          "bytes": 5368709120,
+          "allocatedBytes": 8192,
+          "mtimeNs": 1797282469436754375,
+          "headTailSha256": "7445f9fbad95eaedb88d068029c310965c6ff8dd326751cf3232a5498e3ffb8d"
+        }
+      },
+      "fixturesRetired": true,
+      "seconds": 8.55,
+      "freeAfter": 11468570624
+    },
+    "nativePlayer": {
+      "status": "passed",
+      "binarySha256": "bd53d2ec6d7c9738a31e8ee20fdc4cba77401aeb32a20582d3ea4e72d0c15146",
+      "checks": [
+        "Explicit audio open starts and advances without Play",
+        "Pause and seek retain position",
+        "Next track starts playback",
+        "Video waits for Play",
+        "Video decodes visible frames after Play",
+        "Fullscreen enters and exits through production playback action"
+      ],
+      "captures": [
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-5g5ch4qi/captures/audio-dark.png",
+          "sha256": "2b33387ceffb8a1b8f3e4343d502c005e883572eda38b4c1e7c10150fb43e1be"
+        },
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-5g5ch4qi/captures/audio-light.png",
+          "sha256": "be5cac9dc236482997ef2706401f9b0ec9f6a1508bfd7adfb6ac86d4c8880950"
+        },
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-5g5ch4qi/captures/video-light.png",
+          "sha256": "568161cfe854341896147d04a25dd77724554762d7cebe4491a749d8063b8dcc"
+        },
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-5g5ch4qi/captures/video-fullscreen.png",
+          "sha256": "70a152d762da0c71e94bf652ea342a6e1c94532120490f6910d1c816b091ff82"
+        },
+        {
+          "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-5g5ch4qi/captures/video-returned.png",
+          "sha256": "568161cfe854341896147d04a25dd77724554762d7cebe4491a749d8063b8dcc"
+        }
+      ],
+      "scope": "Synthetic silent audio, local bridge actions and native renderer captures; physical keys and audible output not assessed."
+    },
+    "lifecycle": "passed owned-window hide/reopen and graceful Quit of helpers",
+    "visualReview": [
+      "audio-dark",
+      "audio-light",
+      "video-light"
+    ],
+    "seekRegression": "Paused fractional position preserved after removing slider integer rounding"
+  },
+  "limitations": [
+    "Development build, not optimized release or full security audit",
+    "Whole-workspace format gate blocked by existing vendored hayro-jbig2 formatting",
+    "Physical player shortcut input and audible listening were not assessed",
+    "DMG, APK and Windows builds unchanged"
+  ],
+  "sourceFilesSha256": {
+    "Cargo.toml": "227b6e603294ccddfa62a264dc26dec2aea2fcce8a2da070afb20636e396f3ec",
+    "Cargo.lock": "7a64cfa2d7d954a1ba3d2f16419dce0b01b0e3fc00e5755da822635a0e2a42a6",
+    "src/main.rs": "4630b06b46ba5b9ede0b97934de6e7f2289528884d5c325e78001f9e851947c6",
+    "src/reader_tabs.rs": "ce3065bda97efa3736e186c52b2d5d15007449b2c1a70b6016f059a0f67d51e4",
+    "src/media_view.rs": "1b30eecb79df397079d992b0ad8e781bf0644162938a609a9af188358a1f3cc1",
+    "src/media_view/desktop.rs": "a7d6cf6727190c76d33ff5661770741cc9f817f9f18d330dd1d63c4ba3b08b07",
+    "packaging/plist.py": "eb051c5788e662dd705a84cb6a38fc136bac518ee1ddf43910eb724c922ccc24",
+    "tests/media_large_native.py": "597bf138c9268a8b56826128bf072a67f1b41a1e2955feaebd3fb26f953ac0a9",
+    "tests/media_player_native.py": "9d335ef0e0faff41ee347d877109db95069ff4d3906e5af4863af09b64795733"
+  },
+  "retiredLooseBuildBytes": 2254083488,
+  "previousAppRetired": true,
+  "freeBytesAfter": 13143584768
+}

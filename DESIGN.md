@@ -424,3 +424,7 @@ bounded previews explicitly. Keep complete output separate from the preview;
 editing a request marks its old response stale. Use visible borders on editable
 fields and keep scrolling editor outlines inside their clips. Never persist
 request credentials or use real endpoints as decorative examples.
+
+## Desktop media controls
+
+Keep Reader playback familiar: a full-width timeline and compact transport anchored below the stage, a collapsible folder playlist, and a prominent Play/Pause action. Fit portrait video within the stage without shrinking the transport. Keep short windows usable, with controls wrapping rather than scrolling away. Use existing native controls and Polymath colors; original record artwork represents audio without inventing album art. Explicit audio-file opens start playback. Session restoration and Video editor previews stay silent. Pause cancels pending autoplay, and keyboard shortcuts yield to focused controls and dialogs.

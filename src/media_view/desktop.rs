@@ -1,0 +1,311 @@
+//! Desktop playback keeps the timeline and transport anchored below the picture.
+use super::*;
+
+impl MediaView {
+    pub(super) fn show_desktop(&mut self, ui: &mut egui::Ui, dark: bool) {
+        let theme = crate::ui_kit::theme(dark, crate::Workspace::Reader);
+        let mut action = None;
+        let status = self.player.status(VOICE);
+        let playing = status
+            .as_ref()
+            .is_some_and(|s| matches!(s.state, PlayState::Playing | PlayState::Loading));
+        let position = status.as_ref().map_or(self.seek_to, |s| s.position);
+        let duration = match &self.state {
+            State::Ready(loaded) => {
+                effective_media_duration(loaded.info.duration(), status.as_ref())
+            }
+            _ => 0.0,
+        };
+        let filename = Path::new(&self.path)
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Media")
+            .to_owned();
+        let item = self.queue.current(Path::new(&self.path));
+        let title = item.map_or(filename.clone(), |item| item.title.clone());
+        let credit = item.map_or(String::new(), |item| {
+            [item.artist.as_deref(), item.album.as_deref()]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(" · ")
+        });
+        let mut stage_id = None;
+        egui::CentralPanel::default()
+            .frame(egui::Frame::new().fill(ui.visuals().panel_fill))
+            .show(ui, |ui| {
+                let compact = ui.available_width() < 820.0;
+                let narrow_controls = ui.available_width() < 540.0;
+                egui::Panel::bottom(("reader-media-transport", self.path.clone()))
+                    .resizable(false)
+                    .exact_size(if narrow_controls {
+                        176.0
+                    } else if compact {
+                        142.0
+                    } else {
+                        108.0
+                    })
+                    .frame(
+                        egui::Frame::new()
+                            .fill(ui.visuals().panel_fill)
+                            .inner_margin(egui::Margin::symmetric(14, 10)),
+                    )
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.monospace(timestamp(position));
+                            ui.spacing_mut().slider_width =
+                                (ui.available_width() - 145.0).max(30.0);
+                            let mut seek = position.min(duration.max(0.0));
+                            let response = ui.add_enabled(
+                                duration > 0.0,
+                                egui::Slider::new(&mut seek, 0.0..=duration.max(1.0))
+                                    .show_value(false)
+                                    .text("Position"),
+                            );
+                            if response.changed() {
+                                action = Some(Action::Seek(seek));
+                            }
+                            ui.monospace(timestamp(duration));
+                        });
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            ui.spacing_mut().item_spacing.x = 5.0;
+                            ui.add_enabled_ui(matches!(self.state, State::Ready(_)), |ui| {
+                                show_transport(
+                                    ui,
+                                    &theme,
+                                    playing,
+                                    position,
+                                    duration,
+                                    &mut action,
+                                );
+                                if Button::new("Stop")
+                                    .variant(ButtonVariant::Ghost)
+                                    .size(ButtonSize::Sm)
+                                    .show(ui, &theme)
+                                    .on_hover_text("Stop and return to the beginning · S")
+                                    .clicked()
+                                {
+                                    action = Some(Action::Stop);
+                                }
+                            });
+                            if compact {
+                                ui.end_row();
+                            } else {
+                                ui.separator();
+                            }
+                            let mut volume = self.volume();
+                            if Button::new(if volume == 0.0 { "Unmute" } else { "Mute" })
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm)
+                                .show(ui, &theme)
+                                .on_hover_text("Mute / restore volume · M")
+                                .clicked()
+                            {
+                                action = Some(Action::Mute);
+                            }
+                            ui.spacing_mut().slider_width = if compact { 70.0 } else { 92.0 };
+                            if ui
+                                .add(
+                                    egui::Slider::new(&mut volume, 0.0..=1.0)
+                                        .show_value(false)
+                                        .text("Volume"),
+                                )
+                                .changed()
+                            {
+                                action = Some(Action::Volume(volume));
+                            }
+                            show_speed(ui, self.speed, &mut action);
+                            if narrow_controls {
+                                ui.end_row();
+                            }
+                            if Button::new("Playlist")
+                                .variant(if self.queue_open {
+                                    ButtonVariant::Soft
+                                } else {
+                                    ButtonVariant::Ghost
+                                })
+                                .size(ButtonSize::Sm)
+                                .show(ui, &theme)
+                                .clicked()
+                            {
+                                action = Some(Action::Queue(!self.queue_open));
+                            }
+                            let icon = |p: &egui::Painter, center, _, color| {
+                                draw_fullscreen_enter_icon(p, center, color);
+                            };
+                            if Button::new("Full screen")
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::IconSm)
+                                .icon(&icon)
+                                .show(ui, &theme)
+                                .on_hover_text("Full screen · F · Escape to exit")
+                                .clicked()
+                            {
+                                action = Some(Action::Fullscreen(true));
+                            }
+                            if self.video_zoom > 1.0 && ui.small_button("Fit video").clicked() {
+                                action = Some(Action::FitVideo);
+                            }
+                        });
+                        if let Some(notice) = &self.notice {
+                            ui.colored_label(ui.visuals().error_fg_color, notice);
+                        }
+                    });
+                if self.queue_open {
+                    let narrow = ui.available_width() < 540.0;
+                    let panel = if narrow {
+                        egui::Panel::bottom(("reader-media-playlist", self.path.clone()))
+                            .default_size((ui.available_height() * 0.45).min(240.0))
+                            .min_size(100.0)
+                    } else {
+                        egui::Panel::right(("reader-media-playlist", self.path.clone()))
+                            .default_size(260.0)
+                            .min_size(210.0)
+                            .max_size(380.0)
+                    };
+                    panel
+                        .resizable(true)
+                        .frame(
+                            egui::Frame::new()
+                                .fill(ui.visuals().faint_bg_color)
+                                .inner_margin(egui::Margin::same(12)),
+                        )
+                        .show(ui, |ui| {
+                            if let Some(chosen) =
+                                show_queue(ui, &self.queue, Path::new(&self.path), dark)
+                            {
+                                action = Some(chosen);
+                            }
+                        });
+                }
+                ui.horizontal(|ui| {
+                    ui.add_space(12.0);
+                    ui.add(egui::Label::new(egui::RichText::new(&filename).small()).truncate())
+                        .on_hover_text(&self.path);
+                });
+                let size = ui.available_size().max(vec2(1.0, 1.0));
+                let (stage, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
+                stage_id = Some(response.id);
+                let painter = ui.painter().with_clip_rect(stage);
+                painter.rect_filled(stage, 0.0, Color32::from_rgb(16, 20, 24));
+                match &mut self.state {
+                    State::Loading(_) => {
+                        painter.text(
+                            stage.center(),
+                            egui::Align2::CENTER_CENTER,
+                            "Opening media…",
+                            egui::FontId::proportional(16.0),
+                            Color32::WHITE,
+                        );
+                    }
+                    State::Error(error) => {
+                        let area = stage.shrink(24.0);
+                        ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
+                            ui.set_clip_rect(area.intersect(ui.clip_rect()));
+                            ui.label(
+                                egui::RichText::new(error.as_str())
+                                    .color(Color32::from_rgb(255, 190, 180)),
+                            );
+                        });
+                    }
+                    State::Ready(loaded) => {
+                        let video = loaded.info.video.as_ref().is_some_and(|v| v.decodable);
+                        if response.double_clicked() && video {
+                            action = Some(Action::Fullscreen(true));
+                        } else if response.clicked() {
+                            response.request_focus();
+                            action = Some(if playing { Action::Pause } else { Action::Play });
+                        }
+                        if video {
+                            let (pinch, pointer) =
+                                ui.input(|i| (i.zoom_delta(), i.pointer.hover_pos()));
+                            if let Some(pointer) = pointer.filter(|p| stage.contains(*p))
+                                && (pinch - 1.0).abs() > 0.001
+                            {
+                                apply_anchored_zoom(
+                                    &mut self.video_zoom,
+                                    &mut self.video_pan,
+                                    stage,
+                                    pointer,
+                                    pinch,
+                                );
+                            }
+                            if response.dragged() && self.video_zoom > 1.0 {
+                                self.video_pan += response.drag_delta();
+                            }
+                            render_video_frame(
+                                loaded,
+                                ui,
+                                stage,
+                                position,
+                                self.video_zoom,
+                                &mut self.video_pan,
+                            );
+                            if !playing {
+                                painter.circle_filled(
+                                    stage.center(),
+                                    30.0,
+                                    Color32::from_black_alpha(190),
+                                );
+                                draw_play_icon(&painter, stage.center(), false, Color32::WHITE);
+                            }
+                        } else if stage.height() > 260.0 {
+                            paint_audio_art(
+                                &painter,
+                                stage,
+                                &title,
+                                &credit,
+                                &loaded.info,
+                                stage.width() < 620.0,
+                            );
+                        } else {
+                            painter.text(
+                                stage.center(),
+                                egui::Align2::CENTER_CENTER,
+                                shorten(&title, (stage.width() / 9.0).max(1.0) as usize),
+                                egui::FontId::proportional(16.0),
+                                Color32::WHITE,
+                            );
+                        }
+                    }
+                }
+                if response.has_focus() {
+                    painter.rect_stroke(
+                        stage.shrink(2.0),
+                        0.0,
+                        Stroke::new(2.0, ui.visuals().selection.stroke.color),
+                        egui::StrokeKind::Inside,
+                    );
+                }
+            });
+        let focused = ui.ctx().memory(|m| m.focused());
+        if crate::image_view::preview_keys_allowed(ui) && (focused.is_none() || focused == stage_id)
+        {
+            let key = ui.ctx().input_mut(|input| {
+                [
+                    egui::Key::Space,
+                    egui::Key::ArrowLeft,
+                    egui::Key::ArrowRight,
+                    egui::Key::M,
+                    egui::Key::S,
+                    egui::Key::F,
+                ]
+                .into_iter()
+                .find(|key| input.consume_key(egui::Modifiers::NONE, *key))
+            });
+            action = match key {
+                Some(egui::Key::Space) => Some(if playing { Action::Pause } else { Action::Play }),
+                Some(egui::Key::ArrowLeft) => Some(Action::Seek((position - 5.0).max(0.0))),
+                Some(egui::Key::ArrowRight) => Some(Action::Seek((position + 5.0).min(duration))),
+                Some(egui::Key::M) => Some(Action::Mute),
+                Some(egui::Key::S) => Some(Action::Stop),
+                Some(egui::Key::F) => Some(Action::Fullscreen(true)),
+                _ => action,
+            };
+        }
+        if let Some(action) = action {
+            self.apply_action(action, ui.ctx());
+        }
+    }
+}

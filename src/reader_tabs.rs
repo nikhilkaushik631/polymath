@@ -583,6 +583,10 @@ impl Polymath {
             && let Some(id) = self.find_reader_tab_by_path(path)
         {
             let _ = self.select_reader_tab(id, ctx);
+            // Restoring a session is not an explicit request to start sound.
+            if let Some(media) = &mut self.media {
+                media.pause();
+            }
         }
     }
 

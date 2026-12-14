@@ -866,7 +866,7 @@ impl Polymath {
             route?
         };
         let media = if is_media {
-            Some(media_view::MediaView::open(p)?)
+            Some(media_view::MediaView::open_for_playback(p)?)
         } else {
             None
         };
@@ -937,6 +937,9 @@ impl Polymath {
             return Err(format!("File not found: {path}"));
         }
         if self.select_reader_path(path, ctx) {
+            if let Some(media) = &mut self.media {
+                media.play_audio_when_ready();
+            }
             self.recent.retain(|item| item != path);
             self.recent.insert(0, path.to_owned());
             self.recent.truncate(16);

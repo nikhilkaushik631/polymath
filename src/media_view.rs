@@ -18,6 +18,7 @@ use std::{
 };
 
 const VOICE: u64 = 1;
+mod desktop;
 
 struct Loaded {
     source: Source,
@@ -38,6 +39,7 @@ pub struct MediaView {
     state: State,
     player: Player,
     output_gain: Arc<AtomicU32>,
+    unmuted_volume: f32,
     speed: f64,
     queue: Queue,
     seek_to: f64,
@@ -54,6 +56,8 @@ pub struct MediaView {
 enum Action {
     Play,
     Pause,
+    Stop,
+    Mute,
     Seek(f64),
     Previous,
     Next,
@@ -77,6 +81,7 @@ impl MediaView {
             state,
             player: Player::new(Some(Box::new(CpalOut::with_gain(output_gain.clone())))),
             output_gain,
+            unmuted_volume: 1.0,
             speed: 1.0,
             queue,
             seek_to: 0.0,
@@ -89,6 +94,24 @@ impl MediaView {
             queue_open,
             notice: None,
         })
+    }
+
+    /// Explicit Reader opens start audio; editor previews use the silent `open`.
+    pub fn open_for_playback(path: &Path) -> Result<Self, String> {
+        let mut view = Self::open(path)?;
+        view.auto_play_when_ready = view.queue.kind == Kind::Audio;
+        Ok(view)
+    }
+
+    pub fn play_audio_when_ready(&mut self) {
+        if self.queue.kind != Kind::Audio {
+            return;
+        }
+        if matches!(self.state, State::Loading(_)) {
+            self.auto_play_when_ready = true;
+        } else if let Err(error) = self.play() {
+            self.notice = Some(error);
+        }
     }
 
     fn load_state(path: &Path) -> Result<State, String> {
@@ -135,6 +158,7 @@ impl MediaView {
             "videoZoom":self.video_zoom,
             "volume":self.volume(),
             "speed":self.speed,
+            "autoplayPending":self.auto_play_when_ready,
         });
         match &self.state {
             State::Loading(_) => {
@@ -266,7 +290,20 @@ impl MediaView {
     }
 
     pub fn pause(&mut self) {
+        self.auto_play_when_ready = false;
         self.player.pause(VOICE);
+    }
+
+    fn stop(&mut self) {
+        self.auto_play_when_ready = false;
+        self.player.stop_all();
+        self.seek_to = 0.0;
+        self.end_handled = true;
+        if let State::Ready(loaded) = &mut self.state
+            && let Some(feed) = &mut loaded.feed
+        {
+            feed.seek(0.0);
+        }
     }
 
     /// The editor uses the same local decoder without showing Reader's transport or queue.
@@ -362,8 +399,12 @@ impl MediaView {
                     });
                     loaded_now = true;
                 }
-                Ok(Err(error)) => self.state = State::Error(error),
+                Ok(Err(error)) => {
+                    self.auto_play_when_ready = false;
+                    self.state = State::Error(error);
+                }
                 Err(mpsc::TryRecvError::Disconnected) => {
+                    self.auto_play_when_ready = false;
                     self.state = State::Error("Media reader stopped unexpectedly.".into())
                 }
                 Err(mpsc::TryRecvError::Empty) => {
@@ -414,6 +455,10 @@ impl MediaView {
     pub fn show(&mut self, ui: &mut egui::Ui, dark: bool) {
         if self.fullscreen {
             self.show_fullscreen(ui);
+            return;
+        }
+        if !crate::mobile::enabled(ui.ctx()) {
+            self.show_desktop(ui, dark);
             return;
         }
         let mut action = None;
@@ -1234,6 +1279,19 @@ impl MediaView {
                 self.pause();
                 Ok(())
             }
+            Action::Stop => {
+                self.stop();
+                Ok(())
+            }
+            Action::Mute => {
+                let volume = self.volume();
+                if volume > 0.0 {
+                    self.unmuted_volume = volume;
+                    self.set_volume(0.0)
+                } else {
+                    self.set_volume(self.unmuted_volume)
+                }
+            }
             Action::Seek(seconds) => self.seek(seconds),
             Action::Previous => self.adjacent(-1),
             Action::Next => self.adjacent(1),
@@ -1733,7 +1791,7 @@ fn show_speed(ui: &mut egui::Ui, speed: f64, action: &mut Option<Action>) {
         ctx.data_mut(|data| data.insert_temp(id, open));
         return;
     }
-    egui::ComboBox::from_id_salt("reader-playback-speed")
+    let response = egui::ComboBox::from_id_salt("reader-playback-speed")
         .selected_text(format!("{speed}×"))
         .width(60.0)
         .show_ui(ui, |ui| {
@@ -1746,6 +1804,13 @@ fn show_speed(ui: &mut egui::Ui, speed: f64, action: &mut Option<Action>) {
                 }
             }
         });
+    response.response.widget_info(|| {
+        egui::WidgetInfo::labeled(
+            egui::WidgetType::ComboBox,
+            ui.is_enabled(),
+            "Playback speed",
+        )
+    });
 }
 
 fn apply_anchored_zoom(
@@ -1829,20 +1894,16 @@ fn show_queue(ui: &mut egui::Ui, queue: &Queue, current: &Path, dark: bool) -> O
         Color32::from_rgb(40, 105, 134)
     };
     let mut action = None;
-    ui.add_space(12.0);
+    ui.add_space(4.0);
     ui.label(
-        egui::RichText::new("UP NEXT")
-            .size(11.0)
+        egui::RichText::new("Playlist")
+            .size(16.0)
             .strong()
             .color(accent),
     );
     ui.add_space(5.0);
-    ui.label(
-        egui::RichText::new(&queue.folder)
-            .size(21.0)
-            .strong()
-            .color(ink),
-    );
+    ui.add(egui::Label::new(egui::RichText::new(&queue.folder).size(13.0).color(ink)).truncate())
+        .on_hover_text(&queue.folder);
     let count = queue.items.len();
     ui.label(
         egui::RichText::new(if queue.ready {
@@ -1856,8 +1917,8 @@ fn show_queue(ui: &mut egui::Ui, queue: &Queue, current: &Path, dark: bool) -> O
     ui.add_space(14.0);
     if queue.kind == Kind::Audio {
         ui.label(
-            egui::RichText::new("SORT BY")
-                .size(10.0)
+            egui::RichText::new("Sort by")
+                .size(12.0)
                 .strong()
                 .color(muted),
         );
@@ -2123,7 +2184,7 @@ fn paint_audio_art(
     painter.text(
         pos2(stage.center().x, text_top),
         egui::Align2::CENTER_TOP,
-        "LOCAL MUSIC",
+        "AUDIO",
         egui::FontId::proportional(11.0),
         Color32::from_rgb(138, 205, 222),
     );
@@ -2307,6 +2368,100 @@ mod local_media_file_tests {
     impl Drop for TestDirectory {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn silent_wav(path: &Path) {
+        let mut file = File::create(path).unwrap();
+        file.write_all(b"RIFF").unwrap();
+        file.write_all(&2036_u32.to_le_bytes()).unwrap();
+        file.write_all(b"WAVEfmt ").unwrap();
+        file.write_all(&16_u32.to_le_bytes()).unwrap();
+        file.write_all(&1_u16.to_le_bytes()).unwrap();
+        file.write_all(&1_u16.to_le_bytes()).unwrap();
+        file.write_all(&8000_u32.to_le_bytes()).unwrap();
+        file.write_all(&16000_u32.to_le_bytes()).unwrap();
+        file.write_all(&2_u16.to_le_bytes()).unwrap();
+        file.write_all(&16_u16.to_le_bytes()).unwrap();
+        file.write_all(b"data").unwrap();
+        file.write_all(&2000_u32.to_le_bytes()).unwrap();
+        file.write_all(&[0_u8; 2000]).unwrap();
+    }
+
+    #[test]
+    fn pausing_an_explicit_audio_open_cancels_pending_playback_after_probe() {
+        let temp = TestDirectory::new();
+        let path = temp.0.join("silence.wav");
+        silent_wav(&path);
+        let mut view = MediaView::open_for_playback(&path).unwrap();
+        assert!(view.auto_play_when_ready);
+        view.pause();
+        let ctx = egui::Context::default();
+        for _ in 0..100 {
+            view.tick(&ctx);
+            if !matches!(view.state, State::Loading(_)) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(view.preview_ready());
+        assert!(view.player.status(VOICE).is_none());
+        assert!(!view.auto_play_when_ready);
+    }
+
+    #[test]
+    fn desktop_media_controls_fit_short_and_narrow_windows_and_restore_muted_volume() {
+        use egui_kittest::{
+            Harness,
+            kittest::{NodeT, Queryable},
+        };
+        let temp = TestDirectory::new();
+        let path = temp.0.join("silence.wav");
+        silent_wav(&path);
+        for size in [vec2(360.0, 320.0), vec2(800.0, 500.0), vec2(1200.0, 760.0)] {
+            for dark in [false, true] {
+                let mut view = MediaView::open(&path).unwrap();
+                view.set_volume(0.37).unwrap();
+                let mut harness = Harness::builder().with_size(size).build_ui(|ui| {
+                    ui.ctx().set_visuals(if dark {
+                        egui::Visuals::dark()
+                    } else {
+                        egui::Visuals::light()
+                    });
+                    view.show_desktop(ui, dark);
+                });
+                harness.run_steps(3);
+                for label in [
+                    "Play",
+                    "Stop",
+                    "Mute",
+                    "Volume",
+                    "Playlist",
+                    "Full screen",
+                    "Position",
+                ] {
+                    let rect = harness.get_by_label(label).rect();
+                    assert!(
+                        harness.ctx.content_rect().contains_rect(rect),
+                        "{label} must fit {size:?}: {rect:?}"
+                    );
+                }
+                harness.get_by_label("Mute").click();
+                harness.run_steps(2);
+                harness.get_by_label("Unmute").click();
+                harness.run_steps(2);
+                harness.get_by_label("Playlist").click();
+                harness.run_steps(3);
+                assert!(
+                    harness
+                        .ctx
+                        .content_rect()
+                        .contains_rect(harness.get_by_label("Position").rect())
+                );
+                drop(harness);
+                assert!((view.volume() - 0.37).abs() < 0.001);
+                assert!(view.queue_open);
+            }
         }
     }
 

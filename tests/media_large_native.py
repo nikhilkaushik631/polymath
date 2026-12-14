@@ -122,7 +122,9 @@ def main():
         for path, expected_duration in cases:
             for method in ('app.open', 'app.preview'):
                 candidate.call(method, {'path': str(path)})
-                state = wait(lambda value: value['state'] == 'ready' and value['queue']['ready'], 'Open without autoplay')
+                opening_state = 'playing' if path.suffix == '.wav' else 'ready'
+                state = wait(lambda value: value['state'] == opening_state and value['queue']['ready'],
+                             'Audio opens playing; video waits for Play')
                 duration = state['duration']
                 require(duration > 0, 'Positive duration')
                 if expected_duration is not None:

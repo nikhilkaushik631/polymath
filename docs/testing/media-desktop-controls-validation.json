@@ -1,0 +1,31 @@
+{
+  "status": "installed; source regressions and subsequent final-binary native checks passed",
+  "date": "2026-12-15",
+  "command": "CARGO_BUILD_JOBS=1 cargo test --locked --offline --lib media_view::local_media_file_tests -- --test-threads=1",
+  "tests_passed": 4,
+  "coverage": [
+    "Desktop controls stay within 360x320, 800x500 and 1200x760 viewports in light and dark themes",
+    "Mute restores previous volume and playlist toggle preserves timeline visibility",
+    "Pausing a loading explicit audio open cancels queued autoplay",
+    "Existing sparse WAV above 512 MiB opens file-backed without autoplay",
+    "Missing paths, directories and empty files rejected"
+  ],
+  "quick_check": "Blocked before cargo check by pre-existing formatting differences in sibling framework/craft-libs-legacy/vendor/hayro-jbig2; unrelated files preserved",
+  "installed_app_changed": true,
+  "dmg_changed": false,
+  "native_test_script_run": true,
+  "files": {
+    "src/media_view.rs": "1b30eecb79df397079d992b0ad8e781bf0644162938a609a9af188358a1f3cc1",
+    "src/media_view/desktop.rs": "2cbf31a9fa0f195d06e2354e63a5d2468fa56ba8ae296bee914e9131b4681022",
+    "src/main.rs": "4630b06b46ba5b9ede0b97934de6e7f2289528884d5c325e78001f9e851947c6",
+    "src/reader_tabs.rs": "ce3065bda97efa3736e186c52b2d5d15007449b2c1a70b6016f059a0f67d51e4",
+    "tests/media_large_native.py": "597bf138c9268a8b56826128bf072a67f1b41a1e2955feaebd3fb26f953ac0a9"
+  },
+  "test_binary": {
+    "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath_app-ef9859f4579282b3",
+    "sha256": "925300e4cc6fa889d4d353f8fbcd7b81c43fc4c5ca5fc12cfd87eb48b7ccab85",
+    "removed_after_tests": true,
+    "bytes": 1131363520
+  },
+  "delivery_receipt": "../validation/macos-0.9.8.json"
+}
