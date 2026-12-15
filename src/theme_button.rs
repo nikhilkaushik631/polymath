@@ -14,7 +14,7 @@ pub fn icon(
     let size = if crate::mobile::enabled(ui.ctx()) {
         48.0
     } else {
-        34.0
+        30.0
     };
     let (rect, response) = ui.allocate_exact_size(vec2(size, size), Sense::click());
     response.widget_info(|| {
@@ -51,7 +51,17 @@ pub fn icon(
     } else {
         chrome.ink
     };
-    crate::icons::paint(ui, rect, name, 18.0, ink);
+    crate::icons::paint(
+        ui,
+        rect,
+        name,
+        if crate::mobile::enabled(ui.ctx()) {
+            18.0
+        } else {
+            16.0
+        },
+        ink,
+    );
     response
         .on_hover_cursor(if enabled {
             egui::CursorIcon::PointingHand

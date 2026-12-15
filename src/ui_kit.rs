@@ -60,6 +60,50 @@ pub(crate) fn command_shortcut(ctx: &egui::Context, key: egui::Key) -> String {
     ctx.format_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, key))
 }
 
+/// Toolbar actions use one compact height, independent of an editor's widget sizing.
+pub(crate) fn toolbar_action(
+    ui: &mut egui::Ui,
+    label: &str,
+    icon: &str,
+    dark: bool,
+    primary: bool,
+) -> egui::Response {
+    let colors = chrome(dark);
+    let accent = Workspace::Reader.accent(dark);
+    let ink = if primary {
+        if dark { colors.canvas } else { Color32::WHITE }
+    } else {
+        colors.ink
+    };
+    ui.scope(|ui| {
+        ui.spacing_mut().button_padding = egui::vec2(10.0, 4.0);
+        ui.spacing_mut().interact_size.y = 30.0;
+        ui.add(
+            egui::Button::image_and_text(
+                crate::icons::image(icon, 14.0, ink),
+                egui::RichText::new(label).size(12.0).color(ink),
+            )
+            .min_size(egui::vec2(0.0, 30.0))
+            .corner_radius(6)
+            .fill(if primary { accent } else { colors.surface })
+            .stroke(egui::Stroke::new(
+                1.0,
+                if primary { accent } else { colors.line },
+            )),
+        )
+    })
+    .inner
+}
+
+pub(crate) fn toolbar_separator(ui: &mut egui::Ui, dark: bool) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 20.0), egui::Sense::hover());
+    ui.painter().vline(
+        rect.center().x,
+        rect.y_range(),
+        egui::Stroke::new(1.0, chrome(dark).line),
+    );
+}
+
 /// Neutral chrome shared by the host bar, Home, and read-only viewers.
 /// Document canvases keep their own colors; workspace accents identify actions.
 #[derive(Clone, Copy)]
@@ -376,17 +420,18 @@ impl FileTab<'_> {
             })
             .inner_margin(egui::Margin::symmetric(6, 2))
             .show(ui, |ui| {
+                if !mobile {
+                    ui.spacing_mut().button_padding = egui::vec2(6.0, 4.0);
+                    ui.spacing_mut().interact_size.y = height;
+                }
                 ui.horizontal_centered(|ui| {
                     ui.spacing_mut().item_spacing.x = 2.0;
                     let title = compact_file_title(self.title);
-                    let mut label = egui::RichText::new(title).size(13.0).color(if self.active {
+                    let label = egui::RichText::new(title).size(12.5).color(if self.active {
                         colors.ink
                     } else {
                         colors.muted
                     });
-                    if self.active {
-                        label = label.strong();
-                    }
                     let button = ui.add_sized(
                         egui::vec2(width, height),
                         egui::Button::image_and_text(self.icon, label)

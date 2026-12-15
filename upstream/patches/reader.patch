@@ -2534,10 +2534,10 @@ index 49c6d4e2941a98fa0d31b82a645f228c4a52c657..96a387b8cd8a6b90f914684a9e302d90
  }
  
 diff --git a/crates/ui-egui/src/chrome/view_rail.rs b/crates/ui-egui/src/chrome/view_rail.rs
-index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..68fdae8a131530b2f77faac7bd9856fed70ae7c4 100644
+index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..475e8eb589743031f30b9b0a34c894e766ca2abf 100644
 --- a/crates/ui-egui/src/chrome/view_rail.rs
 +++ b/crates/ui-egui/src/chrome/view_rail.rs
-@@ -17,6 +17,20 @@ use crate::PdfCraftApp;
+@@ -17,6 +17,38 @@ use crate::PdfCraftApp;
  
  /// Shows the rail's view cluster; nothing without an active document or a current page to view.
  pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
@@ -2546,10 +2546,28 @@ index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..68fdae8a131530b2f77faac7bd9856fe
 +
 +/// The combined app keeps navigation below the document, away from panel selectors.
 +pub(crate) fn footer(app: &mut PdfCraftApp, ui: &mut Ui) {
-+    egui::Frame::new().inner_margin(egui::Margin::symmetric(10, 4)).show(ui, |ui| {
-+        ui.horizontal_wrapped(|ui| {
-+            ui.spacing_mut().item_spacing = egui::vec2(5.0, 4.0);
-+            controls(app, ui, true);
++    egui::Frame::new().inner_margin(egui::Margin::symmetric(12, 6)).show(ui, |ui| {
++        if ui.available_width() < 480.0 {
++            ui.horizontal_wrapped(|ui| {
++                ui.spacing_mut().item_spacing = egui::vec2(8.0, 4.0);
++                controls(app, ui, true);
++            });
++            return;
++        }
++        let id = ui.id().with("navigation-width");
++        let width = ui.ctx().data(|data| data.get_temp::<f32>(id)).unwrap_or(440.0);
++        ui.horizontal(|ui| {
++            ui.add_space(((ui.available_width() - width) / 2.0).max(0.0));
++            ui.scope(|ui| {
++                ui.spacing_mut().item_spacing = egui::vec2(8.0, 4.0);
++                let start = ui.next_widget_position().x;
++                controls(app, ui, true);
++                let measured = ui.next_widget_position().x - start - 8.0;
++                if (measured - width).abs() > 1.0 {
++                    ui.ctx().data_mut(|data| data.insert_temp(id, measured));
++                    ui.ctx().request_repaint();
++                }
++            });
 +        });
 +    });
 +}
@@ -2558,20 +2576,20 @@ index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..68fdae8a131530b2f77faac7bd9856fe
      let Some((index, id)) = app.active_ids() else { return };
      let Some(doc) = app.session.get(id) else { return };
      let page_count = doc.info.pages.len();
-@@ -30,8 +44,11 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+@@ -30,8 +62,11 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
  
      let field_size = {
          let env = Env::of(ui);
 -        egui::vec2(env.tokens.size.rail.button, env.tokens.size.control.md)
-+        egui::vec2(if horizontal { 54.0 } else { env.tokens.size.rail.button }, env.tokens.size.control.md)
++        egui::vec2(if horizontal { 44.0 } else { env.tokens.size.rail.button }, env.tokens.size.control.md)
      };
 +    if horizontal {
-+        IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
++        IconButton::command(IconId::new("chevron_left"), "view.previous_page").show(ui);
 +    }
      // Taken once, in the pass that shows the field, also while the field is not focused.
      let reselect = std::mem::take(&mut view.page_input_reselect);
      let input_id = view.page_input_id();
-@@ -64,15 +81,24 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+@@ -64,15 +99,24 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
      // Out of range (an empty document) reads "Page 0 of 0", never past the end.
      let shown = if current < page_count { current + 1 } else { page_count };
      let of = crate::i18n::fmt(crate::i18n::t("Page {p} of {n}"), &[("p", &shown.to_string()), ("n", &page_count.to_string())]);
@@ -2586,8 +2604,8 @@ index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..68fdae8a131530b2f77faac7bd9856fe
 -    IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
 -    IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
 +    if horizontal {
-+        IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
-+        ui.separator();
++        IconButton::command(IconId::new("chevron_right"), "view.next_page").show(ui);
++        ui.add_space(8.0);
 +        IconButton::command(IconId::new("zoom_out"), "view.zoom.out").show(ui);
 +    } else {
 +        IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
@@ -2598,11 +2616,11 @@ index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..68fdae8a131530b2f77faac7bd9856fe
  
      // The percent suffix and three digits need the rail's full width, not an icon button's width.
 -    let zoom_size = egui::vec2(ui.available_width(), field_size.y);
-+    let zoom_size = egui::vec2(if horizontal { 96.0 } else { ui.available_width() }, field_size.y);
++    let zoom_size = egui::vec2(if horizontal { 82.0 } else { ui.available_width() }, field_size.y);
      let (zoom_rect, _) = ui.allocate_exact_size(zoom_size, egui::Sense::hover());
      let field = ZoomField::new("Zoom", view.canvas_view(), page_size).scale(ZoomScale::Points).show_at(ui, zoom_rect);
      if let Some(edited) = field.view.committed() {
-@@ -80,15 +106,23 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+@@ -80,15 +124,23 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
      }
  
      IconButton::command(IconId::new("zoom_in"), "view.zoom.in").show(ui);
@@ -2628,7 +2646,7 @@ index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..68fdae8a131530b2f77faac7bd9856fe
              "view.layout.single",
              "view.layout.two_up",
              "view.continuous",
-@@ -106,7 +140,9 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+@@ -106,7 +158,9 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
          }
      });
  

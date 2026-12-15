@@ -1223,7 +1223,7 @@ impl Polymath {
         let action_size = if crate::mobile::enabled(ui.ctx()) {
             48.0
         } else {
-            34.0
+            30.0
         };
         let file_actions_width = if file_path.is_some() {
             action_size + 8.0
@@ -1241,7 +1241,7 @@ impl Polymath {
                 + 38.0;
             content_width.min((ui.available_width() - 420.0 - file_actions_width).max(200.0))
         } else {
-            ui.available_width() - 60.0 - file_actions_width
+            ui.available_width() - 86.0 - file_actions_width
         };
         let mut selected = None;
         let mut closed = None;
@@ -1251,12 +1251,12 @@ impl Polymath {
             .exact_size(if crate::mobile::enabled(ui.ctx()) {
                 58.0
             } else {
-                38.0
+                40.0
             })
             .frame(
                 egui::Frame::NONE
                     .fill(chrome.canvas)
-                    .inner_margin(egui::Margin::symmetric(8, 2)),
+                    .inner_margin(egui::Margin::symmetric(12, 4)),
             )
             .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
@@ -1265,6 +1265,9 @@ impl Polymath {
                         vec2(tab_strip_width.min(ui.available_width()), 32.0),
                         Layout::left_to_right(Align::Center),
                         |ui| {
+                            if !integrated_source {
+                                ui.set_min_width(tab_strip_width.min(ui.available_width()));
+                            }
                             let items: Vec<_> = tabs
                                 .iter()
                                 .map(|tab| {
@@ -1320,6 +1323,7 @@ impl Polymath {
                             open_requested = response.open;
                         },
                     );
+                    crate::ui_kit::toolbar_separator(ui, dark);
                     if let Some(path) = file_path.as_ref() {
                         let favorite = self.reading_memory.is_favorite(path);
                         if crate::theme_button::icon(
@@ -1343,7 +1347,7 @@ impl Polymath {
                             let response = ui.add(
                                 egui::Button::image(
                                     egui::Image::new(Workspace::Compress.icon())
-                                        .fit_to_exact_size(vec2(18.0, 18.0))
+                                        .fit_to_exact_size(vec2(16.0, 16.0))
                                         .tint(chrome.muted),
                                 )
                                 .frame(false)

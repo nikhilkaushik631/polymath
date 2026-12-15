@@ -98,6 +98,12 @@ def main():
         dark_shot = out / 'slide-dark.png'
         candidate.call('ui.screenshot', {'path': str(dark_shot)})
         report['captures'].append(str(dark_shot))
+        # Check the same chrome at the Mac's supported narrow window size.
+        subprocess.run(['osascript', '-e', f'tell application "System Events" to tell (first application process whose unix id is {proc.pid}) to set size of window 1 to {{980, 700}}'], check=True, timeout=5)
+        time.sleep(.5)
+        compact_shot = out / 'slide-compact-dark.png'
+        candidate.call('ui.screenshot', {'path': str(compact_shot)})
+        report['captures'].append(str(compact_shot))
         # Measure the visible foreground app, not a window paused by occlusion.
         subprocess.run(['osascript', '-e', f'tell application "System Events" to tell (first application process whose unix id is {proc.pid}) to set frontmost to true'], check=True, timeout=5)
         time.sleep(2)

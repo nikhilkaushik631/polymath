@@ -36,7 +36,7 @@ EPUB prose fills the reading pane with small, fixed margins and generous line sp
 
 Presentation previews in Reader use one fitted, centered slide in fullscreen. Hide annotation tools and the continuous page stack; retain small margins and the document's aspect ratio. Keyboard and wheel navigation change slides, and Escape restores the reading layout and zoom. This is separate from the Slides editor's Present action.
 
-Each editor owns its document canvas and task-specific tools. The host bar, navigation, sidebars, tab strips, dialogs, and controls follow one palette: light canvas 250, white raised surface, ink 25, muted ink 102, border 218; dark canvas 22, raised surface 35, ink 240, muted ink 172, border 62. Use the active workspace's existing accent for selection, focus, and primary actions. Keep icon actions at 34 points with an 8-point radius and a visible keyboard focus ring. Toolbars group navigation on the leading side and context actions on the trailing side; move or compact actions before labels clip. Auxiliary sidebars start closed and expose compact directional chevrons with clear hover names. This includes Reader panels, media queue, source outline, Slides thumbnails and Notes, and Images edit tools. All desktop workspaces use the shared 40-point header. Reader, Writer, Sheets, Slides and Images use one 38-point file strip with shared icon/title/close grouping, a neutral active surface with an accent underline and bold title, unsaved indicators, filename-extension-preserving truncation and keyboard focus. Overflow exposes previous/next scroll controls; keep Open file and the counted Open files menu outside the scroll region so every file remains discoverable. Reveal the active file after switching without forcing the strip back while scrolling. Keep presentation actions together, with Present primary and Edit secondary; place Favorites and Compress beside the file tabs. Omit the wordmark at narrow desktop widths, retaining the app icon and named actions. The Settings content column stays bounded so opening it never covers the whole document window. Preserve the 125% interface zoom and the narrow sidebar defaults.
+Each editor owns its document canvas and task-specific tools. The host bar, navigation, sidebars, tab strips, dialogs, and controls follow one palette: light canvas 250, white raised surface, ink 25, muted ink 102, border 218; dark canvas 22, raised surface 35, ink 240, muted ink 172, border 62. Use the active workspace's existing accent for selection, focus, and primary actions. Keep desktop shell icon actions at 30 points with an 8-point radius and a visible keyboard focus ring. Toolbars group navigation on the leading side and context actions on the trailing side; move or compact actions before labels clip. Auxiliary sidebars start closed and expose compact directional chevrons with clear hover names. This includes Reader panels, media queue, source outline, Slides thumbnails and Notes, and Images edit tools. All desktop workspaces use the shared 44-point header. Reader, Writer, Sheets, Slides and Images use a shared file strip (38 points in editors, 40 in Reader) with shared icon/title/close grouping, a neutral active surface with an accent underline and regular-weight title, unsaved indicators, filename-extension-preserving truncation and keyboard focus. Overflow exposes previous/next scroll controls; keep Open file and the counted Open files menu outside the scroll region so every file remains discoverable. Reveal the active file after switching without forcing the strip back while scrolling. Keep presentation actions together, with Present primary and Edit secondary; anchor Favorites, Compress and Split at the trailing end of the file row. Omit the wordmark at narrow desktop widths, retaining the app icon and named actions. The Settings content column stays bounded so opening it never covers the whole document window. Preserve the 125% interface zoom and the narrow sidebar defaults.
 
 Settings uses a stable, centered modal bounded to the viewport, a 180-point navigation rail and independently scrolling content. Below 640 points, replace the rail with a category dropdown. Use theme previews, a visible Done action, native keyboard focus and modal input isolation. Keep common reading controls before the collapsed custom-voice form. App-owned notices, external-link prompts, and unsaved-work confirmation use one neutral modal surface, a clear title, readable detail, and actions aligned at the trailing edge; destructive actions have a distinct color and explicit consequence. Keep implementation details out of the Ask Polymath panel: show local processing status in plain language. Empty utility pages keep one clear primary file action instead of repeating it inside the empty state.
 
@@ -431,14 +431,18 @@ Keep Reader playback familiar: a full-width timeline and compact transport ancho
 
 ## Compact document and playback chrome
 
-The desktop header is 40 points high. Keep the wordmark quiet, Home as a named
-icon action, and the active workspace as plain icon/text rather than another
-large selected tab. Use the current workspace accent for the primary action.
+The desktop header is 44 points high with a 30-point control baseline and
+12-point outer margins. The app icon and wordmark form the Home action; a short
+vertical divider separates the workspace icon and label. Do not repeat a Home
+icon, slash breadcrumb or selected workspace pill. Document actions use compact
+icon/label buttons, followed by a short divider and the shared utility icons.
+Use the Reader accent for Present and media Play; retain visible keyboard focus.
 File tabs have a neutral selected surface and one thin underline, without
 stacked pill borders. Place Open immediately after the tabs when they fit; keep
-overflow controls available when they do not.
+overflow controls available when they do not. Reserve the trailing end of the
+Reader file row for Favorites, Compress and Split, separated from the tabs.
 
-Reader navigation belongs in a horizontal footer: page field and total, previous
+Reader navigation forms one centered group in the horizontal footer: page field and total, previous
 and next page, zoom, fit, and a page-display menu for less frequent view actions.
 The document sidebar contains panel selectors only. Use thin canvas scrollbars.
 The media timeline sits above three aligned groups: volume on the left, the

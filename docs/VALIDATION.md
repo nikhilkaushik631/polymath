@@ -1,5 +1,31 @@
 # Local validation
 
+## Local Mac toolbar alignment — 0.10.1/build 79, 2026-12-15
+
+The header uses a single Home action on the app icon/wordmark, a separated workspace
+label, compact Edit/Present buttons and consistently sized utility icons. Reader
+file tools stay aligned at the right end of the tab row. Page navigation and zoom
+form one centered footer group, with left/right page arrows and wrapping in narrow
+panes. File-tab padding is independent of the embedded editor's widget sizing.
+
+Media playback remains centered. Secondary controls use compact labeled icons;
+the timeline and volume use circular handles. Explicit text sizing, bottom padding
+and contrasting Play icons keep both themes readable at 125% scale.
+
+Final signed-app media and office-preview native checks passed, with reviewed
+light/dark, wide and compact captures. Autoplay, seek, track changes, decoded video
+and fullscreen return passed; the 21-slide preview measured 0% foreground idle CPU.
+Five focused Rust regressions passed before the final visual padding/contrast pass;
+the final binary was covered by the native checks. Installed at
+`/Applications/Polymath.app`, with one Dock entry and no TCP listener. Superseded
+app and temporary executables were removed; dependency caches were preserved.
+
+Quick/release gates still stop on existing vendored hayro-jbig2 formatting. The
+locked offline development build, changed-file formatting, deep strict signature
+and 13 upstream snapshot checks passed. Physical media keys, audible output and
+the full security audit were not repeated. DMG, Android, Windows and GPUI packages
+are unchanged. [Local-app receipt](validation/macos-0.10.1.json).
+
 ## Local Mac chrome update — 0.10.0/build 78, 2026-12-15
 
 The shared header is 40 points high with a compact Home action and workspace label.

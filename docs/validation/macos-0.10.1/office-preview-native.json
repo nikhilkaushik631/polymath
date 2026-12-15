@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "binarySha256": "c00b76f1821517110c8ae1488da48c02cb72dab61447e7efb268c6bfa1aa41cd",
+  "sourceSha256": "9d3f0c7199bbdff5e1d6d75b6f9dabf6cc6664a0d8ae6a2ad6ef35702105633b",
+  "checks": [
+    "Nonblocking open",
+    "Single deduplicated preview",
+    "Responsive event loop",
+    "Focus preserved",
+    "All slides opened",
+    "Idle CPU below 10%",
+    "Invalid deck releases the worker",
+    "Original source unchanged"
+  ],
+  "captures": [
+    "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/office-preview-native/run-l6g8oddu/slide.png",
+    "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/office-preview-native/run-l6g8oddu/slide-dark.png",
+    "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/office-preview-native/run-l6g8oddu/slide-compact-dark.png"
+  ],
+  "openAcknowledgedSeconds": 0.137,
+  "conversionSeconds": 10.468,
+  "slowestInspectSeconds": 0.249,
+  "firstSlideReadySeconds": 11.869,
+  "idlePerformanceSamples": [
+    {
+      "frames": 1241,
+      "passes": 1245,
+      "repaintCauses": [
+        "src/control.rs:105 "
+      ]
+    },
+    {
+      "frames": 1244,
+      "passes": 1248,
+      "repaintCauses": [
+        "src/control.rs:105 "
+      ]
+    }
+  ],
+  "idleCpuSamplesPercent": [
+    0.0,
+    0.0
+  ],
+  "idleCpuPercent": 0.0,
+  "idleReachedSeconds": 27.891
+}

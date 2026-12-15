@@ -1,0 +1,57 @@
+{
+  "installedPid": 64519,
+  "binarySha256": "c00b76f1821517110c8ae1488da48c02cb72dab61447e7efb268c6bfa1aa41cd",
+  "deepStrictSignature": true,
+  "normalLaunchDockIcons": 1,
+  "normalLaunchTcpListeners": 0,
+  "backgroundHelpers": 2,
+  "cleanup": {
+    "removed": [
+      "/Applications/.Polymath-before-0.10.1.app",
+      "../../reader/target/debug/polymath",
+      "../../reader/target/debug/deps/polymath-741213a18ff03174"
+    ],
+    "freeBytesBefore": 6590197760,
+    "freeBytesAfter": 8483434496,
+    "reclaimedBytes": 1893236736
+  },
+  "date": "2026-12-15",
+  "version": "0.10.1",
+  "build": 79,
+  "status": "installed-and-launched",
+  "installedPath": "/Applications/Polymath.app",
+  "buildProfile": "locked offline dev; optimized raster dependencies; stripped and locally signed",
+  "dmgUpdated": false,
+  "dmgVersion": "0.9.7/build75",
+  "tests": {
+    "finalMediaNative": "macos-0.10.1/media-player-native.json",
+    "finalOfficeNative": "macos-0.10.1/office-preview-native.json",
+    "focusedRustRegressions": "5 passed before final visual padding and contrast adjustment",
+    "foregroundIdleCpuSamplesPercent": [
+      0.0,
+      0.0
+    ],
+    "changedFileFormatting": "passed",
+    "workspaceQuickAndRelease": "blocked by pre-existing vendored hayro-jbig2 formatting",
+    "lockedOfflineBuild": "passed",
+    "upstreamSnapshotVerification": "13 repositories passed"
+  },
+  "limitations": [
+    "Development-profile delivery, not full optimized release.",
+    "Physical media keys and audible output were not assessed.",
+    "Full security audit was not performed.",
+    "CPU measurements cover one local 21-slide presentation."
+  ],
+  "sourceFilesSha256": {
+    "Cargo.toml": "08683a595fe27dec3fe9af741e3e0391e159f39c7ae540db6060c4bf8b20ccb9",
+    "Cargo.lock": "31891ef11237b79aa1895cbc7df073baea51e5066adb2420f86eb9b4e50254fd",
+    "packaging/plist.py": "1b4f8848e257d89b342c1a2d08643660a482676ad92797b174ff9b01ee8b7f86",
+    "src/home.rs": "4306c15609766948e606484138e7056e29138329e1ab586c2b2c13360bd20a52",
+    "src/ui_kit.rs": "537150765fcded2c5854021184fee18de3df5119d79ded627d594eae9e4fb279",
+    "src/theme_button.rs": "e18b1c6b4d9ea924c85409426fdbd7c309c9126b0df704b74af3a6f16d2c7ea5",
+    "src/reader_tabs.rs": "c7eb0b4a15959cdd5222c5fce1e62b9e09ce73697ee831ef9f3fe0c695d19041",
+    "src/media_view.rs": "c60d381cc64fe3750aebf4eb916460d4d6f57427b0bc9c96e13e23a4b755bda0",
+    "src/media_view/desktop.rs": "4b609b3ea148550a6862fd130b7956e338f7c773f25eedec911f636dad7edd44",
+    "upstream/patches/reader.patch": "54fdfc9fa6455bb00734248b4bdc7d0053d59fa15bde9aa24bc1118941f8e202"
+  }
+}

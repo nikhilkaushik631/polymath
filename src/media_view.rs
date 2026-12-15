@@ -1453,7 +1453,6 @@ fn show_transport(
         .variant(ButtonVariant::Solid)
         .size(ButtonSize::IconLg)
         .radius(ButtonRadius::Full)
-        .accent_color(Color32::from_rgb(235, 101, 72))
         .icon(&play_icon)
         .show(ui, theme)
         .on_hover_text(if playing {

@@ -3,9 +3,9 @@
   "repositories": 13,
   "changed_entries": 582,
   "overlay_files": 142,
-  "patch_bytes": 1133680,
+  "patch_bytes": 1134526,
   "overlay_bytes": 1361226,
-  "manifest_sha256": "de1cb993a98cbcfdaf87a0c2c49f5e6d5f333364a07e8c30c488712dd5d65ed3",
+  "manifest_sha256": "cf49c7bb5bb88f86b302aeb8d3ab36a18d4415c1b8568d530093ad51717b275d",
   "offline_patch_verification": "passed",
   "source_hash_verification": "passed",
   "credential_signature_scan": "no matches in exported changed source; not a security audit"

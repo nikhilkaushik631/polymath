@@ -24,11 +24,11 @@ impl Polymath {
         let chrome = crate::ui_kit::chrome(self.dark);
         let compact_header = ui.available_width() < 840.0;
         egui::Panel::top("polymath-workspaces")
-            .exact_size(40.0)
+            .exact_size(44.0)
             .frame(
                 egui::Frame::new()
                     .fill(chrome.surface)
-                    .inner_margin(egui::Margin::symmetric(12, 3)),
+                    .inner_margin(egui::Margin::symmetric(12, 6)),
             )
             .show(ui, |ui| {
                 for font in ui.style_mut().text_styles.values_mut() {
@@ -39,7 +39,7 @@ impl Polymath {
                 ui.visuals_mut().selection.bg_fill =
                     Color32::from_gray(if self.dark { 64 } else { 220 });
                 ui.visuals_mut().selection.stroke = Stroke::new(1.0, text);
-                ui.style_mut().spacing.button_padding = vec2(10.0, 6.0);
+                ui.style_mut().spacing.button_padding = vec2(8.0, 4.0);
                 ui.style_mut()
                     .text_styles
                     .insert(egui::TextStyle::Button, egui::FontId::proportional(13.5));
@@ -50,61 +50,45 @@ impl Polymath {
                     .text_styles
                     .insert(egui::TextStyle::Small, egui::FontId::proportional(11.0));
                 ui.horizontal_centered(|ui| {
-                    ui.spacing_mut().item_spacing.x = 5.0;
-                    ui.add_space(2.0);
-                    ui.add(
+                    ui.spacing_mut().item_spacing.x = 4.0;
+                    let brand_image =
                         egui::Image::new(egui::include_image!("../assets/icons/polymath.svg"))
-                            .fit_to_exact_size(vec2(22.0, 22.0)),
-                    );
-                    if !compact_header {
-                        ui.label(RichText::new("Polymath").size(14.0).strong());
+                            .fit_to_exact_size(vec2(22.0, 22.0));
+                    let brand = if compact_header {
+                        egui::Button::image(brand_image.alt_text("Home"))
+                    } else {
+                        egui::Button::image_and_text(
+                            brand_image,
+                            RichText::new("Polymath").size(13.0).strong(),
+                        )
+                    };
+                    let brand_response = ui.add(brand.frame(false).min_size(vec2(30.0, 30.0)));
+                    brand_response.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Home")
+                    });
+                    if brand_response
+                        .on_hover_text(format!(
+                            "Home · {}",
+                            command_shortcut(ui.ctx(), egui::Key::Num0)
+                        ))
+                        .clicked()
+                    {
+                        self.next = Some(Workspace::Home);
                     }
-                    ui.add_space(12.0);
-                    if self.active != Workspace::Home {
-                        let image = egui::Image::new(Workspace::Home.icon())
-                            .fit_to_exact_size(vec2(16.0, 16.0))
-                            .tint(ui.visuals().text_color());
-                        if ui
-                            .add(
-                                egui::Button::image(image.alt_text("Home"))
-                                    .min_size(vec2(32.0, 32.0))
-                                    .fill(Color32::TRANSPARENT)
-                                    .stroke(Stroke::NONE)
-                                    .corner_radius(8)
-                                    .min_size(vec2(32.0, 32.0)),
-                            )
-                            .on_hover_text(format!(
-                                "Return to your workspace · {}",
-                                command_shortcut(ui.ctx(), egui::Key::Num0)
-                            ))
-                            .clicked()
-                        {
-                            self.next = Some(Workspace::Home);
-                        }
-                        ui.label(RichText::new("/").color(chrome.muted));
-                    }
-                    let accent = self.active.accent(self.dark);
-                    ui.scope_builder(
-                        egui::UiBuilder::new()
-                            .layout(egui::Layout::left_to_right(egui::Align::Center)),
-                        |ui| {
-                            ui.spacing_mut().item_spacing.x = 7.0;
-                            ui.add(
-                                egui::Image::new(self.active.icon())
-                                    .fit_to_exact_size(vec2(15.0, 15.0))
-                                    .tint(accent),
-                            );
-                            ui.label(
-                                RichText::new(self.active.label())
-                                    .size(13.0)
-                                    .strong()
-                                    .color(chrome.ink),
-                            );
-                            if self.dirty(self.active) {
-                                ui.label(RichText::new("•").color(accent));
-                            }
-                        },
+                    crate::ui_kit::toolbar_separator(ui, self.dark);
+                    ui.add(
+                        egui::Image::new(self.active.icon())
+                            .fit_to_exact_size(vec2(14.0, 14.0))
+                            .tint(self.active.accent(self.dark)),
                     );
+                    ui.label(
+                        RichText::new(self.active.label())
+                            .size(12.0)
+                            .color(chrome.ink),
+                    );
+                    if self.dirty(self.active) {
+                        ui.label(RichText::new("•").color(self.active.accent(self.dark)));
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let ctx = ui.ctx().clone();
                         if crate::theme_button::icon(
@@ -214,9 +198,7 @@ impl Polymath {
                         }
                         if self.active == Workspace::Reader {
                             if self.editable_reader_path().is_some() || self.media.is_some() {
-                                ui.add_space(4.0);
-                                ui.separator();
-                                ui.add_space(4.0);
+                                crate::ui_kit::toolbar_separator(ui, self.dark);
                             }
                             if let Some(path) = self
                                 .media
@@ -229,12 +211,15 @@ impl Polymath {
                                 })
                                 .map(|media| media.path.clone())
                             {
-                                if egui_shadcn::Button::new("Edit video")
-                                    .variant(egui_shadcn::ButtonVariant::Solid)
-                                    .size(egui_shadcn::ButtonSize::Sm)
-                                    .show(ui, &crate::ui_kit::theme(self.dark, Workspace::Video))
-                                    .on_hover_text("Add this video to the editing timeline")
-                                    .clicked()
+                                if crate::ui_kit::toolbar_action(
+                                    ui,
+                                    "Edit video",
+                                    "pencil",
+                                    self.dark,
+                                    false,
+                                )
+                                .on_hover_text("Add this video to the editing timeline")
+                                .clicked()
                                     && let Err(error) = self.open_for_edit(&path, &ctx)
                                 {
                                     self.notice = Some(error);
@@ -244,27 +229,24 @@ impl Polymath {
                                     .map(|workspace| workspace.label())
                                     .unwrap_or("Writer");
                                 if editor == Workspace::Slides.label()
-                                    && egui_shadcn::Button::new("Present")
-                                        .variant(egui_shadcn::ButtonVariant::Solid)
-                                        .size(egui_shadcn::ButtonSize::Sm)
-                                        .show(
-                                            ui,
-                                            &crate::ui_kit::theme(self.dark, Workspace::Reader),
-                                        )
-                                        .on_hover_text(
-                                            "Start a full-screen slide show · Esc to exit",
-                                        )
-                                        .clicked()
+                                    && crate::ui_kit::toolbar_action(
+                                        ui, "Present", "play", self.dark, true,
+                                    )
+                                    .on_hover_text("Start a full-screen slide show · Esc to exit")
+                                    .clicked()
                                     && let Err(error) = self.present_slides(&path, 0, &ctx)
                                 {
                                     self.notice = Some(error);
                                 }
-                                if egui_shadcn::Button::new(format!("Edit in {editor}"))
-                                    .variant(egui_shadcn::ButtonVariant::Outline)
-                                    .size(egui_shadcn::ButtonSize::Sm)
-                                    .show(ui, &crate::ui_kit::theme(self.dark, self.active))
-                                    .on_hover_text("Open the original file for editing")
-                                    .clicked()
+                                if crate::ui_kit::toolbar_action(
+                                    ui,
+                                    &format!("Edit in {editor}"),
+                                    "pencil",
+                                    self.dark,
+                                    false,
+                                )
+                                .on_hover_text("Open the original file for editing")
+                                .clicked()
                                     && let Err(error) = self.open_for_edit(&path, &ctx)
                                 {
                                     self.notice = Some(error);
@@ -296,15 +278,18 @@ impl Polymath {
                                 | Workspace::Tools
                                 | Workspace::Compress
                                 | Workspace::Utilities
-                        ) && egui_shadcn::Button::new("Open")
-                            .variant(egui_shadcn::ButtonVariant::Outline)
-                            .size(egui_shadcn::ButtonSize::Sm)
-                            .show(ui, &crate::ui_kit::theme(self.dark, self.active))
-                            .on_hover_text(format!(
-                                "Open any supported file in a Reader tab · {}",
-                                command_shortcut(&ctx, egui::Key::O)
-                            ))
-                            .clicked()
+                        ) && crate::ui_kit::toolbar_action(
+                            ui,
+                            "Open",
+                            "folder-open",
+                            self.dark,
+                            false,
+                        )
+                        .on_hover_text(format!(
+                            "Open any supported file in a Reader tab · {}",
+                            command_shortcut(&ctx, egui::Key::O)
+                        ))
+                        .clicked()
                         {
                             self.pick(false, frame, &ctx);
                         }

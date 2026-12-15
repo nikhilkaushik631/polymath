@@ -39,11 +39,11 @@ impl MediaView {
                 egui::Panel::bottom(("reader-media-transport", self.path.clone()))
                     .resizable(false)
                     .exact_size(if narrow {
-                        170.0
+                        176.0
                     } else if compact {
-                        132.0
+                        140.0
                     } else {
-                        96.0
+                        100.0
                     })
                     .frame(
                         egui::Frame::new()
@@ -52,6 +52,22 @@ impl MediaView {
                     )
                     .show(ui, |ui| {
                         ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
+                        ui.spacing_mut().button_padding = vec2(8.0, 4.0);
+                        ui.spacing_mut().interact_size.y = 20.0;
+                        ui.style_mut().override_font_id = None;
+                        for role in [
+                            egui::TextStyle::Body,
+                            egui::TextStyle::Button,
+                            egui::TextStyle::Small,
+                        ] {
+                            ui.style_mut()
+                                .text_styles
+                                .insert(role, egui::FontId::proportional(12.0));
+                        }
+                        ui.style_mut()
+                            .text_styles
+                            .insert(egui::TextStyle::Monospace, egui::FontId::monospace(12.0));
+                        ui.visuals_mut().handle_shape = egui::style::HandleShape::Circle;
                         ui.horizontal(|ui| {
                             ui.monospace(timestamp(position));
                             ui.spacing_mut().slider_width = (ui.available_width() - 58.0).max(30.0);
@@ -96,7 +112,7 @@ impl MediaView {
                         );
                         if compact {
                             ui.horizontal(|ui| {
-                                let group_width = if narrow { 210.0 } else { 480.0 };
+                                let group_width = if narrow { 184.0 } else { 380.0 };
                                 ui.add_space(((width - group_width) / 2.0).max(0.0));
                                 self.desktop_volume(ui, &theme, &mut action);
                                 if !narrow {
@@ -105,7 +121,12 @@ impl MediaView {
                             });
                             if narrow {
                                 ui.horizontal(|ui| {
-                                    ui.add_space(((width - 260.0) / 2.0).max(0.0));
+                                    ui.add_space(
+                                        ((width
+                                            - if self.video_zoom > 1.0 { 280.0 } else { 184.0 })
+                                            / 2.0)
+                                            .max(0.0),
+                                    );
                                     self.desktop_options(ui, &theme, &mut action);
                                 });
                             }
@@ -122,8 +143,9 @@ impl MediaView {
                                     self.desktop_volume(ui, &theme, &mut action);
                                 },
                             );
+                            let options_width = if self.video_zoom > 1.0 { 280.0 } else { 184.0 };
                             let right = Rect::from_min_max(
-                                egui::pos2(row.right() - 270.0, row.top()),
+                                egui::pos2(row.right() - options_width, row.top()),
                                 row.max,
                             );
                             ui.scope_builder(
@@ -293,14 +315,18 @@ impl MediaView {
     fn desktop_volume(
         &self,
         ui: &mut egui::Ui,
-        theme: &egui_shadcn::Theme,
+        _theme: &egui_shadcn::Theme,
         action: &mut Option<Action>,
     ) {
         let mut volume = self.volume();
-        if Button::new(if volume == 0.0 { "Unmute" } else { "Mute" })
-            .variant(ButtonVariant::Ghost)
-            .size(ButtonSize::Sm)
-            .show(ui, theme)
+        if ui
+            .add_sized(
+                [54.0, 30.0],
+                egui::Button::new(
+                    egui::RichText::new(if volume == 0.0 { "Unmute" } else { "Mute" }).size(12.0),
+                )
+                .frame(false),
+            )
             .on_hover_text("Mute / restore volume · M")
             .clicked()
         {
@@ -322,38 +348,37 @@ impl MediaView {
         theme: &egui_shadcn::Theme,
         action: &mut Option<Action>,
     ) {
-        ui.spacing_mut().item_spacing.x = 5.0;
-        if Button::new("Stop")
-            .variant(ButtonVariant::Ghost)
-            .size(ButtonSize::Sm)
-            .show(ui, theme)
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let dark = ui.visuals().dark_mode;
+        if crate::theme_button::icon(ui, "square", "Stop", dark, false, theme.palette.primary)
             .on_hover_text("Stop and return to the beginning · S")
             .clicked()
         {
             *action = Some(Action::Stop);
         }
         show_speed(ui, self.speed, action);
-        if Button::new("Playlist")
-            .variant(if self.queue_open {
-                ButtonVariant::Soft
-            } else {
-                ButtonVariant::Ghost
-            })
-            .size(ButtonSize::Sm)
-            .show(ui, theme)
-            .clicked()
+        if crate::theme_button::icon(
+            ui,
+            "list",
+            "Playlist",
+            dark,
+            self.queue_open,
+            theme.palette.primary,
+        )
+        .clicked()
         {
             *action = Some(Action::Queue(!self.queue_open));
         }
-        let icon =
-            |p: &egui::Painter, center, _, color| draw_fullscreen_enter_icon(p, center, color);
-        if Button::new("Full screen")
-            .variant(ButtonVariant::Ghost)
-            .size(ButtonSize::IconSm)
-            .icon(&icon)
-            .show(ui, theme)
-            .on_hover_text("Full screen · F · Escape to exit")
-            .clicked()
+        if crate::theme_button::icon(
+            ui,
+            "maximize",
+            "Full screen",
+            dark,
+            false,
+            theme.palette.primary,
+        )
+        .on_hover_text("Full screen · F · Escape to exit")
+        .clicked()
         {
             *action = Some(Action::Fullscreen(true));
         }

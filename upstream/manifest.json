@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-15T07:35:18.781213+00:00",
+  "generated_utc": "2026-12-15T08:11:57.826955+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -12,8 +12,8 @@
       "revision": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
       "patch": {
         "path": "patches/reader.patch",
-        "sha256": "535f74dba3cfae20bc4fa74e5cd52dedc4b27b1b7f66374164e1df813b310154",
-        "bytes": 408099
+        "sha256": "54fdfc9fa6455bb00734248b4bdc7d0053d59fa15bde9aa24bc1118941f8e202",
+        "bytes": 408945
       },
       "overlay": [
         {
@@ -946,8 +946,8 @@
           "path": "crates/ui-egui/src/chrome/view_rail.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "318cc2278ec232a677b290f03bfd7766eccff739ae75277d35ed50cec44f717e",
-          "bytes": 6800
+          "sha256": "d26c5932f62365c619e2f851e90181c2f8af5573d6d4e0c054140fa37a8413c3",
+          "bytes": 7628
         },
         {
           "path": "crates/ui-egui/src/commands.rs",
@@ -1476,7 +1476,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "e0928800c965fe3e3de8864b962d838166384df0"
+      "result_tree": "ed65d409dfeaf86a9bedddd551d81fcadf24a74d"
     },
     {
       "path": "writer",
