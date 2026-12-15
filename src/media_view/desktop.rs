@@ -34,120 +34,107 @@ impl MediaView {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(ui.visuals().panel_fill))
             .show(ui, |ui| {
-                let compact = ui.available_width() < 820.0;
-                let narrow_controls = ui.available_width() < 540.0;
+                let narrow = ui.available_width() < 540.0;
+                let compact = ui.available_width() < 900.0;
                 egui::Panel::bottom(("reader-media-transport", self.path.clone()))
                     .resizable(false)
-                    .exact_size(if narrow_controls {
-                        176.0
+                    .exact_size(if narrow {
+                        170.0
                     } else if compact {
-                        142.0
+                        132.0
                     } else {
-                        108.0
+                        96.0
                     })
                     .frame(
                         egui::Frame::new()
                             .fill(ui.visuals().panel_fill)
-                            .inner_margin(egui::Margin::symmetric(14, 10)),
+                            .inner_margin(egui::Margin::symmetric(16, 8)),
                     )
                     .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
                         ui.horizontal(|ui| {
                             ui.monospace(timestamp(position));
-                            ui.spacing_mut().slider_width =
-                                (ui.available_width() - 145.0).max(30.0);
+                            ui.spacing_mut().slider_width = (ui.available_width() - 58.0).max(30.0);
                             let mut seek = position.min(duration.max(0.0));
                             let response = ui.add_enabled(
                                 duration > 0.0,
                                 egui::Slider::new(&mut seek, 0.0..=duration.max(1.0))
-                                    .show_value(false)
-                                    .text("Position"),
+                                    .show_value(false),
                             );
+                            response.widget_info(|| {
+                                egui::WidgetInfo::labeled(
+                                    egui::WidgetType::Slider,
+                                    true,
+                                    "Position",
+                                )
+                            });
                             if response.changed() {
                                 action = Some(Action::Seek(seek));
                             }
                             ui.monospace(timestamp(duration));
                         });
-                        ui.add_space(4.0);
-                        ui.horizontal_wrapped(|ui| {
-                            ui.spacing_mut().item_spacing.x = 5.0;
-                            ui.add_enabled_ui(matches!(self.state, State::Ready(_)), |ui| {
-                                show_transport(
-                                    ui,
-                                    &theme,
-                                    playing,
-                                    position,
-                                    duration,
-                                    &mut action,
-                                );
-                                if Button::new("Stop")
-                                    .variant(ButtonVariant::Ghost)
-                                    .size(ButtonSize::Sm)
-                                    .show(ui, &theme)
-                                    .on_hover_text("Stop and return to the beginning · S")
-                                    .clicked()
-                                {
-                                    action = Some(Action::Stop);
+                        let width = ui.available_width();
+                        let (row, _) = ui.allocate_exact_size(vec2(width, 44.0), Sense::hover());
+                        let transport = Rect::from_center_size(row.center(), vec2(220.0, 44.0));
+                        ui.scope_builder(
+                            egui::UiBuilder::new()
+                                .max_rect(transport)
+                                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                            |ui| {
+                                ui.spacing_mut().item_spacing.x = 5.0;
+                                ui.add_enabled_ui(matches!(self.state, State::Ready(_)), |ui| {
+                                    show_transport(
+                                        ui,
+                                        &theme,
+                                        playing,
+                                        position,
+                                        duration,
+                                        &mut action,
+                                    );
+                                });
+                            },
+                        );
+                        if compact {
+                            ui.horizontal(|ui| {
+                                let group_width = if narrow { 210.0 } else { 480.0 };
+                                ui.add_space(((width - group_width) / 2.0).max(0.0));
+                                self.desktop_volume(ui, &theme, &mut action);
+                                if !narrow {
+                                    self.desktop_options(ui, &theme, &mut action);
                                 }
                             });
-                            if compact {
-                                ui.end_row();
-                            } else {
-                                ui.separator();
+                            if narrow {
+                                ui.horizontal(|ui| {
+                                    ui.add_space(((width - 260.0) / 2.0).max(0.0));
+                                    self.desktop_options(ui, &theme, &mut action);
+                                });
                             }
-                            let mut volume = self.volume();
-                            if Button::new(if volume == 0.0 { "Unmute" } else { "Mute" })
-                                .variant(ButtonVariant::Ghost)
-                                .size(ButtonSize::Sm)
-                                .show(ui, &theme)
-                                .on_hover_text("Mute / restore volume · M")
-                                .clicked()
-                            {
-                                action = Some(Action::Mute);
-                            }
-                            ui.spacing_mut().slider_width = if compact { 70.0 } else { 92.0 };
-                            if ui
-                                .add(
-                                    egui::Slider::new(&mut volume, 0.0..=1.0)
-                                        .show_value(false)
-                                        .text("Volume"),
-                                )
-                                .changed()
-                            {
-                                action = Some(Action::Volume(volume));
-                            }
-                            show_speed(ui, self.speed, &mut action);
-                            if narrow_controls {
-                                ui.end_row();
-                            }
-                            if Button::new("Playlist")
-                                .variant(if self.queue_open {
-                                    ButtonVariant::Soft
-                                } else {
-                                    ButtonVariant::Ghost
-                                })
-                                .size(ButtonSize::Sm)
-                                .show(ui, &theme)
-                                .clicked()
-                            {
-                                action = Some(Action::Queue(!self.queue_open));
-                            }
-                            let icon = |p: &egui::Painter, center, _, color| {
-                                draw_fullscreen_enter_icon(p, center, color);
-                            };
-                            if Button::new("Full screen")
-                                .variant(ButtonVariant::Ghost)
-                                .size(ButtonSize::IconSm)
-                                .icon(&icon)
-                                .show(ui, &theme)
-                                .on_hover_text("Full screen · F · Escape to exit")
-                                .clicked()
-                            {
-                                action = Some(Action::Fullscreen(true));
-                            }
-                            if self.video_zoom > 1.0 && ui.small_button("Fit video").clicked() {
-                                action = Some(Action::FitVideo);
-                            }
-                        });
+                        } else {
+                            let left = Rect::from_min_max(
+                                row.min,
+                                egui::pos2(transport.left() - 12.0, row.bottom()),
+                            );
+                            ui.scope_builder(
+                                egui::UiBuilder::new()
+                                    .max_rect(left)
+                                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                                |ui| {
+                                    self.desktop_volume(ui, &theme, &mut action);
+                                },
+                            );
+                            let right = Rect::from_min_max(
+                                egui::pos2(row.right() - 270.0, row.top()),
+                                row.max,
+                            );
+                            ui.scope_builder(
+                                egui::UiBuilder::new()
+                                    .max_rect(right)
+                                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                                |ui| {
+                                    self.desktop_options(ui, &theme, &mut action);
+                                },
+                            );
+                        }
                         if let Some(notice) = &self.notice {
                             ui.colored_label(ui.visuals().error_fg_color, notice);
                         }
@@ -179,11 +166,6 @@ impl MediaView {
                             }
                         });
                 }
-                ui.horizontal(|ui| {
-                    ui.add_space(12.0);
-                    ui.add(egui::Label::new(egui::RichText::new(&filename).small()).truncate())
-                        .on_hover_text(&self.path);
-                });
                 let size = ui.available_size().max(vec2(1.0, 1.0));
                 let (stage, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
                 stage_id = Some(response.id);
@@ -306,6 +288,77 @@ impl MediaView {
         }
         if let Some(action) = action {
             self.apply_action(action, ui.ctx());
+        }
+    }
+    fn desktop_volume(
+        &self,
+        ui: &mut egui::Ui,
+        theme: &egui_shadcn::Theme,
+        action: &mut Option<Action>,
+    ) {
+        let mut volume = self.volume();
+        if Button::new(if volume == 0.0 { "Unmute" } else { "Mute" })
+            .variant(ButtonVariant::Ghost)
+            .size(ButtonSize::Sm)
+            .show(ui, theme)
+            .on_hover_text("Mute / restore volume · M")
+            .clicked()
+        {
+            *action = Some(Action::Mute);
+        }
+        ui.spacing_mut().slider_width = 88.0;
+        let response = ui.add(egui::Slider::new(&mut volume, 0.0..=1.0).show_value(false));
+        response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Slider, true, "Volume"));
+        if response.changed() {
+            *action = Some(Action::Volume(volume));
+        }
+        ui.label(egui::RichText::new(format!("{:.0}%", volume * 100.0)).small());
+    }
+
+    fn desktop_options(
+        &self,
+        ui: &mut egui::Ui,
+        theme: &egui_shadcn::Theme,
+        action: &mut Option<Action>,
+    ) {
+        ui.spacing_mut().item_spacing.x = 5.0;
+        if Button::new("Stop")
+            .variant(ButtonVariant::Ghost)
+            .size(ButtonSize::Sm)
+            .show(ui, theme)
+            .on_hover_text("Stop and return to the beginning · S")
+            .clicked()
+        {
+            *action = Some(Action::Stop);
+        }
+        show_speed(ui, self.speed, action);
+        if Button::new("Playlist")
+            .variant(if self.queue_open {
+                ButtonVariant::Soft
+            } else {
+                ButtonVariant::Ghost
+            })
+            .size(ButtonSize::Sm)
+            .show(ui, theme)
+            .clicked()
+        {
+            *action = Some(Action::Queue(!self.queue_open));
+        }
+        let icon =
+            |p: &egui::Painter, center, _, color| draw_fullscreen_enter_icon(p, center, color);
+        if Button::new("Full screen")
+            .variant(ButtonVariant::Ghost)
+            .size(ButtonSize::IconSm)
+            .icon(&icon)
+            .show(ui, theme)
+            .on_hover_text("Full screen · F · Escape to exit")
+            .clicked()
+        {
+            *action = Some(Action::Fullscreen(true));
+        }
+        if self.video_zoom > 1.0 && ui.small_button("Fit video").clicked() {
+            *action = Some(Action::FitVideo);
         }
     }
 }

@@ -43,7 +43,7 @@ ZIP, RAR and 7z archives open in Reader tabs with a searchable file list. Use **
 
 PDF editing, conversion, signing and the full command catalog live in the separate [PDF Tools](PDF_TOOLS.md) workspace. PDF narration lives under **Settings → Voice**; see [Voice](VOICE.md). For coding agents, `app.preview {path}` is always read-only; `app.open {path,edit:true}` opens Markdown or plain text in Writer. See [the agent guide](USING_WITH_AGENTS.md).
 
-Reader’s compact header groups presentation and editing actions. Favorites and Compress sit beside the file tabs; hover an icon for its label. Present is the primary action for slide decks. The app wordmark hides in narrow desktop windows to keep actions available.
+Reader’s 40-point shared header groups presentation and editing actions. File tabs use a neutral selected surface, an accent underline and a separate close button; Open sits beside tabs when they fit. PDF and office-preview page navigation, zoom and fitting sit in a bottom toolbar, leaving the narrow right sidebar for panels. The embedded viewer uses a thin scrollbar. Favorites and Compress sit beside the file tabs; hover an icon for its label. Present is the primary action for slide decks. The app wordmark hides in narrow desktop windows to keep actions available.
 
 ## HTML documents and presentations (Mac source candidate)
 

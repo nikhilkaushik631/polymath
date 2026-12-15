@@ -49,11 +49,28 @@ def main():
         proc = subprocess.Popen([str(binary), '--control', str(endpoint)], cwd=out,
                                 env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, start_new_session=True)
-        deadline = time.monotonic() + 120
+        deadline = time.monotonic() + 180
         candidate = Candidate(proc, endpoint, deadline)
         while not endpoint.exists():
             require(proc.poll() is None and time.monotonic() < deadline, 'Candidate starts')
             time.sleep(.1)
+
+        candidate.response_timeout = 30
+        candidate.call('app.window.show')
+        subprocess.run(['osascript', '-e', f'tell application "System Events" to tell (first application process whose unix id is {proc.pid}) to set frontmost to true'], check=True, timeout=5)
+
+        def resize(width, height):
+            subprocess.run(['osascript', '-e', f'tell application "System Events" to tell (first application process whose unix id is {proc.pid}) to set size of window 1 to {{{width}, {height}}}'], check=True, timeout=5)
+            time.sleep(.4)
+
+        until = time.monotonic() + 15
+        while True:
+            windows = subprocess.check_output(['osascript', '-e', f'tell application "System Events" to tell (first application process whose unix id is {proc.pid}) to count windows'], text=True, timeout=5).strip()
+            if windows != '0':
+                break
+            require(time.monotonic() < until, 'Native window is available for sizing')
+            time.sleep(.2)
+        resize(1350, 850)
 
         def wait(predicate):
             until = min(deadline, time.monotonic() + 15)
@@ -62,7 +79,7 @@ def main():
                 if predicate(state):
                     return state
                 time.sleep(.1)
-            raise AssertionError('Playback state did not reach expected condition')
+            raise AssertionError(f'Playback state did not reach expected condition: {state}')
 
         def capture(name):
             path = out / 'captures' / (name + '.png')
@@ -82,6 +99,9 @@ def main():
         capture('audio-dark')
         candidate.call('app.theme', {'dark': False})
         capture('audio-light')
+        resize(800, 600)
+        capture('audio-compact-light')
+        resize(1350, 850)
         candidate.call('app.media.next')
         wait(lambda s: s['state'] == 'playing' and s['path'].endswith('Second track.wav'))
         report['checks'].append('Next track starts playback')
@@ -90,6 +110,8 @@ def main():
         wait(lambda s: s['state'] == 'ready')
         report['checks'].append('Video waits for Play')
         candidate.call('app.media.play')
+        # Request an actual rendered frame even if the window becomes occluded.
+        capture('video-starting')
         wait(lambda s: s['state'] == 'playing' and s['position'] > .25 and s['frameTime'] is not None)
         candidate.call('app.media.pause')
         report['checks'].append('Video decodes visible frames after Play')

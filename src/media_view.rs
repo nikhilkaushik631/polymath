@@ -2446,6 +2446,11 @@ mod local_media_file_tests {
                         "{label} must fit {size:?}: {rect:?}"
                     );
                 }
+                let play = harness.get_by_label("Play").rect();
+                assert!(
+                    (play.center().x - harness.ctx.content_rect().center().x).abs() < 2.0,
+                    "Playback must stay centered at {size:?}: {play:?}"
+                );
                 harness.get_by_label("Mute").click();
                 harness.run_steps(2);
                 harness.get_by_label("Unmute").click();

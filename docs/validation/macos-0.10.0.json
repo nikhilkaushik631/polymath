@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-15",
+  "version": "0.10.0",
+  "build": 78,
+  "status": "installed-and-launched",
+  "installedPath": "/Applications/Polymath.app",
+  "installedPid": 59446,
+  "binarySha256": "c7b296cb313d58e57353ade4b793f605cc9aa1b711c24103ea64d1f08d9f4736",
+  "deepStrictSignature": true,
+  "normalLaunchTcpListeners": 0,
+  "normalLaunchDockIcons": 1,
+  "backgroundHelpers": 2,
+  "buildProfile": "locked offline dev; optimized raster dependencies; stripped and locally signed",
+  "dmgUpdated": false,
+  "dmgVersion": "0.9.7/build75",
+  "tests": {
+    "mediaNative": "macos-0.10.0/media-player-native.json",
+    "officeNative": "macos-0.10.0/office-preview-native.json",
+    "rustTestsPassed": 5,
+    "foregroundIdleCpuSamplesPercent": [
+      0.0,
+      0.2
+    ],
+    "changedFileFormatting": "passed",
+    "workspaceQuickAndRelease": "blocked by pre-existing vendored hayro-jbig2 formatting",
+    "lockedOfflineBuild": "passed",
+    "upstreamSnapshotVerification": "13 repositories passed"
+  },
+  "cleanup": {
+    "removed": [
+      "/Applications/.Polymath-before-0.10.0.app",
+      "../../reader/target/debug/polymath",
+      "../../reader/target/debug/deps/polymath-02003a9767b8cc53"
+    ],
+    "freeBytesBefore": 6864379904,
+    "freeBytesAfter": 8757645312,
+    "reclaimedBytes": 1893265408
+  },
+  "limitations": [
+    "Not a full optimized-release build.",
+    "Physical media keys and audible output not assessed in this pass.",
+    "Full security audit not performed.",
+    "CPU and preview timing are one local 21-slide presentation, not a general guarantee."
+  ],
+  "sourceFilesSha256": {
+    "Cargo.toml": "8df0f348ee056d9ba670bf871cd7b0decd858529aab9ac4e9fafe93e12cb87a5",
+    "Cargo.lock": "ff24b6ab5fe79872e03e3037f439177f8c15f87bf973f002730acbaa71c33c4b",
+    "packaging/plist.py": "70f69f24235c6f9d17ecb73549061eb65b600e0377227462a1279653e7c84f9f",
+    "src/home.rs": "aebb81a71d5988d2c1bf42f3e612971bcc08fe80e1cd58e1ed8f89cebbf48f25",
+    "src/ui_kit.rs": "3794f068630efefd904fb4de1f0a01ed639d984251c4a1437ebaf9ce55832677",
+    "src/reader_tabs.rs": "c38eb19ca33d6b1229cb5c409927b07c1a846f00f0728d40303331c6a4659144",
+    "src/media_view.rs": "43d1cb705645c978e4c148f32bb396bb0907ba36815501f5e59f611d35003fe1",
+    "src/media_view/desktop.rs": "57e76cffbfc424595269d31c757c75111086abcd5c86f8c8df814c034c608f1f",
+    "upstream/patches/reader.patch": "535f74dba3cfae20bc4fa74e5cd52dedc4b27b1b7f66374164e1df813b310154"
+  }
+}

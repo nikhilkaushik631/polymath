@@ -1,5 +1,32 @@
 # Local validation
 
+## Local Mac chrome update — 0.10.0/build 78, 2026-12-15
+
+The shared header is 40 points high with a compact Home action and workspace label.
+File tabs use a neutral selected surface and an accent underline; Open sits beside
+short tab lists. Audio tabs now use the headphones icon. Desktop playback stays
+centered, with volume on the left and secondary actions on the right; narrow
+windows use separate rows. The timeline shows elapsed time and duration.
+
+Reader page navigation and zoom now occupy a bottom toolbar instead of the cramped
+right rail. Fields retain their full width, the toolbar sizes to its contents, and
+the embedded viewer uses a thin scrollbar. The standalone Reader layout is retained.
+
+The installed, locally signed app passed five focused Rust regressions and native
+media/21-slide presentation checks. Light/dark and compact captures were inspected.
+Audio autoplay, seek, next track, video decoding and fullscreen return passed;
+foreground idle CPU measured 0–0.2%. Normal launch has one Dock entry and no TCP
+listener. The previous app and temporary build executables were removed.
+
+Whole-workspace quick/release gates remain blocked by pre-existing vendored
+hayro-jbig2 formatting. Changed-file formatting, whitespace, the locked offline
+build, deep signature verification and all 13 upstream snapshot checks passed.
+This is a stripped development build with optimized raster dependencies. Physical
+media keys, audible output and a full security audit were not repeated. The DMG
+remains 0.9.7/build75; Android, Windows and GPUI packages are unchanged.
+
+[Local-app receipt](validation/macos-0.10.0.json).
+
 ## Local Mac preview update — 0.9.9/build 77, 2026-12-15
 
 Office preview conversion now runs off the UI thread, one job at a time. Duplicate

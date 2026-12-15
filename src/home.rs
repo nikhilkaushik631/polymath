@@ -24,11 +24,11 @@ impl Polymath {
         let chrome = crate::ui_kit::chrome(self.dark);
         let compact_header = ui.available_width() < 840.0;
         egui::Panel::top("polymath-workspaces")
-            .exact_size(44.0)
+            .exact_size(40.0)
             .frame(
                 egui::Frame::new()
                     .fill(chrome.surface)
-                    .inner_margin(egui::Margin::symmetric(8, 5)),
+                    .inner_margin(egui::Margin::symmetric(12, 3)),
             )
             .show(ui, |ui| {
                 for font in ui.style_mut().text_styles.values_mut() {
@@ -50,28 +50,28 @@ impl Polymath {
                     .text_styles
                     .insert(egui::TextStyle::Small, egui::FontId::proportional(11.0));
                 ui.horizontal_centered(|ui| {
-                    ui.add_space(4.0);
+                    ui.spacing_mut().item_spacing.x = 5.0;
+                    ui.add_space(2.0);
                     ui.add(
                         egui::Image::new(egui::include_image!("../assets/icons/polymath.svg"))
-                            .fit_to_exact_size(vec2(24.0, 24.0)),
+                            .fit_to_exact_size(vec2(22.0, 22.0)),
                     );
                     if !compact_header {
-                        ui.label(RichText::new("Polymath").size(16.0).strong());
+                        ui.label(RichText::new("Polymath").size(14.0).strong());
                     }
-                    ui.add_space(8.0);
-                    ui.separator();
-                    ui.add_space(5.0);
+                    ui.add_space(12.0);
                     if self.active != Workspace::Home {
                         let image = egui::Image::new(Workspace::Home.icon())
                             .fit_to_exact_size(vec2(16.0, 16.0))
                             .tint(ui.visuals().text_color());
                         if ui
                             .add(
-                                egui::Button::image_and_text(image, "Home")
+                                egui::Button::image(image.alt_text("Home"))
+                                    .min_size(vec2(32.0, 32.0))
                                     .fill(Color32::TRANSPARENT)
                                     .stroke(Stroke::NONE)
                                     .corner_radius(8)
-                                    .min_size(vec2(74.0, 34.0)),
+                                    .min_size(vec2(32.0, 32.0)),
                             )
                             .on_hover_text(format!(
                                 "Return to your workspace · {}",
@@ -81,35 +81,30 @@ impl Polymath {
                         {
                             self.next = Some(Workspace::Home);
                         }
-                        ui.add_space(4.0);
+                        ui.label(RichText::new("/").color(chrome.muted));
                     }
                     let accent = self.active.accent(self.dark);
-                    let active_fill = chrome
-                        .surface
-                        .lerp_to_gamma(accent, if self.dark { 0.15 } else { 0.10 });
-                    egui::Frame::new()
-                        .fill(active_fill)
-                        .corner_radius(8)
-                        .inner_margin(egui::Margin::symmetric(10, 5))
-                        .show(ui, |ui| {
-                            ui.horizontal_centered(|ui| {
-                                ui.spacing_mut().item_spacing.x = 6.0;
-                                ui.add(
-                                    egui::Image::new(self.active.icon())
-                                        .fit_to_exact_size(vec2(16.0, 16.0))
-                                        .tint(accent),
-                                );
-                                ui.label(
-                                    RichText::new(self.active.label())
-                                        .size(13.0)
-                                        .strong()
-                                        .color(chrome.ink),
-                                );
-                                if self.dirty(self.active) {
-                                    ui.label(RichText::new("•").size(15.0).color(accent));
-                                }
-                            });
-                        });
+                    ui.scope_builder(
+                        egui::UiBuilder::new()
+                            .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                        |ui| {
+                            ui.spacing_mut().item_spacing.x = 7.0;
+                            ui.add(
+                                egui::Image::new(self.active.icon())
+                                    .fit_to_exact_size(vec2(15.0, 15.0))
+                                    .tint(accent),
+                            );
+                            ui.label(
+                                RichText::new(self.active.label())
+                                    .size(13.0)
+                                    .strong()
+                                    .color(chrome.ink),
+                            );
+                            if self.dirty(self.active) {
+                                ui.label(RichText::new("•").color(accent));
+                            }
+                        },
+                    );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let ctx = ui.ctx().clone();
                         if crate::theme_button::icon(
@@ -254,7 +249,7 @@ impl Polymath {
                                         .size(egui_shadcn::ButtonSize::Sm)
                                         .show(
                                             ui,
-                                            &crate::ui_kit::theme(self.dark, Workspace::Slides),
+                                            &crate::ui_kit::theme(self.dark, Workspace::Reader),
                                         )
                                         .on_hover_text(
                                             "Start a full-screen slide show · Esc to exit",

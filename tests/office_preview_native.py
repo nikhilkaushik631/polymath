@@ -94,6 +94,10 @@ def main():
         candidate.response_timeout = 30
         candidate.call('ui.screenshot', {'path': str(shot)})
         report['captures'].append(str(shot))
+        candidate.call('app.theme', {'dark': True})
+        dark_shot = out / 'slide-dark.png'
+        candidate.call('ui.screenshot', {'path': str(dark_shot)})
+        report['captures'].append(str(dark_shot))
         # Measure the visible foreground app, not a window paused by occlusion.
         subprocess.run(['osascript', '-e', f'tell application "System Events" to tell (first application process whose unix id is {proc.pid}) to set frontmost to true'], check=True, timeout=5)
         time.sleep(2)
@@ -132,6 +136,9 @@ def main():
         candidate.call('app.quit')
         proc.wait(timeout=15)
         report['status'] = 'passed'
+    except Exception as error:
+        report.update(status='failed', error=f'{type(error).__name__}: {error}')
+        raise
     finally:
         if proc is not None and proc.poll() is None:
             stop_owned_group(proc, 5)

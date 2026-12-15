@@ -1278,6 +1278,15 @@ impl Polymath {
                                         }
                                         "Source" => "file-code",
                                         "Image" => "image",
+                                        "Media"
+                                            if tab.path.as_ref().is_some_and(|path| {
+                                                !crate::workspace::is_video_path(
+                                                    std::path::Path::new(path),
+                                                )
+                                            }) =>
+                                        {
+                                            "headphones"
+                                        }
                                         "Media" => "film",
                                         "EPUB" => "book-open",
                                         _ => "file-text",

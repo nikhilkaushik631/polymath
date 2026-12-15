@@ -350,7 +350,7 @@ pub(crate) struct FileTabResponse {
 
 impl FileTab<'_> {
     fn title_width(&self) -> f32 {
-        (compact_file_title(self.title).chars().count() as f32 * 6.8 + 32.0).clamp(100.0, 204.0)
+        (compact_file_title(self.title).chars().count() as f32 * 6.8 + 32.0).clamp(90.0, 194.0)
     }
 
     pub fn show(self, ui: &mut egui::Ui) -> FileTabResponse {
@@ -363,21 +363,17 @@ impl FileTab<'_> {
         let mut focused = false;
         let frame = egui::Frame::NONE
             .fill(if self.active {
-                colors
-                    .surface
-                    .lerp_to_gamma(self.accent, if self.dark { 0.17 } else { 0.09 })
+                colors.surface
             } else {
                 Color32::TRANSPARENT
             })
-            .stroke(egui::Stroke::new(
-                1.0,
-                if self.active {
-                    colors.line.lerp_to_gamma(self.accent, 0.25)
-                } else {
-                    Color32::TRANSPARENT
-                },
-            ))
-            .corner_radius(6)
+            .stroke(egui::Stroke::NONE)
+            .corner_radius(egui::CornerRadius {
+                nw: 5,
+                ne: 5,
+                sw: 0,
+                se: 0,
+            })
             .inner_margin(egui::Margin::symmetric(6, 2))
             .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
@@ -490,7 +486,9 @@ pub(crate) fn file_tab_strip(
         .sum();
     let overflow = content_width > width - controls_width;
     let arrows_width = if overflow { 2.0 * (size + gap) } else { 0.0 };
-    let viewport_width = (width - controls_width - arrows_width).max(40.0);
+    let viewport_width = (width - controls_width - arrows_width)
+        .max(40.0)
+        .min(content_width.max(40.0));
     let state_id = ui.make_persistent_id((id, "position"));
     let (previous_offset, previous_max) = ui
         .ctx()

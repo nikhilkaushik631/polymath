@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-11T15:40:45.238002+00:00",
+  "generated_utc": "2026-12-15T07:35:18.781213+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -12,8 +12,8 @@
       "revision": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
       "patch": {
         "path": "patches/reader.patch",
-        "sha256": "9162cb59ce8249f49dfb99a90d7501e2f17f72ecd5c4134971c275167fbfd219",
-        "bytes": 400704
+        "sha256": "535f74dba3cfae20bc4fa74e5cd52dedc4b27b1b7f66374164e1df813b310154",
+        "bytes": 408099
       },
       "overlay": [
         {
@@ -890,8 +890,8 @@
           "path": "crates/ui-egui/src/canvas.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "ad98b38ee4845594fc31da094b5f6e1fb422ffa456ab96a370398be4e1e6a7c4",
-          "bytes": 118030
+          "sha256": "49b3b7cf65ca868db240aa1b3ee0188a0d5206196f27bdb62ce97988f6a057d9",
+          "bytes": 118047
         },
         {
           "path": "crates/ui-egui/src/canvas/cache.rs",
@@ -932,8 +932,8 @@
           "path": "crates/ui-egui/src/chrome.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "9ef286452777fb96fe329f6709975cf5d121f30d86df3425b47a6b1ab742339d",
-          "bytes": 8494
+          "sha256": "80f698ce067982b7db468f42d2c20c60469c007013f235caa583cd9baac38ef1",
+          "bytes": 8759
         },
         {
           "path": "crates/ui-egui/src/chrome/mode_bar.rs",
@@ -941,6 +941,13 @@
           "mode": "100644",
           "sha256": "449a3f43fc06395320e7ac6cb369499a376d2ccafbbc6bcb0f60026ea74787ef",
           "bytes": 5927
+        },
+        {
+          "path": "crates/ui-egui/src/chrome/view_rail.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "318cc2278ec232a677b290f03bfd7766eccff739ae75277d35ed50cec44f717e",
+          "bytes": 6800
         },
         {
           "path": "crates/ui-egui/src/commands.rs",
@@ -1058,8 +1065,8 @@
           "path": "crates/ui-egui/src/panels/side_panels.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "b525a0965c3448782381b6e073fcc361ae3ecfa0b7ce7b1d0117fc2e22080afb",
-          "bytes": 56916
+          "sha256": "4f54e0c1b6aaccbdf2f4c3e1d0c61254618a22eaada5ecba764e5c145dcbdcfa",
+          "bytes": 56951
         },
         {
           "path": "crates/ui-egui/src/panels/tools.rs",
@@ -1469,7 +1476,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "123c3ff1f853bc0dbeec340e387934a7e16e0eed"
+      "result_tree": "e0928800c965fe3e3de8864b962d838166384df0"
     },
     {
       "path": "writer",

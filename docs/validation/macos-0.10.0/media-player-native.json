@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "binarySha256": "c7b296cb313d58e57353ade4b793f605cc9aa1b711c24103ea64d1f08d9f4736",
+  "checks": [
+    "Explicit audio open starts and advances without Play",
+    "Pause and seek retain position",
+    "Next track starts playback",
+    "Video waits for Play",
+    "Video decodes visible frames after Play",
+    "Fullscreen enters and exits through production playback action"
+  ],
+  "captures": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-wi1ghz3y/captures/audio-dark.png",
+      "sha256": "1961ba79a6b7378b5f82723b398f382e40e535e0129d394e182d715a0ac1c032"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-wi1ghz3y/captures/audio-light.png",
+      "sha256": "ca23a1d9b8fd907841bd0f1735bb47e0a267cf6f98638ddc4e42b722a9b6ed34"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-wi1ghz3y/captures/audio-compact-light.png",
+      "sha256": "ec3952654079ebd0227f16f4e13c10073536956cf2673ce86c7426454b15d448"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-wi1ghz3y/captures/video-starting.png",
+      "sha256": "f31f6ef869002484afff2213195fb55216e4bc2530f43d3c9f339dd15a16d690"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-wi1ghz3y/captures/video-light.png",
+      "sha256": "77b08fad5bc293d30233fe05afbafb06d96e9a588597d0c37c679b465208551a"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-wi1ghz3y/captures/video-fullscreen.png",
+      "sha256": "88e0231dc15630e43f3009818fee9d2f754291b9a433d76bd6f3d997ada945a4"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-wi1ghz3y/captures/video-returned.png",
+      "sha256": "8169584aae23fdbc0e2bf88f82c1ebd010d42ef26aa8b9a02d6b36efda30f0ad"
+    }
+  ],
+  "scope": "Synthetic silent audio, local bridge actions and native renderer captures; physical keys and audible output not assessed."
+}

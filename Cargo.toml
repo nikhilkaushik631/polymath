@@ -3,7 +3,7 @@ name = "polymath"
 autobins = false
 # tests/ also contains included modules and driver binaries with dedicated runners.
 autotests = false
-version = "0.9.9"
+version = "0.10.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "One local Polymath workspace for documents, images, audio, and video"

@@ -2107,7 +2107,7 @@ index ff05745afd53c96e80a7942d57fc9e772c6d4375..dc10e4f89f81605e8b0fd4f741c9a20d
  /// The square ArtCraft mark at `size`.
  pub(crate) fn mark(ui: &mut egui::Ui, size: PictureSize) {
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index eff7d08b73b6458dae587ca068ae73ba23fd3606..4c4c0419ea67e864f18b94b152111ca55f5ec598 100644
+index eff7d08b73b6458dae587ca068ae73ba23fd3606..d8f742ec6c95695d7c67a4807cb4b91278dbb04d 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
 @@ -180,6 +180,8 @@ pub struct DocView {
@@ -2191,7 +2191,7 @@ index eff7d08b73b6458dae587ca068ae73ba23fd3606..4c4c0419ea67e864f18b94b152111ca5
          .push_id(view_key, |ui| {
              PageView::new(tl!("Pages"), &source, state, DataColor::new(paper))
                  .navigation(navigation)
-+                .compact(mobile)
++                .compact(mobile || app.host_tabs)
                  .border(border)
                  .pasteboard(surround)
                  .keep(&keep)
@@ -2431,9 +2431,18 @@ index 08dee8eb269d37f7baae1ea5d8ff80334fbbd09f..d760975658bd1f9e57b5b6e5a4a1e0dd
              self.view.fit = Fit::Page;
              self.view.go_to(self.view.current);
 diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
-index babb1ef5d0462de5649f47d774bb2eec584d4abd..c76a45e3afe2845d9d66087444106a6d7b64226d 100644
+index babb1ef5d0462de5649f47d774bb2eec584d4abd..85211ffeb5fc0cd5c329485ce1e87e9f4d9616f2 100644
 --- a/crates/ui-egui/src/chrome.rs
 +++ b/crates/ui-egui/src/chrome.rs
+@@ -9,7 +9,7 @@ use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContain
+ use craft::ui::menu::{Menu, MenuItem};
+ use craft::ui::popover::DropVeil;
+ use craft::ui::runtime::env::WindowKey;
+-use craft::ui::shell::{AppShell, Slot, TitleBar};
++use craft::ui::shell::{AppShell, Slot, SlotSize, TitleBar};
+ 
+ use crate::panes::Place;
+ use crate::{PdfCraftApp, side_panels};
 @@ -28,11 +28,37 @@ pub(crate) const HOME_ICON: &str = "home";
  pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
      // Production's dialogs end with their buttons: no close x in the title row.
@@ -2467,7 +2476,7 @@ index babb1ef5d0462de5649f47d774bb2eec584d4abd..c76a45e3afe2845d9d66087444106a6d
      let window_ui = !hidden.window_ui;
 -    let fallback_rail = window_ui && side_panels::rail_anchor(app).is_none();
 -    let out = AppShell::new(WindowKey::main())
-+    let fallback_rail = !mobile && window_ui && side_panels::rail_anchor(app).is_none();
++    let fallback_rail = !app.host_tabs && !mobile && window_ui && side_panels::rail_anchor(app).is_none();
 +    // The phone toolbar has already reserved its room. A window-mounted shell
 +    // fills max_rect() again and covers that rail, including its touch targets.
 +    let shell = if mobile { AppShell::embedded(WindowKey::main()) } else { AppShell::new(WindowKey::main()) };
@@ -2484,6 +2493,17 @@ index babb1ef5d0462de5649f47d774bb2eec584d4abd..c76a45e3afe2845d9d66087444106a6d
          .top(Slot::new("modes").visible(modes_visible), |ui, _, app: &mut PdfCraftApp| mode_bar::show(app, ui))
          .start(
              Slot::new("view-rail-start").visible(fallback_rail && app.rail_side == craft::behavior::DockSide::Start),
+@@ -49,6 +75,10 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+         .end(Slot::new("view-rail").visible(fallback_rail && app.rail_side == craft::behavior::DockSide::End), |ui, _, app: &mut PdfCraftApp| {
+             view_rail::show(app, ui)
+         })
++        .bottom(
++            Slot::new("reader-navigation").size(SlotSize::Content).visible(app.host_tabs && !mobile && window_ui && app.active.is_some()),
++            |ui, _, app: &mut PdfCraftApp| view_rail::footer(app, ui),
++        )
+         .body(|ui, _, app: &mut PdfCraftApp| window_body(app, ui))
+         .show(ui, app);
+     // PLAN: assumed `set_screen_mode(&mut self, ScreenMode)` (pdf-shell-w8)
 diff --git a/crates/ui-egui/src/chrome/mode_bar.rs b/crates/ui-egui/src/chrome/mode_bar.rs
 index 49c6d4e2941a98fa0d31b82a645f228c4a52c657..96a387b8cd8a6b90f914684a9e302d901c0951a6 100644
 --- a/crates/ui-egui/src/chrome/mode_bar.rs
@@ -2513,6 +2533,112 @@ index 49c6d4e2941a98fa0d31b82a645f228c4a52c657..96a387b8cd8a6b90f914684a9e302d90
      }
  }
  
+diff --git a/crates/ui-egui/src/chrome/view_rail.rs b/crates/ui-egui/src/chrome/view_rail.rs
+index ad0f464ca1cf72d9073cdee2fc2c1fd224d7289d..68fdae8a131530b2f77faac7bd9856fed70ae7c4 100644
+--- a/crates/ui-egui/src/chrome/view_rail.rs
++++ b/crates/ui-egui/src/chrome/view_rail.rs
+@@ -17,6 +17,20 @@ use crate::PdfCraftApp;
+ 
+ /// Shows the rail's view cluster; nothing without an active document or a current page to view.
+ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
++    controls(app, ui, false);
++}
++
++/// The combined app keeps navigation below the document, away from panel selectors.
++pub(crate) fn footer(app: &mut PdfCraftApp, ui: &mut Ui) {
++    egui::Frame::new().inner_margin(egui::Margin::symmetric(10, 4)).show(ui, |ui| {
++        ui.horizontal_wrapped(|ui| {
++            ui.spacing_mut().item_spacing = egui::vec2(5.0, 4.0);
++            controls(app, ui, true);
++        });
++    });
++}
++
++fn controls(app: &mut PdfCraftApp, ui: &mut Ui, horizontal: bool) {
+     let Some((index, id)) = app.active_ids() else { return };
+     let Some(doc) = app.session.get(id) else { return };
+     let page_count = doc.info.pages.len();
+@@ -30,8 +44,11 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+ 
+     let field_size = {
+         let env = Env::of(ui);
+-        egui::vec2(env.tokens.size.rail.button, env.tokens.size.control.md)
++        egui::vec2(if horizontal { 54.0 } else { env.tokens.size.rail.button }, env.tokens.size.control.md)
+     };
++    if horizontal {
++        IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
++    }
+     // Taken once, in the pass that shows the field, also while the field is not focused.
+     let reselect = std::mem::take(&mut view.page_input_reselect);
+     let input_id = view.page_input_id();
+@@ -64,15 +81,24 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+     // Out of range (an empty document) reads "Page 0 of 0", never past the end.
+     let shown = if current < page_count { current + 1 } else { page_count };
+     let of = crate::i18n::fmt(crate::i18n::t("Page {p} of {n}"), &[("p", &shown.to_string()), ("n", &page_count.to_string())]);
+-    Text::new(super::page_position(current, page_count, label)).role(TypeRole::Caption).tooltip(of).show(ui);
++    Text::new(if horizontal { format!("/ {page_count}") } else { super::page_position(current, page_count, label) })
++        .role(TypeRole::Caption)
++        .tooltip(of)
++        .show(ui);
+ 
+-    IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
+-    IconButton::command(IconId::new("chevron_right"), "view.next_view").show(ui);
+-    IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
+-    IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
++    if horizontal {
++        IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
++        ui.separator();
++        IconButton::command(IconId::new("zoom_out"), "view.zoom.out").show(ui);
++    } else {
++        IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
++        IconButton::command(IconId::new("chevron_right"), "view.next_view").show(ui);
++        IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
++        IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
++    }
+ 
+     // The percent suffix and three digits need the rail's full width, not an icon button's width.
+-    let zoom_size = egui::vec2(ui.available_width(), field_size.y);
++    let zoom_size = egui::vec2(if horizontal { 96.0 } else { ui.available_width() }, field_size.y);
+     let (zoom_rect, _) = ui.allocate_exact_size(zoom_size, egui::Sense::hover());
+     let field = ZoomField::new("Zoom", view.canvas_view(), page_size).scale(ZoomScale::Points).show_at(ui, zoom_rect);
+     if let Some(edited) = field.view.committed() {
+@@ -80,15 +106,23 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+     }
+ 
+     IconButton::command(IconId::new("zoom_in"), "view.zoom.in").show(ui);
+-    IconButton::command(IconId::new("zoom_out"), "view.zoom.out").show(ui);
++    if !horizontal {
++        IconButton::command(IconId::new("zoom_out"), "view.zoom.out").show(ui);
++    }
+     IconButton::command(IconId::new("maximize_2"), "view.fit_toggle").show(ui);
+-    IconButton::command(IconId::new("rotate_cw"), "view.rotate.cw").show(ui);
++    if !horizontal {
++        IconButton::command(IconId::new("rotate_cw"), "view.rotate.cw").show(ui);
++    }
+ 
+     // The rows' marks come from the commands' checked state (the catalog), not from here.
+     let display_icon = if view.view.display == PageDisplay::Single { "file-text" } else { "columns-2" };
+     let display = IconButton::new(IconId::new(display_icon)).label("Page display").popup(PopupKind::Menu).show(ui);
+     Menu::new("Page display").opened_by(&display.response, Trigger::Press).show(ui, |ui, _| {
++        MenuItem::command(if rail_on_right { "view.rail.left" } else { "view.rail.right" }).show(ui);
+         for command in [
++            "view.previous_view",
++            "view.next_view",
++            "view.rotate.cw",
+             "view.layout.single",
+             "view.layout.two_up",
+             "view.continuous",
+@@ -106,7 +140,9 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
+         }
+     });
+ 
+-    if rail_on_right {
++    if horizontal {
++        // Dock placement stays available in the view menu.
++    } else if rail_on_right {
+         IconButton::command(IconId::new("panel_left"), "view.rail.left").show(ui);
+     } else {
+         IconButton::command(IconId::new("panel_right"), "view.rail.right").show(ui);
 diff --git a/crates/ui-egui/src/commands.rs b/crates/ui-egui/src/commands.rs
 index 6385cde0241c17e7376fbd18275fd98a96a05abd..52a7160a5d3900614d10caedfc5189d4b7765877 100644
 --- a/crates/ui-egui/src/commands.rs
@@ -4031,7 +4157,7 @@ index d79b79b33a042ed26dca2af7b754c58fd245e369..6d3995121b990814d90809a8646f8c67
                      go = Some(*i);
                  }
 diff --git a/crates/ui-egui/src/panels/side_panels.rs b/crates/ui-egui/src/panels/side_panels.rs
-index c3d93485ec007ddb2dd9e31ef2e67d67d2116b51..a980565c5c4e3d156bd73af34b02814fa42a5dc4 100644
+index c3d93485ec007ddb2dd9e31ef2e67d67d2116b51..1cbf0aca989575c632153e6e8fcac0c9c8b6d8d4 100644
 --- a/crates/ui-egui/src/panels/side_panels.rs
 +++ b/crates/ui-egui/src/panels/side_panels.rs
 @@ -15,7 +15,7 @@ use craft::behavior::dock::{
@@ -4117,6 +4243,15 @@ index c3d93485ec007ddb2dd9e31ef2e67d67d2116b51..a980565c5c4e3d156bd73af34b02814f
      let active = app.active.is_some();
      let read = app.mode == Mode::Read;
      // The expanded All tools view covers the panels but keeps the rail.
+@@ -585,7 +647,7 @@ pub fn dock(app: &mut PdfCraftApp, ui: &mut Ui) {
+     let bare = app.full_screen_document() || app.hidden_interface().window_ui;
+     let organizing = app.active_ids().and_then(|(index, _)| app.views.get(index)).is_some_and(|view| view.organize);
+     let toolbar = active && !app.hotbar_hidden() && !organizing && !expanded;
+-    let anchor = rail_anchor(app);
++    let anchor = if app.host_tabs { None } else { rail_anchor(app) };
+     keep_toolbar_in_the_margin(app);
+     fit_tools_to_window(app, ui.ctx().content_rect().width());
+     refresh_specs(app);
 diff --git a/crates/ui-egui/src/panels/tools.rs b/crates/ui-egui/src/panels/tools.rs
 index ac876426a841d8ca579d8726dcba36967c9e44ea..069c89c9665d3269b93043de65ed2504034b0509 100644
 --- a/crates/ui-egui/src/panels/tools.rs
