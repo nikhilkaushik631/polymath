@@ -1,5 +1,17 @@
 # Local validation
 
+## Version correction — 1.0.0/build 80, 2026-12-15
+
+The owner selected **1.0.0**, replacing the provisional 0.10.1 label. Cargo,
+the compiled Settings/version string and the installed macOS bundle agree.
+This changes version metadata only; the preceding toolbar layout and behavior
+are retained. The locked offline development build, `--version`, plist validation,
+deep strict signature and normal launch checks passed. Existing functional/UI
+evidence remains in the [preceding receipt](validation/macos-0.10.1.json); those
+checks were not repeated for this version-only correction. Temporary executable
+and superseded app files were removed. The DMG remains 0.9.7/build75; other
+platform packages are unchanged. [Current receipt](validation/macos-1.0.0.json).
+
 ## Local Mac toolbar alignment — 0.10.1/build 79, 2026-12-15
 
 The header uses a single Home action on the app icon/wordmark, a separated workspace

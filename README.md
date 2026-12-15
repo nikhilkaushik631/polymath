@@ -2,7 +2,7 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-The installed Mac app is **0.10.1 (build 79)**, updated on **15 December 2026**. The shared header uses one Home/brand action, a clear workspace label and consistently sized document actions. File tools are aligned at the right end of the tab row; Reader navigation and media playback are centered. Both themes and narrow windows were visually reviewed. See [Reader behavior](docs/READER.md) and the [local-app receipt](docs/validation/macos-0.10.1.json). The DMG remains **0.9.7/build75**; Clipboard History retains **Command+D**.
+The installed Mac app is **1.0.0 (build 80)**, updated on **15 December 2026**. The shared header uses one Home/brand action, a clear workspace label and consistently sized document actions. File tools are aligned at the right end of the tab row; Reader navigation and media playback are centered. Both themes and narrow windows were visually reviewed. See [Reader behavior](docs/READER.md) and the [local-app receipt](docs/validation/macos-1.0.0.json). The DMG remains **0.9.7/build75**; Clipboard History retains **Command+D**.
 
 ## Selected tool scope
 
@@ -49,7 +49,7 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app is **0.10.1 (build 79)** and the delivered DMG remains **0.9.7 (build 75)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app is **1.0.0 (build 80)** and the delivered DMG remains **0.9.7 (build 75)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
 offers narration only when the current document or selection has readable text.

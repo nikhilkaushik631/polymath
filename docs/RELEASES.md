@@ -1,5 +1,17 @@
 # Version and build numbers
 
+## Version correction — 1.0.0/build 80, 2026-12-15
+
+The owner selected **1.0.0**, replacing the provisional 0.10.1 label. Cargo,
+the compiled Settings/version string and the installed macOS bundle agree.
+This changes version metadata only; the preceding toolbar layout and behavior
+are retained. The locked offline development build, `--version`, plist validation,
+deep strict signature and normal launch checks passed. Existing functional/UI
+evidence remains in the [preceding receipt](validation/macos-0.10.1.json); those
+checks were not repeated for this version-only correction. Temporary executable
+and superseded app files were removed. The DMG remains 0.9.7/build75; other
+platform packages are unchanged. [Current receipt](validation/macos-1.0.0.json).
+
 ## Local Mac toolbar alignment — 0.10.1/build 79, 2026-12-15
 
 The header uses a single Home action on the app icon/wordmark, a separated workspace
@@ -186,7 +198,7 @@ user documents. This update used a signed development build to limit disk usage.
 
 ## Versioning
 
-Polymath uses `0.minor.patch` for local releases. The patch number runs from 0 through 9. After `0.n.9`, increment the middle number and reset the patch to 0: `0.5.9 → 0.6.0` and `0.6.9 → 0.7.0`. Each later build increments the patch again. Do not issue `0.n.10`.
+The owner selected **1.0.0** as the current version, replacing the provisional 0.10.1 label. Keep Cargo, the compiled Settings/version string, the app plist and current delivery documentation aligned. The earlier `0.minor.patch` rollover examples are historical; continue within the 1.x series unless the owner specifies another version. Keep the macOS build number increasing independently.
 
 Build numbers increase by one for each packaged release, independent of the display version. Keep the version in `Cargo.toml`, `Cargo.lock`, `packaging/plist.py`, and `README.md` aligned; keep `CFBundleVersion` in `packaging/plist.py` increasing. Record the installed version, build number, signed-app checks, and DMG hash in [Validation](VALIDATION.md).
 

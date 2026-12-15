@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "build": 80,
+  "date": "2026-12-15",
+  "status": "installed-and-launched",
+  "installedPath": "/Applications/Polymath.app",
+  "installedPid": 65239,
+  "binarySha256": "b0eeca34fb2b468ec7a61193e72ad94deede3e3e7d0778caedd5532c25f87ebf",
+  "change": "Version correction requested by owner; application behavior and UI source unchanged from the preceding verified toolbar build.",
+  "validation": {
+    "compiledVersion": "Polymath 1.0.0",
+    "deepStrictSignature": true,
+    "normalLaunchTcpListeners": 0,
+    "build": "locked offline dev build passed",
+    "plist": "1.0.0/build80 verified",
+    "whitespace": "passed",
+    "priorFunctionalAndVisualEvidence": "macos-0.10.1.json",
+    "fullReleaseGate": "Previously blocked by existing vendor formatting; not rerun for this version-only correction."
+  },
+  "dmgUpdated": false,
+  "dmgVersion": "0.9.7/build75",
+  "cleanup": {
+    "removed": [
+      "/Applications/.Polymath-before-1.0.0.app",
+      "../../reader/target/debug/polymath",
+      "../../reader/target/debug/deps/polymath-349cc5ece68756ab"
+    ],
+    "freeBytesAfter": 9284567040,
+    "reclaimedBytes": 2166833152
+  },
+  "sourceFilesSha256": {
+    "Cargo.toml": "8a033072303ca628ade0483c612b90dd71b0e4005380a44f75e329c1f0a257ac",
+    "Cargo.lock": "42890bc756166907486132a1bfb6ea28130b1f3080ea135e44af034b238950e6",
+    "packaging/plist.py": "72a31c2853a75f5144bfff441cadbec6a8ad6312aaa46f9612ae3356a507887a"
+  }
+}
