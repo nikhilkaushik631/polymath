@@ -82,6 +82,11 @@ impl Polymath {
         let p = &req.params;
         let result = match req.method.as_str() {
             "app.inspect" => control::ok(self.summary()),
+            "app.performance" => control::ok(json!({
+                "frames": ctx.cumulative_frame_nr(),
+                "passes": ctx.cumulative_pass_nr(),
+                "repaintCauses": ctx.repaint_causes().iter().map(ToString::to_string).collect::<Vec<_>>(),
+            })),
             #[cfg(not(target_os = "android"))]
             method if method.starts_with("app.media_tools.") => {
                 self.dispatch_media_tool(method, p, ctx)

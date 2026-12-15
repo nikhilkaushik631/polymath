@@ -133,6 +133,8 @@ struct Polymath {
     reader_secondary_tab: Option<reader_tabs::TabId>,
     next_reader_preview_id: u64,
     office_previews: HashMap<pdfcraft_engine::DocId, String>,
+    office_jobs: office_preview::Previews,
+    office_focus: Option<(String, Option<reader_tabs::TabId>)>,
     writer: wordcraft_ui_egui::WordApp,
     pending_editor_close: Option<(editor_tabs::Target, String)>,
     sheets: gridcraft_ui_egui::SheetApp,
@@ -442,6 +444,8 @@ impl Polymath {
             reader_secondary_tab: None,
             next_reader_preview_id: 1,
             office_previews: HashMap::new(),
+            office_jobs: office_preview::Previews::default(),
+            office_focus: None,
             writer,
             pending_editor_close: None,
             sheets,
@@ -931,6 +935,7 @@ impl Polymath {
         Ok(json!({"workspace":w,"requested":path}))
     }
     fn open_in_reader(&mut self, path: &str, ctx: &egui::Context) -> Result<Value, String> {
+        self.office_focus = None;
         let file = Path::new(path);
         if !file.is_file() {
             self.recent.retain(|item| item != path);
@@ -1006,33 +1011,10 @@ impl Polymath {
                 | "deckcraft"
                 | "slidecraft"
         ) {
-            let pdf = office_preview::pdf_bytes(file)?;
-            let name = file
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("Document");
-            self.stash_reader_preview(ctx);
-            self.reader.host_read_only = true;
-            self.reader.host_tabs = true;
-            self.reader
-                .open_bytes(ctx, &format!("{name} · preview.pdf"), None, pdf)?;
-            let (index, id) = self
-                .reader
-                .active_ids()
-                .ok_or("The office preview did not open")?;
-            if let Some(view) = self.reader.views.get_mut(index) {
-                view.host_slide_preview = Workspace::for_path(file) == Ok(Workspace::Slides);
-                if view.host_slide_preview {
-                    view.view.fit = craft::pages::Fit::Page;
-                }
-            }
-            self.office_previews.insert(id, path.to_owned());
-            self.sync_reader_tabs();
-            if self.active == Workspace::Reader {
-                self.reader.activate_in_host(ctx);
-            } else {
-                self.activate(Workspace::Reader, ctx);
-            }
+            self.office_jobs.enqueue(path)?;
+            self.office_focus = Some((path.to_owned(), self.active_reader_tab()));
+            self.activate(Workspace::Reader, ctx);
+            ctx.request_repaint();
         } else {
             self.open_reader_preview(
                 reader_tabs::Preview::Source(source_view::SourceFile::load(file)?),
@@ -1043,6 +1025,76 @@ impl Polymath {
         self.recent.insert(0, path.to_owned());
         self.recent.truncate(16);
         Ok(json!({"workspace":"reader","requested":path,"readOnly":true}))
+    }
+    fn finish_office_preview(
+        &mut self,
+        path: &str,
+        pdf: Vec<u8>,
+        ctx: &egui::Context,
+    ) -> Result<(), String> {
+        let file = Path::new(path);
+        let name = file
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("Document");
+        self.stash_reader_preview(ctx);
+        self.reader.host_read_only = true;
+        self.reader.host_tabs = true;
+        self.reader
+            .open_bytes(ctx, &format!("{name} · preview.pdf"), None, pdf)?;
+        let (index, id) = self
+            .reader
+            .active_ids()
+            .ok_or("The office preview did not open")?;
+        if let Some(view) = self.reader.views.get_mut(index) {
+            view.host_slide_preview = Workspace::for_path(file) == Ok(Workspace::Slides);
+            if view.host_slide_preview {
+                view.view.fit = craft::pages::Fit::Page;
+            }
+        }
+        self.office_previews.insert(id, path.to_owned());
+        self.sync_reader_tabs();
+        if self.active == Workspace::Reader {
+            self.reader.activate_in_host(ctx);
+        } else {
+            self.activate(Workspace::Reader, ctx);
+        }
+        Ok(())
+    }
+
+    fn poll_office_preview(&mut self, ctx: &egui::Context) {
+        let Some((path, result)) = self.office_jobs.poll(ctx) else {
+            return;
+        };
+        let workspace = self.active;
+        let tab = self.active_reader_tab();
+        let focus = workspace == Workspace::Reader
+            && self
+                .office_focus
+                .as_ref()
+                .is_some_and(|(requested, previous)| requested == &path && *previous == tab);
+        if let Err(error) = result.and_then(|pdf| self.finish_office_preview(&path, pdf, ctx)) {
+            self.notice = Some(format!(
+                "{}: {error}",
+                Path::new(&path)
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+            ));
+        }
+        if !focus {
+            if let Some(tab) = tab {
+                self.select_reader_tab(tab, ctx);
+            }
+            self.activate(workspace, ctx);
+        }
+        if self
+            .office_focus
+            .as_ref()
+            .is_some_and(|(requested, _)| requested == &path)
+        {
+            self.office_focus = None;
+        }
     }
     /// The embedded editors can open and save files without going through Polymath's Open action.
     /// Bring those paths into Home without changing the order of already recorded activity.
@@ -1264,7 +1316,7 @@ impl Polymath {
         }
     }
     fn summary(&self) -> Value {
-        json!({"application":"Polymath","latex":self.latex.inspect(),"workspace":self.active,"dark":self.dark,"dirtyWorkspaces":self.dirty_workspaces(),"quitConfirmation":self.quit_requested,"localFolders":self.folders,"recent":self.recent,"readerTabs":self.reader_tabs_json(),"source":self.source.as_ref().map(|file| json!({"path":file.path,"language":file.language,"lines":file.line_count()})),"imagePreview":self.image_preview.as_ref().map(|image| image.inspect()),"epubPreview":self.epub_preview.as_ref().map(|epub| epub.inspect()),"archivePreview":self.archive_preview.as_ref().map(|archive| archive.inspect()),"media":self.media.as_ref().map(|media| media.inspect()),"videoEditor":self.video_editor.inspect(),"editors":{"reader":self.reader.session.docs().len(),"writer":1,"sheets":self.sheets.session.documents().len(),"slides":self.slides.session.documents().len(),"images":self.images.session.catalog.len(),"video":self.video_editor.inspect()["clipCount"]},"imagesError":self.images_error})
+        json!({"application":"Polymath","officePreviews":self.office_jobs.paths().collect::<Vec<_>>(),"latex":self.latex.inspect(),"workspace":self.active,"dark":self.dark,"dirtyWorkspaces":self.dirty_workspaces(),"quitConfirmation":self.quit_requested,"localFolders":self.folders,"recent":self.recent,"readerTabs":self.reader_tabs_json(),"source":self.source.as_ref().map(|file| json!({"path":file.path,"language":file.language,"lines":file.line_count()})),"imagePreview":self.image_preview.as_ref().map(|image| image.inspect()),"epubPreview":self.epub_preview.as_ref().map(|epub| epub.inspect()),"archivePreview":self.archive_preview.as_ref().map(|archive| archive.inspect()),"media":self.media.as_ref().map(|media| media.inspect()),"videoEditor":self.video_editor.inspect(),"editors":{"reader":self.reader.session.docs().len(),"writer":1,"sheets":self.sheets.session.documents().len(),"slides":self.slides.session.documents().len(),"images":self.images.session.catalog.len(),"video":self.video_editor.inspect()["clipCount"]},"imagesError":self.images_error})
     }
     fn reader_content_ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         if self.mobile.enabled {
@@ -1643,6 +1695,7 @@ impl eframe::App for Polymath {
         }
         self.poll_picker(ctx);
         self.poll_latex(ctx);
+        self.poll_office_preview(ctx);
         if ctx
             .data_mut(|d| d.remove_temp::<bool>(egui::Id::new("polymath-open")))
             .unwrap_or(false)
@@ -2040,6 +2093,23 @@ impl eframe::App for Polymath {
             {
                 self.editor_tabs_ui(ui, frame);
             }
+        }
+        if !full_screen && let Some(path) = self.office_jobs.paths().next() {
+            egui::Panel::top("office-preview-progress").show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.add(
+                        egui::Label::new(format!(
+                            "Opening {}…",
+                            Path::new(path)
+                                .file_name()
+                                .unwrap_or_default()
+                                .to_string_lossy()
+                        ))
+                        .truncate(),
+                    );
+                });
+            });
         }
         // Do not let a hidden editor's floating controls escape its zero-height
         // canvas and cover the phone navigation sheet.
@@ -2493,11 +2563,27 @@ impl eframe::App for Polymath {
                     && self.reader_secondary_tab.is_none(),
             );
         }
-        ui.ctx()
-            .send_viewport_cmd(egui::ViewportCommand::Title(format!(
-                "Polymath — {}",
-                self.active.label()
-            )));
+        let title = format!("Polymath — {}", self.active.label());
+        // Viewport commands request another repaint in egui 0.37. Sending the
+        // same title every frame keeps the whole editor drawing while idle.
+        // Account for an embedded editor's title command in this pass as well
+        // as the native title, so the host still owns the application name.
+        let current_title = ui
+            .ctx()
+            .viewport(|viewport| {
+                viewport.commands.iter().rev().find_map(|command| {
+                    if let egui::ViewportCommand::Title(title) = command {
+                        Some(title.clone())
+                    } else {
+                        None
+                    }
+                })
+            })
+            .or_else(|| ui.ctx().input(|input| input.viewport().title.clone()));
+        if current_title.as_deref() != Some(title.as_str()) {
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::Title(title));
+        }
     }
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.save_preferences();

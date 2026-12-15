@@ -3,7 +3,7 @@ name = "polymath"
 autobins = false
 # tests/ also contains included modules and driver binaries with dedicated runners.
 autotests = false
-version = "0.9.8"
+version = "0.9.9"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "One local Polymath workspace for documents, images, audio, and video"
@@ -72,6 +72,7 @@ lightcraft-geom = { path = "../lightcraft/crates/geom" }
 wordcraft-doc = { path = "../writer/crates/doc" }
 wordcraft-formats = { path = "../writer/crates/formats" }
 deckcraft-media = { path = "../slides/crates/media" }
+deckcraft-pdf = { path = "../slides/crates/pdf" }
 symphonia = { version = "0.5.5", default-features = false }
 cpal = "0.16"
 open = "5"

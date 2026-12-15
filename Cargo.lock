@@ -10118,7 +10118,7 @@ dependencies = [
 
 [[package]]
 name = "polymath"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "android-activity",
  "arboard",
@@ -10132,6 +10132,7 @@ dependencies = [
  "csv",
  "deckcraft-engine",
  "deckcraft-media",
+ "deckcraft-pdf",
  "deckcraft-ui-egui",
  "dispatch2",
  "eframe",

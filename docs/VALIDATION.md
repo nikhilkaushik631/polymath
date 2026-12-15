@@ -1,5 +1,31 @@
 # Local validation
 
+## Local Mac preview update — 0.9.9/build 77, 2026-12-15
+
+Office preview conversion now runs off the UI thread, one job at a time. Duplicate
+pending paths share one job; completion preserves a workspace selected while loading.
+PPT/PPTX previews use 96 dpi instead of the print exporter's 200 dpi, retaining its
+selectable text layer. Vello and its SIMD dependencies are optimized in development
+builds; normal Slides PDF export quality is unchanged.
+The host sends native window-title commands only when the title changes (including
+overrides requested by embedded editors), breaking a foreground repaint loop.
+
+The main Mac app keeps its normal Dock identity while closed in the background.
+Native app hide/unhide restores windows without cycling accessory/regular policies.
+The existing clipboard and dictation helpers declare `LSUIElement` in an embedded
+Info.plist before AppKit starts, so their launches do not add extra Recent Apps
+Dock records. Their signing identity and shortcut behavior are preserved.
+
+The signed candidate passed the native 21-slide preview and close/Finder-open/
+reopen/Quit checks. Exact timings and checks are in the
+[delivery receipt](validation/macos-0.9.9.json). A native screenshot was inspected;
+the original presentation's hash remained unchanged. Whole-workspace quick/release
+checks remain blocked by pre-existing vendored hayro-jbig2 formatting differences;
+changed-file formatting, whitespace and the locked offline build passed. This is
+a stripped development bundle with optimized raster dependencies, not a full
+optimized-release or comprehensive security-audit acceptance. DMG, Android,
+Windows and GPUI packages are unchanged.
+
 ## Local Mac player update — 0.9.8/build 76, 2026-12-15
 
 Installed and launched at `/Applications/Polymath.app`. Explicit audio opens start

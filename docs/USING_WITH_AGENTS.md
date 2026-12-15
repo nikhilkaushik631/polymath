@@ -19,6 +19,13 @@ A control file must not already exist. `POLYMATH_NO_PREFS=1` disables preference
 
 ## Authoring workflow
 
+Office `app.open` / `app.preview` requests acknowledge before conversion finishes.
+Poll `app.inspect.officePreviews` until the requested path is absent, then confirm
+it exists in `readerTabs.tabs`. Inspect PDF page state with `ui.state` and
+`workspace: "reader"`; `document.inspect` returns the office preview's source mapping.
+Do not repeatedly reopen a pending file to wait for it. `app.performance` reports
+frame/pass counters and repaint request locations for diagnosing unexpected idle CPU.
+
 1. `polymath_inspect` shows the current workspace and every dirty workspace. Preserve unrelated work.
 2. `polymath_open {path}` opens a read-only Reader tab for every supported file type. `edit:true` deliberately opens the appropriate Writer, Sheets, Slides, Images, or Video editor. CSV and TSV appear as tables in Reader; office formats appear as in-memory PDF previews. ZIP, RAR and 7z archives open in Reader for browsing and explicit extraction. Audio and video play locally in Reader. `polymath_switch {workspace:"images"}` activates the editor. Workspaces are `reader`, `tools` (PDF Tools), `writer`, `sheets`, `slides`, `images`, `video`, `compress`, `whiteboard`, `utilities`, `home`. Utilities uses the `app.utilities.*` methods below. Compress currently uses its native batch queue and is not exposed as an agent command.
 3. `polymath_commands {workspace}` returns the real command catalog and parameter descriptions. Inspect this before guessing command names or arguments.

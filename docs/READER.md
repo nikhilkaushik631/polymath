@@ -8,6 +8,13 @@ To compare open files, click the split icon at the right end of Reader's tab str
 
 PDFs use the native PDF viewer. Word documents, spreadsheets/CSV and presentations are rendered locally into an in-memory PDF preview; the original file is not changed by previewing. Spreadsheet previews show cell borders and row/column headings on every sheet, even when the workbook's print settings hide them. The visible **Edit in Writer**, **Edit in Sheets** or **Edit in Slides** action opens the original in its editor. Presentation previews also offer **Present**: F5 starts from the first slide, Shift+F5 from the current preview page, and Escape ends the full-screen show. For Markdown and `.txt`, **Edit in Writer** uses the same text editor. Conversion may differ from the editable layout, so use the corresponding editor to check final formatting.
 
+Office preview conversion runs on one background worker, with an Opening indicator;
+repeated requests for the same pending file share one job. You can switch workspaces
+while it runs. Presentation previews use a 96 dpi screen raster with the exporter's
+selectable text layer; Slides' print/export quality is unchanged. Local development
+builds optimize the CPU raster dependencies so a small deck does not spend minutes
+in unoptimized SIMD loops.
+
 EPUB books open in their own read-only Reader tabs. **Contents**, **Previous** and **Next** navigate chapters; **Text size** adjusts the reflowed page. EPUB 2 NCX and EPUB 3 navigation documents supply chapter names. Basic headings, emphasis, lists and local raster images are supported. The original book is never rewritten. This is a simplified reading view: publisher CSS, fixed-layout SVG chapters, interactive content, audio overlays and inline link navigation are not supported. DRM-encrypted chapters show an explanation. Reading state remains in the open tab; it is not yet restored after quitting. External images, scripts and network resources are never loaded. The parser uses the [EPUB package/spine structure](https://www.w3.org/TR/epub-33/).
 
 EPUB prose fills the reading area with small margins; zoom changes text size and reflows within the same page width. Mouse-wheel and two-finger trackpad scrolling work over the text and page margins. Covers remain fitted inside the reading area. **− / +** and the percentage menu zoom from 50% to 300%; trackpad pinch also zooms over the page. **Fit to page** resets zoom to 100%, fits illustrations inside the viewport and reflows text at the selected text size. Enlarged covers can scroll vertically and horizontally. **Fullscreen** hides the app header, tab strip and contents; **Esc** restores the previous layout. The contents pane scrolls independently and wraps long chapter titles; narrow panes use a compact chapter selector and a **View** menu for zoom, fitting and fullscreen. The footer shows **Page X of Y**, section number and scroll progress. Pages are screen-sized portions of the current section, recalculated for window size, zoom and text size; they are not printed-book page numbers. **Keys** lists shortcuts. Click the page or Tab into its visible focus outline, then use:
@@ -57,3 +64,9 @@ UTF-8 HTML up to 16 MiB and 500 slides; adjacent assets are limited to 512 files
 This is an unshipped 0.9.3 Mac candidate. See the
 [validation record](testing/html-presentation-validation.md) for actual checks;
 this section does not establish Android/Windows support or a tested new DMG.
+
+
+On macOS, closing the main window retains one Dock entry while shortcut helpers keep
+running. Those helpers use Apple's [agent application setting](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/LaunchServicesKeys.html#//apple_ref/doc/uid/20001402-108256)
+in an [embedded helper Info.plist](https://developer.apple.com/documentation/xcode/build-settings-reference)
+to avoid briefly registering as ordinary apps. Quit stops both helpers.

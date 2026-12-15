@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleName</key><string>Polymath Shortcuts</string>
+    <key>CFBundleIdentifier</key><string>local.polymath.app</string>
+    <key>CFBundleExecutable</key><string>PolymathGlobalDictation</string>
+    <key>LSUIElement</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>Polymath records your voice only while you use dictation. Transcription stays on this Mac.</string>
+</dict></plist>

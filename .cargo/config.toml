@@ -13,3 +13,12 @@ incremental = false
 [profile.test]
 debug = 0
 incremental = false
+
+# Slide/PDF rasterization needs SIMD optimization even in local development
+# bundles. Optimize only these hot dependencies, not the entire application.
+[profile.dev.package.vello_cpu]
+opt-level = 3
+[profile.dev.package.vello_common]
+opt-level = 3
+[profile.dev.package.fearless_simd]
+opt-level = 3

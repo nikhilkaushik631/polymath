@@ -2,7 +2,7 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-The installed Mac app is **0.9.8 (build 76)**, updated on **15 December 2026**. Audio opens playing; the native audio/video player has pinned transport controls, Stop, mute, speed, playlist and fullscreen. The signed development build passed focused native playback and lifecycle checks. See [media behavior](docs/MEDIA.md) and the [local-app receipt](docs/validation/macos-0.9.8.json). The existing DMG remains **0.9.7/build75**; Clipboard History retains **Command+D**.
+The installed Mac app is **0.9.9 (build 77)**, updated on **15 December 2026**. Office previews run on one background worker, keeping the window responsive; presentation previews use screen resolution and optimized CPU rasterization. Close/reopen retains one Dock identity. Audio autoplay and the pinned media controls from 0.9.8 remain included. See [Reader behavior](docs/READER.md) and the [local-app receipt](docs/validation/macos-0.9.9.json). The existing DMG remains **0.9.7/build75**; Clipboard History retains **Command+D**.
 
 ## Selected tool scope
 

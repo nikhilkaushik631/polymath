@@ -44,7 +44,11 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/licenses"
 /usr/bin/swiftc -O "$root/packaging/PolymathCamera.swift" -o "$app/Contents/MacOS/PolymathCamera"
 /usr/bin/swiftc -O "$root/packaging/PolymathIconText.swift" -o "$app/Contents/MacOS/PolymathIconText"
 /usr/bin/swiftc -O -parse-as-library "$root/packaging/PolymathAI.swift" -o "$app/Contents/MacOS/PolymathAI"
-/usr/bin/swiftc -O "$root/packaging/PolymathGlobalDictation.swift" "$root/packaging/PolymathClipboard.swift" "$root/packaging/PolymathReadAloud.swift" -o "$app/Contents/MacOS/PolymathGlobalDictation"
+# Declare agent status before AppKit starts, rather than only switching to
+# accessory mode afterwards (which can leave extra Recent Apps Dock entries).
+/usr/bin/swiftc -O "$root/packaging/PolymathGlobalDictation.swift" "$root/packaging/PolymathClipboard.swift" "$root/packaging/PolymathReadAloud.swift" \
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$root/packaging/shortcuts-info.plist" \
+    -o "$app/Contents/MacOS/PolymathGlobalDictation"
 /usr/bin/swiftc -O "$root/packaging/default-documents.swift" -o "$app/Contents/MacOS/PolymathDefaults"
 # These helpers use the app's designated requirement so that macOS recognizes
 # the same privacy grant when Polymath launches them as child processes.

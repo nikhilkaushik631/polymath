@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-15",
+  "version": "0.9.9",
+  "build": 77,
+  "status": "installed-and-launched",
+  "buildProfile": "locked offline dev; vello_cpu, vello_common and fearless_simd opt-level 3; stripped and locally signed",
+  "installedPath": "/Applications/Polymath.app",
+  "installedPid": 50589,
+  "binarySha256": "eede4aa4d2eff53a9f943bc01c50427a1dd53d1c991f0725c712ddd3ff29fa93",
+  "deepStrictSignature": true,
+  "normalLaunchTcpListeners": 0,
+  "normalLaunchDockIcons": 1,
+  "backgroundHelpers": 2,
+  "helperAgentPlistEmbedded": true,
+  "payloadFiles": 1353,
+  "changedPayloadFilesFrom098": [
+    "Contents/Info.plist",
+    "Contents/MacOS/Polymath",
+    "Contents/MacOS/PolymathGlobalDictation",
+    "Contents/_CodeSignature/CodeResources"
+  ],
+  "dmgUpdated": false,
+  "dmgVersion": "0.9.7/build75",
+  "tests": {
+    "officePreviewNative": "artifacts/office-preview-native/run-h1gpp1k8/report.json",
+    "officePreviewChecks": [
+      "Nonblocking open",
+      "Single deduplicated preview",
+      "Responsive event loop",
+      "Focus preserved",
+      "All slides opened",
+      "Idle CPU below 10%",
+      "Invalid deck releases the worker",
+      "Original source unchanged"
+    ],
+    "openAcknowledgedSeconds": 0.127,
+    "conversionSeconds": 10.015,
+    "firstSlideReadySeconds": 11.368,
+    "foregroundIdleCpuSamplesPercent": [
+      0.0,
+      0.0
+    ],
+    "backgroundLifecycleAndDock": "passed: close, document-open, reopen, helper Dock history, Quit; explicit global Control-R deferred",
+    "formatting": "changed Rust files passed; workspace quick/release stopped on pre-existing vendored hayro-jbig2 formatting",
+    "build": "cargo build --locked --offline --bin polymath passed",
+    "packaging": "Swift optimized helper build, plist lint, shell/Python syntax, deep strict signature passed",
+    "sourceUnchangedSha256": "9d3f0c7199bbdff5e1d6d75b6f9dabf6cc6664a0d8ae6a2ad6ef35702105633b"
+  },
+  "limitations": [
+    "Development profile with optimized raster dependencies; not a whole-application optimized release.",
+    "Global Control-R dispatch and unrelated workspace acceptance were not repeated.",
+    "Full security audit was not performed.",
+    "Timing is one 21-slide local presentation, not a general performance guarantee."
+  ],
+  "sourceFilesSha256": {
+    "src/main.rs": "7f28329c35ff9fc723e4949b14de452f8be5b172d10e84a733c8f94cca90d31b",
+    "src/automation.rs": "72669ba9cead8e34806f11733d60137ccd2c966fc273e78096b152e7a69fc7a3",
+    "src/office_preview.rs": "36161ed3b81b689592aa8f74c87759fc371b7442ef4d6f625c195af56637a612",
+    "src/macos_window.rs": "4ee6612d54533b85810ad8052aad11b59b55647ab14c9a8f108c960da6b8c28b",
+    ".cargo/config.toml": "986d2ee01ff1c913b856f3944a4641ff0cd4cd8afaf6105d6b36f7cb306280ef",
+    "Cargo.toml": "45159621bf11608e493ec06f0f499e2d9f5101ae58e58bae101375b0bc328a5e",
+    "Cargo.lock": "a7bd15986290ce4c7023a4b420c73e556cca7482906c59f958419d59683b08fa",
+    "packaging/bundle.sh": "036c551bc34ebb88a467026a75fbfb19a19aa76579e1e86314987d8cb22f7c88",
+    "packaging/plist.py": "40c00e523eb42423c8862ae7abcc0ee28a88d7d7c846ff44b02ced81709d22ce",
+    "packaging/shortcuts-info.plist": "a1aaaeea688f59753306e018c0da3bd74d9b683ea38897e557eb87a9f2ddf14b",
+    "tests/office_preview_native.py": "c12779433ee940f2e52057c2043466e367c7edf49557b0ffd7b4033368713614",
+    "tests/background_smoke.py": "024694ca858081eacd6869eac113d7d29405177bf051024d83b0701b4b1be43f"
+  },
+  "retiredLooseBuilds": [
+    {
+      "path": "../../reader/target/debug/polymath",
+      "bytes": 1118312160
+    },
+    {
+      "path": "../../reader/target/debug/deps/polymath-322388b10d042769",
+      "bytes": 1118312160
+    }
+  ],
+  "previousAppRetired": true,
+  "freeBytesAfter": 10373984256
+}
