@@ -96,17 +96,14 @@ impl MediaView {
         })
     }
 
-    /// Explicit Reader opens start audio; editor previews use the silent `open`.
+    /// Explicit Reader opens start playback; editor previews use the silent `open`.
     pub fn open_for_playback(path: &Path) -> Result<Self, String> {
         let mut view = Self::open(path)?;
-        view.auto_play_when_ready = view.queue.kind == Kind::Audio;
+        view.auto_play_when_ready = true;
         Ok(view)
     }
 
-    pub fn play_audio_when_ready(&mut self) {
-        if self.queue.kind != Kind::Audio {
-            return;
-        }
+    pub fn play_when_ready(&mut self) {
         if matches!(self.state, State::Loading(_)) {
             self.auto_play_when_ready = true;
         } else if let Err(error) = self.play() {
@@ -339,10 +336,7 @@ impl MediaView {
             && let Some(frame) = feed.frame_at(position)
             && loaded.frame_time != Some(frame.time)
         {
-            let image = ColorImage::from_rgba_unmultiplied(
-                [frame.width as usize, frame.height as usize],
-                &frame.rgba,
-            );
+            let image = opaque_video_image(&frame)?;
             if let Some(texture) = &mut loaded.texture {
                 texture.set(image, TextureOptions::LINEAR);
             } else {
@@ -1826,6 +1820,20 @@ fn apply_anchored_zoom(
     *zoom = next;
 }
 
+/// Decoder frames are already opaque RGBA8. A checked bulk copy avoids running
+/// the generic unpremultiplied-alpha conversion millions of times every second.
+fn opaque_video_image(frame: &deckcraft_media::Frame) -> Option<ColorImage> {
+    let size = [frame.width as usize, frame.height as usize];
+    let bytes = size[0].checked_mul(size[1])?.checked_mul(4)?;
+    if size.contains(&0) || frame.rgba.len() != bytes {
+        return None;
+    }
+    Some(ColorImage::new(
+        size,
+        bytemuck::pod_collect_to_vec(&frame.rgba),
+    ))
+}
+
 fn render_video_frame(
     loaded: &mut Loaded,
     ui: &egui::Ui,
@@ -1838,10 +1846,9 @@ fn render_video_frame(
         && let Some(frame) = feed.frame_at(position)
         && loaded.frame_time != Some(frame.time)
     {
-        let image = ColorImage::from_rgba_unmultiplied(
-            [frame.width as usize, frame.height as usize],
-            &frame.rgba,
-        );
+        let Some(image) = opaque_video_image(&frame) else {
+            return;
+        };
         if let Some(texture) = &mut loaded.texture {
             texture.set(image, TextureOptions::LINEAR);
         } else {
@@ -2352,12 +2359,14 @@ mod local_media_file_tests {
     struct TestDirectory(PathBuf);
     impl TestDirectory {
         fn new() -> Self {
+            static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+            let unique = NEXT.fetch_add(1, Ordering::Relaxed);
             let stamp = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos();
             let path = std::env::temp_dir().join(format!(
-                "polymath-media-path-{}-{stamp}",
+                "polymath-media-path-{}-{stamp}-{unique}",
                 std::process::id()
             ));
             fs::create_dir(&path).unwrap();
@@ -2406,6 +2415,74 @@ mod local_media_file_tests {
         assert!(view.preview_ready());
         assert!(view.player.status(VOICE).is_none());
         assert!(!view.auto_play_when_ready);
+    }
+
+    #[test]
+    fn opaque_video_upload_preserves_pixel_bytes_and_rejects_invalid_frames() {
+        let mut frame = deckcraft_media::Frame {
+            time: 0.0,
+            width: 2,
+            height: 1,
+            rgba: vec![255, 0, 128, 255, 17, 231, 9, 255],
+        };
+        let image = opaque_video_image(&frame).unwrap();
+        assert_eq!(image.size, [2, 1]);
+        assert_eq!(image.pixels[0].to_array(), [255, 0, 128, 255]);
+        assert_eq!(image.pixels[1].to_array(), [17, 231, 9, 255]);
+        frame.rgba.pop();
+        assert!(opaque_video_image(&frame).is_none());
+        frame.width = 0;
+        assert!(opaque_video_image(&frame).is_none());
+        frame.width = u32::MAX;
+        frame.height = u32::MAX;
+        assert!(opaque_video_image(&frame).is_none());
+    }
+
+    #[test]
+    fn explicit_video_open_autoplays_but_preview_and_cancelled_open_stay_silent() {
+        let temp = TestDirectory::new();
+        let path = temp.0.join("clip.mp4");
+        fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../slides/crates/media/tests/fixtures/clip-h264.mp4"),
+            &path,
+        )
+        .unwrap();
+        let ctx = egui::Context::default();
+        for explicit in [false, true] {
+            let mut view = if explicit {
+                MediaView::open_for_playback(&path).unwrap()
+            } else {
+                MediaView::open(&path).unwrap()
+            };
+            for _ in 0..200 {
+                view.tick(&ctx);
+                if view.preview_ready() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            assert!(view.preview_ready());
+            assert_eq!(view.preview_playing(), explicit);
+            view.pause();
+            assert!(!view.preview_playing());
+            view.play_when_ready();
+            assert!(view.preview_playing(), "explicit reopen resumes video");
+        }
+        let mut view = MediaView::open_for_playback(&path).unwrap();
+        view.pause();
+        for _ in 0..200 {
+            view.tick(&ctx);
+            if view.preview_ready() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(view.preview_ready());
+        assert!(
+            !view.preview_playing(),
+            "Pause cancels pending video autoplay"
+        );
     }
 
     #[test]

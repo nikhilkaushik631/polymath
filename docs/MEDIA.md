@@ -1,6 +1,6 @@
 # Local media in Reader
 
-Reader opens common audio and video files inside Polymath's own window. Use Home → Music for an audio-filtered picker, or Home → Open file, Finder Open With, or a file drop. The Music card opens the selected song in a Reader tab. It reads and probes the file locally on a worker thread. An explicit audio-file open starts playback once the local probe finishes; video waits for **Play**. Restoring saved tabs and opening Video editor previews stay silent. **Pause** also cancels playback queued during loading. Space toggles playback and the left/right arrows seek five seconds. Click the video stage to play or pause. Switching away from Reader pauses playback. Images open in Reader's viewer first; **Edit in Images** opens the non-destructive editor.
+Reader opens common audio and video files inside Polymath's own window. Use Home → Music for an audio-filtered picker, or Home → Open file, Finder Open With, or a file drop. The Music card opens the selected song in a Reader tab. It reads and probes the file locally on a worker thread. Explicit audio and video opens start playback once the local probe finishes. Reopening an already loaded media file resumes it. Restoring saved tabs and opening Video editor previews stay silent. **Pause** also cancels playback queued during loading. Space toggles playback and the left/right arrows seek five seconds. Click the video stage to play or pause. Switching away from Reader pauses playback. Images open in Reader's viewer first; **Edit in Images** opens the non-destructive editor.
 
 Opening a song or video builds a non-recursive queue from other files of the same media type in that folder. The queue reads music tags in the background, displays real title, artist and album when present, and lets you sort songs by those fields or name. Unknown tags fall back to the filename. Use Previous or Next to move through the queue; when a file ends, the next one starts automatically. Audio and video both offer 0.5×, 0.75×, 1×, 1.25×, 1.5× and 2× playback presets; speed changes audio pitch. The full-screen action sits beside the bottom playback controls, and Escape leaves full screen. No folder is watched continuously and nothing is uploaded.
 
@@ -21,3 +21,37 @@ The current player prioritizes a small, local integration. File-backed playback 
 For coding agents, `app.open {path}` routes media to Reader. `app.media.inspect`, `app.media.queue {offset,limit}`, `app.media.play`, `app.media.pause`, `app.media.seek {seconds}`, `app.media.previous`, `app.media.next`, `app.media.sort {by:"name"|"artist"|"album"}`, and `app.media.fullscreen {enabled}` are available through the authenticated local control bridge. `document.inspect` in Reader also reports the current media file and playback state.
 
 Video editing is a separate workspace. Open a video in Reader, then choose **Edit video**, or enter Video from Home and add clips. The timeline trims and arranges sources and writes a new MP4 through the locally installed FFmpeg CLI only on export. See [Video editor](VIDEO_EDITOR.md).
+
+## Playback implementation
+
+The native player retains file handles, streams audio, and decodes video on a
+worker with a six-frame queue. Video keeps its original presentation timestamps.
+Clock jumps (seeks and loops) restart decoding; a late decoded frame does not.
+Development bundles optimize `craft-video` and `deckcraft-media` so codec work and
+YUV conversion can keep pace with playback. Opaque decoded RGBA frames use a
+checked bulk copy into the display texture, avoiding per-pixel alpha conversion.
+H.264 decoding uses two workers and retains its pool across seeks. Hidden Reader
+media remains paused.
+
+The local `iris-desktop` implementation was inspected for comparison: its main
+player uses continuous FFmpeg decoding, bounded queues, source timestamps and
+cancellation for hidden views (`playback_decode.go`, `ws.go`, and
+`frontend/src/NetworkPlayer.tsx`). Polymath retains its embedded Rust playback
+engine and does not add Iris's webview/WebSocket transport.
+
+### VLC research (16 December 2026)
+
+VLC's [clock architecture](https://github.com/videolan/vlc/blob/master/doc/clock.md)
+preserves source timestamps and describes an audio master clock for local files.
+Its [decoder](https://github.com/videolan/vlc/blob/master/modules/codec/avcodec/video.c)
+separates frame scheduling, bounded decoder threading, late-frame handling and
+direct rendering. Polymath applies those principles with its existing audio clock,
+a bounded video queue, no seek-on-lag loop, limited H.264 workers, retained decoder
+buffers, and a bulk-copy path for already opaque RGBA frames. These changes are
+original Rust code; VLC source or binaries are not embedded.
+
+VLC also has a [VideoToolbox backend](https://github.com/videolan/vlc/blob/master/modules/codec/videotoolbox/decoder.c).
+This update still uses software decoding; it does not claim hardware acceleration.
+[LibVLC](https://github.com/videolan/vlc/blob/master/doc/standalone/libvlc.md) is an
+embeddable library with its own library/plugin licensing and packaging requirements.
+It was evaluated as a possible future backend, not added as a new runtime dependency.

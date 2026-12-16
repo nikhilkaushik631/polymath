@@ -1,0 +1,556 @@
+{
+  "status": "passed",
+  "binarySha256": "639fb9ddd89bd85e9e0370178faf2613d34dc373e29bccdaf21dc2d262dce74a",
+  "checks": [
+    "Explicit audio open starts and advances without Play",
+    "Pause and seek retain position",
+    "Next track starts playback",
+    "Explicit video open autoplays without Play",
+    "Video decodes visible frames on autoplay",
+    "Sustained 720p playback, forward/back seek and explicit reopen pass",
+    "Fullscreen enters and exits through production playback action",
+    "Recent local videos advance without repeated frame stalls"
+  ],
+  "captures": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-_ispuk4b/captures/audio-dark.png",
+      "sha256": "40d77cd60df22b48abcc699deb681ba0379546f711b72c0c6085207025fc2b22"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-_ispuk4b/captures/audio-light.png",
+      "sha256": "9094925398ac18b3f6f98ec996fcf1c169ea1a316a4cd75eb31eadf695135b6a"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-_ispuk4b/captures/audio-compact-light.png",
+      "sha256": "61819fa0ad926045b959ae52b289f54d6464618242796799f17ce9d9838d56cc"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-_ispuk4b/captures/video-starting.png",
+      "sha256": "cba9b1ec5796f0ee1211b63c361b947a728fcd453204ed8964da54d45a94a67c"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-_ispuk4b/captures/video-light.png",
+      "sha256": "208275c084b6ac75a10c7ba9ea26d70e450b53861bc7a37a4b291ddfc2ab6d97"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-_ispuk4b/captures/video-fullscreen.png",
+      "sha256": "11e0cc85425ddeda33a6afc358b179d597b958652846e68182c3b4fb6c493292"
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native/run-_ispuk4b/captures/video-returned.png",
+      "sha256": "208275c084b6ac75a10c7ba9ea26d70e450b53861bc7a37a4b291ddfc2ab6d97"
+    }
+  ],
+  "sustainedVideo": {
+    "samples": [
+      {
+        "position": 0.7680000000006096,
+        "frameTime": 0.6,
+        "state": "playing"
+      },
+      {
+        "position": 1.034666666667602,
+        "frameTime": 1.0,
+        "state": "playing"
+      },
+      {
+        "position": 1.3013333333345947,
+        "frameTime": 1.2666666666666666,
+        "state": "playing"
+      },
+      {
+        "position": 1.5573333333349075,
+        "frameTime": 1.5333333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 1.8133333333352204,
+        "frameTime": 1.8,
+        "state": "playing"
+      },
+      {
+        "position": 2.0693333333347943,
+        "frameTime": 2.033333333333333,
+        "state": "playing"
+      },
+      {
+        "position": 2.3359999999989447,
+        "frameTime": 2.3,
+        "state": "playing"
+      },
+      {
+        "position": 2.591999999996529,
+        "frameTime": 2.566666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 2.8479999999941135,
+        "frameTime": 2.8,
+        "state": "playing"
+      },
+      {
+        "position": 3.103999999991698,
+        "frameTime": 3.066666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 3.3706666666558482,
+        "frameTime": 3.3333333333333335,
+        "state": "playing"
+      },
+      {
+        "position": 3.6159999999868666,
+        "frameTime": 3.6,
+        "state": "playing"
+      },
+      {
+        "position": 3.882666666651017,
+        "frameTime": 3.8333333333333335,
+        "state": "playing"
+      },
+      {
+        "position": 4.138666666648602,
+        "frameTime": 4.1,
+        "state": "playing"
+      },
+      {
+        "position": 4.394666666646186,
+        "frameTime": 4.366666666666666,
+        "state": "playing"
+      },
+      {
+        "position": 4.661333333310337,
+        "frameTime": 4.633333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 4.917333333307921,
+        "frameTime": 4.9,
+        "state": "playing"
+      },
+      {
+        "position": 5.173333333305505,
+        "frameTime": 5.133333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 5.439999999969656,
+        "frameTime": 5.4,
+        "state": "playing"
+      },
+      {
+        "position": 5.69599999996724,
+        "frameTime": 5.666666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 5.9626666666313906,
+        "frameTime": 5.933333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 6.218666666628975,
+        "frameTime": 6.166666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 6.474666666626559,
+        "frameTime": 6.433333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 6.730666666624144,
+        "frameTime": 6.7,
+        "state": "playing"
+      },
+      {
+        "position": 6.986666666621728,
+        "frameTime": 6.966666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 7.2426666666193125,
+        "frameTime": 7.2,
+        "state": "playing"
+      },
+      {
+        "position": 7.509333333283463,
+        "frameTime": 7.466666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 7.765333333281047,
+        "frameTime": 7.733333333333333,
+        "state": "playing"
+      },
+      {
+        "position": 8.021333333279541,
+        "frameTime": 8.0,
+        "state": "playing"
+      },
+      {
+        "position": 8.28799999995506,
+        "frameTime": 8.266666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 8.543999999963559,
+        "frameTime": 8.5,
+        "state": "playing"
+      }
+    ],
+    "maxLagSeconds": 0.16800000000060966,
+    "uiFramesPerSecond": 34.69956712121985,
+    "cpuPercent": 70.85567231211726
+  },
+  "localVideos": [
+    {
+      "samples": [
+        {
+          "position": 0.12800000000000003,
+          "frameTime": 0.1,
+          "state": "playing"
+        },
+        {
+          "position": 0.38399999999999984,
+          "frameTime": 0.3333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.6506666666666671,
+          "frameTime": 0.6333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.9066666666666682,
+          "frameTime": 0.8666666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 1.1733333333333342,
+          "frameTime": 1.1333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 1.4293333333333327,
+          "frameTime": 1.3666666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 1.6853333333333311,
+          "frameTime": 1.6666666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 1.9519999999999962,
+          "frameTime": 1.9,
+          "state": "playing"
+        },
+        {
+          "position": 2.207999999999999,
+          "frameTime": 2.1666666666666665,
+          "state": "playing"
+        },
+        {
+          "position": 2.4640000000000026,
+          "frameTime": 2.433333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 2.7306666666666732,
+          "frameTime": 2.7,
+          "state": "playing"
+        },
+        {
+          "position": 2.986666666666677,
+          "frameTime": 2.966666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 3.242666666666681,
+          "frameTime": 3.2,
+          "state": "playing"
+        },
+        {
+          "position": 3.4986666666666846,
+          "frameTime": 3.466666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 3.7546666666666884,
+          "frameTime": 3.7333333333333334,
+          "state": "playing"
+        },
+        {
+          "position": 4.021333333333358,
+          "frameTime": 4.0,
+          "state": "playing"
+        },
+        {
+          "position": 4.277333333333351,
+          "frameTime": 4.266666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 4.533333333333344,
+          "frameTime": 4.5,
+          "state": "playing"
+        },
+        {
+          "position": 4.800000000000003,
+          "frameTime": 4.766666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 5.0559999999999965,
+          "frameTime": 5.033333333333333,
+          "state": "playing"
+        }
+      ],
+      "maxLagSeconds": 0.06266666666666598,
+      "uiFramesPerSecond": 34.6907243630437,
+      "cpuPercent": 67.40147325305341,
+      "file": "Local H.264 clip 1",
+      "sourceUnchanged": true
+    },
+    {
+      "samples": [
+        {
+          "position": 0.14933333333333335,
+          "frameTime": 0.13333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.40533333333333316,
+          "frameTime": 0.36666666666666664,
+          "state": "playing"
+        },
+        {
+          "position": 0.6613333333333338,
+          "frameTime": 0.6333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.9173333333333349,
+          "frameTime": 0.9,
+          "state": "playing"
+        },
+        {
+          "position": 1.1733333333333342,
+          "frameTime": 1.1333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 1.4399999999999993,
+          "frameTime": 1.4,
+          "state": "playing"
+        },
+        {
+          "position": 1.6959999999999977,
+          "frameTime": 1.6666666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 1.9519999999999962,
+          "frameTime": 1.9333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 2.2186666666666657,
+          "frameTime": 2.1666666666666665,
+          "state": "playing"
+        },
+        {
+          "position": 2.4746666666666695,
+          "frameTime": 2.433333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 2.7306666666666732,
+          "frameTime": 2.7,
+          "state": "playing"
+        },
+        {
+          "position": 2.986666666666677,
+          "frameTime": 2.933333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 3.242666666666681,
+          "frameTime": 3.2,
+          "state": "playing"
+        },
+        {
+          "position": 3.5093333333333514,
+          "frameTime": 3.466666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 3.765333333333355,
+          "frameTime": 3.7333333333333334,
+          "state": "playing"
+        },
+        {
+          "position": 4.021333333333358,
+          "frameTime": 4.0,
+          "state": "playing"
+        },
+        {
+          "position": 4.288000000000017,
+          "frameTime": 4.266666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 4.54400000000001,
+          "frameTime": 4.533333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 4.800000000000003,
+          "frameTime": 4.766666666666667,
+          "state": "playing"
+        },
+        {
+          "position": 5.0559999999999965,
+          "frameTime": 5.033333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 5.322666666666656,
+          "frameTime": 5.3,
+          "state": "playing"
+        },
+        {
+          "position": 5.578666666666649,
+          "frameTime": 5.533333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 5.834666666666642,
+          "frameTime": 5.833333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 6.101333333333302,
+          "frameTime": 6.066666666666666,
+          "state": "playing"
+        },
+        {
+          "position": 6.357333333333295,
+          "frameTime": 6.333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 6.613333333333288,
+          "frameTime": 6.6,
+          "state": "playing"
+        },
+        {
+          "position": 6.8799999999999475,
+          "frameTime": 6.833333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 7.135999999999941,
+          "frameTime": 7.1,
+          "state": "playing"
+        }
+      ],
+      "maxLagSeconds": 0.05333333333334389,
+      "uiFramesPerSecond": 36.4142101894417,
+      "cpuPercent": 53.34704947847854,
+      "file": "Local H.264 clip 2",
+      "sourceUnchanged": true
+    },
+    {
+      "samples": [
+        {
+          "position": 0.11733333333332457,
+          "frameTime": 0.08333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.3733333333334607,
+          "frameTime": 0.3333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.6400000000004532,
+          "frameTime": 0.625,
+          "state": "playing"
+        },
+        {
+          "position": 0.8960000000007661,
+          "frameTime": 0.875,
+          "state": "playing"
+        }
+      ],
+      "maxLagSeconds": 0.04000000000012738,
+      "uiFramesPerSecond": 49.64084372260616,
+      "cpuPercent": 48.49996811727469,
+      "file": "Local H.264 clip 3",
+      "sourceUnchanged": true
+    },
+    {
+      "samples": [
+        {
+          "position": 0.11733333333333336,
+          "frameTime": 0.08333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.3733333333333332,
+          "frameTime": 0.3333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.6400000000000003,
+          "frameTime": 0.625,
+          "state": "playing"
+        },
+        {
+          "position": 0.8960000000000015,
+          "frameTime": 0.875,
+          "state": "playing"
+        }
+      ],
+      "maxLagSeconds": 0.03999999999999987,
+      "uiFramesPerSecond": 49.59987447374102,
+      "cpuPercent": 51.270274455085655,
+      "file": "Local H.264 clip 4",
+      "sourceUnchanged": true
+    },
+    {
+      "samples": [
+        {
+          "position": 0.11733333333332457,
+          "frameTime": 0.08333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.3733333333334607,
+          "frameTime": 0.3333333333333333,
+          "state": "playing"
+        },
+        {
+          "position": 0.6293333333337735,
+          "frameTime": 0.5833333333333334,
+          "state": "playing"
+        },
+        {
+          "position": 0.8960000000007661,
+          "frameTime": 0.875,
+          "state": "playing"
+        }
+      ],
+      "maxLagSeconds": 0.04600000000044013,
+      "uiFramesPerSecond": 47.645371688462866,
+      "cpuPercent": 51.24259132410888,
+      "file": "Local H.264 clip 5",
+      "sourceUnchanged": true
+    }
+  ],
+  "pausedCpuPercent": 2.4868635066377625,
+  "residentMiB": 490.59375,
+  "scope": "Silent synthetic audio; 24-second 720p H.264/AAC fixture with an eight-second playback interval, seeking and reopen; five local H.264 clips; authenticated local bridge actions and native renderer captures. Physical keys, audible listening, 4K, other codecs and long-duration endurance are not assessed."
+}

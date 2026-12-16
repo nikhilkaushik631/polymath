@@ -943,7 +943,7 @@ impl Polymath {
         }
         if self.select_reader_path(path, ctx) {
             if let Some(media) = &mut self.media {
-                media.play_audio_when_ready();
+                media.play_when_ready();
             }
             self.recent.retain(|item| item != path);
             self.recent.insert(0, path.to_owned());

@@ -1252,7 +1252,7 @@ index 9f4ab3275a3e9108e5e9c6106d1d8177ffb9fe55..ed2a2432430d803a59c9ed794811a96b
 +    Ok(())
 +}
 diff --git a/crates/media/src/feed.rs b/crates/media/src/feed.rs
-index f4b5fce4427097ae75d0b7d6433265c01be6ff8c..f123bea5f51bde1f7ffe76ae1e35369736584fe9 100644
+index f4b5fce4427097ae75d0b7d6433265c01be6ff8c..d1b0c1408a94279387b41d58514408e0f362c9c3 100644
 --- a/crates/media/src/feed.rs
 +++ b/crates/media/src/feed.rs
 @@ -5,7 +5,7 @@
@@ -1264,7 +1264,15 @@ index f4b5fce4427097ae75d0b7d6433265c01be6ff8c..f123bea5f51bde1f7ffe76ae1e353697
  
  /// Frames decoded ahead of the clock.
  #[cfg(not(target_arch = "wasm32"))]
-@@ -35,7 +35,12 @@ pub struct VideoFeed {
+@@ -24,6 +24,7 @@ pub struct VideoFeed {
+     current: Option<Arc<Frame>>,
+     next: Option<Arc<Frame>>,
+     generation: u64,
++    last_requested: Option<f64>,
+     ended: bool,
+     #[cfg(not(target_arch = "wasm32"))]
+     tx: std::sync::mpsc::Sender<Cmd>,
+@@ -35,7 +36,12 @@ pub struct VideoFeed {
  
  impl VideoFeed {
      pub fn new(bytes: Bytes) -> Result<VideoFeed> {
@@ -1278,6 +1286,89 @@ index f4b5fce4427097ae75d0b7d6433265c01be6ff8c..f123bea5f51bde1f7ffe76ae1e353697
          let size = dec.size();
          #[cfg(not(target_arch = "wasm32"))]
          {
+@@ -45,11 +51,11 @@ impl VideoFeed {
+             if let Err(e) = std::thread::Builder::new().name("deckcraft-video-decode".into()).spawn(worker) {
+                 return Err(crate::MediaError::Corrupt(format!("couldn't start the decoder: {e}")));
+             }
+-            Ok(VideoFeed { size, current: None, next: None, generation: 0, ended: false, tx, rx })
++            Ok(VideoFeed { size, current: None, next: None, generation: 0, last_requested: None, ended: false, tx, rx })
+         }
+         #[cfg(target_arch = "wasm32")]
+         {
+-            Ok(VideoFeed { size, current: None, next: None, generation: 0, ended: false, dec })
++            Ok(VideoFeed { size, current: None, next: None, generation: 0, last_requested: None, ended: false, dec })
+         }
+     }
+ 
+@@ -60,6 +66,7 @@ impl VideoFeed {
+     /// Restart decoding at `t`.
+     pub fn seek(&mut self, t: f64) {
+         self.generation += 1;
++        self.last_requested = Some(t);
+         self.current = None;
+         self.next = None;
+         self.ended = false;
+@@ -95,11 +102,12 @@ impl VideoFeed {
+     /// The frame on screen at media time `t` (seconds): the last one whose time is ≤ `t`, or the
+     /// first one while nothing earlier exists. `None` until the first frame has decoded.
+     pub fn frame_at(&mut self, t: f64) -> Option<Arc<Frame>> {
+-        let behind = self.current.as_ref().is_some_and(|c| t + 0.02 < c.time);
+-        let far = self.next.as_ref().or(self.current.as_ref()).is_some_and(|c| t > c.time + MAX_CATCH_UP);
+-        if behind || far {
++        // Detect clock jumps, not decoder lag. Seeking whenever a slow frame falls
++        // behind restarts decoding at a keyframe repeatedly and starves playback.
++        if self.last_requested.is_some_and(|last| t + 0.02 < last || t > last + MAX_CATCH_UP) {
+             self.seek(t);
+         }
++        self.last_requested = Some(t);
+         loop {
+             if self.next.is_none() && !self.ended {
+                 match self.pull() {
+@@ -183,6 +191,26 @@ fn worker(mut dec: VideoDecoder, cmds: std::sync::mpsc::Receiver<Cmd>, frames: s
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn slow_decoder_keeps_advancing_without_repeated_seeks() {
++        let (tx, commands) = std::sync::mpsc::channel();
++        let (frames, rx) = std::sync::mpsc::sync_channel(AHEAD);
++        let frame = |time| Frame { time, width: 1, height: 1, rgba: vec![0, 0, 0, 255] };
++        let mut feed = VideoFeed { size: (1, 1), current: None, next: None, generation: 0, last_requested: None, ended: false, tx, rx };
++        frames.send((0, Some(frame(0.0)))).expect("first frame");
++        assert_eq!(feed.frame_at(0.0).expect("first picture").time, 0.0);
++        for step in 1..=40 {
++            feed.frame_at(f64::from(step) / 10.0);
++        }
++        assert!(commands.try_recv().is_err(), "decoder lag must not restart the decoder");
++        frames.send((0, Some(frame(0.1)))).expect("slow frame");
++        assert_eq!(feed.frame_at(4.1).expect("next picture").time, 0.1);
++        feed.frame_at(12.0);
++        assert!(matches!(commands.try_recv(), Ok(Cmd::Seek(t, 1)) if t == 12.0));
++        feed.frame_at(0.0);
++        assert!(matches!(commands.try_recv(), Ok(Cmd::Seek(t, 2)) if t == 0.0));
++    }
++
+     #[test]
+     fn seek_keeps_new_generation_frames_and_end_of_stream() {
+         let (tx, _commands) = std::sync::mpsc::channel();
+@@ -193,7 +221,7 @@ mod tests {
+         // Model a fast worker's seek response already waiting when seek drains the queue.
+         frames.send((1, Some(frame(0.0)))).expect("new frame");
+         frames.send((1, None)).expect("new end of stream");
+-        let mut feed = VideoFeed { size: (1, 1), current: None, next: None, generation: 0, ended: false, tx, rx };
++        let mut feed = VideoFeed { size: (1, 1), current: None, next: None, generation: 0, last_requested: None, ended: false, tx, rx };
+ 
+         feed.seek(0.05);
+         let shown = feed.frame_at(0.05).expect("frame from the new generation");
+@@ -223,7 +251,7 @@ mod tests {
+             frames.send((generation, Some(frame()))).expect("seek frame");
+             frames.send((generation, None)).expect("seek end of stream");
+         });
+-        let mut feed = VideoFeed { size: (1, 1), current: None, next: None, generation: 0, ended: false, tx, rx };
++        let mut feed = VideoFeed { size: (1, 1), current: None, next: None, generation: 0, last_requested: None, ended: false, tx, rx };
+ 
+         feed.seek(0.05);
+         let shown = feed.frame_at_blocking(0.05, std::time::Duration::from_secs(5)).expect("worker unblocked");
 diff --git a/crates/media/src/lib.rs b/crates/media/src/lib.rs
 index 1f924820c52ea79d21711e945ee92936955b99c2..2147f7ec1bf19739d94e077a160c87826bd4e117 100644
 --- a/crates/media/src/lib.rs
@@ -2026,7 +2117,7 @@ index 5a7da2aee67821935cc8e8293218424ca55cb9b5..31211aab6ad7138ce12f05b83cb1257b
      let s = f.stream_of(craft_media::ogg::Codec::Opus)?;
      let st = f.streams.get(s)?;
 diff --git a/crates/media/src/video.rs b/crates/media/src/video.rs
-index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..d322e554739edad6fe8944f4fba6f2e07e7fd142 100644
+index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..e6230bbdda908b739b77dadf2db6bfcb38606c6d 100644
 --- a/crates/media/src/video.rs
 +++ b/crates/media/src/video.rs
 @@ -7,7 +7,7 @@ use craft_media::isobmff::CodecConfig;
@@ -2038,7 +2129,31 @@ index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..d322e554739edad6fe8944f4fba6f2e0
  
  /// A decoded picture, RGBA8 (straight alpha, always opaque), with its presentation time.
  #[derive(Clone, Debug, PartialEq)]
-@@ -262,7 +262,16 @@ enum Demux {
+@@ -46,7 +46,9 @@ struct H264 {
+ 
+ impl H264 {
+     fn new(avcc: Vec<u8>) -> Result<H264> {
+-        let dec = craft_video::h264::decode::Decoder::from_avcc(&avcc).map_err(dec_err)?;
++        // Keep playback from allocating a worker per CPU core for every open tab.
++        let mut dec = craft_video::h264::decode::Decoder::with_threads(2);
++        dec.configure_avcc(&avcc).map_err(dec_err)?;
+         Ok(H264 { avcc, dec })
+     }
+     fn convert(p: craft_video::h264::decode::Picture) -> Pic {
+@@ -77,8 +79,10 @@ impl Codec for H264 {
+         self.dec.flush().into_iter().map(H264::convert).collect()
+     }
+     fn reset(&mut self) {
+-        if let Ok(d) = craft_video::h264::decode::Decoder::from_avcc(&self.avcc) {
+-            self.dec = d;
++        // Retain the worker pool and recycled buffers across seeks.
++        self.dec.reset();
++        if let Err(error) = self.dec.configure_avcc(&self.avcc) {
++            log::debug!("video reset failed: {error}");
+         }
+     }
+ }
+@@ -262,7 +266,16 @@ enum Demux {
  }
  
  impl Demux {
@@ -2056,7 +2171,7 @@ index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..d322e554739edad6fe8944f4fba6f2e0
          match self {
              Demux::Mp4(f, t) => f.read_sample(bytes, *t, i).map_err(dec_err),
              Demux::Mkv(f, t) => f.read_sample(bytes, *t, i).map_err(dec_err),
-@@ -270,9 +279,12 @@ impl Demux {
+@@ -270,9 +283,12 @@ impl Demux {
      }
  }
  
@@ -2071,7 +2186,7 @@ index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..d322e554739edad6fe8944f4fba6f2e0
              let f = craft_media::isobmff::open(bytes).map_err(dec_err)?;
              let ti = f.track_of_kind(craft_media::isobmff::TrackKind::Video).ok_or(MediaError::Missing("video track"))?;
              let t = &f.tracks[ti];
-@@ -368,7 +380,7 @@ pub(crate) fn mkv_codec_name(c: &MkvCodec) -> String {
+@@ -368,7 +384,7 @@ pub(crate) fn mkv_codec_name(c: &MkvCodec) -> String {
  
  /// Decodes the video track of a file, frame by frame in presentation order.
  pub struct VideoDecoder {
@@ -2080,7 +2195,7 @@ index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..d322e554739edad6fe8944f4fba6f2e0
      demux: Demux,
      track: Track,
      codec: Box<dyn Codec>,
-@@ -384,6 +396,11 @@ pub struct VideoDecoder {
+@@ -384,6 +400,11 @@ pub struct VideoDecoder {
  
  impl VideoDecoder {
      pub fn open(bytes: Bytes) -> Result<VideoDecoder> {
@@ -2092,7 +2207,7 @@ index 0ac555753e293984825543bb8ea1bc8c18dfe9ab..d322e554739edad6fe8944f4fba6f2e0
          let (demux, track, codec) = open_track(&bytes)?;
          Ok(VideoDecoder { bytes, demux, track, codec, next: 0, ready: VecDeque::new(), skip_before: f64::NEG_INFINITY, eos: false, errors: 0 })
      }
-@@ -466,7 +483,12 @@ impl VideoDecoder {
+@@ -466,7 +487,12 @@ impl VideoDecoder {
  
  /// The frame shown at `t` seconds (the first frame when `t` is 0).
  pub fn poster_frame(bytes: &Bytes, t: f64) -> Result<Frame> {

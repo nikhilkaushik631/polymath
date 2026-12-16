@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
+    parser.add_argument('--video', type=Path, action='append', default=[])
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     parent = ROOT / 'artifacts/media-player-native'
@@ -36,8 +37,9 @@ def main():
             wav.writeframes(b'\0' * (16000 * 2 * 60))
     video = out / 'fixtures' / 'Video.mp4'
     subprocess.run(['/opt/homebrew/bin/ffmpeg', '-nostdin', '-v', 'error', '-y',
-                    '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=24', '-t', '6',
-                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', str(video)], check=True)
+                    '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30',
+                    '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000', '-t', '24',
+                    '-c:v', 'libx264', '-threads:v', '2', '-c:a', 'aac', '-pix_fmt', 'yuv420p', str(video)], check=True)
     report = {'status': 'running', 'binarySha256': digest(binary), 'checks': [], 'captures': []}
     proc = None
     try:
@@ -49,7 +51,7 @@ def main():
         proc = subprocess.Popen([str(binary), '--control', str(endpoint)], cwd=out,
                                 env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, start_new_session=True)
-        deadline = time.monotonic() + 180
+        deadline = time.monotonic() + 300
         candidate = Candidate(proc, endpoint, deadline)
         while not endpoint.exists():
             require(proc.poll() is None and time.monotonic() < deadline, 'Candidate starts')
@@ -107,22 +109,85 @@ def main():
         report['checks'].append('Next track starts playback')
         candidate.call('app.media.pause')
         candidate.call('app.open', {'path': str(video)})
-        wait(lambda s: s['state'] == 'ready')
-        report['checks'].append('Video waits for Play')
-        candidate.call('app.media.play')
+        wait(lambda s: s['state'] == 'playing' and s['position'] > 0)
+        report['checks'].append('Explicit video open autoplays without Play')
         # Request an actual rendered frame even if the window becomes occluded.
         capture('video-starting')
         wait(lambda s: s['state'] == 'playing' and s['position'] > .25 and s['frameTime'] is not None)
+        report['checks'].append('Video decodes visible frames on autoplay')
+
+        def cpu_seconds():
+            value = subprocess.check_output(['ps', '-p', str(proc.pid), '-o', 'time='], text=True).strip()
+            parts = [float(part) for part in value.split(':')]
+            return sum(part * 60 ** index for index, part in enumerate(reversed(parts)))
+
+        def check_progress(seconds):
+            samples = []
+            frames_start = candidate.call('app.performance')['frames']
+            cpu_start, wall_start = cpu_seconds(), time.monotonic()
+            until = time.monotonic() + seconds
+            while time.monotonic() < until:
+                state = candidate.call('app.media.inspect')
+                samples.append({key: state[key] for key in ('position', 'frameTime', 'state')})
+                time.sleep(.25)
+            advancing = [s for s in samples if s['state'] == 'playing' and s['frameTime'] is not None]
+            require(len(advancing) >= 3, 'Video stays playing with decoded frames')
+            require(advancing[-1]['frameTime'] > advancing[0]['frameTime'] + seconds * .5,
+                    'Displayed frames progress throughout playback')
+            lag = max(s['position'] - s['frameTime'] for s in advancing)
+            require(lag < .5, f'Decoded frames stay within 500 ms of clock (lag {lag:.3f}s)')
+            return {'samples': samples, 'maxLagSeconds': lag,
+                    'uiFramesPerSecond': (candidate.call('app.performance')['frames'] - frames_start) / (time.monotonic() - wall_start),
+                    'cpuPercent': (cpu_seconds() - cpu_start) / (time.monotonic() - wall_start) * 100}
+
+        report['sustainedVideo'] = check_progress(8)
+        candidate.call('app.media.seek', {'seconds': 14})
+        wait(lambda s: s['frameTime'] is not None and s['frameTime'] >= 14)
         candidate.call('app.media.pause')
-        report['checks'].append('Video decodes visible frames after Play')
+        paused = candidate.call('app.media.inspect')['position']
+        time.sleep(.4)
+        require(abs(candidate.call('app.media.inspect')['position'] - paused) < .1,
+                'Video pause holds the clock')
+        candidate.call('app.open', {'path': str(video)})
+        wait(lambda s: s['state'] == 'playing' and s['position'] > paused)
+        candidate.call('app.media.seek', {'seconds': 2})
+        wait(lambda s: s['frameTime'] is not None and 2 <= s['frameTime'] < 4)
+        report['checks'].append('Sustained 720p playback, forward/back seek and explicit reopen pass')
+        candidate.call('app.media.pause')
         capture('video-light')
         candidate.call('app.media.fullscreen', {'enabled': True})
         wait(lambda s: s['queue']['fullscreen'])
+        time.sleep(1)  # Allow the native fullscreen window transition to finish.
         capture('video-fullscreen')
         candidate.call('app.media.fullscreen', {'enabled': False})
         wait(lambda s: not s['queue']['fullscreen'])
+        time.sleep(1)
         capture('video-returned')
         report['checks'].append('Fullscreen enters and exits through production playback action')
+        report['localVideos'] = []
+        for index, source in enumerate(args.video):
+            # Isolate the queue from other user files, with a copy-on-write clone.
+            folder = out / 'fixtures' / f'local-{index}'
+            folder.mkdir()
+            local = folder / source.name
+            original_digest = digest(source.resolve(strict=True))
+            subprocess.run(['cp', '-c', str(source.resolve(strict=True)), str(local)], check=True)
+            candidate.call('app.open', {'path': str(local)})
+            wait(lambda s: s['state'] == 'playing' and s['frameTime'] is not None)
+            candidate.call('app.media.volume', {'value': 0})
+            duration = candidate.call('app.media.inspect')['duration']
+            result = check_progress(min(7, duration - 1))
+            require(digest(source) == original_digest, 'Original video unchanged')
+            result['file'] = source.name
+            result['sourceSha256'] = original_digest
+            report['localVideos'].append(result)
+            candidate.call('app.media.pause')
+        report['checks'].append('Recent local videos advance without repeated frame stalls')
+        time.sleep(1)
+        cpu_start, wall_start = cpu_seconds(), time.monotonic()
+        time.sleep(2)
+        report['pausedCpuPercent'] = (cpu_seconds() - cpu_start) / (time.monotonic() - wall_start) * 100
+        report['residentMiB'] = int(subprocess.check_output(['ps', '-p', str(proc.pid), '-o', 'rss='], text=True)) / 1024
         candidate.call('app.quit')
         proc.wait(timeout=15)
         require(proc.returncode == 0, 'Clean app exit')

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-15T08:11:57.826955+00:00",
+  "generated_utc": "2026-12-16T08:56:39.350659+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -3070,8 +3070,8 @@
       "revision": "62b8306b698c32e449de443e35c8223c6b579365",
       "patch": {
         "path": "patches/slides.patch",
-        "sha256": "d5c9136a804330fa2dd739e9591ed74a234117cb9af6f67fe215b018d46efa70",
-        "bytes": 207287
+        "sha256": "e6888969b5f66a732cc4fe3ca0d0271369814ab26a35b9ebe93270ff2f48bc06",
+        "bytes": 213156
       },
       "overlay": [
         {
@@ -3636,8 +3636,8 @@
           "path": "crates/media/src/feed.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "5bd9af758033009db84bbf18d0cdf35061c7a71ffd59326541520638afe7d3f2",
-          "bytes": 9166
+          "sha256": "ffe14b1ed871df87742c98277e545d8b6ee1e882213f454d1d8373e50d4fce12",
+          "bytes": 10525
         },
         {
           "path": "crates/media/src/lib.rs",
@@ -3685,8 +3685,8 @@
           "path": "crates/media/src/video.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "e040b0f05f541f7d569a81a2eddcd06384ee2921ab2afc4e53c64c7e4a8d3ea3",
-          "bytes": 19588
+          "sha256": "51b70ae8eb78e5a2c046acbbd4e6088ddab8e31f5cd07484df7df39dd6e3fb31",
+          "bytes": 19817
         },
         {
           "path": "crates/media/tests/it/file_source.rs",
@@ -4047,7 +4047,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "3010910c8a94efed0f685070dba0f52a0a5c73b4"
+      "result_tree": "f081f0ac084dd84383a3ec3ec19c366a72eb6c30"
     },
     {
       "path": "lightcraft",

@@ -1,0 +1,98 @@
+{
+  "version": "1.0.1",
+  "build": 81,
+  "date": "2026-12-16",
+  "status": "installed-and-launched",
+  "installedPath": "/Applications/Polymath.app",
+  "binarySha256": "639fb9ddd89bd85e9e0370178faf2613d34dc373e29bccdaf21dc2d262dce74a",
+  "normalLaunch": {
+    "pid": 89694,
+    "normalLaunchTcpListeners": 0,
+    "mainProcesses": 1,
+    "dockEntries": 1,
+    "normalIdleCpuPercent": 0.0,
+    "signature": "passed"
+  },
+  "changes": [
+    "Explicit audio/video opens autoplay; explicit reopen resumes playback; restored/editor previews remain silent; Pause cancels pending autoplay.",
+    "Frame-feed seeks follow clock jumps, not decoder lag.",
+    "Optimized video decode/YUV dependencies, two H.264 workers, retained worker pool across seeks.",
+    "Checked opaque RGBA bulk upload avoids per-pixel alpha conversion."
+  ],
+  "validation": {
+    "hostMediaTests": {
+      "passed": 6,
+      "failed": 0
+    },
+    "feedRegressions": {
+      "passed": 3,
+      "failed": 0
+    },
+    "native": "macos-1.0.1/media-player-native.json",
+    "build": "locked offline development build passed",
+    "signature": "deep strict passed",
+    "upstreamSnapshot": "13 repositories verified offline",
+    "changedFileFormattingAndWhitespace": "passed",
+    "quickAndReleaseGates": "Blocked by existing vendored hayro-jbig2 formatting. Signed development candidate was built and tested directly.",
+    "reviewedCapture": "video-returned.png"
+  },
+  "performance": {
+    "cpuUnit": "100% = one logical CPU; short native bridge samples, not a controlled hardware benchmark",
+    "synthetic720p": {
+      "beforeBulkUploadCpuPercent": 137.28600846749103,
+      "afterBulkUploadCpuPercent": 70.85567231211726
+    },
+    "localClips": [
+      {
+        "fixture": 1,
+        "beforeBulkUploadCpuPercent": 132.25137733835194,
+        "afterBulkUploadCpuPercent": 67.40147325305341,
+        "maxFrameLagSeconds": 0.06266666666666598
+      },
+      {
+        "fixture": 2,
+        "beforeBulkUploadCpuPercent": 106.07088405686514,
+        "afterBulkUploadCpuPercent": 53.34704947847854,
+        "maxFrameLagSeconds": 0.05333333333334389
+      },
+      {
+        "fixture": 3,
+        "beforeBulkUploadCpuPercent": 66.28620230025992,
+        "afterBulkUploadCpuPercent": 48.49996811727469,
+        "maxFrameLagSeconds": 0.04000000000012738
+      },
+      {
+        "fixture": 4,
+        "beforeBulkUploadCpuPercent": 70.44085828160524,
+        "afterBulkUploadCpuPercent": 51.270274455085655,
+        "maxFrameLagSeconds": 0.03999999999999987
+      },
+      {
+        "fixture": 5,
+        "beforeBulkUploadCpuPercent": 72.16266145773834,
+        "afterBulkUploadCpuPercent": 51.24259132410888,
+        "maxFrameLagSeconds": 0.04600000000044013
+      }
+    ]
+  },
+  "limits": [
+    "Software decoding; no VideoToolbox or libVLC backend added.",
+    "Windows, Android, GPUI and DMG packages unchanged.",
+    "Full optimized release and security audit remain pending."
+  ],
+  "dmgVersion": "0.9.7/build75",
+  "cleanup": {
+    "removed": [
+      "polymath",
+      "deps/polymath-ca960376575aa1ab",
+      "deps/polymath-a01b29e0813d7a94",
+      "deps/polymath_app-36e8fcf167fb26e7",
+      "deps/polymath_app-4832fe6eb0e23f37",
+      "deps/deckcraft_media-62594ff50dfe13f9",
+      "/Applications/.Polymath-before-1.0.1.app"
+    ],
+    "uniqueExecutableBytesRemoved": 6610060320,
+    "freeBytesAfter": 30864347136,
+    "preserved": "Shared dependency cache, user media, bundled models, app preferences and current installer."
+  }
+}

@@ -1,5 +1,27 @@
 # Local validation
 
+## Local Mac playback update — 1.0.1/build 81, 2026-12-16
+
+Explicit audio and video opens autoplay; reopening a paused file resumes it.
+Restored tabs and editor previews stay silent, and Pause cancels pending autoplay.
+The decoder now seeks on clock jumps instead of repeatedly seeking when frames
+fall behind. Video decoding/YUV conversion dependencies are optimized in local
+builds. H.264 uses two workers and retains its worker pool across seeks; opaque
+RGBA frames use a checked bulk copy instead of generic per-pixel alpha conversion.
+
+Six host tests and three frame-feed regressions passed. The signed candidate passed
+720p H.264/AAC playback, forward/back seek, pause/reopen, fullscreen return and five
+local-video checks. The local clips stayed within 40–63 ms of the playback clock;
+CPU on the two larger clips fell from 132% to 67% and 106% to 53% in short native
+samples (100% is one logical CPU). Source files were unchanged. Normal launch has
+one main process, one Dock entry and no TCP listener.
+
+The installed app is a locally signed development build. Quick/release gates still
+stop on existing vendored formatting. Hardware decoding, long-video/4K endurance,
+physical media keys, audible listening and full security audit were not verified.
+DMG, Android, Windows and GPUI packages are unchanged. Research and implementation
+notes: [Media](MEDIA.md). [Delivery receipt](validation/macos-1.0.1.json).
+
 ## Version correction — 1.0.0/build 80, 2026-12-15
 
 The owner selected **1.0.0**, replacing the provisional 0.10.1 label. Cargo,

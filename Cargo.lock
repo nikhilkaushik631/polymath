@@ -10118,11 +10118,12 @@ dependencies = [
 
 [[package]]
 name = "polymath"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "android-activity",
  "arboard",
  "base64 0.22.1",
+ "bytemuck",
  "cpal",
  "craft",
  "craft-gif 0.1.0",

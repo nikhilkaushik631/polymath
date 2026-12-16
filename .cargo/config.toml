@@ -22,3 +22,10 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.fearless_simd]
 opt-level = 3
+
+# Software video decoding and YUV conversion must keep pace with the playback
+# clock in locally installed development bundles, too.
+[profile.dev.package.craft-video]
+opt-level = 3
+[profile.dev.package.deckcraft-media]
+opt-level = 3
