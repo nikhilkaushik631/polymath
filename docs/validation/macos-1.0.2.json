@@ -1,0 +1,93 @@
+{
+  "version": "1.0.2",
+  "build": 82,
+  "date": "2026-12-16",
+  "status": "installed-and-launched",
+  "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d",
+  "featureGroups": 17,
+  "validation": {
+    "focusedCases": 23,
+    "focusedTests": 51,
+    "nativeUi": "../upstream-december/native-results.json",
+    "media": "../upstream-december/media-results.json",
+    "slideshow": "../upstream-december/slideshow-results.json",
+    "build": "locked offline development build passed",
+    "signature": "deep strict passed; persistent local signing identity",
+    "snapshot": {
+      "variant": "migration",
+      "repositories": 13,
+      "changed_entries": 622,
+      "overlay_files": 147,
+      "patch_bytes": 1261742,
+      "overlay_bytes": 1384644,
+      "manifest_sha256": "8c775531247e3e5219a8a8c5370d1679a62adf4a407d052ab8e5199fb796ca84",
+      "offline_patch_verification": "passed",
+      "source_hash_verification": "passed",
+      "credential_signature_scan": "no matches in exported changed source; not a security audit"
+    },
+    "formatting": "host and changed files passed",
+    "quickAndReleaseGates": "Blocked by pre-existing formatting in unchanged framework/craft-libs-legacy/vendor/hayro-jbig2. Signed development candidate built and checked separately."
+  },
+  "limits": [
+    "Incremental backports; remaining upstream migration is not complete.",
+    "Native UI covers Slides Find and Sheets Page Setup; Images visuals use headless engine captures.",
+    "Separate presenter window needs a second physical display.",
+    "Synthetic silent media; audible output and optional user-video checks not repeated.",
+    "Optimized release and comprehensive security acceptance remain pending.",
+    "Android, Windows, GPUI and DMG packages unchanged."
+  ],
+  "dmgVersion": "0.9.7/build75",
+  "apkVersion": "0.9.1/code69",
+  "storageReceipt": "../upstream-december/storage.json",
+  "installedPath": "/Applications/Polymath.app",
+  "normalLaunch": {
+    "pid": 16545,
+    "mainProcesses": 1,
+    "normalLaunchTcpListeners": 0,
+    "dockEntries": 1,
+    "normalIdleCpuPercent": 0.0,
+    "measurement": "4-second sample after startup, not a controlled performance benchmark",
+    "signature": "deep strict passed"
+  },
+  "securityReview": {
+    "status": "completed-scoped-source-only",
+    "summary": "../upstream-december/SECURITY_REVIEW.md",
+    "localReport": "~/security-audit-skill/polymath/run-4/REPORT.md",
+    "confirmedFindings": 0,
+    "newNeedsValidationCandidates": 0,
+    "coveredUnits": 4,
+    "deferredUnits": 1,
+    "outOfScopeUnits": 48,
+    "validators": "both passed",
+    "runtimeSecurityReproduction": "not performed; required audit sandbox unavailable",
+    "scope": "17 upstream feature groups, not whole-application clearance"
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+        "logicalBytes": 1109238880
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-7177a4fe16b2870e",
+        "logicalBytes": 1109238880
+      },
+      {
+        "path": "/Applications/.Polymath-before-1.0.2.app",
+        "logicalBytes": 1832420100
+      }
+    ],
+    "logicalBytesRemoved": 4050897860,
+    "freeBytesBefore": 22790418432,
+    "freeBytesAfter": 25024458752,
+    "preserved": [
+      "installed signed1.0.2 app",
+      "shared dependency libraries and metadata",
+      "current DMG/APK",
+      "voice models and profiles",
+      "user documents and preferences",
+      "validation evidence"
+    ],
+    "measurementLimit": "APFS clones share storage; logical removal is not equal to recovered disk space. Available space also changes due to other processes."
+  }
+}

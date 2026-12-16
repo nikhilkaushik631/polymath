@@ -1,0 +1,33 @@
+{
+  "status": "visually-reviewed",
+  "captures": [
+    {
+      "path": "images-charcoal-filmstrip.png",
+      "sha256": "03b72e19567a2d9ba80f08970ed812d4658cca29f29028450802b57d575b2782",
+      "kind": "headless-render",
+      "theme": "dark"
+    },
+    {
+      "path": "images-silver-filmstrip.png",
+      "sha256": "62181bfec8a399ab080c034943e67a5e26c89ab05a2c87d2aa9d977bda0bb405",
+      "kind": "headless-render",
+      "theme": "light"
+    },
+    {
+      "path": "images-charcoal-toast-dialog.png",
+      "sha256": "c72477f4ffe3db3938d1e80db2044b505c0f1014b6d6ad85290e9181a1abb11b",
+      "kind": "headless-render",
+      "theme": "dark"
+    },
+    {
+      "path": "images-silver-toast-dialog.png",
+      "sha256": "547fb6f43719d3bebd498ff27fcf1057e15905eda9e436e90b9bc78b07c7ce36",
+      "kind": "headless-render",
+      "theme": "light"
+    }
+  ],
+  "limits": [
+    "Headless engine UI at 100% scale; combined native app is checked separately.",
+    "Synthetic upstream demo images and export path; no personal photos were opened."
+  ]
+}

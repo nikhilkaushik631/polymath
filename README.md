@@ -2,7 +2,9 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-The installed Mac app is **1.0.1 (build 81)**, updated on **16 December 2026**. Video opens now autoplay; decoder lag no longer triggers repeated seeks. Optimized decoding and direct opaque-frame uploads reduce playback CPU. The shared header uses one Home/brand action, a clear workspace label and consistently sized document actions. File tools are aligned at the right end of the tab row; Reader navigation and media playback are centered. Both themes and narrow windows were visually reviewed. See [Reader behavior](docs/READER.md) and the [local-app receipt](docs/validation/macos-1.0.1.json). The DMG remains **0.9.7/build75**; Clipboard History retains **Command+D**.
+**December upstream integration:** the first 17 feature groups are installed and verified, including applicable native UI changes. See the [integration ledger](docs/upstream-december/README.md) for commits, tests and the remaining backlog. This is not a completed full upstream migration.
+
+The installed Mac app is **1.0.2 (build 82)**, updated on **16 December 2026**. Video opens now autoplay; decoder lag no longer triggers repeated seeks. Optimized decoding and direct opaque-frame uploads reduce playback CPU. The shared header uses one Home/brand action, a clear workspace label and consistently sized document actions. File tools are aligned at the right end of the tab row; Reader navigation and media playback are centered. Both themes and narrow windows were visually reviewed. See [Reader behavior](docs/READER.md) and the [local-app receipt](docs/validation/macos-1.0.2.json). The DMG remains **0.9.7/build75**; Clipboard History retains **Command+D**.
 
 ## Selected tool scope
 
@@ -49,7 +51,7 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app is **1.0.1 (build 81)** and the delivered DMG remains **0.9.7 (build 75)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app is **1.0.2 (build 82)** and the delivered DMG remains **0.9.7 (build 75)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
 offers narration only when the current document or selection has readable text.

@@ -1,11 +1,11 @@
 {
   "variant": "migration",
   "repositories": 13,
-  "changed_entries": 582,
-  "overlay_files": 142,
-  "patch_bytes": 1140395,
-  "overlay_bytes": 1361226,
-  "manifest_sha256": "940698f6955429e6868444d1ce4c5a7e57541287a748ad46a8ef16df8da0f4e1",
+  "changed_entries": 622,
+  "overlay_files": 147,
+  "patch_bytes": 1261742,
+  "overlay_bytes": 1384644,
+  "manifest_sha256": "8c775531247e3e5219a8a8c5370d1679a62adf4a407d052ab8e5199fb796ca84",
   "offline_patch_verification": "passed",
   "source_hash_verification": "passed",
   "credential_signature_scan": "no matches in exported changed source; not a security audit"

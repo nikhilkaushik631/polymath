@@ -1,0 +1,369 @@
+{
+  "status": "passed",
+  "cases": 23,
+  "tests": 51,
+  "results": [
+    {
+      "case": "reader-thumbnails",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 475.68,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../reader/crates/ui-egui",
+        "--",
+        "--lib",
+        "organize_thumbnails_change_revision_on_rotation_and_document_switch"
+      ],
+      "log": "artifacts/upstream-december-tests/reader-thumbnails.log"
+    },
+    {
+      "case": "reader-close-dialogs",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 74.22,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../reader/crates/ui-egui",
+        "--",
+        "--test",
+        "it",
+        "control::closing_dialogs_dismisses_shortcuts_and_preserves_the_document"
+      ],
+      "log": "artifacts/upstream-december-tests/reader-close-dialogs.log"
+    },
+    {
+      "case": "writer-depth-bound",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 3.13,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../writer/crates/engine",
+        "--",
+        "--lib",
+        "native_json_nesting_stays_bounded"
+      ],
+      "log": "artifacts/upstream-december-tests/writer-depth-bound.log"
+    },
+    {
+      "case": "writer-deep-reopen",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 0.75,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../writer/crates/engine",
+        "--",
+        "--lib",
+        "deep_tables_opened_from_a_word_file_reopen_from_a_json_save"
+      ],
+      "log": "artifacts/upstream-december-tests/writer-deep-reopen.log"
+    },
+    {
+      "case": "writer-date-period",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 0.66,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../writer/crates/engine",
+        "--",
+        "--lib",
+        "word_date_picture_accepts_short_day_period_tokens_without_changing_literals"
+      ],
+      "log": "artifacts/upstream-december-tests/writer-date-period.log"
+    },
+    {
+      "case": "sheets-spill-list",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 89.03,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../sheets/crates/engine",
+        "--",
+        "--lib",
+        "spill_validation_lists_update_and_survive_xlsx_reopen"
+      ],
+      "log": "artifacts/upstream-december-tests/sheets-spill-list.log"
+    },
+    {
+      "case": "sheets-validation-dialog",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 237.58,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../sheets/crates/ui-egui",
+        "--",
+        "--lib",
+        "data_validation_reopens_a_spill_source_with_its_formula_marker"
+      ],
+      "log": "artifacts/upstream-december-tests/sheets-validation-dialog.log"
+    },
+    {
+      "case": "sheets-header-paste",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 1.48,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../sheets/crates/ui-egui",
+        "--",
+        "--test",
+        "it",
+        "header_menus_paste_values_across_the_selected_row_or_column"
+      ],
+      "log": "artifacts/upstream-december-tests/sheets-header-paste.log"
+    },
+    {
+      "case": "sheets-page-orientation",
+      "status": "passed",
+      "passed": 4,
+      "exit_code": 0,
+      "seconds": 27.36,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../sheets/crates/ui-egui",
+        "--",
+        "--test",
+        "it",
+        "page_setup_orientation::"
+      ],
+      "log": "artifacts/upstream-december-tests/sheets-page-orientation.log"
+    },
+    {
+      "case": "sheets-page-margins",
+      "status": "passed",
+      "passed": 2,
+      "exit_code": 0,
+      "seconds": 1.27,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../sheets/crates/ui-egui",
+        "--",
+        "--test",
+        "it",
+        "page_setup_margins::"
+      ],
+      "log": "artifacts/upstream-december-tests/sheets-page-margins.log"
+    },
+    {
+      "case": "images-toast-layer",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 65.2,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../lightcraft/crates/ui-egui",
+        "--",
+        "--lib",
+        "a_toast_is_drawn_below_an_open_dialog_and_above_its_backdrop"
+      ],
+      "log": "artifacts/upstream-december-tests/images-toast-layer.log"
+    },
+    {
+      "case": "slides-group-drag",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 19.24,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../slides/crates/engine",
+        "--",
+        "--lib",
+        "shift_before_pointer_down_moves_both_selected_pictures"
+      ],
+      "log": "artifacts/upstream-december-tests/slides-group-drag.log"
+    },
+    {
+      "case": "slides-shift-click",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 0.65,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../slides/crates/engine",
+        "--",
+        "--lib",
+        "shift_click_deselects_on_release_and_cancel_keeps_the_selection"
+      ],
+      "log": "artifacts/upstream-december-tests/slides-shift-click.log"
+    },
+    {
+      "case": "slides-find-paint",
+      "status": "passed",
+      "passed": 2,
+      "exit_code": 0,
+      "seconds": 290.05,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../slides/crates/ui-egui",
+        "--",
+        "--lib",
+        "canvas::find::tests::"
+      ],
+      "log": "artifacts/upstream-december-tests/slides-find-paint.log"
+    },
+    {
+      "case": "slides-find-invalidation",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 1.3,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../slides/crates/ui-egui",
+        "--",
+        "--lib",
+        "find_highlight_rejects_stale_queries_documents_and_edits"
+      ],
+      "log": "artifacts/upstream-december-tests/slides-find-invalidation.log"
+    },
+    {
+      "case": "slides-transition-cut",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 1.16,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../slides/crates/ui-egui",
+        "--",
+        "--lib",
+        "a_click_during_a_transition_only_finishes_it"
+      ],
+      "log": "artifacts/upstream-december-tests/slides-transition-cut.log"
+    },
+    {
+      "case": "slides-transition-entrance",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 0.69,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../slides/crates/ui-egui",
+        "--",
+        "--lib",
+        "cutting_a_transition_starts_the_deferred_entrance_and_media_clock"
+      ],
+      "log": "artifacts/upstream-december-tests/slides-transition-entrance.log"
+    },
+    {
+      "case": "audio-metadata-continuity",
+      "status": "passed",
+      "passed": 6,
+      "exit_code": 0,
+      "seconds": 12.58,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../framework/craft-libs/crates/audio",
+        "--",
+        "--features",
+        "aac-decode,aac-encode",
+        "--lib",
+        "nora_pce_"
+      ],
+      "log": "artifacts/upstream-december-tests/audio-metadata-continuity.log"
+    },
+    {
+      "case": "audio-unsupported-frame",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 0.33,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../framework/craft-libs/crates/audio",
+        "--",
+        "--features",
+        "aac-decode,aac-encode",
+        "--lib",
+        "parsed_config_rejects_960_sample_frames_before_decoding"
+      ],
+      "log": "artifacts/upstream-december-tests/audio-unsupported-frame.log"
+    },
+    {
+      "case": "shortcut-f6-capture",
+      "status": "passed",
+      "passed": 1,
+      "exit_code": 0,
+      "seconds": 35.74,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../framework/craft-libs/crates/ui-contract",
+        "--",
+        "--test",
+        "it",
+        "a_focused_recorder_records_f6_instead_of_moving_panes"
+      ],
+      "log": "artifacts/upstream-december-tests/shortcut-f6-capture.log"
+    },
+    {
+      "case": "writer-paste-event",
+      "status": "passed",
+      "passed": 6,
+      "exit_code": 0,
+      "seconds": 479.03,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../writer/crates/ui-egui",
+        "--",
+        "--lib",
+        "paste_event"
+      ],
+      "log": "artifacts/upstream-december-tests/writer-paste-event.log"
+    },
+    {
+      "case": "canvas-paste-owner",
+      "status": "passed",
+      "passed": 2,
+      "exit_code": 0,
+      "seconds": 11.89,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../framework/craft-libs/crates/ui-canvas",
+        "--",
+        "--test",
+        "it",
+        "a_paste_events_text_"
+      ],
+      "log": "artifacts/upstream-december-tests/canvas-paste-owner.log"
+    },
+    {
+      "case": "pdf-stream-clipping",
+      "status": "passed",
+      "passed": 13,
+      "exit_code": 0,
+      "seconds": 37.7,
+      "command": [
+        "packaging/test-upstream-crate.py",
+        "../framework/craft-libs/crates/pdf",
+        "--",
+        "--features",
+        "raster",
+        "--lib",
+        "interpretation::"
+      ],
+      "log": "artifacts/upstream-december-tests/pdf-stream-clipping.log"
+    }
+  ],
+  "limits": [
+    "Focused regressions, not the complete engine suites.",
+    "Framework integration harnesses retain original package registration names and compile the real library.",
+    "Some missing test-only dependency metadata and packages were fetched once; actual tests ran offline."
+  ]
+}

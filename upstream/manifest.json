@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "variant": "migration",
-  "generated_utc": "2026-12-16T08:56:39.350659+00:00",
+  "generated_utc": "2026-12-16T10:29:31.330339+00:00",
   "layout": "Checkouts are siblings of the Polymath host; framework checkouts are under sibling framework/.",
   "scope": "Public integration source and licensed build assets only. No models, private Raphael embedding, recordings, documents, runtime executables, build outputs or local client credentials.",
   "verification": "Every patch applied against its exact pinned local object tree in a disposable index/object store; overlay hashes and reconstructed Git tree verified without network or builds.",
@@ -12,8 +12,8 @@
       "revision": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
       "patch": {
         "path": "patches/reader.patch",
-        "sha256": "54fdfc9fa6455bb00734248b4bdc7d0053d59fa15bde9aa24bc1118941f8e202",
-        "bytes": 408945
+        "sha256": "ebf48a2dd90e3214fd8ff8b7ab0a62b2ecd84ca40cf2411486833366a6377897",
+        "bytes": 413285
       },
       "overlay": [
         {
@@ -841,8 +841,8 @@
           "path": "crates/ui-egui/src/app/control.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "e0a17405f676051d3b82ac7e285414dafc1f121a1febb159f43fcbf7dbc64527",
-          "bytes": 30997
+          "sha256": "8682f6bbde2abebe11109ac80ec88deb383e7bac8e5632154168de850d944b34",
+          "bytes": 31036
         },
         {
           "path": "crates/ui-egui/src/app/files.rs",
@@ -913,6 +913,13 @@
           "mode": "100644",
           "sha256": "48d588063267d84b47275c17a4ad38c17f99d87c10189d20bf8574e251ccfa02",
           "bytes": 37416
+        },
+        {
+          "path": "crates/ui-egui/src/canvas/pictures.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f0b6dfc3484f92062587eb67fdd6eb6eb5699ee7ee9a2f5e75eec18d94014300",
+          "bytes": 14931
         },
         {
           "path": "crates/ui-egui/src/canvas/selection.rs",
@@ -1226,8 +1233,8 @@
           "path": "crates/ui-egui/tests/it/control.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "8c891fa9ac28762814dd66b63bb180f02994f2fff603b9d33d30ca9f1e738e67",
-          "bytes": 110862
+          "sha256": "cfe7d1b62425271cee6a4d3f081d544dfacfdfb3b6f3b09b094bc0eaba082246",
+          "bytes": 111458
         },
         {
           "path": "crates/ui-egui/tests/it/export.rs",
@@ -1476,7 +1483,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "ed65d409dfeaf86a9bedddd551d81fcadf24a74d"
+      "result_tree": "a77b6a37e24fd748b48bb36108ec3f58385a300f"
     },
     {
       "path": "writer",
@@ -1484,8 +1491,8 @@
       "revision": "72ca96a27c795d6289775f6c12954c2cdbd62908",
       "patch": {
         "path": "patches/writer.patch",
-        "sha256": "6cafcf189ac089b62e4d6a79bfc8cf419bb3bedae86ac8f8fea04057ba1eb337",
-        "bytes": 114960
+        "sha256": "c5041dcd2f683c8e1fd3b05e48b0c6026ff6f01be8fb9e289dc08d175d2bcd7b",
+        "bytes": 133785
       },
       "overlay": [
         {
@@ -1904,11 +1911,32 @@
           "bytes": 5949
         },
         {
+          "path": "crates/engine/Cargo.toml",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "b981a6aed64415594bd693d97565ce50e59934c0c8b1f715fed33ce78f7e5942",
+          "bytes": 2898
+        },
+        {
+          "path": "crates/engine/src/cmd/insert/items.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ca3adf1f283642817f73f13ed82aec75134f0e24cae1cd713091c46afb6b4e14",
+          "bytes": 28935
+        },
+        {
           "path": "crates/engine/src/cmd/paste.rs",
           "state": "modified",
           "mode": "100644",
           "sha256": "c0f27211d8a54041b20d8d50ecb83f2eba2ca0bcefa510ceeb37d2ba2e6a766b",
           "bytes": 22587
+        },
+        {
+          "path": "crates/engine/src/io.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c4b0f7c4b7d025e3a26ebd9044e72a62770a55da9b3a35379746f40ee313d3b6",
+          "bytes": 46709
         },
         {
           "path": "crates/engine/src/lib.rs",
@@ -1923,6 +1951,13 @@
           "mode": "100644",
           "sha256": "ef60dab9c9a77a5aaaf533896695c7f925a51356e009816420d7aaaa9ee7586f",
           "bytes": 10053
+        },
+        {
+          "path": "crates/engine/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2c1a307110c3b37df4e00ca25975727f9108ef6d6f80e12c95c1f8f2f20b4bae",
+          "bytes": 808957
         },
         {
           "path": "crates/fonts/src/fontdb/names.rs",
@@ -2044,6 +2079,20 @@
           "bytes": 29994
         },
         {
+          "path": "crates/ui-egui/src/keys/canvas.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3846ac6027dfb0179d28b2cc0bae76a34c02b6e4b60a75aa22a3d6f70fafd51d",
+          "bytes": 35131
+        },
+        {
+          "path": "crates/ui-egui/src/keys/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "f2bb055fc90564eb4e8642fce73cc13bb67a099f937a6ac40a7666880358d83e",
+          "bytes": 76060
+        },
+        {
           "path": "crates/ui-egui/src/lib.rs",
           "state": "modified",
           "mode": "100644",
@@ -2070,6 +2119,13 @@
           "mode": "100644",
           "sha256": "ed6e6977a8df2f5469de7b588cdd8569e52b8c397689af16290be2f88b0de262",
           "bytes": 6053
+        },
+        {
+          "path": "crates/ui-egui/src/system_clipboard.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "39a8ce3e38496f804c53ca46c1180cf993eef64f4f06aa493d9cf71f22c7430e",
+          "bytes": 26636
         },
         {
           "path": "crates/ui-egui/src/tests.rs",
@@ -2245,7 +2301,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "a36bab3187fdfbb92adf96543c0b702319b8fb7d"
+      "result_tree": "5b76f0574fe8c79be4696d2f6b4ccd11081dc936"
     },
     {
       "path": "sheets",
@@ -2253,8 +2309,8 @@
       "revision": "97f2754c1ddf4caddff865015563d7f342b34c52",
       "patch": {
         "path": "patches/sheets.patch",
-        "sha256": "d247545701dc7636fec98160e72432f276c6f56db250c5373acb1078c7bcc3ca",
-        "bytes": 120533
+        "sha256": "9a627436c07b4b35e6361da6009e4627cbe1e526488ef4be449efce0fb9b1c34",
+        "bytes": 143659
       },
       "overlay": [
         {
@@ -2396,6 +2452,13 @@
           "mode": "100644",
           "sha256": "b6d2ad97a6c69c9f794251c48c57451437e6256ae09423128bbd25efdde21298",
           "bytes": 9809
+        },
+        {
+          "path": "crates/ui-egui/tests/it/page_setup_orientation.rs",
+          "source": "overlays/sheets/crates/ui-egui/tests/it/page_setup_orientation.rs",
+          "mode": "100644",
+          "sha256": "837011ee301a308348c904e4cfede1a9abb0765866fb7001ea809ff3753d4f7e",
+          "bytes": 8605
         },
         {
           "path": "docs/AGENT_GUIDE.md",
@@ -2714,6 +2777,27 @@
           "bytes": 5698
         },
         {
+          "path": "crates/engine/src/cmd/data.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "77324adf1dacac2d7bd411d64c7b1797f912b491584f430a2853da2085dee3ef",
+          "bytes": 10638
+        },
+        {
+          "path": "crates/engine/src/cmd/data/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "89e222a76e5c5b196b47de99e40ed76b071cdc1271efbd685d30ee611c88a7f7",
+          "bytes": 40232
+        },
+        {
+          "path": "crates/engine/src/cmd/data/validation.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "ee0b3936fc466075114e49bf36e6f5d2c9fdbf0c25c003d55a59603748bf0a5e",
+          "bytes": 28735
+        },
+        {
           "path": "crates/engine/src/cmd/spelling.rs",
           "state": "modified",
           "mode": "100644",
@@ -2840,11 +2924,39 @@
           "bytes": 25743
         },
         {
+          "path": "crates/ui-egui/src/app/view.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "08b40fbad2345cecaa9dca3f20efe3e734210f280b4b65cd2930995cca246353",
+          "bytes": 3167
+        },
+        {
           "path": "crates/ui-egui/src/backstage.rs",
           "state": "modified",
           "mode": "100644",
           "sha256": "5e5804a3617ed83cbf1c6e745eebc77c37fdc557ab56659b96b8539d0e597ee6",
           "bytes": 41715
+        },
+        {
+          "path": "crates/ui-egui/src/control.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "16db999d232c688435a64b790f0c72a6bc7b59ebbd00e8cd5143a3c4630cca56",
+          "bytes": 31512
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bc25c6478e34588f03d0ae20f1f748345f029b2ea15556a39d8e3e34a0d1ec40",
+          "bytes": 67611
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/data.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "17643e9a09f9e5a53616c6127080e43f9b121fa5229f8e6e78a05ac7adabcdf3",
+          "bytes": 10026
         },
         {
           "path": "crates/ui-egui/src/dialogs/format_cells.rs",
@@ -2864,8 +2976,8 @@
           "path": "crates/ui-egui/src/dialogs/show.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "be6de62e0dfdecba9f1e482243e57adf054c79e9a4f08880f4a05ee13f920601",
-          "bytes": 41631
+          "sha256": "fcc5857ea86ae27c38ed403dd9f7b7d92c60ce328d71014a5ceac4deb1197727",
+          "bytes": 41889
         },
         {
           "path": "crates/ui-egui/src/fonts.rs",
@@ -2887,6 +2999,13 @@
           "mode": "100644",
           "sha256": "130b2ca2d0372fd8d428c917c0c93d36031d06c77b502db4101fa4a6a4b8ffbd",
           "bytes": 8125
+        },
+        {
+          "path": "crates/ui-egui/src/grid/menus.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "eecb6d6f6be0bf2d0ec5a5e35d8396df9cdff0b1a5abd5c325ff52be73fa2be4",
+          "bytes": 31191
         },
         {
           "path": "crates/ui-egui/src/grid/show.rs",
@@ -2929,6 +3048,34 @@
           "mode": "100644",
           "sha256": "c4b725dae8f8bb2a0733f8a0f5019ba97941ab77920b890564a6155fbd96bcde",
           "bytes": 11231
+        },
+        {
+          "path": "crates/ui-egui/tests/it/insert_copied_cells.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d416296cba18e4a271f56b82a66f9138e5086b8ddef2bc109b09cd5e6d9f7a48",
+          "bytes": 6239
+        },
+        {
+          "path": "crates/ui-egui/tests/it/main.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "099e410811d847089f05bcea9a32a873051010d9a5eced876c31700543dc4465",
+          "bytes": 3047
+        },
+        {
+          "path": "crates/ui-egui/tests/it/page_setup_margins.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "2e4468c3fff8af29049c36adb7fc311a550b9447f0262381061ca8e44179f813",
+          "bytes": 1911
+        },
+        {
+          "path": "crates/ui-egui/tests/it/page_setup_orientation.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "837011ee301a308348c904e4cfede1a9abb0765866fb7001ea809ff3753d4f7e",
+          "bytes": 8605
         },
         {
           "path": "docs/AGENT_GUIDE.md",
@@ -3062,7 +3209,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "c71f96d9963f35440eb72bab3d4aee678a2cb65b"
+      "result_tree": "95ff83865db36d0b864bf4f40a9ad4fa21373f17"
     },
     {
       "path": "slides",
@@ -3070,8 +3217,8 @@
       "revision": "62b8306b698c32e449de443e35c8223c6b579365",
       "patch": {
         "path": "patches/slides.patch",
-        "sha256": "e6888969b5f66a732cc4fe3ca0d0271369814ab26a35b9ebe93270ff2f48bc06",
-        "bytes": 213156
+        "sha256": "fce891aec834840acf0d83af36d86c8eb9400c9d517fe897d8de6621f1b5d0b1",
+        "bytes": 243682
       },
       "overlay": [
         {
@@ -3229,6 +3376,20 @@
           "bytes": 5524
         },
         {
+          "path": "crates/ui-egui/src/canvas/find.rs",
+          "source": "overlays/slides/crates/ui-egui/src/canvas/find.rs",
+          "mode": "100644",
+          "sha256": "7ccee1118014a9c3172fb8c6c606350c9f09a50d267191e635e519fadb683f69",
+          "bytes": 2923
+        },
+        {
+          "path": "crates/ui-egui/src/canvas/find/tests.rs",
+          "source": "overlays/slides/crates/ui-egui/src/canvas/find/tests.rs",
+          "mode": "100644",
+          "sha256": "45338bba6976094334fb84d93fe9f62da4b3b838579cdc783ee660c2dd5061c1",
+          "bytes": 5984
+        },
+        {
           "path": "crates/ui-egui/src/local_folders.rs",
           "source": "overlays/slides/crates/ui-egui/src/local_folders.rs",
           "mode": "100644",
@@ -3241,6 +3402,13 @@
           "mode": "100644",
           "sha256": "4f70d47517b96c664ddd2790bb845c540436f5e3df3ea5357203eacf799681f1",
           "bytes": 8326
+        },
+        {
+          "path": "docs/POLYMATH_UPSTREAM_2026_12.md",
+          "source": "overlays/slides/docs/POLYMATH_UPSTREAM_2026_12.md",
+          "mode": "100644",
+          "sha256": "1cf663a9c5d222cd6d89cb4ebbc852ed8eba300f3c9a849347e9a459c1a39b5c",
+          "bytes": 2420
         },
         {
           "path": "docs/USING_WITH_AGENTS.md",
@@ -3577,6 +3745,34 @@
           "bytes": 3801
         },
         {
+          "path": "crates/engine/src/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "3aba64fb6817ee5591bb2e0a1cd99746456f99db447bd7ff09f7783ba0f3fc68",
+          "bytes": 418374
+        },
+        {
+          "path": "crates/engine/src/tools.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6521056a1b35528754eeb9933dc154c8180efd36c7579145c8f86a082b7f33f3",
+          "bytes": 13465
+        },
+        {
+          "path": "crates/engine/src/tools/drag.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "26dfa314acb32781d702797ef61a1696de3175facf163988043ee12fef8f269d",
+          "bytes": 19418
+        },
+        {
+          "path": "crates/engine/src/tools/pointer.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6e8981b21b2d1273c469083dafdb23ef00b91d5fadbda1a63dc5a039b478cf35",
+          "bytes": 31396
+        },
+        {
           "path": "crates/fonts/src/fontdb.rs",
           "state": "modified",
           "mode": "100644",
@@ -3769,8 +3965,22 @@
           "path": "crates/ui-egui/src/canvas.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "44ce7305b59c952a3acc845f9d8be2f4fbf952b8980c9c5101dcc45f405a123e",
-          "bytes": 19645
+          "sha256": "31ed5b43f969d2ddea419c14bceb86ea1f591df2f5a73369109e95f7b0a0347e",
+          "bytes": 19698
+        },
+        {
+          "path": "crates/ui-egui/src/canvas/find.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7ccee1118014a9c3172fb8c6c606350c9f09a50d267191e635e519fadb683f69",
+          "bytes": 2923
+        },
+        {
+          "path": "crates/ui-egui/src/canvas/find/tests.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "45338bba6976094334fb84d93fe9f62da4b3b838579cdc783ee660c2dd5061c1",
+          "bytes": 5984
         },
         {
           "path": "crates/ui-egui/src/canvas/input.rs",
@@ -3790,8 +4000,15 @@
           "path": "crates/ui-egui/src/dialogs.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "e84330e7da6b95f1b64a985c19ac38cec983ea2b024d3692c7e4646e71465b35",
-          "bytes": 13072
+          "sha256": "b47f085e0a2671ee6210960a08337ab9bd02fc2ce94153605e9f5f28a060ffc6",
+          "bytes": 13113
+        },
+        {
+          "path": "crates/ui-egui/src/dialogs/find.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "476c5461a8e27d28e6601299cdf7dc14ab4a3561502e37e28e1c17af6019f86b",
+          "bytes": 8789
         },
         {
           "path": "crates/ui-egui/src/dialogs/theme_colors.rs",
@@ -3860,22 +4077,36 @@
           "path": "crates/ui-egui/src/show.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "45f15bff66d484cf2aedd8c9eda2c3d6c2bfd459aa5f36f1389347c5ff60bd87",
-          "bytes": 26180
+          "sha256": "dc40cffa7a378a0f3334fa30b36aff5081510c2a3794f973cc036782dfce23d6",
+          "bytes": 26848
+        },
+        {
+          "path": "crates/ui-egui/src/show/keys.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "77fe78ab1b95bf86f1b18ca899a506c3112edefcd5cb8acb0312c1d39ea0a594",
+          "bytes": 6179
         },
         {
           "path": "crates/ui-egui/src/show/presenter.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "921bf9ff2db5bedba05ee13b16f04f67608e6df87907cb3cc2cd4d711cd58f51",
-          "bytes": 14843
+          "sha256": "01e49f4bc9138e2cb32efbc6676ea6fbdd7de848c8cd4dfd1b0e63b1ed1759d4",
+          "bytes": 14875
+        },
+        {
+          "path": "crates/ui-egui/src/show/tests.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "c72dcc303079ee9c5ae69f3b8dd58f793ae24584292464ffc0147258e90136ec",
+          "bytes": 71767
         },
         {
           "path": "crates/ui-egui/src/show/ui.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "195b132d4fbb915b22be546c0f90b815b4ba8892b35fc312affa0c89a8cba6b8",
-          "bytes": 44118
+          "sha256": "9189669ebc9489f9d3d3bc37df502206bf5d54b0552e0bb5616fb3825d7db01f",
+          "bytes": 44365
         },
         {
           "path": "crates/ui-egui/src/show/zoom.rs",
@@ -3918,6 +4149,13 @@
           "mode": "100644",
           "sha256": "4f70d47517b96c664ddd2790bb845c540436f5e3df3ea5357203eacf799681f1",
           "bytes": 8326
+        },
+        {
+          "path": "docs/POLYMATH_UPSTREAM_2026_12.md",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "1cf663a9c5d222cd6d89cb4ebbc852ed8eba300f3c9a849347e9a459c1a39b5c",
+          "bytes": 2420
         },
         {
           "path": "docs/USING_WITH_AGENTS.md",
@@ -4047,7 +4285,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "f081f0ac084dd84383a3ec3ec19c366a72eb6c30"
+      "result_tree": "e0dd2fe517422e3559ec9ecbbaa41b69a242e709"
     },
     {
       "path": "lightcraft",
@@ -4055,10 +4293,18 @@
       "revision": "5973d956dfbb44ed96b83e53edcc04733f3f1ceb",
       "patch": {
         "path": "patches/lightcraft.patch",
-        "sha256": "87caade3e91ebab5f609bd702ba0c8078f3268deafe484490ced75a1f212dbc8",
-        "bytes": 161018
+        "sha256": "24835bc4cd766a27b12a791f893270d343d542252f9dd3e75b3aac61e31b9aa4",
+        "bytes": 163894
       },
-      "overlay": [],
+      "overlay": [
+        {
+          "path": "crates/ui-egui/src/panels/toast_layer_tests.rs",
+          "source": "overlays/lightcraft/crates/ui-egui/src/panels/toast_layer_tests.rs",
+          "mode": "100644",
+          "sha256": "7c8b1c5957e94152cf9d2358dfa8731e7afcf7b8aa47d0f475ad22b8396b010b",
+          "bytes": 3486
+        }
+      ],
       "changes": [
         {
           "path": "AGENTS.md",
@@ -4225,8 +4471,8 @@
           "path": "crates/ui-egui/src/panels.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "059467167ee7696f02726e10c239c4d3ee3924c4442e180f044a68f64869a50e",
-          "bytes": 9771
+          "sha256": "2d32205eb56b531c80b5ab90448dd142a049b5d85e065064f9df8e758b0a783b",
+          "bytes": 10937
         },
         {
           "path": "crates/ui-egui/src/panels/detail.rs",
@@ -4239,8 +4485,8 @@
           "path": "crates/ui-egui/src/panels/detail/filmstrip.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "8ee90c4cbf889322ed79318d99e5e7f9bb0eb2c1bb8eac3a52c72aa30c5b37e4",
-          "bytes": 12959
+          "sha256": "35c92ed053e3cb15a5588d9cb3cfbde99139900c6afdfce6811b876890af1715",
+          "bytes": 13015
         },
         {
           "path": "crates/ui-egui/src/panels/empty_library.rs",
@@ -4292,6 +4538,13 @@
           "bytes": 23402
         },
         {
+          "path": "crates/ui-egui/src/panels/toast_layer_tests.rs",
+          "state": "added",
+          "mode": "100644",
+          "sha256": "7c8b1c5957e94152cf9d2358dfa8731e7afcf7b8aa47d0f475ad22b8396b010b",
+          "bytes": 3486
+        },
+        {
           "path": "crates/ui-egui/src/panels/topbar.rs",
           "state": "modified",
           "mode": "100644",
@@ -4328,7 +4581,7 @@
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "54a4a602ff67cdfab724c7fdcab60314ac451408"
+      "result_tree": "e77a02686ad25a672695cdf7e7435ada7dd263a2"
     },
     {
       "path": "motion",
@@ -4671,8 +4924,8 @@
       "revision": "0b8bbaf4c842da2d47de7b3fddd7170ba6115541",
       "patch": {
         "path": "patches/framework-craft-libs.patch",
-        "sha256": "8b8409cdca7db6f041709be551b3cebf099ba3c145f4290794241dbfa8201217",
-        "bytes": 52109
+        "sha256": "cfe34d2b07b34994cd4247909be0e8a685b063d766e262dd6435ee4cb3fafeda",
+        "bytes": 93763
       },
       "overlay": [
         {
@@ -4684,6 +4937,13 @@
         }
       ],
       "changes": [
+        {
+          "path": "crates/audio/src/aac/decoder.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "bd436485fca1d61de9a3c108f494a19b10ce3b3512765941c7c6009d43955211",
+          "bytes": 44021
+        },
         {
           "path": "crates/audio/src/read/mod.rs",
           "state": "modified",
@@ -4718,6 +4978,13 @@
           "mode": "100644",
           "sha256": "4848b105b8a69e9dca0aebef3dee0df548379873cb0496ac692d644e0af03479",
           "bytes": 93785
+        },
+        {
+          "path": "crates/pdf/tests/interpretation.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "67df6339f1be23370c8a9abef88a79480a404e69649a0810ff1b178bc69ed20c",
+          "bytes": 19850
         },
         {
           "path": "crates/platform/Cargo.toml",
@@ -4769,6 +5036,13 @@
           "bytes": 51056
         },
         {
+          "path": "crates/ui-canvas/src/canvas/mod.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "6f1a416bf0ac766f60217667f45342c8e87c3a82edd6a7b21a5790ec96c868be",
+          "bytes": 61946
+        },
+        {
           "path": "crates/ui-canvas/src/canvas/scrollbars/mod.rs",
           "state": "modified",
           "mode": "100644",
@@ -4776,11 +5050,18 @@
           "bytes": 34857
         },
         {
+          "path": "crates/ui-canvas/tests/it/canvas/editor.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "0291603ecdc01a39f1bc9fa3238b28fc617e891d031cb6a2a1d16b7bdb5ef9bc",
+          "bytes": 17510
+        },
+        {
           "path": "crates/ui-contract/src/runtime/keys/input.rs",
           "state": "modified",
           "mode": "100644",
-          "sha256": "c95a7941bd3792de4d4b610c3049993f569ee5cf3a80c15050767260221307b2",
-          "bytes": 53609
+          "sha256": "ee0803a9029fa74c9fbdda19dc69234168fb2fbf880ad0e6a7dc78510d91c717",
+          "bytes": 53752
         },
         {
           "path": "crates/ui-contract/src/runtime/keys/route.rs",
@@ -4788,6 +5069,13 @@
           "mode": "100644",
           "sha256": "66b0884a39fc06c6525e9f32cf141c4e37244a87fa1b03b14de118ab07649a89",
           "bytes": 49363
+        },
+        {
+          "path": "crates/ui-contract/src/testing/host_key_trials.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "07687337dbbef80d13edca83d7efac0141c396eb1341463f4e6d8d6c9b7802d7",
+          "bytes": 101876
         },
         {
           "path": "crates/ui-panels/src/sections/footer.rs",
@@ -4802,10 +5090,38 @@
           "mode": "100644",
           "sha256": "73e519e13b81c0cfc9981bd28d99b1c712b474d54bba855025aa1ece76f02a99",
           "bytes": 95617
+        },
+        {
+          "path": "vendor/hayro-interpret/src/context.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "66659e174d7f788837a64deefbcba4ed8175f56756f740d3e49aca2355b035f3",
+          "bytes": 38979
+        },
+        {
+          "path": "vendor/hayro-interpret/src/interpret/mod.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "d4fff7a1e94747a21d1d475820d0a347cb2b9da44059022b30ac554aab1ac5e3",
+          "bytes": 61842
+        },
+        {
+          "path": "vendor/hayro-interpret/src/interpret/state.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "da7c0c7c2a7df7ce82c8c1eb59ff6cb66380eb3d7bcde3023c16542fecb3f5a8",
+          "bytes": 15416
+        },
+        {
+          "path": "vendor/hayro-interpret/src/interpret/text.rs",
+          "state": "modified",
+          "mode": "100644",
+          "sha256": "e996e670e46cbdaed5db2c4fd0526ff457378d2ee0de3c245c01abeacf2d5c91",
+          "bytes": 9128
         }
       ],
       "excluded_local_entries": 0,
-      "result_tree": "5fb636f45f15a891f90130ddfaab6ceeae26704e"
+      "result_tree": "c12c28ab8d3e99ff5d8d75bf155878759024716d"
     },
     {
       "path": "framework/craft-libs-legacy",

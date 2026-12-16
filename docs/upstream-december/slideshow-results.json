@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d",
+  "defaultPresenterView": false,
+  "keyRoute": "global native HID Escape (keycode 53)",
+  "buttonRoute": "native pointer click on the visible End / End Show button",
+  "limits": [
+    "Separate presenter-window Escape and End Show require a second physical display; not validated on this one-display host."
+  ],
+  "cases": [
+    {
+      "name": "audience-window",
+      "status": "passed",
+      "exitAction": "escape",
+      "deckRetained": true,
+      "nativeAfter": {
+        "displayCount": 1,
+        "hidden": false,
+        "frontmost": true,
+        "windows": [
+          {
+            "minimized": false,
+            "fullscreen": false,
+            "focused": true,
+            "main": true,
+            "title": "Polymath \u2014 Slides"
+          }
+        ],
+        "onScreenCount": 1
+      }
+    },
+    {
+      "name": "single-display-presenter-fallback",
+      "status": "passed",
+      "exitAction": "escape",
+      "deckRetained": true,
+      "nativeAfter": {
+        "windows": [
+          {
+            "focused": true,
+            "main": true,
+            "title": "Polymath \u2014 Slides",
+            "fullscreen": false,
+            "minimized": false
+          }
+        ],
+        "onScreenCount": 1,
+        "displayCount": 1,
+        "hidden": false,
+        "frontmost": true
+      }
+    },
+    {
+      "name": "audience-window-end-button",
+      "status": "passed",
+      "exitAction": "end-button",
+      "deckRetained": true,
+      "nativeAfter": {
+        "windows": [
+          {
+            "focused": true,
+            "minimized": false,
+            "main": true,
+            "fullscreen": false,
+            "title": "Polymath \u2014 Slides"
+          }
+        ],
+        "displayCount": 1,
+        "frontmost": true,
+        "hidden": false,
+        "onScreenCount": 1
+      }
+    },
+    {
+      "name": "single-display-presenter-fallback-end-button",
+      "status": "passed",
+      "exitAction": "end-button",
+      "deckRetained": true,
+      "nativeAfter": {
+        "frontmost": true,
+        "windows": [
+          {
+            "minimized": false,
+            "fullscreen": false,
+            "focused": true,
+            "title": "Polymath \u2014 Slides",
+            "main": true
+          }
+        ],
+        "displayCount": 1,
+        "hidden": false,
+        "onScreenCount": 1
+      }
+    }
+  ],
+  "rawEvidence": "artifacts/upstream-december-slideshow/results.json"
+}

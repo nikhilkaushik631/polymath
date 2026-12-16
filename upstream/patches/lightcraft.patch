@@ -1774,11 +1774,28 @@ index 6542dbe0974111de590569fcde5d0ef562b50aaf..617d9464feb290c1205c48a5b7e92661
      /// (expensive on big libraries).
      pub caches: Caches,
 diff --git a/crates/ui-egui/src/panels.rs b/crates/ui-egui/src/panels.rs
-index f2830294173e8a3600aff4653d70fa0e7c5ef398..fea90edfeed80cc7fd97a6ab79f6c67dfb453515 100644
+index f2830294173e8a3600aff4653d70fa0e7c5ef398..0ef73f28cd22591c98664ea5e2fc3222338135ff 100644
 --- a/crates/ui-egui/src/panels.rs
 +++ b/crates/ui-egui/src/panels.rs
-@@ -103,7 +103,9 @@ pub fn toast(app: &mut LightcraftApp, ctx: &egui::Context) {
-     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("toast")));
+@@ -89,7 +89,12 @@ pub fn resizable_side(ui: &mut egui::Ui, side: SidePanel, add: impl FnOnce(&mut
+     Some(w.round().clamp(limits.min, max))
+ }
+ 
++fn toast_id() -> egui::Id {
++    egui::Id::unique("toast")
++}
++
+ /// The HUD toast at the bottom centre of the canvas.
++/// Dialogs and menus stay above it; the toast never intercepts their input.
+ pub fn toast(app: &mut LightcraftApp, ctx: &egui::Context) {
+     let now = app.tick_now();
+     let Some((text, until, label)) = app.ui.toast.clone() else { return };
+@@ -100,18 +105,40 @@ pub fn toast(app: &mut LightcraftApp, ctx: &egui::Context) {
+     let Some(canvas) = app.canvas_rect else { return };
+     let t = Tokens::get(ctx);
+     let fade = ((until - now) / 0.25).clamp(0.0, 1.0) as f32;
+-    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("toast")));
++    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, toast_id()));
      // long messages (a save warning, the web build's notices) wrap within the canvas
      let wrap = (canvas.width() - 80.0).clamp(200.0, 720.0);
 -    let (background, foreground) = label.map(crate::theme::label_toast_colors).unwrap_or((egui::Color32::from_black_alpha(200), t.text));
@@ -1788,7 +1805,37 @@ index f2830294173e8a3600aff4653d70fa0e7c5ef398..fea90edfeed80cc7fd97a6ab79f6c67d
      let foreground = foreground.gamma_multiply(fade);
      let galley = painter.layout(text, t.font(14.0), foreground, wrap);
      let size = vec2(galley.size().x + 40.0, (galley.size().y + 22.0).max(40.0));
-@@ -157,7 +159,7 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+     // a slideshow's playback controls sit at the bottom: the toast goes to the top there, clear of them
+     let y = if app.ui.slideshow.is_some() { canvas.top() + 60.0 } else { canvas.bottom() - 60.0 };
+     let r = Rect::from_center_size(pos2(canvas.center().x, y), size);
+-    painter.rect_filled(r, 6.0, background.gamma_multiply(fade));
+-    painter.galley(r.center() - galley.size() / 2.0, galley, foreground);
++    let paint = |painter: &egui::Painter| {
++        painter.rect_filled(r, 6.0, background.gamma_multiply(fade));
++        painter.galley(r.center() - galley.size() / 2.0, galley.clone(), foreground);
++    };
++    // Adapt upstream e877e8360/d50e6efb5 to the current native dialog owners.
++    // A bare foreground painter is above foreground windows, obscuring their fields.
++    if app.ui.dialog.is_some() || notices::blocks_input(app) || library_problem::blocks_dialog_input(app) || egui::Popup::is_any_open(ctx) {
++        let area = egui::Area::new(toast_id())
++            .order(egui::Order::Middle)
++            .fixed_pos(r.min)
++            .interactable(false)
++            .fade_in(false)
++            .show(ctx, |ui| paint(ui.painter()));
++        ctx.move_to_top(area.response.layer_id);
++        // This pinned UI uses Middle-order modal Windows. Preserve their position
++        // above the toast while keeping the toast above the dim backdrop.
++        if let Some(modal) = ctx.memory(|memory| memory.top_modal_layer()) {
++            ctx.set_layer_order(&[area.response.layer_id, modal]);
++        }
++    } else {
++        paint(&painter);
++    }
+     ctx.request_repaint_after(std::time::Duration::from_millis(30));
+ }
+ 
+@@ -157,7 +184,7 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
      let body = centred(ui, crate::i18n::tr(body), t.font(13.0), t.text_dim);
      let hint = hint.map(|h| centred(ui, h, t.font(12.0), t.text_dim));
      // the buttons' widths, and whether they fit side by side (else one above the other)
@@ -1797,7 +1844,7 @@ index f2830294173e8a3600aff4653d70fa0e7c5ef398..fea90edfeed80cc7fd97a6ab79f6c67d
      const GAP: f32 = 8.0;
      let widths: Vec<f32> =
          actions.iter().map(|a| ui.painter().layout_no_wrap(crate::i18n::tr(a.label).to_string(), t.semibold(13.0), t.text).size().x + 32.0).collect();
-@@ -165,8 +167,8 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+@@ -165,8 +192,8 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
      let side_by_side = row_w <= wrap;
      let buttons_h = match (actions.len(), side_by_side) {
          (0, _) => 0.0,
@@ -1808,7 +1855,7 @@ index f2830294173e8a3600aff4653d70fa0e7c5ef398..fea90edfeed80cc7fd97a6ab79f6c67d
      };
      let gap_above_buttons = if actions.is_empty() { 0.0 } else { 20.0 };
      let hint_h = hint.as_ref().map_or(0.0, |g| 12.0 + g.size().y);
-@@ -181,12 +183,12 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+@@ -181,12 +208,12 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
      let mut x = rect.center().x - row_w / 2.0;
      for (i, (a, w)) in actions.iter().zip(&widths).enumerate() {
          let r = if side_by_side {
@@ -1823,6 +1870,13 @@ index f2830294173e8a3600aff4653d70fa0e7c5ef398..fea90edfeed80cc7fd97a6ab79f6c67d
          };
          let label = egui::RichText::new(crate::i18n::tr(a.label)).font(t.semibold(13.0));
          let button =
+@@ -202,3 +229,6 @@ pub fn empty_state(ui: &mut egui::Ui, rect: Rect, title: &str, body: &str, actio
+     }
+     clicked
+ }
++
++#[cfg(test)]
++mod toast_layer_tests;
 diff --git a/crates/ui-egui/src/panels/detail.rs b/crates/ui-egui/src/panels/detail.rs
 index 2538cdfdcf7fff6eac5e489d4a0cd91507f35e99..f61871db50bc66dd7dd19118501549f1e478974e 100644
 --- a/crates/ui-egui/src/panels/detail.rs
@@ -1884,10 +1938,10 @@ index 2538cdfdcf7fff6eac5e489d4a0cd91507f35e99..f61871db50bc66dd7dd19118501549f1
          48.0
      } else {
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
-index 2f917ce01fc4c63e9af3ad57de2016057b801b14..d72217cd1ba0aef136f4a6c88de12c2c51bfdacc 100644
+index 2f917ce01fc4c63e9af3ad57de2016057b801b14..7d718c46b2b735613c82f03b046fcba12fe258eb 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
 +++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
-@@ -50,12 +50,19 @@ pub(super) fn film_label(name: &str) -> String {
+@@ -50,15 +50,23 @@ pub(super) fn film_label(name: &str) -> String {
      if name.chars().nth(14).is_some() { format!("{}…", name.chars().take(13).collect::<String>()) } else { name.to_string() }
  }
  
@@ -1906,7 +1960,12 @@ index 2f917ce01fc4c63e9af3ad57de2016057b801b14..d72217cd1ba0aef136f4a6c88de12c2c
 +    }
      let t = Tokens::get(ui.ctx());
      ui.painter().rect_filled(r, 0.0, t.canvas);
-     ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 4.0)), 0.0, Color32::from_gray(0x20));
+-    ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 4.0)), 0.0, Color32::from_gray(0x20));
++    // Keep the filmstrip edge consistent with the active light/dark theme.
++    ui.painter().line_segment([r.left_top(), r.right_top()], Stroke::new(1.0, t.divider));
+     let ids = app.session.visible_cloned();
+     let active = app.session.selection.active;
+     let cell_w = 120.0;
 diff --git a/crates/ui-egui/src/panels/empty_library.rs b/crates/ui-egui/src/panels/empty_library.rs
 index c26c87f41c7cb8c5850cf08d21652ad9cc8d1058..586606f843cf8e335b1d90a99ef12cf66253d4b4 100644
 --- a/crates/ui-egui/src/panels/empty_library.rs

@@ -182,7 +182,10 @@ def main():
             result['sourceSha256'] = original_digest
             report['localVideos'].append(result)
             candidate.call('app.media.pause')
-        report['checks'].append('Recent local videos advance without repeated frame stalls')
+        if report['localVideos']:
+            report['checks'].append('Recent local videos advance without repeated frame stalls')
+        else:
+            report['skipped'] = ['Optional user-video checks: no --video inputs supplied']
         time.sleep(1)
         cpu_start, wall_start = cpu_seconds(), time.monotonic()
         time.sleep(2)

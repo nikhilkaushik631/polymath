@@ -1,4 +1,10 @@
-# Upstream feature check — 2026-10-27
+# Upstream feature checks
+
+Current work: [December upstream integration](upstream-december/README.md). The
+14 December fetch is being integrated in tested batches; it is not fully
+incorporated. The October records below are historical.
+
+## Upstream feature check — 2026-10-27
 
 The five Storytold remotes were fetched on October 27. A fetch updated the remote pointers only; the Polymath source trees keep their local branches and uncommitted integration work. The gap counts below include documentation, tests, merges and refactors, so they are not feature counts.
 

@@ -1,0 +1,747 @@
+[
+  {
+    "id": "reader-thumbnails",
+    "repository": "reader",
+    "upstream_commits": [
+      "53e6453661babdc98b880fb83f8d211bc351a8f3"
+    ],
+    "title": "Refresh Organize thumbnails after rotation and document changes",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "reader-thumbnails",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 475.68,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../reader/crates/ui-egui",
+          "--",
+          "--lib",
+          "organize_thumbnails_change_revision_on_rotation_and_document_switch"
+        ],
+        "log": "artifacts/upstream-december-tests/reader-thumbnails.log"
+      }
+    ],
+    "test_cases": [
+      "reader-thumbnails"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "reader-dialogs",
+    "repository": "reader",
+    "upstream_commits": [
+      "47c819e66da39257ea272163fa13cf4dfb7d4358"
+    ],
+    "title": "Close Keyboard Shortcuts with other dialogs",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "reader-close-dialogs",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 74.22,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../reader/crates/ui-egui",
+          "--",
+          "--test",
+          "it",
+          "control::closing_dialogs_dismisses_shortcuts_and_preserves_the_document"
+        ],
+        "log": "artifacts/upstream-december-tests/reader-close-dialogs.log"
+      }
+    ],
+    "test_cases": [
+      "reader-close-dialogs"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "writer-native-json",
+    "repository": "writer",
+    "upstream_commits": [
+      "080a0a44832245b9d8c2833c014a4f7499702c39"
+    ],
+    "title": "Reopen deeply nested native documents with a bounded parser",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "writer-depth-bound",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 3.13,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/engine",
+          "--",
+          "--lib",
+          "native_json_nesting_stays_bounded"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-depth-bound.log"
+      },
+      {
+        "case": "writer-deep-reopen",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 0.75,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/engine",
+          "--",
+          "--lib",
+          "deep_tables_opened_from_a_word_file_reopen_from_a_json_save"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-deep-reopen.log"
+      }
+    ],
+    "test_cases": [
+      "writer-depth-bound",
+      "writer-deep-reopen"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "writer-date-period",
+    "repository": "writer",
+    "upstream_commits": [
+      "078ab79485a6bfc74c3b44647ccffe8a6a548420"
+    ],
+    "title": "Render A/P date-field tokens correctly",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "writer-date-period",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 0.66,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/engine",
+          "--",
+          "--lib",
+          "word_date_picture_accepts_short_day_period_tokens_without_changing_literals"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-date-period.log"
+      }
+    ],
+    "test_cases": [
+      "writer-date-period"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "sheets-spill-validation",
+    "repository": "sheets",
+    "upstream_commits": [
+      "608eb5a256e73ee430c60778fe23aa315086784f"
+    ],
+    "title": "Dynamic spill ranges in data-validation lists",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "sheets-spill-list",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 89.03,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../sheets/crates/engine",
+          "--",
+          "--lib",
+          "spill_validation_lists_update_and_survive_xlsx_reopen"
+        ],
+        "log": "artifacts/upstream-december-tests/sheets-spill-list.log"
+      },
+      {
+        "case": "sheets-validation-dialog",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 237.58,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../sheets/crates/ui-egui",
+          "--",
+          "--lib",
+          "data_validation_reopens_a_spill_source_with_its_formula_marker"
+        ],
+        "log": "artifacts/upstream-december-tests/sheets-validation-dialog.log"
+      }
+    ],
+    "test_cases": [
+      "sheets-spill-list",
+      "sheets-validation-dialog"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "sheets-header-paste",
+    "repository": "sheets",
+    "upstream_commits": [
+      "f1b65bb0eb4efeb63ee91d96cec42a4b7ac372af"
+    ],
+    "title": "Paste Special in row and column context menus",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "sheets-header-paste",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 1.48,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../sheets/crates/ui-egui",
+          "--",
+          "--test",
+          "it",
+          "header_menus_paste_values_across_the_selected_row_or_column"
+        ],
+        "log": "artifacts/upstream-december-tests/sheets-header-paste.log"
+      }
+    ],
+    "test_cases": [
+      "sheets-header-paste"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "sheets-page-orientation",
+    "repository": "sheets",
+    "upstream_commits": [
+      "9a665a1467bbb0199b2bd5d380e11a0f42d66eb0",
+      "5bf3686a8d23113c36e43be572cae7d1bd9740c2",
+      "875c4add0f40981c9afde8fab70534fafdd55d54",
+      "38be0448a095f621be4ec7a2aebc55459a61de1a",
+      "32453ebc12f278bfda47275f49b582bef721207b",
+      "717454d5f3c8a5aadb84a8c56829438b4689d3f7"
+    ],
+    "title": "Page Setup orientation with worksheet identity and keyboard focus",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "sheets-page-orientation",
+        "status": "passed",
+        "passed": 4,
+        "exit_code": 0,
+        "seconds": 27.36,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../sheets/crates/ui-egui",
+          "--",
+          "--test",
+          "it",
+          "page_setup_orientation::"
+        ],
+        "log": "artifacts/upstream-december-tests/sheets-page-orientation.log"
+      },
+      {
+        "case": "sheets-page-margins",
+        "status": "passed",
+        "passed": 2,
+        "exit_code": 0,
+        "seconds": 1.27,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../sheets/crates/ui-egui",
+          "--",
+          "--test",
+          "it",
+          "page_setup_margins::"
+        ],
+        "log": "artifacts/upstream-december-tests/sheets-page-margins.log"
+      }
+    ],
+    "test_cases": [
+      "sheets-page-orientation",
+      "sheets-page-margins"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "native_receipt": "native-results.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "images-toast-layer",
+    "repository": "lightcraft",
+    "upstream_commits": [
+      "e877e83606e28bc4943f2819bf70b04c540f485d",
+      "d50e6efb5cd9311f272ec221914ffade2b77d57f"
+    ],
+    "title": "Keep toast messages below dialogs and menus",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "images-toast-layer",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 65.2,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../lightcraft/crates/ui-egui",
+          "--",
+          "--lib",
+          "a_toast_is_drawn_below_an_open_dialog_and_above_its_backdrop"
+        ],
+        "log": "artifacts/upstream-december-tests/images-toast-layer.log"
+      }
+    ],
+    "adaptation": "Pinned dialog Windows use Middle order. Explicitly order toast below the actual modal; regressions assert that modal layer in Silver and Charcoal.",
+    "test_cases": [
+      "images-toast-layer"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "visual_receipt": "screenshots/images.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "images-filmstrip-divider",
+    "repository": "lightcraft",
+    "upstream_commits": [
+      "e7221b45ec5169c0437b66a16cb6e91d7474aead"
+    ],
+    "title": "Use theme divider on image filmstrip",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "images-toast-layer",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 65.2,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../lightcraft/crates/ui-egui",
+          "--",
+          "--lib",
+          "a_toast_is_drawn_below_an_open_dialog_and_above_its_backdrop"
+        ],
+        "log": "artifacts/upstream-december-tests/images-toast-layer.log"
+      }
+    ],
+    "test_cases": [
+      "images-toast-layer"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "visual_receipt": "screenshots/images.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "slides-shift-drag",
+    "repository": "slides",
+    "upstream_commits": [
+      "24074e4126ce2803c337318a7b447bd9cc2fbe65"
+    ],
+    "title": "Keep selected pictures together on Shift-drag",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "slides-group-drag",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 19.24,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../slides/crates/engine",
+          "--",
+          "--lib",
+          "shift_before_pointer_down_moves_both_selected_pictures"
+        ],
+        "log": "artifacts/upstream-december-tests/slides-group-drag.log"
+      },
+      {
+        "case": "slides-shift-click",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 0.65,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../slides/crates/engine",
+          "--",
+          "--lib",
+          "shift_click_deselects_on_release_and_cancel_keeps_the_selection"
+        ],
+        "log": "artifacts/upstream-december-tests/slides-shift-click.log"
+      }
+    ],
+    "adaptation": "Pinned engine exposes gesture cancellation through set_tool; regression uses that public operation instead of the newer cancel_drag API.",
+    "test_cases": [
+      "slides-group-drag",
+      "slides-shift-click"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "presentation_regression_receipt": "slideshow-results.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "slides-find-highlight",
+    "repository": "slides",
+    "upstream_commits": [
+      "1ccf0828b349b170f78e9f9d145484b59fb944af"
+    ],
+    "title": "Highlight current Find match without entering text editing",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "slides-find-paint",
+        "status": "passed",
+        "passed": 2,
+        "exit_code": 0,
+        "seconds": 290.05,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../slides/crates/ui-egui",
+          "--",
+          "--lib",
+          "canvas::find::tests::"
+        ],
+        "log": "artifacts/upstream-december-tests/slides-find-paint.log"
+      },
+      {
+        "case": "slides-find-invalidation",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 1.3,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../slides/crates/ui-egui",
+          "--",
+          "--lib",
+          "find_highlight_rejects_stale_queries_documents_and_edits"
+        ],
+        "log": "artifacts/upstream-december-tests/slides-find-invalidation.log"
+      }
+    ],
+    "test_cases": [
+      "slides-find-paint",
+      "slides-find-invalidation"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "native_receipt": "native-results.json",
+    "presentation_regression_receipt": "slideshow-results.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "slides-transition-cut",
+    "repository": "slides",
+    "upstream_commits": [
+      "cf3aa057cd78d4733ff05956a93573c1653ad509",
+      "9a978032757c7daf027a41c120355075a07d3ae1"
+    ],
+    "title": "Start deferred entrances when cutting a transition",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "slides-transition-cut",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 1.16,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../slides/crates/ui-egui",
+          "--",
+          "--lib",
+          "a_click_during_a_transition_only_finishes_it"
+        ],
+        "log": "artifacts/upstream-december-tests/slides-transition-cut.log"
+      },
+      {
+        "case": "slides-transition-entrance",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 0.69,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../slides/crates/ui-egui",
+          "--",
+          "--lib",
+          "cutting_a_transition_starts_the_deferred_entrance_and_media_clock"
+        ],
+        "log": "artifacts/upstream-december-tests/slides-transition-entrance.log"
+      }
+    ],
+    "test_cases": [
+      "slides-transition-cut",
+      "slides-transition-entrance"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "presentation_regression_receipt": "slideshow-results.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "audio-pce-history",
+    "repository": "framework/craft-libs",
+    "upstream_commits": [
+      "731b1fc5c7fc73c0f2fe0c382ad4e59a5263f623"
+    ],
+    "title": "Preserve audio continuity across metadata-only AAC changes",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "audio-metadata-continuity",
+        "status": "passed",
+        "passed": 6,
+        "exit_code": 0,
+        "seconds": 12.58,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../framework/craft-libs/crates/audio",
+          "--",
+          "--features",
+          "aac-decode,aac-encode",
+          "--lib",
+          "nora_pce_"
+        ],
+        "log": "artifacts/upstream-december-tests/audio-metadata-continuity.log"
+      }
+    ],
+    "test_cases": [
+      "audio-metadata-continuity"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "playback_regression_receipt": "media-results.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "audio-frame-bound",
+    "repository": "framework/craft-libs",
+    "upstream_commits": [
+      "166be0eafbb27e871872acb4ca2e407635c02467"
+    ],
+    "title": "Report unsupported AAC frame configurations before decoding",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "audio-unsupported-frame",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 0.33,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../framework/craft-libs/crates/audio",
+          "--",
+          "--features",
+          "aac-decode,aac-encode",
+          "--lib",
+          "parsed_config_rejects_960_sample_frames_before_decoding"
+        ],
+        "log": "artifacts/upstream-december-tests/audio-unsupported-frame.log"
+      }
+    ],
+    "test_cases": [
+      "audio-unsupported-frame"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "playback_regression_receipt": "media-results.json",
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "shortcut-recorder-f6",
+    "repository": "framework/craft-libs",
+    "upstream_commits": [
+      "d15ed130ba5639a6757b3f5601bcda9abde3e04e"
+    ],
+    "title": "Capture F6 and Shift+F6 without moving away from the shortcut recorder",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "shortcut-f6-capture",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 35.74,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../framework/craft-libs/crates/ui-contract",
+          "--",
+          "--test",
+          "it",
+          "a_focused_recorder_records_f6_instead_of_moving_panes"
+        ],
+        "log": "artifacts/upstream-december-tests/shortcut-f6-capture.log"
+      }
+    ],
+    "test_cases": [
+      "shortcut-f6-capture"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "writer-paste-event",
+    "repository": "writer",
+    "upstream_commits": [
+      "f2361a522ce5da2eef6a16e329f7035935a8fd62"
+    ],
+    "prerequisites": [
+      {
+        "repository": "framework/craft-libs",
+        "commit": "ed647a5d49c88c3ade7486267a329ab5d5ffb485",
+        "scope": "Expose only the focused canvas paste-event text through ToolPass"
+      }
+    ],
+    "title": "Keep routed paste text authoritative when clipboard contents change",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "writer-paste-event",
+        "status": "passed",
+        "passed": 6,
+        "exit_code": 0,
+        "seconds": 479.03,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/ui-egui",
+          "--",
+          "--lib",
+          "paste_event"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-paste-event.log"
+      },
+      {
+        "case": "canvas-paste-owner",
+        "status": "passed",
+        "passed": 2,
+        "exit_code": 0,
+        "seconds": 11.89,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../framework/craft-libs/crates/ui-canvas",
+          "--",
+          "--test",
+          "it",
+          "a_paste_events_text_"
+        ],
+        "log": "artifacts/upstream-december-tests/canvas-paste-owner.log"
+      }
+    ],
+    "test_cases": [
+      "writer-paste-event",
+      "canvas-paste-owner"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "pdf-stream-clipping",
+    "repository": "framework/craft-libs",
+    "upstream_commits": [
+      "33966c68a3aeaa1185a7226442113788cb127b44"
+    ],
+    "title": "Isolate pending PDF text clips by content stream, including nested forms",
+    "status": "installed-with-focused-tests",
+    "validation": [
+      {
+        "case": "pdf-stream-clipping",
+        "status": "passed",
+        "passed": 13,
+        "exit_code": 0,
+        "seconds": 37.7,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../framework/craft-libs/crates/pdf",
+          "--",
+          "--features",
+          "raster",
+          "--lib",
+          "interpretation::"
+        ],
+        "log": "artifacts/upstream-december-tests/pdf-stream-clipping.log"
+      }
+    ],
+    "adaptation": "Production interpreter patch matches upstream. Synthetic device/raster tests cover nested forms and annotation appearances; outline-less glyph expectations follow the corrected upstream semantics. Existing Type3 glyph-clipping limitation remains.",
+    "test_cases": [
+      "pdf-stream-clipping"
+    ],
+    "candidate": {
+      "version": "1.0.2",
+      "build": 82,
+      "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
+    },
+    "delivery_receipt": "../validation/macos-1.0.2.json"
+  }
+]

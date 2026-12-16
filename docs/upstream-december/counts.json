@@ -1,0 +1,57 @@
+[
+  {
+    "repository": "reader",
+    "commits": 1035,
+    "merges": 392
+  },
+  {
+    "repository": "writer",
+    "commits": 2862,
+    "merges": 1264
+  },
+  {
+    "repository": "sheets",
+    "commits": 580,
+    "merges": 207
+  },
+  {
+    "repository": "slides",
+    "commits": 851,
+    "merges": 282
+  },
+  {
+    "repository": "lightcraft",
+    "commits": 1753,
+    "merges": 599
+  },
+  {
+    "repository": "motion",
+    "commits": 0,
+    "merges": 0
+  },
+  {
+    "repository": "voicebox",
+    "commits": 317,
+    "merges": 0
+  },
+  {
+    "repository": "speech-engine",
+    "commits": 124,
+    "merges": 0
+  },
+  {
+    "repository": "framework/craft-libs",
+    "commits": 13068,
+    "merges": 5650
+  },
+  {
+    "repository": "framework/egui",
+    "commits": 111,
+    "merges": 40
+  },
+  {
+    "repository": "framework/craft-i18n",
+    "commits": 1139,
+    "merges": 344
+  }
+]

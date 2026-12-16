@@ -1,3 +1,201 @@
+diff --git a/crates/audio/src/aac/decoder.rs b/crates/audio/src/aac/decoder.rs
+index a66db6d4eec45b9409c2f1e75a578aaea49e648f..4b66cfd88ac05cf333d4640aa2be1bbfd49457e6 100644
+--- a/crates/audio/src/aac/decoder.rs
++++ b/crates/audio/src/aac/decoder.rs
+@@ -108,6 +108,9 @@ impl Decoder {
+         if asc.object_type != 2 {
+             return Err(Error::Unsupported("audio object type other than AAC LC"));
+         }
++        if asc.frame_length_flag {
++            return Err(Error::Unsupported("960-sample frames"));
++        }
+         if usize::from(asc.sf_index) >= crate::aac::SAMPLE_RATES.len() || asc.sample_rate == 0 {
+             return Err(Error::InvalidConfig("a sampling frequency index with no rate"));
+         }
+@@ -282,8 +285,22 @@ impl Decoder {
+                     if allow_reconfig && !saw_element && self.asc.channel_config == 0 && self.asc.pce.as_ref() != Some(&pce) {
+                         let layout = pce.layout();
+                         if !layout.is_empty() && layout.iter().map(|e| e.0.channels()).sum::<usize>() <= 64 {
++                            // Comment and associated-data changes do not alter the audio configuration.
++                            // Keep the synthesis history, but retain the first-PCE reparse and metadata update.
++                            let metadata_only = self.asc.pce.as_ref().is_some_and(|old| {
++                                old.element_instance_tag == pce.element_instance_tag
++                                    && old.object_type == pce.object_type
++                                    && old.sf_index == pce.sf_index
++                                    && old.front == pce.front
++                                    && old.side == pce.side
++                                    && old.back == pce.back
++                                    && old.lfe == pce.lfe
++                                    && old.cc == pce.cc
++                            });
+                             self.asc.pce = Some(pce);
+-                            self.set_layout(layout);
++                            if !metadata_only {
++                                self.set_layout(layout);
++                            }
+                             return self.decode_block(au, false);
+                         }
+                     }
+@@ -682,6 +699,159 @@ mod tests {
+     use super::*;
+     use craft_media::bitstream::BitWriter;
+ 
++    #[test]
++    fn parsed_config_rejects_960_sample_frames_before_decoding() {
++        // The byte parser already rejects 960-sample frames. The public parsed-config
++        // constructor must enforce the same limit instead of decoding them as 1024 samples.
++        let mut config = AudioSpecificConfig::lc(4, 2);
++        assert!(Decoder::from_config(config.clone()).is_ok());
++        config.frame_length_flag = true;
++        assert!(matches!(Decoder::from_config(config), Err(Error::Unsupported("960-sample frames"))));
++    }
++
++    #[cfg(feature = "aac-encode")]
++    #[test]
++    fn nora_pce_encoded_signal_metadata_preserves_pcm() {
++        use crate::aac::{Encoder, EncoderConfig};
++
++        // Use the ordinary encoder and decoder interfaces, not seeded synthesis history.
++        let mut enc = Encoder::new(EncoderConfig::cbr(44_100, 1, 96_000)).unwrap();
++        let signal: Vec<f32> = (0..8192).map(|i| (i as f32 * 0.057).sin() * 0.35).collect();
++        let mut units = enc.encode(&[&signal]);
++        units.extend(enc.flush());
++        assert!(units.len() >= 5);
++
++        let pce = nora_pce_base();
++        let config = AudioSpecificConfig { pce: Some(pce.clone()), ..AudioSpecificConfig::lc(4, 0) };
++        let mut unchanged = Decoder::from_config(config.clone()).unwrap();
++        let mut metadata = Decoder::from_config(config).unwrap();
++        for au in &units[..3] {
++            assert_eq!(unchanged.decode(au).unwrap(), metadata.decode(au).unwrap());
++        }
++        // Verify the ordinary encoded signal has actually populated overlap history.
++        assert!(unchanged.channels[0].overlap.iter().any(|s| s.abs() > 1e-5));
++        let with_pce = |p: &ProgramConfig, au: &[u8]| {
++            let mut bits = BitWriter::new();
++            bits.write_bits(ID_PCE, 3);
++            p.write(&mut bits).unwrap();
++            assert_eq!(bits.bit_len() % 8, 0);
++            let mut bytes = bits.finish();
++            bytes.extend_from_slice(au);
++            bytes
++        };
++        let mut changed = pce.clone();
++        changed.comment = b"updated metadata".to_vec();
++        changed.assoc_data = vec![3];
++        let expected = unchanged.decode(&with_pce(&pce, &units[3])).unwrap();
++        let actual = metadata.decode(&with_pce(&changed, &units[3])).unwrap();
++        assert_eq!(metadata.config().pce.as_ref(), Some(&changed));
++        assert!(expected[0].iter().any(|s| s.abs() > 1e-5));
++        assert_eq!(actual, expected, "NORA_PCE_ENCODED_SIGNAL_CONTINUITY");
++        for au in &units[4..] {
++            assert_eq!(unchanged.decode(au).unwrap(), metadata.decode(au).unwrap());
++        }
++    }
++
++    // Private discovery diagnostic only: preserve the old channel's synthesis history
++    // when the PCE carries only different metadata.
++    fn nora_pce_seeded(pce: &ProgramConfig) -> Decoder {
++        let mut dec = Decoder::from_config(AudioSpecificConfig { pce: Some(pce.clone()), ..AudioSpecificConfig::lc(4, 0) }).unwrap();
++        dec.channels[0].overlap.fill(0.5);
++        dec.channels[0].prev_shape = WindowShape::Kbd;
++        dec
++    }
++
++    #[test]
++    fn nora_pce_same_flattened_layout_structural_change_resets_history() {
++        let pce = nora_pce_base();
++        let mut changed = pce.clone();
++        changed.side = std::mem::take(&mut changed.front);
++        changed.comment = b"new metadata".to_vec();
++        assert_eq!(pce.layout(), changed.layout());
++        let mut dec = nora_pce_seeded(&pce);
++        let pcm = dec.decode(&silent_au(Some(&changed), &[(ID_SCE, 0)])).unwrap();
++        assert_eq!(dec.config().pce.as_ref(), Some(&changed));
++        assert!(pcm[0].iter().all(|&s| s == 0.0));
++    }
++
++    #[test]
++    fn nora_pce_first_accepted_change_wins() {
++        let pce = nora_pce_base();
++        let mut metadata = pce.clone();
++        metadata.comment = b"new metadata".to_vec();
++        metadata.assoc_data = vec![3];
++        let mut structural = pce.clone();
++        structural.front[0].1 = 1;
++
++        let mut bits = BitWriter::new();
++        bits.write_bits(ID_PCE, 3);
++        metadata.write(&mut bits).unwrap();
++        bits.write_bits(ID_PCE, 3);
++        structural.write(&mut bits).unwrap();
++        assert_eq!(bits.bit_len() % 8, 0);
++        let mut au = bits.finish();
++        au.extend(silent_au(None, &[(ID_SCE, 0)]));
++        let mut dec = nora_pce_seeded(&pce);
++        let pcm = dec.decode(&au).unwrap();
++        assert_eq!(dec.config().pce.as_ref(), Some(&metadata));
++        assert!(pcm[0].iter().all(|&s| s == 0.5));
++    }
++
++    fn nora_pce_base() -> ProgramConfig {
++        ProgramConfig { object_type: 1, sf_index: 4, front: vec![(false, 0)], ..Default::default() }
++    }
++
++    #[test]
++    fn nora_pce_metadata_control_paths() {
++        let pce = nora_pce_base();
++        let mut unchanged = nora_pce_seeded(&pce);
++        let pcm = unchanged.decode(&silent_au(Some(&pce), &[(ID_SCE, 0)])).unwrap();
++        assert_eq!(pcm.len(), 1);
++        assert!(pcm[0].iter().all(|&s| s == 0.5));
++
++        let mut tagged = pce.clone();
++        tagged.front[0].1 = 1;
++        let mut changed = nora_pce_seeded(&pce);
++        let pcm = changed.decode(&silent_au(Some(&tagged), &[(ID_SCE, 1)])).unwrap();
++        assert_eq!(changed.config().pce.as_ref(), Some(&tagged));
++        assert!(pcm[0].iter().all(|&s| s == 0.0));
++
++        let mut metadata = pce.clone();
++        metadata.comment = b"private synthetic PCE".to_vec();
++        let mut damaged = nora_pce_seeded(&pce);
++        let au = silent_au(Some(&metadata), &[(ID_SCE, 1)]);
++        assert!(damaged.decode(&au).is_err());
++        assert_eq!(damaged.config().pce.as_ref(), Some(&pce));
++        assert!(damaged.channels[0].overlap.iter().all(|&s| s == 0.5));
++        assert_eq!(damaged.channels[0].prev_shape, WindowShape::Kbd);
++    }
++
++    #[test]
++    fn nora_pce_comment_preserves_pcm() {
++        let pce = nora_pce_base();
++        let mut metadata = pce.clone();
++        metadata.comment = b"private synthetic PCE".to_vec();
++        assert_eq!(pce.layout(), metadata.layout());
++        let expected = nora_pce_seeded(&pce).decode(&silent_au(Some(&pce), &[(ID_SCE, 0)])).unwrap();
++        let mut dec = nora_pce_seeded(&pce);
++        let actual = dec.decode(&silent_au(Some(&metadata), &[(ID_SCE, 0)])).unwrap();
++        assert_eq!(dec.config().pce.as_ref(), Some(&metadata));
++        assert_eq!(actual, expected, "NORA_PCE_COMMENT_PCM_CONTINUITY");
++    }
++
++    #[test]
++    fn nora_pce_associated_data_preserves_pcm() {
++        let pce = nora_pce_base();
++        let mut metadata = pce.clone();
++        metadata.assoc_data = vec![3];
++        assert_eq!(pce.layout(), metadata.layout());
++        let expected = nora_pce_seeded(&pce).decode(&silent_au(Some(&pce), &[(ID_SCE, 0)])).unwrap();
++        let mut dec = nora_pce_seeded(&pce);
++        let actual = dec.decode(&silent_au(Some(&metadata), &[(ID_SCE, 0)])).unwrap();
++        assert_eq!(dec.config().pce.as_ref(), Some(&metadata));
++        assert_eq!(actual, expected, "NORA_PCE_ASSOC_PCM_CONTINUITY");
++    }
++
+     /// With SBR on, an access unit decodes to 2048 samples, and over a silent core the high band
+     /// its SBR fill element describes is there; with SBR off, the core alone (silence).
+     #[test]
 diff --git a/crates/audio/src/read/mod.rs b/crates/audio/src/read/mod.rs
 index fad1841efd57499eebbfc20cab68af9cd1a4cd33..fd661a5df44047cc907bb4777c1b326fba8ce27a 100644
 --- a/crates/audio/src/read/mod.rs
@@ -391,6 +589,156 @@ index bf510c36fcbf1c9cf3d28e0872032e95eb81a130..62aaf6499174359b505cae285d153c1b
          // The tip names the page at the top of the view the thumb moved to: the bars ask for it once they know the move.
          let format = env.format();
          let (top_lo, top_hi) = geo.y_range(vh);
+diff --git a/crates/pdf/tests/interpretation.rs b/crates/pdf/tests/interpretation.rs
+index cd3b7185ce166a9377551ab65d04707fb88a081a..6f12898e1149a8e1794b30e02e7834ae0c409e3a 100644
+--- a/crates/pdf/tests/interpretation.rs
++++ b/crates/pdf/tests/interpretation.rs
+@@ -35,8 +35,19 @@ mod device {
+     }
+ 
+     fn clips_of(content: &str) -> ClipDevice {
++        clips_with_appearance(content, None)
++    }
++
++    fn clips_with_appearance(content: &str, appearance: Option<&str>) -> ClipDevice {
++        let annots = if appearance.is_some() { "/Annots [6 0 R]" } else { "" };
++        let appearance = appearance.map_or_else(String::new, |ops| {
++            format!(
++                "6 0 obj << /Type /Annot /Subtype /Square /Rect [0 0 30 15] /AP << /N 7 0 R >> >> endobj\n7 0 obj << /Type /XObject /Subtype /Form /BBox [0 0 30 15] /Length {} >> stream\n{ops}\nendstream endobj\n",
++                ops.len()
++            )
++        });
+         let bytes = format!(
+-            "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 40 20] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF",
++            "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 40 20] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> {annots} >> endobj\n4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n{appearance}trailer << /Root 1 0 R >>\n%%EOF",
+             content.len()
+         );
+         let pdf = craft_pdf::open_slice(bytes.as_bytes(), None).unwrap();
+@@ -54,21 +65,18 @@ mod device {
+         device
+     }
+ 
+-    /// A glyph shown in a clipping render mode adds its outline to the clipping path, and that
+-    /// clip applies to everything painted after `ET`. When the glyphs shown have no outline -- a
+-    /// space, say -- the clip is empty and nothing paints through it. The interpreter applied a
+-    /// clip only once a glyph had contributed an outline, so such a text object clipped nothing
+-    /// and what followed painted unmasked.
+-    ///
+-    /// A text object that shows no glyph at all is a different case: there the clipping path is
+-    /// unchanged, as readers leave it.
++    /// A text object's glyph outlines are accumulated into a clip at `ET`. When no glyph is
++    /// shown, or all shown glyphs have no outline (such as a space), no clipping occurs
++    /// (ISO 32000-1:2008, 9.3.6).
+     #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+     #[cfg_attr(not(target_arch = "wasm32"), test)]
+-    fn a_glyph_shown_in_a_clipping_mode_clips_even_with_no_outline() {
+-        // `7 Tr` is clip-only, and the glyph shown has no outline: the clip is empty.
+-        let empty = clips_of("q BT 7 Tr /F1 12 Tf 4 4 Td ( ) Tj ET 1 0 0 rg 0 0 40 20 re f Q");
+-        assert_eq!(empty.clips.len(), 1, "the empty clip is applied");
+-        assert!(empty.clips[0].is_empty(), "and it clips everything away: {:?}", empty.clips[0]);
++    fn outline_less_glyphs_leave_the_clip_unchanged() {
++        // A space contributes no glyph outline, so it leaves the clip unchanged in every clipping mode.
++        for mode in 4..=7 {
++            let empty = clips_of(&format!("q BT {mode} Tr /F1 12 Tf 4 4 Td ( ) Tj ET 1 0 0 rg 0 0 40 20 re f Q"));
++            assert!(empty.clips.is_empty(), "mode {mode}: an outline-less glyph does not clip");
++            assert_eq!(empty.paths, 1);
++        }
+ 
+         // Visible glyphs in the same mode clip to their outlines, as they always did: one clip, not
+         // empty, and the fill still painted beneath it (noted in review).
+@@ -92,6 +100,42 @@ mod device {
+         assert!(painting.clips.is_empty(), "a painting text mode never clips");
+         assert_eq!(painting.paths, 1);
+     }
++
++    /// A text object's clip uses every glyph's transform at the show, across inner `q/Q`.
++    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
++    #[cfg_attr(not(target_arch = "wasm32"), test)]
++    fn pending_text_clip_survives_q_and_uses_each_glyph_transform() {
++        let begin = "BT 7 Tr /F1 12 Tf 4 4 Td";
++        let expected = clips_of(&format!("{begin} (H) Tj 16 0 Td (H) Tj ET"));
++        assert_eq!(expected.clips.len(), 1);
++        let nested = clips_of(&format!("{begin} (H) Tj q 1 0 0 1 16 0 cm 0 0 Td (H) Tj Q ET"));
++        assert_eq!(nested.clips, expected.clips);
++        let empty = clips_of(&format!("{begin} q ( ) Tj Q ET"));
++        assert!(empty.clips.is_empty(), "an outline-less glyph inside q/Q does not clip");
++        let mixed = clips_of(&format!("{begin} (H) Tj q ( ) Tj Q ET"));
++        let one = clips_of(&format!("{begin} (H) Tj ET"));
++        assert_eq!(mixed.clips, one.clips, "a space does not change a real glyph clip");
++    }
++
++    /// Once `ET` consumes a text clip, a saved graphics state cannot bring it back.
++    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
++    #[cfg_attr(not(target_arch = "wasm32"), test)]
++    fn consumed_text_clip_is_not_restored_at_q() {
++        let clips = clips_of("BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj q ET Q ET");
++        assert_eq!(clips.clips.len(), 1);
++    }
++
++    /// An unterminated text object on the page does not affect appearance drawing.
++    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
++    #[cfg_attr(not(target_arch = "wasm32"), test)]
++    fn unfinished_page_text_clip_stays_out_of_annotation_appearance() {
++        let appearance = Some("ET 1 0 0 rg 0 0 30 15 re f");
++        let clean = clips_with_appearance("", appearance);
++        assert_eq!(clean.paths, 1, "the appearance paints");
++        let malformed = clips_with_appearance("Q BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj q", appearance);
++        assert_eq!(malformed.paths, clean.paths);
++        assert_eq!(malformed.clips, clean.clips);
++    }
+ }
+ 
+ /// What the clip does to the page, rendered: the device test above shows the clip the interpreter
+@@ -102,10 +146,15 @@ mod rendered {
+ 
+     /// The share of a 40 x 20 pt page painted red (the fill), after `text` and then the fill.
+     fn red_share(text: &str) -> f64 {
++        red_share_with_form(text, "")
++    }
++
++    fn red_share_with_form(text: &str, form: &str) -> f64 {
+         let content = format!("q {text} 1 0 0 rg 0 0 40 20 re f Q");
+         let bytes = format!(
+-            "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 40 20] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF",
+-            content.len()
++            "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 40 20] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Inner 6 0 R >> >> >> endobj\n4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n6 0 obj << /Type /XObject /Subtype /Form /BBox [0 0 40 20] /Resources << /Font << /F1 5 0 R >> >> /Length {} >> stream\n{form}\nendstream endobj\ntrailer << /Root 1 0 R >>\n%%EOF",
++            content.len(),
++            form.len()
+         );
+         let pdf = craft_pdf::open_slice(bytes.as_bytes(), None).unwrap();
+         let page = raster::render(&pdf.pages()[0], &RenderCache::new(), &Default::default(), &Options { background: [255; 4], ..Default::default() })
+@@ -116,13 +165,29 @@ mod rendered {
+     }
+ 
+     #[test]
+-    fn an_empty_text_clip_hides_what_follows_and_a_visible_one_shows_its_glyphs() {
++    fn outline_less_text_leaves_paint_visible_and_a_real_outline_clips_it() {
+         assert!(red_share("") > 0.99, "no text object: the fill covers the page");
+-        assert_eq!(red_share("BT 7 Tr /F1 12 Tf 4 4 Td ( ) Tj ET"), 0.0, "an outline-less glyph in 7 Tr: nothing paints");
++        assert!(red_share("BT 7 Tr /F1 12 Tf 4 4 Td ( ) Tj ET") > 0.99, "outline-less text leaves the fill visible");
+         let through = red_share("BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj ET");
+         assert!(through > 0.02 && through < 0.5, "visible glyphs in 7 Tr: the fill shows through the H only ({through})");
+         assert!(red_share("BT 7 Tr /F1 12 Tf 4 4 Td ET") > 0.99, "no glyph shown: the clip is unchanged");
+     }
++
++    /// A form's stray ET cannot consume its caller's unfinished text clip.
++    #[test]
++    fn nested_form_cannot_consume_the_parent_text_clip() {
++        let baseline = red_share("BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj ET");
++        assert!(baseline > 0.02 && baseline < 0.5);
++        let nested = red_share_with_form("BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj /Inner Do ET", "ET");
++        assert_eq!(nested, baseline, "the parent glyph still masks the later fill");
++    }
++
++    /// A form with no ET cannot leave outlines for the caller's stray ET to consume.
++    #[test]
++    fn unfinished_form_text_clip_does_not_mask_the_parent_fill() {
++        let nested = red_share_with_form("/Inner Do ET", "BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj");
++        assert!(nested > 0.99, "the form's unfinished clip does not escape: {nested}");
++    }
+ }
+ 
+ /// A path reaches the device as a rectangle only when it is one. A five-point open polyline whose
 diff --git a/crates/platform/Cargo.toml b/crates/platform/Cargo.toml
 index 3272eaa3df97fbb906d9f0f00644c265bb049e9e..1040aa36e560f2cd4ed0c8382eb89412c0a355f5 100644
 --- a/crates/platform/Cargo.toml
@@ -834,6 +1182,58 @@ index 0aaf60dd31366914cffb51647aa0237f3f87be64..3114703fdcf5172947ca075cfe2bbcb1
              if !valid.get() {
                  return None;
              }
+diff --git a/crates/ui-canvas/src/canvas/mod.rs b/crates/ui-canvas/src/canvas/mod.rs
+index 88a0dd64dbbe9a8530b558146396ab168fc4f4a8..ac16ca96c4ebdaeaee7a1bdca9411e6e9e1e511f 100644
+--- a/crates/ui-canvas/src/canvas/mod.rs
++++ b/crates/ui-canvas/src/canvas/mod.rs
+@@ -259,6 +259,8 @@ pub struct Canvas<'a> {
+     settled: Option<Settled>,
+     /// The Menu key or Shift+F10 reached the focused canvas this pass.
+     context_key: bool,
++    /// The text of the paste the editor part takes this pass, taken in `update` with its inputs.
++    pasted: Option<Arc<str>>,
+     /// The ease the app asked for from the view it drew ([`ease_from`](Self::ease_from)).
+     ease: Option<Steer>,
+     /// The app's tool moves the view with the pointer this pass (an image-moving crop slides the view by fractional
+@@ -342,6 +344,7 @@ impl<'a> Canvas<'a> {
+             snap: None,
+             settled: None,
+             context_key: false,
++            pasted: None,
+             ease: None,
+             follows_pointer: false,
+             tool_regions: Vec::new(),
+@@ -839,6 +842,7 @@ impl<'a> Canvas<'a> {
+             navigation: self.navigation,
+             editor_input: self.editor_input.clone(),
+             editor: cx.editor_handle(),
++            pasted: self.pasted.clone(),
+         }
+     }
+ 
+@@ -912,6 +916,11 @@ pub struct ToolPass {
+     pub editor_input: Arc<[EditorInput]>,
+     /// The editor part of this pass, through which the body reports its editor state; `None` without an editor.
+     pub editor: Option<EditorHandle>,
++    /// The text of the paste the editor part takes this pass (its [`EditorInput::Edit`] of
++    /// [`EditCommand::Paste`](craft_behavior::EditCommand::Paste)), as the platform's paste event carried it: Ctrl+V's,
++    /// or the one a Paste command asks the platform for. The framework takes that event out of egui's input, and the
++    /// platform's read can succeed where the installed clipboard can't be opened. `None` in a pass without one.
++    pub pasted: Option<Arc<str>>,
+ }
+ 
+ impl ToolPass {
+@@ -1031,6 +1040,10 @@ impl Component for Canvas<'_> {
+     fn update(&mut self, cx: &mut Cx<'_, Self>) {
+         // Taken once: `Cx::editor_input` empties the pass's inputs, and the body reads them from the `ToolPass`.
+         self.editor_input = cx.editor_input().collect::<Vec<_>>().into();
++        self.pasted = match cx.clipboard().paste() {
++            crate::runtime::pending::Pending::Ready(content) => content.text.clone(),
++            _ => None,
++        };
+         // Left untaken: the canvas's generic context request is recorded as for a secondary click.
+         self.context_key = cx.intents().untaken(&Intent::ContextMenu);
+         // The canvas is no value component: it reads and writes its view's binding itself, as a container does.
 diff --git a/crates/ui-canvas/src/canvas/scrollbars/mod.rs b/crates/ui-canvas/src/canvas/scrollbars/mod.rs
 index f4e30e5e3f6e4f463de0a22486a9bf227e758afd..01a5de573b57ecff2556464b46136c976bc2d097 100644
 --- a/crates/ui-canvas/src/canvas/scrollbars/mod.rs
@@ -874,8 +1274,79 @@ index f4e30e5e3f6e4f463de0a22486a9bf227e758afd..01a5de573b57ecff2556464b46136c97
          let document = key.document_chrome.then(|| {
              let color = &cx.tokens.color;
              look.track = Stateful::new(cx.color(color.surface.sunken));
+diff --git a/crates/ui-canvas/tests/it/canvas/editor.rs b/crates/ui-canvas/tests/it/canvas/editor.rs
+index d449f8b96002912d40418bef283e9734381c81b1..db0bc23ed5fddec0df90ae0815729df51c31eb3b 100644
+--- a/crates/ui-canvas/tests/it/canvas/editor.rs
++++ b/crates/ui-canvas/tests/it/canvas/editor.rs
+@@ -93,6 +93,66 @@ fn a_canvas_editor_takes_focus_on_a_background_press_and_hands_its_inputs_to_the
+     );
+ }
+ 
++/// One pass's editor inputs and pasted text, as the body read them from its `ToolPass`.
++type PassPaste = (Vec<EditorInput>, Option<String>);
++
++#[trial]
++fn a_paste_events_text_reaches_the_body_with_the_editors_paste() {
++    let seen: Rc<RefCell<Vec<PassPaste>>> = Rc::default();
++    let shown = Rc::clone(&seen);
++    let mut fixture = Fixture::new(move |ui| {
++        let room = ui.available_rect_before_wrap();
++        let view = CanvasView::new(room, Point::new(PAGE.width / 2.0, PAGE.height / 2.0), 1.0);
++        let _ = canvas(view).show_at(ui, room, |_, body| {
++            let Some(pass) = tool_pass(&body.env) else { return };
++            shown.borrow_mut().push((pass.editor_input.to_vec(), pass.pasted.as_deref().map(str::to_owned)));
++        });
++    });
++    fixture.room(ROOM);
++    fixture.settle();
++    fixture.click_at((ROOM / 2.0).to_pos2());
++    seen.borrow_mut().clear();
++    fixture.frame(vec![Event::Paste("from the platform".into())]);
++    fixture.frame(vec![]);
++    let passes = seen.take();
++    let pasted: Vec<&PassPaste> = passes.iter().filter(|(_, text)| text.is_some()).collect();
++    assert!(!pasted.is_empty(), "a pass carries the paste's text: {passes:?}");
++    for (inputs, text) in &pasted {
++        assert_eq!(text.as_deref(), Some("from the platform"));
++        assert!(inputs.iter().any(|input| matches!(input, EditorInput::Edit(EditCommand::Paste))), "with the editor's paste: {inputs:?}");
++    }
++    assert!(passes.last().is_some_and(|(_, text)| text.is_none()), "a later pass carries none: {passes:?}");
++}
++
++#[trial]
++fn a_paste_events_text_is_only_exposed_to_the_focused_canvas() {
++    let seen: Rc<RefCell<Vec<(usize, PassPaste)>>> = Rc::default();
++    let shown = Rc::clone(&seen);
++    let mut fixture = Fixture::new(move |ui| {
++        let room = ui.available_rect_before_wrap();
++        for (index, label) in ["First page", "Second page"].iter().enumerate() {
++            let left = room.left() + room.width() * index as f32 / 2.0;
++            let area = Rect::from_min_size(egui::pos2(left, room.top()), Vec2::new(room.width() / 2.0, room.height()));
++            let view = CanvasView::new(area, Point::new(PAGE.width / 2.0, PAGE.height / 2.0), 1.0);
++            let _ = Canvas::new(*label).document(PAGE).editor(EditorPurpose::Text).view(view).show_at(ui, area, |_, body| {
++                let Some(pass) = tool_pass(&body.env) else { return };
++                shown.borrow_mut().push((index, (pass.editor_input.to_vec(), pass.pasted.as_deref().map(str::to_owned))));
++            });
++        }
++    });
++    fixture.room(ROOM);
++    fixture.settle();
++    for focused in 0..2 {
++        fixture.click_at(egui::pos2(ROOM.x * (focused as f32 + 0.5) / 2.0, ROOM.y / 2.0));
++        seen.borrow_mut().clear();
++        fixture.frame(vec![Event::Paste("owned text".into())]);
++        fixture.frame(vec![]);
++        let passes = seen.take();
++        assert!(passes.iter().any(|(index, (_, text))| *index == focused && text.as_deref() == Some("owned text")));
++        assert!(passes.iter().filter(|(index, _)| *index != focused).all(|(_, (_, text))| text.is_none()));
++    }
++}
++
+ /// Guards `EditorHandle::report` for an editor whose view describes its text (a page editor): its report has no lines,
+ /// so its caret reaches the input method and no empty text is announced on the canvas's node.
+ #[trial]
 diff --git a/crates/ui-contract/src/runtime/keys/input.rs b/crates/ui-contract/src/runtime/keys/input.rs
-index 10fc04150f12aa0cfbe4f6e13f1917e95a281a1f..26cafa2bac9dcc125727596e6a75115fc47c3861 100644
+index 10fc04150f12aa0cfbe4f6e13f1917e95a281a1f..7503fe5574f94f5aaae96b168dc631f9ef7813ff 100644
 --- a/crates/ui-contract/src/runtime/keys/input.rs
 +++ b/crates/ui-contract/src/runtime/keys/input.rs
 @@ -15,6 +15,20 @@ use craft_keymap::{Chord, Key, KeyInput, Layout, Mods};
@@ -927,6 +1398,18 @@ index 10fc04150f12aa0cfbe4f6e13f1917e95a281a1f..26cafa2bac9dcc125727596e6a75115f
                  if batch.last_press.as_ref().is_some_and(|last| last.input.physical.or(last.input.typed) == key) {
                      batch.last_press = None;
                  }
+@@ -383,7 +411,10 @@ impl Strip<'_> {
+             PressUse::Tab
+         } else if ctrl_tab {
+             PressUse::CtrlTab
+-        } else if let Some(WindowShortcut::Pane { forward }) = window_shortcut {
++        } else if let Some(WindowShortcut::Pane { forward }) = window_shortcut
++            && !self.records
++        {
++            // A focused recorder takes the pane keys as chords to record, as it takes a modified Escape.
+             PressUse::Pane(forward)
+         } else if escape {
+             PressUse::Escape
 diff --git a/crates/ui-contract/src/runtime/keys/route.rs b/crates/ui-contract/src/runtime/keys/route.rs
 index d1767e89a903b2aba3650ed670a7bcce445e161e..f66fe1fe67e3495b07db2899939b2275c4bfad2c 100644
 --- a/crates/ui-contract/src/runtime/keys/route.rs
@@ -950,6 +1433,51 @@ index d1767e89a903b2aba3650ed670a7bcce445e161e..f66fe1fe67e3495b07db2899939b2275
      let escapes = craft_behavior::focus::route_escapes(kept.len(), press_captured);
      let mut cancel_mods = None;
      // With a captured press the first kept Escape is the press's; the others are the components' cancels.
+diff --git a/crates/ui-contract/src/testing/host_key_trials.rs b/crates/ui-contract/src/testing/host_key_trials.rs
+index bba78143bf48731280216bd925a07f36f5ad43e2..cfc6970dfe7eba207184cff04d6595c003a9252c 100644
+--- a/crates/ui-contract/src/testing/host_key_trials.rs
++++ b/crates/ui-contract/src/testing/host_key_trials.rs
+@@ -1725,6 +1725,40 @@ fn f6_inside_a_modal_dialog_keeps_the_focus_in_it() {
+     assert_eq!(pane_key(&mut frames, &mut show, Modifiers::NONE).0, Some(right), "with the dialog gone F6 moves panes again");
+ }
+ 
++/// A focused shortcut recorder takes F6 and Shift+F6 as chords to record, as it takes a modified Escape: read as pane
++/// moves they would carry the focus out of it, so neither key could be assigned (storytold/wordcraft#10053). With an
++/// ordinary stop focused F6 still moves to the next pane.
++#[trial]
++fn a_focused_recorder_records_f6_instead_of_moving_panes() {
++    let recorder = named_id("recorder");
++    let recorded = Rc::new(RefCell::new(Vec::new()));
++    let sink = Rc::clone(&recorded);
++    let mut show = move |ui: &mut Ui| {
++        show_panes(ui);
++        push_scope(ui.ctx(), named_id("recorder pane"), FocusPolicy::PANE, Some(Arc::from("Recorder")));
++        widget(ui, recorder);
++        register_stop(ui.ctx(), Stop::new(recorder, KeyUse::RECORDER));
++        pop_scope(ui.ctx());
++        sink.borrow_mut().extend(crate::runtime::keys::intents_of(ui.ctx(), Some(recorder), false).take_chords());
++    };
++    let mut frames = Frames::new();
++    frames.frame(Vec::new(), &mut show);
++    for mods in [Modifiers::NONE, Modifiers::SHIFT] {
++        focus_stop(&mut frames, &mut show, recorder);
++        take_output(&frames.ctx);
++        // Released, so the next press is no repeat.
++        frames.frame(vec![key_press(Key::F6, mods), key_release(Key::F6, mods)], &mut show);
++        frames.frame(Vec::new(), &mut show);
++        let said = take_output(&frames.ctx).announcements;
++        assert_eq!((egui_focused(&frames.ctx), said), (Some(recorder), Vec::new()), "the recorder keeps the focus with {mods:?}");
++    }
++    let f6 = |mods| craft_keymap::Chord::new(mods, craft_keymap::Key::F6);
++    assert_eq!(*recorded.borrow(), [f6(craft_keymap::Mods::NONE), f6(craft_keymap::Mods::SHIFT)], "it records both presses");
++
++    focus_stop(&mut frames, &mut show, named_id("left"));
++    assert_eq!(pane_key(&mut frames, &mut show, Modifiers::NONE).0, Some(named_id("right")), "off the recorder F6 moves panes");
++}
++
+ /// The app command the routing trial presses, from the app's catalog so that no other trial's keymap binds its key.
+ const REPLACE: &str = "hostKeyTrial.replace";
+ 
 diff --git a/crates/ui-panels/src/sections/footer.rs b/crates/ui-panels/src/sections/footer.rs
 index 40427888a38fc3144062a70057150fa2371614dc..725efea7b620c0638e771ca55cf777842fb77c72 100644
 --- a/crates/ui-panels/src/sections/footer.rs
@@ -1017,3 +1545,255 @@ index b95aee9bb33364e3ce6619d938d19549fb38de0f..dc55e65be38f9d2760fd898ca61d97b5
              .closable(closable)
              .close_unchanged(close_unchanged)
              .answers(answers);
+diff --git a/vendor/hayro-interpret/src/context.rs b/vendor/hayro-interpret/src/context.rs
+index d8c410b945e323244681059112c52ccfe08dbcc0..3ef04f4978948f5324678fdf92adbcdcd2189185 100644
+--- a/vendor/hayro-interpret/src/context.rs
++++ b/vendor/hayro-interpret/src/context.rs
+@@ -273,9 +273,24 @@ impl<'a> InterpreterCache<'a> {
+     }
+ }
+ 
++/// The clip contributed by the current text object, pending until `ET`.
++#[derive(Default)]
++pub(crate) struct TextClip {
++    /// Glyph outlines in device space, using the transform at each text show.
++    pub(crate) path: BezPath,
++}
++
++/// The stream-local state to restore when interpretation returns to the caller.
++pub(crate) struct StreamState {
++    floor: usize,
++    text_clip: TextClip,
++}
++
+ /// A per-page interpretation context that borrows shared data from an [`InterpreterCache`].
+ pub struct Context<'a> {
+     states: Vec<State<'a>>,
++    /// Pending glyph outlines belong to a text object and are outside the `q/Q` state stack.
++    pub(crate) text_clip: TextClip,
+     path: BezPath,
+     sub_path_start: Point,
+     last_point: Point,
+@@ -291,9 +306,8 @@ pub struct Context<'a> {
+     /// a limit was reached, the clip count to return to at its `Q`.
+     saved_bytes: usize,
+     skipped_saves: Vec<usize>,
+-    /// PdfCraft patch (68): the `num_states` at which the nested content stream (a form, an
+-    /// appearance, a glyph or pattern cell) being interpreted started, or 0 in page content. A
+-    /// `Q` there has no `q` of its own stream to match (see `stream_floor_reached`).
++    /// The graphics-state depth at entry to page or nested content. A `Q` at this depth has
++    /// no matching `q` in the current content.
+     stream_floor: usize,
+     // PdfCraft patch (63).
+     /// This is the content of a luminosity soft mask whose group colour space is `/DeviceCMYK`,
+@@ -320,7 +334,6 @@ fn state_bytes(state: &State<'_>) -> usize {
+                 .saturating_mul(size_of::<f32>()),
+         )
+         .saturating_add(state.clips.len().saturating_mul(size_of::<ClipType>()))
+-        .saturating_add(state.text_state.clip_paths.elements().len().saturating_mul(size_of::<PathEl>()))
+ }
+ 
+ impl<'a> Context<'a> {
+@@ -377,6 +390,7 @@ impl<'a> Context<'a> {
+             sub_path_start: Point::default(),
+             clip: None,
+             bbox: vec![bbox],
++            text_clip: TextClip::default(),
+             path: BezPath::new(),
+             interpreter_cache: cache.clone(),
+             ocg_state,
+@@ -643,16 +657,19 @@ impl<'a> Context<'a> {
+         self.get().graphics_state.stroke_props.clone()
+     }
+ 
+-    /// PdfCraft patch (68): starts a nested content stream at the current depth and returns the
+-    /// floor of the stream it runs inside, for `leave_stream`.
+-    pub(crate) fn enter_stream(&mut self) -> usize {
++    /// Start page or nested content with its own pending text clip and graphics-state floor.
++    pub(crate) fn enter_stream(&mut self) -> StreamState {
+         let depth = self.num_states();
+-        std::mem::replace(&mut self.stream_floor, depth)
++        StreamState {
++            floor: std::mem::replace(&mut self.stream_floor, depth),
++            text_clip: std::mem::take(&mut self.text_clip),
++        }
+     }
+ 
+-    /// PdfCraft patch (68): ends a content stream begun with `enter_stream`.
+-    pub(crate) fn leave_stream(&mut self, outer_floor: usize) {
+-        self.stream_floor = outer_floor;
++    /// Discard unfinished text clipping before returning to the enclosing content.
++    pub(crate) fn leave_stream(&mut self, outer: StreamState) {
++        self.stream_floor = outer.floor;
++        self.text_clip = outer.text_clip;
+     }
+ 
+     /// PdfCraft patch (68): every `q` of the current content stream has been matched, so a `Q`
+diff --git a/vendor/hayro-interpret/src/interpret/mod.rs b/vendor/hayro-interpret/src/interpret/mod.rs
+index fd80f27ede14ed0839122075f8a90f68fcbfaca6..854c560ded82a866c7260a4833b7546a8d6c09d7 100644
+--- a/vendor/hayro-interpret/src/interpret/mod.rs
++++ b/vendor/hayro-interpret/src/interpret/mod.rs
+@@ -588,9 +588,7 @@ fn interpret_window<'a>(
+         }
+         match op {
+             TypedInstruction::SaveState(_) => context.save_state(),
+-            // PdfCraft patch (68): in a form or an appearance stream, a `Q` with no `q` of that
+-            // stream to match is ignored, so it cannot pop the states of the content that drew
+-            // it. Page content keeps its old behaviour (`stream_floor` stays 0 there).
++            // A `Q` without a matching `q` in this content cannot pop the caller's state.
+             TypedInstruction::RestoreState(_) if context.stream_floor_reached() => {
+                 warn!("ignored a `Q` with no matching `q` in its content stream");
+             }
+@@ -913,6 +911,7 @@ fn interpret_window<'a>(
+                 device.begin_marked_content(bmc.0, None);
+             }
+             TypedInstruction::BeginText(_) => {
++                context.text_clip = Default::default();
+                 context.get_mut().text_state.text_matrix = Affine::IDENTITY;
+                 context.get_mut().text_state.text_line_matrix = Affine::IDENTITY;
+             }
+@@ -929,32 +928,12 @@ fn interpret_window<'a>(
+                 context.get_mut().text_state.text_matrix = m;
+             }
+             TypedInstruction::EndText(_) => {
+-                let has_outline = context
+-                    .get()
+-                    .text_state
+-                    .clip_paths
+-                    .segments()
+-                    .next()
+-                    .is_some();
+-
+-                // PdfCraft patch: a glyph shown in a clipping mode that contributes no outline
+-                // still clips -- the clip is empty, so nothing paints through it, as a glyph with
+-                // an outline clips to its shape. Applying nothing instead left what followed
+-                // unmasked. A text object that shows no glyph at all is not this case and leaves
+-                // the clipping path alone, and a glyph whose outline is unavailable (Type 3)
+-                // leaves the real clip unknown, so both stay unclipped.
+-                let state = &context.get().text_state;
+-                let empty_clip = state.clip_shown && !state.clip_unsupported;
+-
+-                if has_outline || empty_clip {
+-                    let clip_path = context.get().ctm * context.get().text_state.clip_paths.clone();
+-
+-                    context.push_clip_path(clip_path, FillRule::NonZero, device);
++                let pending = std::mem::take(&mut context.text_clip);
++                let has_outline = pending.path.segments().next().is_some();
++                // No outlines means no clipping, even if outline-less glyphs were shown.
++                if has_outline {
++                    context.push_clip_path(pending.path, FillRule::NonZero, device);
+                 }
+-
+-                context.get_mut().text_state.clip_paths.truncate(0);
+-                context.get_mut().text_state.clip_shown = false;
+-                context.get_mut().text_state.clip_unsupported = false;
+             }
+             TypedInstruction::TextFont(t) => {
+                 let name = t.0;
+@@ -1191,14 +1170,14 @@ pub fn interpret<'a>(
+     let num_states = context.num_states();
+ 
+     context.save_state();
+-    let outer_floor = context.enter_stream();
++    let outer = context.enter_stream();
+ 
+     interpret_window(&mut ops, resources, context, device);
+ 
+     while context.num_states() > num_states {
+         context.restore_state(device);
+     }
+-    context.leave_stream(outer_floor);
++    context.leave_stream(outer);
+     // PdfCraft patch (18): say that content was skipped, so a truncated page isn't a clean render.
+     if crate::context::content_was_truncated() {
+         (context.settings.warning_sink)(InterpreterWarning::ContentTruncated);
+@@ -1225,6 +1204,7 @@ fn interpret_content<'a>(
+     let num_states = context.num_states();
+ 
+     context.save_state();
++    let outer = context.enter_stream();
+ 
+     let mut window = Vec::with_capacity(CONTENT_WINDOW);
+     let mut exhausted = false;
+@@ -1261,6 +1241,7 @@ fn interpret_content<'a>(
+     while context.num_states() > num_states {
+         context.restore_state(device);
+     }
++    context.leave_stream(outer);
+     // PdfCraft patch (18): say that content was skipped, so a truncated page isn't a clean render.
+     if cut || content.truncated() || crate::context::content_was_truncated() {
+         (context.settings.warning_sink)(InterpreterWarning::ContentTruncated);
+diff --git a/vendor/hayro-interpret/src/interpret/state.rs b/vendor/hayro-interpret/src/interpret/state.rs
+index 14b6c748f9434d60aaa7a3bc5392b93cb66b0083..343e12732c8d6f3f086676fbc94f9777ce94dcf4 100644
+--- a/vendor/hayro-interpret/src/interpret/state.rs
++++ b/vendor/hayro-interpret/src/interpret/state.rs
+@@ -13,7 +13,7 @@ use hayro_syntax::content::ops::{LineCap, LineJoin};
+ use hayro_syntax::object::dict::keys::{FONT, SMASK, TR, TR2};
+ use hayro_syntax::object::{Array, Dict, Name, Number, Object};
+ use hayro_syntax::page::Resources;
+-use kurbo::{Affine, BezPath, Vec2};
++use kurbo::{Affine, Vec2};
+ use smallvec::smallvec;
+ use std::ops::Deref;
+ 
+@@ -145,19 +145,6 @@ pub(crate) struct TextState<'a> {
+ 
+     pub(crate) text_matrix: Affine,
+     pub(crate) text_line_matrix: Affine,
+-
+-    // When setting the text rendering mode to `clip`, the glyphs should instead be collected
+-    // as paths and then applied as 1 single clip path. This field stores those clip paths.
+-    pub(crate) clip_paths: BezPath,
+-    /// PdfCraft patch: whether a glyph was shown in a clipping render mode (4 to 7) in this text
+-    /// object, so `ET` knows to apply the clip even when none of them contributed an outline: the
+-    /// clip is then empty and nothing paints through it. A text object that shows no glyph at all
+-    /// leaves the clipping path alone, which is what readers do with it.
+-    pub(crate) clip_shown: bool,
+-    /// PdfCraft patch: whether a glyph in a clipping mode could not be turned into an outline
+-    /// (a Type 3 glyph, which `clip_glyph` does not implement). The real clip is then unknown, so
+-    /// `ET` leaves what follows unclipped rather than hiding it.
+-    pub(crate) clip_unsupported: bool,
+ }
+ 
+ impl<'a> TextState<'a> {
+@@ -253,9 +240,6 @@ impl Default for TextState<'_> {
+             text_matrix: Affine::IDENTITY,
+             text_line_matrix: Affine::IDENTITY,
+             rise: 0.0,
+-            clip_paths: BezPath::default(),
+-            clip_shown: false,
+-            clip_unsupported: false,
+         }
+     }
+ }
+diff --git a/vendor/hayro-interpret/src/interpret/text.rs b/vendor/hayro-interpret/src/interpret/text.rs
+index fecf66c04b5dd66e0317cac513f50a22217577bd..43e0a21aa15475316d9cac0a177190f82235bfda 100644
+--- a/vendor/hayro-interpret/src/interpret/text.rs
++++ b/vendor/hayro-interpret/src/interpret/text.rs
+@@ -243,23 +243,18 @@ fn show_glyph<'a>(
+ }
+ 
+ pub(crate) fn clip_glyph(context: &mut Context<'_>, glyph: &Glyph<'_>, transform: Affine) {
+-    // PdfCraft patch: this glyph is shown in a clipping mode, so the text object clips at `ET`
+-    // whether or not the glyph has an outline to clip to.
+-    context.get_mut().text_state.clip_shown = true;
++    // Only actual glyph outlines contribute to the accumulated text clip.
+     match glyph {
+         Glyph::Outline(o) => {
+-            let outline = transform * o.outline();
++            let outline = (context.get().ctm * transform) * o.outline();
+             let has_outline = outline.segments().next().is_some();
+ 
+             if has_outline {
+-                context.get_mut().text_state.clip_paths.extend(outline);
++                context.text_clip.path.extend(outline);
+             }
+         }
+         Glyph::Type3(_) => {
+             warn!("text rendering mode clip not implemented for shape glyphs");
+-            // PdfCraft patch: the clip this glyph belongs to cannot be built, so `ET` leaves what
+-            // follows unclipped rather than applying an empty clip and hiding it.
+-            context.get_mut().text_state.clip_unsupported = true;
+         }
+     }
+ }

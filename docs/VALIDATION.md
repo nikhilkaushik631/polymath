@@ -1,5 +1,26 @@
 # Local validation
 
+## December upstream batch — 1.0.2/build 82, 2026-12-16
+
+Seventeen focused upstream feature groups are integrated: Reader thumbnail/dialog
+refresh, Writer nested-document reopen/date fields/paste events, Sheets spill
+validation/header Paste Special/page orientation, Slides Find/selection/transition
+handling, Images toast layering/filmstrip styling, AAC state handling, PDF text
+clipping and shortcut capture. The remaining upstream migration is still pending.
+
+Twenty-three focused cases (51 tests) passed. The signed development candidate
+passed four native Slides Find/Sheets Page Setup cases with save/reopen, synthetic
+720p audio/video autoplay/seek/fullscreen checks, and four physical Escape/End Show
+cases. Both themes were reviewed. Separate presenter-window acceptance needs a
+second display; physical media keys and audible output were not assessed.
+
+The locked offline build, changed-file formatting, strict signature and all 13
+source snapshot reconstructions passed. The full release gate remains blocked by
+pre-existing formatting in unchanged legacy hayro-jbig2 sources. Android, Windows,
+GPUI and the 0.9.7 DMG are unchanged. Delivery state and security-review limits are
+recorded in the [receipt](validation/macos-1.0.2.json); the [batch ledger](upstream-december/README.md)
+lists exact commits, adaptations, tests and the next work.
+
 ## Local Mac playback update — 1.0.1/build 81, 2026-12-16
 
 Explicit audio and video opens autoplay; reopening a paused file resumes it.

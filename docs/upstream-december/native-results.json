@@ -1,0 +1,136 @@
+{
+  "status": "passed",
+  "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d",
+  "checks": [
+    {
+      "name": "Slides Find light",
+      "status": "passed",
+      "changedHighlightPixels": 6223,
+      "comparison": "same-dialog-before-and-after-find",
+      "comparisonCropPixels": [
+        643,
+        622,
+        935,
+        810
+      ]
+    },
+    {
+      "name": "Slides Find dark",
+      "status": "passed",
+      "changedHighlightPixels": 6216,
+      "comparison": "same-dialog-before-and-after-find",
+      "comparisonCropPixels": [
+        643,
+        622,
+        935,
+        810
+      ]
+    },
+    {
+      "name": "Sheets Page Setup landscape",
+      "status": "passed",
+      "savedSha256": "ef17e8e7b044e5c37ee01c3f70a9c47326a24d26ded50e97d4021ea4dfe7ad2c"
+    },
+    {
+      "name": "Sheets Page Setup portrait",
+      "status": "passed",
+      "savedSha256": "06da3ecfe0585e77fa2518a43ab1390898aa1067fd076ef7ae318c8385c4fcce"
+    }
+  ],
+  "captures": [
+    {
+      "name": "find-light-open",
+      "path": "screenshots/find-light-open.png",
+      "sha256": "3ae46579fc16cf3386b69f7dc0c7b152a835be57d122d23dd576d0dc129085f4",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 7,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/find-light-open.accessibility.json"
+      }
+    },
+    {
+      "name": "find-light-highlight",
+      "path": "screenshots/find-light-highlight.png",
+      "sha256": "0d37360774290f383f2b7d8aba9c7104f307dcbf6eedaa7ff707ad6612c89100",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 126,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/find-light-highlight.accessibility.json"
+      }
+    },
+    {
+      "name": "find-light-closed",
+      "path": "screenshots/find-light-closed.png",
+      "sha256": "7e049fd0be3da6598fde549e32ed4e0701a621f8476b4663d0322e6178416c91",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 116,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/find-light-closed.accessibility.json"
+      }
+    },
+    {
+      "name": "find-dark-open",
+      "path": "screenshots/find-dark-open.png",
+      "sha256": "665c87fa142a63bd6a694382f5c9aa28541d467b19fde41dd0027b7c856b4de9",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 125,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/find-dark-open.accessibility.json"
+      }
+    },
+    {
+      "name": "find-dark-highlight",
+      "path": "screenshots/find-dark-highlight.png",
+      "sha256": "9e926ae0fe107b89618432fb3d939913d630055bbcdedad84bb6126f2fb1144f",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 126,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/find-dark-highlight.accessibility.json"
+      }
+    },
+    {
+      "name": "find-dark-closed",
+      "path": "screenshots/find-dark-closed.png",
+      "sha256": "5e14299f7d3fc46375ebb5e779af60efa0781b85e5265239c534d83e94f64a97",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 116,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/find-dark-closed.accessibility.json"
+      }
+    },
+    {
+      "name": "page-setup-landscape",
+      "path": "screenshots/page-setup-landscape.png",
+      "sha256": "478a8bdd811329a2cfd85b22cc7a10dce440a67b61a748dc97ab409dfddad42d",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 141,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/page-setup-landscape.accessibility.json"
+      }
+    },
+    {
+      "name": "page-setup-portrait",
+      "path": "screenshots/page-setup-portrait.png",
+      "sha256": "45afdc5a0f063f3ccc2656cbfc582ae37734b3ad7911315ecf3bd37a5bb3257f",
+      "accessibility": {
+        "status": "available",
+        "source": "owned-process-macos-AX",
+        "nodeCount": 141,
+        "localEvidence": "artifacts/upstream-december-native/run-bfao3vq0/captures/page-setup-portrait.accessibility.json"
+      }
+    }
+  ],
+  "limits": [
+    "App-injected pointer events, not physical keyboard/mouse acceptance.",
+    "Four focused cases; no exhaustive upgrade, Android or Windows acceptance.",
+    "Header Paste Special is covered separately by the Sheets regression suite."
+  ],
+  "review": "Slides Find and Sheets Page Setup captures inspected in both themes; labels, selected options, footer actions and highlights are visible."
+}

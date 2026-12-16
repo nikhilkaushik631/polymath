@@ -435,6 +435,98 @@ index 9092ef2c3e37e191ce4d26ea83755f9a59d70e7b..a9d3cbb5c6f78ba071c06d9121a3fd63
  #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
  #![forbid(unsafe_code)]
  
+diff --git a/crates/engine/src/cmd/data.rs b/crates/engine/src/cmd/data.rs
+index b53db3d35388ba802e15568deb8b6fc75534718a..f31f2a7736e0a9c6373b7153d8ee0391234bfa7f 100644
+--- a/crates/engine/src/cmd/data.rs
++++ b/crates/engine/src/cmd/data.rs
+@@ -35,8 +35,8 @@ use sort::{quick_sort, sort};
+ use tools::split_delimited;
+ use tools::{remove_duplicates, text_to_columns};
+ pub use validation::{
+-    LIST_MATCH_CAP, LIST_SOURCE_BUDGET, ListSource, check_validation, filter_list_items, list_items, list_search_source, search_fold, search_matches,
+-    search_term,
++    LIST_MATCH_CAP, LIST_SOURCE_BUDGET, ListSource, check_validation, display_validation_list_source, filter_list_items, list_items,
++    list_search_source, search_fold, search_matches, search_term,
+ };
+ use validation::{circle_invalid, validate_cmd, validation, validation_list_cmd};
+ pub(super) use validation::{move_rule_formula, moved_rule_parts, remove_rule_cells, remove_validation_cells};
+diff --git a/crates/engine/src/cmd/data/tests.rs b/crates/engine/src/cmd/data/tests.rs
+index e0c6c2c89fbb82f9a7e721298811e61ff222614a..8fd09d682fce33ee0f68e2a8c30147dda672daa4 100644
+--- a/crates/engine/src/cmd/data/tests.rs
++++ b/crates/engine/src/cmd/data/tests.rs
+@@ -491,6 +491,30 @@ fn a_list_typed_without_quotes_is_saved_as_a_quoted_list() {
+     assert_eq!(sheet_xml(&reopened), xml, "a second save writes the same rules");
+ }
+ 
++#[test]
++fn spill_validation_lists_update_and_survive_xlsx_reopen() {
++    let mut s = Session::new();
++    s.new_workbook();
++    s.execute("cell.set", json!({"cell": "A1", "input": "3"})).unwrap();
++    s.execute("cell.set", json!({"cell": "F6", "input": "=SEQUENCE(A1)"})).unwrap();
++    s.execute("data.validation", json!({"range": "H6", "type": "list", "formula1": "=F6#"})).unwrap();
++    let items = |s: &mut Session| s.execute("data.validationList", json!({"cell": "H6"})).unwrap()["items"].clone();
++    assert_eq!(items(&mut s), json!(["1", "2", "3"]));
++    s.execute("cell.set", json!({"cell": "A1", "input": "2"})).unwrap();
++    assert_eq!(items(&mut s), json!(["1", "2"]));
++    let at = CellRef::parse("H6").unwrap();
++    assert!(check_validation(&s.doc().unwrap().wb, 0, at, "2").is_none());
++    assert!(check_validation(&s.doc().unwrap().wb, 0, at, "3").is_some());
++
++    let saved = s.execute("file.saveBytes", json!({"format": "xlsx"})).unwrap();
++    let mut reopened = Session::new();
++    reopened.execute("file.open", json!({"name": "spill-list.xlsx", "base64": saved["base64"]})).unwrap();
++    assert_eq!(reopened.doc().unwrap().wb.active().unwrap().validations[0].f1, "=F6#");
++    assert_eq!(items(&mut reopened), json!(["1", "2"]));
++    reopened.execute("cell.set", json!({"cell": "A1", "input": "4"})).unwrap();
++    assert_eq!(items(&mut reopened), json!(["1", "2", "3", "4"]));
++}
++
+ #[test]
+ fn a_relative_list_source_is_read_from_the_cell_being_checked() {
+     // As in Excel, `=$B1:$B2` on A3:A4,A1:A2 is written for A1 (the top-left cell of all the
+diff --git a/crates/engine/src/cmd/data/validation.rs b/crates/engine/src/cmd/data/validation.rs
+index 246cf07ecc4187b156055a6ecd7d76b92c3dadf9..4d7547273601dc92846c105e038c15c745491979 100644
+--- a/crates/engine/src/cmd/data/validation.rs
++++ b/crates/engine/src/cmd/data/validation.rs
+@@ -1,3 +1,5 @@
++use gridcraft_formula::{Expr, UnOp};
++
+ use super::{
+     Cell, CellRef, CfOperator, EngineError, ErrorStyle, Json, RangeRef, Result, Session, Validation, ValidationKind, Value, Workbook, bad,
+     bool_param, cell_param, edit, json, ok, str_param, target_ranges, target_sheet,
+@@ -233,15 +235,29 @@ pub(super) fn validation(s: &mut Session, p: &Json) -> Result<Json> {
+ fn is_literal_list(f: &str) -> bool {
+     f.starts_with('"')
+         || (!f.contains('!')
+-            && gridcraft_formula::parse(f).map(|e| !matches!(e, gridcraft_formula::Expr::Ref(_) | gridcraft_formula::Expr::Name(_))).unwrap_or(true))
++            && gridcraft_formula::parse(f).map(|e| !matches!(e, Expr::Ref(_) | Expr::Name(_) | Expr::Unary(UnOp::Spill, _))).unwrap_or(true))
++}
++
++fn spill_list_source(f: &str) -> Option<String> {
++    let t = f.trim();
++    let reference = t.strip_prefix('=').unwrap_or(t).trim_start();
++    matches!(gridcraft_formula::parse(reference), Ok(Expr::Unary(UnOp::Spill, _))).then(|| format!("={reference}"))
+ }
+ 
+-/// A list rule's source as a file stores it. A literal list typed without quotes, as in Excel's
++/// The Source text for a spill list, including when a workbook stored it without the leading '='.
++pub fn display_validation_list_source(f: &str) -> String {
++    spill_list_source(f).unwrap_or_else(|| f.to_owned())
++}
++
++/// The workbook model's source for a list rule. A literal list typed without quotes, as in Excel's
+ /// Source box (`Open,In progress,Closed`), becomes the quoted string Excel saves
+ /// (`"Open,In progress,Closed"`, inner quotes doubled); unquoted, the file would read it as a
+ /// formula. A formula (`=…`), a reference, a name or an already quoted list is kept as before.
+ fn list_source(f: &str) -> String {
+     let t = f.trim();
++    if let Some(source) = spill_list_source(t) {
++        return source;
++    }
+     if t.is_empty() || t.starts_with('=') || t.starts_with('"') || !is_literal_list(t) {
+         return f.trim_start_matches('=').to_string();
+     }
 diff --git a/crates/engine/src/cmd/spelling.rs b/crates/engine/src/cmd/spelling.rs
 index 470cf6ccb99a40c8ccf8d037fa8b63288affda3a..05f196cf7089d74c06c8b8ea438a34b6152b9e9a 100644
 --- a/crates/engine/src/cmd/spelling.rs
@@ -802,6 +894,23 @@ index 68694b0028af3addeb621abd710a497f1cf0000e..82464a7314178c34aa202a9a8579e9ee
                          f(&u);
                      }
                  }
+diff --git a/crates/ui-egui/src/app/view.rs b/crates/ui-egui/src/app/view.rs
+index 4823724488eb2b034d447510da1c68df592cf4c6..b377836d005a6899dc192cd00796fb42bc1bf0cc 100644
+--- a/crates/ui-egui/src/app/view.rs
++++ b/crates/ui-egui/src/app/view.rs
+@@ -6,6 +6,12 @@ impl SheetApp {
+         self.session.active().map(|d| (d.uid, d.wb.active_sheet()))
+     }
+ 
++    /// The active workbook and worksheet by identity, even when the tab order changes.
++    pub(crate) fn sheet_key(&self) -> Option<(u64, u64)> {
++        let doc = self.session.active()?;
++        Some((doc.uid, doc.wb.active()?.uid.get()))
++    }
++
+     /// The active window and sheet: each window scrolls on its own.
+     fn scroll_key(&self) -> Option<(u64, u64)> {
+         Some((self.session.active_window()?, self.session.active()?.wb.active()?.uid.get()))
 diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
 index 014844238a6d2f3aa85a77009cd5d8b75b3d15c6..473fde21e3301926d3098914286cdfa7e27cde13 100644
 --- a/crates/ui-egui/src/backstage.rs
@@ -956,6 +1065,190 @@ index 014844238a6d2f3aa85a77009cd5d8b75b3d15c6..473fde21e3301926d3098914286cdfa7
          });
      });
      bs.text_edit_focused = ctx.text_edit_focused();
+diff --git a/crates/ui-egui/src/control.rs b/crates/ui-egui/src/control.rs
+index e882a98d9e0a3190dcc8192aeece6f5ebea16bab..d0a89d34e067e99181f4b43068a02eca19032887 100644
+--- a/crates/ui-egui/src/control.rs
++++ b/crates/ui-egui/src/control.rs
+@@ -368,7 +368,7 @@ pub fn handle(app: &mut SheetApp, ctx: &egui::Context, method: &str, p: &Json) -
+                     }
+                     let params = crate::dialogs::build_params(&d);
+                     let home = app.ui_window();
+-                    let r = app.run(cmd, params);
++                    let r = d.validate_page_setup_target(app).and_then(|()| app.run(cmd, params));
+                     if r.is_err() {
+                         app.return_dialog(home, d);
+                     }
+diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
+index f5268610197a8c60459be0e028aa6ee368779abb..291990edb556fa220ddb019c0d47a72682ba367c 100644
+--- a/crates/ui-egui/src/dialogs.rs
++++ b/crates/ui-egui/src/dialogs.rs
+@@ -8,6 +8,7 @@ use egui::{Color32, Key, Sense, Stroke, StrokeKind, vec2};
+ 
+ use crate::icons::{self, Icon};
+ use gridcraft_engine::core::{CellRef, RangeRef};
++use gridcraft_engine::model::Orientation;
+ use serde_json::{Map, Value as Json, json};
+ 
+ use crate::SheetApp;
+@@ -76,6 +77,8 @@ pub struct Dialog {
+     focus_first_field: bool,
+     picture_inbox: Option<crate::Inbox>,
+     picture_target: Option<(u64, usize)>,
++    /// Page Setup's original workbook and worksheet identity.
++    page_setup_target: Option<(u64, u64)>,
+     /// The dialog this one was opened from (Name Manager › New…): it comes back when this closes.
+     back: Option<Box<Dialog>>,
+     /// Open Hyperlink: the address the prompt shows, which OK opens. Private, unlike `values`, so
+@@ -243,6 +246,7 @@ impl Dialog {
+             focus_first_field: true,
+             picture_inbox: None,
+             picture_target: None,
++            page_setup_target: None,
+             back: None,
+             link: None,
+             focus_initialized: false,
+@@ -269,6 +273,7 @@ impl Dialog {
+             focus_first_field: false,
+             picture_inbox: None,
+             picture_target: None,
++            page_setup_target: None,
+             back: None,
+             link: None,
+             focus_initialized: false,
+@@ -278,6 +283,54 @@ impl Dialog {
+         }
+     }
+ 
++    pub(crate) fn validate_page_setup_target(&self, app: &SheetApp) -> Result<(), String> {
++        if self.name == "pageSetup" && (self.page_setup_target.is_none() || self.page_setup_target != app.sheet_key()) {
++            return Err("Return to the original worksheet to apply page setup, or cancel and reopen Page Setup.".into());
++        }
++        Ok(())
++    }
++
++    fn page_setup(app: &SheetApp) -> Dialog {
++        use Field::{Choice, Number};
++
++        // Open on the active sheet's saved settings and apply them in one undo step.
++        let (margins, order, orientation) = app
++            .session
++            .active()
++            .and_then(|d| d.wb.active())
++            .map(|s| (s.print.margins, s.print.page_order, s.print.orientation))
++            .unwrap_or(([0.7, 0.7, 0.75, 0.75, 0.3, 0.3], Default::default(), Orientation::Portrait));
++        let orientation = match orientation {
++            Orientation::Portrait => "portrait",
++            Orientation::Landscape => "landscape",
++        };
++        // Round off f32 noise so the form shows 0.1, not 0.10000000149.
++        let [left, right, top, bottom, header, footer] = margins.map(|v| (f64::from(v) * 1e4).round() / 1e4);
++        let mut dialog = Dialog::form(
++            "pageSetup",
++            "Page Setup",
++            "pageLayout.pageSetup",
++            vec![
++                Number { key: "left", label: "Left margin (in):" },
++                Number { key: "right", label: "Right margin (in):" },
++                Number { key: "top", label: "Top margin (in):" },
++                Number { key: "bottom", label: "Bottom margin (in):" },
++                Number { key: "header", label: "Header (in):" },
++                Number { key: "footer", label: "Footer (in):" },
++                Choice { key: "orientation", label: "Orientation", options: vec![("portrait", "Portrait"), ("landscape", "Landscape")] },
++                Choice {
++                    key: "pageOrder",
++                    label: "Page order",
++                    options: vec![("downThenOver", "Down, then over"), ("overThenDown", "Over, then down")],
++                },
++            ],
++            json!({"left": left, "right": right, "top": top, "bottom": bottom, "header": header, "footer": footer,
++                "orientation": orientation, "pageOrder": order.id()}),
++        );
++        dialog.page_setup_target = app.sheet_key();
++        dialog
++    }
++
+     /// Opens the named dialog with defaults from the active workbook, including a cell's stored hyperlink.
+     pub fn open(app: &mut SheetApp, name: &str, params: Json) -> Option<Dialog> {
+         let sel = app.session.active().map(|d| d.selection.current().a1()).unwrap_or_default();
+@@ -641,37 +694,7 @@ impl Dialog {
+                     json!({"header": header, "footer": footer})
+                 },
+             ),
+-            "pageSetup" => {
+-                // Opens on the active sheet's saved margins and page order, so OK without edits
+-                // rewrites them unchanged. One `pageLayout.pageSetup` sets them all: one undo step.
+-                let (margins, order) = app
+-                    .session
+-                    .active()
+-                    .and_then(|d| d.wb.active())
+-                    .map(|s| (s.print.margins, s.print.page_order))
+-                    .unwrap_or(([0.7, 0.7, 0.75, 0.75, 0.3, 0.3], Default::default()));
+-                // Round off f32 noise so the form shows 0.1, not 0.10000000149.
+-                let [left, right, top, bottom, header, footer] = margins.map(|v| (f64::from(v) * 1e4).round() / 1e4);
+-                Dialog::form(
+-                    "pageSetup",
+-                    "Page Setup",
+-                    "pageLayout.pageSetup",
+-                    vec![
+-                        Number { key: "left", label: "Left margin (in):" },
+-                        Number { key: "right", label: "Right margin (in):" },
+-                        Number { key: "top", label: "Top margin (in):" },
+-                        Number { key: "bottom", label: "Bottom margin (in):" },
+-                        Number { key: "header", label: "Header (in):" },
+-                        Number { key: "footer", label: "Footer (in):" },
+-                        Choice {
+-                            key: "pageOrder",
+-                            label: "Page order",
+-                            options: vec![("downThenOver", "Down, then over"), ("overThenDown", "Over, then down")],
+-                        },
+-                    ],
+-                    json!({"left": left, "right": right, "top": top, "bottom": bottom, "header": header, "footer": footer, "pageOrder": order.id()}),
+-                )
+-            }
++            "pageSetup" => Self::page_setup(app),
+             "textToColumns" => Dialog::form(
+                 "textToColumns",
+                 "Convert Text to Columns",
+@@ -1256,6 +1279,22 @@ mod tests {
+         assert!(gridcraft_engine::cmd::data::check_validation(&doc.wb, 0, at, "4").is_some());
+     }
+ 
++    #[test]
++    fn data_validation_reopens_a_spill_source_with_its_formula_marker() {
++        let mut session = gridcraft_engine::Session::default();
++        session.new_workbook();
++        let mut app = SheetApp::new(session, Default::default());
++        app.run("data.validation", json!({"range": "A1", "type": "list", "formula1": "=F6#"})).unwrap();
++        let d = Dialog::open(&mut app, "dataValidation", json!({})).unwrap();
++        assert_eq!(d.values["formula1"], "=F6#");
++
++        // Older native workbooks can have the same formula without its leading '='.
++        let doc = app.session.doc_mut().unwrap();
++        std::sync::Arc::make_mut(&mut doc.wb).sheet_mut(0).unwrap().validations[0].f1 = "F6#".into();
++        let d = Dialog::open(&mut app, "dataValidation", json!({})).unwrap();
++        assert_eq!(d.values["formula1"], "=F6#");
++    }
++
+     /// #2181: a programmatic `link.open` opens nothing; the Open Hyperlink prompt has no command
+     /// the control channel could confirm, and its OK opens exactly the address it showed.
+     #[test]
+diff --git a/crates/ui-egui/src/dialogs/data.rs b/crates/ui-egui/src/dialogs/data.rs
+index 103160fe496093c5f16fac4c95ee5ad7a0ec7741..76f25dfd0f317744a37007198e3df313a87fc673 100644
+--- a/crates/ui-egui/src/dialogs/data.rs
++++ b/crates/ui-egui/src/dialogs/data.rs
+@@ -20,7 +20,11 @@ pub(super) fn validation_defaults(app: &SheetApp) -> Json {
+     v["type"] = json!(camel(json!(dv.kind)));
+     v["operator"] = json!(camel(json!(dv.op)));
+     v["errorStyle"] = json!(camel(json!(dv.error_style)));
+-    v["formula1"] = json!(dv.f1);
++    v["formula1"] = if dv.kind == gridcraft_engine::model::ValidationKind::List {
++        json!(gridcraft_engine::cmd::data::display_validation_list_source(&dv.f1))
++    } else {
++        json!(dv.f1)
++    };
+     if let Some(f2) = &dv.f2 {
+         v["formula2"] = json!(f2);
+     }
 diff --git a/crates/ui-egui/src/dialogs/format_cells.rs b/crates/ui-egui/src/dialogs/format_cells.rs
 index 156ec2028045ce047fdc2e387a4ad323e705ef46..775dd685fb19a012bda732cf33b9fead063c0e5a 100644
 --- a/crates/ui-egui/src/dialogs/format_cells.rs
@@ -1057,7 +1350,7 @@ index b14ab66beb8c3babe5b27fdae054020bf44bcc7d..bca4ef188b38860f25748cc9eb63d16a
          b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &name));
          if b.clicked() {
 diff --git a/crates/ui-egui/src/dialogs/show.rs b/crates/ui-egui/src/dialogs/show.rs
-index d2f1f0bfefea8306e7d32b21643c82e7bda840d7..341ff6cd38a39b405dbf8454091ed918b3cf6527 100644
+index d2f1f0bfefea8306e7d32b21643c82e7bda840d7..bf5c5b9568d7d59414394161464f7aa516457a21 100644
 --- a/crates/ui-egui/src/dialogs/show.rs
 +++ b/crates/ui-egui/src/dialogs/show.rs
 @@ -167,6 +167,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
@@ -1123,6 +1416,15 @@ index d2f1f0bfefea8306e7d32b21643c82e7bda840d7..341ff6cd38a39b405dbf8454091ed918
          // In Solver Options, Escape (or closing the window) cancels the options only.
          if in_solver_options(&d) {
              cancel_solver_options(&mut d);
+@@ -455,7 +480,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
+     }
+     if confirm && let Some(cmd) = d.command {
+         let params = build_params(&d);
+-        match app.run(cmd, params) {
++        match d.validate_page_setup_target(app).and_then(|()| app.run(cmd, params)) {
+             Ok(r) => {
+                 open = false;
+                 if d.name == "solver" {
 @@ -545,6 +570,22 @@ pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool)
  /// Like [`ok_cancel`], but OK (and Enter) do nothing while `enabled` is false.
  pub(super) fn ok_cancel_enabled(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool, enabled: bool) {
@@ -1188,7 +1490,7 @@ index d2f1f0bfefea8306e7d32b21643c82e7bda840d7..341ff6cd38a39b405dbf8454091ed918
                          {
                              d.values.insert(key.into(), json!(s));
                          }
-@@ -660,7 +706,8 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
+@@ -660,13 +706,17 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                      });
                  }
                  Field::Number { key, label } => {
@@ -1198,7 +1500,17 @@ index d2f1f0bfefea8306e7d32b21643c82e7bda840d7..341ff6cd38a39b405dbf8454091ed918
                          let label = ui.label(lang.tr(label));
                          let mut n = d.values.get(key).and_then(Json::as_f64).unwrap_or(0.0);
                          // Typed values count straight away: otherwise Enter or OK in the same frame
-@@ -680,7 +727,7 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
+                         // confirms the old value, because a number field only commits when it loses focus.
+                         let r = ui.add(egui::DragValue::new(&mut n).speed(0.5).update_while_editing(true)).labelled_by(label.id);
+-                        take_first_focus(d, &r);
++                        // Later Page Setup margins must not replace the first margin's initial focus request.
++                        if d.name != "pageSetup" || key == "left" {
++                            take_first_focus(d, &r);
++                        }
+                         if r.changed() {
+                             d.values.insert(key.into(), json!(n));
+                         }
+@@ -680,7 +730,7 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                              let selected = options.iter().find(|(val, _)| *val == cur).map(|(_, text)| lang.tr(text)).unwrap_or("");
                              egui::ComboBox::from_id_salt(("dataValidation", key))
                                  .selected_text(selected)
@@ -1207,7 +1519,7 @@ index d2f1f0bfefea8306e7d32b21643c82e7bda840d7..341ff6cd38a39b405dbf8454091ed918
                                  .show_ui(ui, |ui| {
                                      for (val, text) in options {
                                          if ui.selectable_label(cur == val, lang.tr(text)).clicked() {
-@@ -700,7 +747,9 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
+@@ -700,7 +750,9 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                              };
                              if key == "pageOrder" {
                                  // Page Setup pictures the order beside its choices.
@@ -1315,6 +1627,43 @@ index 3bcbf9711be7d4d612a1b14c5c9a38182a0a92fd..648faade61ed70d352e3c5c96bbcc987
          let mode = if self.effective_dark { craft_theme::Mode::Dark } else { craft_theme::Mode::Light };
          let mut root = RootEnv::new().mode(mode).scale(Scale::new(self.ui.zoom_factor()));
          // GridCraft's rule for every text field, the framework's ones included (the print page's Copies): Escape
+diff --git a/crates/ui-egui/src/grid/menus.rs b/crates/ui-egui/src/grid/menus.rs
+index d832c2df9aee9fb05feeb34a5a6d08b9c4b52158..3504279dada810ff8b37e9f34ef71efe54d0a152 100644
+--- a/crates/ui-egui/src/grid/menus.rs
++++ b/crates/ui-egui/src/grid/menus.rs
+@@ -517,6 +517,7 @@ pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool)
+                     ("Cut", "edit.cut"),
+                     ("Copy", "edit.copy"),
+                     ("Paste", "edit.paste"),
++                    ("Paste Special…", "ui:pasteSpecial"),
+                     ("-", ""),
+                     ("Header Menu|Insert", "home.insertRows"),
+                     ("Delete", "home.deleteRows"),
+@@ -534,6 +535,7 @@ pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool)
+                     ("Cut", "edit.cut"),
+                     ("Copy", "edit.copy"),
+                     ("Paste", "edit.paste"),
++                    ("Paste Special…", "ui:pasteSpecial"),
+                     ("-", ""),
+                     ("Header Menu|Insert", "home.insertColumns"),
+                     ("Delete", "home.deleteColumns"),
+@@ -549,7 +551,7 @@ pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool)
+                 ]
+             };
+             if let Some(item) = insert_copied {
+-                items.insert(5, item);
++                items.insert(6, item);
+             }
+             let lang = crate::i18n::current(ui.ctx());
+             for (label, id) in items {
+@@ -560,6 +562,7 @@ pub(super) fn header_menu(app: &mut SheetApp, ui: &mut egui::Ui, was_open: bool)
+                 if ui.add(egui::Button::new(lang.tr(label)).frame_when_inactive(false).min_size(vec2(180.0, 20.0))).clicked() {
+                     close = true;
+                     match id {
++                        "ui:pasteSpecial" => app.open_dialog("pasteSpecial", json!({})),
+                         "ui:insertPaste" => app.open_dialog("insertPaste", json!({})),
+                         "ui:rowHeight" => app.open_dialog("rowHeight", json!({})),
+                         "ui:formatCells" => app.open_dialog("formatCells", json!({})),
 diff --git a/crates/ui-egui/src/grid/show.rs b/crates/ui-egui/src/grid/show.rs
 index e1c5227a8c69bcc02ddc42a1c620bbf75d706218..775ff4820016495ca88bb1396f1aa491847a1d41 100644
 --- a/crates/ui-egui/src/grid/show.rs
@@ -1410,6 +1759,90 @@ index 3869e33f6f8ab2222cb5238e1c851a1f7bda0b75..c70aba94630cb37c3e172bee5767cc53
          ui.label(egui::RichText::new(lang.tr("PivotTable Fields")).font(theme::ui_bold(15.0)));
          ui.label(egui::RichText::new(lang.tr("Choose fields to add to report:")).small().color(t.text_dim));
          ui.add_space(4.0);
+diff --git a/crates/ui-egui/tests/it/insert_copied_cells.rs b/crates/ui-egui/tests/it/insert_copied_cells.rs
+index bf493aec0b24d0e95176f2ca8630e471cf976e44..1509602d95954a1e09dd12cbf700f0473d981a19 100644
+--- a/crates/ui-egui/tests/it/insert_copied_cells.rs
++++ b/crates/ui-egui/tests/it/insert_copied_cells.rs
+@@ -1,4 +1,4 @@
+-//! The context menus offer Insert Copied Cells while the clipboard holds a copy (#21).
++//! Worksheet header menus act on the selected rows or columns.
+ 
+ use egui::{Event, Modifiers, PointerButton, pos2};
+ use egui_kittest::kittest::Queryable;
+@@ -93,3 +93,47 @@ fn header_menus_open_format_cells() {
+         assert_eq!(sel, if rows { "3:3" } else { "B:B" });
+     }
+ }
++
++#[test]
++fn header_menus_paste_values_across_the_selected_row_or_column() {
++    for (selection, second_formula, blank) in [("1:1", "E1", "D1"), ("A:A", "A6", "A5")] {
++        let mut h = harness();
++        let app = h.state_mut();
++        app.run("cell.set", json!({"cell": "A1", "input": "=1+1"})).unwrap();
++        app.run("cell.set", json!({"cell": second_formula, "input": "=2+3"})).unwrap();
++        app.run("cell.set", json!({"cell": "B2", "input": "outside selection"})).unwrap();
++        app.run("home.numberFormat", json!({"range": "A1", "code": "0.00"})).unwrap();
++        let formatted = app.run("cell.get", json!({"cell": "A1"})).unwrap();
++        app.run("edit.copy", json!({"range": selection})).unwrap();
++
++        if selection == "1:1" {
++            right_click_row_header(&mut h, "A1");
++        } else {
++            right_click_col_header(&mut h, "A1");
++        }
++        h.get_by_label("Paste Special…").click();
++        h.run_steps(3);
++        assert!(h.state().grid.header_menu.is_none());
++        assert_eq!(h.state().session.active().unwrap().selection.a1(), selection);
++        h.get_by_label("Values (V)").click();
++        h.run_steps(3);
++        h.get_by_label_contains("OK").click();
++        h.run_steps(3);
++
++        let app = h.state_mut();
++        assert!(app.dialog.is_none());
++        for (address, expected) in [("A1", 2.0), (second_formula, 5.0)] {
++            let cell = app.run("cell.get", json!({"cell": address})).unwrap();
++            assert_eq!(cell["value"], json!(expected), "{selection} {address}");
++            assert!(cell["formula"].is_null(), "{selection} {address} still contains a formula");
++        }
++        assert_eq!(app.run("cell.get", json!({"cell": "A1"})).unwrap()["style"], formatted["style"]);
++        assert_eq!(app.run("cell.get", json!({"cell": blank})).unwrap()["type"], "empty");
++        assert_eq!(app.run("cell.get", json!({"cell": "B2"})).unwrap()["value"], "outside selection");
++
++        app.run("edit.undo", json!({})).unwrap();
++        for (address, formula) in [("A1", "=1+1"), (second_formula, "=2+3")] {
++            assert_eq!(app.run("cell.get", json!({"cell": address})).unwrap()["formula"], formula);
++        }
++    }
++}
+diff --git a/crates/ui-egui/tests/it/main.rs b/crates/ui-egui/tests/it/main.rs
+index b3d966b14b3c448104da20661ccac583509a3468..56ba1f6deae1b385d5316b3bbc5eda2596fcfe62 100644
+--- a/crates/ui-egui/tests/it/main.rs
++++ b/crates/ui-egui/tests/it/main.rs
+@@ -86,6 +86,7 @@ mod open_encrypted;
+ mod outline;
+ mod page_layout_view;
+ mod page_setup_margins;
++mod page_setup_orientation;
+ mod page_setup_page_order;
+ mod paste_names;
+ mod paste_special_dialog;
+diff --git a/crates/ui-egui/tests/it/page_setup_margins.rs b/crates/ui-egui/tests/it/page_setup_margins.rs
+index bf3052b5a05262a189ab7b52b1f4ee8ea08a323a..71b7b30e9f3916c834c244186dbb8cf92bf02f1d 100644
+--- a/crates/ui-egui/tests/it/page_setup_margins.rs
++++ b/crates/ui-egui/tests/it/page_setup_margins.rs
+@@ -25,7 +25,8 @@ fn page_setup_ok_without_edits_keeps_custom_margins() {
+         let mut app = app_with_custom_margins();
+         app.open_dialog("pageSetup", params);
+         let d = app.dialog.take().unwrap();
+-        let shown = json!({"left": 2.0, "right": 2.5, "top": 3.0, "bottom": 0.25, "header": 0.1, "footer": 0.2, "pageOrder": "downThenOver"});
++        let shown = json!({"left": 2.0, "right": 2.5, "top": 3.0, "bottom": 0.25, "header": 0.1, "footer": 0.2,
++            "orientation": "portrait", "pageOrder": "downThenOver"});
+         assert_eq!(Value::Object(d.values.clone()), shown);
+         app.run(d.command.unwrap(), Value::Object(d.values)).unwrap();
+         assert_eq!(margins(&app), [2.0, 2.5, 3.0, 0.25, 0.1, 0.2]);
 diff --git a/docs/ui-parity.md b/docs/ui-parity.md
 index eef256a03d8dbccf44c4ea19e7d14d69fb184f5a..2e49db7dedbd1e0c0151cf9e0b47fec04807bdc7 100644
 --- a/docs/ui-parity.md

@@ -1,0 +1,215 @@
+{
+  "status": "passed",
+  "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d",
+  "checks": [
+    "Explicit audio open starts and advances without Play",
+    "Pause and seek retain position",
+    "Next track starts playback",
+    "Explicit video open autoplays without Play",
+    "Video decodes visible frames on autoplay",
+    "Sustained 720p playback, forward/back seek and explicit reopen pass",
+    "Fullscreen enters and exits through production playback action"
+  ],
+  "captures": [
+    {
+      "path": "artifacts/media-player-native/run-gzqgqyvf/captures/audio-dark.png",
+      "sha256": "40d77cd60df22b48abcc699deb681ba0379546f711b72c0c6085207025fc2b22"
+    },
+    {
+      "path": "artifacts/media-player-native/run-gzqgqyvf/captures/audio-light.png",
+      "sha256": "9094925398ac18b3f6f98ec996fcf1c169ea1a316a4cd75eb31eadf695135b6a"
+    },
+    {
+      "path": "artifacts/media-player-native/run-gzqgqyvf/captures/audio-compact-light.png",
+      "sha256": "61819fa0ad926045b959ae52b289f54d6464618242796799f17ce9d9838d56cc"
+    },
+    {
+      "path": "artifacts/media-player-native/run-gzqgqyvf/captures/video-starting.png",
+      "sha256": "97738ae61110e930c502cc643ebd4fe0365bb36e0d7c564d3545c205059179d1"
+    },
+    {
+      "path": "artifacts/media-player-native/run-gzqgqyvf/captures/video-light.png",
+      "sha256": "b4cba6edc6cfcc147aed8242bd9ef4fe54b8d04c5a266023f04c01ff382553e5"
+    },
+    {
+      "path": "artifacts/media-player-native/run-gzqgqyvf/captures/video-fullscreen.png",
+      "sha256": "2d3e20491c6e22e83276ee6047ceb349f9c3e4f2141a5eef324f4efa954fb9ed"
+    },
+    {
+      "path": "screenshots/video-returned.png",
+      "sha256": "b4cba6edc6cfcc147aed8242bd9ef4fe54b8d04c5a266023f04c01ff382553e5",
+      "visuallyReviewed": true
+    }
+  ],
+  "sustainedVideo": {
+    "samples": [
+      {
+        "position": 0.789333333333969,
+        "frameTime": 0.5333333333333333,
+        "state": "playing"
+      },
+      {
+        "position": 1.0453333333342818,
+        "frameTime": 1.0333333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 1.3120000000012744,
+        "frameTime": 1.3,
+        "state": "playing"
+      },
+      {
+        "position": 1.578666666668267,
+        "frameTime": 1.5333333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 1.8453333333352595,
+        "frameTime": 1.8,
+        "state": "playing"
+      },
+      {
+        "position": 2.0906666666679263,
+        "frameTime": 2.066666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 2.3573333333320767,
+        "frameTime": 2.3333333333333335,
+        "state": "playing"
+      },
+      {
+        "position": 2.623999999996227,
+        "frameTime": 2.6,
+        "state": "playing"
+      },
+      {
+        "position": 2.8906666666603775,
+        "frameTime": 2.8666666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 3.146666666657962,
+        "frameTime": 3.1,
+        "state": "playing"
+      },
+      {
+        "position": 3.4026666666555463,
+        "frameTime": 3.3666666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 3.6693333333196967,
+        "frameTime": 3.6333333333333333,
+        "state": "playing"
+      },
+      {
+        "position": 3.935999999983847,
+        "frameTime": 3.9,
+        "state": "playing"
+      },
+      {
+        "position": 4.191999999981432,
+        "frameTime": 4.166666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 4.447999999979016,
+        "frameTime": 4.433333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 4.703999999976601,
+        "frameTime": 4.666666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 4.959999999974185,
+        "frameTime": 4.9,
+        "state": "playing"
+      },
+      {
+        "position": 5.215999999971769,
+        "frameTime": 5.166666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 5.471999999969354,
+        "frameTime": 5.433333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 5.738666666633504,
+        "frameTime": 5.7,
+        "state": "playing"
+      },
+      {
+        "position": 6.005333333297655,
+        "frameTime": 5.966666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 6.271999999961805,
+        "frameTime": 6.233333333333333,
+        "state": "playing"
+      },
+      {
+        "position": 6.527999999959389,
+        "frameTime": 6.5,
+        "state": "playing"
+      },
+      {
+        "position": 6.79466666662354,
+        "frameTime": 6.766666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 7.050666666621124,
+        "frameTime": 7.033333333333333,
+        "state": "playing"
+      },
+      {
+        "position": 7.306666666618709,
+        "frameTime": 7.266666666666667,
+        "state": "playing"
+      },
+      {
+        "position": 7.562666666616293,
+        "frameTime": 7.533333333333333,
+        "state": "playing"
+      },
+      {
+        "position": 7.829333333280443,
+        "frameTime": 7.8,
+        "state": "playing"
+      },
+      {
+        "position": 8.095999999948686,
+        "frameTime": 8.066666666666666,
+        "state": "playing"
+      },
+      {
+        "position": 8.362666666624206,
+        "frameTime": 8.333333333333334,
+        "state": "playing"
+      },
+      {
+        "position": 8.618666666632704,
+        "frameTime": 8.6,
+        "state": "playing"
+      }
+    ],
+    "maxLagSeconds": 0.2560000000006357,
+    "uiFramesPerSecond": 34.31241378688311,
+    "cpuPercent": 73.50427245281249
+  },
+  "localVideos": [],
+  "pausedCpuPercent": 0.4959716869676372,
+  "residentMiB": 315.109375,
+  "scope": "Synthetic silent audio, local bridge actions and native renderer captures; physical keys and audible output not assessed.",
+  "skipped": [
+    "Optional user-video checks: no --video inputs supplied"
+  ],
+  "reportCorrection": "Original runner unconditionally appended the optional local-video success label for an empty loop. Removed that label; runner now records skipped. Synthetic results unchanged.",
+  "rawReport": "artifacts/media-player-native/run-gzqgqyvf/report.json"
+}

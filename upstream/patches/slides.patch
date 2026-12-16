@@ -569,6 +569,219 @@ index 80c11ca32dda10c380c2dc3d0eaec8a12dc8aee0..c4b597819dfd03fec4826c0c25b23613
      let moon = run(s, "shape.insert", json!({"preset": "moon", "rect": [820, 40, 80, 120]}))?;
      run(s, "shape.fill", json!({"id": last_id(&moon), "color": "accent6"}))?;
      run(s, "shape.line", json!({"id": last_id(&moon), "none": true}))?;
+diff --git a/crates/engine/src/tests.rs b/crates/engine/src/tests.rs
+index 52006b7a71f7683fdd96cfaf48aaf74b1adc7e7a..75f323a066c6d26b691b4ad3534ca6c2be31fd32 100644
+--- a/crates/engine/src/tests.rs
++++ b/crates/engine/src/tests.rs
+@@ -6644,6 +6644,84 @@ fn box_of(s: &mut Session, id: u64) -> serde_json::Value {
+     s.execute("shape.inspect", &json!({"id": id})).unwrap()["box"].clone()
+ }
+ 
++fn two_selected_pictures() -> (Session, [u64; 2]) {
++    let mut s = session();
++    s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
++    s.prefs.smart_guides = false;
++    s.prefs.snap_to_grid = false;
++    let mut png = std::io::Cursor::new(Vec::new());
++    image::RgbaImage::from_pixel(2, 2, image::Rgba([40, 80, 120, 255])).write_to(&mut png, image::ImageFormat::Png).unwrap();
++    let data = cmd::base64_encode(&png.into_inner());
++    let ids = [[110, 140, 160, 100], [400, 170, 130, 95]]
++        .map(|rect| s.execute("insert.picture", &json!({"name": "picture.png", "data": data, "rect": rect})).unwrap()["id"].as_u64().unwrap());
++    s.execute("edit.select", &json!({"ids": ids})).unwrap();
++    (s, ids)
++}
++
++#[test]
++fn shift_before_pointer_down_moves_both_selected_pictures() {
++    let (mut s, ids) = two_selected_pictures();
++    let before = s.doc().unwrap().doc.clone();
++    let selection = s.doc().unwrap().selection.shapes.clone();
++    let steps = s.doc().unwrap().history.undo.len();
++    let boxes = ids.map(|id| box_of(&mut s, id));
++
++    for (down_shift, drag_shift) in [(true, true), (false, true), (false, false)] {
++        for (kind, x, y, shift) in [
++            (PointerKind::Down, 178.0, 181.0, down_shift),
++            (PointerKind::Drag, 242.0, 197.0, drag_shift),
++            (PointerKind::Up, 242.0, 197.0, drag_shift),
++        ] {
++            s.pointer(PointerEvent { kind, x, y, mods: Mods { shift, ..Default::default() }, tol: 3.0, pressure: None }).unwrap();
++            assert_eq!(s.doc().unwrap().selection.shapes, selection, "{kind:?} keeps both pictures selected");
++        }
++        for (id, original) in ids.into_iter().zip(&boxes) {
++            let actual = box_of(&mut s, id);
++            assert_eq!(actual["x"].as_f64().unwrap() - original["x"].as_f64().unwrap(), 64.0);
++            let expected_y = if drag_shift { 0.0 } else { 16.0 };
++            assert_eq!(actual["y"].as_f64().unwrap() - original["y"].as_f64().unwrap(), expected_y);
++            assert_eq!((actual["w"].clone(), actual["h"].clone()), (original["w"].clone(), original["h"].clone()));
++        }
++        assert_eq!(s.doc().unwrap().history.undo.len(), steps + 1);
++        s.execute("edit.undo", &json!({})).unwrap();
++        assert_eq!(s.doc().unwrap().doc, before, "one Undo restores both transforms");
++        assert_eq!(s.doc().unwrap().selection.shapes, selection);
++    }
++}
++
++#[test]
++fn shift_click_deselects_on_release_and_cancel_keeps_the_selection() {
++    let (mut s, [a, b]) = two_selected_pictures();
++    let both = [ShapeId(a as u32), ShapeId(b as u32)];
++    let before = s.doc().unwrap().doc.clone();
++    let steps = s.doc().unwrap().history.undo.len();
++    let shift = Mods { shift: true, ..Default::default() };
++    let event = |kind, x, mods| PointerEvent { kind, x, y: 181.0, mods, tol: 3.0, pressure: None };
++
++    s.pointer(event(PointerKind::Down, 178.0, shift)).unwrap();
++    // The pinned engine cancels a pending gesture through its public tool switch.
++    s.set_tool(crate::tools::ToolKind::Select);
++    s.pointer(event(PointerKind::Up, 178.0, shift)).unwrap();
++    assert_eq!(s.doc().unwrap().selection.shapes, both);
++
++    s.pointer(event(PointerKind::Down, 178.0, shift)).unwrap();
++    s.pointer(event(PointerKind::Drag, 179.0, shift)).unwrap();
++    assert_eq!(s.doc().unwrap().selection.shapes, both);
++    s.pointer(event(PointerKind::Up, 179.0, Mods::default())).unwrap();
++    assert_eq!(s.doc().unwrap().selection.shapes, [both[1]]);
++
++    s.pointer(event(PointerKind::Down, 178.0, shift)).unwrap();
++    s.pointer(event(PointerKind::Up, 178.0, shift)).unwrap();
++    assert_eq!(s.doc().unwrap().selection.shapes, [both[1], both[0]]);
++    let cmd = Mods { cmd: true, ..Default::default() };
++    s.pointer(event(PointerKind::Down, 178.0, cmd)).unwrap();
++    assert_eq!(s.doc().unwrap().selection.shapes, [both[1]], "Cmd/Ctrl still toggles on press");
++    s.pointer(event(PointerKind::Up, 178.0, cmd)).unwrap();
++    assert_eq!(s.doc().unwrap().selection.shapes, [both[1]]);
++    assert_eq!(s.doc().unwrap().doc, before);
++    assert_eq!(s.doc().unwrap().history.undo.len(), steps);
++}
++
+ /// Two selected boxes with different sizes and aligned right edges, on a blank slide.
+ fn resize_selection_scene() -> (Session, [u64; 2]) {
+     let mut s = session();
+diff --git a/crates/engine/src/tools.rs b/crates/engine/src/tools.rs
+index 2b7f78da9ab20cb93961db6cedf3d859b8f817ca..666b44e87da830e7c870fd5536b08f672de24c63 100644
+--- a/crates/engine/src/tools.rs
++++ b/crates/engine/src/tools.rs
+@@ -148,6 +148,7 @@ enum Drag {
+         moved: bool,
+         duplicate: bool,
+         enter_text: Option<(ShapeId, Point)>,
++        deselect_on_click: Option<ShapeId>,
+     },
+     Resize {
+         id: ShapeId,
+diff --git a/crates/engine/src/tools/drag.rs b/crates/engine/src/tools/drag.rs
+index 7e8b93a7475ed995d6b9980d6aeac17cc8b245dd..4b4c088abbb8dcaec5666a064ce9208efef9b446 100644
+--- a/crates/engine/src/tools/drag.rs
++++ b/crates/engine/src/tools/drag.rs
+@@ -9,7 +9,6 @@ struct MoveDrag {
+     origs: Vec<(ShapeId, Xfrm)>,
+     moved: bool,
+     duplicate: bool,
+-    enter_text: Option<(ShapeId, Point)>,
+ }
+ 
+ /// Samples one ink or freeform gesture keeps; later pointer moves extend it no further.
+@@ -31,8 +30,8 @@ impl Session {
+                 let pos = if self.prefs.snap_to_grid && !mods.alt { pos.round() } else { pos };
+                 self.tool.guide_drag = Some((index, pos));
+             }
+-            Drag::Move { ids, start, origs, moved, duplicate, enter_text } => {
+-                return self.drag_move(MoveDrag { ids, start, origs, moved, duplicate, enter_text }, p, mods, tol);
++            Drag::Move { ids, start, origs, moved, duplicate, .. } => {
++                return self.drag_move(MoveDrag { ids, start, origs, moved, duplicate }, p, mods, tol);
+             }
+             Drag::Resize { id, orig, ids, handle, origs, start } => {
+                 let keep_aspect = mods.shift || self.is_picture(id);
+@@ -217,7 +216,7 @@ impl Session {
+     }
+ 
+     fn drag_move(&mut self, drag: MoveDrag, p: Point, mods: Mods, tol: f64) -> Result<Value> {
+-        let MoveDrag { ids, start, origs, moved, duplicate, enter_text } = drag;
++        let MoveDrag { ids, start, origs, moved, duplicate } = drag;
+         let mut d = p - start;
+         if !moved && (d.hypot() < tol.max(1.0) || origs.is_empty()) {
+             return Ok(Value::Null);
+@@ -270,7 +269,7 @@ impl Session {
+             Ok(())
+         })?;
+         self.tool.drag =
+-            Some(Drag::Move { ids: ids_now, start, origs: origs2, moved: true, duplicate: false, enter_text: enter_text.filter(|_| false) });
++            Some(Drag::Move { ids: ids_now, start, origs: origs2, moved: true, duplicate: false, enter_text: None, deselect_on_click: None });
+         Ok(Value::Null)
+     }
+ 
+diff --git a/crates/engine/src/tools/pointer.rs b/crates/engine/src/tools/pointer.rs
+index bf195b9f8ebe8213a5d5a448f488348a13db203a..3e462413e8122b88d809ce9c93e004a8dd31e857 100644
+--- a/crates/engine/src/tools/pointer.rs
++++ b/crates/engine/src/tools/pointer.rs
+@@ -131,7 +131,7 @@ impl Session {
+             }
+             PointerKind::Down => self.down(p, ev.mods, tol),
+             PointerKind::Drag => self.drag(p, ev.mods, tol),
+-            PointerKind::Up => self.up(p, ev.mods),
++            PointerKind::Up => self.up(p, tol),
+             PointerKind::DoubleClick => {
+                 let before = self.text_selection();
+                 let r = self.double_click(p, tol)?;
+@@ -343,7 +343,8 @@ impl Session {
+                     sel.text = None;
+                     sel.cells = None;
+                 })?;
+-                self.tool.drag = Some(Drag::Move { ids: vec![id], start: p, origs, moved: false, duplicate: mods.alt, enter_text: None });
++                self.tool.drag =
++                    Some(Drag::Move { ids: vec![id], start: p, origs, moved: false, duplicate: mods.alt, enter_text: None, deselect_on_click: None });
+             }
+             Some(Hit::Warp { id, index }) => {
+                 let orig = st.shape(id).map(|s| xfrm_of(&st.doc, &st.selection, s)).unwrap_or_default();
+@@ -375,7 +376,10 @@ impl Session {
+             Some(Hit::Shape { id, text }) => {
+                 let selected = st.selection.shapes.contains(&id);
+                 let toggle = mods.shift || mods.cmd;
+-                let ids: Vec<ShapeId> = if toggle {
++                // Shift also constrains a move. Keep a selected movable shape in the drag
++                // until release tells us this was a click.
++                let deselect_on_click = (selected && mods.shift && !mods.cmd && !mods.alt && st.shape(id).is_some_and(|s| !s.locked)).then_some(id);
++                let ids: Vec<ShapeId> = if toggle && deselect_on_click.is_none() {
+                     let mut v = st.selection.shapes.clone();
+                     if selected {
+                         v.retain(|x| *x != id);
+@@ -410,7 +414,7 @@ impl Session {
+                     sel.cells = None;
+                 })?;
+                 let duplicate = mods.alt && origs.len() == ids.len();
+-                self.tool.drag = Some(Drag::Move { ids, start: p, origs, moved: false, duplicate, enter_text });
++                self.tool.drag = Some(Drag::Move { ids, start: p, origs, moved: false, duplicate, enter_text, deselect_on_click });
+                 // Format Painter applies on click.
+                 if self.painter.is_some() && !toggle {
+                     let _ = self.execute("format.painterApply", &json!({"ids": [id]}));
+@@ -445,7 +449,7 @@ impl Session {
+     }
+ 
+     /// Handle a pointer release and finalize the active tool interaction.
+-    fn up(&mut self, p: Point, mods: Mods) -> Result<Value> {
++    fn up(&mut self, p: Point, tol: f64) -> Result<Value> {
+         let drag = self.tool.drag.take();
+         self.tool.guides.clear();
+         self.tool.sites.clear();
+@@ -464,6 +468,9 @@ impl Session {
+                     self.execute("guide.move", &json!({"index": index, "pos": pos}))?
+                 };
+             }
++            Some(Drag::Move { moved: false, start, deselect_on_click: Some(id), .. }) if (p - start).hypot() < tol.max(1.0) => {
++                self.select(|_, sel| sel.shapes.retain(|shape| *shape != id))?;
++            }
+             Some(Drag::Move { moved: false, enter_text: Some((id, at)), .. })
+                 // Plain click on text: caret at the click (in a table, in the clicked cell).
+                 if self.edit_text_at(id, at)? => {
+@@ -593,7 +600,6 @@ impl Session {
+         }
+         // Any open interaction (move etc.) ends here.
+         self.commit();
+-        let _ = mods;
+         Ok(out)
+     }
+ 
 diff --git a/crates/fonts/src/fontdb.rs b/crates/fonts/src/fontdb.rs
 index e542c8d185ea6ebb381d6aa2c1e8ad8c1443d63d..81691362ecb7697a6ad89250ef5b1cc02afcb13e 100644
 --- a/crates/fonts/src/fontdb.rs
@@ -2624,10 +2837,18 @@ index 81466972865a943ea3b7a904d0ed4dbaf91b2f7f..c5932aa04a0ebca7ed5cc11efed9a774
      });
      if let Some(page) = out.page {
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index 9a2768d0fce3802d0217a2eb164968534819de53..84ac2b0aad7082bb4cb40f299d4ee27f85456c96 100644
+index 9a2768d0fce3802d0217a2eb164968534819de53..98356926e96194860634d1fa38f18ad7320f51f8 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
-@@ -238,6 +238,9 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
+@@ -16,6 +16,7 @@ use crate::SlideApp;
+ use crate::theme::{self, Tokens};
+ 
+ mod context_menu;
++mod find;
+ mod guides;
+ mod ime;
+ mod input;
+@@ -238,6 +239,9 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
              wheel_navigation(app, ui, carry_id, doc_uid);
          }
      }
@@ -2637,7 +2858,7 @@ index 9a2768d0fce3802d0217a2eb164968534819de53..84ac2b0aad7082bb4cb40f299d4ee27f
      offset.x = offset.x.clamp(0.0, overflow.x);
      offset.y = offset.y.clamp(0.0, overflow.y);
      // On the physical pixel grid, so the slide texture is one texel per device pixel (#184). The
-@@ -342,7 +345,9 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
+@@ -342,8 +346,11 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
          ruler(&painter, avail, slide_rect, scale, app.session.prefs.units, &t);
          ruler_markers(app, ui, &painter, avail, xf, &t);
      }
@@ -2646,8 +2867,10 @@ index 9a2768d0fce3802d0217a2eb164968534819de53..84ac2b0aad7082bb4cb40f299d4ee27f
 +        pointer(app, ui, &resp, xf);
 +    }
      if !app.anim_preview_active() {
++        find::show(app, &painter, xf, &t);
          overlays(app, ui, &painter, xf, &t);
          ime_output(app, ui, xf);
+         media_bar(app, ui, xf);
 diff --git a/crates/ui-egui/src/canvas/input.rs b/crates/ui-egui/src/canvas/input.rs
 index c5e7e8eeb4bbb3adf42c51b698998d37962c61ec..1b01b20c54aed055913ea2c3e204862fd1fb9430 100644
 --- a/crates/ui-egui/src/canvas/input.rs
@@ -2689,7 +2912,7 @@ index 8dc21d914a6aadca3ff6b3654a68680c9dae5c54..06df90bf805433053d50ffd1696eb17e
              if let Some(c) = p.get("ribbonCollapsed").and_then(Value::as_bool) {
                  app.ui.ribbon_collapsed = c;
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 2074dfd04bd4a310457a6006236792a01dc5acc3..60fd037633439b35555fbfd15d2f3dcdc05827af 100644
+index 2074dfd04bd4a310457a6006236792a01dc5acc3..e3db498ba26c720bdf2dcfd52600bd6d47b34b34 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
 @@ -83,6 +83,7 @@ pub fn show(app: &mut SlideApp, ctx: &egui::Context) {
@@ -2812,7 +3035,15 @@ index 2074dfd04bd4a310457a6006236792a01dc5acc3..60fd037633439b35555fbfd15d2f3dcd
      d.fields.insert(key.into(), v);
  }
  
-@@ -274,7 +319,12 @@ fn choice(ui: &mut Ui, d: &mut Dialog, salt: &str, name: &str, key: &str, choice
+@@ -210,6 +255,7 @@ mod date_time;
+ mod equation;
+ mod export;
+ mod find;
++pub(crate) use find::highlighted_target;
+ mod font;
+ mod grid_options;
+ mod hyperlink;
+@@ -274,7 +320,12 @@ fn choice(ui: &mut Ui, d: &mut Dialog, salt: &str, name: &str, key: &str, choice
  
  fn labeled_text(ui: &mut Ui, d: &mut Dialog, label: &str, key: &str, width: f32) -> String {
      let mut v = d.get(key, "");
@@ -2826,6 +3057,153 @@ index 2074dfd04bd4a310457a6006236792a01dc5acc3..60fd037633439b35555fbfd15d2f3dcd
      ui.add(egui::TextEdit::singleline(&mut v).desired_width(width)).labelled_by(l.id);
      d.fields.insert(key.into(), v.clone());
      v
+diff --git a/crates/ui-egui/src/dialogs/find.rs b/crates/ui-egui/src/dialogs/find.rs
+index c702db9260097bb256d5207afa98ec852275cc9d..9b0aa1d994e7c5766d69e8985c246e93283e0ba7 100644
+--- a/crates/ui-egui/src/dialogs/find.rs
++++ b/crates/ui-egui/src/dialogs/find.rs
+@@ -1,3 +1,6 @@
++use deckcraft_engine::{Target, TextSel};
++use deckcraft_model::ShapeId;
++
+ use super::{Dialog, SlideApp, Ui, Value, check, field, json, vec2};
+ 
+ /// Home › Find / Replace: step through matches (slide text, table cells, notes) or replace them.
+@@ -6,8 +9,8 @@ pub(super) fn find_dialog(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bo
+     // "Find what:" has the keyboard when the dialog opens, so Ctrl+F and typing finds (#951).
+     let mut what = d.get("text", "");
+     ui.horizontal(|ui| {
+-        ui.add_sized(vec2(120.0, 20.0), egui::Label::new("Find what:"));
+-        let r = ui.add(egui::TextEdit::singleline(&mut what).desired_width(180.0));
++        let label = ui.add_sized(vec2(120.0, 20.0), egui::Label::new("Find what:"));
++        let r = ui.add(egui::TextEdit::singleline(&mut what).desired_width(180.0)).labelled_by(label.id);
+         // Enter finds the next match and leaves the keyboard here, so the search can be changed.
+         if !d.fields.contains_key("focused") || (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))) {
+             r.request_focus();
+@@ -22,6 +25,13 @@ pub(super) fn find_dialog(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bo
+     let whole = check(ui, d, "Find whole words only", "wholeWords", false);
+     let text = d.get("text", "");
+     let q = json!({"text": text, "matchCase": case, "wholeWords": whole});
++    // A changed search must not replace a stale occurrence or keep its canvas highlight.
++    if d.fields.get("highlightQuery").is_some_and(|previous| previous != &q.to_string()) {
++        d.fields.remove("cur");
++        d.fields.remove("next");
++        d.fields.remove("highlightQuery");
++        ui.ctx().request_repaint();
++    }
+     let mut close = false;
+     let mut find_next = false;
+     ui.add_space(6.0);
+@@ -49,7 +59,7 @@ pub(super) fn find_dialog(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bo
+                 p["with"] = json!(d.get("with", ""));
+                 let msg = match app.session.execute("text.replace", &p) {
+                     Ok(v) => format!("Replaced {} occurrence(s).", v.get("replaced").and_then(Value::as_u64).unwrap_or(0)),
+-                    Err(_) => format!("DeckCraft can't find “{text}”."),
++                    Err(_) => format!("No matches for “{text}”."),
+                 };
+                 d.fields.insert("status".into(), msg);
+                 d.fields.remove("cur");
+@@ -64,7 +74,7 @@ pub(super) fn find_dialog(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bo
+     if find_next {
+         let list = app.session.execute("text.find", &q).ok().and_then(|v| v.as_array().cloned()).unwrap_or_default();
+         if list.is_empty() {
+-            d.fields.insert("status".into(), format!("DeckCraft can't find “{text}”."));
++            d.fields.insert("status".into(), format!("No matches for “{text}”."));
+             d.fields.remove("cur");
+         } else {
+             let n = d.get("next", "0").parse::<usize>().unwrap_or(0) % list.len();
+@@ -73,7 +83,8 @@ pub(super) fn find_dialog(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bo
+             if let Some(id) = m.get("shape").filter(|v| !v.is_null()) {
+                 let _ = app.run("edit.select", json!({"ids": [id]}));
+             }
+-            d.fields.insert("cur".into(), m.to_string());
++            record_match(app, d, m, &q);
++            ui.ctx().request_repaint();
+             d.fields.insert("next".into(), (n + 1).to_string());
+             let where_ = if m.get("shape").is_some_and(Value::is_null) { " (notes)" } else { "" };
+             d.fields.insert(
+@@ -89,3 +100,82 @@ pub(super) fn find_dialog(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bo
+     }
+     close
+ }
++
++/// Retain only the search coordinates, never an editing selection or document mutation.
++fn record_match(app: &SlideApp, dialog: &mut Dialog, found: &Value, query: &Value) {
++    dialog.fields.insert("cur".into(), found.to_string());
++    dialog.fields.insert("highlightQuery".into(), query.to_string());
++    if let Some(state) = app.session.active() {
++        dialog.fields.insert("highlightDocument".into(), state.uid.to_string());
++        dialog.fields.insert("highlightRevision".into(), state.revision.to_string());
++    }
++}
++
++/// Find owns the highlight lifetime: closing the dialog, editing the document or changing
++/// the search/slide clears it without touching the presentation's editing selection.
++pub(crate) fn highlighted_target(app: &SlideApp) -> Option<TextSel> {
++    let dialog = app.dialog.as_ref().filter(|d| d.id == "find")?;
++    let state = app.session.active()?;
++    let number = |key: &str| dialog.fields.get(key)?.parse::<u64>().ok();
++    if number("highlightDocument")? != state.uid || number("highlightRevision")? != state.revision || state.selection.target != Target::Slides {
++        return None;
++    }
++    let query: Value = serde_json::from_str(dialog.fields.get("highlightQuery")?).ok()?;
++    if query["text"].as_str()? != dialog.fields.get("text")?
++        || query["matchCase"].as_bool()? != (dialog.fields.get("matchCase").map(String::as_str) == Some("1"))
++        || query["wholeWords"].as_bool()? != (dialog.fields.get("wholeWords").map(String::as_str) == Some("1"))
++    {
++        return None;
++    }
++    let found: Value = serde_json::from_str(dialog.fields.get("cur")?).ok()?;
++    let number = |key: &str| usize::try_from(found[key].as_u64()?).ok();
++    if number("slide")? != state.selection.slide {
++        return None;
++    }
++    let para = number("para")?;
++    Some(TextSel {
++        shape: ShapeId(u32::try_from(found["shape"].as_u64()?).ok()?),
++        anchor: (para, number("start")?),
++        caret: (para, number("end")?),
++        cell: serde_json::from_value(found["cell"].clone()).ok()?,
++        notes: false,
++        line_end: None,
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::Services;
++    use deckcraft_engine::Session;
++
++    #[test]
++    fn find_highlight_rejects_stale_queries_documents_and_edits() {
++        let mut app = SlideApp::new(Session::with_new(), Services::default());
++        let id = app.session.execute("insert.textBox", &json!({"rect": [90, 90, 480, 95], "text": "Juniper"})).unwrap()["id"].clone();
++        let query = json!({"text": "Juniper", "matchCase": false, "wholeWords": false});
++        let found = app.session.execute("text.find", &query).unwrap()[0].clone();
++        let mut dialog = Dialog::new("find");
++        dialog.fields.insert("text".into(), "Juniper".into());
++        dialog.fields.insert("matchCase".into(), "0".into());
++        dialog.fields.insert("wholeWords".into(), "0".into());
++        record_match(&app, &mut dialog, &found, &query);
++        app.dialog = Some(dialog.clone());
++        assert!(highlighted_target(&app).is_some());
++        for (key, value) in [("text", "June"), ("matchCase", "1"), ("wholeWords", "1")] {
++            let mut changed = dialog.clone();
++            changed.fields.insert(key.into(), value.into());
++            app.dialog = Some(changed);
++            assert!(highlighted_target(&app).is_none(), "stale {key}");
++        }
++        app.dialog = Some(dialog.clone());
++        app.session.execute("text.set", &json!({"id": id, "text": "Juniper changed"})).unwrap();
++        assert!(highlighted_target(&app).is_none(), "editing invalidates stored geometry");
++        // A different document with coincidentally equal shape IDs and revision is not the target.
++        let old_uid = app.session.active().unwrap().uid;
++        app.session = Session::with_new();
++        assert_ne!(app.session.active().unwrap().uid, old_uid);
++        app.dialog = Some(dialog);
++        assert!(highlighted_target(&app).is_none());
++    }
++}
 diff --git a/crates/ui-egui/src/dialogs/theme_colors.rs b/crates/ui-egui/src/dialogs/theme_colors.rs
 index 250dfea4910faa103e080e7ab4a07be21a80ba65..f944540860b81fa024588b8450c2d3c41d37a2c0 100644
 --- a/crates/ui-egui/src/dialogs/theme_colors.rs
@@ -3101,7 +3479,7 @@ index c67f1c80e97a23a914a64e0536354d59770c5aff..769683b46f96113fa33e0c28f179c984
      });
      group(ui, |ui| {
 diff --git a/crates/ui-egui/src/show.rs b/crates/ui-egui/src/show.rs
-index 64f0b4dc7035eaa2fd70cd143667568ac7765e85..e39fc30f8619adb329d08ccf4442143358e7ecd9 100644
+index 64f0b4dc7035eaa2fd70cd143667568ac7765e85..0975a79e44cdf2bde84ab8d836fd4f143436abd5 100644
 --- a/crates/ui-egui/src/show.rs
 +++ b/crates/ui-egui/src/show.rs
 @@ -92,6 +92,8 @@ pub struct Show {
@@ -3121,8 +3499,56 @@ index 64f0b4dc7035eaa2fd70cd143667568ac7765e85..e39fc30f8619adb329d08ccf44421433
              show_start: 0.0,
              timer: PresenterTimer::start(0.0),
              notes_px: NOTES_DEFAULT,
+@@ -294,6 +297,20 @@ impl Show {
+         self.step_end = now;
+     }
+ 
++    /// A click or a forward key while the slide's transition is still playing finishes the
++    /// transition instead of going on (#2084). A first automatic entrance starts at the cut;
++    /// an On Click step still waits for another input. Returns whether a transition was cut short.
++    pub(crate) fn finish_transition(&mut self, now: f64) -> bool {
++        let playing = self.trans.as_ref().is_some_and(|t| now - t.start < t.dur.max(0.01));
++        if playing {
++            if self.state.playing && self.state.step == 0 && self.step_start > now {
++                self.step_start = now;
++            }
++            self.trans = None;
++        }
++        playing
++    }
++
+     /// Identity of the show state a queued window-point event belongs to.
+     pub(crate) fn input_state(&self) -> ShowInputState {
+         let bits = |v: f32| if v.is_finite() { v.to_bits() } else { 0 };
+diff --git a/crates/ui-egui/src/show/keys.rs b/crates/ui-egui/src/show/keys.rs
+index 3299c278bd5b59760f62dd244cfd7aa805dc25ad..d5c3899090f0ba80a1792dc18dc193590fe1452b 100644
+--- a/crates/ui-egui/src/show/keys.rs
++++ b/crates/ui-egui/src/show/keys.rs
+@@ -42,6 +42,9 @@ pub(super) fn handle_keys(
+             } else {
+                 false
+             }
++        } else if advances(show, k) && show.finish_transition(now) {
++            // While the slide's transition plays, a forward key only finishes it (#2084).
++            true
+         } else {
+             navigation_key(show, doc, k, m, presenter, &mut keep, &mut actions) || tool_key(show, k, m, now, presenter)
+         };
+@@ -60,6 +63,12 @@ pub(super) fn handle_keys(
+     (keep, consumed)
+ }
+ 
++/// Whether `k` moves the show forward (what `navigation_key` answers with the next step).
++fn advances(show: &Show, k: egui::Key) -> bool {
++    use egui::Key::*;
++    !show.ended && (matches!(k, ArrowRight | ArrowDown | Space | PageDown | N) || (k == Enter && show.goto.is_empty()))
++}
++
+ /// Whether the grid that the presenter key G opens is showing in this viewport.
+ fn grid_open(show: &Show, presenter: bool) -> bool {
+     if presenter { show.presenter_grid } else { show.grid }
 diff --git a/crates/ui-egui/src/show/presenter.rs b/crates/ui-egui/src/show/presenter.rs
-index 38b8d76bd219a6cf09cbf184cea3b7d30102dbd5..595fc6eae30f0ce6e09bd69f31c215fa9131be0f 100644
+index 38b8d76bd219a6cf09cbf184cea3b7d30102dbd5..948666c49d8cb855b750a64130e1c59c78115bc7 100644
 --- a/crates/ui-egui/src/show/presenter.rs
 +++ b/crates/ui-egui/src/show/presenter.rs
 @@ -148,7 +148,7 @@ pub(super) fn presenter_window(ctx: &egui::Context, show: &mut Show, doc: &std::
@@ -3134,8 +3560,145 @@ index 38b8d76bd219a6cf09cbf184cea3b7d30102dbd5..595fc6eae30f0ce6e09bd69f31c215fa
          |ui, _| {
              if !keyboard(ui.ctx(), show, doc, now, true) {
                  *keep = false;
+@@ -171,7 +171,7 @@ pub(super) fn presenter_window(ctx: &egui::Context, show: &mut Show, doc: &std::
+                         if button(ui, "End Show").clicked() {
+                             *keep = false;
+                         }
+-                        if button(ui, "Next ▶").clicked() {
++                        if button(ui, "Next ▶").clicked() && !show.finish_transition(now) {
+                             actions.push(show.state.next(doc));
+                         }
+                         if button(ui, "◀ Previous").clicked() {
+diff --git a/crates/ui-egui/src/show/tests.rs b/crates/ui-egui/src/show/tests.rs
+index 58305cb2bfbdcfcf18cb57f1b035839594457515..116df22457074c30453956a872d5fca82861d23f 100644
+--- a/crates/ui-egui/src/show/tests.rs
++++ b/crates/ui-egui/src/show/tests.rs
+@@ -1097,6 +1097,66 @@ fn the_next_preview_fits_its_column_whatever_the_slide_shape() {
+     assert_eq!(next_rect(right, &doc).width(), 400.0);
+ }
+ 
++/// #2084: a click or →/Space while the slide's transition plays finishes the transition and
++/// does not start the slide's first On Click animation; the next one does.
++#[test]
++fn a_click_during_a_transition_only_finishes_it() {
++    let mut session = deckcraft_engine::Session::with_new();
++    session.execute("slide.new", &json!({})).unwrap();
++    session.execute("transition.set", &json!({"kind": "fade", "index": 1, "duration": 3000})).unwrap();
++    let id = session.active().unwrap().doc.slides[1].shapes[0].id;
++    session.execute("animation.add", &json!({"effect": "fade", "class": "entrance", "ids": [id.0], "start": "onClick", "duration": 500})).unwrap();
++    let app = SlideApp::new(session, crate::Services::default());
++    let mut harness = egui_kittest::Harness::builder()
++        .with_context_setup(crate::framework::install_headless)
++        .with_size(vec2(1000.0, 700.0))
++        .with_step_dt(0.25)
++        .build_ui_state(
++            |ui, app: &mut SlideApp| {
++                app.logic(ui.ctx());
++                app.ui(ui);
++            },
++            app,
++        );
++    harness.run_steps(3);
++    harness.state_mut().start_show(0, false);
++    harness.run_steps(2);
++    let state = |h: &egui_kittest::Harness<'_, SlideApp>| {
++        let show = h.state().show.as_ref().unwrap();
++        (show.state.slide, show.state.step, show.state.playing, show.trans.is_some())
++    };
++    harness.key_press(egui::Key::ArrowRight);
++    harness.run_steps(1);
++    assert_eq!(state(&harness), (1, 0, false, true), "slide 2 comes in with its 3 s fade");
++    harness.key_press(egui::Key::ArrowRight);
++    harness.run_steps(1);
++    assert_eq!(state(&harness), (1, 0, false, false), "→ finishes the fade, the animation waits");
++    harness.key_press(egui::Key::ArrowRight);
++    harness.run_steps(1);
++    assert_eq!(state(&harness), (1, 0, true, false), "the next → plays the animation");
++
++    // A mouse click does the same.
++    for _ in 0..3 {
++        harness.key_press(egui::Key::ArrowLeft);
++        harness.run_steps(2);
++    }
++    assert_eq!(state(&harness).0, 0);
++    // Back played slide 2's fade reversed; let it end (a frame is 0.25 s).
++    harness.run_steps(16);
++    assert!(!state(&harness).3);
++    harness.key_press(egui::Key::ArrowRight);
++    harness.run_steps(1);
++    assert_eq!(state(&harness), (1, 0, false, true));
++    let center = egui::pos2(500.0, 350.0);
++    harness.hover_at(center);
++    harness.run_steps(1);
++    for pressed in [true, false] {
++        harness.event(egui::Event::PointerButton { pos: center, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
++        harness.run_steps(1);
++    }
++    assert_eq!(state(&harness), (1, 0, false, false), "a click finishes the fade, the animation waits");
++}
++
+ #[test]
+ fn back_leaves_a_slide_whose_first_animation_is_with_previous() {
+     // #844: Back on such a slide undid its first step, and the next frame played that step
+@@ -1425,3 +1485,56 @@ fn transition_preview_for_first_slide_transitions_from_black() {
+     assert_eq!(tr.from, None, "slide 0 transitions from black (None)");
+     assert_eq!(tr.dur, 0.5);
+ }
++
++#[test]
++fn cutting_a_transition_starts_the_deferred_entrance_and_media_clock() {
++    use deckcraft_model::{AnimClass, Animation, MediaClip, Shape, ShapeKind, anim::AnimStart};
++
++    let entered = 10.0;
++    let cut = 10.5;
++    for (start, delay_ms) in [(AnimStart::WithPrevious, 0), (AnimStart::AfterPrevious, 250)] {
++        let mut doc = deck_with_first_animation(start);
++        let sound = ShapeId(doc.alloc_id().unwrap());
++        let slide = std::sync::Arc::make_mut(&mut doc.slides[1]);
++        slide.transition = Some(deckcraft_model::anim::Transition { kind: "fade".into(), duration_ms: 3000, ..Default::default() });
++        let id = slide.animations[0].shape;
++        slide.animations[0] =
++            Animation { shape: id, class: AnimClass::Entrance, effect: "fade".into(), start, duration_ms: 500, delay_ms, ..Default::default() };
++        slide.shapes.push(Shape { id: sound, kind: ShapeKind::Media(MediaClip::default()), ..Default::default() });
++        slide.animations.push(Animation {
++            shape: sound,
++            class: AnimClass::Media,
++            effect: "play".into(),
++            start: AnimStart::WithPrevious,
++            duration_ms: 5000,
++            ..Default::default()
++        });
++
++        let mut show = Show::new(&doc, 0, false, false);
++        let enter = show.state.next(&doc);
++        assert_eq!(enter, ShowAction::Slide(1));
++        assert!(show.apply(enter, &doc, entered));
++        assert_eq!(show.step_start, 13.0);
++        show.cue_media(&doc, 0, 10.25 - show.step_start);
++        assert!(show.media_cues.is_empty(), "the cue waits while the transition plays");
++
++        assert!(show.finish_transition(cut));
++        assert!(show.trans.is_none(), "the slide is revealed in the cut pass");
++        assert_eq!((show.state.slide, show.state.step, show.state.playing), (1, 0, true));
++        assert_eq!(show.step_start, cut);
++        assert_eq!(show.slide_start, entered);
++        show.cue_media(&doc, 0, cut - show.step_start);
++        assert_eq!(std::mem::take(&mut show.media_cues), [(sound, "play".to_string())], "the due cue fires in the cut pass");
++
++        let tl = ShowState::timeline(&doc, 1);
++        let at = |now: f64| state_for(&tl, id, show.state.step, now - show.step_start, &[], &[]);
++        let starts_at = cut + f64::from(delay_ms) / 1000.0;
++        assert!(!at(starts_at - 0.125).visible, "the authored delay still belongs to this step");
++        let partial = at(starts_at + 0.125);
++        assert!(partial.visible && (0.0..1.0).contains(&partial.opacity), "the entrance is in progress before the original deadline");
++        let done = show.state.step_done(&doc);
++        assert!(show.apply(done, &doc, starts_at + 0.5));
++        assert!(show.media_cues.is_empty(), "reaching the end of the step does not replay the cue");
++        assert!(!show.state.playing);
++    }
++}
 diff --git a/crates/ui-egui/src/show/ui.rs b/crates/ui-egui/src/show/ui.rs
-index df2e8b460504cda16dcf1eec0e504b2f332a845c..468f759b55d71ff130b22bdefb7340ea32dcfd0e 100644
+index df2e8b460504cda16dcf1eec0e504b2f332a845c..f2fe8ad07010bdc92e60d1b839658e0756484185 100644
 --- a/crates/ui-egui/src/show/ui.rs
 +++ b/crates/ui-egui/src/show/ui.rs
 @@ -5,8 +5,8 @@ use super::media::{
@@ -3195,7 +3758,16 @@ index df2e8b460504cda16dcf1eec0e504b2f332a845c..468f759b55d71ff130b22bdefb7340ea
          let srect = fit(avail, doc);
          let painter = ui.painter_at(full);
          painter.rect_filled(full, CornerRadius::ZERO, Color32::BLACK);
-@@ -315,6 +336,7 @@ fn handle_wheel_and_swipe(show: &mut Show, f: &Fr, out: &mut Out) {
+@@ -282,6 +303,8 @@ fn handle_clicks(app: &mut SlideApp, ui: &mut Ui, show: &mut Show, f: &Fr, out:
+             out.keep = false;
+         } else if show.blank.is_some() {
+             show.blank = None;
++        } else if show.finish_transition(now) {
++            // The click only finishes the slide's transition (#2084).
+         } else {
+             // A shape with an action or a triggered animation, or the background.
+             let none = Under::default();
+@@ -315,6 +338,7 @@ fn handle_wheel_and_swipe(show: &mut Show, f: &Fr, out: &mut Out) {
      // A trackpad swipe (and the mouse wheel) turns the page. The pen is drawing, so a flick
      // there stays on the slide. Pinch zoom is not a show gesture.
      if !show.pen
@@ -3203,7 +3775,16 @@ index df2e8b460504cda16dcf1eec0e504b2f332a845c..468f759b55d71ff130b22bdefb7340ea
          && let Some(next) = crate::canvas::page_flick(ctx.input(|i| i.smooth_scroll_delta))
          && now - show.last_swipe > 0.35
      {
-@@ -753,6 +775,12 @@ fn draw_pen_and_hints(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Pain
+@@ -322,7 +346,7 @@ fn handle_wheel_and_swipe(show: &mut Show, f: &Fr, out: &mut Out) {
+         if next {
+             if show.ended {
+                 out.keep = false;
+-            } else {
++            } else if !show.finish_transition(now) {
+                 out.actions.push(show.state.next(doc));
+             }
+         } else {
+@@ -753,6 +777,12 @@ fn draw_pen_and_hints(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Pain
  
  fn draw_bars(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out: &mut Out) {
      let Fr { ctx, doc, now, full, .. } = *f;
@@ -3216,7 +3797,25 @@ index df2e8b460504cda16dcf1eec0e504b2f332a845c..468f759b55d71ff130b22bdefb7340ea
      // Reading view bar / on-screen controls.
      if show.reading {
          let bar = Rect::from_min_max(pos2(full.min.x, full.max.y - 34.0), full.max);
-@@ -823,6 +851,63 @@ fn draw_bars(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out:
+@@ -772,7 +802,7 @@ fn draw_bars(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out:
+         if child.button("Close").clicked() {
+             out.keep = false;
+         }
+-        if child.button("▶").clicked() {
++        if child.button("▶").clicked() && !show.finish_transition(now) {
+             let a = show.state.next(doc);
+             if !show.apply(a, doc, now) {
+                 out.keep = false;
+@@ -792,7 +822,7 @@ fn draw_bars(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out:
+             let a = show.state.prev(doc);
+             show.apply(a, doc, now);
+         }
+-        if b(&mut child, "▶").clicked() {
++        if b(&mut child, "▶").clicked() && !show.finish_transition(now) {
+             let a = show.state.next(doc);
+             if !show.apply(a, doc, now) {
+                 out.keep = false;
+@@ -823,6 +853,63 @@ fn draw_bars(ui: &mut Ui, show: &mut Show, f: &Fr, painter: &egui::Painter, out:
      }
  }
  
@@ -3245,7 +3844,7 @@ index df2e8b460504cda16dcf1eec0e504b2f332a845c..468f759b55d71ff130b22bdefb7340ea
 +            let action = show.state.prev(doc);
 +            show.apply(action, doc, now);
 +        }
-+        if ui.add_sized([width, 48.0], button("Next")).clicked() {
++        if ui.add_sized([width, 48.0], button("Next")).clicked() && !show.finish_transition(now) {
 +            let action = show.state.next(doc);
 +            out.keep &= show.apply(action, doc, now);
 +        }

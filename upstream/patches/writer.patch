@@ -358,6 +358,59 @@ index 8efa0abc165652e5a5b8ad48227597a87ef58dee..550bb2b1b464897cb48f9dfcd3fff80b
  /// and resizes the object around it. The parts themselves (bytes, content type and their own
  /// relationships) are kept in [`crate::Document::passthrough`] under their part names.
  #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+diff --git a/crates/engine/Cargo.toml b/crates/engine/Cargo.toml
+index 1d44c44c78354833d86332cf793ef0dd4f289161..8a9726ae066c0125d2c4338b029748d7589e081c 100644
+--- a/crates/engine/Cargo.toml
++++ b/crates/engine/Cargo.toml
+@@ -29,7 +29,7 @@ wordcraft-docbin = { workspace = true }
+ wordcraft-pdf = { workspace = true }
+ wordcraft-formats = { workspace = true }
+ serde = { workspace = true }
+-serde_json = { workspace = true }
++serde_json = { workspace = true, features = ["unbounded_depth"] }
+ thiserror = { workspace = true }
+ log = { workspace = true }
+ chrono = { workspace = true }
+diff --git a/crates/engine/src/cmd/insert/items.rs b/crates/engine/src/cmd/insert/items.rs
+index 5343437592c9435356cd739b9c0ec08a48b569c8..dd1b3866c69e36a8a335f32e0ff0e78c3a781ebf 100644
+--- a/crates/engine/src/cmd/insert/items.rs
++++ b/crates/engine/src/cmd/insert/items.rs
+@@ -288,6 +288,13 @@ pub fn format_date_parts_in(fmt: &str, lang: Option<&str>, y: i64, m: usize, d:
+             i += 5;
+             continue;
+         }
++        // `A/P` or `a/p` (any case) is the same day-period token as `am/pm`: Word displays the
++        // Windows default, usually AM or PM, not a single letter.
++        if chars.get(i..i + 3).is_some_and(|w| w.iter().collect::<String>().eq_ignore_ascii_case("a/p")) {
++            out.push_str(if hh < 12 { "AM" } else { "PM" });
++            i += 3;
++            continue;
++        }
+         let mut n = 1;
+         while chars.get(i + n) == Some(&c) {
+             n += 1;
+@@ -574,6 +581,21 @@ mod date_time_locale_tests {
+         assert_eq!(format("MMMM", 20), "outubro");
+     }
+ 
++    #[test]
++    fn word_date_picture_accepts_short_day_period_tokens_without_changing_literals() {
++        for (hour, period) in [(0, "AM"), (9, "AM"), (12, "PM"), (23, "PM")] {
++            for token in ["A/P", "a/p", "A/p", "a/P", "AM/PM", "am/pm"] {
++                let picture = format!("HH:mm {token}");
++                assert_eq!(
++                    format_date_parts_in(&picture, Some("pt-BR"), 2026, 10, 20, (hour, 7, 0), 2),
++                    format!("{hour:02}:07 {period}"),
++                    "{picture} at hour {hour}"
++                );
++            }
++        }
++        assert_eq!(format_date_parts("'A/P' A/P", 2026, 10, 20, (12, 0, 0), 2), "A/P PM");
++    }
++
+     /// A pt-BR dynamic field keeps its result after DOCX round-trip and refresh.
+     #[test]
+     fn pt_br_date_time_dialog_inserts_dynamic_field() {
 diff --git a/crates/engine/src/cmd/paste.rs b/crates/engine/src/cmd/paste.rs
 index 507b0b447c872dd635d96d93d31a64607b9d4ccf..b6ebfee462fd580e500c604d83c4236b921bb34a 100644
 --- a/crates/engine/src/cmd/paste.rs
@@ -380,6 +433,72 @@ index 507b0b447c872dd635d96d93d31a64607b9d4ccf..b6ebfee462fd580e500c604d83c4236b
  fn clip_text(s: &Session, v: &Value) -> Option<String> {
      match p::str(v, "text") {
          Some(t) => Some(t.replace("\r\n", "\n")),
+diff --git a/crates/engine/src/io.rs b/crates/engine/src/io.rs
+index d142c9f00894fad854b91d1e1a8569c2f3619da7..8300f9add0432acb3c121442ab3366b9950cca04 100644
+--- a/crates/engine/src/io.rs
++++ b/crates/engine/src/io.rs
+@@ -250,7 +250,7 @@ fn read_bytes(name: &str, bytes: &[u8], password: Option<&str>, page: &wordcraft
+         // Plain text goes through the formats importer: BOMs, unmarked UTF-16, Windows-1252.
+         "txt" | "text" => wordcraft_formats::txt::import_on(bytes, page),
+         "json" => {
+-            let mut d = serde_json::from_slice::<Document>(bytes).map_err(|e| format!("{name}: {e}"))?;
++            let mut d = read_native(bytes).map_err(|e| format!("{name}: {e}"))?;
+             d.normalize_runs();
+             d
+         }
+@@ -263,6 +263,52 @@ fn read_bytes(name: &str, bytes: &[u8], password: Option<&str>, page: &wordcraft
+     Ok((doc, false))
+ }
+ 
++/// Nested JSON containers a native `.json` file may hold. serde_json's own limit (128) is below
++/// what a save can write: Word files open with tables 24 deep (six containers each) and
++/// equations 64 deep, so a save of one went past it and could not be reopened (#10209). This
++/// bound covers that with room to spare and still keeps hostile input from recursing without end.
++pub(crate) const NATIVE_MAX_DEPTH: usize = 512;
++
++/// The deepest nesting of arrays and objects in `bytes`, read without recursion; strings skipped.
++pub(crate) fn json_depth(bytes: &[u8]) -> usize {
++    let (mut depth, mut deepest, mut in_str, mut escaped) = (0_usize, 0, false, false);
++    for &b in bytes {
++        if in_str {
++            match b {
++                _ if escaped => escaped = false,
++                b'\\' => escaped = true,
++                b'"' => in_str = false,
++                _ => {}
++            }
++            continue;
++        }
++        match b {
++            b'"' => in_str = true,
++            b'[' | b'{' => {
++                depth += 1;
++                deepest = deepest.max(depth);
++            }
++            b']' | b'}' => depth = depth.saturating_sub(1),
++            _ => {}
++        }
++    }
++    deepest
++}
++
++/// A native `.json` document, nested at most [`NATIVE_MAX_DEPTH`] deep.
++fn read_native(bytes: &[u8]) -> Result<Document, String> {
++    use serde::Deserialize;
++    if json_depth(bytes) > NATIVE_MAX_DEPTH {
++        return Err(format!("nested more than {NATIVE_MAX_DEPTH} levels deep"));
++    }
++    let mut de = serde_json::Deserializer::from_slice(bytes);
++    // The scan above bounds the depth serde_json would otherwise cap at 128.
++    de.disable_recursion_limit();
++    let doc = Document::deserialize(&mut de).map_err(|e| e.to_string())?;
++    de.end().map_err(|e| e.to_string())?;
++    Ok(doc)
++}
++
+ /// Read a Word package (decrypted with `password` if it is encrypted), bringing in its
+ /// alternative format chunks (`w:altChunk`) as Word does when it opens one: see [`import_chunk`].
+ pub(crate) fn read_docx(bytes: &[u8], password: Option<&str>) -> Result<Document, wordcraft_docx::DocxError> {
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
 index e147089a953b4a966e5007b27cb5fa1e6cf341e2..446531b876c6790070a7c507099ba63648ec2f45 100644
 --- a/crates/engine/src/lib.rs
@@ -403,6 +522,79 @@ index db2719428a48c0f47e5c4e5ee9c502ef2dd41ff1..b68820820df9b2eeaba7c7e69dfe2fd7
      let mut b: Vec<Block> = Vec::new();
      b.push(Block::Para(styled("The Open Studio Handbook", "Title")));
      b.push(Block::Para(styled("How a small community of makers shares space, tools and time", "Subtitle")));
+diff --git a/crates/engine/src/tests.rs b/crates/engine/src/tests.rs
+index 8f65c5c680042c98b749d9aea164864d354829f8..f9ea2503f46e0843799606f7441b899524737c53 100644
+--- a/crates/engine/src/tests.rs
++++ b/crates/engine/src/tests.rs
+@@ -3344,6 +3344,68 @@ fn tables_nest_only_as_deep_as_a_json_save_reads() {
+     assert_eq!(s.sel.focus.path.depth(), MAX_TABLE_DEPTH);
+ }
+ 
++/// #10209: a Word file may nest tables deeper than editing builds them (its reader keeps 24),
++/// and a `.json` save of what it opened reads back whole.
++#[test]
++fn deep_tables_opened_from_a_word_file_reopen_from_a_json_save() {
++    use wordcraft_doc::{Block, CharProps, Document, Paragraph};
++    let mut blk = Block::Para(Paragraph::with_text("innermost", CharProps::default()));
++    for _ in 0..24 {
++        let mut t = wordcraft_doc::table::Table::new(1, 1, 200.0);
++        t.rows[0].cells[0].blocks = vec![Arc::new(blk), Arc::new(Block::Para(Paragraph::new()))];
++        blk = Block::Table(t);
++    }
++    let mut src = Document::new();
++    src.body = vec![Arc::new(blk), Arc::new(Block::Para(Paragraph::new()))];
++    let opened = crate::io::open_bytes("deep.docx", &crate::io::save_bytes("deep.docx", &src).unwrap()).unwrap();
++    // How many tables deep the first cells go, and the text of the paragraph inside the last.
++    let innermost = |d: &Document| {
++        let (mut n, mut b) = (0, d.body.first().cloned());
++        while let Some(t) = b.as_deref().and_then(Block::as_table) {
++            n += 1;
++            b = t.rows[0].cells[0].blocks.first().cloned();
++        }
++        (n, b.as_deref().and_then(Block::as_para).map(|p| p.plain_text()))
++    };
++    let (depth, text) = innermost(&opened);
++    assert!(depth > wordcraft_doc::table::MAX_TABLE_DEPTH, "the Word file opens deeper than editing nests");
++    assert_eq!(text.as_deref(), Some("innermost"));
++    let saved = crate::io::save_bytes("deep.json", &opened).unwrap();
++    let back = crate::io::open_bytes("deep.json", &saved).unwrap();
++    assert_eq!(innermost(&back), (depth, text));
++    assert!(back == opened, "the reopened document is the one saved");
++}
++
++/// #10209: the native reader's raised nesting bound still holds. A document nested right up to it
++/// reads back without exhausting the stack; one level past it, and hostile brackets, are errors.
++#[test]
++fn native_json_nesting_stays_bounded() {
++    use crate::io::{NATIVE_MAX_DEPTH, json_depth};
++    use wordcraft_doc::{Block, Document, Paragraph};
++    let nested = |levels: usize| {
++        let mut blk = Block::Para(Paragraph::new());
++        for _ in 0..levels {
++            let mut t = wordcraft_doc::table::Table::new(1, 1, 200.0);
++            t.rows[0].cells[0].blocks = vec![Arc::new(blk)];
++            blk = Block::Table(t);
++        }
++        let mut d = Document::new();
++        d.body = vec![Arc::new(blk)];
++        crate::io::save_bytes("deep.json", &d).unwrap()
++    };
++    let mut levels = 24;
++    while json_depth(&nested(levels + 1)) <= NATIVE_MAX_DEPTH {
++        levels += 1;
++    }
++    assert!(crate::io::open_bytes("deep.json", &nested(levels)).is_ok(), "{levels} tables read back");
++    assert!(crate::io::open_bytes("deep.json", &nested(levels + 1)).is_err());
++    for junk in ["[".repeat(1_000_000), format!("{{\"body\":{}", "[".repeat(100_000)), "{\"a\":".repeat(100_000)] {
++        assert!(crate::io::open_bytes("junk.json", junk.as_bytes()).is_err());
++    }
++    // Brackets inside strings are text, not nesting.
++    assert_eq!(json_depth(br#"{"a":"[[[{{\"[["}"#), 1);
++}
++
+ /// #3618: a text box story sits two JSON levels below the body, and its deepest cell still reads
+ /// back from a `.json` save with the richest content measured pasted in: a gradient shape, and
+ /// gradient text effects changed with Track Changes on (the change keeps the old effects too).
 diff --git a/crates/fonts/src/fontdb/names.rs b/crates/fonts/src/fontdb/names.rs
 index 3d097d87b97a3fc8d280040cba0b096b632da254..e3a73e32b3d3f0f532a3416dc88e13b03923d502 100644
 --- a/crates/fonts/src/fontdb/names.rs
@@ -1091,6 +1283,94 @@ index 02b02a0a15736ff9fec58c6f1c618b704cf230e3..f56d68a23842b2aba08dd06d32375c5d
          self.dialog.show(ui, stack)
      }
  
+diff --git a/crates/ui-egui/src/keys/canvas.rs b/crates/ui-egui/src/keys/canvas.rs
+index 401d88f8b1e342e40b103a4dcdc6054ee77c1d09..52410b79c72fd7b2b90de4ed8a9b6d6d634f08b3 100644
+--- a/crates/ui-egui/src/keys/canvas.rs
++++ b/crates/ui-egui/src/keys/canvas.rs
+@@ -534,7 +534,7 @@ fn handle_input(app: &mut WordApp, ctx: &egui::Context, pass: &ToolPass, e: &Edi
+             }
+         }
+         EditorInput::Cancel => cancel(app, ctx),
+-        EditorInput::Edit(cmd) => edit_command(app, ctx, *cmd),
++        EditorInput::Edit(cmd) => edit_command(app, ctx, *cmd, pass.pasted.as_deref()),
+         _ => {}
+     }
+ }
+@@ -551,7 +551,7 @@ fn move_input(app: &mut WordApp, mv: NavMove, m: MoveMods) {
+     }
+ }
+ 
+-fn edit_command(app: &mut WordApp, ctx: &egui::Context, cmd: EditCommand) {
++fn edit_command(app: &mut WordApp, ctx: &egui::Context, cmd: EditCommand, pasted: Option<&str>) {
+     match cmd {
+         // The chord runs only what the greyed button would (`command_enabled`): with nothing selected, and for Cut
+         // also where protection or Markdown Source greys the button, it does nothing, silently, rather than put
+@@ -568,7 +568,7 @@ fn edit_command(app: &mut WordApp, ctx: &egui::Context, cmd: EditCommand) {
+                 let _ = app.run("edit.copy", json!({}));
+             }
+         }
+-        EditCommand::Paste => paste(app, ctx),
++        EditCommand::Paste => paste(app, ctx, pasted),
+         EditCommand::SelectAll => {
+             let _ = app.run("select.all", json!({}));
+         }
+@@ -587,7 +587,13 @@ fn edit_command(app: &mut WordApp, ctx: &egui::Context, cmd: EditCommand) {
+ 
+ /// Paste from the clipboard: copied picture files insert as pictures (#45), text, rich text
+ /// (HTML/RTF) and a clipboard picture go through `edit.paste`.
+-fn paste(app: &mut WordApp, ctx: &egui::Context) {
++fn paste(app: &mut WordApp, ctx: &egui::Context, pasted: Option<&str>) {
++    if let Some(text) = pasted.filter(|text| !text.is_empty()) {
++        // The routed event belongs to this canvas. `fill` checks it against the
++        // current clipboard before attaching rich formats or copied-file data.
++        let _ = app.run("edit.paste", json!({crate::system_clipboard::PASTE_EVENT_TEXT: text}));
++        return;
++    }
+     let clip = ClipboardHandle::of(ctx);
+     let text = clip.read_text().ok().flatten();
+     if text.is_none() && !clip.has(&[RGBA8, URI_LIST, HTML, RTF]) {
+@@ -778,7 +784,7 @@ mod tests {
+         assert!(app.session.sel.is_collapsed());
+         let ctx = egui::Context::default();
+         for cmd in [EditCommand::Copy, EditCommand::Cut] {
+-            edit_command(&mut app, &ctx, cmd);
++            edit_command(&mut app, &ctx, cmd, None);
+             assert!(app.status.is_none(), "{cmd:?}: nothing selected, nothing said");
+             assert_eq!(app.session.doc.plain_text(wordcraft_doc::StoryRef::Body), "Kilns fire clay", "{cmd:?}: the text is untouched");
+         }
+diff --git a/crates/ui-egui/src/keys/tests.rs b/crates/ui-egui/src/keys/tests.rs
+index af7779453e30331dbeda4d21b682fc9384a7745e..405da13c7cc0d8d4f1689b6ff92ccda8d5f1c3e5 100644
+--- a/crates/ui-egui/src/keys/tests.rs
++++ b/crates/ui-egui/src/keys/tests.rs
+@@ -149,6 +149,28 @@ fn bold_flavours(word: &str) -> Vec<ClipItem> {
+     vec![ClipItem::Html(format!("<p><b>{word}</b></p>").into()), ClipItem::Text(word.into())]
+ }
+ 
++#[test]
++fn the_paste_event_text_guards_against_a_stale_clipboard() {
++    let mut h = app_harness(copied_bold_app());
++    run(&mut h, "select.text", json!({"text": "target"}));
++    offer(&h, vec![ClipItem::Html("<p><b>stale</b></p>".into()), ClipItem::Text("stale".into())]);
++    batch_frame(&mut h, vec![egui::Event::Paste("dictated".into())]);
++    crate::test_harness::frame(&mut h);
++    assert_eq!(body(h.state()), "source dictated");
++    let state = run(&mut h, "format.state", json!({}));
++    assert_ne!(state.get("bold").and_then(serde_json::Value::as_bool), Some(true), "{state}");
++}
++
++#[test]
++fn a_matching_paste_event_preserves_the_clipboards_rich_formatting() {
++    let mut h = alt_frame_app();
++    offer(&h, bold_flavours("fresh"));
++    batch_frame(&mut h, vec![egui::Event::Paste("fresh".into())]);
++    crate::test_harness::frame(&mut h);
++    assert_eq!(body(h.state()), "fresh");
++    assert!(is_bold(&mut h), "matching rich clipboard text keeps its formatting");
++}
++
+ /// Whether the state of the app's format at the caret says bold.
+ fn is_bold(h: &mut H) -> bool {
+     run(h, "format.state", json!({})).get("bold").and_then(serde_json::Value::as_bool) == Some(true)
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 index 2e302d7247eb8f82ebc0bef85a00ee1057e20aac..01c12a7bfda48510b24fc4ab28a86bf76b5a6ccf 100644
 --- a/crates/ui-egui/src/lib.rs
@@ -1167,6 +1447,107 @@ index 68344fe95c8d9ca8bd9a209d2f7ee21db422c4c3..48090e7622bbef4d3501d1a4787e00bd
              .show(ui, |ui, cx| centre(ui, cx, &mut cell.borrow_mut()))
              .requests
      };
+diff --git a/crates/ui-egui/src/system_clipboard.rs b/crates/ui-egui/src/system_clipboard.rs
+index 296750b4a7aa58edf81a3b66e16dea5158c92991..eb09c9cf3b12c40e5e5d8906f0a1c51e0bb0782a 100644
+--- a/crates/ui-egui/src/system_clipboard.rs
++++ b/crates/ui-egui/src/system_clipboard.rs
+@@ -32,6 +32,9 @@ const MAX_NAMES: usize = 6;
+ /// Longest format name shown.
+ const MAX_NAME_CHARS: usize = 60;
+ 
++/// Internal paste provenance, removed by `fill` before parameters reach the engine.
++pub(crate) const PASTE_EVENT_TEXT: &str = "pasteEventText";
++
+ /// The clipboard of the app's window; `None` before the app has a context.
+ pub(crate) fn handle(app: &WordApp) -> Option<ClipboardHandle> {
+     app.ctx.as_ref().map(ClipboardHandle::of)
+@@ -55,8 +58,27 @@ pub(crate) fn fill(app: &mut WordApp, id: &str, params: &mut Value) -> Option<Re
+     if !is_paste(id) {
+         return None;
+     }
+-    let clip = handle(app)?;
+     let o = params.as_object_mut()?;
++    // The platform may capture text before an external clipboard tool restores its
++    // old contents. Never combine that event with the restored rich formats.
++    // Empty event text is also used for image-only paste, so it is not a text override.
++    let event_text = o.remove(PASTE_EVENT_TEXT).and_then(|v| v.as_str().filter(|t| !t.is_empty()).map(|t| t.replace("\r\n", "\n")));
++    let Some(clip) = handle(app) else {
++        if let Some(text) = event_text
++            && !o.contains_key("text")
++        {
++            o.insert("text".into(), Value::String(text));
++        }
++        return None;
++    };
++    if let Some(text) = event_text {
++        let live_text = clip.read_text().ok().flatten().map(|t| t.replace("\r\n", "\n"));
++        if live_text.as_deref() != Some(text.as_str()) {
++            o.entry("privateClipboard").or_insert(Value::Bool(false));
++            o.entry("text").or_insert(Value::String(text));
++            return None;
++        }
++    }
+     // A caller that captured ownership already (Paste Special's dialog) keeps that value.
+     if !o.contains_key("privateClipboard") {
+         let own = app.clipboard_published && clip.holds_ours();
+@@ -357,6 +379,57 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn paste_event_ignores_stale_rich_formats_after_clipboard_restore() {
++        let html = Flavor::new(HTML, b"<p><b>old restored</b></p>".to_vec());
++        let rtf = Flavor::new(RTF, br"{\rtf1\ansi {\b old restored}}".to_vec());
++        for id in ["edit.paste", "edit.pasteMerge"] {
++            let mut a = app_holding(&[Flavor::text("old restored"), html.clone(), rtf.clone()]);
++            a.run(id, json!({"pasteEventText": "dictated text"})).unwrap();
++            assert_eq!(first_para(&a), "dictated text", "{id}");
++            assert!(!bold_at(&a, 0), "{id}");
++        }
++        let mut a = app_holding(&[]);
++        a.run("document.setText", json!({"text": "own copy"})).unwrap();
++        a.run("select.all", json!({})).unwrap();
++        a.run("edit.copy", json!({})).unwrap();
++        assert!(a.clipboard_published);
++        a.run("caret.docEnd", json!({})).unwrap();
++        a.run("edit.paste", json!({"pasteEventText": "dictated text"})).unwrap();
++        assert_eq!(first_para(&a), "own copydictated text");
++    }
++
++    #[test]
++    fn matching_paste_event_keeps_rich_formats_and_normalizes_line_endings() {
++        for id in ["edit.paste", "edit.pasteMerge"] {
++            let mut a = app_holding(&[Flavor::text("plain strong\r\n"), Flavor::new(HTML, b"<p>plain <b>strong</b></p>".to_vec())]);
++            a.run(id, json!({"pasteEventText": "plain strong\n"})).unwrap();
++            assert_eq!(first_para(&a), "plain strong", "{id}");
++            assert!(bold_at(&a, 7), "{id}: matching rich text retains its emphasis");
++            assert!(!bold_at(&a, 0));
++        }
++    }
++
++    #[test]
++    fn empty_paste_event_does_not_suppress_an_image_only_clipboard() {
++        let mut a = app_holding(&[rgba8(4, 4, 200)]);
++        let result = a.run("edit.pasteSpecial", json!({"as": "picture", "pasteEventText": ""})).unwrap();
++        assert_eq!(result["pastedAs"], "picture");
++        assert_eq!(a.session.doc.media.len(), 1);
++    }
++
++    #[test]
++    fn paste_event_without_a_clipboard_keeps_text_and_removes_internal_provenance() {
++        let mut a = app_holding(&[]);
++        a.ctx = None;
++        let mut params = json!({"pasteEventText": "first\r\nsecond"});
++        assert!(fill(&mut a, "edit.paste", &mut params).is_none());
++        assert_eq!(params, json!({"text": "first\nsecond"}));
++        let mut explicit = json!({"pasteEventText": "event", "text": "caller"});
++        assert!(fill(&mut a, "edit.paste", &mut explicit).is_none());
++        assert_eq!(explicit, json!({"text": "caller"}));
++    }
++
+     /// Paste Special lists a picture on the system clipboard and pastes it.
+     #[test]
+     fn paste_special_offers_the_clipboard_picture() {
 diff --git a/crates/ui-egui/src/tests.rs b/crates/ui-egui/src/tests.rs
 index d3c637570c4707e60e823d1090502b65027df94c..2e305e2e6635691eb479eb86ed837da90215b1c1 100644
 --- a/crates/ui-egui/src/tests.rs

@@ -1,0 +1,99 @@
+{
+  "removed": "completed targeted-test executables only",
+  "files": [
+    {
+      "file": "craft_audio-21a303e3a9ce1f1e",
+      "bytes": 3489024
+    },
+    {
+      "file": "craft_pdf-5aa7227f70b3f5f7",
+      "bytes": 21487056
+    },
+    {
+      "file": "deckcraft_engine-519decdacecafdb0",
+      "bytes": 87582144
+    },
+    {
+      "file": "deckcraft_ui_egui-a00fdbe48fef815c",
+      "bytes": 175520416
+    },
+    {
+      "file": "gridcraft_engine-22cafd13ae7df5bf",
+      "bytes": 85098784
+    },
+    {
+      "file": "gridcraft_ui_egui-4b34336314cc204b",
+      "bytes": 171775024
+    },
+    {
+      "file": "it-15daafc6f2d2ae72",
+      "bytes": 103068992
+    },
+    {
+      "file": "it-2aac6f8c1c3af553",
+      "bytes": 527832080
+    },
+    {
+      "file": "it-5b3da3bf6a5c18be",
+      "bytes": 176680288
+    },
+    {
+      "file": "it-ae41aefddaa5f8c7",
+      "bytes": 145285104
+    },
+    {
+      "file": "lightcraft_ui_egui-bd71addaa6887aba",
+      "bytes": 270855424
+    },
+    {
+      "file": "pdfcraft_ui_egui-a14bff34c5a2f2fd",
+      "bytes": 504114384
+    },
+    {
+      "file": "wordcraft_engine-4f0cd2de1c6d189b",
+      "bytes": 184022672
+    },
+    {
+      "file": "wordcraft_ui_egui-38ffd5ba71c4b52e",
+      "bytes": 466623344
+    }
+  ],
+  "logicalBytesRemoved": 2923434736,
+  "freeBytesBefore": 24142041088,
+  "freeBytesAfter": 27082428416,
+  "preserved": [
+    "shared dependency libraries and metadata",
+    "source and test logs",
+    "installed app",
+    "user files"
+  ],
+  "measurementLimit": "Available space can also change due to unrelated processes.",
+  "afterInstallation": {
+    "removed": [
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/polymath",
+        "logicalBytes": 1109238880
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug/deps/polymath-7177a4fe16b2870e",
+        "logicalBytes": 1109238880
+      },
+      {
+        "path": "/Applications/.Polymath-before-1.0.2.app",
+        "logicalBytes": 1832420100
+      }
+    ],
+    "logicalBytesRemoved": 4050897860,
+    "freeBytesBefore": 22790418432,
+    "freeBytesAfter": 25024458752,
+    "preserved": [
+      "installed signed1.0.2 app",
+      "shared dependency libraries and metadata",
+      "current DMG/APK",
+      "voice models and profiles",
+      "user documents and preferences",
+      "validation evidence"
+    ],
+    "measurementLimit": "APFS clones share storage; logical removal is not equal to recovered disk space. Available space also changes due to other processes."
+  }
+}

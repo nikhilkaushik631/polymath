@@ -1,0 +1,83 @@
+{
+  "reviewed_fetch": "2026-12-14",
+  "inventory_started": "2026-12-16",
+  "repositories": [
+    {
+      "path": "reader",
+      "base": "c34c6c5a0bd86d466f9f814c14b4cfdaa55cd7e2",
+      "target": "52ba155a1f29d9b241c1edd4cbdd86ec287a7c6e",
+      "url": "https://github.com/storytold/pdfcraft.git",
+      "role": "engine"
+    },
+    {
+      "path": "writer",
+      "base": "72ca96a27c795d6289775f6c12954c2cdbd62908",
+      "target": "6098dbd252fc007f304f9e645cdd38c92eb6434e",
+      "url": "https://github.com/storytold/wordcraft.git",
+      "role": "engine"
+    },
+    {
+      "path": "sheets",
+      "base": "97f2754c1ddf4caddff865015563d7f342b34c52",
+      "target": "0a7149122223aeceef92076189c9a6ab55c7f03b",
+      "url": "https://github.com/storytold/gridcraft.git",
+      "role": "engine"
+    },
+    {
+      "path": "slides",
+      "base": "62b8306b698c32e449de443e35c8223c6b579365",
+      "target": "d989c4616d13f48e693c22ba17d4c3a63fc51cd2",
+      "url": "https://github.com/storytold/deckcraft.git",
+      "role": "engine"
+    },
+    {
+      "path": "lightcraft",
+      "base": "5973d956dfbb44ed96b83e53edcc04733f3f1ceb",
+      "target": "8727e7f383e1c7ee51debc44be0cdf31654852b8",
+      "url": "https://github.com/storytold/lightcraft.git",
+      "role": "engine"
+    },
+    {
+      "path": "motion",
+      "base": "2697021c2ee567508a76f10f704ee329706060d3",
+      "target": "2697021c2ee567508a76f10f704ee329706060d3",
+      "url": "https://github.com/storytold/spark.git",
+      "role": "engine"
+    },
+    {
+      "path": "voicebox",
+      "base": "a24f8ad99e024c6668bd74a536d5f5a97ed301a0",
+      "target": "052924ef494a5d22ac94c4a8c8b8a317c84ec7c6",
+      "url": "https://github.com/jamiepine/voicebox.git",
+      "role": "engine"
+    },
+    {
+      "path": "speech-engine",
+      "base": "79b11911d9d38c4be2fc7dc8b4efeff3324c090f",
+      "target": "c331e9ca30b539cb5104150cabd654b6d6cd011c",
+      "url": "https://github.com/ggml-org/whisper.cpp.git",
+      "role": "engine"
+    },
+    {
+      "path": "framework/craft-libs",
+      "base": "0b8bbaf4c842da2d47de7b3fddd7170ba6115541",
+      "target": "8bbef65a9dd2114669cfa029c0c9354c21dc3152",
+      "url": "https://github.com/storytold/craft-libs.git",
+      "role": "shared-framework"
+    },
+    {
+      "path": "framework/egui",
+      "base": "b9770908e0f304896f9658d239a7b29cf8af1564",
+      "target": "2bb73d8a200c75634e547460124e6ed1b280547f",
+      "url": "https://github.com/storytold/egui.git",
+      "role": "shared-framework"
+    },
+    {
+      "path": "framework/craft-i18n",
+      "base": "61df539ee3ceb687eb88055e10bf6e8fb9c38e87",
+      "target": "77115ea683cd5139d01c4596d59420fe5ee24745",
+      "url": "https://github.com/storytold/craft-i18n.git",
+      "role": "shared-framework"
+    }
+  ]
+}
