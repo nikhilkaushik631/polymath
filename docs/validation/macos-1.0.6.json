@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "status": "installed-and-dmg-verified",
+  "version": "1.0.6",
+  "build": 86,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-18",
+  "source": {
+    "path": "upstream/reader-playback-1.0.6/manifest.json",
+    "sha256": "98a670011e584dde82c6278ca5721ba87e325092f887903e634bbc5cd23b3b6b"
+  },
+  "installedExecutableSha256": "c8e3fd4e1057de5b47413482ca5575a7cb63798b6d06ff9301ba89dcba6cf8be",
+  "installerSha256": "dc100230bbd5ab175b42c0821099fce9e98710e6a3b3663bd33d5113558fc3c9",
+  "bundleInventorySha256": "4ca92d0287f40c52c95b8145ac5579e03e1d2c1f859ae1a91d94638d3b3b2177",
+  "checks": {
+    "optimizedRelease": "passed",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "pdfNarration": {
+      "syntheticBookPages": 579,
+      "startPage": 9,
+      "nextSpokenPage": 10,
+      "visibleAmberHighlightVerifiedDuringAudio": true,
+      "stopRemovedTemporarySpeechFiles": true,
+      "subsequentPagesObserved": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "pdfPassageGeometry": {
+      "books": 2,
+      "sampledPagesPerBook": [
+        9,
+        10
+      ],
+      "passagesMapped": 12,
+      "glyphs": 568,
+      "highlightRectangles": 21
+    },
+    "pdfFollowRegression": [
+      "a fully visible phrase keeps its position",
+      "a wrapped phrase extending past the footer scrolls once",
+      "offscreen text follows when its glyphs arrive",
+      "Stop clears pending and displayed markers"
+    ],
+    "pdfFooter": {
+      "pageFieldHeightPt": 24,
+      "zoomFieldHeightPt": 24,
+      "verticalDifferencePt": 0
+    },
+    "voicePanel": "Original symmetric waveform, output metering, Reduce Motion and Stop tested",
+    "pronunciation": "Two speech-only hints for recognized Dune titles. Film likeness needs a listening check.",
+    "installedReader": {
+      "normalLaunch": true,
+      "oneMainProcess": true,
+      "heldSelectionDrag": {
+        "pageMovementPt": 219,
+        "selectionVisibleOnPages": [
+          1,
+          2
+        ],
+        "stationaryAfterRelease": true
+      },
+      "normalClickKeptCurrentPage": true,
+      "fullscreenClickKeptCurrentPage": true,
+      "escapeRestoredPreviousFullscreenState": true
+    }
+  },
+  "limits": [
+    "PDF highlight timing is at phrase granularity.",
+    "EPUB narration begins at the first visible paragraph of the current chapter.",
+    "This delivery covers macOS."
+  ]
+}

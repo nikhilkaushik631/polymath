@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "bundle": "upstream/settings-reader-delivery-1.0.5",
-  "manifest_sha256": "4ce9790b3fb48acaedcfd6080fdbdbcf1e3c0e3b181a95928424269ce3f74a55"
+  "bundle": "upstream/reader-playback-1.0.6",
+  "manifest_sha256": "98a670011e584dde82c6278ca5721ba87e325092f887903e634bbc5cd23b3b6b"
 }
