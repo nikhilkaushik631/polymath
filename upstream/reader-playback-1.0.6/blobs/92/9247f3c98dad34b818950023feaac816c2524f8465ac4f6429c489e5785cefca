@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <title>Iris Reader</title>
+  <rect width="512" height="512" rx="112" fill="#181818"/>
+  <path d="M256 106C220 141 214 176 256 213C298 176 292 141 256 106Z" fill="#BDBDBD"/>
+  <path d="M112 170C164 164 211 183 242 219V365C207 335 160 320 112 328V170Z" fill="#BDBDBD"/>
+  <path d="M400 170C348 164 301 183 270 219V365C305 335 352 320 400 328V170Z" fill="#FFFFFF"/>
+  <path d="M124 354C172 348 211 364 242 387H270C301 364 340 348 388 354" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+</svg>

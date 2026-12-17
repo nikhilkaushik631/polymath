@@ -1,0 +1,10 @@
+# Reviewed build backends for the frozen source distributions and Git packages.
+# Kept separate from the runtime environment; pip 26 constrains isolated builds.
+setuptools==80.10.2
+wheel==0.45.1
+uv-build==0.9.30
+Cython==3.1.2
+cmake==3.31.6
+setuptools-scm==9.2.0
+packaging==26.4
+numpy==1.26.4
