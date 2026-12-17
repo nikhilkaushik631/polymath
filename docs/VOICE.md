@@ -34,11 +34,12 @@ Markdown files in Reader have a visible **Read aloud** button for the whole form
 
 ### Fast local reading voice
 
-Polymath 0.8.4 shows **Raphael (Pocket Fast)** in the Reading voice selector when
-its private reference embedding is installed. The former “Samantha (Pocket Fast)”
+The installed Mac app 1.0.4/build84 uses the approved **Texture-tuned A** checkpoint under the
+existing **Raphael (Pocket Fast)** Reading voice selection, at **0.85× pace**.
+The selector requires its local model, tokenizer, configuration and private
+reference embedding. The former “Samantha (Pocket Fast)”
 selection migrates automatically. The built-in macOS Samantha voice is unchanged.
-This is a display-name change only; the engine, audio and existing embedding path
-are unchanged. Reader PDF narration, Markdown,
+Reader PDF narration, Markdown,
 selected text and the global read-aloud shortcut all use that same saved choice.
 This optional voice uses the small native Pocket engine instead of Voicebox's
 LuxTTS/Qwen path. It streams into AVAudioEngine at a pitch-preserving 0.85× pace
@@ -48,14 +49,21 @@ waveform. The other saved voices remain available for comparison.
 
 The signed helper starts a loopback engine only for an active reading request.
 Stop, completion and app exit stop playback and reap that engine; closing only
-the main window preserves the enabled global read-aloud service. Model weights
-remain in the user's Hugging Face cache, and the permitted cached reference lives
-at `~/Library/Application Support/Polymath/PocketTTS/samantha.safetensors`.
+the main window preserves the enabled global read-aloud service. The approved
+checkpoint, tokenizer and `texture-a.yaml` live in
+`~/Library/Application Support/Polymath/PocketTTS/`, alongside the existing
+`samantha.safetensors` reference. The configuration uses local paths only.
 Neither private reference material nor gated model weights are shipped in the DMG.
 
-This first fast clone prioritizes responsiveness; its likeness is not yet equal
-to the trained Qwen voice. Cold startup is measured separately from warm playback.
-See [Fast voice development](FAST_VOICE.md) for quality limits and test evidence.
+This is the existing decoder-300/step-0300 model used for Texture-tuned A in the
+November 9 and December 15 comparisons, with no new training. Its model SHA-256
+is `bf04781d1efeb88a7769345a221be489f9af893fcc291e23ef7b4a1e62314ffe`.
+The signed packaged helper passed playback completion, Stop, owner exit and
+cancellation during startup at 0.85×. Its first playback-state signal took 0.55 s
+in this short run; subsequent cases took 0.17–0.19 s. These are not cold-start
+benchmarks or subjective likeness measurements. The optimized Mac app and DMG
+passed release acceptance. See [delivery evidence](validation/macos-1.0.4.json)
+and [Fast voice development](FAST_VOICE.md) for historical measurements.
 
 ### Existing saved voices
 

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.4",
+  "build": 84,
+  "date": "2026-12-17",
+  "platform": "macOS arm64 egui",
+  "status": "installed-and-dmg-verified",
+  "changes": [
+    "Embedded PDF shells keep split panes inside their allocated rectangles.",
+    "Secondary footer commands target the secondary document; footer height remains usable and narrow panes scroll controls.",
+    "Shared active file tabs use a neutral surface and subtle rounded border, with no blue underline.",
+    "Raphael (Pocket Fast) loads local Texture-tuned A decoder-300/step-0300 with pitch-preserving 0.85x playback."
+  ],
+  "source": {
+    "path": "upstream/reader-split-1.0.4/manifest.json",
+    "sha256": "5de876a4ec78f9e934ee032594850f3f10e6ba2bb5c4406d8c6aee09ca1eb95c"
+  },
+  "activeSource": {
+    "path": "upstream/active.json",
+    "sha256": "0d6371d188c3648a405f72be98594a598893746fc2796c4ea7d421fe4e86d512"
+  },
+  "releaseReceipt": {
+    "path": "artifacts/full-upstream/_review/reader-split-release-2.receipt.json",
+    "sha256": "2affc774aa43218a53098aec367434709eb63a2b6354b15df6602fb328442cff"
+  },
+  "mountedDmgVerification": {
+    "path": "artifacts/full-upstream/_review/delivery-split-verify-1/receipt.json",
+    "sha256": "2285b0a686e3fc46f753e0bfecf051f39a0feac817a064e9fcb48f48d68f7871"
+  },
+  "installation": {
+    "path": "artifacts/full-upstream/_review/delivery-split-install-1/receipt.json",
+    "sha256": "fa3e2222cbd77f86ab7864640af489b81813e56a9a012504f29dbff610b44470"
+  },
+  "signedBinarySha256": "4b4b3d5d54860dba4e0ff37de1e4c9bdde0a4fb3f8b48792c15f2660faac3c4b",
+  "dmgSha256": "cd306b92a5936594fbe99f0afd0d41912efd17ba60c3465baca4b04ccf9d556c",
+  "focusedRegression": {
+    "name": "tests::reader_split_keeps_pdf_canvases_separate_and_scrolls_independently",
+    "status": "passed",
+    "passed": 1,
+    "failed": 0,
+    "filtered": 853,
+    "profile": "Root test crate opt-level=0, thin LTO and one codegen worker; reused optimized dependencies. Separate optimized native release gate also passed.",
+    "receipt": {
+      "path": "artifacts/full-upstream/_review/root-probe-4/receipt.json",
+      "sha256": "b31933d5d7e7ba99c7b0fa1b7b4a9c307cc15af4b4fd91165594d0b62bfcd001"
+    }
+  },
+  "nativeSplit": {
+    "status": "passed",
+    "lightAndDarkReviewed": true,
+    "closeReopenPassed": true,
+    "documentBytesUnchanged": true,
+    "shortTwoPdfCpuPercent": 58.35,
+    "limits": "Six-second sample after five-second settling with two large local PDFs; 58.35% is not a low-CPU or endurance guarantee. Private PDFs and screenshots are not published.",
+    "localReceipt": {
+      "path": "artifacts/full-upstream/_review/reader-split-dune-afrv692u/report.json",
+      "sha256": "91ef99b27c5477569d8c25be9ed4614df8392c816dfe9eee38cf698074f27e5c"
+    }
+  },
+  "voice": {
+    "status": "passed",
+    "rate": 0.85,
+    "model": "Texture-tuned A / decoder-300 step-0300",
+    "modelSha256": "bf04781d1efeb88a7769345a221be489f9af893fcc291e23ef7b4a1e62314ffe",
+    "helperSha256": "5e90732604abd00a5e18d043f0e64e98f4b42a63260fec5af119d095af616f55",
+    "tests": [
+      {
+        "action": "finish",
+        "helper_to_playback_state_seconds": 0.5499,
+        "finish_or_stop_seconds": 3.5883,
+        "runtime_reaped": true
+      },
+      {
+        "action": "stop",
+        "helper_to_playback_state_seconds": 0.1879,
+        "finish_or_stop_seconds": 0.0342,
+        "runtime_reaped": true
+      },
+      {
+        "action": "owner_exit",
+        "helper_to_playback_state_seconds": 0.1663,
+        "finish_or_stop_seconds": 0.131,
+        "runtime_reaped": true
+      },
+      {
+        "action": "stop_during_startup",
+        "runtime_reaped": true
+      }
+    ],
+    "limits": [
+      "Playback-state timings are short local samples, not a cold-start benchmark or subjective voice-likeness assessment.",
+      "Model and private reference remain local; APK unchanged."
+    ]
+  },
+  "normalLaunch": {
+    "status": "passed",
+    "version": "1.0.4",
+    "build": 84,
+    "binarySha256": "4b4b3d5d54860dba4e0ff37de1e4c9bdde0a4fb3f8b48792c15f2660faac3c4b",
+    "scope": "Normal launch with synthetic isolated preferences/data, no --control, short idle sample; not a security proof or performance benchmark.",
+    "pid": 31549,
+    "idleCpuPercent": 2.99,
+    "mainProcesses": 1,
+    "ownedProcessCount": 2,
+    "normalLaunchTcpListeners": 0,
+    "nativeState": {
+      "regularAppIdentities": 1,
+      "ownedWindowCount": 1,
+      "policy": 0
+    },
+    "ownedSurvivors": []
+  },
+  "securityAudit": {
+    "status": "incomplete",
+    "unverifiedLeads": 18,
+    "note": "Functional release tests do not complete the separate security audit; no clean-audit claim."
+  },
+  "limits": [
+    "Android, Windows and GPUI packages were not rebuilt.",
+    "No subjective listening/likeness claim or cold-start voice benchmark.",
+    "Previous 815 host tests and 196 engine executions belong to 1.0.3; only the focused regression and release/native gates above were rerun here.",
+    "Existing pinned upstream simd_helpers full-license-text omission remains recorded."
+  ],
+  "cleanup": {
+    "path": "docs/testing/reader-split-cleanup.json",
+    "sha256": "e08d6f92784f556ddaf207f0074df9fc44d1b05bf85829d8d7ec5bb5fe6bd6f4"
+  },
+  "activationVerified": "Complete active source workspace verified offline after activation; no duplicate materialization."
+}

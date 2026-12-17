@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "logicalBytesRemoved": 6034781188,
+  "freeBytesBefore": 18023534592,
+  "freeBytesAfter": 22120763392,
+  "receipt": "artifacts/full-upstream/_review/reader-split-cleanup.json",
+  "scope": "Removed only owned temporary test binaries/objects, superseded 1.0.3 rollback app/DMG and accepted candidate copies. APFS clone accounting means logical bytes differ from recovered physical bytes. Shared dependency cache, models, sources and receipts preserved."
+}

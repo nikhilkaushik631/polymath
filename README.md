@@ -4,7 +4,7 @@ One local desktop application for PDFs, source files, documents, spreadsheets, p
 
 **December upstream integration:** the complete frozen engine/framework sources are integrated in the Mac egui release, with explicit exclusions and representative runtime/UI verification. See the [integration ledger](docs/upstream-december/README.md), [feature guide](docs/upstream-december/FULL_TARGET_FEATURES.md) and [source build workflow](packaging/active-upstream.md). The requested full security audit remains incomplete after an automatic safeguard rejection.
 
-The installed Mac app and DMG are **1.0.3 (build 83)**, updated on **17 December 2026**, using the optimized release profile. The existing compact header, centered media controls, autoplay, background Office previews and selected Utilities remain. Slideshow Escape and End Show restore the editor; closing/reopening retains one Dock identity. Clipboard History retains **Command+D**. [Delivery and validation receipt](docs/validation/macos-1.0.3.json).
+The installed Mac app and DMG are **1.0.4 (build 84)**, updated on **17 December 2026**, using the optimized release profile. PDF split view now keeps independent panes and usable footer controls. Active tabs use a neutral border. Raphael (Pocket Fast) uses Texture-tuned A at 0.85× on this Mac. The existing compact header, centered media controls, autoplay, background Office previews and selected Utilities remain. Slideshow Escape and End Show restore the editor; closing/reopening retains one Dock identity. Clipboard History retains **Command+D**. [Delivery and validation receipt](docs/validation/macos-1.0.4.json).
 
 ## Selected tool scope
 
@@ -51,7 +51,7 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app and delivered DMG are **1.0.3 (build 83)**, optimized and bundled with offline LaTeX compilation. Functional release acceptance passed; the full security audit remains incomplete. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app and delivered DMG are **1.0.4 (build 84)**, optimized and bundled with offline LaTeX compilation. Functional release acceptance passed; the full security audit remains incomplete. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
 offers narration only when the current document or selection has readable text.

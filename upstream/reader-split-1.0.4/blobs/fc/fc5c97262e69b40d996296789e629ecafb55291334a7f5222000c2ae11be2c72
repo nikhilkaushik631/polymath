@@ -1,0 +1,142 @@
+"""Verify the reviewed gitless Voicebox source without importing its runtime."""
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+
+TARGET = '052924ef494a5d22ac94c4a8c8b8a317c84ec7c6'
+REVIEWED_MANIFEST_SHA256 = 'a3b7e97f876c6eb1021e0b10a83ed6df3b8846a5dde35886d5b2211ca94a99d8'
+# Outputs of this recipe are not source inputs. No arbitrary source directories
+# are omitted: an unexpected Python file outside these outputs fails verification.
+OUTPUT_DIRECTORIES = {('backend', 'venv'), ('backend', 'build'), ('backend', 'dist')}
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def verify_source(source, manifest):
+    source, manifest = Path(source).resolve(), Path(manifest).resolve()
+    if digest(manifest) != REVIEWED_MANIFEST_SHA256:
+        raise ValueError('Source manifest is not the exact reviewed packaging input.')
+    data = json.loads(manifest.read_text())
+    if data['target'] != TARGET or data['repository'] != 'voicebox':
+        raise ValueError('Source manifest has the wrong frozen target.')
+    expected = {entry['path']: entry for entry in data['files']}
+    if len(expected) != len(data['files']):
+        raise ValueError('Duplicate source manifest paths.')
+    for relative, entry in expected.items():
+        parts = PurePosixPath(relative).parts
+        if not parts or relative.startswith('/') or '..' in parts:
+            raise ValueError('Unsafe source manifest path.')
+        path = source.joinpath(*parts)
+        if path.is_symlink():
+            mode, content = '120000', os.fsencode(os.readlink(path))
+            if not path.resolve().is_relative_to(source):
+                raise ValueError(f'Source symlink leaves the verified tree: {relative}')
+        elif path.is_file():
+            mode = '100755' if path.stat().st_mode & 0o111 else '100644'
+            content = path.read_bytes()
+        else:
+            raise ValueError(f'Missing reviewed source: {relative}')
+        if mode != entry['mode'] or hashlib.sha256(content).hexdigest() != entry['sha256']:
+            raise ValueError(f'Source differs from reviewed target and adapters: {relative}')
+    found = set()
+    for directory, directories, files in os.walk(source, followlinks=False):
+        parent = Path(directory).relative_to(source)
+        for name in list(directories):
+            relative = (*parent.parts, name)
+            path = Path(directory) / name
+            if path.is_symlink():
+                found.add(path.relative_to(source).as_posix())
+                directories.remove(name)
+            elif name in {'.git', '__pycache__', '.pytest_cache'} or relative in OUTPUT_DIRECTORIES:
+                directories.remove(name)
+        found.update((parent / name).as_posix() for name in files)
+    if found != set(expected):
+        raise ValueError('Unexpected source files: ' + ', '.join(sorted(found - set(expected))) +
+                         '; missing files: ' + ', '.join(sorted(set(expected) - found)))
+    return {'mode': 'reviewed-source-manifest', 'source_commit': TARGET,
+            'source_manifest': str(manifest), 'source_manifest_sha256': digest(manifest),
+            'source_file_count': len(expected), 'runtime_verified': False}
+
+
+def verify_freeze(lock, source, profile):
+    """Reject unpinned lines and target-incompatible direct runtime dependencies."""
+    try:
+        from packaging.requirements import Requirement
+        from packaging.markers import default_environment
+    except ImportError:
+        from pip._vendor.packaging.requirements import Requirement
+        from pip._vendor.packaging.markers import default_environment
+    full = Path(lock).read_text()
+    filtered, omitted = profile['install_profile'](full)
+    frozen = {}
+    for line in filtered.splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        requirement = Requirement(line)
+        name = re.sub(r'[-_.]+', '-', requirement.name).lower()
+        if name in frozen:
+            raise ValueError(f'Duplicate dependency freeze entry: {name}')
+        if requirement.marker:
+            raise ValueError(f'Freeze must contain evaluated requirements, not markers: {name}')
+        if requirement.url:
+            if not re.search(r'@(?:[a-f0-9]{40})(?:#|$)', requirement.url):
+                raise ValueError(f'Direct dependency must identify an immutable Git commit: {name}')
+        elif len(list(requirement.specifier)) != 1 or not re.fullmatch(r'==[^*<>=!,]+', str(requirement.specifier)):
+            raise ValueError(f'Dependency is not exactly frozen: {name}')
+        frozen[name] = requirement
+    environment = default_environment()
+    environment.update(python_version='3.12', python_full_version='3.12.12', sys_platform='darwin', platform_machine='arm64')
+    problems = []
+    if 'pip' not in frozen or str(frozen['pip'].specifier) != '==26.0':
+        problems.append('pip: target build recipe requires reviewed pip==26.0 for isolated-build constraints')
+    for file in ('requirements.txt', 'requirements-mlx.txt', 'requirements-nodeps.txt'):
+        for line in (Path(source) / 'backend' / file).read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith(('#', '--')):
+                continue
+            required = Requirement(line)
+            name = re.sub(r'[-_.]+', '-', required.name).lower()
+            if name in profile['OMITTED_DISTRIBUTIONS'] or (required.marker and not required.marker.evaluate(environment)):
+                continue
+            if name not in frozen:
+                problems.append(f'{name}: missing ({file})')
+            elif required.specifier and not frozen[name].url:
+                version = str(frozen[name].specifier).removeprefix('==')
+                if not required.specifier.contains(version):
+                    problems.append(f'{name}: frozen {version} does not satisfy {required.specifier}')
+    if problems:
+        raise ValueError('Dependency freeze is not ready for target: ' + '; '.join(problems))
+    return filtered, omitted
+
+
+def verify_freeze_review(lock, source, profile_file, commit, manifest_sha256, build_constraints=None):
+    """A lock is reviewed separately from source; never bless an old lock implicitly."""
+    receipt_path = Path(str(lock) + '.review.json')
+    if not receipt_path.is_file():
+        raise ValueError(f'Reviewed target dependency receipt required: {receipt_path}')
+    receipt = json.loads(receipt_path.read_text())
+    expected = {
+        'source_commit': commit, 'source_manifest_sha256': manifest_sha256,
+        'dependency_freeze_sha256': digest(lock), 'packaging_profile_sha256': digest(profile_file),
+        'requirements_sha256': {name: digest(Path(source) / 'backend' / name)
+                                for name in ('requirements.txt', 'requirements-mlx.txt', 'requirements-nodeps.txt')},
+        'status': 'reviewed-for-build-not-runtime-validated',
+    }
+    if build_constraints is not None:
+        expected['build_constraints_sha256'] = digest(build_constraints)
+    if any(receipt.get(key) != value for key, value in expected.items()):
+        raise ValueError('Dependency review receipt does not match this target, profile and freeze.')
+    for field in ('metadata_inventory', 'transitive_audit'):
+        relative = receipt.get(field)
+        if not isinstance(relative, str) or not relative or Path(relative).is_absolute() or '..' in Path(relative).parts:
+            raise ValueError(f'Dependency review requires portable relative {field} evidence.')
+        evidence = receipt_path.parent / relative
+        if not evidence.resolve().is_relative_to(receipt_path.parent.resolve()):
+            raise ValueError('Dependency evidence leaves the reviewed lock directory.')
+        if not evidence.is_file() or digest(evidence) != receipt.get(field + '_sha256'):
+            raise ValueError(f'Dependency review evidence is missing or changed: {field}')
+    return {'path': str(receipt_path), 'sha256': digest(receipt_path)}

@@ -1,5 +1,23 @@
 # Version and build numbers
 
+## Reader split and Raphael pace — 1.0.4/build 84, 2026-12-17
+
+PDF split view now keeps both documents inside separate reading panes. Each pane
+scrolls independently; the secondary navigation controls act on its own document.
+Footer controls retain their height and scroll horizontally in narrow panes.
+Active file tabs use a subtle neutral border instead of the blue underline.
+
+**Raphael (Pocket Fast)** now uses the existing approved **Texture-tuned A** model
+at **0.85×**, with pitch preserved. Model files and the private reference remain
+local in Application Support; they are not embedded in the DMG.
+
+The focused split regression, complete optimized release gate, both-theme native
+split/close/reopen checks, packaged voice playback/cancellation checks, mounted
+DMG comparison and normal installed launch passed. Original PDF bytes were
+unchanged. The voice timings are short playback-state samples, not a subjective
+likeness assessment. Android, Windows and GPUI are unchanged. The separate
+security audit remains incomplete. [Evidence and limits](validation/macos-1.0.4.json).
+
 ## Full December source migration — 1.0.3/build 83, 2026-12-17
 
 The Mac app and DMG now use the optimized release build of the complete frozen

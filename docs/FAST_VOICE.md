@@ -1,5 +1,13 @@
 # Fast read-aloud development
 
+December 17 installed Mac 1.0.4 update: the existing Raphael selection now loads the approved
+Texture-tuned A decoder checkpoint through a local `texture-a.yaml`, at 0.85×
+playback. Model, tokenizer and reference remain in Application Support and are
+not bundled. The following November results describe the earlier model; they
+do not establish latency for this update. The signed packaged helper passed
+playback and cancellation checks at 0.85×; see [current validation](validation/macos-1.0.4.json). See
+[Voice](VOICE.md#fast-local-reading-voice) for the current source configuration.
+
 The optional Pocket profile is named **Raphael (Pocket Fast)** in 0.8.4.
 Saved selections of its previous name migrate automatically. This rename does
 not change audio, model weights or the built-in macOS Samantha voice. Historical
