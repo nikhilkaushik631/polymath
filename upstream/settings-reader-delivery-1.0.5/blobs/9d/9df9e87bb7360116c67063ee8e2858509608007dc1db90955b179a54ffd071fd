@@ -1,0 +1,560 @@
+{
+  "status": "candidate-runtime-api-and-installed-model-tests-passed-not-promoted",
+  "source_commit": "052924ef494a5d22ac94c4a8c8b8a317c84ec7c6",
+  "source_version": "0.7.1",
+  "source_manifest_sha256": "a3b7e97f876c6eb1021e0b10a83ed6df3b8846a5dde35886d5b2211ca94a99d8",
+  "dependency_freeze_sha256": "d3b0d38a936f422c7fa44060dcba8b59979c3d804a6f2748999d7c09882274ce",
+  "binary_sha256": "0973eb032fa641232b21935992eec5985a3311c9d5ce686ac31eb8e68c711035",
+  "binary_bytes": 492579264,
+  "evidence_root": "staged/reconstructed host; runtime artifacts are separate from source export",
+  "evidence": {
+    "build": {
+      "path": "artifacts/voicebox-build/052924ef494a5d22ac94c4a8c8b8a317c84ec7c6/polymath-lean/attempts/20261216T130349.482235Z-a3485140/receipt.json",
+      "sha256": "d75342e584f366632d7fa36ab4a0512bbf3313facdb451d658f515baceeb26dc"
+    },
+    "api": {
+      "path": "artifacts/voicebox-071-runtime-v3/result.json",
+      "sha256": "8586444733fe16d75f54a8ad7e290795759b054ae32f82436a245aae1d626626"
+    },
+    "luxtts": {
+      "path": "artifacts/voicebox-071-luxtts/result.json",
+      "sha256": "3c073999595f26997ef459b1b29dd35369c58ec73c90e83475c05cd79dd678de"
+    },
+    "qwen_06": {
+      "path": "artifacts/voicebox-071-qwen-06/result.json",
+      "sha256": "36a11557a92381ce10dba6727ad84735797362792efb9c5e6ed8ada553a3a5bb"
+    },
+    "licenses": {
+      "path": "artifacts/voicebox-071-licenses/manifest.json",
+      "sha256": "19535af725bf2780bee7665725f69f4654f05273f274fd52b474a7774ac5153e"
+    },
+    "source_license": {
+      "path": "artifacts/voicebox-071-licenses/source-provenance.json",
+      "sha256": "9737365dbf13297bf716c03e612e6c8dd7acf5b64ef6b74aab4b3998d5839bfe"
+    },
+    "license_collection": {
+      "path": "artifacts/voicebox-071-licenses/collection-checksums.json",
+      "sha256": "2adadfa7cc8fc46f8657a5bbc7fe3687a6ff2380c9e10ccd6e6421c644c5248f",
+      "file_count": 421
+    },
+    "upgrade_070_to_071": {
+      "path": "artifacts/voicebox-070-to-071/result.json",
+      "sha256": "abd1a61004d9305936180401e9cc419852d6494e5ab43f8f1d9cbdfc0e6dac2c"
+    },
+    "whisper_runtime": {
+      "path": "artifacts/speech-acceptance/result.json",
+      "sha256": "6043969f2b3b0c10cc9dada08a8880b9df0b66620ac3e6a7463c4ec41fdca24b"
+    },
+    "whisper_source_build": {
+      "path": "artifacts/speech-acceptance/source-build-receipt.json",
+      "sha256": "73c4ea52ab6955d4c9fb8dd258cb979afc2503c84f15426e00193c68c5f10e82"
+    }
+  },
+  "api_checks": [
+    "retained frozen engine imports; excluded packages absent; no model files",
+    "independent MCP agent endpoint disabled",
+    "metadata-only embedded engine capabilities available",
+    "six retained engine capabilities; excluded engines absent or unavailable; unused routes absent",
+    "designed profile create/edit and OmniVoice profile creation",
+    "omitted engines rejected before generation; no history created or remapping",
+    "synthetic sample upload and frozen audio preprocessing",
+    "story assembly and reorder",
+    "WAV/MP3/M4B export; M4B chapter round trip"
+  ],
+  "excluded_engine_rejections": {
+    "kokoro": {
+      "status": 400,
+      "detail": "This engine is not included in the Polymath voice runtime. Choose an available engine explicitly."
+    },
+    "tada": {
+      "status": 400,
+      "detail": "This engine is not included in the Polymath voice runtime. Choose an available engine explicitly."
+    },
+    "chatterbox_turbo": {
+      "status": 400,
+      "detail": "This engine is not included in the Polymath voice runtime. Choose an available engine explicitly."
+    }
+  },
+  "engines": {
+    "luxtts": {
+      "checks": [
+        "0.7.1 health, lean capabilities, language schemas and installed-model readiness",
+        "Synthetic reference upload and real installed-model generation/WAV retrieval",
+        "Generation cancellation persisted a terminal cancellation result"
+      ],
+      "generation_seconds": 14.737,
+      "audio": {
+        "bytes": 299052,
+        "sha256": "7546b4a6238e65f9ac83fa82248f74ca7f07610f03ac1bbb9a6776086a0884ee",
+        "duration": 3.1146666666666665,
+        "sample_rate": 48000
+      },
+      "cancel_response": {
+        "message": "Generation cancellation requested"
+      },
+      "peak_group_rss_bytes": 826540032,
+      "owned_processes_stopped": true,
+      "model_files_unchanged": true,
+      "model_file_hashes": {
+        "models--YatharthS--LuxTTS/.voicebox/verified-main.json": {
+          "bytes": 271,
+          "sha256": "4a76bd85ec8c3283789a98721fa487b2c4549663ee4544d6c104f18a520e3160"
+        },
+        "models--YatharthS--LuxTTS/blobs/00de9cac96ec29c09f718b1e0fb0bc4444144fb0": {
+          "bytes": 1462,
+          "sha256": "568db897816a63ea5c9ddb48db66da9e379ff1b47ad05342ce9be7a6417d7a08"
+        },
+        "models--YatharthS--LuxTTS/blobs/013bd157061a155827570f829f850e8ca6832a00": {
+          "bytes": 697,
+          "sha256": "6aa1712ffa270a6f01885bdb51b2f466cf758e9489f62146faeb4113fc27dfaf"
+        },
+        "models--YatharthS--LuxTTS/blobs/116b9875a0369d6a0156d752b4548121fe75fdc81d39943e81c46ac9bfa72d11": {
+          "bytes": 63972079,
+          "sha256": "116b9875a0369d6a0156d752b4548121fe75fdc81d39943e81c46ac9bfa72d11"
+        },
+        "models--YatharthS--LuxTTS/blobs/3cc2e08a96610d7ea1b227398e97cdbbe0414499741d3aec0b8113db2a2ab251": {
+          "bytes": 124657100,
+          "sha256": "3cc2e08a96610d7ea1b227398e97cdbbe0414499741d3aec0b8113db2a2ab251"
+        },
+        "models--YatharthS--LuxTTS/blobs/3ef098352493407e31b57858f71a9e09a3a65198": {
+          "bytes": 2570,
+          "sha256": "ce98c1afc5f7a20c2484dffdd68a1fff0a4a2cc707328833750c4476c37cdbda"
+        },
+        "models--YatharthS--LuxTTS/blobs/4510d4f5f049f14ef80207fca695e13c820e2cea61635f402954950bc62b1e3c": {
+          "bytes": 477534010,
+          "sha256": "4510d4f5f049f14ef80207fca695e13c820e2cea61635f402954950bc62b1e3c"
+        },
+        "models--YatharthS--LuxTTS/blobs/495eca2d5f8a911f5c361bcce5bd55cdd2508ccdd26ce3e9bf1d3c29eb974861": {
+          "bytes": 17633735,
+          "sha256": "495eca2d5f8a911f5c361bcce5bd55cdd2508ccdd26ce3e9bf1d3c29eb974861"
+        },
+        "models--YatharthS--LuxTTS/blobs/745855037478eb888cfa7a3603c1aa9f663f22a72d94cc1c37787228ff422095": {
+          "bytes": 491318136,
+          "sha256": "745855037478eb888cfa7a3603c1aa9f663f22a72d94cc1c37787228ff422095"
+        },
+        "models--YatharthS--LuxTTS/blobs/a6344aac8c09253b3b630fb776ae94478aa0275b": {
+          "bytes": 1519,
+          "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+        },
+        "models--YatharthS--LuxTTS/blobs/b8ccfab8b62a9a1bc5f190e4623d75a119263dc5": {
+          "bytes": 752,
+          "sha256": "6e1e33478a524cb6ebd42ff922acb170b418234b66729fce3429f2189369dd75"
+        },
+        "models--YatharthS--LuxTTS/blobs/f2de9a761a85e5ddd125dee6e05bad1c7ee92c11b83b4d775dab216a6aa41379": {
+          "bytes": 5570211,
+          "sha256": "f2de9a761a85e5ddd125dee6e05bad1c7ee92c11b83b4d775dab216a6aa41379"
+        },
+        "models--YatharthS--LuxTTS/refs/main": {
+          "bytes": 40,
+          "sha256": "39656a15f514fd2bfba8648c8f3a12ac158373334fef938c585ad19f2367436d"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/.gitattributes": {
+          "bytes": 1519,
+          "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/README.md": {
+          "bytes": 1462,
+          "sha256": "568db897816a63ea5c9ddb48db66da9e379ff1b47ad05342ce9be7a6417d7a08"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/config.json": {
+          "bytes": 697,
+          "sha256": "6aa1712ffa270a6f01885bdb51b2f466cf758e9489f62146faeb4113fc27dfaf"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/fm_decoder.onnx": {
+          "bytes": 477534010,
+          "sha256": "4510d4f5f049f14ef80207fca695e13c820e2cea61635f402954950bc62b1e3c"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/fm_decoder_int8.onnx": {
+          "bytes": 124657100,
+          "sha256": "3cc2e08a96610d7ea1b227398e97cdbbe0414499741d3aec0b8113db2a2ab251"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/model.pt": {
+          "bytes": 491318136,
+          "sha256": "745855037478eb888cfa7a3603c1aa9f663f22a72d94cc1c37787228ff422095"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/text_encoder.onnx": {
+          "bytes": 17633735,
+          "sha256": "495eca2d5f8a911f5c361bcce5bd55cdd2508ccdd26ce3e9bf1d3c29eb974861"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/text_encoder_int8.onnx": {
+          "bytes": 5570211,
+          "sha256": "f2de9a761a85e5ddd125dee6e05bad1c7ee92c11b83b4d775dab216a6aa41379"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/tokens.txt": {
+          "bytes": 2570,
+          "sha256": "ce98c1afc5f7a20c2484dffdd68a1fff0a4a2cc707328833750c4476c37cdbda"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/vocoder/config.yaml": {
+          "bytes": 752,
+          "sha256": "6e1e33478a524cb6ebd42ff922acb170b418234b66729fce3429f2189369dd75"
+        },
+        "models--YatharthS--LuxTTS/snapshots/527f245a276a0eb42ea103a7a512bcfd771eb9b6/vocoder/vocos.bin": {
+          "bytes": 63972079,
+          "sha256": "116b9875a0369d6a0156d752b4548121fe75fdc81d39943e81c46ac9bfa72d11"
+        },
+        "models--openai--whisper-base/.no_exist/e37978b90ca9030d5170a5c07aadb050351a65bb/chat_template.jinja": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "models--openai--whisper-base/.no_exist/e37978b90ca9030d5170a5c07aadb050351a65bb/custom_generate/generate.py": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "models--openai--whisper-base/.no_exist/e37978b90ca9030d5170a5c07aadb050351a65bb/processor_config.json": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "models--openai--whisper-base/blobs/07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b": {
+          "bytes": 290403936,
+          "sha256": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+        },
+        "models--openai--whisper-base/blobs/1e95340ff836fad1b5932e800fb7b8c5e6d78a74": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        },
+        "models--openai--whisper-base/blobs/38eda87a0b22fdb85af5dfa14cf065147337137a": {
+          "bytes": 3807,
+          "sha256": "444b3f636d2fff89dd9ecf549e2a085b61f7ff0fa0246d4628bac6a3b8cc9ba4"
+        },
+        "models--openai--whisper-base/blobs/6038932a2a1f09a66991b1c2adae0d14066fa29e": {
+          "bytes": 493869,
+          "sha256": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6"
+        },
+        "models--openai--whisper-base/blobs/708cca09e7e8a9364e444efe8b4f9c2691fc5f51": {
+          "bytes": 1983,
+          "sha256": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1"
+        },
+        "models--openai--whisper-base/blobs/bf69932dca4b3719b59fdd8f6cc1978109509f6c": {
+          "bytes": 2194,
+          "sha256": "e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691"
+        },
+        "models--openai--whisper-base/blobs/c2048dfa9fd94a052e62e908d2c4dfb18534b4d2": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "models--openai--whisper-base/blobs/d13b786c04765fb1a06492b53587752cd67665ea": {
+          "bytes": 282683,
+          "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce"
+        },
+        "models--openai--whisper-base/blobs/d7016e21da8776c8a9d577d0f559600f09a240eb": {
+          "bytes": 835550,
+          "sha256": "8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9"
+        },
+        "models--openai--whisper-base/blobs/dd6ae819ad738ac1a546e9f9282ef325c33b9ea0": {
+          "bytes": 52666,
+          "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd"
+        },
+        "models--openai--whisper-base/blobs/e3d256c988462aa153dcabe2aa38b8e9b436c06f": {
+          "bytes": 34604,
+          "sha256": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1"
+        },
+        "models--openai--whisper-base/refs/main": {
+          "bytes": 40,
+          "sha256": "02269cb83753e0560c05da9778c57a59df8eeed04cedf41d45dcc2b58bf69c00"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/added_tokens.json": {
+          "bytes": 34604,
+          "sha256": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/config.json": {
+          "bytes": 1983,
+          "sha256": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/generation_config.json": {
+          "bytes": 3807,
+          "sha256": "444b3f636d2fff89dd9ecf549e2a085b61f7ff0fa0246d4628bac6a3b8cc9ba4"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/merges.txt": {
+          "bytes": 493869,
+          "sha256": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/model.safetensors": {
+          "bytes": 290403936,
+          "sha256": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/normalizer.json": {
+          "bytes": 52666,
+          "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/special_tokens_map.json": {
+          "bytes": 2194,
+          "sha256": "e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/tokenizer.json": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/tokenizer_config.json": {
+          "bytes": 282683,
+          "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce"
+        },
+        "models--openai--whisper-base/snapshots/e37978b90ca9030d5170a5c07aadb050351a65bb/vocab.json": {
+          "bytes": 835550,
+          "sha256": "8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9"
+        }
+      }
+    },
+    "qwen_06": {
+      "checks": [
+        "0.7.1 health, lean capabilities, language schemas and installed-model readiness",
+        "Synthetic reference upload and real installed-model generation/WAV retrieval",
+        "Generation cancellation persisted a terminal cancellation result"
+      ],
+      "generation_seconds": 46.207,
+      "audio": {
+        "bytes": 211244,
+        "sha256": "3c162b798ccdb9dc554cfca1327f4a227f3b2e85ca029b5a012f4e5ad665997c",
+        "duration": 4.4,
+        "sample_rate": 24000
+      },
+      "cancel_response": {
+        "message": "Generation cancellation requested"
+      },
+      "peak_group_rss_bytes": 531447808,
+      "owned_processes_stopped": true,
+      "model_files_unchanged": true,
+      "model_file_hashes": {
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/0525dd953bb9241912f7147666f0d535165d5d4f": {
+          "bytes": 127,
+          "sha256": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/06cc8dc4c5ec8a1929086b71b98c313020d9268b": {
+          "bytes": 2336,
+          "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/1872b16d4535564abf2db5d6debe6cddd82b7f2e": {
+          "bytes": 245,
+          "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0": {
+          "bytes": 1671839,
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/20ddf76ea27a2d53b3cb55824907634a0e9da512": {
+          "bytes": 38573,
+          "sha256": "e02433c97b2894586e8842af2b40381c5bb644bc1c6bf71a6a52a727efe92313"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/4783fe10ac3adce15ac8f358ef5462739852c569": {
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/6ff9fd60cc623bb54bbd603cbd418c97a11528d7": {
+          "bytes": 7344,
+          "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258": {
+          "bytes": 682293092,
+          "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd": {
+          "bytes": 76,
+          "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/ba40914f4f49ab98a8ca545d4892ef7291a39592": {
+          "bytes": 234,
+          "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/c47a194f0fa16fa541752f1529daaa2cf503e963": {
+          "bytes": 5317,
+          "sha256": "ee1871ab778c89645f8806df736cb35958619c40276598a41aeaa014615656a4"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/blobs/d7c7ed3e3464e3e59de0f955b3755891fa8319ff061c3f0307fe2e1343bc122d": {
+          "bytes": 1829344448,
+          "sha256": "d7c7ed3e3464e3e59de0f955b3755891fa8319ff061c3f0307fe2e1343bc122d"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/refs/main": {
+          "bytes": 40,
+          "sha256": "4c9a19e73ba1c39cc13c0f2001990e3a927a22dde06606e4b75bab47aac7b7d9"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/config.json": {
+          "bytes": 5317,
+          "sha256": "ee1871ab778c89645f8806df736cb35958619c40276598a41aeaa014615656a4"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/generation_config.json": {
+          "bytes": 245,
+          "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/merges.txt": {
+          "bytes": 1671839,
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/model.safetensors": {
+          "bytes": 1829344448,
+          "sha256": "d7c7ed3e3464e3e59de0f955b3755891fa8319ff061c3f0307fe2e1343bc122d"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/model.safetensors.index.json": {
+          "bytes": 38573,
+          "sha256": "e02433c97b2894586e8842af2b40381c5bb644bc1c6bf71a6a52a727efe92313"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/preprocessor_config.json": {
+          "bytes": 127,
+          "sha256": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/speech_tokenizer/config.json": {
+          "bytes": 2336,
+          "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/speech_tokenizer/configuration.json": {
+          "bytes": 76,
+          "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/speech_tokenizer/model.safetensors": {
+          "bytes": 682293092,
+          "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/speech_tokenizer/preprocessor_config.json": {
+          "bytes": 234,
+          "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/tokenizer_config.json": {
+          "bytes": 7344,
+          "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670"
+        },
+        "models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f/vocab.json": {
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      }
+    }
+  },
+  "licenses": {
+    "distribution_count": 232,
+    "notice_count": 409,
+    "notice_bytes": 2435372
+  },
+  "privacy": {
+    "model_downloads": false,
+    "user_voice_library_access": false,
+    "reference": "macOS synthesized test sentence only",
+    "text": "fixed synthetic acceptance text",
+    "normal_app_launch_server_behavior": "unchanged; tests explicitly start isolated loopback children"
+  },
+  "promotion_allowed": false,
+  "pending": [
+    "Host UI and bundled-runtime integration"
+  ],
+  "coverage_limits": [
+    "Only LuxTTS and Qwen0.6B have installed-model inference evidence; other retained engines have frozen import/API coverage.",
+    "RSS samples cover the owned process group, not total unified/GPU memory.",
+    "English synthetic sample tests do not establish voice likeness, every language, trained packs or microphone capture."
+  ],
+  "prior_harness_failures": [
+    {
+      "path": "artifacts/voicebox-071-runtime/result.json",
+      "reason": "Old harness expected excluded engines to remain listed; target deliberately omits them."
+    },
+    {
+      "path": "artifacts/voicebox-071-runtime-v2/result.json",
+      "reason": "Old harness required engine ID echoed in exclusion text; target returns generic HTTP400 not-included error."
+    }
+  ],
+  "migration": {
+    "status": "passed",
+    "previous_version": "0.7.0",
+    "version": "0.7.1",
+    "previous_sha256": "6cc2cbb42e4b173c94db4e8df433e9605f4ee8af2775c305f1a695e6489759d2",
+    "sha256": "0973eb032fa641232b21935992eec5985a3311c9d5ce686ac31eb8e68c711035",
+    "checks": [
+      "0.7.0 API-created LuxTTS and Qwen clone profiles with generated reference samples",
+      "legacy designed-profile metadata seeded without generation",
+      "profile IDs, engines, languages, descriptions, sample IDs, reference text and stored audio bytes preserved",
+      "model caches empty; both owned runtimes stopped; source audio unchanged"
+    ],
+    "model_files": [],
+    "not_covered": [
+      "Speech inference, trained weights, voice likeness and latency.",
+      "User libraries: only isolated synthetic profiles and generated tone audio are read."
+    ],
+    "profiles_preserved": 3,
+    "samples_preserved": 2
+  },
+  "whisper": {
+    "source_commit": "c331e9ca30b539cb5104150cabd654b6d6cd011c",
+    "source_version": "1.9.6-dev",
+    "status": "passed",
+    "files": {
+      "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/speech-build/bin/whisper-cli": {
+        "sha256": "4ef0ea502b8156e10460294ec08effd5fdc6bec7af19655c5137fd7283d67c50",
+        "bytes": 2566472
+      },
+      "/Users/nikhilkaushik/Projects/polymath/speech-engine/models/ggml-small-q5_1.bin": {
+        "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+        "bytes": 190085487
+      },
+      "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/speech-engine/samples/jfk.wav": {
+        "sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+        "bytes": 352078
+      }
+    },
+    "fixture": {
+      "command": [
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/speech-build/bin/whisper-cli",
+        "-m",
+        "/Users/nikhilkaushik/Projects/polymath/speech-engine/models/ggml-small-q5_1.bin",
+        "-f",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/speech-engine/samples/jfk.wav",
+        "-l",
+        "en",
+        "-nt",
+        "-np",
+        "-otxt",
+        "-of",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/speech-acceptance/jfk"
+      ],
+      "minimum_free_bytes": 18531393536,
+      "exit_code": 0,
+      "seconds": 5.092199874983635,
+      "owned_process_group_stopped": true,
+      "maximum_resident_bytes": 500613120
+    },
+    "missing_file": {
+      "command": [
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/speech-build/bin/whisper-cli",
+        "-m",
+        "/Users/nikhilkaushik/Projects/polymath/speech-engine/models/ggml-small-q5_1.bin",
+        "-f",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/speech-acceptance/deliberately-absent.wav",
+        "-nt",
+        "-np",
+        "-otxt",
+        "-of",
+        "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/speech-acceptance/missing"
+      ],
+      "minimum_free_bytes": 18531373056,
+      "exit_code": 2,
+      "seconds": 0.2575096249929629,
+      "owned_process_group_stopped": true,
+      "maximum_resident_bytes": 6062080
+    },
+    "transcript_sha256": "9ad3785e831fb042a9491c8c40d79cc1810750abf17d89d108e7b41f4ebcf41d",
+    "inputs_unchanged": true,
+    "licenses": {
+      "whisper.cpp-LICENSE": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+      "OpenAI-Whisper-MIT.txt": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+    },
+    "target_identical_files_reverified_after_build": 2328,
+    "limits": [
+      "Repository English fixture only; no microphone capture or all-language claim."
+    ],
+    "promotion_allowed": false
+  },
+  "build_environment_retirement": {
+    "status": "completed-build-venv-removed-runtime-retained",
+    "receipt": "docs/testing/voicebox-build-environment-retirement.json",
+    "receipt_sha256": "d2495cbeceb1ea7e8f24bbc531bdd92730680a215b29db07fdca492ad171b17e",
+    "source_receipt_sha256": "5f4c0db8ebd97b4f44207f5beeb32d7fd87dfbebfcf8bf14bd5bb888c42d6661",
+    "allocated_bytes_removed": 2435342336,
+    "regular_files": 66639,
+    "symlinks_unlinked_without_following": 3,
+    "frozen_runtime_sha256": "0973eb032fa641232b21935992eec5985a3311c9d5ce686ac31eb8e68c711035",
+    "shipping_freeze_sha256": "d3b0d38a936f422c7fa44060dcba8b59979c3d804a6f2748999d7c09882274ce",
+    "notices_retained": true,
+    "runtime_does_not_require_build_venv": true,
+    "offline_rebuild_claimed": false,
+    "bundle_and_installed_acceptance": "separate pending gates"
+  }
+}

@@ -1,0 +1,2099 @@
+{
+  "date": "2026-12-18T01:49:57.625386+05:30",
+  "status": "completed",
+  "purpose": "Remove accumulated generated test outputs and one-off scripts at user request. Historical statuses are not new validation.",
+  "roots": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-decode",
+      "files": 476,
+      "logicalBytes": 19694268,
+      "allocatedBytes": 20705280,
+      "historicalStatuses": {
+        "failed": 2,
+        "passed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-all-forms-native",
+      "files": 13,
+      "logicalBytes": 3045419,
+      "allocatedBytes": 3067904,
+      "historicalStatuses": {
+        "passed": 2,
+        "failed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-design-native",
+      "files": 49,
+      "logicalBytes": 6881425,
+      "allocatedBytes": 6995968,
+      "historicalStatuses": {
+        "failed": 10
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-242-dashboard-native",
+      "files": 8,
+      "logicalBytes": 2041645,
+      "allocatedBytes": 2052096,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-large-component",
+      "files": 71,
+      "logicalBytes": 355889,
+      "allocatedBytes": 479232,
+      "historicalStatuses": {
+        "passed_component_only": 2,
+        "failed": 7
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-tool-catalogue-metadata",
+      "files": 4,
+      "logicalBytes": 1513626,
+      "allocatedBytes": 1523712,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/video-tools-component",
+      "files": 1726,
+      "logicalBytes": 202104666,
+      "allocatedBytes": 205869056,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 2,
+        "failed": 3,
+        "unrecorded": 5
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-social-runtime",
+      "files": 2,
+      "logicalBytes": 584231,
+      "allocatedBytes": 589824,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/request-signed-worker-first",
+      "files": 1,
+      "logicalBytes": 2033,
+      "allocatedBytes": 4096,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-layout-visual-01",
+      "files": 12,
+      "logicalBytes": 585158,
+      "allocatedBytes": 610304,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/upstream-december-tests",
+      "files": 62,
+      "logicalBytes": 671274,
+      "allocatedBytes": 847872,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/business-metrics-core",
+      "files": 1,
+      "logicalBytes": 3023,
+      "allocatedBytes": 4096,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-ui-polish",
+      "files": 57,
+      "logicalBytes": 5526913,
+      "allocatedBytes": 5652480,
+      "historicalStatuses": {
+        "passed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-fixtures-01",
+      "files": 22,
+      "logicalBytes": 18245,
+      "allocatedBytes": 102400,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/text-codecs-core",
+      "files": 1,
+      "logicalBytes": 2944,
+      "allocatedBytes": 4096,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-form-design",
+      "files": 2032,
+      "logicalBytes": 101835471,
+      "allocatedBytes": 106074112,
+      "historicalStatuses": {
+        "incomplete": 1,
+        "gpu_checks_complete_human_review_pending": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-242-native-batch-01",
+      "files": 3,
+      "logicalBytes": 374791,
+      "allocatedBytes": 380928,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/video-tools-storage",
+      "files": 2,
+      "logicalBytes": 223997,
+      "allocatedBytes": 229376,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-verification",
+      "files": 32,
+      "logicalBytes": 788759,
+      "allocatedBytes": 892928,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-interleave-native",
+      "files": 23,
+      "logicalBytes": 4029049,
+      "allocatedBytes": 4079616,
+      "historicalStatuses": {
+        "passed": 1,
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-density-quick",
+      "files": 4,
+      "logicalBytes": 191705,
+      "allocatedBytes": 196608,
+      "historicalStatuses": {
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-social-unicode-native",
+      "files": 2,
+      "logicalBytes": 467808,
+      "allocatedBytes": 471040,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/settings-native",
+      "files": 27,
+      "logicalBytes": 11558641,
+      "allocatedBytes": 11599872,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/code-generators-verification",
+      "files": 247,
+      "logicalBytes": 31173415,
+      "allocatedBytes": 31744000,
+      "historicalStatuses": {
+        "passed": 9,
+        "failed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/qr-scanner-verification",
+      "files": 95,
+      "logicalBytes": 9737188,
+      "allocatedBytes": 9961472,
+      "historicalStatuses": {
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/dmg-staging-validation",
+      "files": 4,
+      "logicalBytes": 9352,
+      "allocatedBytes": 16384,
+      "historicalStatuses": {
+        "tiny_synthetic_staging_checks_passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-review-web-final",
+      "files": 5,
+      "logicalBytes": 273607,
+      "allocatedBytes": 286720,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/file-controller-verification",
+      "files": 276,
+      "logicalBytes": 21067364,
+      "allocatedBytes": 21762048,
+      "historicalStatuses": {
+        "passed": 1,
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-visual-03",
+      "files": 27,
+      "logicalBytes": 2050286,
+      "allocatedBytes": 2101248,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-tools-component",
+      "files": 425,
+      "logicalBytes": 51131217,
+      "allocatedBytes": 52035584,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 2,
+        "failed": 3,
+        "unrecorded": 4
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-rotation-numbering-tests",
+      "files": 12,
+      "logicalBytes": 387061,
+      "allocatedBytes": 417792,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-markup-visual",
+      "files": 14,
+      "logicalBytes": 597802,
+      "allocatedBytes": 618496,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-watermark",
+      "files": 5,
+      "logicalBytes": 499371,
+      "allocatedBytes": 507904,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-markup-runtime",
+      "files": 2,
+      "logicalBytes": 563724,
+      "allocatedBytes": 565248,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mobile-shell-native-verified",
+      "files": 41,
+      "logicalBytes": 4777658,
+      "allocatedBytes": 4861952,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/android-emulator",
+      "files": 623,
+      "logicalBytes": 21789499,
+      "allocatedBytes": 22908928,
+      "historicalStatuses": {
+        "observations_only": 107,
+        "configured_not_visual_validated": 5,
+        "installed_and_seeded_not_feature_validated": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/video-tools-build",
+      "files": 3,
+      "logicalBytes": 100193,
+      "allocatedBytes": 102400,
+      "historicalStatuses": {
+        "passed_debug_build": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-render",
+      "files": 12,
+      "logicalBytes": 7485624,
+      "allocatedBytes": 7503872,
+      "historicalStatuses": {
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-large-build",
+      "files": 4,
+      "logicalBytes": 135704,
+      "allocatedBytes": 147456,
+      "historicalStatuses": {
+        "passed_debug_build": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/gif-framework",
+      "files": 7,
+      "logicalBytes": 82775,
+      "allocatedBytes": 98304,
+      "historicalStatuses": {
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/upstream-tests",
+      "files": 40,
+      "logicalBytes": 22637718,
+      "allocatedBytes": 22712320,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-polish-visual",
+      "files": 41,
+      "logicalBytes": 3904716,
+      "allocatedBytes": 3989504,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-visual-02",
+      "files": 27,
+      "logicalBytes": 2067823,
+      "allocatedBytes": 2117632,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-native",
+      "files": 22,
+      "logicalBytes": 2332511,
+      "allocatedBytes": 2379776,
+      "historicalStatuses": {
+        "passed": 1,
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-polish-verification",
+      "files": 13,
+      "logicalBytes": 361041,
+      "allocatedBytes": 405504,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/gif-lld-build",
+      "files": 3,
+      "logicalBytes": 24664,
+      "allocatedBytes": 32768,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-layout-verification",
+      "files": 23,
+      "logicalBytes": 620309,
+      "allocatedBytes": 692224,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-tools-native",
+      "files": 346,
+      "logicalBytes": 67478870,
+      "allocatedBytes": 68194304,
+      "historicalStatuses": {
+        "failed": 4,
+        "passed_pending_visual_review": 4,
+        "passed_host_workflows_visual_not_run": 2,
+        "completed_guarded_sequence": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/design-generators-core",
+      "files": 2,
+      "logicalBytes": 17452,
+      "allocatedBytes": 24576,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/html-presentation-native",
+      "files": 201,
+      "logicalBytes": 14359410,
+      "allocatedBytes": 14893056,
+      "historicalStatuses": {
+        "failed": 12
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/latex",
+      "files": 102,
+      "logicalBytes": 15831723,
+      "allocatedBytes": 16130048,
+      "historicalStatuses": {
+        "passed": 3,
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-dialogs",
+      "files": 18,
+      "logicalBytes": 2065747,
+      "allocatedBytes": 2105344,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-lab-quick",
+      "files": 4,
+      "logicalBytes": 194238,
+      "allocatedBytes": 196608,
+      "historicalStatuses": {
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/verified-binary-backups",
+      "files": 2,
+      "logicalBytes": 2076,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-design-render",
+      "files": 77,
+      "logicalBytes": 33588551,
+      "allocatedBytes": 33746944,
+      "historicalStatuses": {
+        "failed": 4,
+        "passed": 4
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/request-runtime-three",
+      "files": 1,
+      "logicalBytes": 1828,
+      "allocatedBytes": 4096,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/request-signed-runtime",
+      "files": 2,
+      "logicalBytes": 883469,
+      "allocatedBytes": 888832,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/text-codecs-host-final",
+      "files": 5,
+      "logicalBytes": 257980,
+      "allocatedBytes": 270336,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-workflows-verification",
+      "files": 159,
+      "logicalBytes": 22964553,
+      "allocatedBytes": 23302144,
+      "historicalStatuses": {
+        "passed": 4,
+        "failed": 9
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-219-ui-system-font-initial",
+      "files": 1,
+      "logicalBytes": 116501,
+      "allocatedBytes": 118784,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/gif-component",
+      "files": 1523,
+      "logicalBytes": 173155685,
+      "allocatedBytes": 177106944,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 1,
+        "failed": 2,
+        "unrecorded": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/gif-framework-component",
+      "files": 18,
+      "logicalBytes": 70611,
+      "allocatedBytes": 106496,
+      "historicalStatuses": {
+        "failed": 1,
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-review-web",
+      "files": 5,
+      "logicalBytes": 278950,
+      "allocatedBytes": 290816,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-tools-fixture-review",
+      "files": 10,
+      "logicalBytes": 1017870,
+      "allocatedBytes": 1040384,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mac-release-0.9.5",
+      "files": 41,
+      "logicalBytes": 2935207,
+      "allocatedBytes": 3059712,
+      "historicalStatuses": {
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/upstream-december-delete-ui",
+      "files": 2,
+      "logicalBytes": 353484,
+      "allocatedBytes": 356352,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-236-verification",
+      "files": 5,
+      "logicalBytes": 271633,
+      "allocatedBytes": 282624,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-effects-visual-01",
+      "files": 31,
+      "logicalBytes": 2725117,
+      "allocatedBytes": 2793472,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/request-workspaces-verification",
+      "files": 1,
+      "logicalBytes": 5348,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-tools-storage",
+      "files": 7,
+      "logicalBytes": 667160,
+      "allocatedBytes": 688128,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/text-codecs-host-regressions",
+      "files": 2,
+      "logicalBytes": 99528,
+      "allocatedBytes": 102400,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-dashboard-final-checks",
+      "files": 3,
+      "logicalBytes": 249178,
+      "allocatedBytes": 253952,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/host-219-final-focused-success",
+      "files": 5,
+      "logicalBytes": 361074,
+      "allocatedBytes": 368640,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tonal-build",
+      "files": 4,
+      "logicalBytes": 98838,
+      "allocatedBytes": 106496,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/gif-quick",
+      "files": 2,
+      "logicalBytes": 100013,
+      "allocatedBytes": 106496,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-markup-verification",
+      "files": 24,
+      "logicalBytes": 634533,
+      "allocatedBytes": 704512,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mobile-shell-native-accepted",
+      "files": 13,
+      "logicalBytes": 1363594,
+      "allocatedBytes": 1392640,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-finish-lld-build",
+      "files": 3,
+      "logicalBytes": 104243,
+      "allocatedBytes": 114688,
+      "historicalStatuses": {
+        "passed_debug_build": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-batch-native",
+      "files": 127,
+      "logicalBytes": 12982993,
+      "allocatedBytes": 13250560,
+      "historicalStatuses": {
+        "passed": 5
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-large-native",
+      "files": 7,
+      "logicalBytes": 12827,
+      "allocatedBytes": 28672,
+      "historicalStatuses": {
+        "passed": 6,
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-density-build",
+      "files": 12,
+      "logicalBytes": 302042,
+      "allocatedBytes": 319488,
+      "historicalStatuses": {
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-density-component",
+      "files": 634,
+      "logicalBytes": 51899910,
+      "allocatedBytes": 53190656,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 2,
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/time-workspaces-verification",
+      "files": 174,
+      "logicalBytes": 20384524,
+      "allocatedBytes": 20787200,
+      "historicalStatuses": {
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-native",
+      "files": 456,
+      "logicalBytes": 3991298,
+      "allocatedBytes": 5754880,
+      "historicalStatuses": {
+        "passed": 4,
+        "unrecorded": 8
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-lab-lld-build",
+      "files": 7,
+      "logicalBytes": 237123,
+      "allocatedBytes": 258048,
+      "historicalStatuses": {
+        "failed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-tools-host-check",
+      "files": 5,
+      "logicalBytes": 251804,
+      "allocatedBytes": 266240,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-242-native-batch-02",
+      "files": 2,
+      "logicalBytes": 358378,
+      "allocatedBytes": 360448,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/video-tools-quick",
+      "files": 4,
+      "logicalBytes": 122884,
+      "allocatedBytes": 126976,
+      "historicalStatuses": {
+        "failed": 1,
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-tools-dashboard",
+      "files": 20,
+      "logicalBytes": 1343499,
+      "allocatedBytes": 1380352,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-large-quick",
+      "files": 5,
+      "logicalBytes": 423565,
+      "allocatedBytes": 438272,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/gif-focused",
+      "files": 256,
+      "logicalBytes": 4860617,
+      "allocatedBytes": 5742592,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-219-core",
+      "files": 1,
+      "logicalBytes": 15494,
+      "allocatedBytes": 16384,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-tools-batch-native",
+      "files": 191,
+      "logicalBytes": 24613479,
+      "allocatedBytes": 25022464,
+      "historicalStatuses": {
+        "failed": 13,
+        "passed": 4
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-redesign-0.9.6",
+      "files": 198,
+      "logicalBytes": 30302824,
+      "allocatedBytes": 30818304,
+      "historicalStatuses": {
+        "passed": 6,
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-fixtures-02",
+      "files": 22,
+      "logicalBytes": 18284,
+      "allocatedBytes": 102400,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-frame-review",
+      "files": 3,
+      "logicalBytes": 794468,
+      "allocatedBytes": 798720,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/upstream-december-native",
+      "files": 26,
+      "logicalBytes": 6821052,
+      "allocatedBytes": 6873088,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/android-design",
+      "files": 1846,
+      "logicalBytes": 167328721,
+      "allocatedBytes": 171573248,
+      "historicalStatuses": {
+        "failed": 24,
+        "unrecorded": 6,
+        "passed": 4,
+        "captured": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-tools-build",
+      "files": 13,
+      "logicalBytes": 300558,
+      "allocatedBytes": 323584,
+      "historicalStatuses": {
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-finish-quick",
+      "files": 2,
+      "logicalBytes": 98038,
+      "allocatedBytes": 102400,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-finish-component",
+      "files": 1198,
+      "logicalBytes": 138417768,
+      "allocatedBytes": 140939264,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 2,
+        "failed": 1,
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-layout-catalogue",
+      "files": 2,
+      "logicalBytes": 564078,
+      "allocatedBytes": 569344,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-242-visual",
+      "files": 40,
+      "logicalBytes": 1932395,
+      "allocatedBytes": 2015232,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-219-ui-initial",
+      "files": 1,
+      "logicalBytes": 88803,
+      "allocatedBytes": 90112,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/host-tool-regressions",
+      "files": 2,
+      "logicalBytes": 163897,
+      "allocatedBytes": 167936,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-effects-verification",
+      "files": 11,
+      "logicalBytes": 262590,
+      "allocatedBytes": 299008,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-polish-native",
+      "files": 5,
+      "logicalBytes": 1460245,
+      "allocatedBytes": 1474560,
+      "historicalStatuses": {
+        "captures-only": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-player-native",
+      "files": 79,
+      "logicalBytes": 39147842,
+      "allocatedBytes": 39305216,
+      "historicalStatuses": {
+        "passed": 8,
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-lab-component",
+      "files": 1055,
+      "logicalBytes": 110918772,
+      "allocatedBytes": 113127424,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 2,
+        "failed": 1,
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-component",
+      "files": 240,
+      "logicalBytes": 19152175,
+      "allocatedBytes": 19714048,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 4,
+        "failed": 4
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-catalogue-smoke",
+      "files": 12,
+      "logicalBytes": 2348592,
+      "allocatedBytes": 2375680,
+      "historicalStatuses": {
+        "passed": 8
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-files-native",
+      "files": 85,
+      "logicalBytes": 21735011,
+      "allocatedBytes": 21938176,
+      "historicalStatuses": {
+        "passed": 5,
+        "failed": 5
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-interleave-focused",
+      "files": 7,
+      "logicalBytes": 171697,
+      "allocatedBytes": 188416,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/image-tools-visual-01",
+      "files": 19,
+      "logicalBytes": 1589232,
+      "allocatedBytes": 1634304,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-markup-native",
+      "files": 3,
+      "logicalBytes": 850728,
+      "allocatedBytes": 856064,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-references-component",
+      "files": 54,
+      "logicalBytes": 2982825,
+      "allocatedBytes": 3080192,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 3,
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/emulator-retirement",
+      "files": 10,
+      "logicalBytes": 54640,
+      "allocatedBytes": 81920,
+      "historicalStatuses": {
+        "completed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-219-ui-font-followup",
+      "files": 1,
+      "logicalBytes": 95677,
+      "allocatedBytes": 98304,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/pdf-properties",
+      "files": 10,
+      "logicalBytes": 1174533,
+      "allocatedBytes": 1200128,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-tools-component",
+      "files": 678,
+      "logicalBytes": 101361216,
+      "allocatedBytes": 102817792,
+      "historicalStatuses": {
+        "passed_pending_visual_review": 2,
+        "failed": 1,
+        "unrecorded": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-social-native",
+      "files": 5,
+      "logicalBytes": 1623602,
+      "allocatedBytes": 1630208,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-ids-time-verification",
+      "files": 193,
+      "logicalBytes": 18825390,
+      "allocatedBytes": 19255296,
+      "historicalStatuses": {
+        "passed": 2,
+        "failed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-242-native-batch-02-followup",
+      "files": 1,
+      "logicalBytes": 7823,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-catalogue-baseline",
+      "files": 1,
+      "logicalBytes": 4689,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/developer-references-verification",
+      "files": 43,
+      "logicalBytes": 851746,
+      "allocatedBytes": 962560,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-dashboard-native",
+      "files": 24,
+      "logicalBytes": 5208295,
+      "allocatedBytes": 5267456,
+      "historicalStatuses": {
+        "passed": 2,
+        "failed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-242-visual-final",
+      "files": 40,
+      "logicalBytes": 1933578,
+      "allocatedBytes": 2015232,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/office-preview-native",
+      "files": 77,
+      "logicalBytes": 47126842,
+      "allocatedBytes": 47341568,
+      "historicalStatuses": {
+        "passed": 6,
+        "running": 7
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-markup-files",
+      "files": 63,
+      "logicalBytes": 12103318,
+      "allocatedBytes": 12247040,
+      "historicalStatuses": {
+        "failed": 3,
+        "passed": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/markup-formatters-verification",
+      "files": 185,
+      "logicalBytes": 21854347,
+      "allocatedBytes": 22298624,
+      "historicalStatuses": {
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/upstream-december-slideshow",
+      "files": 9,
+      "logicalBytes": 1009214,
+      "allocatedBytes": 1028096,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/design-host-regressions",
+      "files": 3,
+      "logicalBytes": 251831,
+      "allocatedBytes": 258048,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-social-verification",
+      "files": 48,
+      "logicalBytes": 1038555,
+      "allocatedBytes": 1167360,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/html-presentation",
+      "files": 1,
+      "logicalBytes": 83959,
+      "allocatedBytes": 86016,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/business-documents-component",
+      "files": 209,
+      "logicalBytes": 9900933,
+      "allocatedBytes": 10276864,
+      "historicalStatuses": {
+        "passed_pending_visual_and_pdf_review": 5,
+        "failed": 9
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-232-checks",
+      "files": 7,
+      "logicalBytes": 374576,
+      "allocatedBytes": 385024,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-form-final-build",
+      "files": 3,
+      "logicalBytes": 178306,
+      "allocatedBytes": 184320,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-large-bundle",
+      "files": 7,
+      "logicalBytes": 16231,
+      "allocatedBytes": 28672,
+      "historicalStatuses": {
+        "passed_signed_development_candidate": 3
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/yaml-sql-verification",
+      "files": 281,
+      "logicalBytes": 48180033,
+      "allocatedBytes": 48795648,
+      "historicalStatuses": {
+        "passed": 3,
+        "failed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-window-verification",
+      "files": 54,
+      "logicalBytes": 1488424,
+      "allocatedBytes": 1638400,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mobile-shell-native-final-root",
+      "files": 46,
+      "logicalBytes": 5232960,
+      "allocatedBytes": 5332992,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-workspace-polish",
+      "files": 97,
+      "logicalBytes": 8463856,
+      "allocatedBytes": 8663040,
+      "historicalStatuses": {
+        "unrecorded": 2,
+        "captured_pending_visual_review": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-219-ui-geneva-followup",
+      "files": 1,
+      "logicalBytes": 110706,
+      "allocatedBytes": 114688,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mobile-shell-native-accepted-retry",
+      "files": 14,
+      "logicalBytes": 1509946,
+      "allocatedBytes": 1540096,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mobile-shell-native-final",
+      "files": 35,
+      "logicalBytes": 4111310,
+      "allocatedBytes": 4194304,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/request-signed-runtime-reset",
+      "files": 2,
+      "logicalBytes": 475300,
+      "allocatedBytes": 479232,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-review",
+      "files": 20,
+      "logicalBytes": 628316,
+      "allocatedBytes": 684032,
+      "historicalStatuses": {
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/tool-scope-component",
+      "files": 32,
+      "logicalBytes": 324231,
+      "allocatedBytes": 380928,
+      "historicalStatuses": {
+        "failed": 4,
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/file-tools-packaging-verification",
+      "files": 3,
+      "logicalBytes": 5681,
+      "allocatedBytes": 12288,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/clipboard-2026-12-15",
+      "files": 1,
+      "logicalBytes": 112,
+      "allocatedBytes": 4096,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/utilities-compact-ui",
+      "files": 36,
+      "logicalBytes": 7379689,
+      "allocatedBytes": 7479296,
+      "historicalStatuses": {
+        "captured": 1,
+        "passed": 2,
+        "failed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/media-density-storage",
+      "files": 1,
+      "logicalBytes": 369303,
+      "allocatedBytes": 372736,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/presentation-fullscreen",
+      "files": 9,
+      "logicalBytes": 1388322,
+      "allocatedBytes": 1404928,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/file-tools-native",
+      "files": 37,
+      "logicalBytes": 4018292,
+      "allocatedBytes": 4136960,
+      "historicalStatuses": {
+        "failed": 3,
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/audio-tools-quick",
+      "files": 2,
+      "logicalBytes": 95382,
+      "allocatedBytes": 98304,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/final-slideshow-release-1",
+      "files": 6,
+      "logicalBytes": 230628,
+      "allocatedBytes": 241664,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/final-slideshow-unbundled-1",
+      "files": 5,
+      "logicalBytes": 258738,
+      "allocatedBytes": 262144,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/full-target-slideshow-native-1",
+      "files": 6,
+      "logicalBytes": 229938,
+      "allocatedBytes": 237568,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/full-target-slideshow-native-2",
+      "files": 10,
+      "logicalBytes": 1057223,
+      "allocatedBytes": 1073152,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/full-target-utilities-native-1",
+      "files": 19,
+      "logicalBytes": 5427898,
+      "allocatedBytes": 5468160,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/full-target-utilities-native-2",
+      "files": 21,
+      "logicalBytes": 6914917,
+      "allocatedBytes": 6959104,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/full-target-utilities-native-3",
+      "files": 21,
+      "logicalBytes": 6915281,
+      "allocatedBytes": 6959104,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/full-target-utilities-native-4",
+      "files": 25,
+      "logicalBytes": 8910076,
+      "allocatedBytes": 8966144,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/latex",
+      "files": 203,
+      "logicalBytes": 32203128,
+      "allocatedBytes": 32751616,
+      "historicalStatuses": {
+        "passed": 8,
+        "failed": 4
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/media-player-native",
+      "files": 9,
+      "logicalBytes": 4447718,
+      "allocatedBytes": 4464640,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/upstream-december-native",
+      "files": 333,
+      "logicalBytes": 164898934,
+      "allocatedBytes": 165707776,
+      "historicalStatuses": {
+        "failed": 5,
+        "passed": 2
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/upstream-december-tests",
+      "files": 137,
+      "logicalBytes": 1898973,
+      "allocatedBytes": 2297856,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/upstream-host-tests",
+      "files": 20,
+      "logicalBytes": 6652,
+      "allocatedBytes": 81920,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/upstream-tests",
+      "files": 72,
+      "logicalBytes": 32533968,
+      "allocatedBytes": 32722944,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/speech-acceptance",
+      "files": 5,
+      "logicalBytes": 12093,
+      "allocatedBytes": 24576,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/voicebox-070-to-071",
+      "files": 3,
+      "logicalBytes": 16941,
+      "allocatedBytes": 24576,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/voicebox-071-luxtts",
+      "files": 3,
+      "logicalBytes": 321799,
+      "allocatedBytes": 331776,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/voicebox-071-qwen-06",
+      "files": 3,
+      "logicalBytes": 240059,
+      "allocatedBytes": 245760,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/voicebox-071-runtime",
+      "files": 3,
+      "logicalBytes": 16150,
+      "allocatedBytes": 24576,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/voicebox-071-runtime-v2",
+      "files": 3,
+      "logicalBytes": 16835,
+      "allocatedBytes": 24576,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/voicebox-071-runtime-v3",
+      "files": 3,
+      "logicalBytes": 19371,
+      "allocatedBytes": 24576,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/android-epub-native",
+      "files": 3,
+      "logicalBytes": 984,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/settings-native",
+      "files": 25,
+      "logicalBytes": 8465221,
+      "allocatedBytes": 8527872,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/slideshow-escape",
+      "files": 10,
+      "logicalBytes": 489810,
+      "allocatedBytes": 512000,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/epub-layout-native",
+      "files": 2,
+      "logicalBytes": 6202,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/android-redesign",
+      "files": 82,
+      "logicalBytes": 7655819,
+      "allocatedBytes": 7831552,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/__pycache__",
+      "files": 1,
+      "logicalBytes": 4521,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/epub-full-width-native",
+      "files": 6,
+      "logicalBytes": 2058644,
+      "allocatedBytes": 2072576,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/presentation-fullscreen-before",
+      "files": 4,
+      "logicalBytes": 252243,
+      "allocatedBytes": 262144,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts/presentation-fullscreen",
+      "files": 16,
+      "logicalBytes": 2379585,
+      "allocatedBytes": 2416640,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/target/native-qa",
+      "files": 120,
+      "logicalBytes": 32317896,
+      "allocatedBytes": 32591872,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/target/readaloud-hud-qa",
+      "files": 6,
+      "logicalBytes": 238744,
+      "allocatedBytes": 249856,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/native-qa",
+      "files": 112,
+      "logicalBytes": 51704983,
+      "allocatedBytes": 51965952,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/readaloud-hud-qa",
+      "files": 6,
+      "logicalBytes": 239048,
+      "allocatedBytes": 249856,
+      "historicalStatuses": {
+        "unrecorded": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/final-release-1-native-qa",
+      "files": 50,
+      "logicalBytes": 33635989,
+      "allocatedBytes": 33746944,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/final-release-2-native-qa",
+      "files": 82,
+      "logicalBytes": 45300541,
+      "allocatedBytes": 45494272,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/final-release-3-native-qa",
+      "files": 82,
+      "logicalBytes": 46993370,
+      "allocatedBytes": 47194112,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/reader-split-dune-afrv692u",
+      "files": 6,
+      "logicalBytes": 4392140,
+      "allocatedBytes": 4407296,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/root-probe-1",
+      "files": 3,
+      "logicalBytes": 1024118,
+      "allocatedBytes": 1028096,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/root-probe-2",
+      "files": 3,
+      "logicalBytes": 339067,
+      "allocatedBytes": 344064,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/root-probe-3",
+      "files": 4,
+      "logicalBytes": 341619,
+      "allocatedBytes": 348160,
+      "historicalStatuses": {
+        "failed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/root-probe-4",
+      "files": 4,
+      "logicalBytes": 339883,
+      "allocatedBytes": 348160,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-1",
+      "files": 10,
+      "logicalBytes": 341492,
+      "allocatedBytes": 376832,
+      "historicalStatuses": {
+        "passed": 1
+      }
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/__pycache__",
+      "files": 3,
+      "logicalBytes": 36450,
+      "allocatedBytes": 45056,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-icon-tools/verification",
+      "files": 332,
+      "logicalBytes": 16652948,
+      "allocatedBytes": 17489920,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-request-workspace/ui-verification",
+      "files": 209,
+      "logicalBytes": 29166168,
+      "allocatedBytes": 29614080,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-svg-tools/verification",
+      "files": 915,
+      "logicalBytes": 7586659,
+      "allocatedBytes": 9895936,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-svg-tools/fixtures",
+      "files": 7,
+      "logicalBytes": 37919,
+      "allocatedBytes": 49152,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-svg-tools/ui-verification",
+      "files": 126,
+      "logicalBytes": 12966375,
+      "allocatedBytes": 13209600,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-time-tools/visual-first",
+      "files": 53,
+      "logicalBytes": 4838950,
+      "allocatedBytes": 4939776,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-time-tools/visual-corrected",
+      "files": 62,
+      "logicalBytes": 5582557,
+      "allocatedBytes": 5709824,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-file-tools/ui-verification",
+      "files": 481,
+      "logicalBytes": 60222473,
+      "allocatedBytes": 61255680,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-asset-tools/core-verification",
+      "files": 264,
+      "logicalBytes": 5775545,
+      "allocatedBytes": 6533120,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-asset-tools/__pycache__",
+      "files": 2,
+      "logicalBytes": 36771,
+      "allocatedBytes": 40960,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-asset-tools/independent-scenes",
+      "files": 19,
+      "logicalBytes": 209330,
+      "allocatedBytes": 270336,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/next-asset-tools/ui-verification",
+      "files": 386,
+      "logicalBytes": 80542306,
+      "allocatedBytes": 81448960,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "Reviewed old Polymath ad hoc scripts and temporary test files",
+      "files": 133,
+      "logicalBytes": 13069834,
+      "allocatedBytes": 13406208,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mobile-shell-native (old image outputs only)",
+      "files": 13,
+      "logicalBytes": 1847622,
+      "allocatedBytes": 1871872,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/upstream-migration (old image outputs only)",
+      "files": 31,
+      "logicalBytes": 8569499,
+      "allocatedBytes": 8617984,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/settings-scroll-native (old image outputs only)",
+      "files": 33,
+      "logicalBytes": 21622301,
+      "allocatedBytes": 21663744,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/final-slideshow-idle-1 (old image outputs only)",
+      "files": 4,
+      "logicalBytes": 742740,
+      "allocatedBytes": 753664,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/artifacts (old root logs and one-off scripts)",
+      "files": 69,
+      "logicalBytes": 540301,
+      "allocatedBytes": 737280,
+      "historicalStatuses": {}
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/target/native-qa",
+      "files": 85,
+      "logicalBytes": 48603784,
+      "allocatedBytes": 48885760,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/target/reopen-qa",
+      "files": 1,
+      "logicalBytes": 221,
+      "allocatedBytes": 4096,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/target/readaloud-hud-qa",
+      "files": 6,
+      "logicalBytes": 238775,
+      "allocatedBytes": 249856,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/target/pocket-speech-qa",
+      "files": 1,
+      "logicalBytes": 515,
+      "allocatedBytes": 4096,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/reader-visual-qa",
+      "files": 3,
+      "logicalBytes": 2141,
+      "allocatedBytes": 12288,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/video-editor-qa",
+      "files": 6,
+      "logicalBytes": 274171,
+      "allocatedBytes": 290816,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/reopen-qa",
+      "files": 2,
+      "logicalBytes": 900,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/readaloud-qa",
+      "files": 2,
+      "logicalBytes": 1519,
+      "allocatedBytes": 8192,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/voice-rename-qa",
+      "files": 4,
+      "logicalBytes": 964,
+      "allocatedBytes": 16384,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/polymath/target/pocket-speech-qa",
+      "files": 5,
+      "logicalBytes": 1719,
+      "allocatedBytes": 16384,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/settings-scroll-native",
+      "files": 44,
+      "logicalBytes": 10771062,
+      "allocatedBytes": 10891264,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/final-slideshow-idle-1",
+      "files": 6,
+      "logicalBytes": 316898,
+      "allocatedBytes": 327680,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/artifacts/latex",
+      "files": 19,
+      "logicalBytes": 2782173,
+      "allocatedBytes": 2830336,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/footer-native-or0087_5",
+      "files": 16,
+      "logicalBytes": 2706544,
+      "allocatedBytes": 2752512,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2",
+      "files": 10,
+      "logicalBytes": 341350,
+      "allocatedBytes": 376832,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/mobile-shell-native",
+      "files": 8,
+      "logicalBytes": 444570,
+      "allocatedBytes": 462848,
+      "historicalStatuses": {},
+      "evidence": "Current acceptance results retained in macos-1.0.5.json; raw outputs retired."
+    },
+    {
+      "path": "Completed review/test helper scripts, logs and temporary manifests",
+      "files": 156,
+      "logicalBytes": 8451180,
+      "allocatedBytes": 8884224,
+      "historicalStatuses": {}
+    }
+  ],
+  "filesRemoved": 23396,
+  "logicalBytesRemoved": 2716762735,
+  "freeBytesBefore": 16275517440,
+  "freeBytesAfter": 20168323072,
+  "extensions": {
+    ".json": 2479,
+    ".log": 2003,
+    ".png": 13877,
+    ".svg": 219,
+    ".py": 143,
+    ".txt": 558,
+    ".ron": 111,
+    "[no extension]": 36,
+    ".mov": 23,
+    ".mp4": 490,
+    ".wav": 1552,
+    ".webm": 27,
+    ".m4a": 50,
+    ".jpg": 89,
+    ".zip": 83,
+    ".html": 100,
+    ".bmp": 12,
+    ".avif": 10,
+    ".webp": 28,
+    ".pdf": 210,
+    ".swift": 27,
+    ".so": 1,
+    ".pyi": 1,
+    ".typed": 1,
+    ".pyc": 19,
+    ".toml": 38,
+    ".lock": 36,
+    ".sh": 11,
+    ".pid": 1,
+    ".md": 42,
+    ".epub": 30,
+    ".pptx": 42,
+    ".xlsx": 24,
+    ".docx": 24,
+    ".gif": 98,
+    ".css": 45,
+    ".ltx": 19,
+    ".tex": 57,
+    ".latex": 19,
+    ".tsv": 3,
+    ".gz": 2,
+    ".pps": 12,
+    ".class": 2,
+    ".xml": 3,
+    ".ini": 2,
+    ".properties": 2,
+    ".data": 10,
+    ".yaml": 1,
+    ".sql": 2,
+    ".bin": 12,
+    ".gpx": 2,
+    ".sha256": 18,
+    ".csv": 13,
+    ".custom": 10,
+    ".xltm": 5,
+    ".xltx": 6,
+    ".tsx": 5,
+    ".jsx": 7,
+    ".db": 6,
+    ".db-shm": 6,
+    ".db-wal": 6,
+    ".conf": 1,
+    ".d": 6,
+    ".jsonl": 43,
+    ".ico": 10,
+    ".input": 168,
+    ".stderr": 217,
+    ".stdout": 171,
+    ".stdin": 3,
+    ".sb": 4,
+    ".ttf": 1,
+    ".diff": 1,
+    ".sample": 1
+  },
+  "preserved": [
+    "Source and reusable regression tests",
+    "Licenses and unique prototype source",
+    "Current release inputs and checks",
+    "Shared Reader Cargo cache",
+    "User documents, voice models and recordings",
+    "Installed applications and delivered packages"
+  ],
+  "deliveryCleanup": {
+    "status": "passed",
+    "removed": [
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app",
+        "version": "1.0.5",
+        "binarySha256": "cc0110f90623b43e4cbed12ffa125238c50933043b990ca3ca52d74b0e7767e7",
+        "bytes": 1223633424
+      },
+      {
+        "path": "/Applications/.Polymath-rollback-delivery-settings-reader-install-1.app",
+        "version": "1.0.4",
+        "binarySha256": "4b4b3d5d54860dba4e0ff37de1e4c9bdde0a4fb3f8b48792c15f2660faac3c4b",
+        "bytes": 1229469120
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/verify/Polymath.dmg",
+        "sha256": "90b6eb531f35bbd233529d9c6d76e726a4b873ec865f339924cad5ed9feda690",
+        "bytes": 926191937
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath-before-delivery-settings-reader-install-1.dmg",
+        "sha256": "cd306b92a5936594fbe99f0afd0d41912efd17ba60c3465baca4b04ccf9d556c",
+        "bytes": 929451061
+      },
+      {
+        "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/polymath_app-split-probe",
+        "sha256": "fc6749bbe53ac4a9e5e1b1a504d4975fc109592a30df068b2fd22ecb362afdc1",
+        "bytes": 737488048
+      }
+    ],
+    "freeBytesAfter": 20097843200,
+    "preserved": "Canonical app and installer, source, models, documents, test receipts and shared Cargo cache."
+  }
+}

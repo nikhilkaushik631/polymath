@@ -1,5 +1,28 @@
 # Local validation
 
+## Fullscreen reading and Settings scrolling — 1.0.5/build 85, 2026-12-18
+
+The PDF footer now uses a compact centered row with clear page totals, grouped
+zoom controls, and history/rotation under Reading options. The host UI release
+compiles in smaller codegen units at optimization level 2; engine optimization
+settings are unchanged.
+
+PDF and EPUB now have a shared **Fullscreen** action and **F11** shortcut that
+hide the header, tabs, toolbars and sidebars. EPUB also hides its footer and
+scrollbar while keeping mouse/trackpad and keyboard scrolling. **Escape** restores
+the reader, including the previous EPUB Contents visibility.
+
+Settings now keeps wheel and trackpad scrolling within the dialog, including
+scroll boundaries and momentum. Scrolling the covered PDF resumes after closing
+Settings. **Raphael (Pocket Fast)** uses the existing Texture-tuned A model at
+**0.79× for playback started in the app UI only**. Model files, comparison audio
+and the separate global read-aloud helper default remain unchanged.
+
+Focused regressions, the optimized release gate, native reader checks, packaged
+voice completion/cancellation, mounted DMG verification and normal installed
+launch passed. Android, Windows and GPUI are unchanged; the separate security
+audit remains incomplete. [Evidence and limitations](validation/macos-1.0.5.json).
+
 ## Reader split and Raphael pace — 1.0.4/build 84, 2026-12-17
 
 PDF split view now keeps both documents inside separate reading panes. Each pane

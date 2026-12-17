@@ -1,5 +1,11 @@
 # Reader
 
+The compact PDF footer centers page navigation and zoom controls, shows `/ total` beside the page number, and groups history and rotation under **Reading options**. Controls remain accessible in narrow and split panes.
+
+## Fullscreen reading
+
+Choose **Fullscreen** in the PDF or EPUB header, or press **F11**, to hide reader controls. Mouse/trackpad scrolling and reading keys remain available. **Escape** restores the interface and EPUB Contents visibility. Settings and popups retain keyboard priority.
+
 For presentation previews, **Full screen** (⌘L) fits and centers the current slide, with no neighboring slides or annotation toolbar. Arrow keys, Page Up/Down and the mouse wheel or trackpad move between slides. Escape restores the previous reading layout and zoom, keeping the slide you reached. PDF fullscreen retains its chosen reading layout. **Present** / F5 remains available for the Slides workspace's slide show.
 
 Reader is for inspection. By default, press **Control+R** from any Mac app to reveal Polymath and switch to Reader, including while its main window is closed; change it in Settings → Shortcuts. **⌘1** remains an in-app alternative. Opening a file with Polymath from Finder also reveals the Reader window. Open a PDF, office file, Markdown/plain-text file or source code from Reader to keep it read-only. Markdown opens as a formatted page with headings, lists, code and tables; use the code icon beside Find to view its source. Searching switches to source so matches retain line numbers. **Read aloud** in the Markdown toolbar speaks the formatted document; right-click a paragraph to speak just that paragraph. For an exact selection in Markdown or another app, use the configurable key in Settings → Shortcuts. The Reader landing screen has a local file picker and recent items. Home's **Open file** opens supported files in Reader first; use the visible Edit action to open the original in its editor.

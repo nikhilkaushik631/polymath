@@ -1,5 +1,7 @@
 # Voice in Polymath
 
+Mac **1.0.5/build85** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Current validation](validation/macos-1.0.5.json).
+
 The installed Mac voice behavior described below belongs to 0.8.6. The 0.8.8 migration candidate selects a locally built, source-pinned lean Voicebox 0.7.0 runtime (not a published upstream release) and a rebuilt whisper.cpp at `79b11911d9d38c4be2fc7dc8b4efeff3324c090f`, reusing the existing model. Mac Raphael (Pocket Fast) retains its existing voice reference. See [migration packaging](MIGRATION_PACKAGING.md) for candidate limitations and validation status.
 
 Android 0.8.8 adds a separate, in-process Rust implementation of **Raphael (Pocket Fast)** using the same existing model, tokenizer and private voice reference. It reads the current PDF page, EPUB chapter or text passage offline, without the Voicebox runtime, Qwen/Lux engines or dictation. The engine has compiled for Android ARM64; phone audio, speed and likeness still require the owner's device check. See [Android narration and testing](ANDROID.md#raphael-read-aloud-implementation-and-phone-check) for installation, controls and current package status.

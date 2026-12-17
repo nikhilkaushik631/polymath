@@ -1,0 +1,1101 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.5",
+  "build": 85,
+  "date": "2026-12-18",
+  "platform": "macOS arm64 egui",
+  "status": "installed-and-dmg-verified",
+  "changes": [
+    "The PDF footer uses compact, centered page and zoom groups, explicit page totals, and Reading options for history/rotation.",
+    "Settings wheel and trackpad scrolling no longer moves the covered PDF, including at scroll boundaries.",
+    "PDF and EPUB Fullscreen/F11 hide reader chrome; Escape restores it. EPUB retains scrolling and restores Contents visibility.",
+    "Raphael Texture-tuned A playback started in the app UI uses pitch-preserving 0.79x. Model files, saved comparison recordings and the global helper default are unchanged."
+  ],
+  "source": {
+    "path": "upstream/settings-reader-delivery-1.0.5/manifest.json",
+    "sha256": "4ce9790b3fb48acaedcfd6080fdbdbcf1e3c0e3b181a95928424269ce3f74a55"
+  },
+  "activeSource": {
+    "path": "upstream/active.json",
+    "sha256": "fcd8f3d24952edd702914cf7810a9eee80abd73ac86f1a717b00773df14b1cfa"
+  },
+  "validation": {
+    "release": {
+      "path": "artifacts/full-upstream/_review/settings-reader-release-5.receipt.json",
+      "sha256": "835df174b6a7c4fa1905822c653cee28d46598f5025f26342940bd08b8e46e7c",
+      "result": {
+        "status": "passed",
+        "command": [
+          "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/packaging/verify.sh",
+          "release"
+        ],
+        "cwd": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath",
+        "createdUtc": "2026-12-17T20:20:46.044402+00:00",
+        "runnerSha256": "db166d64ad1ef5e243168a7c83d2702d4de3c195c129741b6fd8e948c0509915",
+        "commandSha256": "f8259f30d0b1fc1ad60f1f14c050b1dcd4c78c338c2417265b2348b5cc9c758f",
+        "requestedFloorBytes": 8589934592,
+        "stopThresholdBytes": 9395240960,
+        "sampleSeconds": 2,
+        "interruptGraceSeconds": 30,
+        "terminateGraceSeconds": 30,
+        "signals": [],
+        "environment": {
+          "CARGO_BUILD_JOBS": "1",
+          "CARGO_INCREMENTAL": "0",
+          "RUST_MIN_STACK": "16777216",
+          "RUST_TEST_THREADS": "1"
+        },
+        "limits": [
+          "Sampling cannot prevent sudden external writes or guarantee the floor.",
+          "Only the newly created process group is signalled; detached descendants and unrelated processes are never killed by name.",
+          "Preflight is a point-in-time check, not a global Cargo/native lock.",
+          "TERM survivors are reported after the grace period, not silently abandoned as a successful release. Native runners retain their own cleanup duties."
+        ],
+        "verifyScriptSha256": "6cb2225dfe73f4116f39c4cc69a876eff98f9e38fc99961e850101fbd1871d3f",
+        "freeBefore": 18882953216,
+        "minimumObservedFree": 17525882880,
+        "ownedPid": 85595,
+        "ownedProcessGroup": 85595,
+        "exitCode": 0,
+        "seconds": 395.496,
+        "freeAfter": 17949995008,
+        "logSha256": "28da342ab026d228834d6bda556a92e78e55ca5231bca5f40c017e90cb2ef112",
+        "spaceLogSha256": "ce72da4ff540907a38eb12e6f15b505fdc70cce7efe23e89b6794de68672962d"
+      }
+    },
+    "mountedDmg": {
+      "path": "artifacts/full-upstream/_review/delivery-settings-reader-verify-1/receipt.json",
+      "sha256": "9878e6e4305bfbc4ed36f81e32d6a2f8a1282593dc19ed69bdcb7f981c551374",
+      "result": {
+        "action": "verify-dmg",
+        "candidateInventorySha256": "fe65d2fe44e4c79b31e3e85ecc9830fad64d2ea87edc51a8dfc82b266efc2ebc",
+        "candidateSourceReceiptSha256": "5f1be35cd8c6050376667d1a8d4317e1b121ed72d6b3a8955f8187bb55707129",
+        "commandLogSha256": "5d72a06d3afd1d359e0bc9736217c6893e8d087605e0c526e1a108f7f88d8c18",
+        "dmgSha256": "90b6eb531f35bbd233529d9c6d76e726a4b873ec865f339924cad5ed9feda690",
+        "dmgSourceReceiptSha256": "7ead51aeea57a34018bc29c3b81146086b1dbbbf028e3ad20c9e269d14d9ee6b",
+        "freeBytesAfter": 17946611712,
+        "paths": {
+          "candidate": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app",
+          "dmg": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/verify/Polymath.dmg",
+          "installed": "/Applications/Polymath.app",
+          "installer": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath.dmg"
+        },
+        "releaseReceiptSha256": "835df174b6a7c4fa1905822c653cee28d46598f5025f26342940bd08b8e46e7c",
+        "runnerSha256": "c34c01b7ac039ac2559f13ccb7147a884e7fffbf4f4962aa883a7a5028ed628f",
+        "sourceManifestSha256": "4ce9790b3fb48acaedcfd6080fdbdbcf1e3c0e3b181a95928424269ce3f74a55",
+        "status": "passed",
+        "steps": [
+          {
+            "command": [
+              "/opt/homebrew/opt/python@3.14/bin/python3.14",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/packaging/source-provenance.py",
+              "verify",
+              "--binary",
+              "/Users/nikhilkaushik/Projects/polymath/reader/target/release/polymath"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "command": [
+              "/opt/homebrew/opt/python@3.14/bin/python3.14",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/packaging/source-provenance.py",
+              "verify-app",
+              "--app",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "command": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--strict",
+              "--deep",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "command": [
+              "/usr/bin/hdiutil",
+              "verify",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/verify/Polymath.dmg"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "command": [
+              "/usr/bin/hdiutil",
+              "attach",
+              "-readonly",
+              "-nobrowse",
+              "-noautoopen",
+              "-mountpoint",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/delivery-settings-reader-verify-1/mount",
+              "-plist",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/verify/Polymath.dmg"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "command": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--strict",
+              "--deep",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/delivery-settings-reader-verify-1/mount/Polymath.app"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "inventorySha256": "fe65d2fe44e4c79b31e3e85ecc9830fad64d2ea87edc51a8dfc82b266efc2ebc",
+            "step": "mounted-bundle-verified"
+          },
+          {
+            "command": [
+              "/usr/bin/hdiutil",
+              "detach",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/delivery-settings-reader-verify-1/mount"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "detached": true,
+            "mountpoint": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/delivery-settings-reader-verify-1/mount",
+            "step": "mount-cleanup"
+          }
+        ]
+      }
+    },
+    "installation": {
+      "path": "artifacts/full-upstream/_review/delivery-settings-reader-install-1/receipt.json",
+      "sha256": "6d7fe6ab538816a897927d088f6b176fe50e323ae854de8377fd298e953d65f9",
+      "result": {
+        "action": "promote",
+        "candidateInventorySha256": "fe65d2fe44e4c79b31e3e85ecc9830fad64d2ea87edc51a8dfc82b266efc2ebc",
+        "candidateSourceReceiptSha256": "5f1be35cd8c6050376667d1a8d4317e1b121ed72d6b3a8955f8187bb55707129",
+        "commandLogSha256": "da9c275cda16fd7e9ff638d7fe3aeed69ee32af16c855c5913d528526c334072",
+        "dmgSha256": "90b6eb531f35bbd233529d9c6d76e726a4b873ec865f339924cad5ed9feda690",
+        "dmgSourceReceiptSha256": "7ead51aeea57a34018bc29c3b81146086b1dbbbf028e3ad20c9e269d14d9ee6b",
+        "freeBytesAfter": 17005170688,
+        "paths": {
+          "candidate": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app",
+          "dmg": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/verify/Polymath.dmg",
+          "installed": "/Applications/Polymath.app",
+          "installer": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath.dmg"
+        },
+        "releaseReceiptSha256": "835df174b6a7c4fa1905822c653cee28d46598f5025f26342940bd08b8e46e7c",
+        "runnerSha256": "c34c01b7ac039ac2559f13ccb7147a884e7fffbf4f4962aa883a7a5028ed628f",
+        "sourceManifestSha256": "4ce9790b3fb48acaedcfd6080fdbdbcf1e3c0e3b181a95928424269ce3f74a55",
+        "status": "passed",
+        "steps": [
+          {
+            "command": [
+              "/opt/homebrew/opt/python@3.14/bin/python3.14",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/packaging/source-provenance.py",
+              "verify",
+              "--binary",
+              "/Users/nikhilkaushik/Projects/polymath/reader/target/release/polymath"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "command": [
+              "/opt/homebrew/opt/python@3.14/bin/python3.14",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/packaging/source-provenance.py",
+              "verify-app",
+              "--app",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "command": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--strict",
+              "--deep",
+              "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "receiptSha256": "9878e6e4305bfbc4ed36f81e32d6a2f8a1282593dc19ed69bdcb7f981c551374",
+            "step": "accepted-mounted-verification"
+          },
+          {
+            "rollbackApp": "/Applications/.Polymath-rollback-delivery-settings-reader-install-1.app",
+            "rollbackDmg": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath-before-delivery-settings-reader-install-1.dmg",
+            "step": "promotion-paths",
+            "temporaryApp": "/Applications/.Polymath-incoming-delivery-settings-reader-install-1.app",
+            "temporaryDmg": "/Users/nikhilkaushik/Projects/polymath/installers/.Polymath-incoming-delivery-settings-reader-install-1.dmg"
+          },
+          {
+            "appInventorySha256": "fe953a85993852aeabd297fcf6299a2b3454a0dc28f7525432da7fc9997b7730",
+            "dmgSha256": "cd306b92a5936594fbe99f0afd0d41912efd17ba60c3465baca4b04ccf9d556c",
+            "step": "originals-recorded"
+          },
+          {
+            "step": "copy-app-start"
+          },
+          {
+            "entries": 2744,
+            "fallback_errno": null,
+            "method": "clone",
+            "payload_bytes": 1223633435,
+            "required_free_bytes": 9992743451,
+            "reserve_bytes": 8589934592,
+            "step": "copy-app-complete"
+          },
+          {
+            "command": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--strict",
+              "--deep",
+              "/Applications/.Polymath-incoming-delivery-settings-reader-install-1.app"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "step": "app-swap-intent"
+          },
+          {
+            "originalLocation": "/Applications/.Polymath-incoming-delivery-settings-reader-install-1.app",
+            "step": "app-swapped-old-at-temporary"
+          },
+          {
+            "rollback": "/Applications/.Polymath-rollback-delivery-settings-reader-install-1.app",
+            "step": "app-promoted"
+          },
+          {
+            "step": "installer-swap-intent"
+          },
+          {
+            "originalLocation": "/Users/nikhilkaushik/Projects/polymath/installers/.Polymath-incoming-delivery-settings-reader-install-1.dmg",
+            "step": "installer-swapped-old-at-temporary"
+          },
+          {
+            "rollback": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath-before-delivery-settings-reader-install-1.dmg",
+            "step": "installer-promoted"
+          },
+          {
+            "command": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--strict",
+              "--deep",
+              "/Applications/Polymath.app"
+            ],
+            "step": "command-start"
+          },
+          {
+            "exitCode": 0,
+            "step": "command-finish"
+          },
+          {
+            "acceptance": "pending explicit installed-app acceptance",
+            "installedDmgSha256": "90b6eb531f35bbd233529d9c6d76e726a4b873ec865f339924cad5ed9feda690",
+            "installedInventorySha256": "fe65d2fe44e4c79b31e3e85ecc9830fad64d2ea87edc51a8dfc82b266efc2ebc",
+            "step": "delivery-verified-no-launch"
+          }
+        ]
+      }
+    },
+    "normalLaunch": {
+      "path": "artifacts/full-upstream/_review/installed-normal-1.0.5.json",
+      "sha256": "da5cea4fbd273a51dd788f463fbcad613b36968affe68d168fd55c8ff2623aab",
+      "result": {
+        "status": "passed",
+        "version": "1.0.5",
+        "build": 85,
+        "binarySha256": "cc0110f90623b43e4cbed12ffa125238c50933043b990ca3ca52d74b0e7767e7",
+        "scope": "Normal launch with synthetic isolated preferences/data, no --control, short idle sample; not a security proof or performance benchmark.",
+        "pid": 91854,
+        "idleCpuPercent": 0.33,
+        "mainProcesses": 1,
+        "ownedProcessCount": 2,
+        "normalLaunchTcpListeners": 0,
+        "nativeState": {
+          "policy": 0,
+          "regularAppIdentities": 1,
+          "ownedWindowCount": 1
+        },
+        "ownedSurvivors": []
+      }
+    },
+    "focusedTests": {
+      "path": "artifacts/full-upstream/_review/settings-reader-focused-2.json",
+      "sha256": "3b4e12a9629cdad653f91511300acd6689728a5f1d8768dc88f698197fd44da0",
+      "result": {
+        "status": "passed",
+        "binarySha256": "fc6749bbe53ac4a9e5e1b1a504d4975fc109592a30df068b2fd22ecb362afdc1",
+        "profile": "Root opt-level=0, thin LTO, one worker; optimized dependencies",
+        "tests": [
+          {
+            "name": "settings::voice_ui_tests::settings_scroll_stays_in_dialog_and_reader_resumes_after_close",
+            "exitCode": 0,
+            "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/test.log"
+          },
+          {
+            "name": "tests::pdf_reading_fullscreen_controls_native_window_and_restores_previous_mode",
+            "exitCode": 0,
+            "passed": true,
+            "seconds": 1.31,
+            "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/pdf_reading_fullscreen_controls_native_window_and_restores_previous_mode.log"
+          },
+          {
+            "name": "settings::voice_ui_tests::settings_escape_cancels_recording_then_closes_without_reaching_reader",
+            "exitCode": 0,
+            "passed": true,
+            "seconds": 0.82,
+            "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/settings_escape_cancels_recording_then_closes_without_reaching_reader.log"
+          },
+          {
+            "name": "tests::reader_split_keeps_pdf_canvases_separate_and_scrolls_independently",
+            "exitCode": 0,
+            "passed": true,
+            "seconds": 0.96,
+            "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/reader_split_keeps_pdf_canvases_separate_and_scrolls_independently.log"
+          },
+          {
+            "name": "tests::pdf_reading_fullscreen_hides_chrome_and_escape_restores_document",
+            "exitCode": 0,
+            "passed": true,
+            "seconds": 0.89,
+            "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/pdf_reading_fullscreen_hides_chrome_and_escape_restores_document.log"
+          },
+          {
+            "name": "tests::epub_reading_fullscreen_hides_controls_scrolls_and_restores_contents",
+            "exitCode": 0,
+            "passed": true,
+            "seconds": 0.81,
+            "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/epub_reading_fullscreen_hides_controls_scrolls_and_restores_contents.log"
+          },
+          {
+            "name": "tests::presentation_fullscreen_fits_one_slide_and_restores_reader_view",
+            "exitCode": 0,
+            "passed": true,
+            "seconds": 0.67,
+            "log": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/settings-probe-2/presentation_fullscreen_fits_one_slide_and_restores_reader_view.log"
+          }
+        ]
+      }
+    },
+    "nativeReader": {
+      "path": "artifacts/full-upstream/polymath/artifacts/settings-scroll-native/run-djhwfe5m/report.json",
+      "sha256": "6596a13c738d4a679ce3d9655f9c6b3d5ac7b2831d146c6bdc15041cd98eb75e",
+      "result": {
+        "status": "passed",
+        "binarySha256": "cc0110f90623b43e4cbed12ffa125238c50933043b990ca3ca52d74b0e7767e7",
+        "checks": [
+          {
+            "theme": "light",
+            "settingsScrolled": true,
+            "pdfStationary": true,
+            "boundaryHeld": true,
+            "pdfScrollResumed": true,
+            "viewport": [
+              0.0,
+              84.0,
+              1099.0,
+              684.0
+            ],
+            "pdfBefore": {
+              "page": 1,
+              "zoom_percent": 203.0,
+              "pages_on_screen": [
+                {
+                  "page": 1,
+                  "rect": [
+                    8.0,
+                    92.0,
+                    1091.0,
+                    1716.5
+                  ]
+                }
+              ]
+            },
+            "pdfAfterResuming": {
+              "page": 1,
+              "zoom_percent": 203.0,
+              "pages_on_screen": [
+                {
+                  "page": 1,
+                  "rect": [
+                    8.0,
+                    -308.0,
+                    1091.0,
+                    1316.5
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "theme": "dark",
+            "settingsScrolled": true,
+            "pdfStationary": true,
+            "boundaryHeld": true,
+            "pdfScrollResumed": true,
+            "viewport": [
+              0.0,
+              84.0,
+              1099.0,
+              684.0
+            ],
+            "pdfBefore": {
+              "page": 1,
+              "zoom_percent": 203.0,
+              "pages_on_screen": [
+                {
+                  "page": 1,
+                  "rect": [
+                    8.0,
+                    -308.0,
+                    1091.0,
+                    1316.5
+                  ]
+                }
+              ]
+            },
+            "pdfAfterResuming": {
+              "page": 1,
+              "zoom_percent": 203.0,
+              "pages_on_screen": [
+                {
+                  "page": 1,
+                  "rect": [
+                    8.0,
+                    -708.0,
+                    1091.0,
+                    916.5
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "pdfFullscreen": true,
+            "pdfEscapeRestored": true
+          },
+          {
+            "epubFullscreen": true,
+            "epubWheelScroll": true,
+            "epubEscapeRestored": true,
+            "contentsRestored": true
+          }
+        ],
+        "events": [
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "id": 22606,
+              "title": "Polymath \u2014 Reader",
+              "bounds": {
+                "Height": 932,
+                "X": 209,
+                "Y": 34,
+                "Width": 1440
+              },
+              "width": 2880,
+              "onScreen": true,
+              "height": 1864
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "id": 22606,
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "onScreen": true,
+              "bounds": {
+                "X": 209,
+                "Y": 34,
+                "Width": 1440,
+                "Height": 932
+              },
+              "width": 2880
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "id": 22606,
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "onScreen": true,
+              "bounds": {
+                "X": 209,
+                "Y": 34,
+                "Width": 1440,
+                "Height": 932
+              },
+              "width": 2880
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "id": 22606,
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "onScreen": true,
+              "bounds": {
+                "X": 209,
+                "Y": 34,
+                "Width": 1440,
+                "Height": 932
+              },
+              "width": 2880
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "id": 22606,
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "onScreen": true,
+              "bounds": {
+                "X": 209,
+                "Y": 34,
+                "Width": 1440,
+                "Height": 932
+              },
+              "width": 2880
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "id": 22606,
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "onScreen": true,
+              "bounds": {
+                "X": 209,
+                "Y": 34,
+                "Width": 1440,
+                "Height": 932
+              },
+              "width": 2880
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              929.0,
+              546.6,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "onScreen": true,
+              "bounds": {
+                "X": 209,
+                "Height": 932,
+                "Y": 34,
+                "Width": 1440
+              },
+              "id": 22606,
+              "width": 2880,
+              "height": 1864,
+              "title": "Polymath \u2014 Reader"
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Height": 932,
+                "Width": 1440
+              },
+              "width": 2880,
+              "onScreen": true,
+              "height": 1864,
+              "id": 22606,
+              "title": "Polymath \u2014 Reader"
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "onScreen": true,
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Width": 1440,
+                "Height": 932
+              },
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "width": 2880,
+              "id": 22606
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "onScreen": true,
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Width": 1440,
+                "Height": 932
+              },
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "width": 2880,
+              "id": 22606
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "onScreen": true,
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Width": 1440,
+                "Height": 932
+              },
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "width": 2880,
+              "id": 22606
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "onScreen": true,
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Width": 1440,
+                "Height": 932
+              },
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "width": 2880,
+              "id": 22606
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              1209.25,
+              553.5,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "onScreen": true,
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Width": 1440,
+                "Height": 932
+              },
+              "title": "Polymath \u2014 Reader",
+              "height": 1864,
+              "width": 2880,
+              "id": 22606
+            },
+            "key_route": null
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              929.0,
+              546.6,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Height": 932,
+                "Width": 1440
+              },
+              "onScreen": true,
+              "height": 1864,
+              "title": "Polymath \u2014 Reader",
+              "width": 2880,
+              "id": 22606
+            },
+            "key_route": null
+          },
+          {
+            "kind": "keymod",
+            "coordinates": null,
+            "window": {
+              "bounds": {
+                "Y": 34,
+                "X": 209,
+                "Height": 932,
+                "Width": 1440
+              },
+              "onScreen": true,
+              "height": 1864,
+              "title": "Polymath \u2014 Reader",
+              "width": 2880,
+              "id": 22606
+            },
+            "key_route": "direct"
+          },
+          {
+            "kind": "keymod",
+            "coordinates": null,
+            "window": {
+              "id": 22606,
+              "onScreen": true,
+              "title": "Polymath \u2014 Reader",
+              "height": 2100,
+              "bounds": {
+                "Y": 0,
+                "Width": 1680,
+                "X": 0,
+                "Height": 1050
+              },
+              "width": 3360
+            },
+            "key_route": "direct"
+          },
+          {
+            "kind": "keymod",
+            "coordinates": null,
+            "window": {
+              "width": 2880,
+              "title": "Polymath \u2014 Reader",
+              "onScreen": true,
+              "id": 22606,
+              "height": 1864,
+              "bounds": {
+                "Width": 1440,
+                "Height": 932,
+                "Y": 34,
+                "X": 209
+              }
+            },
+            "key_route": "direct"
+          },
+          {
+            "kind": "scroll",
+            "coordinates": [
+              840.0,
+              525.0,
+              0,
+              -500,
+              "",
+              "pixel"
+            ],
+            "window": {
+              "title": "Polymath \u2014 Reader",
+              "bounds": {
+                "X": 0,
+                "Height": 1050,
+                "Width": 1680,
+                "Y": 0
+              },
+              "width": 3360,
+              "height": 2100,
+              "onScreen": true,
+              "id": 22606
+            },
+            "key_route": null
+          },
+          {
+            "kind": "keymod",
+            "coordinates": null,
+            "window": {
+              "title": "Polymath \u2014 Reader",
+              "width": 3360,
+              "bounds": {
+                "Y": 0,
+                "X": 0,
+                "Width": 1680,
+                "Height": 1050
+              },
+              "height": 2100,
+              "id": 22606,
+              "onScreen": true
+            },
+            "key_route": "direct"
+          }
+        ],
+        "processExited": true
+      }
+    },
+    "nativeFooter": {
+      "path": "artifacts/full-upstream/_review/footer-native-or0087_5/report.json",
+      "sha256": "a0a3ac89ad4dfbbe1bbae2a86eb47c32bb20c289c5c3d21aeca574cbbecc9e93",
+      "result": {
+        "status": "passed",
+        "binarySha256": "cc0110f90623b43e4cbed12ffa125238c50933043b990ca3ca52d74b0e7767e7",
+        "checks": [
+          {
+            "theme": "light",
+            "nextPrevious": true,
+            "zoom": true,
+            "readingOptions": true,
+            "pageRect": [
+              423.0625,
+              688.0,
+              471.0625,
+              716.0
+            ]
+          },
+          {
+            "theme": "dark",
+            "nextPrevious": true,
+            "zoom": true,
+            "readingOptions": true,
+            "pageRect": [
+              423.0625,
+              688.0,
+              471.0625,
+              716.0
+            ]
+          },
+          {
+            "narrowNavigationVisible": true,
+            "splitScreenshot": true
+          }
+        ],
+        "scope": "Owned native app, widget actions through authenticated loopback; screenshots from the app renderer. No global mouse or keyboard input.",
+        "processExited": true
+      }
+    },
+    "voicePlayback": {
+      "path": "artifacts/full-upstream/_review/pocket-ui-079-release/receipt.json",
+      "sha256": "0f0e8524b87171f879f9a8add278d6a6eee3c84f70704dd1de4bec7a306fb6da",
+      "result": {
+        "status": "passed",
+        "rate": 0.79,
+        "model": "Texture-tuned A",
+        "helper": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app/Contents/MacOS/PolymathPocketSpeech",
+        "helperSha256": "2a1d0dadda9a134e6fd556494b80878e1fc1241315affb3bc2fdb1b0dc75815f",
+        "modelSha256": "5d1351a8f3ec316ce821605757eec225afbf890c6bc6600234517de45e72a8a5",
+        "configSha256": "a57cb12fb6d3bfa39b6fa3db1ff1f9eedcedea272733412dd35a8c4879d5d691",
+        "limits": [
+          "Synthetic playback-state/cancellation checks, not audible likeness or cold-start performance."
+        ],
+        "exitCode": 0,
+        "modelUnchanged": true,
+        "tests": [
+          {
+            "action": "finish",
+            "helper_to_playback_state_seconds": 0.587,
+            "finish_or_stop_seconds": 3.8751,
+            "runtime_reaped": true
+          },
+          {
+            "action": "stop",
+            "helper_to_playback_state_seconds": 0.1998,
+            "finish_or_stop_seconds": 0.0361,
+            "runtime_reaped": true
+          },
+          {
+            "action": "owner_exit",
+            "helper_to_playback_state_seconds": 0.1643,
+            "finish_or_stop_seconds": 0.1301,
+            "runtime_reaped": true
+          },
+          {
+            "action": "stop_during_startup",
+            "runtime_reaped": true
+          }
+        ],
+        "validatedReleaseHelperSha256": "2a1d0dadda9a134e6fd556494b80878e1fc1241315affb3bc2fdb1b0dc75815f"
+      }
+    }
+  },
+  "artifactRetention": "Raw temporary captures and test fixtures are removed after review; compact validation results are retained inline.",
+  "signedBinarySha256": "cc0110f90623b43e4cbed12ffa125238c50933043b990ca3ca52d74b0e7767e7",
+  "dmgSha256": "90b6eb531f35bbd233529d9c6d76e726a4b873ec865f339924cad5ed9feda690",
+  "limits": [
+    "Android, Windows and GPUI packages were not rebuilt.",
+    "Playback-state tests do not establish subjective voice likeness or cold-start performance.",
+    "Seven focused regressions passed before the final footer-only adjustment; the final packaged release/native checks cover the new build. Historical full-suite counts belong to previous releases.",
+    "The separate security audit remains incomplete; no clean-audit claim.",
+    "Existing pinned upstream simd_helpers full-license-text omission remains recorded."
+  ],
+  "releaseChecks": [
+    "PASS: owner exit, supervisor termination and slow listener shutdown remove the runtime and child; unrelated processes remain.",
+    "PASS: Markdown content and quoted/numeric CSV cells.",
+    "PASS: Excel templates open in Sheets and preview in Reader.",
+    "PASS: DOCX, XLSX and PPTX render in Reader without changing their originals; Markdown and text open in Reader and edit in Writer.",
+    "PASS: source files open read-only in Reader; PDF Tools have a separate workspace.",
+    "PASS: PDF split bounds, close/reopen and preserved tabs.",
+    "PASS: routing, light/dark rendering, repeated switches, document and Utilities close guards, save and reopen. Owned test process is cleaned up below.",
+    "PASS: Real compiled PDF: math, table, image, include and reference",
+    "PASS: Recompile reloads saved source and replaces clean preview",
+    "PASS: Invalid LaTeX reports bounded compiler diagnostics",
+    "PASS: Cancel ends an unfinished build",
+    "PASS: Completion preserves navigation; explicit Show PDF opens result",
+    "PASS: Compilation leaves source files and project folder unchanged",
+    "PASS: closing hides the owned window; PID-targeted document-open/reopen Apple events restore it; Quit stops both owned helpers.",
+    "PASS: red-button close and PID-targeted reopen Apple events restore a visible owned window twice, without agent control.",
+    "PASS: preparing / measured waveform / reduced motion render, and Stop sends cancellation and closes the panel."
+  ],
+  "visualReview": [
+    "Compact footer inspected in narrow and split windows",
+    "PDF fullscreen and scrolled EPUB fullscreen inspected; reader chrome hidden"
+  ]
+}

@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Run full-target integration regressions using the staged host's shared cache.
+
+This extends the December baseline suite without claiming that pending tests pass.
+Run from the reconstructed/staged host; never from the older live engine layout.
+"""
+import upstream_december_suite as suite
+
+# Explicit root-only resolution policy; the five upstream GPX tests stay unchanged.
+suite.HELPER_OPTIONS = {"images-gpx-tracklog-engine": ["--exclude-unselected-images-sam"]}
+
+suite.CASES += [
+    ("writer-accessibility-mixed-direction", "writer/crates/ui-egui", ["--lib", "mixed_direction_access_runs_preserve_logical_text_and_character_geometry"]),
+    ("writer-accessibility-rotation", "writer/crates/ui-egui", ["--lib", "rotated_access_runs_follow_the_cells_reading_direction"]),
+    ("writer-embedded-updates", "writer/crates/ui-egui", ["--lib", "updates_ui::embedded_tests::host_file_tabs_never_start_standalone_updates"]),
+    ("reader-caret-affinity", "reader/crates/ui-egui", ["--lib", "caret_affinity_keeps_soft_wrap_edges_distinct_from_newlines"]),
+    ("reader-embedded-updates", "reader/crates/ui-egui", ["--lib", "platform::updates::embedded_tests::hosted_reader_refuses_standalone_updates_without_starting_a_request"]),
+    ("reader-delete-visible-control", "reader/crates/ui-egui", ["--test", "it", "control::unkeyed_page_delete_confirmation_is_visible_to_control_and_defaults_to_cancel"]),
+    ("reader-agent-switch", "reader/crates/ui-egui", ["--test", "it", "agents::the_switch_starts_and_stops_the_window_for_agents"]),
+    ("reader-replacement-selection", "reader/crates/ui-egui", ["--lib", "replacement_reports_unicode_character_range_and_live_selection"]),
+    ("sheets-embedded-updates", "sheets/crates/ui-egui", ["--lib", "updates_ui::tests::hosted_sheets_refuses_standalone_updates_without_queueing_a_request"]),
+    ("sheets-validation-resources", "sheets/crates/engine", ["--lib", "resource_tests::"]),
+    ("sheets-data-compatibility", "sheets/crates/engine", ["--lib", "cmd::data::tests::"]),
+    ("sheets-calc-generated-budget", "sheets/crates/calc", ["--lib", "bounded_generated_arrays_charge_output_before_materialization"]),
+    ("sheets-calc-broadcast-budget", "sheets/crates/calc", ["--lib", "bounded_broadcasts_charge_the_product_not_only_small_operands"]),
+    ("sheets-validation-large-source", "sheets/crates/engine", ["--lib", "validation_list_search_reads_a_huge_source_within_its_budget"]),
+    ("sheets-chart-rotation", "sheets/crates/ui-egui", ["--lib", "rotated_paint_chunks_preserve_shared_sources_and_child_transforms"]),
+    ("slides-embedded-host", "slides/crates/ui-egui", ["--lib", "app::embedded_host_tests::"]),
+    ("slides-embedded-updates", "slides/crates/ui-egui", ["--lib", "dialogs::updates_ui::tests::embedded_window_refuses_standalone_update_commands_and_dialogs"]),
+    ("slides-target-pptx", "slides/crates/pptx", ["--lib", "target_format_regressions"]),
+    ("slides-media-display", "slides/crates/media", ["--lib", "display::tests::"]),
+    ("slides-media-frame-feed", "slides/crates/media", ["--lib", "feed::tests::"]),
+    ("slides-media-file-source", "slides/crates/media", ["--test", "it", "file_source::"]),
+    ("slides-media-mjpeg-raw", "slides/crates/media", ["--lib", "video::extra::tests::"]),
+    ("slides-media-high-depth", "slides/crates/media", ["--lib", "video::frame::tests::"]),
+    ("slides-media-bink", "slides/crates/media", ["--lib", "video::bink::tests::"]),
+    ("slides-bink-insertion-policy", "slides/crates/engine", ["--lib", "bink_and_avi_mime_routes_follow_content_and_bink_audio_refusal_is_atomic"]),
+    ("slides-media-theora", "slides/crates/media", ["--lib", "video::ogg::tests::", "--", "--nocapture"]),
+    ("slides-media-avi", "slides/crates/media", ["--lib", "video::avi::tests::"]),
+    ("images-embedded-commands", "lightcraft/crates/ui-egui", ["--no-default-features", "--lib", "menus::polymath_host_tests::"]),
+    ("images-gpx-tracklog-ui", "lightcraft/crates/ui-egui", ["--no-default-features", "--lib", "tests::map_tracks::"]),
+    ("images-gpx-tracklog-engine", "lightcraft/crates/engine", ["--no-default-features", "--lib", "tests::tracklog::"]),
+    ("images-embedded-activation", "lightcraft/crates/ui-egui", ["--no-default-features", "--lib", "app::runtime_menu_tests::embedded_activation_during_pass_defers_shell_input_to_next_frame"]),
+    ("images-raw-white-balance", "lightcraft/crates/raw", ["--lib", "already_balanced_camera_samples_keep_their_as_shot_multipliers"]),
+    ("framework-external-pointer-ownership", "framework/craft-libs/crates/ui-contract", ["--test", "it", "runtime::windows::external_synthetic_button_owners_preserve_drags_and_restore_physical_recovery"]),
+    ("images-fixed-crop-synthetic-pan", "lightcraft/crates/ui-egui", ["--no-default-features", "--lib", "tests::crop_lr::dragging_inside_the_box_pans_the_photo_under_the_frame", "--", "--exact"]),
+    ("images-synthetic-pointer-cancel", "lightcraft/crates/ui-egui", ["--no-default-features", "--lib", "tests::crop_lr::a_cancelled_synthetic_crop_press_releases_sdk_ownership", "--", "--exact"]),
+    ("images-synthetic-pointer-workspace-exit", "lightcraft/crates/ui-egui", ["--no-default-features", "--lib", "tests::crop_lr::leaving_the_host_releases_a_synthetic_crop_drag_and_preserves_one_undo", "--", "--exact"]),
+    ("images-font-reactivation", "lightcraft/crates/ui-egui", ["--no-default-features", "--lib", "app::runtime_menu_tests::embedded_activation_restores_its_on_demand_font_candidates", "--", "--exact"]),
+]
+
+if __name__ == "__main__":
+    raise SystemExit(suite.main())

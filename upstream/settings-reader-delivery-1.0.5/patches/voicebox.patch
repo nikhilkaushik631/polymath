@@ -1,0 +1,429 @@
+diff --git a/backend/app.py b/backend/app.py
+index b764486ac69ba419fdf197a7cb3513ffca1831ce..1bd2e5b830aa58079e3885ca899bf64e223401cc 100644
+--- a/backend/app.py
++++ b/backend/app.py
+@@ -102,14 +102,12 @@ from .routes import register_routers
+ 
+ def create_app() -> FastAPI:
+     """Create and configure the FastAPI application."""
+-    from .mcp_server.server import build_mcp_server, compose_lifespan
+-    from .mcp_server.context import ClientIdMiddleware
+-
+-    # Build the MCP app up-front so we can wire its lifespan into FastAPI's —
+-    # FastMCP's Streamable HTTP transport only works if its session manager
+-    # runs inside the parent ASGI lifespan.
+-    mcp = build_mcp_server()
+-    mcp_app = mcp.http_app(path="/", transport="http")
++    # Standalone Voicebox retains MCP by default. Embedded hosts can disable
++    # agent access without disabling the ordinary voice API or its lifecycle.
++    polymath_runtime = os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath"
++    mcp_enabled = not polymath_runtime and os.environ.get("VOICEBOX_MCP_ENABLED", "1").strip().lower() in {
++        "1", "true", "yes", "on"
++    }
+ 
+     @asynccontextmanager
+     async def voicebox_lifespan(app: FastAPI):
+@@ -128,7 +126,14 @@ def create_app() -> FastAPI:
+     # __aexit__ cancels in-flight session tasks, and we want that to
+     # happen *before* _run_shutdown yanks the TTS / Whisper / LLM
+     # models out from under any MCP request that was still generating.
+-    lifespan = compose_lifespan(voicebox_lifespan, mcp_app.router.lifespan_context)
++    lifespan = voicebox_lifespan
++    if mcp_enabled:
++        from .mcp_server.server import build_mcp_server, compose_lifespan
++        from .mcp_server.context import ClientIdMiddleware
++
++        mcp = build_mcp_server()
++        mcp_app = mcp.http_app(path="/", transport="http")
++        lifespan = compose_lifespan(voicebox_lifespan, mcp_app.router.lifespan_context)
+ 
+     application = FastAPI(
+         title="voicebox API",
+@@ -139,11 +144,14 @@ def create_app() -> FastAPI:
+ 
+     application.add_middleware(BodyLimitMiddleware, paths=frozenset({"/transcribe", "/captures"}))
+     configure_request_security(application)
+-    application.add_middleware(ClientIdMiddleware)
++    if mcp_enabled:
++        application.add_middleware(ClientIdMiddleware)
+     register_routers(application)
+-    application.mount("/mcp", mcp_app)
+-    logger.info("MCP: mounted at /mcp")
+-    _mount_frontend(application)
++    if mcp_enabled:
++        application.mount("/mcp", mcp_app)
++        logger.info("MCP: mounted at /mcp")
++    if not polymath_runtime:
++        _mount_frontend(application)
+ 
+     return application
+ 
+@@ -279,19 +287,20 @@ async def _run_startup(application: FastAPI) -> None:
+     finally:
+         db.close()
+ 
+-    # Seed the LLM backend dispatch from the persisted capture settings so
+-    # the very first refinement / personality call after startup honours a
+-    # user-configured custom OpenAI-compatible endpoint without needing a
+-    # settings-write to flip the module state first.
+-    db = next(get_db())
+-    try:
+-        from .services.settings import bootstrap_llm_backend_config
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") != "polymath":
++        # Seed the LLM backend dispatch from the persisted capture settings so
++        # the very first refinement / personality call after startup honours a
++        # user-configured custom OpenAI-compatible endpoint without needing a
++        # settings-write to flip the module state first.
++        db = next(get_db())
++        try:
++            from .services.settings import bootstrap_llm_backend_config
+ 
+-        bootstrap_llm_backend_config(db)
+-    except Exception as e:
+-        logger.warning("Could not bootstrap custom LLM config: %s", e)
+-    finally:
+-        db.close()
++            bootstrap_llm_backend_config(db)
++        except Exception as e:
++            logger.warning("Could not bootstrap custom LLM config: %s", e)
++        finally:
++            db.close()
+ 
+     from .utils.gpu_runtime_guard import guard_rocm_runtime
+ 
+@@ -307,23 +316,23 @@ async def _run_startup(application: FastAPI) -> None:
+     if not _compatible:
+         logger.warning("GPU COMPATIBILITY: %s", _cuda_warning)
+ 
+-    from .services import accelerator
+-    from .services import settings as settings_service
+-
+-    db = next(get_db())
+-    try:
+-        accelerator.set_settings_preference(settings_service.get_generation_settings(db).device_preference)
+-    except Exception as e:
+-        logger.warning("Could not read device preference: %s", e)
+-    finally:
+-        db.close()
+-    accelerator.start_background_self_test()
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") != "polymath":
++        from .services import accelerator
++        from .services import settings as settings_service
+ 
+-    from .services.cuda import check_and_update_cuda_binary
+-    from .services.rocm import check_and_update_rocm_binary
++        db = next(get_db())
++        try:
++            accelerator.set_settings_preference(settings_service.get_generation_settings(db).device_preference)
++        except Exception as e:
++            logger.warning("Could not read device preference: %s", e)
++        finally:
++            db.close()
++        accelerator.start_background_self_test()
++        from .services.cuda import check_and_update_cuda_binary
++        from .services.rocm import check_and_update_rocm_binary
+ 
+-    create_background_task(check_and_update_cuda_binary())
+-    create_background_task(check_and_update_rocm_binary())
++        create_background_task(check_and_update_cuda_binary())
++        create_background_task(check_and_update_rocm_binary())
+ 
+     try:
+         progress_manager = get_progress_manager()
+@@ -350,14 +359,15 @@ async def _run_shutdown() -> None:
+         tts.unload_tts_model()
+     except Exception:
+         logger.exception("Failed to unload TTS model")
+-    try:
+-        transcribe.unload_whisper_model()
+-    except Exception:
+-        logger.exception("Failed to unload Whisper model")
+-    try:
+-        llm.unload_llm_model()
+-    except Exception:
+-        logger.exception("Failed to unload LLM model")
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") != "polymath":
++        try:
++            transcribe.unload_whisper_model()
++        except Exception:
++            logger.exception("Failed to unload Whisper model")
++        try:
++            llm.unload_llm_model()
++        except Exception:
++            logger.exception("Failed to unload LLM model")
+ 
+ 
+ app = create_app()
+diff --git a/backend/backends/__init__.py b/backend/backends/__init__.py
+index 6a95db4698e4345e262c551eeb1083c93171959b..fd26801ab51486ca51bd9d6c35b2761b52a00256 100644
+--- a/backend/backends/__init__.py
++++ b/backend/backends/__init__.py
+@@ -13,6 +13,7 @@ and a model config registry that eliminates per-engine dispatch maps.
+ from ..utils import hf_offline_patch  # noqa: F401
+ 
+ import asyncio
++import os
+ import functools
+ import inspect
+ import logging
+@@ -399,6 +400,11 @@ ZONOS3_INTEL_MAC_REASON = "ZONOS3-Mini needs PyTorch 2.4 or newer, which isn't a
+ 
+ def engine_unavailable_reason(engine: str) -> Optional[str]:
+     """Why *engine* can't run on this machine, or None when it can."""
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        if engine not in {"qwen", "qwen_custom_voice", "qwen_voice_design", "luxtts", "chatterbox", "omnivoice"}:
++            return "This engine is not included in the Polymath voice runtime. Choose an available engine explicitly."
++        if engine == "chatterbox" and get_backend_type() != "mlx":
++            return "Polymath includes multilingual Chatterbox through MLX on Apple Silicon only."
+     if engine == "omnivoice" and is_intel_mac():
+         return OMNIVOICE_INTEL_MAC_REASON
+     if engine == "zonos3" and is_intel_mac():
+@@ -810,6 +816,8 @@ def _get_qwen_llm_configs() -> list[ModelConfig]:
+ 
+ def get_all_model_configs() -> list[ModelConfig]:
+     """Return the full list of model configs (TTS + STT + LLM)."""
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        return get_tts_model_configs()
+     return (
+         _get_qwen_model_configs()
+         + _get_qwen_custom_voice_configs()
+@@ -824,6 +832,10 @@ def get_all_model_configs() -> list[ModelConfig]:
+ 
+ def get_tts_model_configs() -> list[ModelConfig]:
+     """Return only TTS model configs."""
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        configs = (_get_qwen_model_configs() + _get_qwen_custom_voice_configs()
++                   + _get_qwen_voice_design_configs() + _get_non_qwen_tts_configs())
++        return [item for item in configs if item.engine in {"qwen", "qwen_custom_voice", "qwen_voice_design", "luxtts", "chatterbox", "omnivoice"}]
+     return (
+         _get_qwen_model_configs()
+         + _get_qwen_custom_voice_configs()
+@@ -835,11 +847,15 @@ def get_tts_model_configs() -> list[ModelConfig]:
+ 
+ def get_llm_model_configs() -> list[ModelConfig]:
+     """Return only LLM model configs."""
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        return []
+     return _get_qwen_llm_configs()
+ 
+ 
+ def get_stt_model_configs() -> list[ModelConfig]:
+     """Return only STT model configs (Whisper sizes, then Parakeet)."""
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        return []
+     return _get_whisper_configs() + _get_parakeet_configs()
+ 
+ 
+@@ -1288,6 +1304,9 @@ def get_tts_backend_for_engine(engine: str) -> TTSBackend:
+     Returns:
+         TTS backend instance
+     """
++    unavailable = engine_unavailable_reason(engine)
++    if unavailable:
++        raise ValueError(unavailable)
+     global _tts_backends
+ 
+     # Fast path: check without lock
+@@ -1367,6 +1386,8 @@ def get_stt_backend() -> STTBackend:
+     Returns:
+         STT backend instance (MLX or PyTorch)
+     """
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        raise ValueError("Transcription is provided by Polymath's separate speech runtime.")
+     global _stt_backend
+ 
+     with _stt_backend_lock:
+@@ -1443,6 +1464,8 @@ def get_llm_backend() -> LLMBackend:
+     can't race a ``set_llm_config()`` write and end up talking to a
+     prior endpoint using fresh credentials, or the reverse.
+     """
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        raise ValueError("LLM personality rewriting is not part of Polymath's voice runtime.")
+     from .openai_compat_backend import OpenAICompatLLMBackend
+ 
+     with _llm_backends_lock:
+@@ -1472,6 +1495,8 @@ def get_llm_backend() -> LLMBackend:
+ 
+ def get_llm_backend_for_engine(engine: str) -> LLMBackend:
+     """Get or create an LLM backend for the given engine."""
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        raise ValueError("LLM personality rewriting is not part of Polymath's voice runtime.")
+     global _llm_backends
+ 
+     if engine in _llm_backends:
+diff --git a/backend/mcp_server/__init__.py b/backend/mcp_server/__init__.py
+index 6dcd20c36e2e623d15def4f198aaae85e27f1c17..d6c7073223315e934a85f600c28e1afcb5c0fd3d 100644
+--- a/backend/mcp_server/__init__.py
++++ b/backend/mcp_server/__init__.py
+@@ -5,6 +5,11 @@ A bundled stdio shim (backend/mcp_shim) forwards JSON-RPC into the same
+ endpoint for MCP clients that only speak stdio.
+ """
+ 
+-from .server import mount_into
++def mount_into(*args, **kwargs):
++    # Generation event pub/sub also lives in this package. Importing it must
++    # not import FastMCP when the host intentionally omits its agent endpoint.
++    from .server import mount_into as mount
++
++    return mount(*args, **kwargs)
+ 
+ __all__ = ["mount_into"]
+diff --git a/backend/models.py b/backend/models.py
+index 55bcb57ce0a14e29cf1e003d21e1e19d5cfb5348..80af396b2914acb91644943d0fd4c0da48786700 100644
+--- a/backend/models.py
++++ b/backend/models.py
+@@ -29,7 +29,7 @@ class VoiceProfileCreate(BaseModel):
+     name: str = Field(..., min_length=1, max_length=100)
+     description: Optional[str] = Field(None, max_length=500)
+     language: str = Field(
+-        default="en", pattern="^(zh|en|ja|ko|de|fr|ru|pt|es|it|he|ar|da|el|fi|hi|ms|nl|no|pl|sv|sw|tr)$"
++        default="en", pattern="^(zh|en|ja|ko|de|fr|ru|pt|es|it|he|ar|da|el|fi|hi|ms|nl|no|pl|sl|sv|sw|tr)$"
+     )
+     voice_type: Optional[str] = Field(default="cloned", pattern="^(cloned|preset|designed)$")
+     preset_engine: Optional[str] = Field(None, max_length=50)
+diff --git a/backend/routes/__init__.py b/backend/routes/__init__.py
+index 5470c3f6e9b87f79cbc79d3d9aa556e46068e19d..c659d0329e2cd0d67f891fb6ef017161c02d02bc 100644
+--- a/backend/routes/__init__.py
++++ b/backend/routes/__init__.py
+@@ -1,5 +1,7 @@
+ """Route registration for the voicebox API."""
+ 
++import os
++
+ from fastapi import FastAPI
+ 
+ 
+@@ -7,52 +9,63 @@ def register_routers(app: FastAPI) -> None:
+     """Include all domain routers on the application."""
+     from .health import router as health_router
+     from .profiles import router as profiles_router
+-    from .channels import router as channels_router
+     from .generations import router as generations_router
+     from .history import router as history_router
+-    from .transcription import router as transcription_router
+-    from .llm import router as llm_router
+-    from .captures import router as captures_router
+     from .stories import router as stories_router
+     from .effects import router as effects_router
+     from .audio import router as audio_router
+     from .models import router as models_router
+-    from .settings import router as settings_router
+     from .tasks import router as tasks_router
++    from .events import router as events_router
++
++    app.include_router(health_router)
++    app.include_router(profiles_router)
++    app.include_router(generations_router)
++    app.include_router(history_router)
++    app.include_router(stories_router)
++    app.include_router(effects_router)
++    app.include_router(audio_router)
++    app.include_router(models_router)
++    app.include_router(tasks_router)
++    app.include_router(events_router)
++
++    # Polymath owns transcription, agent control and application UI. Preserve
++    # the complete TTS/profile/story API without importing unused integrations.
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        from .engines import router as engines_router
++
++        app.include_router(engines_router)
++        return
++
++    from .channels import router as channels_router
++    from .transcription import router as transcription_router
++    from .llm import router as llm_router
++    from .captures import router as captures_router
++    from .settings import router as settings_router
+     from .cuda import router as cuda_router
+     from .rocm import router as rocm_router
+     from .speak import router as speak_router
+     from .mcp_bindings import router as mcp_bindings_router
+-    from .events import router as events_router
+     from .cloud import router as cloud_router
+-    from .openai_compat import install_error_handlers
+     from .openai_compat import router as openai_compat_router
++    from .openai_compat import install_error_handlers
+     from .discovery import router as discovery_router
+     from .setup import router as setup_router
+     from .dub import router as dub_router
+ 
+-    app.include_router(health_router)
+-    app.include_router(setup_router)
+-    app.include_router(profiles_router)
+     app.include_router(channels_router)
+-    app.include_router(generations_router)
+-    app.include_router(history_router)
+     app.include_router(transcription_router)
+     app.include_router(llm_router)
+     app.include_router(captures_router)
+-    app.include_router(stories_router)
+-    app.include_router(effects_router)
+-    app.include_router(audio_router)
+-    app.include_router(models_router)
+     app.include_router(settings_router)
+-    app.include_router(tasks_router)
+     app.include_router(cuda_router)
+     app.include_router(rocm_router)
+     app.include_router(speak_router)
+     app.include_router(mcp_bindings_router)
+-    app.include_router(events_router)
+     app.include_router(cloud_router)
+     app.include_router(openai_compat_router)
++
+     app.include_router(discovery_router)
++    app.include_router(setup_router)
+     app.include_router(dub_router)
+     install_error_handlers(app)
+diff --git a/backend/routes/generations.py b/backend/routes/generations.py
+index f8482baf22cae3dfcafcc26344818e724a5786d4..026c6ea217f926902525a38e9692b01ed6b7b5bd 100644
+--- a/backend/routes/generations.py
++++ b/backend/routes/generations.py
+@@ -1,5 +1,6 @@
+ """TTS generation endpoints."""
+ 
++import os
+ import asyncio
+ import logging
+ import uuid
+@@ -113,6 +114,8 @@ async def generate_speech(
+     *,
+     strict_controls: bool = False,
+ ):
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        data.require_downloaded = True
+     task_manager = get_task_manager()
+     generation_id = str(uuid.uuid4())
+ 
+diff --git a/backend/services/generation.py b/backend/services/generation.py
+index d3c478d50d28d229c0ec2aea34467b6932e1888e..06da8b44141e917b1101dd58866e5929b339fb0e 100644
+--- a/backend/services/generation.py
++++ b/backend/services/generation.py
+@@ -18,6 +18,7 @@ from __future__ import annotations
+ 
+ import asyncio
+ import logging
++import os
+ import time
+ import traceback
+ from typing import Literal, Optional
+@@ -198,6 +199,19 @@ def is_gpu_out_of_memory(exc: BaseException) -> bool:
+ 
+ def describe_generation_error(exc: BaseException, engine: str, model_size: Optional[str]) -> str:
+     """Error text stored on a failed generation; GPU OOM gets an actionable hint."""
++    if os.environ.get("VOICEBOX_RUNTIME_PROFILE") == "polymath":
++        names = {"qwen": "Qwen", "qwen_custom_voice": "Qwen Custom Voice", "qwen_voice_design": "Qwen Voice Design", "luxtts": "LuxTTS", "chatterbox": "Chatterbox", "omnivoice": "OmniVoice"}
++        name = names.get(engine, "The selected voice engine")
++        if is_gpu_out_of_memory(exc) or isinstance(exc, MemoryError):
++            hint = f"{name} ran out of available memory. "
++            if engine in ("qwen", "qwen_custom_voice") and model_size == "1.7B":
++                return hint + "Choose the 0.6B model or close other applications, then retry."
++            return hint + "Close other applications or choose a smaller installed model, then retry."
++        if isinstance(exc, FileNotFoundError):
++            return f"{name} could not find its local voice sample or model. Check the voice samples and installed model, then retry."
++        if "takes no reference audio" in str(exc):
++            return f"{name} cannot clone this voice with the selected model. Choose a model that supports reference audio."
++        return f"{name} could not generate speech. Check the voice samples and local model, then retry."
+     if not is_gpu_out_of_memory(exc):
+         return str(exc)
+     hint = "Your GPU ran out of memory while loading or running this model."
