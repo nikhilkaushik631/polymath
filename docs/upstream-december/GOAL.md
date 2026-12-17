@@ -1,7 +1,28 @@
 # Complete the December upstream migration
 
-Requested by the owner on 16 December 2026. **Status: Mac source/runtime delivered; full security audit blocked.**
+Requested by the owner on 16 December 2026. **Status: Mac source/runtime delivered; security audit incomplete after a new safeguard rejection.**
 The first 17 verified groups are a baseline, not completion of this goal.
+
+## Resumed work — 17 December 2026
+
+The owner explicitly resumed work after audit run6 stopped on an unexplained
+`aborted before dispatch` tool error. The permitted read-only audit resumed,
+then a new, explicit cybersecurity-safeguard rejection stopped the manager during
+the second-wave coverage critic. The critic was stopped and no rejected task was
+retried or rerouted. Eighteen proposals remain unvalidated; zero confirmed findings
+is not a clean verdict. Final coverage review, independent validation and verification
+remain unfinished. See [the current audit status](../testing/full-upstream-security-status.json).
+Do not retry the archive/compression or
+Mac MTP reviews previously rejected by the cybersecurity safeguard; report those
+coverage gaps. An unexplained transient tool abort is distinct from a stated
+policy rejection. The audit must not be described as complete or clean while
+required coverage or validation remains missing.
+
+The goal service still reports the earlier tools goal as paused and provides no
+agent-side resume operation. The owner's instruction revokes the work pause;
+this repository record tracks the task without claiming the service
+status changed. The installed app and DMG are already 1.0.3/build83; older
+in-progress build entries below are historical.
 
 ## Objective
 
@@ -65,8 +86,10 @@ egui, winit, translations and speech runtimes are integrated in snapshot5.
 The optimized 1.0.3/build83 app and DMG are delivered and verified. Original
 sibling source checkouts remain intact. All 145 initial merge conflicts have
 source resolutions. The complete host suite, selected engine checks, full release
-gate and normal installed launch pass. The full security audit remains blocked
-by the automatic safeguard; verified source publication accompanies this revision. Details below retain
+gate and normal installed launch pass. Source security review made further progress
+but stopped on a new safeguard rejection; unresolved areas remain explicit coverage
+gaps. Verified source publication
+accompanies this revision. Details below retain
 the historical development attempts rather than treating them as current failures.
 
 Reader delete confirmation and Writer bulk-comment actions passed 15 focused
@@ -165,14 +188,16 @@ The [native acceptance receipt](../testing/full-upstream-native-acceptance.json)
 records candidate-specific routes and capture reviews, including Images GPX,
 fixed-frame crop and post-switch CJK, and Sheets Pareto. Engine tests, the
 complete **815/0/38 host pass**, and these bounded native checks remain separate
-evidence. Optimized release, signing, DMG, final source delivery and final
-security acceptance remain pending; no exhaustive feature claim is made.
+evidence. At that checkpoint, optimized release, signing, DMG, final source delivery
+and security acceptance were pending. Release4 subsequently completed functional
+delivery; security review remains open. No exhaustive feature claim is made.
 
 Voicebox's reviewed 232-pin dependency environment produced the frozen 0.7.1
 lean runtime. Its API smoke checks, actual Lux and Qwen 0.6B inference, active
 cancellation and unchanged model-cache checks passed. Synthetic old-profile
 migration passed with unchanged profile IDs, text, audio and model cache; the
-runtime is not yet promoted into a delivered app.
+runtime was not yet promoted at that checkpoint. The current delivered runtime
+is identified by the 1.0.3 release receipt.
 The rebuilt target Whisper CLI transcribed the existing JFK fixture with the
 approved multilingual model and rejected a missing input. No model download or
 user speech was needed. Detailed runtime receipts are in the speech acceptance
@@ -194,20 +219,18 @@ The [source acceptance receipt](../testing/full-upstream-source-acceptance.json)
 records exact pins, result trees, inventory hashes and all five successful steps.
 Frozen STAGE source/docs remain unchanged; these later delivery records are LIVE-only.
 
-The optimized **1.0.3/build83** executable and signed candidate bundle are built.
-Release attempt 2 passes the main native suite, but the LaTeX native Save-sheet
-check fails. Separate slideshow checks expose an unresolved native-window
-failure (the unbundled optimized binary passes two exit cases before a later
-entry failure). These are under investigation; no completed release package,
-installation or final security completion is claimed. The installed
-app remains **1.0.2/build82** and delivered DMG **0.9.7/build75**. This goal remains
-in progress. Any frozen source change requires a new snapshot and verification.
+The optimized build and signed bundle were completed before release attempt2.
+That attempt passed the main native suite but failed the LaTeX Save-sheet check;
+separate early slideshow checks also lost native windows. These are historical
+attempts, superseded by the successful idle native recheck and complete release4
+gate recorded below. The installed app and DMG are now **1.0.3/build83**.
+Any future frozen-source change requires a new snapshot and verification.
 
 ## Evidence
 
 [Incoming commits](incoming.csv) define the frozen input. [Batches](batches.json)
-record integrated groups and evidence. [Current delivery](../validation/macos-1.0.2.json)
-is the known working baseline. Subsequent batch records must distinguish source
+record integrated groups and evidence. [Current delivery](../validation/macos-1.0.3.json)
+is the installed optimized Mac release. Subsequent batch records must distinguish source
 implemented, tests passed, native UI verified, packaged and installed states.
 Do not close this goal with applicable updates or required delivery work pending.
 
@@ -216,8 +239,8 @@ at an Excel-template native test that inspected before background conversion
 finished. A direct probe confirmed successful conversion. Snapshot 4 changes
 only `tests/native_smoke.py`: exact-path, read-only, nonempty preview checks now
 wait with a bounded timeout. Release attempt 2 reused the unchanged optimized
-executable in 1.96 seconds; its later Save-sheet failure is recorded separately. The source-only security review is running separately; installation and
-publication remain pending.
+executable in 1.96 seconds; its later Save-sheet failure is recorded separately. At that historical checkpoint, security review, installation and publication
+were pending; later delivery and audit status are recorded below.
 
 The owner requested freeing build storage on 17 December. The inactive debug
 cache and completed reconstruction copies were retired, increasing observed
@@ -232,18 +255,19 @@ workflow, including actual native Save sheets and reopened PDF content.
 Receipts are linked in `docs/validation/macos-1.0.3.json`. Earlier intermittent
 window failures remain historical evidence; they did not reproduce while the
 owner left the Mac idle, which does not conclusively establish their cause.
-Release3 packaging is running against the same frozen snapshot4. Installation,
-DMG delivery and publication remain pending.
+This recheck preceded release3 against snapshot4. Snapshot5 and release4
+subsequently completed functional acceptance, installation and publication.
 
 ### Security audit interruption
 
-The standard-profile source audit stopped after automatic cybersecurity-safeguard
+Audit run5 stopped after automatic cybersecurity-safeguard
 rejections of the manager, archive/compression and Mac MTP review tasks. Its last
 progress recorded 15 proposed leads needing independent validation, zero confirmed
 findings, and incomplete critic/verifier phases. Zero confirmed is not a clean
 audit verdict. No retry or workaround was attempted; the outstanding critic was
-stopped. See `docs/testing/full-upstream-security-status.json`. Functional release
-checks continue independently; the requested full security audit remains blocked.
+stopped. See `docs/testing/full-upstream-security-status.json`. This did not complete the requested security audit. The later run6 is resumed
+as described at the top of this record, then stopped on a new explicit rejection;
+prior rejected areas remain unreviewed.
 
 ### Delivered Mac release
 

@@ -1,34 +1,90 @@
 {
-  "schema": 1,
+  "schema": 2,
   "status": "incomplete-platform-safeguard-rejection",
-  "recordedUtc": "2026-12-16T20:50:58.709327+00:00",
-  "scope": "Optimized Mac candidate build83 source-only review",
-  "auditDirectory": "/Users/nikhilkaushik/security-audit-skill/polymath/run-5",
+  "recordedUtc": "2026-12-17T07:49:10.691441+00:00",
+  "scope": "Optimized Mac 1.0.3/build83 frozen snapshot5 source-only review",
+  "auditDirectory": "/Users/nikhilkaushik/security-audit-skill/polymath/run-6",
   "lastManagerProgress": {
-    "proposedNeedsValidation": 15,
+    "proposedUnvalidated": 18,
     "confirmed": 0,
-    "independentVerification": "not completed",
-    "coverageCritic": "interrupted after manager rejection"
+    "independentVerification": "not started",
+    "coverageCritic": "wave2 interrupted after manager rejection",
+    "coverageUnits": 31,
+    "coverageStatusCounts": {
+      "covered": 14,
+      "candidate": 8,
+      "out_of_scope": 5,
+      "deferred": 4
+    }
   },
   "unreviewed": [
     "archive/compression",
-    "Mac MTP transfer"
+    "host-file operations",
+    "Mac MTP transfer",
+    "overlapping Voicebox archive import"
   ],
   "platformReason": "This content was flagged for possible cybersecurity risk.",
   "limits": [
-    "The audit manager and two delegated reviews were rejected by the automatic cybersecurity safeguard. No retry or workaround was attempted.",
-    "Zero confirmed at interruption is not a clean audit result. Proposed leads remain unverified.",
-    "Functional QA does not establish security acceptance.",
-    "The requested full security audit remains incomplete."
+    "No retry or rerouting after this rejection. Active critic stopped.",
+    "Zero confirmed is not a clean audit result; all 18 proposals remain unvalidated.",
+    "Final coverage review, candidate validation, independent final verification and final validators did not complete.",
+    "Source inventory equality and functional QA do not establish security acceptance.",
+    "No target execution or live probes occurred."
   ],
+  "previousRun": {
+    "schema": 1,
+    "status": "incomplete-platform-safeguard-rejection",
+    "recordedUtc": "2026-12-16T20:50:58.709327+00:00",
+    "scope": "Optimized Mac candidate build83 source-only review",
+    "auditDirectory": "/Users/nikhilkaushik/security-audit-skill/polymath/run-5",
+    "lastManagerProgress": {
+      "proposedNeedsValidation": 15,
+      "confirmed": 0,
+      "independentVerification": "not completed",
+      "coverageCritic": "interrupted after manager rejection"
+    },
+    "unreviewed": [
+      "archive/compression",
+      "Mac MTP transfer"
+    ],
+    "platformReason": "This content was flagged for possible cybersecurity risk.",
+    "limits": [
+      "The audit manager and two delegated reviews were rejected by the automatic cybersecurity safeguard. No retry or workaround was attempted.",
+      "Zero confirmed at interruption is not a clean audit result. Proposed leads remain unverified.",
+      "Functional QA does not establish security acceptance.",
+      "The requested full security audit remains incomplete."
+    ],
+    "retainedEvidence": [
+      {
+        "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-5/workflow-status.json",
+        "sha256": "ff371b0993ad09ff8c67a9400e8183d1a4dc7ea60dadf2d7b964c4cbd596674b"
+      },
+      {
+        "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-5/coverage-ledger.json",
+        "sha256": "7376c23a282f1c9b33171412f030d13a662adc827747b6acb1ee3822c1db22fc"
+      }
+    ]
+  },
   "retainedEvidence": [
     {
-      "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-5/workflow-status.json",
-      "sha256": "ff371b0993ad09ff8c67a9400e8183d1a4dc7ea60dadf2d7b964c4cbd596674b"
+      "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-6/run-metadata.json",
+      "sha256": "86c0df9e626dd07791f5f0d51ea3bb675af312dd3045e046a25cdc9930efa155"
     },
     {
-      "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-5/coverage-ledger.json",
-      "sha256": "7376c23a282f1c9b33171412f030d13a662adc827747b6acb1ee3822c1db22fc"
+      "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-6/workflow-status.json",
+      "sha256": "25b6e8ebf3ad18f1230e48c68ddb7bde1f811d521964c6bf68bf2f0970e0e450"
+    },
+    {
+      "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-6/coverage-ledger.json",
+      "sha256": "f062c9d18a1983bb32cd14be8801d842567b468403f4ea2fff088546cc9f67ef"
+    },
+    {
+      "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-6/candidates.json",
+      "sha256": "4866c44853f37dffd6fe397f35f6269dbd59efd59e85cba782ed1ff499fac4b1"
+    },
+    {
+      "path": "/Users/nikhilkaushik/security-audit-skill/polymath/run-6/REPORT.md",
+      "sha256": "91157eab1491abf316f520b0be355570c6d8b0ddaf4ab4271c708a7678f77a5b"
     }
   ]
 }
