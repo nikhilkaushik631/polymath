@@ -8,4 +8,6 @@ Use the slide rail, canvas and editing ribbon to compose the deck. Save an edita
 
 PPTX paragraphs can carry font size, weight, family and color on `a:pPr/a:defRPr` while individual text runs leave those fields empty. Slides now inherits these properties during rendering and keeps them when saving the presentation. This fixes tiny or missing text in decks authored this way. Fidelity can still vary for unsupported PowerPoint effects, so inspect exported slides before sharing a complex deck.
 
+In the December source candidate, the Video picker also includes `.avi`, `.ogv` and `.bik`. Playback follows the [Media format limits](MEDIA.md#december-source-candidate-additional-formats): AVI is limited to Motion JPEG and identified raw layouts, and Bink accepts only audio-free revisions f/i. Unsupported Bink is rejected before insertion changes the presentation. Native slideshow playback and release acceptance of these additions remain pending.
+
 Coding agents should inspect `polymath_commands {workspace:"slides"}` for the supported slide, shape, text and export parameters and render the result for review. See the [Slides control protocol](../../slides/docs/control-protocol.md) for the full command schema.

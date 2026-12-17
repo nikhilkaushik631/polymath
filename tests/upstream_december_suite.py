@@ -11,6 +11,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "artifacts" / "upstream-december-tests"
 CASES = [
+    ("writer-delete-all-comments", "writer/crates/engine", ["--lib", "delete_all_"]),
+    ("writer-delete-comments-selection", "writer/crates/engine", ["--lib", "bulk_comment_deletion_preserves_selection_identity_and_redo"]),
+    ("writer-delete-comments-cycles", "writer/crates/engine", ["--lib", "delete_resolved_rejects_invalid_ids_and_handles_parent_cycles"]),
+    ("writer-delete-comments-menu", "writer/crates/ui-egui", ["--lib", "review_delete_menu_removes_resolved_or_all_comments_and_undoes"]),
+    ("reader-delete-confirmation", "reader/crates/ui-egui", ["--test", "it", "pages_delete_ask"]),
+    ("reader-delete-confirmation-identity", "reader/crates/ui-egui", ["--test", "it", "page_delete_ask"]),
+    ("reader-delete-confirmation-theme", "reader/crates/ui-egui", ["--test", "it", "page_delete_confirmation_theme_capture"]),
     ("writer-depth-bound", "writer/crates/engine", ["--lib", "native_json_nesting_stays_bounded"]),
     ("writer-deep-reopen", "writer/crates/engine", ["--lib", "deep_tables_opened_from_a_word_file_reopen_from_a_json_save"]),
     ("writer-date-period", "writer/crates/engine", ["--lib", "word_date_picture_accepts_short_day_period_tokens_without_changing_literals"]),

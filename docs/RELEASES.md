@@ -1,5 +1,28 @@
 # Version and build numbers
 
+## Full December source migration — 1.0.3/build 83, 2026-12-17
+
+The Mac app and DMG now use the optimized release build of the complete frozen
+December engine/framework integration. Reader, Writer, Sheets, Slides and Images
+retain Polymath's navigation, selected Utilities, local processing and document
+state. The [source dispositions](upstream-december/full-target-source-dispositions.json)
+account for incoming history and explicit exclusions; a commit count is not a
+feature count or a claim that every historical behavior was individually tested.
+
+Validation passed: **815 host tests**, with 38 intentionally ignored; **196 engine
+executions covering 194 distinct tests**; the complete release gate; native
+save/reopen, read-only Office previews, LaTeX compilation and native Save, close
+and reopen, narration Stop, and five slideshow exit cases. The installed app
+has one regular application identity, one window and no TCP listener on normal
+launch. The DMG's mounted bundle matches the signed application inventory.
+
+The security audit is **incomplete**: an automatic cybersecurity safeguard rejected
+the audit manager and archive/compression and Mac MTP review tasks. Fifteen proposed
+leads await independent validation; zero confirmed findings is not a clean audit.
+See the [delivery receipt](validation/macos-1.0.3.json) for exact evidence and limits,
+including one known upstream full-license-text omission. Android, Windows and GPUI
+packages are unchanged; separate-monitor presentation remains untested.
+
 ## December upstream batch — 1.0.2/build 82, 2026-12-16
 
 Seventeen focused upstream feature groups are integrated: Reader thumbnail/dialog

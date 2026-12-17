@@ -1,11 +1,13 @@
 # Reconstruct the migration sources
 
+For the accepted full-target delivery, follow [the active-source workflow](../packaging/active-upstream.md). Its selector redirects normal verification to the complete verified snapshot, including its host. The recipe below describes the historical sibling bundle and requires explicit `--legacy`.
+
 This branch contains the current combined egui app and Android integration. `manifest.json` pins 13 sibling engine/framework checkouts; `patches/` preserves tracked integration changes and `overlays/` preserves added source and licensed assets. Every reconstructed tree and changed file has a checksum. Upstream history, build outputs, private documents and voice/model binaries are not copied here.
 
 Use a separate workspace from the `egui-gpui-baseline` branch. From a fresh `main` clone named `polymath`, with Python 3.11+ and Git:
 
 ```sh
-python3 packaging/bootstrap-upstreams.py
+python3 packaging/bootstrap-upstreams.py --legacy
 export CARGO_TARGET_DIR="$(cd .. && pwd)/reader/target"
 export CARGO_BUILD_JOBS=1
 ```
@@ -15,7 +17,7 @@ Bootstrap fetches the pinned public repositories into sibling directories, appli
 To verify an already reconstructed workspace offline:
 
 ```sh
-python3 packaging/bootstrap-upstreams.py --verify-only
+python3 packaging/bootstrap-upstreams.py --legacy --verify-only
 ```
 
 For the original local non-Git `framework/winit` copy, also pass `--winit-objects /path/to/pinned/winit/git/checkout`; the manifest records its exact upstream commit and Android integration changes. Verification uses disposable Git indexes/object stores and does not alter sibling sources.

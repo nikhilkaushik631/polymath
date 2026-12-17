@@ -1,12 +1,24 @@
 # December upstream integration
 
-Started 16 December 2026. This is an incremental integration of the source fetched
-on 14 December, including applicable UI changes. **The complete upgrade is not
-finished.** Polymath 1.0.2/build82 is installed locally with the first 17 verified
-feature groups. The [delivery receipt](../validation/macos-1.0.2.json) records
-the app identity, normal launch, validation limits and unchanged platform packages.
+**Current checkpoint:** the frozen full-target source integration is delivered as
+Mac egui **1.0.3/build83**, in both `/Applications/Polymath.app` and the shared DMG.
+Snapshot5 export/reconstruction, the optimized release gate, mounted DMG and
+normal installed launch passed. The host suite passes 815/0/38; selected engine
+and native checks are recorded separately. The automatic cybersecurity safeguard
+stopped the security audit before independent validation completed. That part of
+[the goal](GOAL.md) remains blocked, not passed.
 
-**Current focused verification:** 17 integrated feature groups; 23 cases / 51
+See [delivery](../validation/macos-1.0.3.json),
+[source](../testing/full-upstream-source-acceptance.json),
+[host](../testing/full-upstream-host-acceptance.json),
+[engine](../testing/full-upstream-engine-acceptance.json) and
+[native](../testing/full-upstream-native-acceptance.json) receipts. Source integration
+and representative acceptance do not establish exhaustive coverage of all features.
+
+Started 16 December 2026 from the frozen December targets. This complete-source
+route supersedes the historical 17-group backport delivery described below.
+
+**Historical 1.0.2 verification:** 17 integrated feature groups; 23 cases / 51
 tests passed. The signed 1.0.2/build82 candidate builds successfully. See
 [test results](test-results.json), [four native UI cases](native-results.json),
 [audio/video playback](media-results.json), and [four Escape/End Show cases](slideshow-results.json).
@@ -14,18 +26,33 @@ Images light/dark captures are in [screenshots](screenshots/images.json).
 UI evidence covers Slides Find and Sheets Page Setup at the normal 125% scale,
 plus headless Images layering/divider checks. This is not exhaustive UI coverage.
 
+## Active implementation goal
+
+The owner requested completion of the applicable frozen upstream migration on
+16 December. See [the goal and acceptance criteria](GOAL.md) and the
+[whole-source dependency route](FULL_UPGRADE_PATH.md). The 17 installed backport
+batches and two subsequent Reader/Writer batches (19 total in `batches.json`)
+are historical focused work, not the current whole-target implementation ledger.
+The complete target route and 1.0.3 delivery supersede that sequence; see the receipts above and [GOAL.md](GOAL.md).
+
+The [Sheets validation resource review](SHEETS_VALIDATION_REVIEW.md) records a
+original correctness/performance gap and the later implemented bounds with
+passing focused regressions. Its broader evaluator/text-allocation limitations
+remain open; it is not a completed security audit.
+
 ## Scope and evidence
 
 - [targets.json](targets.json) freezes the exact baseline and target revisions.
 - [incoming.csv](incoming.csv) lists every incoming commit, including merges.
 - [counts.json](counts.json) separates merge counts from other commits.
-- [batches.json](batches.json) records reviewed changes and their validation.
+- [batches.json](batches.json) preserves the 19 historical focused batches and their validation.
+- [full-target-source-dispositions.json](full-target-source-dispositions.json) preserves the dated whole-target ancestry/disposition audit; the final source receipt records the later exact snapshot.
 
 The eight engine repositories contain 7,522 incoming commits, including 2,744
-merges. Shared craft-libs, egui and language data have a separate dependency
-backlog. A commit count is not a feature count. Anything without a completed
-batch entry remains pending review/integration; generating this inventory does
-not mean its contents have been implemented.
+merges. With shared framework and language data, the inventory contains 21,840
+commit IDs, assigned through the complete final-target ancestry route rather than
+one backport batch per commit. A commit count is not a feature count, and source
+disposition does not certify every feature or individual commit's behavior.
 
 Reproduce the inventory without network access or checkout changes:
 

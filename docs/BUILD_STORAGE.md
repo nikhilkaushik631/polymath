@@ -1,6 +1,181 @@
 # Build storage on this Mac
 
-Last updated: 12 December 2026.
+Last updated: 17 December 2026.
+
+## 17 December 2026: completed debug executable cleanup
+
+While the optimized release continued, the coordinator removed only the two
+completed main4 debug executables: `debug/polymath` and
+`debug/deps/polymath-c9dfdc77d00419b8`. Both had verified SHA-256
+`921c01e780ef39fd18ba07932085d4c8df0257c017aaed3983a27a34243a048e`;
+build, focused native and visual-review evidence remains retained. Reusable
+libraries, workers, source and release compilation were preserved.
+
+The summed per-file allocation was **2,465,701,888 bytes**, but observed free space
+rose by only **1,233,039,360 bytes (1.15 GiB)**, from 12,377,530,368 to
+13,610,569,728 bytes. APFS clone extents can be shared, and concurrent release
+writes also affect this delta; **2.3 GiB of free-space gain is not claimed**.
+These are historical measurements, separate from all compression savings.
+The [compact storage receipt](testing/full-upstream-cache-compression.json)
+records exact paths and retained evidence hashes, plus cleanup receipt SHA-256
+`2c1231b3235e23ec14c8d71505ef3d14aae30365a9a231b4490d81a57b150bf2`. This LIVE-only documentation update
+performed no cache scan, compression, deletion, build or GUI action. STAGE remains
+frozen; optimized release and delivery completion are not claimed.
+
+## 16 December 2026: full upstream migration
+
+Two successful library-compression pilots and thirteen bounded passes completed
+**1,302 compression operations on 1,213 distinct recorded `.rlib`/`.rmeta`
+paths**, saving **15,527,010,304 allocated bytes (14.46 GiB)** cumulatively. All recorded content SHA-256, size, mode, owner,
+nanosecond modification time, path, noncompression-attribute and ACL checks
+passed. Cache entries remain at their original paths and usable through APFS
+transparent decompression. The compact [compression receipt](testing/full-upstream-cache-compression.json)
+contains verified source-receipt/inventory hashes, per-file relative paths and
+content hashes, and before/after allocation sizes. This documentation update
+validated frozen receipts only; it did not rehash the cache during a build.
+
+The first pilot stopped **before mutation** because this Mac's Python lacks
+`os.listxattr`/`os.getxattr`. The helper was corrected to use native
+`/usr/bin/xattr -s` and `-s -p -x`, then rerun with fresh receipts. Each successful
+replacement used a verified `ditto --hfsCompression --noclone` temporary copy,
+identity/open-handle checks and atomic replacement. No cache entry, source,
+application, model, user file or SSD content was deleted by compression; no
+build profile changed.
+
+Before compression, the framework run passed **7 audio, 24 PDF and 2 canvas
+tests**. The F6 recorder case was still compiling when the **8.25 GiB early-stop
+guard** interrupted the build; it was **pending rerun** at that checkpoint, with no passing F6
+verdict then. The later F6 rerun passed its one selected test. The watcher recorded a minimum of
+**8.236 GiB**; after stop was requested, free space was
+observed at **7.985 GiB**. A polling guard is not a quota: swap growth and process
+teardown can continue after the stop. Three precisely identified, completed
+passing test executables were then retired, reclaiming **166,817,792 allocated
+bytes (159.1 MiB)**; reusable libraries, interrupted F6 artifacts
+and validation receipts were retained.
+
+The current migration uses an **8 GiB running/storage floor**, with temporary-copy
+headroom checked above it. These are the December 16 controls, distinct from the
+older thresholds documented below. The initial 502-operation compression summary recorded
+**17,096,949,760 bytes (15.92 GiB)** free afterward;
+that is a point-in-time observation, not current available space or a release
+build allowance. Only per-file allocated-byte savings are attributed to
+compression; swap/free-space deltas are not. Ongoing engine validation and the
+required optimized release still need their own checks and storage assessment.
+
+After all **61 selected engine groups passed (188 executions / 186 distinct
+tests)**, eleven precisely identified completed engine test executables were
+retired, reclaiming **2,282,221,568 allocated bytes (2.125 GiB)**. This is separate
+from library compression and the earlier three-executable cleanup. Idle pass 6
+then compressed 100 files, saving **1,251,205,120 allocated bytes (1.17 GiB)**;
+its receipt recorded **16,064,389,120 free bytes (14.96 GiB)** afterward. The
+compact receipt verifies all eight successful source receipts and their inventory
+hashes and confirms no repeated path among the 602 recorded operations. These
+are cumulative historical operation savings: subsequent builds may replace
+compressed files, so they are not a claim that all 602 paths remain compressed
+or that the space is still available. The new full-host run and native/release
+acceptance remain separate gates. See the [selected engine acceptance receipt](testing/full-upstream-engine-acceptance.json).
+
+A later idle pass 7 completed **100 operations**, saving **1,232,461,824
+allocated bytes (1.15 GiB)**. Two Sheets library paths had been rebuilt after
+pass 1 and were compressed again, so the cumulative count is **702 operations on
+700 distinct recorded paths**, not 702 unique files. Both repeated paths and
+operation hashes are recorded explicitly in the compact receipt. Separately,
+the superseded run-4 host test executable `polymath_app-279f832302038794` was
+removed after its exact hash/size were recorded, reclaiming **1,236,602,880
+allocated bytes (1.15 GiB)**; newer test binaries, reusable libraries and old
+logs/receipts were retained. Pass 7 recorded **14,063,689,728 free bytes
+(13.10 GiB)** afterward. None of these historical measurements states current
+free space or authorizes a build; do not attribute swap changes to compression.
+
+Idle pass 8 then completed **100 operations** in **43.26 seconds**, saving
+**580,841,472 allocated bytes (553.9 MiB)**. At that checkpoint the aggregate covered **802
+operations on 798 distinct recorded paths** across the two pilots and eight
+passes; the receipt lists repeated paths explicitly. Its completion observation
+was **16,636,788,736 free bytes (15.49 GiB)**, a historical measurement only.
+Source receipt and inventory hashes and recorded content/metadata preservation
+checks passed; this documentation update read no live cache files.
+
+Idle passes 9 and 10 each completed **100 operations**, saving respectively
+**819,675,136 allocated bytes (781.7 MiB)** and **371,585,024 allocated bytes
+(354.4 MiB)**. Their frozen receipt SHA-256 values are
+`cad8fc7c01208eb92121c2d6b0161e95d5d17c576d8a80831c18bbf783c0b7b2`
+and `ed6906f3de6f9e1da1998bfbf7eb87757a49e441f6455163a89757ab2ba97381`.
+The cumulative total is now **1,002 operations on 992 distinct recorded paths**;
+recompression of rebuilt paths is recorded explicitly, not counted as new
+unique files. Pass 10 observed **15,868,018,688 free bytes (14.78 GiB)** at
+completion. This is historical free space, not cumulative savings, current
+availability or authorization for an optimized build. No additional compression
+pass is planned before the next build at this checkpoint.
+
+A subsequent idle pass 11 completed **100 verified operations in 51.06 seconds**,
+saving **1,926,426,624 allocated bytes (1.79 GiB)**. Its receipt SHA-256 is
+`b17ccb66906b5eb78e29800b8d5bbd9a81314791130039119ee47636a18bc888` and inventory SHA-256 is
+`429ec6eac242ca310e336975e18e2d21c4285652a0a00ad853995db73efd7800`. Recorded free space afterward was
+**15,125,635,072 bytes (14.09 GiB)**; this is a point-in-time observation,
+not current free space. The compact receipt now includes all **1,102 operations
+on 1,017 distinct paths**, including repeated compression after rebuilds.
+This update checked frozen receipt arithmetic and identities only; no cache scan,
+additional compression, build or deletion was performed.
+
+Idle pass 12 then completed **100 verified operations in 43.98 seconds**,
+saving **340,361,216 allocated bytes (324.59 MiB)**. Receipt SHA-256:
+`d25c1cfd7c78d170c3439163cbdbd62dc5ec0cb19e8841117dbd9801e8c99a0e`; inventory SHA-256:
+`a8c84af2b49a12ed728e0a7e48de6cf2690bc48c0a5f7725514e67e715228c08`. It recorded
+**15,447,957,504 free bytes (14.39 GiB)** afterward. The cumulative
+receipt covers **1,202 operations on 1,117 distinct paths**. These
+remain historical allocation measurements; this documentation update performed
+no cache scan, additional compression or build.
+
+The final documented library pass 13 completed **100 verified operations in
+42.66 seconds**, saving **424,996,864 allocated bytes**. Its receipt
+SHA-256 is `0197ef93e2fc97bde4ee4ec637668d7d6b67ab9dbbf8c2362e23198db00d1290`;
+inventory SHA-256 is `eb0f7f970cbc0f798647f3b29fe9ce6aec9d79136f8e5ebeb1f91e01ca121b49`.
+It observed **20,250,685,440 free bytes (18.86 GiB)** afterward.
+Only frozen receipt/inventory arithmetic and recorded preservation checks were
+reviewed for this documentation update; no cache scan or build was performed.
+
+Before pass 13, cleanup 3 removed exactly **three completed test executables**,
+recovering **1,918,066,688 allocated bytes** separately from compression savings.
+The host executable SHA-256
+`755dc8d644b09af9d343453dd0cf0383de1279d51de96cd487b5193f2eb7aa58`
+was recorded before deletion and is tied to the retained run-12 test receipt/log.
+The Images font-reactivation and framework pointer-ownership test executables
+were the other two files. App binaries, workers, reusable libraries, source and
+evidence were retained. The compact receipt records all three exact paths,
+hashes and test-evidence links.
+
+A separate executable-compression pilot safely skipped its one candidate
+because it found **no verified compression saving: zero files changed and zero
+bytes saved**. It is not included in compression totals. Cleanup and free-space
+observations are historical measurements, not guarantees for the release build.
+
+Separately, root released the completed Reader/Slides regression executables
+and retired two superseded media test executables, removing exactly four files
+and **985,976,832 allocated bytes (940.3 MiB)**. The cleanup receipt SHA-256 is
+`1e9d4c913d8b52505b68157e2ef1107dc69de14780fded2dc1d47c7f8af4d4ac`.
+The compact receipt retains their exact relative paths, content hashes and
+sizes. Current host executables, workers, reusable libraries, runtime binaries,
+models and source were preserved. These cleanup bytes are separate from
+compression savings; APFS allocation and concurrent swap changes mean neither
+sum is a promise of physically available space. This documentation update
+verified frozen receipts and inventories, without reading or modifying cache
+files, running builds, or deleting anything.
+
+The completed Voicebox build environment was then retired: **66,639 regular
+files and three symlinks** under staged `voicebox/backend/venv`, totaling
+**2,435,342,336 allocated bytes (2.268 GiB)**. The source receipt SHA-256 is
+`5f4c0db8ebd97b4f44207f5beeb32d7fd87dfbebfcf8bf14bd5bb888c42d6661`;
+the [compact retirement receipt](testing/voicebox-build-environment-retirement.json)
+records counts and retained-input hashes without duplicating a large file list.
+The frozen onefile runtime, source, exact 232-package freeze, exported notices,
+base Python and user models/voices remain intact. Bundling uses the retained
+runtime and notices directly; a future runtime rebuild must recreate its build
+environment and may require dependency access. No offline rebuild is claimed.
+
+The retirement receipt observed **17,939,394,560 free bytes (16.71 GiB)** afterward.
+That is a historical measurement, separate from the **11.95 GiB cumulative
+compression savings** above and not a current-free-space or optimized-release
+allowance. No deletion or build was performed by this documentation update.
 
 ## Latest production SVG verification
 
@@ -289,3 +464,30 @@ files were removed. See the [workspace receipt](testing/utilities-workspace-poli
 The final request-layout test executable (SHA-256 `134c1c52091c1704f2c940b26e27821181ebf9febdb8833a15c7f03232049b2a`, 1,119,102,496 bytes) was retired after its 24 request tests, three host tests and eight-capture gate completed. Exact identity/hash, ownership and no-open-handle checks are recorded in `artifacts/file-controller-verification/completed-layout-test-retirement.json`. Reusable libraries and the signed candidate were preserved. This recovered about 1.04 GiB before the app build; transient free-space figures are not a storage guarantee.
 
 The first signed 0.9.4 candidate exposed a converter reset/repaint race at runtime case 1,209. Its failure receipts are retained. The superseded 0.9.3 and failed 0.9.4 development bundles were later removed after exact executable SHA/ownership/no-open-handle checks when the regression build reached the 3 GiB reserve; installed apps and delivered packages remain intact. `request-candidate-storage-retirement.json` records every removed bundle entry. Cargo was interrupted, but its signature-verified linked test executable subsequently passed 25 request tests, four host tests and eight scoped captures; it was then retired with a separate identity receipt. This is direct executable validation, not a successful Cargo test invocation.
+
+## User-requested cache cleanup — 17 December 2026
+
+After the optimized executable was built, the owner explicitly requested freeing
+the build files. The inactive `reader/target/debug` cache and three completed
+source-reconstruction proof copies were removed after process/open-file checks.
+Original and staged source, snapshots, reports, installed/candidate apps, models
+and the optimized `reader/target/release` cache remain. Future debug checks will
+rebuild their dependencies; this deliberately supersedes ordinary debug-cache
+retention for this cleanup.
+
+Observed free space rose from **13,450,883,072 to 30,219,161,600 bytes**: an increase
+of **16,768,278,528 bytes** (16.8 GB / 15.6 GiB). APFS sharing and other processes
+mean this is an observed change, not a sum of logical file sizes. See the
+[cleanup receipt](testing/full-upstream-build-cleanup.json). Source gates and
+reconstruction hashes remain recorded even though the generated proof copies
+are retired.
+
+### Final 1.0.3 delivery cleanup, 2026-12-17
+
+After installed-app and mounted-DMG acceptance, removed only the verified
+superseded app/DMG, duplicate candidate app/DMG and temporary snapshot5
+reconstruction. Receipts and source snapshots remain. The optimized release
+cache, user documents, models and voices remain. This cleanup freed
+**3.70 GB** of observed disk space, leaving
+**30.53 GB** at measurement. See
+[exact paths and measurements](testing/full-upstream-release-cleanup.json).

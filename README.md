@@ -2,9 +2,9 @@
 
 One local desktop application for PDFs, source files, documents, spreadsheets, presentations, images, audio and video, with macOS and Windows builds and a separate Android edition. Reader, PDF Tools, Writer, Sheets, Slides, Images, Video, Compress and Whiteboard share one Home screen and window. Each workspace keeps its work when you switch. Motion remains a separate browser application.
 
-**December upstream integration:** the first 17 feature groups are installed and verified, including applicable native UI changes. See the [integration ledger](docs/upstream-december/README.md) for commits, tests and the remaining backlog. This is not a completed full upstream migration.
+**December upstream integration:** the complete frozen engine/framework sources are integrated in the Mac egui release, with explicit exclusions and representative runtime/UI verification. See the [integration ledger](docs/upstream-december/README.md), [feature guide](docs/upstream-december/FULL_TARGET_FEATURES.md) and [source build workflow](packaging/active-upstream.md). The requested full security audit remains incomplete after an automatic safeguard rejection.
 
-The installed Mac app is **1.0.2 (build 82)**, updated on **16 December 2026**. Video opens now autoplay; decoder lag no longer triggers repeated seeks. Optimized decoding and direct opaque-frame uploads reduce playback CPU. The shared header uses one Home/brand action, a clear workspace label and consistently sized document actions. File tools are aligned at the right end of the tab row; Reader navigation and media playback are centered. Both themes and narrow windows were visually reviewed. See [Reader behavior](docs/READER.md) and the [local-app receipt](docs/validation/macos-1.0.2.json). The DMG remains **0.9.7/build75**; Clipboard History retains **Command+D**.
+The installed Mac app and DMG are **1.0.3 (build 83)**, updated on **17 December 2026**, using the optimized release profile. The existing compact header, centered media controls, autoplay, background Office previews and selected Utilities remain. Slideshow Escape and End Show restore the editor; closing/reopening retains one Dock identity. Clipboard History retains **Command+D**. [Delivery and validation receipt](docs/validation/macos-1.0.3.json).
 
 ## Selected tool scope
 
@@ -51,7 +51,7 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app is **1.0.2 (build 82)** and the delivered DMG remains **0.9.7 (build 75)** with bundled offline LaTeX compilation. This is a development-profile package; optimized-release and full security-audit acceptance remain pending. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app and delivered DMG are **1.0.3 (build 83)**, optimized and bundled with offline LaTeX compilation. Functional release acceptance passed; the full security audit remains incomplete. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
 offers narration only when the current document or selection has readable text.
@@ -404,7 +404,8 @@ The migration bundle selects Voicebox 0.7.0 built locally from pinned upstream s
 
 The repository includes the combined app plus exact sibling revision pins,
 integration patches and source overlays in [upstream/](upstream/README.md).
-Use `python3 packaging/bootstrap-upstreams.py` in a fresh sibling layout to
+For accepted full-source delivery, see [the active-source workflow](packaging/active-upstream.md).
+Use `python3 packaging/bootstrap-upstreams.py --legacy` in a fresh sibling layout to
 reconstruct those sources; it refuses to overwrite existing checkouts.
 The recorded patches were verified offline against their pinned Git objects.
 Private Raphael assets, speech models, locally built Voicebox executables and
@@ -426,7 +427,7 @@ open "dist/Polymath.app"
 
 See the [guide index](docs/README.md) for every workspace and [CODEX.md](CODEX.md) or [Using Polymath with coding agents](docs/USING_WITH_AGENTS.md) for the opt-in authenticated control channel and project-local Claude/Codex connection. See [architecture](docs/ARCHITECTURE.md) for integration details and limitations. See [local validation](docs/VALIDATION.md) for the checks and tested platform. Upstream licenses and attribution are retained; see NOTICE and ATTRIBUTION.md.
 
-Settings → Info & defaults lists every Reader format and its editing destination. **Set as default** requests macOS to make the installed Polymath the default for its declared eligible file extensions, with system consent where required. The 0.9.0 [bundle manifest](packaging/plist.py) declares **131 extensions**, of which **129** are eligible for default handling; the installed version’s count may differ. The utility backs up previous handlers under `~/Library/Application Support/Polymath/`. It can also be run explicitly with `swift packaging/default-documents.swift --set /Applications/Polymath.app`; `--check` verifies Finder's handlers. HTML (`.html`, `.htm`) stays with your browser so website links keep opening there; Polymath can still open an HTML file through **Open With** or its own file picker. The app and DMG never change defaults automatically. Legacy Excel `.xls` is not included because its import workflow is not implemented.
+Settings → Info & defaults lists every Reader format and its editing destination. **Set as default** requests macOS to make the installed Polymath the default for its declared eligible file extensions, with system consent where required. The historical 0.9.0 bundle declared **131 extensions**, with **129** eligible for default handling. The December candidate manifest declares **134 extensions**, with **132** eligible, adding `.ogv`, `.avi` and `.bik` for the [documented media subset](docs/MEDIA.md#december-source-candidate-additional-formats). These candidate registrations still require packaging/release acceptance; the installed version’s count may differ. The utility backs up previous handlers under `~/Library/Application Support/Polymath/`. It can also be run explicitly with `swift packaging/default-documents.swift --set /Applications/Polymath.app`; `--check` verifies Finder's handlers. HTML (`.html`, `.htm`) stays with your browser so website links keep opening there; Polymath can still open an HTML file through **Open With** or its own file picker. The app and DMG never change defaults automatically. Legacy Excel `.xls` is not included because its import workflow is not implemented.
 
 ### Android files and EPUB (egui source)
 

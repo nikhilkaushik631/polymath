@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -148,12 +149,24 @@ def create_checkout(bundle: Path, repo: dict, root: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', type=Path, help='Sibling checkout parent (default: parent of this Polymath checkout)')
+    parser.add_argument('--root', type=Path, help='New source workspace (active default: ../polymath-current; legacy: sibling parent)')
+    parser.add_argument('--legacy', action='store_true', help='Explicitly use the older sibling manifest instead of active delivery')
+    parser.add_argument('--objects-root', type=Path, help='Existing offline Git object repositories; active mode only')
     parser.add_argument('--verify-only', action='store_true', help='Offline: check bundled hashes, local patches and changed-source hashes; do not modify siblings')
     parser.add_argument('--winit-objects', type=Path, help='Existing Git checkout containing the pinned winit objects, if framework/winit is a non-Git source copy')
     parser.add_argument('--repo', action='append', help='Only this manifest repository path; repeat for more')
     args = parser.parse_args()
     host = Path(__file__).resolve().parents[1]
+    if not args.legacy:
+        if args.repo:
+            parser.error('--repo requires --legacy; active delivery always verifies the complete source layout')
+        spec = importlib.util.spec_from_file_location('active_upstream', host / 'packaging/active-upstream.py')
+        active = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(active)
+        active.bootstrap(host, args.root, args.objects_root, args.winit_objects, args.verify_only)
+        return
+    if args.objects_root:
+        parser.error('--objects-root is for active delivery, not --legacy')
     root = (args.root or host.parent).resolve()
     bundle = host / 'upstream'
     manifest = json.loads((bundle / 'manifest.json').read_text())

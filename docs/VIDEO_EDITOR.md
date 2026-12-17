@@ -22,6 +22,8 @@ On smaller windows, the workspace scrolls vertically and the heading actions wra
 
 ## Local behavior and current limits
 
+The December source candidate adds `.ogv`, `.ogg`, `.avi` and `.bik` to **Add videos**. Input support still depends on the container and codec; see [Media](MEDIA.md#december-source-candidate-additional-formats). Bink is limited to audio-free revisions f/i and the supported display modes. Video Studio rejects unsupported Bink files before invoking FFmpeg, including renamed files, so it cannot silently drop their sound. These additions still require native candidate playback/export and release acceptance.
+
 - Import and frame preview read files locally. Export runs FFmpeg locally; there is no account, upload, or cloud service.
 - FFmpeg and ffprobe must be installed locally. Polymath checks standard Homebrew locations and the process PATH when you inspect or export media; neither executable is added to the app bundle.
 - Playback renders short 30-second local preview sections at reduced resolution and plays them inside Video Studio. The next section prepares before the current one ends. Cuts with crossfades prepare a complete preview so transition timing matches the export; long cuts with crossfades can take longer to start. Preview files are temporary and are removed when the cut is closed or the workspace is left. They do not appear in Recent files.

@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "freeBefore": 26827157504,
+  "targets": [
+    {
+      "path": "/Applications/.Polymath-rollback-delivery-final-install-1.app",
+      "files": 1353,
+      "logicalBytes": 1897803716,
+      "allocatedBytes": 1901109248,
+      "inode": 11348379,
+      "removed": true
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath-before-delivery-final-install-1.dmg",
+      "files": 1,
+      "logicalBytes": 995913630,
+      "allocatedBytes": 995913728,
+      "inode": 10804215,
+      "removed": true
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/Polymath-verify.app",
+      "files": 1379,
+      "logicalBytes": 1229451264,
+      "allocatedBytes": 1232834560,
+      "inode": 12442800,
+      "removed": true
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/polymath/dist/verify/Polymath.dmg",
+      "files": 1,
+      "logicalBytes": 929448663,
+      "allocatedBytes": 929452032,
+      "inode": 12490116,
+      "removed": true
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/final-source-reconstruction-5",
+      "files": 24784,
+      "logicalBytes": 511064087,
+      "allocatedBytes": 570101760,
+      "inode": 12371197,
+      "removed": true
+    }
+  ],
+  "retained": [
+    "Installed 1.0.3 app and DMG",
+    "Source snapshots, manifests, validation receipts",
+    "Optimized release cache",
+    "All user documents, voices, models and private data"
+  ],
+  "freeAfter": 30528339968,
+  "observedFreedBytes": 3701182464
+}

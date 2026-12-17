@@ -1,5 +1,7 @@
 # Patch context lines and binary payloads must retain their exact bytes.
 *.patch -whitespace
+# Unified-diff blank context is one space; retain other whitespace checks here.
+vendor/zip-bounded/POLYMATH.patch whitespace=-blank-at-eol
 # The bootstrap verifies the source bundle against byte-for-byte checksums.
 upstream/** -text
 # Upstream notices are retained verbatim and recorded by checksum.

@@ -743,5 +743,155 @@
       "binarySha256": "fb7d123fc66d495396b73bba979f0298306ea49238fa5c71da19a8efebf91a5d"
     },
     "delivery_receipt": "../validation/macos-1.0.2.json"
+  },
+  {
+    "id": "reader-delete-confirmation",
+    "repository": "reader",
+    "upstream_commits": [
+      "cdd25b8777575fc0622e21ef68dfdca9b5c7450d",
+      "9f074d98758b6c513ddb1821ca75bee8216e887f",
+      "635bba9237efb8d94f94df5cbdf2e2770d9e0786",
+      "274b083293ad1554b9aadc75b74abdb6160fbaad",
+      "2270838009e51b99d511e034eb25633c05144f7a",
+      "c662ae9585180cda384fcfcc2c8bd69744b26084"
+    ],
+    "title": "Confirm page deletion across Reader entrances and reject stale requests",
+    "status": "focused-tests-passed-not-installed",
+    "test_cases": [
+      "reader-delete-confirmation",
+      "reader-delete-confirmation-identity",
+      "reader-delete-confirmation-theme"
+    ],
+    "adaptation": "Existing StandardPrompt with Cancel default; captured document/revision/pages, successful-only selection updates. Cut and explicitly requested extract-with-delete retain existing behavior.",
+    "delivery_receipt": null,
+    "validation": [
+      {
+        "case": "reader-delete-confirmation",
+        "status": "passed",
+        "passed": 4,
+        "exit_code": 0,
+        "seconds": 254.68,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../reader/crates/ui-egui",
+          "--",
+          "--test",
+          "it",
+          "pages_delete_ask"
+        ],
+        "log": "artifacts/upstream-december-tests/reader-delete-confirmation.log"
+      },
+      {
+        "case": "reader-delete-confirmation-identity",
+        "status": "passed",
+        "passed": 4,
+        "exit_code": 0,
+        "seconds": 3.44,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../reader/crates/ui-egui",
+          "--",
+          "--test",
+          "it",
+          "page_delete_ask"
+        ],
+        "log": "artifacts/upstream-december-tests/reader-delete-confirmation-identity.log"
+      },
+      {
+        "case": "reader-delete-confirmation-theme",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 4.42,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../reader/crates/ui-egui",
+          "--",
+          "--test",
+          "it",
+          "page_delete_confirmation_theme_capture"
+        ],
+        "log": "artifacts/upstream-december-tests/reader-delete-confirmation-theme.log"
+      }
+    ]
+  },
+  {
+    "id": "writer-delete-comments",
+    "repository": "writer",
+    "upstream_commits": [
+      "199162f96a915198f3415ee41d95373fb34507a7"
+    ],
+    "title": "Review menu deletes all or resolved comments with selection and undo preservation",
+    "status": "focused-tests-passed-not-installed",
+    "test_cases": [
+      "writer-delete-all-comments",
+      "writer-delete-comments-selection",
+      "writer-delete-comments-cycles",
+      "writer-delete-comments-menu"
+    ],
+    "adaptation": "Accessible split-menu arrow; cycle-safe thread deletion and byte-offset correction preserve selected visible text.",
+    "delivery_receipt": null,
+    "validation": [
+      {
+        "case": "writer-delete-all-comments",
+        "status": "passed",
+        "passed": 3,
+        "exit_code": 0,
+        "seconds": 0.92,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/engine",
+          "--",
+          "--lib",
+          "delete_all_"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-delete-all-comments.log"
+      },
+      {
+        "case": "writer-delete-comments-selection",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 0.58,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/engine",
+          "--",
+          "--lib",
+          "bulk_comment_deletion_preserves_selection_identity_and_redo"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-delete-comments-selection.log"
+      },
+      {
+        "case": "writer-delete-comments-cycles",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 0.57,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/engine",
+          "--",
+          "--lib",
+          "delete_resolved_rejects_invalid_ids_and_handles_parent_cycles"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-delete-comments-cycles.log"
+      },
+      {
+        "case": "writer-delete-comments-menu",
+        "status": "passed",
+        "passed": 1,
+        "exit_code": 0,
+        "seconds": 94.18,
+        "command": [
+          "packaging/test-upstream-crate.py",
+          "../writer/crates/ui-egui",
+          "--",
+          "--lib",
+          "review_delete_menu_removes_resolved_or_all_comments_and_undoes"
+        ],
+        "log": "artifacts/upstream-december-tests/writer-delete-comments-menu.log"
+      }
+    ]
   }
 ]

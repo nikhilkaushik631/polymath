@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "status": "final-source-export-5-passed-mac-delivered-security-audit-incomplete",
+  "candidate": {
+    "version": "1.0.3",
+    "build": 83,
+    "optimizedRelease": "Full guarded release4 passed; cached optimized build reused in 1.91 seconds",
+    "packaging": "signed app and mounted DMG verified",
+    "installation": "1.0.3/build83 installed and normal launch verified",
+    "finalSecurityReview": "incomplete-platform-safeguard-rejection"
+  },
+  "receipt": {
+    "path": "artifacts/full-upstream/_review/final-source-export-5.json",
+    "sha256": "f3b38b902ce4e237bece1b8c8e87d825ef52d3ed149b68a8f26ea7f28e414e5d",
+    "seconds": 118.68
+  },
+  "manifest": {
+    "path": "upstream/december-candidate/manifest.json",
+    "sha256": "e27548955efb2dfc014ca85e2894b481941001c5471ff22cbae13316d73cf9af",
+    "sourceOnly": true,
+    "repositoryCount": 12,
+    "sourceFileCount": 24784
+  },
+  "steps": [
+    {
+      "name": "export",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "artifacts/full-upstream/_review/final-source-export-5-step-1.log",
+      "logSha256": "4ba82934aa9f2e4e2608aadf0e24ceaf4ffae405243e8583f39a70624f2e9c9f"
+    },
+    {
+      "name": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "artifacts/full-upstream/_review/final-source-export-5-step-2.log",
+      "logSha256": "fb50c63ebaeb1f70759a3c83d105704f2e19aa97fa752b4d9307520af6ae455c"
+    },
+    {
+      "name": "reconstruct",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "artifacts/full-upstream/_review/final-source-export-5-step-3.log",
+      "logSha256": "fb50c63ebaeb1f70759a3c83d105704f2e19aa97fa752b4d9307520af6ae455c"
+    },
+    {
+      "name": "reconstructed-source-gate",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "artifacts/full-upstream/_review/final-source-export-5-step-4.log",
+      "logSha256": "240fa3c6b1fd493a02b46538b759a5b63b8dbab0e1a45b89e0e4f472f60bf29a"
+    },
+    {
+      "name": "source-gate-and-cargo-fmt-all",
+      "status": "passed",
+      "exitCode": 0,
+      "log": "artifacts/full-upstream/_review/final-source-export-5-step-5.log",
+      "logSha256": "240fa3c6b1fd493a02b46538b759a5b63b8dbab0e1a45b89e0e4f472f60bf29a"
+    }
+  ],
+  "repositories": [
+    {
+      "path": "reader",
+      "revision": "52ba155a1f29d9b241c1edd4cbdd86ec287a7c6e",
+      "result_tree": "b8384f0b15698857b6b2956138bcd792b27ac61d",
+      "source_files": 2080,
+      "source_inventory_sha256": "e2e3a40ddbdd42ac636fcf0b3ac09618121cf47bc1b980ac3e68442c23b4cdf1"
+    },
+    {
+      "path": "writer",
+      "revision": "6098dbd252fc007f304f9e645cdd38c92eb6434e",
+      "result_tree": "39ec0b7e2597fa5596467453507f768465bb921c",
+      "source_files": 1504,
+      "source_inventory_sha256": "b3e225368959f9abf55a61990ba95c1bee8e1034d54567944ef3e2689f40164b"
+    },
+    {
+      "path": "sheets",
+      "revision": "0a7149122223aeceef92076189c9a6ab55c7f03b",
+      "result_tree": "420698d95acc8fdafe06ce15406ad02848bfd6fb",
+      "source_files": 1030,
+      "source_inventory_sha256": "6af627e8c179420a15af1583fe8e3a180b2e3a988f82751f39f03ff59fcc6d77"
+    },
+    {
+      "path": "slides",
+      "revision": "d989c4616d13f48e693c22ba17d4c3a63fc51cd2",
+      "result_tree": "3348e9f9b9fb88b7f821af5375ba461d8de03b91",
+      "source_files": 741,
+      "source_inventory_sha256": "580c024cb4bc14393d5300687ae4692310f99ec5fbf01f4813f14173920a72ae"
+    },
+    {
+      "path": "lightcraft",
+      "revision": "8727e7f383e1c7ee51debc44be0cdf31654852b8",
+      "result_tree": "386706b059018f869c63fcc77e4b71936646c16b",
+      "source_files": 1708,
+      "source_inventory_sha256": "91f980552b691206da234f262f75269b669b4064dc284aa7a9a54bd594376682"
+    },
+    {
+      "path": "framework/craft-libs",
+      "revision": "8bbef65a9dd2114669cfa029c0c9354c21dc3152",
+      "result_tree": "0ed378bb7072aaefbb733f448525119d953ee871",
+      "source_files": 10660,
+      "source_inventory_sha256": "4f74910a458e654224d11e41b97c5606f8e83f0bad18b405a57eb8a372e6adf4"
+    },
+    {
+      "path": "framework/egui",
+      "revision": "2bb73d8a200c75634e547460124e6ed1b280547f",
+      "result_tree": "466a5e5dfd2f89a6a04f5881a734fe510ef5b2ed",
+      "source_files": 954,
+      "source_inventory_sha256": "f5149e2aaf1581f719cab62a4e7d7e63da7b86a62b9265666e81d87a2d04adcb"
+    },
+    {
+      "path": "framework/craft-i18n",
+      "revision": "77115ea683cd5139d01c4596d59420fe5ee24745",
+      "result_tree": "d11758b84026529e53cb6eb49a1bf6a6c74813bb",
+      "source_files": 566,
+      "source_inventory_sha256": "a6a7172d15a0163d7ffbc2418586c5d01baac0d1dd307c3b006beeabed0a3737"
+    },
+    {
+      "path": "framework/winit",
+      "revision": "60d49bec0ab21a0f085dd0f89587771d42fdeda4",
+      "result_tree": "b552ed13d1fb6e5f3a2c6c96df1f5886abb9f220",
+      "source_files": 270,
+      "source_inventory_sha256": "2f8a8e65e8554d1e20d489c81cf3cf0686c4510008d0328bbbc837e5d8343964"
+    },
+    {
+      "path": "voicebox",
+      "revision": "052924ef494a5d22ac94c4a8c8b8a317c84ec7c6",
+      "result_tree": "2bdb129e415a25082541f7bc3dd028292790295d",
+      "source_files": 845,
+      "source_inventory_sha256": "0d5d5e03b83963d64548ffcdde8fdd38e2feb2e8918a3d0a73494e085e5056d4"
+    },
+    {
+      "path": "speech-engine",
+      "revision": "c331e9ca30b539cb5104150cabd654b6d6cd011c",
+      "result_tree": "7f80a574e767d6bb86b771646677805a12076484",
+      "source_files": 2285,
+      "source_inventory_sha256": "6781b96747e22e83a5b645f137dcf6a0a4b641985120685d20cac41c1403a7b7"
+    },
+    {
+      "path": "polymath",
+      "revision": "fa2ebd47a5a7d45cfb171f3b95da6e78b8c7d17f",
+      "result_tree": "88eaad2c5426aec5ebf17dccaafdcd36873d5a30",
+      "source_files": 2141,
+      "source_inventory_sha256": "ca6a696bb3be62f44d1b9c77fb63f99d61c9a83006c475fe2bd47d226952be85"
+    }
+  ],
+  "limits": [
+    "Source export, exact inventories/patches/blobs/modes, reconstruction, source gate and cargo fmt --all -- --check passed; this is not an optimized build, package, install or security verdict.",
+    "Complete target ancestry/final-tree coverage does not mean every historical commit was individually tested. Runtime/UI evidence remains in separate receipts.",
+    "Source-only bundle excludes runtime binaries, model weights, private settings and build outputs.",
+    "Frozen stage remains unchanged. This live delivery record is a later evidence document, outside the exported stage inventory.",
+    "Any change to frozen candidate source requires a new reviewed snapshot and verification."
+  ],
+  "testOnlyAmendment": {
+    "status": "passed",
+    "scope": "Snapshot4 to snapshot5 exact shared baselines; only native reopen smoke test changed. No production source changes.",
+    "oldManifestSha256": "9508925a1e4f09042c5d6b8db7ab4eaf82c80d0832c3f0f79ddbf8b40a50deb0",
+    "newManifestSha256": "e27548955efb2dfc014ca85e2894b481941001c5471ff22cbae13316d73cf9af",
+    "changes": [
+      {
+        "repository": "polymath",
+        "path": "tests/reopen_smoke.py",
+        "before": null,
+        "after": {
+          "bytes": 5807,
+          "mode": "100644",
+          "path": "tests/reopen_smoke.py",
+          "sha256": "a4f424f539d53ee934323e6b73fbcc0236a871debb96a1b908d83d0d7bbbaf15",
+          "state": "modified"
+        }
+      }
+    ],
+    "focusedNativeResult": "Two red-button close/reopen cycles pass with hidden regular Dock identity and visible foreground restoration; HUD Stop test also passes."
+  },
+  "previousTestOnlyAmendment": {
+    "status": "passed",
+    "scope": "Snapshot3 to snapshot4 exact shared baselines and changed path descriptors; no runtime source change",
+    "oldManifestSha256": "2dc9c2d4781e395c8ce515543f00e5a35e4ed476cefbcad0faf205cc5914cf33",
+    "newManifestSha256": "9508925a1e4f09042c5d6b8db7ab4eaf82c80d0832c3f0f79ddbf8b40a50deb0",
+    "changes": [
+      {
+        "repository": "polymath",
+        "path": "tests/native_smoke.py",
+        "before": null,
+        "after": {
+          "bytes": 24316,
+          "mode": "100644",
+          "path": "tests/native_smoke.py",
+          "sha256": "2536491be44596864e82f53384f6a173aa08cd8badf33cd242ff411c36a89164",
+          "state": "modified"
+        }
+      }
+    ]
+  },
+  "previousDelivery": {
+    "installedMac": "1.0.2/build82",
+    "deliveredDmg": "0.9.7/build75"
+  }
+}

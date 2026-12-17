@@ -4,6 +4,15 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 app=${POLYMATH_BUNDLE_PATH:-"$root/dist/Polymath.app"}
 target=$(python3 "$root/packaging/build-path.py")
 binary=${POLYMATH_BINARY:-"$target/release/polymath"}
+python3 "$root/packaging/source-provenance.py" verify --binary "$binary"
+if [ -n "${POLYMATH_SOURCE_SNAPSHOT:-}" ]; then
+    : "${POLYMATH_RUNTIME_ROOT:?Snapshot release requires an explicit reviewed runtime root}"
+    : "${POLYMATH_SPEECH_CLI:?Snapshot release requires the explicitly built target Whisper CLI}"
+    : "${POLYMATH_SPEECH_MODEL:?Snapshot release requires an explicit approved speech model}"
+    : "${POLYMATH_VOICEBOX_BINARY:?Snapshot release requires the newly validated Voicebox runtime}"
+    : "${POLYMATH_VOICEBOX_LICENSES:?Snapshot release requires matching Voicebox dependency notices}"
+    : "${POLYMATH_VOICEBOX_SHA256:?Snapshot release requires the reviewed Voicebox runtime checksum}"
+fi
 runtimes=${POLYMATH_RUNTIME_ROOT:-"$root/../../installers"}
 speech=${POLYMATH_SPEECH_ROOT:-"$root/../speech-engine"}
 model=${POLYMATH_SPEECH_MODEL:-"$root/../../speech-engine/models/ggml-small-q5_1.bin"}
@@ -38,6 +47,7 @@ fi
 # Clones retain independent file identities: signing the candidate cannot modify
 # the source. cp falls back to a full copy when cloning is unavailable.
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/licenses"
+python3 "$root/packaging/source-provenance.py" include --binary "$binary" --app "$app"
 /bin/cp -c "$binary" "$app/Contents/MacOS/Polymath"
 "$root/packaging/android-helper.sh" "$app/Contents"
 /usr/bin/swiftc -O "$root/packaging/PolymathRecorder.swift" -o "$app/Contents/MacOS/PolymathRecorder"
@@ -115,4 +125,5 @@ python3 "$root/packaging/icon-notices.py" "$app/Contents/Resources/licenses"
 /bin/cp -c "$root/NOTICE" "$root/LICENSE-MIT" "$root/LICENSE-APACHE" "$root/ATTRIBUTION.md" "$app/Contents/Resources/licenses/"
 /usr/bin/codesign --force --sign "$signing_identity" --identifier local.polymath.app "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
+python3 "$root/packaging/source-provenance.py" seal --binary "$binary" --app "$app"
 printf '%s\n' "$app"

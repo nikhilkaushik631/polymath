@@ -3,6 +3,7 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
+python3 "$ROOT/packaging/source-provenance.py" guard
 command -v x86_64-w64-mingw32-gcc >/dev/null || { echo 'Install mingw-w64 first.' >&2; exit 1; }
 export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
 CARGO_TARGET_DIR=$(python3 "$ROOT/packaging/build-path.py")

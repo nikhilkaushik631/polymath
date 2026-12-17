@@ -18,18 +18,21 @@ reported rather than downloaded. Only the disposable lockfile may be updated.
 Custom framework integration runners use a distinct-version, library-free wrapper
 with the original package name and workspace lock seed. Their real library is a
 dependency, preserving both type identity and package-filtered test registrations.
+Ordinary library shadows also use a distinct test-only version when a path
+dependency leads back to their original crate. They retain every source target;
+the shadow and original library remain separate Rust type identities.
 """
 
 from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shlex
-import shutil
 import subprocess
 import sys
 import tomllib
@@ -68,7 +71,8 @@ def write_toml(path: Path, data: dict) -> None:
     body += "\n".join(f"{toml_value(key)} = {toml_value(value)}" for key, value in data.items()) + "\n"
     if tomllib.loads(body) != data:
         raise ValueError("Generated manifest did not preserve its TOML values")
-    path.write_text(body)
+    if not path.exists() or path.read_text() != body:
+        path.write_text(body)
 
 
 def workspace_root(crate: Path) -> Path:
@@ -96,6 +100,54 @@ def dependency(spec, name: str, base: Path, root: Path, inherited: dict) -> dict
     if "path" in result:
         result["path"] = absolute_path(result["path"], base)
     return result
+
+
+def returns_to_original(crate: Path, manifest: dict) -> bool:
+    """Find a path back through dependencies used by the selected crate's tests.
+
+    Only the selected package's dev-dependencies participate: Cargo does not
+    enable dev-dependencies of its dependencies. Direct self dev-dependencies
+    have already been redirected to the shadow (".") and are not collisions.
+    Inspect optional/platform edges conservatively without resolving features.
+    """
+    crate = crate.resolve()
+    pending = [Path(spec["path"]).resolve()
+               for table in (manifest, *manifest.get("target", {}).values())
+               for section in DEPENDENCY_SECTIONS
+               for spec in table.get(section, {}).values()
+               if "path" in spec and spec["path"] != "."]
+    seen = set()
+    while pending:
+        path = pending.pop()
+        if path == crate:
+            return True
+        if path in seen:
+            continue
+        seen.add(path)
+        data = read_toml(path / "Cargo.toml")
+        root = workspace_root(path)
+        inherited = read_toml(root / "Cargo.toml")["workspace"].get("dependencies", {})
+        for table in (data, *data.get("target", {}).values()):
+            for section in ("dependencies", "build-dependencies"):
+                for name, spec in table.get(section, {}).items():
+                    resolved = dependency(spec, name, path, root, inherited)
+                    if "path" in resolved:
+                        pending.append(Path(resolved["path"]))
+    return False
+
+
+def test_version(version: str) -> str:
+    """Keep any existing SemVer prerelease/build parts in the disposable identity."""
+    base, separator, build = version.partition("+")
+    base += ("." if "-" in base else "-") + "polymath-tests"
+    return base + (separator + build if separator else "")
+
+
+def library_free_harness(manifest: dict) -> bool:
+    package = manifest["package"]
+    return (package.get("autolib") is False and "lib" not in manifest and bool(manifest.get("test"))
+            and "polymath-tests" in package["version"]
+            and package["name"] in manifest.get("dev-dependencies", {}))
 
 
 def resolved_manifest(crate: Path, root: Path) -> dict:
@@ -132,13 +184,23 @@ def resolved_manifest(crate: Path, root: Path) -> dict:
         # library whose public types would differ from test-kit's dependency.
         original_name = package["name"]
         # The custom registry filters by CARGO_PKG_NAME, so preserve its name.
-        package["version"] += "-polymath-tests"
+        package["version"] = test_version(package["version"])
         package["autolib"] = False
         package["build"] = False
         manifest.pop("lib", None)
         dev = manifest.setdefault("dev-dependencies", {})
         own = dev.setdefault(original_name, {})
         own["path"] = str(crate)
+    elif returns_to_original(crate, manifest):
+        # e.g. pptx tests -> engine -> original pptx. Cargo cannot encode two
+        # path packages with the same name/version in one lockfile. Retain the
+        # shadow library (including its unit tests), changing only its identity.
+        package["version"] = test_version(package["version"])
+        for table in (manifest, *manifest.get("target", {}).values()):
+            for section in DEPENDENCY_SECTIONS:
+                for spec in table.get(section, {}).values():
+                    if spec.get("path") == "." and "version" in spec:
+                        spec["version"] = "=" + package["version"]
     manifest["workspace"] = {"resolver": "3"}
     host = read_toml(HOST / "Cargo.toml")
     patches = copy.deepcopy(host.get("patch", {}))
@@ -188,11 +250,20 @@ def prepare(crate: Path) -> tuple[Path, str]:
         if entry.name not in ("Cargo.toml", "Cargo.lock", "target", ".cargo"):
             link(entry, destination / entry.name)
     write_toml(destination / "Cargo.toml", manifest)
-    harness = manifest["package"].get("autolib") is False and manifest["package"]["version"].endswith("-polymath-tests")
+    harness = library_free_harness(manifest)
     # The custom runner's derive macros need its workspace's compatible lock seed.
     # This remains disposable; production and sibling lockfiles are never edited.
-    shutil.copyfile((root if harness else HOST) / "Cargo.lock", destination / "Cargo.lock")
-    selector = name + "@" + manifest["package"]["version"] if harness else name
+    seed = ((root if harness else HOST) / "Cargo.lock").read_bytes()
+    seed_hash = hashlib.sha256(seed).hexdigest()
+    seed_record = destination / "Cargo.lock.seed.sha256"
+    lock = destination / "Cargo.lock"
+    # Keep the disposable resolved lock between cases. Repeatedly replacing the
+    # same manifest/seed needlessly invalidates Cargo's incremental checks.
+    if not lock.exists() or not seed_record.exists() or seed_record.read_text().strip() != seed_hash:
+        lock.write_bytes(seed)
+        seed_record.write_text(seed_hash + "\n")
+    version = manifest["package"]["version"]
+    selector = name + "@" + version if "polymath-tests" in version else name
     return destination, selector
 
 
@@ -203,6 +274,9 @@ def environment() -> dict:
     env["CARGO_TARGET_DIR"] = absolute_path(target, HOST)
     env["CARGO_BUILD_JOBS"] = "1"
     env["CARGO_INCREMENTAL"] = "0"
+    # Upstream Images uses 16 MiB for nested, unoptimized UI test layouts.
+    env.setdefault("RUST_MIN_STACK", "16777216")
+    env.setdefault("RUST_TEST_THREADS", "1")
     # Match the host build's catalog input even from a shadow manifest.
     env.setdefault("CRAFT_I18N_DIR", str((HOST.parent / "framework" / "craft-i18n").resolve()))
     return env
@@ -219,8 +293,8 @@ def main() -> int:
         own, forwarded = own[:boundary], own[boundary + 1:]
     args = parser.parse_args(own)
     destination, name = prepare(args.crate.resolve())
-    if "@" in name:
-        manifest = read_toml(destination / "Cargo.toml")
+    manifest = read_toml(destination / "Cargo.toml")
+    if library_free_harness(manifest):
         features = manifest["dev-dependencies"][manifest["package"]["name"]].get("features", [])
         if features:
             # Mirror the self-dev-dependency features on the wrapper too: test

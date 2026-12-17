@@ -3,6 +3,7 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
+python3 "$ROOT/packaging/source-provenance.py" guard
 SDK_ROOT=${ANDROID_HOME:-"$ROOT/.toolchains/android-sdk"}
 NDK_ROOT="$SDK_ROOT/ndk/28.2.13676358"
 LLVM="$NDK_ROOT/toolchains/llvm/prebuilt/darwin-x86_64/bin"

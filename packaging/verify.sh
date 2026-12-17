@@ -4,6 +4,9 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
+if [[ -e "$root/upstream/active.json" || -L "$root/upstream/active.json" ]]; then
+    exec python3 "$root/packaging/active-upstream.py" dispatch -- "$@"
+fi
 export CARGO_BUILD_JOBS=1
 CARGO_TARGET_DIR=$(python3 "$root/packaging/build-path.py")
 export CARGO_TARGET_DIR
@@ -21,12 +24,17 @@ Usage: ./packaging/verify.sh lint|quick|test <full-test-name>|visual|release
 The release candidate stays in dist/Polymath-verify.app and dist/verify/Polymath.dmg.
 This script never replaces the installed app. Do not run cargo clean between ordinary edits.
 Set POLYMATH_TEST_PROFILE=release to reuse an already-built optimized test binary.
+Gitless/reconstructed candidates require explicit POLYMATH_SOURCE_SNAPSHOT,
+POLYMATH_SOURCE_OBJECTS and (for this snapshot) POLYMATH_SOURCE_WINIT_OBJECTS.
+See packaging/verify-source.md. An enclosing Git checkout is never accepted.
 EOF
 }
 
 lint() {
-    cargo fmt --all -- --check
-    git diff --check
+    local failed=0
+    python3 "$root/packaging/verify-source.py" || failed=1
+    cargo fmt --all -- --check || failed=1
+    return "$failed"
 }
 
 case "${1:-quick}" in
@@ -50,7 +58,8 @@ case "${1:-quick}" in
         esac
         test_log=$(mktemp)
         trap 'rm -f "$test_log"' EXIT
-        cargo test --locked --offline "${test_profile_args[@]}" --lib "$2" -- --exact --nocapture 2>&1 | tee "$test_log"
+        # Match the upstream debug UI test stack without changing app launches.
+        RUST_MIN_STACK="${RUST_MIN_STACK:-16777216}" cargo test --locked --offline "${test_profile_args[@]}" --lib "$2" -- --exact --nocapture 2>&1 | tee "$test_log"
         if grep -q 'running 0 tests' "$test_log"; then
             echo "No app test matched '$2'. Use its fully qualified name." >&2
             exit 1
@@ -66,6 +75,7 @@ case "${1:-quick}" in
         [[ $# -eq 1 ]] || { usage >&2; exit 2; }
         lint
         cargo build --locked --offline --release
+        python3 "$root/packaging/source-provenance.py" record --binary "$CARGO_TARGET_DIR/release/polymath"
         candidate="$root/dist/Polymath-verify.app"
         # Never replace a candidate while its own executable/helpers are live.
         # This check does not signal or alter any installed Polymath process.
@@ -81,7 +91,7 @@ PY_CHECK_CANDIDATE
         if [[ -e "$candidate" ]]; then
             rm -r -- "$candidate"
         fi
-        POLYMATH_BUNDLE_PATH="$candidate" ./packaging/bundle.sh
+        POLYMATH_BINARY="$CARGO_TARGET_DIR/release/polymath" POLYMATH_BUNDLE_PATH="$candidate" ./packaging/bundle.sh
         POLYMATH_ICON_TEXT_HELPER="$candidate/Contents/MacOS/PolymathIconText" python3 tests/icon_text_smoke.py
         POLYMATH_VOICE_SUPERVISOR="$candidate/Contents/MacOS/PolymathVoicebox" python3 tests/voice_supervisor_smoke.py
         POLYMATH_QA_BINARY="$candidate/Contents/MacOS/Polymath" python3 tests/native_smoke.py

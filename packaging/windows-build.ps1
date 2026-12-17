@@ -12,6 +12,9 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $target = 'x86_64-pc-windows-msvc'
 $root = Split-Path -Parent $PSScriptRoot
+if (Test-Path -LiteralPath (Join-Path $root 'upstream/active.json')) {
+    throw 'This checkout selects accepted source. Use the active-source workflow and run this build from its verified materialized host.'
+}
 
 function Import-MsvcEnvironment {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'

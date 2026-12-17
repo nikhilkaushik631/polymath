@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.3",
+  "build": 83,
+  "platform": "macOS arm64 egui",
+  "status": "installed-and-dmg-verified-security-audit-incomplete",
+  "source": {
+    "path": "upstream/december-candidate/manifest.json",
+    "sha256": "e27548955efb2dfc014ca85e2894b481941001c5471ff22cbae13316d73cf9af"
+  },
+  "sourceAcceptance": {
+    "path": "docs/testing/full-upstream-source-acceptance.json",
+    "sha256": "8f15bc1dddf4937e5c1c7c9f2180103061f7e17a5b1b196207304392255d73ae"
+  },
+  "hostLibraryTests": {
+    "passed": 815,
+    "failed": 0,
+    "ignored": 38,
+    "receipt": {
+      "path": "docs/testing/full-upstream-host-acceptance.json",
+      "sha256": "c039f32b7d2bfd70eb8db423e7a93c85710fd4ce427e2eb6e11396661976ce64"
+    }
+  },
+  "engineTests": {
+    "groups": 67,
+    "executions": 196,
+    "distinctTests": 194,
+    "receipt": {
+      "path": "docs/testing/full-upstream-engine-acceptance.json",
+      "sha256": "2332078179cc8939e37512d76c1e75d15bdb5cde88f3f8015dcc75798f645290"
+    }
+  },
+  "developmentNativeTests": {
+    "path": "docs/testing/full-upstream-native-acceptance.json",
+    "sha256": "5a0acb700a7fe85ab2252913151e21e3b50c7d3076c7e45f0498ce14e219611f"
+  },
+  "historicalReleaseAttempt": {
+    "receipt": {
+      "path": "artifacts/full-upstream/_review/final-release-1.receipt.json",
+      "sha256": "88978a43dae8df9bfe68db6f1cded573105569ff247bdf1f83bf24ae2d04b484"
+    },
+    "result": "Optimized build and signed bundle passed; native gate stopped at a premature synchronous Excel-template preview assertion. Snapshot4 fixes only the harness with a bounded exact-path/read-only/nonempty-preview wait."
+  },
+  "currentReleaseAttempt": "artifacts/full-upstream/_review/final-release-4.receipt.json",
+  "securityReview": {
+    "status": "incomplete-platform-safeguard-rejection",
+    "profile": "standard",
+    "location": "/Users/nikhilkaushik/security-audit-skill/polymath/run-5",
+    "mode": "source-only; functional QA is separate",
+    "receipt": "docs/testing/full-upstream-security-status.json",
+    "limits": [
+      "The audit manager and two delegated reviews were rejected by the automatic cybersecurity safeguard. No retry or workaround was attempted.",
+      "Zero confirmed at interruption is not a clean audit result. Proposed leads remain unverified.",
+      "Functional QA does not establish security acceptance.",
+      "The requested full security audit remains incomplete."
+    ]
+  },
+  "delivery": {
+    "installedApp": "/Applications/Polymath.app \u2014 1.0.3/build83 optimized",
+    "dmg": "/Users/nikhilkaushik/Projects/polymath/installers/Polymath.dmg \u2014 1.0.3/build83",
+    "publication": "Verified source bundle, activation selector and receipts included in this repository revision; remote commit is reported separately."
+  },
+  "limits": [
+    "Representative tests, not exhaustive certification of all commit behavior.",
+    "38 intentionally ignored host tests are not passes.",
+    "Android, Windows and GPUI were not rebuilt in this Mac migration.",
+    "No second-display presentation, physical media-key or codec-wide endurance claim.",
+    "Images UI CJK fallback does not establish CJK watermark/raster export coverage; optional fonts and SAM model remain outside tested scope.",
+    "One known pinned upstream simd_helpers 0.1.0 MIT full-license-text absence remains recorded; no complete legal compliance claim."
+  ],
+  "currentReleaseResult": "Full optimized release4 gate passed: source inventories/formatting, build, signed helpers, main native checks, LaTeX, background, normal reopen, narration HUD and DMG integrity. Security audit remains separately incomplete.",
+  "cleanupReceipt": "../testing/full-upstream-build-cleanup.json",
+  "optimizedFocusedChecks": [
+    {
+      "path": "artifacts/full-upstream/polymath/artifacts/final-slideshow-idle-1/results.json",
+      "sha256": "6c467348e82545c07c3cde72e712e435d2a0d782b9c56c6c3d5f494fd25a1199",
+      "result": "passed"
+    },
+    {
+      "path": "artifacts/full-upstream/polymath/artifacts/latex/native-20261216T204830-403206/receipt.json",
+      "sha256": "76765c0e740a6363c7d842863e82fd0625fd08a3f47f0de3637978f39131010a",
+      "result": "passed"
+    }
+  ],
+  "testOnlySourceAmendments": [
+    {
+      "path": "artifacts/full-upstream/_review/source-amendment-4.json",
+      "sha256": "1d83391fcfe9dd5a3abd849c152c9ddf9d674d5a449d68e92ea13e170fab89ee"
+    },
+    {
+      "path": "artifacts/full-upstream/_review/source-amendment-5.json",
+      "sha256": "8737908324599b658872fe7941b0a9898b7bf37e65f2d8f5668f10dc50822193"
+    }
+  ],
+  "releaseReceipt": {
+    "path": "artifacts/full-upstream/_review/final-release-4.receipt.json",
+    "sha256": "46c74984feaf0da8d263397ab2558c837b89477f4c5e2068279e9a42d93aa87d"
+  },
+  "unsignedBinarySha256": "56cd8254f0617a5b228a38e9c678458c6f20dc9cb60e5f4c510b11c3c19bd723",
+  "signedBinarySha256": "7ffebb0437cf5bc3eb2a44078b07385fc301892493716e48a405d426854e98b2",
+  "dmgSha256": "35f809696e08cf501db90e34f4b51b917ce24c0bc221f1a3999de887edb864ce",
+  "dockCleanup": {
+    "path": "artifacts/full-upstream/_review/dock-deduplicate-1.json",
+    "reason": "Removed one duplicate recent-app record pointing to the same installed path; other preferences and icons preserved."
+  },
+  "mountedDmgVerification": {
+    "path": "artifacts/full-upstream/_review/delivery-final-dmg-1/receipt.json",
+    "sha256": "6efc401b477080c4938f632446c57e999258984b8da84d26e9c9e34347a70fdc"
+  },
+  "installation": {
+    "path": "artifacts/full-upstream/_review/delivery-final-install-1/receipt.json",
+    "sha256": "d2bed994626bf34b7768bebf53f88a4d36db44cd5af2347193ad9c7b7b659e5d"
+  },
+  "normalLaunch": {
+    "path": "artifacts/full-upstream/_review/installed-normal-1.json",
+    "sha256": "0814bb1a6a2d671694b0e7afdcd48de394078051b25f299c3751e2ade936d1f5",
+    "mainProcesses": 1,
+    "regularAppIdentities": 1,
+    "ownedWindows": 1,
+    "tcpListeners": 0,
+    "shortIdleCpuPercent": 3.0,
+    "scope": "Six-second isolated Home sample after eight-second settling; not a general benchmark."
+  },
+  "activeSource": {
+    "path": "upstream/active.json",
+    "sha256": "db67c6f97c1e83b5a3522a13941e0e2da41d7af9ccf0c35994a12dc2a77bf6c1"
+  },
+  "releaseCleanup": {
+    "path": "docs/testing/full-upstream-release-cleanup.json",
+    "sha256": "83988d100d59af4ebb072e23d8ca6399b5eec412d5476467e1565ba5c243fc47"
+  },
+  "activationVerified": "Complete active workspace verified offline after selector activation; no second materialization created"
+}

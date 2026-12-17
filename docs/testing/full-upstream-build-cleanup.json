@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "authorization": "User explicitly requested freeing build files/cache on 2026-12-17 after storage review",
+  "freeBefore": 13450883072,
+  "removed": [
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/reader/target/debug",
+      "files": 58704,
+      "logicalBytes": 31500720709,
+      "allocatedBytes": 15431499776,
+      "device": 16777234,
+      "inode": 8437028,
+      "removed": true
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/final-source-reconstruction",
+      "files": 24784,
+      "logicalBytes": 511060178,
+      "allocatedBytes": 570097664,
+      "device": 16777234,
+      "inode": 11969156,
+      "removed": true
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/final-source-reconstruction-3",
+      "files": 24784,
+      "logicalBytes": 511063371,
+      "allocatedBytes": 570101760,
+      "device": 16777234,
+      "inode": 12045883,
+      "removed": true
+    },
+    {
+      "path": "/Users/nikhilkaushik/Projects/polymath/upstream-migration/polymath/artifacts/full-upstream/_review/final-source-reconstruction-4",
+      "files": 24784,
+      "logicalBytes": 511063798,
+      "allocatedBytes": 570101760,
+      "device": 16777234,
+      "inode": 12209346,
+      "removed": true
+    }
+  ],
+  "preserved": [
+    "reader/target/release optimized cache and executable",
+    "installed and candidate app",
+    "original and staged source",
+    "canonical and archived source manifests",
+    "test reports/captures",
+    "models, profiles and user documents"
+  ],
+  "freeAfter": 30219161600,
+  "observedFreeIncrease": 16768278528,
+  "measurementLimit": "APFS clones and concurrent external writes mean allocated/logical sizes are not equal to observed recovered space.",
+  "receipt": {
+    "path": "artifacts/full-upstream/_review/build-storage-cleanup-5.json",
+    "sha256": "bce2983947d21c9a6cfc92c38d7e5431902bd2206187fef3a331e379eb0931e2"
+  }
+}
