@@ -1,0 +1,108 @@
+"""Exercise embedded policy functions without importing an ML/runtime dependency."""
+import ast
+import asyncio
+import builtins
+import os
+import re
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+BACKEND = Path(__file__).resolve().parents[1]
+
+
+def load_functions(relative, names, **namespace):
+    source = ast.parse((BACKEND / relative).read_text())
+    selected = [node for node in source.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in names]
+    if {node.name for node in selected} != set(names):
+        raise AssertionError("Policy function missing from target source")
+    body = [ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0), *selected]
+    namespace.setdefault("os", os)
+    exec(compile(ast.fix_missing_locations(ast.Module(body=body, type_ignores=[])), relative, "exec"), namespace)
+    return namespace
+
+
+class EmbeddedPolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.profile = patch.dict(os.environ, {"VOICEBOX_RUNTIME_PROFILE": "polymath"})
+        self.profile.start()
+        self.addCleanup(self.profile.stop)
+
+    def test_private_error_keeps_engine_guidance_without_exception_payload(self):
+        functions = load_functions("services/generation.py", ["is_gpu_out_of_memory", "describe_generation_error"])
+        describe = functions["describe_generation_error"]
+        secret = "/Users/private/voice.wav\nConfidential dictated text"
+        text = describe(RuntimeError("MPS out of memory: " + secret), "qwen", "1.7B")
+        self.assertIn("Qwen", text)
+        self.assertIn("0.6B", text)
+        self.assertNotIn(secret, text)
+        self.assertNotIn("/Users", text)
+        other = describe(RuntimeError("CUDA out of memory: " + secret), "chatterbox", "1.7B")
+        self.assertIn("Chatterbox", other)
+        self.assertNotIn("0.6B", other)
+        self.assertNotIn("/Users", other)
+        for error in [ValueError(secret), FileNotFoundError(secret), MemoryError(secret)]:
+            text = describe(error, "omnivoice", None)
+            self.assertIn("OmniVoice", text)
+            self.assertNotIn("/Users", text)
+            self.assertNotIn("Confidential", text)
+        with patch.dict(os.environ, {"VOICEBOX_RUNTIME_PROFILE": "standalone"}):
+            self.assertEqual(describe(ValueError("bad input"), "qwen", None), "bad input")
+
+    def test_embedded_routes_never_import_unselected_integrations(self):
+        imports = []
+        registrations = []
+        def route_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "__future__":
+                return builtins.__import__(name, globals, locals, fromlist, level)
+            imports.append(name)
+            return SimpleNamespace(router=name)
+        local_builtins = dict(vars(builtins), __import__=route_import)
+        namespace = load_functions("routes/__init__.py", ["register_routers"], __builtins__=local_builtins)
+        namespace["register_routers"](SimpleNamespace(include_router=registrations.append))
+        self.assertEqual(set(registrations), {"health", "profiles", "generations", "history", "stories", "effects", "audio", "models", "tasks", "events", "engines"})
+        self.assertFalse(set(imports) & {"cloud", "llm", "transcription", "openai_compat", "setup", "discovery", "dub", "mcp_bindings"})
+
+    def test_profile_language_accepts_slovenian_advertised_by_omnivoice(self):
+        tree = ast.parse((BACKEND / "models.py").read_text())
+        profile = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "VoiceProfileCreate")
+        language = next(node for node in profile.body if isinstance(node, ast.AnnAssign) and node.target.id == "language")
+        pattern = next(ast.literal_eval(keyword.value) for keyword in language.value.keywords if keyword.arg == "pattern")
+        self.assertIsNotNone(re.fullmatch(pattern, "sl"))
+        self.assertIsNone(re.fullmatch(pattern, "unsupported-language"))
+
+    def test_embedded_engine_endpoint_only_exposes_metadata(self):
+        calls = []
+        entries = [{"engine": "qwen", "models": [{"model_size": "0.6B", "languages": ["en"]}]},
+                   {"engine": "zonos3", "models": []}]
+        def imports(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "__future__":
+                return builtins.__import__(name, globals, locals, fromlist, level)
+            calls.append(name)
+            if name != "services.engine_capabilities":
+                raise AssertionError("Unexpected runtime import: " + name)
+            return SimpleNamespace(build_engine_capabilities=lambda: entries)
+        router = SimpleNamespace(get=lambda path: lambda function: function)
+        funcs = load_functions("routes/engines.py", ["list_engine_capabilities"],
+                               router=router, __builtins__=dict(vars(builtins), __import__=imports))
+        self.assertEqual(asyncio.run(funcs["list_engine_capabilities"]()), {"engines": [entries[0]]})
+        self.assertEqual(calls, ["services.engine_capabilities"])
+        tree = ast.parse((BACKEND / "routes/engines.py").read_text())
+        routes = [ast.literal_eval(decorator.args[0]) for node in tree.body
+                  if isinstance(node, ast.AsyncFunctionDef) for decorator in node.decorator_list]
+        self.assertEqual(routes, ["/engines"])
+
+    def test_embedded_backend_factories_refuse_unbundled_engines(self):
+        funcs = load_functions("backends/__init__.py", ["engine_unavailable_reason", "get_stt_backend", "get_llm_backend", "get_llm_backend_for_engine"], get_backend_type=lambda: "mlx", is_intel_mac=lambda: False)
+        self.assertIsNone(funcs["engine_unavailable_reason"]("qwen"))
+        self.assertIsNone(funcs["engine_unavailable_reason"]("chatterbox"))
+        self.assertIsNotNone(funcs["engine_unavailable_reason"]("zonos3"))
+        self.assertIsNotNone(funcs["engine_unavailable_reason"]("kokoro"))
+        for name, args in [("get_stt_backend", ()), ("get_llm_backend", ()), ("get_llm_backend_for_engine", ("qwen_llm",))]:
+            with self.assertRaises(ValueError):
+                funcs[name](*args)
+
+
+if __name__ == "__main__":
+    unittest.main()

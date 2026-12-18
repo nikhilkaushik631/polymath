@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Run the Images route in the December runner's owned native candidate.
+
+Uses the same POLYMATH_QA_BINARY and POLYMATH_QA_OCR_HELPER inputs, isolation,
+deadline, renderer captures and process cleanup as upstream_december_native.py.
+This focused result does not substitute for the combined native acceptance run.
+"""
+from upstream_december_native import main
+
+
+if __name__ == '__main__':
+    main(route='images')

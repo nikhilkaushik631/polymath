@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-16",
+  "status": "passed-full-host-lib-suite",
+  "checkpoint": {
+    "status": "passed-full-host-lib-suite",
+    "passed": 815,
+    "failed": 0,
+    "ignored": 38,
+    "total": 853,
+    "filteredOut": 0,
+    "testSeconds": 620.0,
+    "totalSeconds": 701.04,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--lib",
+      "--",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    "log": "_review/test-host-all-12.log",
+    "logSha256": "3bfe65caa194aa1e8a9afde1c90bf672ae5bfe129f26193d8d66b050dc0c99c6",
+    "receipt": "_review/test-host-all-12.receipt.json",
+    "receiptSha256": "fcc707b61d52bf2da01970bd65ee53e9d18a25a2b05ef4a406507805c28414e8",
+    "binary": "reader/target/debug/deps/polymath_app-b796468797243c79",
+    "binarySha256": "755dc8d644b09af9d343453dd0cf0383de1279d51de96cd487b5193f2eb7aa58",
+    "binaryBytes": 1238259664,
+    "explicitTestWorkers": {
+      "POLYMATH_TEST_ICON_WORKER": "reader/target/debug/icon-host",
+      "POLYMATH_TEST_ICON_TEXT": "reader/target/debug/PolymathIconText",
+      "POLYMATH_TEST_SVG_WORKER": "reader/target/debug/polymath-svg-host"
+    },
+    "environment": {
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_INCREMENTAL": "0",
+      "RUST_MIN_STACK": "16777216",
+      "RUST_TEST_THREADS": "1"
+    },
+    "minimumObservedFreeBytes": 11986665472,
+    "scope": "Complete current host --lib test suite, serial and offline, with 38 ignored tests. This is not exhaustive feature coverage, native interaction, a security audit, optimized release or installed-app acceptance."
+  },
+  "ignoredTests": [
+    "business_documents::tests::business_component_capture_four_profiles",
+    "business_documents::tests::business_component_export_ten_kinds_and_long_invoice",
+    "image_tools::tests::rendered_image_effect_forms_and_previews",
+    "image_tools::tests::rendered_image_library_and_representative_forms",
+    "image_tools::tests::rendered_image_spatial_forms_and_previews",
+    "image_tools::tests::rendered_image_tonal_forms_and_previews",
+    "latex::tests::latex_runtime_compiles_includes_and_rejects_errors_and_external_reads",
+    "media_tools::animation_tests::media_animation_layout_captures",
+    "media_tools::audio_finish_tests::media_audio_finish_layout_captures",
+    "media_tools::audio_lab_tests::media_audio_lab_layout_captures",
+    "media_tools::tests::media_tool_layout_captures",
+    "media_tools_core::animation::tests::animation_maximum_workflow_benchmark",
+    "media_tools_core::generate::tests::generator_max_duration_noise_benchmark",
+    "media_tools_core::generate::tests::generator_max_duration_square_benchmark",
+    "pdf_dialog_layout_tests::render_header_footer_desktop_and_narrow_diagnostics",
+    "pdf_properties_layout_tests::render_properties_revision_and_security_actions",
+    "pdf_tools_dashboard::tests::rendered_pdf_directory_desktop_light_and_narrow_dark",
+    "pdf_watermark_layout_tests::render_watermark_and_background_range_diagnostics",
+    "qr_camera::tests::synthetic_helper_frame_decodes_and_stop_discards_queued_events",
+    "utilities::asset_tools::component_tests::capture_asset_workspace_states",
+    "utilities::file_tools::component_tests::capture_file_workspaces",
+    "utilities::icon_tools::component_tests::capture_icon_workspace_four_profiles",
+    "utilities::icon_tools::host_tests::real_child_manifest_package_publication_keeps_collision_and_cancelled_destination_untouched",
+    "utilities::reference::tests::reference_capture_four_tools_and_recovery_states",
+    "utilities::request_tools::component_tests::capture_request_workspace_states",
+    "utilities::svg_tools::component_tests::capture_production_svg_four_profiles",
+    "utilities::svg_tools::tests::real_child_native_snapshot_and_data_only_png_agree_and_shutdown_drains",
+    "utilities::ui_tests::all_forms::visual::rendered_registered_forms_desktop_light_and_narrow_dark",
+    "utilities::ui_tests::codes_host::codes_capture_six_tools_desktop_light_and_narrow_dark",
+    "utilities::ui_tests::dashboard::rendered_utilities_workspace_categories",
+    "utilities::ui_tests::developer_host::developer_capture_workflows_and_edge_states",
+    "utilities::ui_tests::file_workspaces_host::file_capture_native_workspaces_in_production_chrome",
+    "utilities::ui_tests::ids_time_host::ids_time_capture_all_workflows_and_edge_states",
+    "utilities::ui_tests::markup_formatters_host::markup_capture_workspaces_and_errors",
+    "utilities::ui_tests::request_workspaces_host::capture_native_request_host_forms",
+    "utilities::ui_tests::scanner_host::scanner_capture_empty_results_failures_and_binary",
+    "utilities::ui_tests::structured_formatters_host::structured_capture_workspaces_controls_and_errors",
+    "utilities::ui_tests::time_workspaces_host::time_capture_workspaces_controls_and_errors"
+  ],
+  "history": [
+    {
+      "passed": 803,
+      "failed": 8,
+      "ignored": 38,
+      "status": "historical-complete-run-source-fixes-await-rerun",
+      "log": "_review/test-host-all-4.log"
+    },
+    {
+      "passed": 812,
+      "failed": 2,
+      "ignored": 38,
+      "total": 852,
+      "status": "historical-completed-failed-superseded-by-run12",
+      "testSeconds": 619.45,
+      "log": "_review/test-host-all-6.log",
+      "logSha256": "18f91adcd30294cfbe82cdf5e2f3b1e2b7f7ff436f7491c5d3516f0902c3acf2",
+      "receipt": "_review/test-host-all-6.receipt.json",
+      "receiptSha256": "37c31e35d6883e6aca9efc703f59a853abeb741046c6f6f1daae81ffd60a30c3",
+      "binary": "reader/target/debug/deps/polymath_app-b796468797243c79",
+      "binarySha256": "7b3b73a70091dc923c3e04c20ee605040f46396d1265d656e67d672ad94d5784",
+      "failures": [
+        "mobile_forms::tests::phone_slide_theme_color_fields_use_readable_width_and_cancel_preserves_deck",
+        "settings::format_tests::format_page_covers_every_reader_extension_once"
+      ],
+      "sourceNote": "Both known failures passed focused checks and the subsequent full run12; preserved as historical evidence.",
+      "explicitTestWorkers": {
+        "POLYMATH_TEST_ICON_WORKER": "reader/target/debug/icon-host",
+        "POLYMATH_TEST_ICON_TEXT": "reader/target/debug/PolymathIconText",
+        "POLYMATH_TEST_SVG_WORKER": "reader/target/debug/polymath-svg-host"
+      },
+      "interveningAttempt": "Run 5 stopped at lock preparation before compilation; no test verdict."
+    }
+  ],
+  "limits": [
+    "Ignored tests were not executed and are not counted as passes.",
+    "853 total includes the subsequent Writer author regression; the previous complete run contained 852 tests.",
+    "The recorded executable hash identifies this run; later rebuilds or packaged binaries require their own acceptance.",
+    "No exhaustive feature/security or release/delivery claim follows from this suite."
+  ]
+}

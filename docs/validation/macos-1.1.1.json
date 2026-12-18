@@ -1,0 +1,62 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.1",
+  "build": 91,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-18",
+  "source": {
+    "path": "upstream/mac-archive-and-voices-1.1.1/manifest.json",
+    "sha256": "a97465e6cd51cfbc1d65e97890fdd3cfdd7bb2f445673b58f76c2e22449cb08d"
+  },
+  "installedExecutableSha256": "87812bc7f698b73728d9a84962d704cdee71dd420181cbca881744fff136ac9e",
+  "installerSha256": "8d421c215f488b74f85aca965677994212d23f9d33aed72b3e27bad48c03ad3b",
+  "installerBytes": 911353974,
+  "bundleInventorySha256": "068b95414b590dd7d982e2e8b0014a3b24abdd75b16e88c523b8bc153a056f43",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on the Mac Reader archive viewer and the voice list.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2744,
+    "strictDeepCodeSignatureVerified": true,
+    "archiveViewer": {
+      "signedBuild": 91,
+      "controlledArchive": {
+        "visibleFileRows": 2,
+        "searchFiltered": true,
+        "selectionToggled": true
+      },
+      "downloadedArchive": {
+        "searchAndReset": true,
+        "nativeFolderPicker": true,
+        "selectedWavBytesExtracted": 534302,
+        "sidecarExcluded": true,
+        "inputZipUnchanged": true
+      }
+    },
+    "voiceList": {
+      "signedBuild": 91,
+      "visibleRaphaelLabel": "Raphael",
+      "legacyRaphaelComparisonsHidden": 3,
+      "unrelatedClonedVoiceAvailable": true,
+      "legacyDefaultMigratedToTunedRaphael": true,
+      "switchBetweenPreservedCloneAndRaphael": true
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.1 (91)",
+    "runningSessionsPreserved": [
+      "1.1.0 (90)"
+    ],
+    "needsRelaunchForExistingWindow": true
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 175.0,
+    "packagingOnlySeconds": 102.269,
+    "minimumObservedFreeBytes": 10291363840
+  },
+  "limits": [
+    "Visual acceptance used controlled ZIP fixtures on macOS.",
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

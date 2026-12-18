@@ -1,6 +1,8 @@
 # Voice in Polymath
 
-Mac **1.1.0/build90** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Microphone cloning validation](validation/macos-1.1.0.json).
+Mac **1.1.1/build91** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Microphone cloning validation](validation/macos-1.1.0.json).
+
+The voice picker displays **Raphael** for the tuned Pocket Fast voice and hides two older Qwen comparison profiles and one LuxTTS comparison profile for Raphael. Other custom voices remain available. The stored reference recordings and model files are retained. [Archive and voice picker validation](validation/macos-1.1.1.json).
 
 The installed Mac voice behavior described below belongs to 0.8.6. The 0.8.8 migration candidate selects a locally built, source-pinned lean Voicebox 0.7.0 runtime (not a published upstream release) and a rebuilt whisper.cpp at `79b11911d9d38c4be2fc7dc8b4efeff3324c090f`, reusing the existing model. Mac Raphael (Pocket Fast) retains its existing voice reference. See [migration packaging](MIGRATION_PACKAGING.md) for candidate limitations and validation status.
 
