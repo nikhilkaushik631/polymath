@@ -1,0 +1,344 @@
+"""Focused full-target routes, called inside upstream_december_native's owned candidate.
+
+All control calls stay on its authenticated loopback bridge. No global input,
+external files, app activation repair or build work occurs in this module.
+
+Invoke through: POLYMATH_QA_BINARY=/path/to/candidate
+POLYMATH_QA_OCR_HELPER=/path/to/existing/helper python3 tests/upstream_december_native.py
+(the two environment assignments and command belong on one shell invocation).
+The parent runner owns the process, authentication, deadline and private fixtures.
+Screenshots are evidence for manual review, not automatic visual acceptance.
+"""
+import time
+
+from utilities_catalogue_smoke import digest, require
+from full_target_writer_routes import run_writer_routes
+
+
+def wait_value(read, predicate, label, seconds=15):
+    until = time.monotonic() + seconds
+    value = None
+    while time.monotonic() < until:
+        value = read()
+        if predicate(value):
+            return value
+        time.sleep(.1)
+    raise AssertionError(f'{label} timed out: {value}')
+
+
+def two_page_pdf():
+    """Contributor-original vector-only fixture, with no font or external asset."""
+    objects = [b'<< /Type /Catalog /Pages 2 0 R >>',
+               b'<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>']
+    for number in (3, 5):
+        objects.append(f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Resources << >> /Contents {number + 1} 0 R >>'.encode())
+        stream = f'0.25 0.25 0.25 rg {number * 10} 80 160 240 re f\n'.encode()
+        objects.append(f'<< /Length {len(stream)} >>\nstream\n'.encode() + stream + b'endstream')
+    output, offsets = bytearray(b'%PDF-1.4\n'), [0]
+    for index, body in enumerate(objects, 1):
+        offsets.append(len(output))
+        output.extend(f'{index} 0 obj\n'.encode() + body + b'\nendobj\n')
+    xref = len(output)
+    output.extend(f'xref\n0 {len(offsets)}\n0000000000 65535 f \n'.encode())
+    for offset in offsets[1:]:
+        output.extend(f'{offset:010d} 00000 n \n'.encode())
+    output.extend(f'trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode())
+    return bytes(output)
+
+
+def run_routes(call, execute, ui, shot, report, out):
+    pdf = out / 'fixtures' / 'full-target-two-pages.pdf'
+    pdf.write_bytes(two_page_pdf())
+    original_hash = digest(pdf)
+    call('app.open', {'path': str(pdf), 'edit': True})
+
+    def reader_document():
+        state = ui('tools', 'ui.state')
+        return next((doc for doc in state['documents'] if doc['path'] == str(pdf)), None)
+
+    opened = wait_value(reader_document, lambda doc: doc and doc['pages'] == 2, 'Owned PDF open')
+    identity = opened['doc']
+
+    def delete_prompt():
+        # Target StandardPrompt instances are unkeyed: ui.state.dialog can be
+        # null while the visible confirmation is open. Inspect the actual dialog.
+        return [widget for widget in ui('tools', 'ui.inspect',
+                                        {'query': 'Delete page?', 'role': 'Dialog'})['widgets']
+                if widget.get('label') == 'Delete page?']
+
+    for dark in (False, True):
+        mode = 'dark' if dark else 'light'
+        call('app.theme', {'dark': dark})
+        execute('tools', 'view.rulers')
+        require(ui('tools', 'ui.state')['rulers'], 'Reader rulers command reaches the active native editor')
+        shot(f'full-target-reader-rulers-{mode}')
+        execute('tools', 'view.rulers')
+        execute('tools', 'page.delete')
+        wait_value(delete_prompt, lambda dialogs: len(dialogs) == 1, 'Visible Delete confirmation opens')
+        shot(f'full-target-reader-delete-{mode}')
+        # Enter exercises the prompt's Cancel default through app-injected input.
+        ui('tools', 'ui.key', {'key': 'Enter'})
+        wait_value(delete_prompt, lambda dialogs: not dialogs,
+                   'Default Enter closes Delete confirmation with Cancel')
+        require(reader_document()['pages'] == 2, 'Default Enter never deletes the PDF page')
+        execute('tools', 'page.delete')
+        wait_value(delete_prompt, lambda dialogs: len(dialogs) == 1, 'Second visible Delete confirmation opens')
+        ui('tools', 'ui.dialog.confirm', {'dialog': 'top', 'choice': 'proceed'})
+        wait_value(reader_document, lambda doc: doc and doc['pages'] == 1, 'Confirmed PDF deletion')
+        execute('tools', 'edit.undo')
+        restored = wait_value(reader_document, lambda doc: doc and doc['pages'] == 2, 'PDF deletion undo')
+        require(restored['doc'] == identity and digest(pdf) == original_hash,
+                'Deletion and undo retain document identity and never rewrite the source')
+    execute('tools', 'optimize.audit')
+    shot('full-target-reader-space-audit')
+    ui('tools', 'ui.dialog.cancel', {'dialog': 'top'})
+    report['checks'].append({'name': 'Full target Reader rulers, delete confirmation, undo and Audit', 'status': 'passed',
+                             'input': 'PDF Tools edit route, visible unkeyed confirmation, app-injected Enter and native command handlers; no physical input claim'})
+
+    execute('slides', 'file.new')
+    execute('slides', 'slide.new', {'layout': 'blank'})
+    slide = ui('slides', 'document.inspect')['selection']['slide']
+    execute('slides', 'insert.textBox', {'rect': [40, 40, 600, 90], 'text': 'Polymath Aa 123 — Ελληνικά Кириллица'})
+    saved = out / 'fixtures' / 'full-target-activation.pptx'
+    execute('slides', 'file.saveAs', {'path': str(saved)})
+    saved_hash = digest(saved)
+    before = execute('slides', 'slide.inspect', {'index': slide})
+    for dark in (False, True):
+        call('app.theme', {'dark': dark})
+        for workspace in ('home', 'reader', 'writer', 'sheets', 'slides', 'reader', 'slides'):
+            call('app.workspace', {'workspace': workspace})
+            require(call('app.inspect')['workspace'].lower() == workspace, f'{workspace} activates')
+        state = ui('slides', 'ui.inspect')
+        require(abs(state['ui']['uiScale'] - 1.25) < .001, 'Slides retains host 125% scale through activation')
+        require(execute('slides', 'slide.inspect', {'index': slide}) == before, 'Workspace switches preserve Slides content')
+        for command, field in (('view.notes', 'notes'), ('view.ruler', 'ruler')):
+            ui('slides', 'ui.menu.invoke', {'command': command, 'params': {'on': True}})
+            require(ui('slides', 'ui.inspect')['ui'][field], f'{command} updates native state')
+        shot('full-target-slides-shell-' + ('dark' if dark else 'light'))
+        ui('slides', 'ui.menu.invoke', {'command': 'app.find'})
+        wait_value(lambda: ui('slides', 'ui.inspect')['dialogs'], bool, 'Find command opens hosted dialog')
+        shot('full-target-slides-hosted-find-' + ('dark' if dark else 'light'))
+        ui('slides', 'ui.dialog.cancel', {'dialog': 'top'})
+        wait_value(lambda: ui('slides', 'ui.inspect')['dialogs'], lambda dialogs: not dialogs, 'Find closes')
+        for command in ('view.notes', 'view.ruler'):
+            execute('slides', command, {'on': False})
+    execute('slides', 'insert.textBox', {'rect': [60, 180, 400, 60], 'text': 'One undo step after switching'})
+    edited = execute('slides', 'slide.inspect', {'index': slide})
+    require(edited != before, 'Slides edit changes the owned fixture')
+    call('app.workspace', {'workspace': 'reader'})
+    require(reader_document()['doc'] == identity and reader_document()['pages'] == 2, 'Reader survives parked Slides edit')
+    call('app.workspace', {'workspace': 'slides'})
+    ui('slides', 'ui.menu.invoke', {'command': 'edit.undo'})
+    require(execute('slides', 'slide.inspect', {'index': slide}) == before, 'One Undo restores parked Slides edit')
+    ui('slides', 'ui.menu.invoke', {'command': 'edit.redo'})
+    require(execute('slides', 'slide.inspect', {'index': slide}) == edited, 'One Redo reapplies the same edit')
+    execute('slides', 'edit.undo')
+    require(digest(saved) == saved_hash and digest(pdf) == original_hash, 'Owned saved originals remain unchanged')
+    report['checks'].append({'name': 'Full target activation, native controls and undo/redo', 'status': 'passed',
+                             'fontAcceptance': 'Light/dark multilingual captures require manual glyph inspection',
+                             'limits': 'Command handlers exercised; physical ribbon/menu clicks and real display hotplug remain separate'})
+
+    run_writer_routes(call, execute, ui, shot, report, out)
+    run_images_routes(call, execute, ui, shot, report, out)
+    from full_target_images_gpx import run_images_gpx_routes
+    run_images_gpx_routes(call, execute, ui, shot, report, out)
+    run_pareto_routes(call, execute, ui, shot, report, out)
+
+
+def scope_png():
+    """Original RGB ramp/checker; standard-library PNG, no external images/fonts."""
+    import struct
+    import zlib
+
+    width, height = 128, 96
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)  # PNG filter: None.
+        for x in range(width):
+            rows.extend((x * 255 // (width - 1), y * 255 // (height - 1),
+                         48 if (x // 16 + y // 16) % 2 else 208))
+
+    def chunk(kind, data):
+        return (struct.pack('>I', len(data)) + kind + data
+                + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff))
+
+    return (b'\x89PNG\r\n\x1a\n'
+            + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(bytes(rows))) + chunk(b'IEND', b''))
+
+
+def run_images_routes(call, execute, ui, shot, report, out):
+    """Schemas: Lightcraft control.rs, menus/run.rs, tests/crop_lr.rs, cmd/query.rs."""
+    source = out / 'fixtures' / '中文-日本語-한국어.png'
+    source.write_bytes(scope_png())
+    source_hash = digest(source)
+    # Explicit Edit is required: normal image Open belongs to Reader's preview.
+    call('app.open', {'path': str(source), 'edit': True})
+    wait_value(lambda: ui('images', 'ui.inspect'),
+               lambda state: state['active'] is not None and state['import'] is None,
+               'Owned image import', seconds=30)
+    ui('images', 'ui.set', {'view': 'detail', 'right': 'edit', 'histogram': True})
+    original = execute('images', 'photo.inspect')
+    require(original['source']['type'] == 'file'
+            and original['source']['path'] == str(source), 'Images opened only the owned PNG')
+    photo_id, develop = original['id'], original['develop']
+
+    def photo():
+        value = execute('images', 'photo.inspect')
+        require(value['id'] == photo_id, 'Images stays on the owned fixture')
+        return value
+
+    def widget(name):
+        return wait_value(lambda: ui('images', 'ui.widgets', {'filter': name}),
+                          lambda rows: any(row['id'] == name for row in rows),
+                          f'Visible Images {name}')
+
+    def settled():
+        return wait_value(lambda: ui('images', 'ui.inspect'),
+                          lambda state: state['loupe'] and not state['loupe']['pending']
+                          and not state['loupe']['failed']
+                          and state['perf']['renderQueue'] == 0
+                          and state['perf']['rendersInFlight'] == 0,
+                          'Images renderer settles', seconds=30)
+
+    for dark in (False, True):
+        mode = 'dark' if dark else 'light'
+        call('app.theme', {'dark': dark})
+        # The host starts desktop mode at 125%; preserve the existing Slides
+        # preference check. Images pixelsPerPoint also includes monitor scaling,
+        # so it cannot independently prove the host's zoom factor.
+        require(abs(ui('slides', 'ui.inspect')['ui']['uiScale'] - 1.25) < .001,
+                'Host retains its 125% UI setting during Images acceptance')
+        call('app.workspace', {'workspace': 'images'})
+        result = execute('images', 'view.vectorscope', {'show': True, 'space': 'srgb', 'zoom': 1})
+        require(result['show'] and result['space'] == 'srgb', 'Vectorscope command shows sRGB scope')
+        widget('vectorscope')
+        settled()
+        shot(f'full-target-images-vectorscope-{mode}')
+        result = execute('images', 'view.waveform', {'show': True, 'channels': 'luma', 'space': 'srgb'})
+        require(result['show'] and result['channels'] == 'luma', 'Luma waveform command shows correct channels')
+        widget('waveform')
+        # App-injected pointer hover activates the readout; the query below independently
+        # checks render measurements, not the pixels actually painted by the UI.
+        ui('images', 'ui.pointer', {'events': [{'kind': 'move', 'x': .5, 'y': .5}]})
+        for pixel_format in ('rgb', 'hsl', 'lab'):
+            result = execute('images', 'view.pixelValues', {'show': True, 'format': pixel_format})
+            require(result['show'] and result['format'] == pixel_format, 'Pixel format is applied')
+            widget('pixelValues')
+            settled()
+            shot(f'full-target-images-luma-pixels-{pixel_format}-{mode}')
+        vector = execute('images', 'photo.vectorscope', {'size': 128, 'at': [.5, .5], 'space': 'srgb'})
+        waveform = execute('images', 'photo.waveform', {'size': 128, 'at': [.5, .5], 'space': 'srgb'})
+        require(vector['total'] > 0 and vector['total'] == waveform['total'], 'Both scopes measure the same nonempty raster')
+        require(vector['at']['rgb'] == waveform['at']['rgb'], 'Scope queries agree on the sampled RGB pixel')
+        require(0 <= waveform['at']['luma'] <= 1, 'Luma sample lies in its declared range')
+        require(photo()['develop'] == develop, 'Read-only scopes never alter develop settings')
+        report['checks'].append({'name': f'Images scopes and pixel readout ({mode})', 'status': 'passed',
+                                 'sample': {'vector': vector['at'], 'waveform': waveform['at']},
+                                 'limits': 'Widget/command state and engine measurements checked; capture needs visual plot/readout review.'})
+        for command in ('view.vectorscope', 'view.waveform'):
+            execute('images', command, {'show': False})
+        execute('images', 'panel.crop')
+        widget('button:cropStyle-lightroom')
+        ui('images', 'ui.clickWidget', {'id': 'button:cropStyle-lightroom'})
+        require(ui('images', 'ui.inspect')['ui']['settings']['cropInteractionStyle'] == 'lightroom',
+                'Native crop control enables fixed-frame interaction')
+        execute('images', 'crop.set', {'rect': [.25, .25, .75, .75]})
+        before = photo()['develop']
+        settled()
+        shot(f'full-target-images-fixed-crop-before-{mode}')
+        # The bridge acknowledges consumed events, not just queued input. Keep
+        # every phase distinct so a failed native gesture has inspectable state.
+        # The image rect excludes the Lightroom display pan and remains the
+        # normalized coordinate reference while the photo moves under the box.
+        gesture = {'name': f'Images fixed-frame gesture ({mode})',
+                   'status': 'observed', 'before': before['crop'], 'phases': []}
+        report['checks'].append(gesture)
+        for kind, x in (('down', .5), ('drag', .525), ('drag', .55), ('up', .55)):
+            ui('images', 'ui.pointer', {'events': [{'kind': kind, 'x': x, 'y': .5}]})
+            state = ui('images', 'ui.inspect')
+            gesture['phases'].append({'event': kind, 'x': x,
+                                      'crop': photo()['develop']['crop'],
+                                      'imageRect': state['imageRect'],
+                                      'canvasRect': state['canvasRect'],
+                                      'right': state['ui']['right'],
+                                      'tool': state['ui']['tool'],
+                                      'canvasInput': state.get('canvasInput'),
+                                      'status': state['status']})
+        settled()
+        moved = photo()['develop']
+        gesture['after'] = moved['crop']
+        shot(f'full-target-images-fixed-crop-after-{mode}')
+        a, b = before['crop']['geometry']['rect'], moved['crop']['geometry']['rect']
+        require(b['x0'] < a['x0'] and abs((b['x1'] - b['x0']) - (a['x1'] - a['x0'])) < .001,
+                'Rightward photo drag moves applied crop left without changing width')
+        require(abs(b['y0'] - a['y0']) < .001 and abs(b['y1'] - a['y1']) < .001,
+                'Horizontal fixed-frame drag preserves vertical bounds')
+        execute('images', 'edit.undo')
+        require(photo()['develop'] == before, 'One Undo restores the crop pan')
+        execute('images', 'edit.redo')
+        require(photo()['develop'] == moved, 'One Redo reapplies the crop pan')
+        execute('images', 'edit.undo')
+        execute('images', 'edit.undo')
+        require(photo()['develop'] == develop, 'Undo returns the original uncropped settings')
+        execute('images', 'tool.done')
+        ui('images', 'ui.set', {'right': 'edit'})
+        require(digest(source) == source_hash, 'Scope/crop/undo never rewrite the original PNG')
+        for workspace in ('home', 'reader', 'images'):
+            call('app.workspace', {'workspace': workspace})
+        ui('images', 'ui.set', {'filmstrip': True, 'settings': {'filmNames': True}})
+        widget(f'film:{photo_id}')
+        settled()
+        require(photo()['develop'] == develop, 'Workspace switching preserves the CJK-named photo')
+        shot(f'full-target-images-cjk-filename-after-switch-{mode}')
+        report['checks'].append({'name': f'Images CJK filename after workspace switching ({mode})',
+                                 'status': 'capture-pending-review', 'filename': source.name,
+                                 'sourceSha256': source_hash,
+                                 'limits': 'Native UI glyphs require visual review; no translated preference or raster watermark/export claim.'})
+    report['checks'].append({'name': 'Images fixed-frame crop, native control, undo/redo', 'status': 'passed',
+                             'sourceSha256': source_hash,
+                             'limits': 'Injected pointer gestures; captures require fixed-frame visual review. Image export and catalogue restart persistence are not covered.'})
+
+
+def run_pareto_routes(call, execute, ui, shot, report, out):
+    """Sheets cmd/insert.rs, cmd/inspect.rs; XLSX chartEx preserves Pareto kind."""
+    execute('sheets', 'file.new')
+    values = [['Cause', 'Count'], ['Alpha', 6], ['Beta', 3], ['Gamma', 1]]
+    execute('sheets', 'range.setValues', {'range': 'A1', 'values': values})
+
+    def charts():
+        state = execute('sheets', 'document.inspect')
+        return state['sheets'][state['activeSheet']]['charts']
+
+    execute('sheets', 'insert.chart', {'type': 'pareto', 'range': 'A1:B4',
+                                      'title': 'Owned Pareto fixture', 'at': 'D2',
+                                      'width': 460, 'height': 280})
+    before = charts()
+    require(len(before) == 1 and before[0]['kind'] == 'Pareto' and before[0]['series'] == 1,
+            'Pareto is inserted with one value series')
+    execute('sheets', 'edit.undo')
+    require(not charts(), 'One Undo removes Pareto insertion')
+    execute('sheets', 'edit.redo')
+    require(charts() == before, 'One Redo restores Pareto insertion')
+    saved = out / 'fixtures' / 'full-target-pareto.xlsx'
+    execute('sheets', 'file.saveAs', {'path': str(saved)})
+    saved_hash = digest(saved)
+    execute('sheets', 'file.close')
+    call('app.open', {'path': str(saved), 'edit': True})
+    reopened = charts()
+    # IDs can legitimately be regenerated by XLSX import; compare persisted meaning.
+    require(len(reopened) == 1, 'Reopen retains exactly one chart')
+    for field in ('kind', 'title', 'at', 'series'):
+        require(reopened[0][field] == before[0][field], f'XLSX preserves Pareto {field}')
+    for cell, expected in (('A2', 'Alpha'), ('B2', 6), ('B3', 3), ('B4', 1)):
+        require(execute('sheets', 'cell.get', {'cell': cell})['value'] == expected, 'Pareto source cells survive XLSX')
+    for dark in (False, True):
+        call('app.theme', {'dark': dark})
+        require(abs(ui('slides', 'ui.inspect')['ui']['uiScale'] - 1.25) < .001,
+                'Host retains its 125% UI setting during Sheets acceptance')
+        call('app.workspace', {'workspace': 'sheets'})
+        shot('full-target-sheets-pareto-' + ('dark' if dark else 'light'))
+    require(digest(saved) == saved_hash, 'Reopen and theme changes never rewrite saved XLSX')
+    report['checks'].append({'name': 'Sheets Pareto insertion, undo/redo and XLSX reopen', 'status': 'passed',
+                             'sourceSha256': saved_hash,
+                             'limits': 'Command handler exercised; ribbon/gallery click and visual cumulative-line ordering require manual review. Chart inspection omits legend and plotted values.'})

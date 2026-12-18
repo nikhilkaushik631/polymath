@@ -1,0 +1,736 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-16",
+  "status": "partial_candidate_native_acceptance",
+  "candidate": {
+    "version": "1.0.3",
+    "build": 83,
+    "deliveryStatus": "not delivered or installed by this record",
+    "installedBaseline": "1.0.2/build82"
+  },
+  "evidenceBases": {
+    "staged_host": "artifacts/full-upstream/polymath relative to the live migration host; or the staged host itself",
+    "staged_workspace": "artifacts/full-upstream relative to the live migration host; or the staged host parent"
+  },
+  "interpretation": [
+    "Receipt SHA-256 values identify the actual stored results; binary hashes identify the executable tested in each run.",
+    "Results from different binary hashes are not interchangeable; these receipts do not certify a later rebuilt or packaged binary.",
+    "Passed checks inside a failed run remain limited observations, not a passing suite. Observed gesture diagnostics are not passes.",
+    "Source ancestry, engine tests, native interaction, visual review, final release and installed state are separate evidence. No assertion covers all 21,840 incoming commits."
+  ],
+  "runs": {
+    "media": {
+      "receipt": {
+        "base": "staged_host",
+        "path": "artifacts/media-player-native/run-o2157of9/report.json",
+        "sha256": "43205cec1cf409fa5d1045ab1d4d059466306709b92ec970205cf33083f4ce84"
+      },
+      "recordedStatus": "passed",
+      "binarySha256": "092cd7bdcfd9b46d1e56a35175f3544f2b0be715cc6d431fa386960e353a64dd",
+      "passedChecks": [
+        "Explicit audio open starts and advances without Play",
+        "Pause and seek retain position",
+        "Next track starts playback",
+        "Explicit video open autoplays without Play",
+        "Video decodes visible frames on autoplay",
+        "Sustained 720p playback, forward/back seek and explicit reopen pass",
+        "Fullscreen enters and exits through production playback action",
+        "Recent local videos advance without repeated frame stalls"
+      ],
+      "input": "Authenticated local bridge commands and native renderer captures; no physical keyboard/mouse or audible-output acceptance.",
+      "limits": [
+        "Synthetic silent audio and the recorded video fixtures only; not all codecs, hardware or arbitrary files."
+      ]
+    },
+    "slideshow": {
+      "receipt": {
+        "base": "staged_host",
+        "path": "artifacts/full-target-slideshow-native-2/results.json",
+        "sha256": "daba43b9c913aae73ada9814e6a7bf48b46588fa47df9a9a4c05c6caeeac3e98"
+      },
+      "binarySha256": "60f5d7d58b0c039b3121fa3ede7479ec58133ecc80d24117fa9e28e2d9570f69",
+      "caseSummary": {
+        "passed": 5,
+        "failed": 0
+      },
+      "cases": [
+        {
+          "name": "audience-window",
+          "status": "passed",
+          "exit_action": "escape",
+          "deck_retained": true
+        },
+        {
+          "name": "single-display-presenter-fallback",
+          "status": "passed",
+          "exit_action": "escape",
+          "deck_retained": true
+        },
+        {
+          "name": "audience-window-end-button",
+          "status": "passed",
+          "exit_action": "end-button",
+          "deck_retained": true
+        },
+        {
+          "name": "single-display-presenter-fallback-end-button",
+          "status": "passed",
+          "exit_action": "end-button",
+          "deck_retained": true
+        },
+        {
+          "name": "audience-window-native-fullscreen",
+          "status": "passed",
+          "exit_action": "native-fullscreen",
+          "deck_retained": true
+        }
+      ],
+      "input": "Bridge setup; OS-posted HID Escape and pointer clicks on the visible End control; native AXFullScreen exit. These exercise the OS input route, not a human-operated physical keyboard or mouse.",
+      "limits": [
+        "Separate presenter-window Escape and End Show require a second physical display; not validated on this one-display host."
+      ]
+    },
+    "utilities": {
+      "receipt": {
+        "base": "staged_host",
+        "path": "artifacts/full-target-utilities-native-4/run-q0_8poib/report.json",
+        "sha256": "9ecc4c65d4c96db395f741f2df148bbc3773e6edb8c20a01ef38951381c0b700"
+      },
+      "recordedStatus": "passed",
+      "binarySha256": "60f5d7d58b0c039b3121fa3ede7479ec58133ecc80d24117fa9e28e2d9570f69",
+      "durationSeconds": 111.13,
+      "toolCount": 67,
+      "passedChecks": [
+        {
+          "id": "short-sidebar-workspaces-light",
+          "status": "passed",
+          "allFiveDestinationsVisible": true,
+          "escapeDismissedMenuWithoutClosingApp": true
+        },
+        {
+          "id": "short-sidebar-workspaces-dark",
+          "status": "passed",
+          "allFiveDestinationsVisible": true,
+          "escapeDismissedMenuWithoutClosingApp": true
+        },
+        {
+          "id": "category-search-run-return",
+          "status": "passed",
+          "nativeRunCalls": 1,
+          "retainedOutputExtensionAndUnsaved": true,
+          "privateInputOptionsVerified": false
+        },
+        {
+          "id": "settings-header-theme-escape",
+          "status": "passed",
+          "openedBy": "native accessible Settings header button",
+          "themeChangedBy": "native accessible Dark toggle (AXCheckBox)",
+          "closedBy": "native Escape",
+          "workspacePreserved": true,
+          "inspectedFormStatePreserved": true,
+          "retainedDraftRerunMatched": true,
+          "formatsShown": 134,
+          "videoExtensionsShown": [
+            "ogv",
+            "avi",
+            "bik"
+          ],
+          "privateDraftBytesVerified": false,
+          "limits": "Appearance and supported-format labels only; no file decoding or default-association change is tested. Draft behavior is checked by rerun, not raw input/options inspection. Captures need visual review."
+        },
+        {
+          "id": "narrow-form-and-invalid-input",
+          "status": "passed",
+          "resizePreservedOutput": true,
+          "staleOutputCleared": true
+        }
+      ],
+      "nativeEventCounts": {
+        "click": 12,
+        "keymod": 4,
+        "text": 1,
+        "scroll": 3
+      },
+      "input": "Owned-process OS-posted clicks, keys, text and scroll; exact AX role/label targeting or guarded OCR geometry. Synthetic JSON input/options populated by local bridge; three native Run clicks, zero API Run calls.",
+      "visualReview": {
+        "status": "four_selected_captures_reviewed",
+        "receiptPath": "_review/native-utilities-visual-review-4.json",
+        "originalRunReceiptStatus": "pending",
+        "limits": "Only the four captures listed in the visual review are covered; other captures and widths remain outside that review."
+      },
+      "limits": [
+        "Visual quality requires review of the retained screenshots.",
+        "One kept JSON formatter fixture; Settings preserves inspected state and a native rerun verifies retained input/options behavior. Byte-for-byte private draft retention remains a headless check.",
+        "No complete catalogue, import/export, clipboard or native field-editing acceptance. Settings covers Appearance/header/theme, Info & defaults format labels, and Escape only; no association, voice or shortcut changes.",
+        "Requested narrow Mac geometry may be constrained by the native minimum; actual bounds are recorded.",
+        "No Android, Windows, packaged release or security-audit acceptance.",
+        "Requested800\u00d7650capture used native minimum instead; it does not prove compact dashboard layout."
+      ]
+    },
+    "combinedPartial": {
+      "receipt": {
+        "base": "staged_host",
+        "path": "artifacts/upstream-december-native/run-lgknxsi5/report.json",
+        "sha256": "b78bd7db01652130e8eaf49d5e572b5a161e53b1799141e9f31105c5b2a099e0"
+      },
+      "recordedStatus": "failed",
+      "binarySha256": "092cd7bdcfd9b46d1e56a35175f3544f2b0be715cc6d431fa386960e353a64dd",
+      "passedChecks": [
+        {
+          "name": "Slides Find light",
+          "status": "passed"
+        },
+        {
+          "name": "Slides Find dark",
+          "status": "passed"
+        },
+        {
+          "name": "Sheets Page Setup landscape",
+          "status": "passed"
+        },
+        {
+          "name": "Sheets Page Setup portrait",
+          "status": "passed"
+        },
+        {
+          "name": "Full target Reader rulers, delete confirmation, undo and Audit",
+          "status": "passed"
+        },
+        {
+          "name": "Full target activation, native controls and undo/redo",
+          "status": "passed"
+        },
+        {
+          "name": "Full target Writer review, threaded DOCX reopen and parked undo/redo",
+          "status": "passed"
+        },
+        {
+          "name": "Images scopes and pixel readout (light)",
+          "status": "passed"
+        }
+      ],
+      "failure": "CheckFailure: Rightward photo drag moves applied crop left without changing width",
+      "input": "Authenticated command handlers, app-injected keyboard/pointer events and native renderer captures; not physical ribbon/menu or OS-input acceptance.",
+      "limits": [
+        "App-injected pointer events, not physical keyboard/mouse acceptance.",
+        "Focused backport and full-target routes; no exhaustive upgrade, Android or Windows acceptance.",
+        "Header Paste Special is covered separately by the Sheets regression suite."
+      ]
+    },
+    "focusedImagesFailures": [
+      {
+        "receipt": {
+          "base": "staged_host",
+          "path": "artifacts/upstream-december-native/run-e2xue8uq/report.json",
+          "sha256": "bb3ccf16350cd4d7a357ffd2bcea9b1939ffabbdafa67b958572c791c9a969e4"
+        },
+        "recordedStatus": "failed",
+        "binarySha256": "092cd7bdcfd9b46d1e56a35175f3544f2b0be715cc6d431fa386960e353a64dd",
+        "route": "images-only",
+        "checks": [
+          {
+            "name": "Images scopes and pixel readout (light)",
+            "status": "passed"
+          },
+          {
+            "name": "Images fixed-frame gesture (light)",
+            "status": "observed"
+          }
+        ],
+        "failure": "CheckFailure: Rightward photo drag moves applied crop left without changing width",
+        "input": "App-injected pointer events; observed gesture diagnostics do not constitute a passing crop assertion."
+      },
+      {
+        "receipt": {
+          "base": "staged_host",
+          "path": "artifacts/upstream-december-native/run-xg3df9k_/report.json",
+          "sha256": "8217e8e077abf2d1f94dac585753567bb134fdfe6718a05a6ba9f3907b8b7419"
+        },
+        "recordedStatus": "failed",
+        "binarySha256": "60f5d7d58b0c039b3121fa3ede7479ec58133ecc80d24117fa9e28e2d9570f69",
+        "route": "images-only",
+        "checks": [
+          {
+            "name": "Images scopes and pixel readout (light)",
+            "status": "passed"
+          },
+          {
+            "name": "Images fixed-frame gesture (light)",
+            "status": "observed"
+          }
+        ],
+        "failure": "CheckFailure: Rightward photo drag moves applied crop left without changing width",
+        "input": "App-injected pointer events; observed gesture diagnostics do not constitute a passing crop assertion."
+      }
+    ],
+    "combinedMain3Partial": {
+      "receipt": {
+        "base": "staged_host",
+        "path": "artifacts/upstream-december-native/run-bp_7cqzi/report.json",
+        "sha256": "5fb4bab0d8e1382740a759f16137dbc0d63889d6e97c7a36ebda3fa2c8978f82"
+      },
+      "recordedStatus": "failed",
+      "binarySha256": "a8e1a97f394d1a22c30ded81462943d15c53f9dbd98e10dd3b2dca84eba882b2",
+      "passedChecks": [
+        {
+          "name": "Slides Find light",
+          "status": "passed"
+        },
+        {
+          "name": "Slides Find dark",
+          "status": "passed"
+        },
+        {
+          "name": "Sheets Page Setup landscape",
+          "status": "passed"
+        },
+        {
+          "name": "Sheets Page Setup portrait",
+          "status": "passed"
+        },
+        {
+          "name": "Full target Reader rulers, delete confirmation, undo and Audit",
+          "status": "passed"
+        },
+        {
+          "name": "Full target activation, native controls and undo/redo",
+          "status": "passed"
+        },
+        {
+          "name": "Full target Writer review, threaded DOCX reopen and parked undo/redo",
+          "status": "passed"
+        },
+        {
+          "name": "Images scopes and pixel readout (light)",
+          "status": "passed"
+        },
+        {
+          "name": "Images scopes and pixel readout (dark)",
+          "status": "passed"
+        },
+        {
+          "name": "Images fixed-frame crop, native control, undo/redo",
+          "status": "passed"
+        }
+      ],
+      "failure": "AssertionError: GPX photo import timed out; selected photo still referred to the earlier CJK-named PNG. Full diagnostic remains in the hashed report.",
+      "input": "Authenticated command handlers and app-injected pointer/key events; native renderer captures. No human physical input claim.",
+      "cropEvidence": {
+        "lightAndDark": {
+          "before": {
+            "x0": 0.25,
+            "x1": 0.75,
+            "y0": 0.25,
+            "y1": 0.75
+          },
+          "after": {
+            "x0": 0.1999941758408461,
+            "x1": 0.6999941758408461,
+            "y0": 0.25,
+            "y1": 0.75
+          }
+        },
+        "assertionsPassed": [
+          "Width and vertical bounds preserved under horizontal movement.",
+          "One Undo restores pre-pan settings; one Redo reapplies movement.",
+          "Further Undo restores original uncropped settings and original PNG hash remains unchanged."
+        ],
+        "limits": "No image export or catalogue restart persistence coverage."
+      },
+      "writerAuthorEvidence": {
+        "observed": "Polymath User in light/dark comment captures and all three stored DOCX comment authors.",
+        "docx": {
+          "path": "artifacts/upstream-december-native/run-bp_7cqzi/fixtures/full-target-writer-comments.docx",
+          "sha256": "7f383746809513dc7628e3ab41b3e0c6323f61ac7f1b8613c4b53b39870fcb7f"
+        },
+        "limits": "Fresh synthetic comments only; not imported author replacement."
+      },
+      "cjkAfterSwitch": "Visual failure in both themes; original capture-pending-review entries are preserved in the immutable runtime receipt.",
+      "limits": [
+        "App-injected pointer events, not physical keyboard/mouse acceptance.",
+        "Focused backport and full-target routes; no exhaustive upgrade, Android or Windows acceptance.",
+        "Header Paste Special is covered separately by the Sheets regression suite."
+      ]
+    },
+    "combinedMain3Completed": {
+      "receipt": {
+        "base": "staged_host",
+        "path": "artifacts/upstream-december-native/run-yl1a3o01/report.json",
+        "sha256": "43061a944864a9ad9638987ee389efde315af76ea1da18e310243a8de34b6bf4"
+      },
+      "recordedStatus": "passed",
+      "binarySha256": "a8e1a97f394d1a22c30ded81462943d15c53f9dbd98e10dd3b2dca84eba882b2",
+      "checks": [
+        {
+          "name": "Slides Find light",
+          "status": "passed",
+          "changedHighlightPixels": 5355,
+          "comparison": "same-dialog-before-and-after-find",
+          "comparisonCropPixels": [
+            671,
+            702,
+            939,
+            876
+          ]
+        },
+        {
+          "name": "Slides Find dark",
+          "status": "passed",
+          "changedHighlightPixels": 5355,
+          "comparison": "same-dialog-before-and-after-find",
+          "comparisonCropPixels": [
+            671,
+            702,
+            939,
+            876
+          ]
+        },
+        {
+          "name": "Sheets Page Setup landscape",
+          "status": "passed",
+          "savedSha256": "ef17e8e7b044e5c37ee01c3f70a9c47326a24d26ded50e97d4021ea4dfe7ad2c"
+        },
+        {
+          "name": "Sheets Page Setup portrait",
+          "status": "passed",
+          "savedSha256": "06da3ecfe0585e77fa2518a43ab1390898aa1067fd076ef7ae318c8385c4fcce"
+        },
+        {
+          "name": "Full target Reader rulers, delete confirmation, undo and Audit",
+          "status": "passed",
+          "input": "PDF Tools edit route, visible unkeyed confirmation, app-injected Enter and native command handlers; no physical input claim"
+        },
+        {
+          "name": "Full target activation, native controls and undo/redo",
+          "status": "passed",
+          "fontAcceptance": "Light/dark multilingual captures require manual glyph inspection",
+          "limits": "Command handlers exercised; physical ribbon/menu clicks and real display hotplug remain separate"
+        },
+        {
+          "name": "Full target Writer review, threaded DOCX reopen and parked undo/redo",
+          "status": "passed",
+          "savedSha256": "ae42ebff9099f8e49a7b9e43ae932ac5699e24f7fb0601e6905c76c0d484b8e7",
+          "input": "Authenticated native command handlers; renderer captures in light/dark.",
+          "limits": "Physical ribbon clicks are not claimed; separate egui menu test covers both delete choices."
+        },
+        {
+          "name": "Images scopes and pixel readout (light)",
+          "status": "passed",
+          "limits": "Widget/command state and engine measurements checked; capture needs visual plot/readout review."
+        },
+        {
+          "name": "Images fixed-frame gesture (light)",
+          "status": "observed"
+        },
+        {
+          "name": "Images CJK filename after workspace switching (light)",
+          "status": "capture-pending-review",
+          "filename": "\u4e2d\u6587-\u65e5\u672c\u8a9e-\ud55c\uad6d\uc5b4.png",
+          "sourceSha256": "75e5f53f7961183c05a2a0dcaebfce692958c16bf193e3ab82c4fe0afb1cca8e",
+          "limits": "Native UI glyphs require visual review; no translated preference or raster watermark/export claim."
+        },
+        {
+          "name": "Images scopes and pixel readout (dark)",
+          "status": "passed",
+          "limits": "Widget/command state and engine measurements checked; capture needs visual plot/readout review."
+        },
+        {
+          "name": "Images fixed-frame gesture (dark)",
+          "status": "observed"
+        },
+        {
+          "name": "Images CJK filename after workspace switching (dark)",
+          "status": "capture-pending-review",
+          "filename": "\u4e2d\u6587-\u65e5\u672c\u8a9e-\ud55c\uad6d\uc5b4.png",
+          "sourceSha256": "75e5f53f7961183c05a2a0dcaebfce692958c16bf193e3ab82c4fe0afb1cca8e",
+          "limits": "Native UI glyphs require visual review; no translated preference or raster watermark/export claim."
+        },
+        {
+          "name": "Images fixed-frame crop, native control, undo/redo",
+          "status": "passed",
+          "sourceSha256": "75e5f53f7961183c05a2a0dcaebfce692958c16bf193e3ab82c4fe0afb1cca8e",
+          "limits": "Injected pointer gestures; captures require fixed-frame visual review. Image export and catalogue restart persistence are not covered."
+        },
+        {
+          "name": "Images offline GPX load, fit, current track, Auto-Tag and one Undo",
+          "status": "passed",
+          "track": {
+            "active": 1,
+            "name": "Synthetic Ride",
+            "offset": "+02:00"
+          },
+          "fit": {
+            "lat": 47.05002343643938,
+            "lon": 8.05,
+            "zoom": 11.0
+          },
+          "taggedGps": [
+            47.05,
+            8.05
+          ],
+          "offline": true,
+          "cacheBefore": {
+            "bytes": 0,
+            "capBytes": 524288000,
+            "dir": null,
+            "tiles": 0
+          },
+          "cacheAfter": {
+            "bytes": 0,
+            "capBytes": 524288000,
+            "dir": null,
+            "tiles": 0
+          },
+          "limits": "App-injected native widget clicks; Load supplies an owned path, not OS picker input. Offline source/no tile URL and unchanged cache are checked, not a packet capture. Rendered tracks and light/dark legibility require capture review.",
+          "fixtures": [
+            {
+              "path": "artifacts/upstream-december-native/run-yl1a3o01/fixtures/full-target-gpx-photo.png",
+              "sha256": "bafb5e4a4b145281115950dc21244cdfe34931c8e973d4084cc80a02dbf16331"
+            },
+            {
+              "path": "artifacts/upstream-december-native/run-yl1a3o01/fixtures/full-target-synthetic-track.gpx",
+              "sha256": "ec6e125e714737fc9636ca6dacc832b2fb1e446c0e71936137052fff551f3dbe"
+            }
+          ]
+        },
+        {
+          "name": "Sheets Pareto insertion, undo/redo and XLSX reopen",
+          "status": "passed",
+          "sourceSha256": "90ca4464117944ea742a9e04cf6b1b847b7f904a42a8f43872f736d6c3864555",
+          "limits": "Command handler exercised; ribbon/gallery click and visual cumulative-line ordering require manual review. Chart inspection omits legend and plotted values."
+        }
+      ],
+      "input": "Authenticated native command handlers and app-injected pointer/key/widget events, not physical OS input. GPX Load supplies an owned local path instead of an OS picker.",
+      "visualQualification": "Automated run passed; CJK capture-pending-review entries are visually FAILED on this binary. GPX/Pareto four-capture review is recorded separately.",
+      "limits": [
+        "App-injected pointer events, not physical keyboard/mouse acceptance.",
+        "Focused backport and full-target routes; no exhaustive upgrade, Android or Windows acceptance.",
+        "Header Paste Special is covered separately by the Sheets regression suite."
+      ]
+    },
+    "focusedImagesMain4": {
+      "receipt": {
+        "base": "staged_host",
+        "path": "artifacts/upstream-december-native/run-83qyadms/report.json",
+        "sha256": "17648dc2686242f287eadba2e48699db62afcc598ad88c169ceff9fb4f1d3938"
+      },
+      "recordedStatus": "passed",
+      "route": "images-only",
+      "binarySha256": "921c01e780ef39fd18ba07932085d4c8df0257c017aaed3983a27a34243a048e",
+      "buildReceipt": {
+        "base": "staged_workspace",
+        "path": "_review/build-host-native-4.receipt.json",
+        "sha256": "43f2a52a647cb764beea60531975fd47ab76c2edd3f00ff096a9b73f48485f03"
+      },
+      "checks": [
+        {
+          "name": "Images scopes and pixel readout (light)",
+          "status": "passed"
+        },
+        {
+          "name": "Images fixed-frame gesture (light)",
+          "status": "observed"
+        },
+        {
+          "name": "Images CJK filename after workspace switching (light)",
+          "status": "capture-pending-review"
+        },
+        {
+          "name": "Images scopes and pixel readout (dark)",
+          "status": "passed"
+        },
+        {
+          "name": "Images fixed-frame gesture (dark)",
+          "status": "observed"
+        },
+        {
+          "name": "Images CJK filename after workspace switching (dark)",
+          "status": "capture-pending-review"
+        },
+        {
+          "name": "Images fixed-frame crop, native control, undo/redo",
+          "status": "passed"
+        }
+      ],
+      "visualQualification": "Post-switch Chinese/Japanese/Korean filename passed root direct review in light/dark tab and complete filmstrip; immutable runtime capture-pending-review entries remain unchanged.",
+      "input": "Authenticated commands and app-injected pointer/key/widget events; no physical OS-input claim.",
+      "limits": [
+        "App-injected pointer events, not physical keyboard/mouse acceptance.",
+        "Focused backport and full-target routes; no exhaustive upgrade, Android or Windows acceptance.",
+        "Header Paste Special is covered separately by the Sheets regression suite.",
+        "Focused Images rerun; not combined native acceptance.",
+        "Mac installed system fonts only; no bundled raster watermark/export or other platform glyph claim.",
+        "Focused Images native route, not a complete combined rerun or release acceptance."
+      ]
+    }
+  },
+  "visualReviews": [
+    {
+      "receipt": {
+        "base": "staged_workspace",
+        "path": "_review/native-visual-review-1.json",
+        "sha256": "a4a56617f914295b825b3bbad22056cbbea6ef656bae0cfb6f8085ac9703185f"
+      },
+      "scope": "Direct visual inspection of selected contributor-owned fixture captures; not exhaustive UI, interaction or release acceptance.",
+      "limits": [
+        "Selected captures only; observations do not turn a failed workflow into a pass."
+      ]
+    },
+    {
+      "receipt": {
+        "base": "staged_workspace",
+        "path": "_review/native-slideshow-visual-review-2.json",
+        "sha256": "0eb41fadc22f0de7973bb4a209a54f991d5fd7f44c25bb31e4b97af7f471ab0a"
+      },
+      "scope": "One synthetic 4:3 slideshow capture on the connected single display.",
+      "limits": [
+        "One synthetic 4:3 deck on the connected single display.",
+        "Not a multi-display or arbitrary-document fidelity verdict."
+      ]
+    },
+    {
+      "receipt": {
+        "base": "staged_workspace",
+        "path": "_review/native-utilities-visual-review-4.json",
+        "sha256": "1cd65622306ce73dde1b7f2d02a76b526185c347756a82d3b70bdc215109351a"
+      },
+      "scope": "Four Utilities native4 captures: Settings dark, Video format rows, medium dark dashboard and short light Workspaces menu.",
+      "limits": [
+        "Review of four recorded screenshots, not exhaustive visual acceptance at every width.",
+        "Runtime input/retention results are recorded separately in the native report.",
+        "Development executable only; final signed release remains pending."
+      ],
+      "reviewedCaptures": [
+        {
+          "path": "artifacts/full-target-utilities-native-4/run-q0_8poib/settings-appearance-dark.png",
+          "sha256": "a1ceb0e1edb221125e84f35928db8ef3e6adb2bdc08969cb7994840ff09fddf8",
+          "observation": "Bounded Settings dialog, readable navigation and theme cards, thin content scrollbar and fixed Done button; lower content stays within its scrolling body."
+        },
+        {
+          "path": "artifacts/full-target-utilities-native-4/run-q0_8poib/settings-video-formats-dark.png",
+          "sha256": "732e21b9a83bf0d9d6ca15464a1ef34dd3394e2f81840413b57eb882400f79a7",
+          "observation": "Scrolled format cards retain fixed dialog/navigation; all eight Video extensions, including .ogv/.avi/.bik, are readable without overlap."
+        },
+        {
+          "path": "artifacts/full-target-utilities-native-4/run-q0_8poib/medium-dark.png",
+          "sha256": "acfe48679a1aebcf39c99e31788bf762f645a293755d6cd034caa72287cbfbfe",
+          "observation": "Tool cards form two readable columns with category sidebar, search and distinct favorites controls; further cards continue below the scrolling viewport."
+        },
+        {
+          "path": "artifacts/full-target-utilities-native-4/run-q0_8poib/sidebar-menu-light.png",
+          "sha256": "68485d7c91ec177fd261dc49f8e290b0e671ec642841b6c1f8f2b6e79daeb198",
+          "observation": "Short-window workspace menu displays five readable destinations above its anchor; dashboard uses a single card column within the window."
+        }
+      ]
+    },
+    {
+      "receipt": {
+        "base": "staged_workspace",
+        "path": "_review/native-main3-visual-review.json",
+        "sha256": "c8343b79b672e84e286133d68b5d17b09d02444955c74abaad0bb323a7862f19"
+      },
+      "scope": "Direct inspection of nine stored candidate captures; no live GUI input.",
+      "status": "reviewed_with_cjk_visual_failure",
+      "limits": [
+        "Crop movement is visible in two before/after pairs. Undo/redo and original-source preservation are runtime assertions, not facts established by still images.",
+        "Writer visual author review is limited to this original synthetic fixture; stored DOCX comments also contain three Polymath User authors. Imported author preservation is a separate test.",
+        "CJK after-switch visual acceptance FAILED in both themes; readable pre-switch glyphs do not establish font retention or export coverage.",
+        "One fixture and desktop geometry; no universal language, arbitrary-document, physical-input or final packaged-release claim."
+      ]
+    },
+    {
+      "receipt": {
+        "base": "staged_workspace",
+        "path": "_review/native-main3-gpx-pareto-visual-review.json",
+        "sha256": "192385956be37b3e75ebb56b788f37f0b7dee03da9e9f3c3b50fc15345b4dba9"
+      },
+      "status": "scoped_gpx_pareto_visual_review_complete_cjk_failure_remains",
+      "scope": "Four new GPX/Pareto light/dark captures.",
+      "limits": [
+        "Four retained desktop fixture captures reviewed, not exhaustive UI or physical-input acceptance.",
+        "Offline map source and unchanged cache are runtime assertions, not packet capture. GPX captures precede Auto-Tag; subsequent tag/undo/clear checks come from the runtime receipt.",
+        "Pareto data is already ordered 6/3/1; these captures do not independently establish sorting of unsorted inputs, legend behavior or arbitrary chart fidelity.",
+        "Same main3 CJK filename failure remains visible; font fix build4 has not been accepted by these receipts. Final packaged release remains pending."
+      ]
+    },
+    {
+      "receipt": {
+        "base": "staged_workspace",
+        "path": "_review/native-main4-font-visual-review.json",
+        "sha256": "1371e13119b1355896c346fa868d0fc41c29d2fe3ffb0a507fd345f34b960a7b"
+      },
+      "status": "passed-scoped-visual-review",
+      "reviewer": "root-direct-image-inspection",
+      "scope": "Two post-switch CJK filename captures on main4; readably ellipsized tab and full filmstrip filename.",
+      "reviewedCaptures": [
+        {
+          "path": "artifacts/upstream-december-native/run-83qyadms/captures/full-target-images-cjk-filename-after-switch-light.png",
+          "sha256": "eb4122dd7cb8b20389c5c21e553112989ce64b114bf07a2099c6de13704e120f",
+          "theme": "light",
+          "observed": "Chinese, Japanese and Korean glyphs are readable in the tab (normally ellipsized) and complete filmstrip filename after Home/Reader/Images switching; no missing-glyph boxes."
+        },
+        {
+          "path": "artifacts/upstream-december-native/run-83qyadms/captures/full-target-images-cjk-filename-after-switch-dark.png",
+          "sha256": "bbd3863c7c0367f4a785bd91593043daf7ada7da0e879e267774b869c245add4",
+          "theme": "dark",
+          "observed": "Chinese, Japanese and Korean glyphs are readable in the tab (normally ellipsized) and complete filmstrip filename after Home/Reader/Images switching; no missing-glyph boxes."
+        }
+      ],
+      "limits": [
+        "Mac installed system fonts only; no bundled raster watermark/export or other platform glyph claim.",
+        "Focused Images native route, not a complete combined rerun or release acceptance."
+      ]
+    }
+  ],
+  "openAcceptance": [
+    {
+      "scope": "Remaining Utilities visual coverage",
+      "status": "four selected captures reviewed; broader coverage not claimed",
+      "required": "Other retained captures and widths are outside the recorded review. Actual native minimum window size still limits compact-layout claims; no exhaustive visual verdict follows."
+    },
+    {
+      "scope": "Second-display presenter",
+      "status": "not tested on single-display host",
+      "required": "Separate physical second-display, presenter-window Escape/End Show and hotplug acceptance where applicable."
+    },
+    {
+      "scope": "Final release",
+      "status": "pending",
+      "required": "Final source inventory/provenance, build/sign/package and packaged runtime acceptance, final security audit and explicit delivery/install decision. These debug candidate receipts do not establish any of them."
+    }
+  ],
+  "imagesPointerSourceFollowup": {
+    "status": "four-engine-regressions-passed-native-rerun-pending",
+    "engineReceipt": "docs/testing/full-upstream-engine-acceptance.json",
+    "engineReceiptSha256": "2332078179cc8939e37512d76c1e75d15bdb5cde88f3f8015dcc75798f645290",
+    "cases": [
+      "framework-external-pointer-ownership",
+      "images-fixed-crop-synthetic-pan",
+      "images-synthetic-pointer-cancel",
+      "images-synthetic-pointer-workspace-exit"
+    ],
+    "cause": "Images raw synthetic input had no SDK ownership token, so physical lost-release recovery cleared its injected press. These failures do not demonstrate a physical mouse crop defect.",
+    "fix": "Context/viewport/button-scoped holds; owner-aware cancellation preserves concurrent physical buttons and other drag owners; focus loss cancels pending gestures and workspace departure finishes only the owned crop interaction.",
+    "limit": "No native success inferred from headless passes; crop direction/width, Undo/Redo and source-preservation assertions stay strict."
+  },
+  "closedScopedFollowups": [
+    {
+      "scope": "Images CJK filename after workspace switching",
+      "resolvedBy": "focusedImagesMain4",
+      "status": "passed scoped native glyph review",
+      "historicalFailures": "Main3 and earlier failing captures remain recorded; the fix does not retroactively pass those binaries.",
+      "limits": "Installed macOS system fonts and the named fixture only; translated preference labels, other platforms and raster watermark/export remain outside this acceptance."
+    }
+  ],
+  "hostRegression": {
+    "status": "passed-separate-headless-host-suite",
+    "receipt": "docs/testing/full-upstream-host-acceptance.json",
+    "receiptSha256": "c039f32b7d2bfd70eb8db423e7a93c85710fd4ce427e2eb6e11396661976ce64",
+    "passed": 815,
+    "failed": 0,
+    "ignored": 38,
+    "total": 853,
+    "binarySha256": "755dc8d644b09af9d343453dd0cf0383de1279d51de96cd487b5193f2eb7aa58",
+    "scope": "Separate host library-test executable; does not replace or broaden any native run/capture verdict."
+  }
+}

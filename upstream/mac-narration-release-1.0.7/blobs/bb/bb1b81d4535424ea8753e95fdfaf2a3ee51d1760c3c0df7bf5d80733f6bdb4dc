@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Settings scroll isolation on one owned Mac candidate, using synthetic PDFs.
+
+The bridge opens fixtures and Settings; guarded native wheel events exercise the
+actual input path. No private documents, preferences or clipboard are accessed.
+"""
+from pathlib import Path
+import argparse
+import json
+import os
+import subprocess
+import tempfile
+import time
+
+from native_ui_helper import Native
+from utilities_catalogue_smoke import Candidate, digest, require
+from utilities_files_native import control_boxes, require_stable_control
+from media_tools_native import stop_owned_group
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--binary', type=Path, required=True)
+    parser.add_argument('--helper', type=Path, required=True)
+    parser.add_argument('--activation-helper', type=Path, required=True)
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    output = root / 'artifacts/settings-scroll-native'
+    output.mkdir(parents=True, exist_ok=True)
+    out = Path(tempfile.mkdtemp(prefix='run-', dir=output))
+    out.chmod(0o700)
+    endpoint = out / 'control.json'
+    report = {'status': 'running', 'binarySha256': digest(args.binary), 'checks': []}
+    process = None
+    try:
+        from reportlab.pdfgen import canvas
+        pdf = out / 'scroll-fixture.pdf'
+        document = canvas.Canvas(str(pdf), pagesize=(400, 600))
+        for page in range(8):
+            document.drawString(30, 550, f'Settings scroll fixture — page {page + 1}')
+            for y in range(30, 530, 30):
+                document.drawString(30, y, 'The document stays still while Settings scrolls.')
+            document.showPage()
+        document.save()
+        env = os.environ.copy()
+        env.update(POLYMATH_NO_PREFS='1', POLYMATH_DATA_DIR=str(out / 'data'),
+                   POLYMATH_CLIPBOARD_DIR=str(out / 'clips'), PDFCRAFT_SYSTEM_FONTS='0')
+        with (out / 'app.log').open('w') as log:
+            process = subprocess.Popen([str(args.binary), '--control', str(endpoint)],
+                                       env=env, stdout=log, stderr=log, start_new_session=True)
+        deadline = time.monotonic() + 300
+        candidate = Candidate(process, endpoint, deadline)
+        while not endpoint.exists():
+            require(process.poll() is None and time.monotonic() < deadline, 'Candidate starts')
+            time.sleep(.1)
+        call = candidate.call
+        call('app.open', {'path': str(pdf)})
+        while True:
+            tabs = call('app.reader.tabs')['tabs']
+            if any(tab['id'].startswith('pdf:') for tab in tabs):
+                break
+            require(time.monotonic() < deadline, 'PDF finishes loading')
+            time.sleep(.1)
+        call('app.window.show')
+        activation = subprocess.run([str(args.activation_helper), str(process.pid), 'Polymath — Reader'],
+                                    capture_output=True, text=True, timeout=8)
+        require(activation.returncode == 0, 'Owned Reader window activates once')
+
+        class OwnedNative(Native):
+            def _activate(self, raise_window):
+                # Never steal focus back after the initial activation. The event
+                # helper checks both the foreground PID and the window at the pointer.
+                require(process.poll() is None, 'Owned candidate remains alive')
+
+        native = OwnedNative(args.binary, args.helper, out, report)
+        native.process = process
+        native.window_title = 'Polymath — Reader'
+
+        def position():
+            view = call('ui.state', {'workspace': 'reader'})['active']
+            return {key: view.get(key) for key in ('page', 'zoom_percent', 'pages_on_screen')}
+
+        def text_boxes(path, rows, text):
+            return control_boxes(rows, json.loads(native.call('ocr-phrase', str(path), text)), text, True)
+
+        for dark in (False, True):
+            call('app.theme', {'dark': dark})
+            call('app.settings', {'page': 'appearance'})
+            time.sleep(.5)
+            before = position()
+            label = 'dark' if dark else 'light'
+            path, rows = native.shot(label + '-before')
+            box = text_boxes(path, rows, 'Dark')
+            require(len(box) == 1, 'Unique theme control locates Settings content')
+            window = native.window
+            confirm, confirm_rows = native.shot(label + '-confirm')
+            fresh = text_boxes(confirm, confirm_rows, 'Dark')
+            require(len(fresh) == 1, 'Theme control remains visible')
+            point = require_stable_control(window, native.window, box[0], fresh[0], native.window_title)
+            native.event('scroll', *point, 0, -500, '', 'pixel')
+            time.sleep(.4)
+            after_path, after_rows = native.shot(label + '-scrolled')
+            motion_before = text_boxes(confirm, confirm_rows, 'Motion')
+            motion_after = text_boxes(after_path, after_rows, 'Motion')
+            require(len(motion_before) == len(motion_after) == 1
+                    and motion_after[0]['y'] > motion_before[0]['y'] + .005,
+                    'Settings content moves in response to the native wheel')
+            require(position() == before, 'PDF stays still while Settings scrolls')
+            for _ in range(5):
+                native.event('scroll', *point, 0, -500, '', 'pixel')
+            require(position() == before, 'Settings boundary does not leak wheel events')
+            native.shot(label + '-boundary')
+            call('app.settings', {'visible': False})
+            time.sleep(.5)
+            view = call('ui.state', {'workspace': 'reader'})['active']['viewport']
+            native.shot(label + '-closed')
+            bounds = native.window['bounds']
+            # The reader fills most of the owned client area; this point is away
+            # from the footer, header and sidebars at either interface scale.
+            page_point = (bounds['X'] + bounds['Width'] * .5,
+                          bounds['Y'] + bounds['Height'] * .55)
+            native.event('scroll', *page_point, 0, -500, '', 'pixel')
+            time.sleep(.4)
+            require(position() != before, 'PDF scrolling resumes after Settings closes')
+            report['checks'].append({'theme': label, 'settingsScrolled': True,
+                                     'pdfStationary': True, 'boundaryHeld': True,
+                                     'pdfScrollResumed': True, 'viewport': view,
+                                     'pdfBefore': before, 'pdfAfterResuming': position()})
+        def wait_for(check, message):
+            until = time.monotonic() + 10
+            while not check():
+                require(process.poll() is None and time.monotonic() < until, message)
+                time.sleep(.1)
+
+        def pdf_fullscreen():
+            return call('ui.state', {'workspace': 'reader'})['active']['full_screen']
+
+        # Native F11 and Escape must enter and leave document-only reading.
+        native.event('keymod', 103, '', 'direct')
+        wait_for(pdf_fullscreen, 'PDF enters body-only fullscreen')
+        time.sleep(1.5)
+        _, rows = native.shot('pdf-fullscreen')
+        visible = ' '.join(row['text'] for row in rows).lower()
+        require('polymath' not in visible and 'fullscreen' not in visible,
+                'PDF header and toolbars are absent')
+        native.event('keymod', 53, '', 'direct')
+        wait_for(lambda: not pdf_fullscreen(), 'Escape restores the PDF reader')
+        time.sleep(1.5)
+        native.shot('pdf-restored')
+        require(process.poll() is None, 'Escape keeps Polymath open')
+        report['checks'].append({'pdfFullscreen': True, 'pdfEscapeRestored': True})
+
+        import zipfile
+        epub = out / 'fullscreen.epub'
+        with zipfile.ZipFile(epub, 'w') as book:
+            book.writestr('mimetype', 'application/epub+zip')
+            book.writestr('META-INF/container.xml', '<container><rootfiles><rootfile full-path="book.opf"/></rootfiles></container>')
+            book.writestr('book.opf', '<package><metadata><title>Reading fixture</title></metadata><manifest><item id="one" href="one.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="one"/></spine></package>')
+            book.writestr('one.xhtml', '<html><body>' + ''.join(
+                f'<p>Paragraph {i}. Reading continues with all controls hidden. Mouse and trackpad scrolling remain available.</p>'
+                for i in range(100)) + '</body></html>')
+        call('app.open', {'path': str(epub)})
+        def epub_state():
+            return call('app.inspect').get('epubPreview') or {}
+        wait_for(lambda: epub_state().get('loading') is False, 'EPUB finishes loading')
+        require(not epub_state()['error'], 'EPUB fixture parses')
+        contents = epub_state()['contentsVisible']
+        native.event('keymod', 103, '', 'direct')
+        wait_for(lambda: epub_state()['fullscreen'], 'EPUB enters fullscreen')
+        time.sleep(1.5)
+        _, rows = native.shot('epub-fullscreen')
+        visible = ' '.join(row['text'] for row in rows).lower()
+        require(all(label not in visible for label in ('polymath', 'text size', 'fit to page', 'section 1')),
+                'EPUB header, toolbar and footer are absent')
+        bounds = native.window['bounds']
+        point = (bounds['X'] + bounds['Width'] * .5, bounds['Y'] + bounds['Height'] * .5)
+        before = epub_state()['scrollY']
+        native.event('scroll', *point, 0, -500, '', 'pixel')
+        wait_for(lambda: epub_state()['scrollY'] > before, 'EPUB scrolls with hidden controls')
+        native.shot('epub-fullscreen-scrolled')
+        native.event('keymod', 53, '', 'direct')
+        wait_for(lambda: not epub_state()['fullscreen'], 'Escape restores the EPUB reader')
+        time.sleep(1.5)
+        native.shot('epub-restored')
+        require(epub_state()['contentsVisible'] == contents, 'Contents visibility is restored')
+        require(process.poll() is None, 'EPUB Escape keeps the app open')
+        report['checks'].append({'epubFullscreen': True, 'epubWheelScroll': True,
+                                 'epubEscapeRestored': True, 'contentsRestored': True})
+        report['status'] = 'passed'
+    except Exception as error:
+        report.update(status='failed', error=str(error))
+        raise
+    finally:
+        stop_owned_group(process, timeout=10)
+        report['processExited'] = process is None or process.poll() is not None
+        (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+        print(out / 'report.json')
+
+
+if __name__ == '__main__':
+    main()
