@@ -1,0 +1,13 @@
+Iris Reader iris-and-page artwork
+
+Original geometric artwork created for Iris Reader, 2026.
+Copyright (c) 2026 Iris Reader contributors.
+
+Licensed under either of:
+- the MIT License (../../LICENSE-MIT)
+- the Apache License, Version 2.0 (../../LICENSE-APACHE)
+at your option.
+
+This covers iris-reader.svg and the PNG, ICO, ICNS, and hicolor files generated
+from that master by cargo xtask iris-icons. It does not include or adapt the
+ArtCraft trademarks or the upstream PdfCraft lion artwork.

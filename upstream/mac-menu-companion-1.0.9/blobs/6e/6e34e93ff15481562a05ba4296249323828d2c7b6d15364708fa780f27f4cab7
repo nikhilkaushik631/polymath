@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Exercise source attestation without a runtime, dependency install or network."""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parent
+ATTEST = runpy.run_path(str(ROOT / 'voicebox_source_attestation.py'))
+
+
+class SourceAttestationTests(unittest.TestCase):
+    def test_reviewed_full_source_verifies(self):
+        result = ATTEST['verify_source'](Path(os.environ.get('POLYMATH_VOICEBOX_SOURCE', ROOT.parent.parent / 'voicebox')), ROOT / 'voicebox-source-manifest.json')
+        self.assertEqual(result['source_commit'], ATTEST['TARGET'])
+        self.assertGreater(result['source_file_count'], 800)
+        self.assertFalse(result['runtime_verified'])
+
+    def test_exported_packaging_checks_without_artifact_inputs(self):
+        interpreter = Path(os.environ.get('POLYMATH_VOICEBOX_PYTHON', Path.home() / '.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/bin/python3.12'))
+        if not interpreter.is_file():
+            self.skipTest('Recipe portability check needs the configured existing Python 3.12 interpreter')
+        with tempfile.TemporaryDirectory(prefix='voicebox-source-export-') as directory:
+            host = Path(directory) / 'polymath'
+            packaging = host / 'packaging'
+            packaging.mkdir(parents=True)
+            for file in ROOT.glob('voicebox*'):
+                if file.is_file():
+                    shutil.copy2(file, packaging / file.name)
+            shutil.copytree(ROOT / 'voicebox-locks', packaging / 'voicebox-locks')
+            env = dict(os.environ, POLYMATH_VOICEBOX_SOURCE=str(ROOT.parent.parent / 'voicebox'), PYTHONDONTWRITEBYTECODE='1')
+            env.pop('POLYMATH_VOICEBOX_LOCK', None)
+            env.pop('POLYMATH_VOICEBOX_SOURCE_PIN', None)
+            result = subprocess.check_output([str(packaging / 'voicebox-build.sh'), '--check'], env=env, text=True)
+            receipt = json.loads(result)
+            self.assertEqual(receipt['status'], 'source-and-dependency-inputs-ready')
+            self.assertTrue(Path(receipt['freeze_review']['path']).resolve().is_relative_to((packaging / 'voicebox-locks').resolve()))
+            self.assertFalse((host / 'artifacts').exists(), 'Input validation must not require or create build artifacts')
+
+    def test_tampered_missing_extra_and_escaping_sources_fail(self):
+        with tempfile.TemporaryDirectory(prefix='voicebox-attestation-') as directory:
+            root = Path(directory)
+            source = root / 'source'
+            source.mkdir()
+            file = source / 'backend.py'
+            file.write_bytes(b'reviewed\n')
+            manifest = root / 'manifest.json'
+            manifest.write_text(json.dumps({'repository': 'voicebox', 'target': ATTEST['TARGET'],
+                'files': [{'path': 'backend.py', 'mode': '100644', 'sha256': hashlib.sha256(file.read_bytes()).hexdigest()}]}))
+            globals_ = ATTEST['verify_source'].__globals__
+            with patch.dict(globals_, {'REVIEWED_MANIFEST_SHA256': ATTEST['digest'](manifest)}):
+                ATTEST['verify_source'](source, manifest)
+                file.write_bytes(b'changed\n')
+                with self.assertRaisesRegex(ValueError, 'differs'):
+                    ATTEST['verify_source'](source, manifest)
+                file.unlink()
+                with self.assertRaisesRegex(ValueError, 'Missing'):
+                    ATTEST['verify_source'](source, manifest)
+                file.symlink_to(manifest)
+                with self.assertRaisesRegex(ValueError, 'leaves'):
+                    ATTEST['verify_source'](source, manifest)
+                file.unlink()
+                file.write_bytes(b'reviewed\n')
+                extra = source / 'unreviewed.py'
+                extra.write_text('')
+                with self.assertRaisesRegex(ValueError, 'Unexpected'):
+                    ATTEST['verify_source'](source, manifest)
+
+    def test_altered_manifest_is_not_self_authorizing(self):
+        with tempfile.TemporaryDirectory(prefix='voicebox-manifest-') as directory:
+            manifest = Path(directory) / 'manifest.json'
+            manifest.write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'exact reviewed'):
+                ATTEST['verify_source'](Path(directory), manifest)
+
+    def test_freeze_rejects_incompatible_or_floating_dependencies(self):
+        with tempfile.TemporaryDirectory(prefix='voicebox-freeze-') as directory:
+            source = Path(directory)
+            (source / 'backend').mkdir()
+            for name in ('requirements.txt', 'requirements-mlx.txt', 'requirements-nodeps.txt'):
+                (source / 'backend' / name).write_text('Pillow>=13.0.0\n' if name == 'requirements.txt' else '')
+            lock = source / 'freeze.txt'
+            profile = {'OMITTED_DISTRIBUTIONS': set(), 'install_profile': lambda text: (text, [])}
+            lock.write_text('Pillow==12.3.0\npip==26.0\n')
+            with self.assertRaisesRegex(ValueError, 'does not satisfy'):
+                ATTEST['verify_freeze'](lock, source, profile)
+            lock.write_text('Pillow>=13.0.0\npip==26.0\n')
+            with self.assertRaisesRegex(ValueError, 'not exactly frozen'):
+                ATTEST['verify_freeze'](lock, source, profile)
+            lock.write_text('pip==26.0\nPillow==13.0.0\nvoice @ git+https://example.invalid/voice.git@main\n')
+            with self.assertRaisesRegex(ValueError, 'immutable Git commit'):
+                ATTEST['verify_freeze'](lock, source, profile)
+            lock.write_text('Pillow==13.0.0\npip==26.0\n')
+            self.assertEqual(ATTEST['verify_freeze'](lock, source, profile), (lock.read_text(), []))
+
+    def test_a_freeze_requires_separate_matching_review(self):
+        with tempfile.TemporaryDirectory(prefix='voicebox-freeze-review-') as directory:
+            source = Path(directory)
+            (source / 'backend').mkdir()
+            for name in ('requirements.txt', 'requirements-mlx.txt', 'requirements-nodeps.txt'):
+                (source / 'backend' / name).write_text('')
+            lock = source / 'freeze.txt'
+            lock.write_text('Pillow==13.0.0\npip==26.0\n')
+            profile = source / 'profile.py'
+            profile.write_text('')
+            with self.assertRaisesRegex(ValueError, 'receipt required'):
+                ATTEST['verify_freeze_review'](lock, source, profile, ATTEST['TARGET'], 'reviewed-manifest')
+            Path(str(lock) + '.review.json').write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'does not match'):
+                ATTEST['verify_freeze_review'](lock, source, profile, ATTEST['TARGET'], 'reviewed-manifest')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -122,7 +122,7 @@ Full engine/control references remain in the sibling projects:
 | `app.folders.list` | `{}` | Already selected folders and available listings |
 | `app.folders.remove` | `{path}` | Stop listing; files are untouched |
 | `app.quit` | `{}` | Request a normal quit, guarded across all workspaces |
-| `app.window.close` | `{}` | Close the main window; keeps enabled clipboard and voice shortcuts running in the menu bar |
+| `app.window.close` | `{}` | Request main-window close through the unsaved-work check. `background` reports whether the menu-bar helper is set to stay running after the desktop process exits. |
 | `app.window.show` | `{}` | Restore and focus the hidden main window |
 | `app.quit.cancel` | `{}` | Dismiss the shared quit prompt |
 | `ui.screenshot` | `{path}` | PNG of the whole Polymath window |

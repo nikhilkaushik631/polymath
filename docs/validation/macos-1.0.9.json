@@ -1,0 +1,55 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.0.9",
+  "build": 89,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-18",
+  "source": {
+    "path": "upstream/mac-menu-companion-1.0.9/manifest.json",
+    "sha256": "270291bec49ae59c641cedcf17b8ad3a2c658a18521c05a878aebbd6b09f6353"
+  },
+  "installedExecutableSha256": "6711913256662debd1c8c74d13c629eba9e41ec085ddad21401e9239c9ecf08c",
+  "installerSha256": "ea2d4678899ff41e6606b2cc1a94b3b709c0b67d9d71e29efac4d9ee883214aa",
+  "installerBytes": 911224724,
+  "bundleInventorySha256": "d79bcc5e0df3f82b9daff21f53f2b4f0b6bd51f8e14840cf2220423dc287ea8a",
+  "checks": {
+    "optimizedRelease": "passed",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2744,
+    "strictDeepCodeSignatureVerified": true,
+    "mainWindowClose": {
+      "nativeRedCloseProtectedUnsavedPDF": true,
+      "mainProcessExitedOnCleanClose": true,
+      "parkedProcess": "Original accessory menu-bar helper only; no desktop window or dictation helper remained.",
+      "parkedHelperResidentMiB": 67.6,
+      "actualOpenMenuItem": "Started a new main process with exactly one foreground window and one attached menu helper.",
+      "launchServices": "Private test bundle relaunched with one main window and the prior helper retired.",
+      "quit": "Command+Q from the main app stopped its processes. Quit Polymath from the standby menu closed the helper."
+    },
+    "otherReleaseChecks": [
+      "Native document and workspace smoke",
+      "LaTeX compilation and cancellation",
+      "Voice supervisor, read-aloud HUD and Stop",
+      "Icon helper rasterization"
+    ]
+  },
+  "delivery": {
+    "installedVersion": "1.0.9 (89)",
+    "runningSessionsPreserved": [
+      "1.0.7 (87)"
+    ],
+    "needsRelaunchForExistingWindow": true
+  },
+  "buildMeasurements": {
+    "prewarmedOptimizedHostSeconds": 182,
+    "canonicalCargoSeconds": 1.84,
+    "prewarmedHostByteMatch": true,
+    "fullReleaseSeconds": 452.279,
+    "minimumObservedFreeBytes": 10481053696
+  },
+  "limits": [
+    "Native reopen coverage used an isolated test process and PID-targeted events.",
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}
