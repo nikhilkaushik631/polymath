@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Exercise the local Whisper CLI with an existing model and repository fixture."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import time
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def run(command, log, timeout=180):
+    started = time.monotonic()
+    result = {"command": command, "minimum_free_bytes": shutil.disk_usage(log.parent).free}
+    if result["minimum_free_bytes"] < 8 * 1024**3:
+        raise RuntimeError("Less than 8 GiB free; no process started")
+    with log.open("w") as stream:
+        process = subprocess.Popen(["/usr/bin/time", "-l", *command], stdout=stream,
+                                   stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            while process.poll() is None:
+                result["minimum_free_bytes"] = min(result["minimum_free_bytes"], shutil.disk_usage(log.parent).free)
+                if result["minimum_free_bytes"] < 8 * 1024**3:
+                    raise RuntimeError("Free disk fell below 8 GiB")
+                if time.monotonic() - started > timeout:
+                    raise TimeoutError("Whisper fixture command timed out")
+                time.sleep(0.25)
+        finally:
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGTERM)
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+        result.update(exit_code=process.returncode, seconds=time.monotonic() - started)
+        try:
+            os.killpg(process.pid, 0)
+        except ProcessLookupError:
+            result["owned_process_group_stopped"] = True
+        else:
+            raise RuntimeError("Whisper left an owned child running")
+    for line in log.read_text().splitlines():
+        if "maximum resident set size" in line:
+            result["maximum_resident_bytes"] = int(line.split()[0])
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("binary", "model", "fixture", "output"):
+        parser.add_argument(f"--{name}", type=Path, required=True)
+    args = parser.parse_args()
+    binary, model, fixture = (p.resolve(strict=True) for p in (args.binary, args.model, args.fixture))
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    report = {"status": "running", "files": {str(p): {"sha256": digest(p), "bytes": p.stat().st_size}
+              for p in (binary, model, fixture)}, "downloads": False,
+              "limits": ["Repository English fixture only; no microphone capture or all-language claim."]}
+    try:
+        prefix = output / "jfk"
+        report["fixture"] = run([str(binary), "-m", str(model), "-f", str(fixture), "-l", "en",
+                                 "-nt", "-np", "-otxt", "-of", str(prefix)], output / "fixture.log")
+        if report["fixture"]["exit_code"] != 0:
+            raise RuntimeError("Fixture transcription failed")
+        transcript = prefix.with_suffix(".txt").read_text()
+        if "ask not" not in transcript.lower() or "country" not in transcript.lower():
+            raise RuntimeError("Fixture transcript lacks the expected JFK words")
+        report["transcript"] = transcript
+        report["transcript_sha256"] = digest(prefix.with_suffix(".txt"))
+        missing = output / "deliberately-absent.wav"
+        failed_output = output / "missing"
+        report["missing_file"] = run([str(binary), "-m", str(model), "-f", str(missing), "-nt", "-np",
+                                      "-otxt", "-of", str(failed_output)], output / "missing-file.log", timeout=30)
+        if report["missing_file"]["exit_code"] == 0 or failed_output.with_suffix(".txt").exists():
+            raise RuntimeError("Missing input must fail without producing a transcript")
+        for p in (binary, model, fixture):
+            if digest(p) != report["files"][str(p)]["sha256"]:
+                raise RuntimeError(f"Acceptance modified an input: {p}")
+        report.update(status="passed", inputs_unchanged=True)
+    except BaseException as error:
+        report.update(status="failed", error=str(error))
+        raise
+    finally:
+        (output / "result.json").write_text(json.dumps(report, indent=2) + "\n")
+        print("Evidence:", output / "result.json", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,54 @@
+"""Check Mac release rlib reuse, cache hits, and executable output in an isolated offline project."""
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def stamps(paths):
+    return {path.name: path.stat().st_mtime_ns for path in paths}
+
+
+with tempfile.TemporaryDirectory(prefix="polymath-link-check-") as temporary:
+    root = Path(temporary)
+    for directory in (".cargo", "src", "packaging"):
+        (root / directory).mkdir()
+    (root / ".cargo/config.toml").write_text("[build]\njobs=1\n")
+    for name in ("build-mac-release.py", "build-path.py", "host-rustc-wrapper.py"):
+        shutil.copy2(ROOT / "packaging" / name, root / "packaging" / name)
+    (root / "Cargo.toml").write_text(
+        '[package]\nname="polymath"\nversion="0.1.0"\nedition="2024"\n'
+        '[profile.release]\nlto="thin"\ncodegen-units=4\n'
+    )
+    (root / "src/lib.rs").write_text("#[inline(never)] pub fn twice(n: usize) -> usize { n * 2 }")
+    main = root / "src/main.rs"
+    main.write_text('fn main() { println!("{}", polymath::twice(std::env::args().len())); }')
+    target = root / "target"
+    toolchain = subprocess.check_output(["rustup", "show", "active-toolchain"], cwd=ROOT, text=True).split()[0]
+    env = {**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTUP_TOOLCHAIN": toolchain}
+    subprocess.run(["cargo", "build", "--offline", "--release"], cwd=root, env=env, check=True)
+    deps = target / "release/deps"
+    warm_libs = stamps(deps.glob("*.rlib"))
+    assert warm_libs
+    env["RUSTC_WRAPPER"] = str(root / "packaging/host-rustc-wrapper.py")
+    first_cache = None
+    for run in (1, 2):
+        # Change only executable code; the second link must use the original library bitcode.
+        if run == 2:
+            main.write_text(main.read_text().replace("args().len()", "args().len() + 1"))
+        start = time.monotonic()
+        subprocess.run(["python3", "packaging/build-mac-release.py"], cwd=root, env=env, check=True)
+        elapsed = time.monotonic() - start
+        output = subprocess.check_output([target / "release/polymath"], text=True)
+        assert output.strip() == str(run * 2)
+        cache = stamps((target / "polymath-thinlto-cache").glob("llvmcache-*"))
+        assert cache and warm_libs == stamps(deps.glob("*.rlib"))
+        if first_cache is None:
+            first_cache = cache
+        else:
+            assert cache == first_cache
+        print(f"Link {run}: {elapsed:.2f}s, {len(cache)} cached objects, release rlibs unchanged")

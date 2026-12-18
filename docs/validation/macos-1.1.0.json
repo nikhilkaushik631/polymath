@@ -1,0 +1,71 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.0",
+  "build": 90,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-18",
+  "source": {
+    "path": "upstream/mac-quick-clone-1.1.0/manifest.json",
+    "sha256": "15a98c34baa0545e1aa188484859a750a09f5af53886ec7b85f27c4a12342d9e"
+  },
+  "installedExecutableSha256": "b785d6d1911a42a39c5e00932fe9bd73866439bc79551fc5600bcebf4e6fa08b",
+  "installerSha256": "54a27d8d5a1fe1409462ecc28b0bb0140fe04780051bfe98811990ffaa863d8e",
+  "installerBytes": 911332959,
+  "bundleInventorySha256": "0a26007bb76f3595bb46ce23b6fd80d5c3484ed60776af5a63432604f9d450b3",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "focused on the Mac voice feature",
+    "broaderUiSuite": "Stopped at the user\u2019s request after optimized build and signing; no full-suite pass claimed.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2744,
+    "strictDeepCodeSignatureVerified": true,
+    "oneActionClone": {
+      "voiceSettings": "Private test instance of build 90 with the signed production app logic, a simulated microphone input, bundled Whisper and the real local voice engine.",
+      "consent": "Automatic action was disabled until ownership or permission was confirmed.",
+      "inputSeconds": 6.7525,
+      "recordingWorkflow": "One click after consent. The synthetic take ended hands-free; no Stop click, typed transcript or manual profile submission.",
+      "transcription": "The stored My voice profile contained the recognized reference transcript and one sample.",
+      "synthesis": "The saved cloned LuxTTS profile generated a different five-word sentence; offline transcription recovered all five words exactly.",
+      "limits": "Synthetic audio tests verify the workflow and intelligibility of this fixture. Physical microphone permissions and voice likeness remain unmeasured.",
+      "synthesizedClip": {
+        "seconds": 1.365,
+        "sampleRateHz": 48000,
+        "nonSilent": true,
+        "recognizedWords": 5,
+        "expectedWords": 5
+      }
+    },
+    "mountedTranscription": {
+      "check": "passed",
+      "helperSha256": "2f2cba56114721eaa1f9a7cb307cdb9168210536fa0d37e64af994f881aad253",
+      "inputSeconds": 2.689,
+      "modelBytes": 190085487,
+      "modelSha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+      "output": "private temporary directory removed",
+      "recognizedKeyWords": 4,
+      "recognizedWords": 9,
+      "sample": "locally synthesized English speech",
+      "transcriptionSeconds": 10.423
+    },
+    "completedBeforeScopeChanged": [
+      "Icon helper rasterization",
+      "Voice supervisor shutdown"
+    ]
+  },
+  "delivery": {
+    "installedVersion": "1.1.0 (90)",
+    "runningSessionsPreserved": [],
+    "needsRelaunchForExistingWindow": false
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 171.0,
+    "packagingOnlySeconds": 100.001,
+    "minimumObservedFreeBytes": 10473123840
+  },
+  "limits": [
+    "Voice tests used synthetic audio. Physical microphone capture, the native permission dialog and voice likeness were not assessed.",
+    "Native reopen coverage used an isolated test process and PID-targeted events.",
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

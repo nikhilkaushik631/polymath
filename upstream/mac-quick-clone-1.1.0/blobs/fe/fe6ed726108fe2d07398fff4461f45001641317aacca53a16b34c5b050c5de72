@@ -1,0 +1,3 @@
+# Preserve the registry source style instead of inheriting Craft's wider layout.
+max_width = 100
+use_small_heuristics = "Default"
