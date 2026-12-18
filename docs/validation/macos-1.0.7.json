@@ -1,0 +1,63 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.0.7",
+  "build": 87,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-18",
+  "source": {
+    "path": "upstream/mac-narration-final-1.0.7/manifest.json",
+    "sha256": "beacdcbe29d46cdc6eb39d98f179606344336d87e88c4a5630b9bc6663037ef6"
+  },
+  "installedExecutableSha256": "3e8cdcb66f87393bf6b2b4396b921bda8a0b403be31dbc7eb376475936add289",
+  "installerSha256": "46239fa0ede32d0e15fc734fa8fb3a600136958c703327a4a63b01531fa86fe1",
+  "bundleInventorySha256": "9b0add6ee88f6685b972118c95a06963d9beac01a5108d55a02b5b7e7a3fbb8a",
+  "checks": {
+    "optimizedRelease": "passed",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "strictDeepCodeSignatureVerified": true,
+    "normalLaunchSingleMainProcess": true,
+    "visibleWindowOnNormalLaunch": true,
+    "readAloud": [
+      "Normal PDF and fullscreen PDF/EPUB headphones and Stop tested with local Raphael playback",
+      "Spoken highlight moves without input or control probes; Stop clears it",
+      "Fullscreen transition preserves reading; PDF manual highlighter toggles independently"
+    ],
+    "waveform": {
+      "mirroredBars": 63,
+      "heightPointsSilenceOrdinaryLoudSilence": [
+        1,
+        38,
+        54,
+        1
+      ],
+      "distinctLiveRaphaelFrames": 50,
+      "stopAndReducedMotion": "passed"
+    }
+  },
+  "buildMeasurements": {
+    "machine": "8 GiB Apple silicon Mac, two ThinLTO workers, one Cargo job",
+    "baselinePreviousCargoReleaseSeconds": 3952,
+    "cacheColdCargoReportedSeconds": 1460,
+    "cacheColdCivilElapsedSeconds": 2426,
+    "coldTimingNote": "The Mac slept during the cold build. Cargo reported active elapsed time. Civil elapsed includes the sleep interval.",
+    "forcedHostEntryRelinkCargoReportedSeconds": 22.69,
+    "cacheColdObjects": 636,
+    "cacheColdBytes": 600317856,
+    "identicalObjectsAfterForcedRelink": 636,
+    "actualHostEditCargoReportedSeconds": 170,
+    "objectsAfterHostEdit": 652,
+    "retainedObjectsAfterHostEdit": 636,
+    "bytesAfterHostEdit": 630029200,
+    "finalReleaseVerificationSeconds": 364.71,
+    "swiftHelpers": {
+      "helpers": 8,
+      "coldSeconds": 16.54,
+      "warmSeconds": 0.178
+    }
+  },
+  "limits": [
+    "Numbers describe this Mac, its existing release rlibs and the tested host edits.",
+    "This delivery updates the Mac egui app."
+  ]
+}

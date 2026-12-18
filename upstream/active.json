@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "bundle": "upstream/reader-playback-1.0.6",
-  "manifest_sha256": "98a670011e584dde82c6278ca5721ba87e325092f887903e634bbc5cd23b3b6b"
+  "bundle": "upstream/mac-narration-final-1.0.7",
+  "manifest_sha256": "beacdcbe29d46cdc6eb39d98f179606344336d87e88c4a5630b9bc6663037ef6"
 }

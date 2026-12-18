@@ -1,6 +1,6 @@
 # Voice in Polymath
 
-Mac **1.0.6/build86** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Current validation](validation/macos-1.0.6.json).
+Mac **1.0.7/build87** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Current validation](validation/macos-1.0.7.json).
 
 The installed Mac voice behavior described below belongs to 0.8.6. The 0.8.8 migration candidate selects a locally built, source-pinned lean Voicebox 0.7.0 runtime (not a published upstream release) and a rebuilt whisper.cpp at `79b11911d9d38c4be2fc7dc8b4efeff3324c090f`, reusing the existing model. Mac Raphael (Pocket Fast) retains its existing voice reference. See [migration packaging](MIGRATION_PACKAGING.md) for candidate limitations and validation status.
 
@@ -27,6 +27,8 @@ macOS may ask for **Input Monitoring**, **Accessibility**, and **Microphone** ac
 ## Read a PDF aloud
 
 Open a PDF in Reader and turn to a page with readable text. Click the headphones beside **Fullscreen**, labeled **Read aloud from this page**. Reader speaks the current page in short passages and continues through later pages. During Raphael playback, an amber highlight follows the spoken phrase. Reader scrolls to the next phrase when it falls outside the viewport, including across page boundaries. The highlight is independent of your text selection. Click **Stop reading aloud** to stop playback and clear the highlight. In recognized Dune titles, Raphael uses speech-only pronunciation hints for Chani and Fremen. In an EPUB the headphones start at the first visible paragraph and read to the end of the open chapter.
+
+In fullscreen PDF or EPUB reading, use the **headphones** in the upper right. They turn into **Stop** during playback. The amber marker follows the spoken passage. For a lasting PDF annotation, choose the separate **Highlight text** button and drag over text. Press **Escape** to leave fullscreen.
 
 Choose the voice in **Settings → Voice**. On Mac, Raphael (Pocket Fast) keeps one local model process running for the reading session. Installed macOS voices use the saved **Pace** setting. PDF narration uses the current working document, including unsaved text edits.
 
