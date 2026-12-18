@@ -1,0 +1,53 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.0.8",
+  "build": 88,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-18",
+  "source": {
+    "path": "upstream/voice-clone-ready-1.0.8/manifest.json",
+    "sha256": "ed4de6101cbc48fc47f87e6ba43f84048ca7de54aefb2d3f2110cea813fcb597"
+  },
+  "installedExecutableSha256": "33a3481977469c7b0bdd9d077c3218743c10a86278c733160e2eff07f7c51aba",
+  "installerSha256": "155c1159657c0b0688a04c897fe09df883b211b5d7992835da62e2443c3d19f2",
+  "installerBytes": 910439187,
+  "bundleInventorySha256": "11c440b88924f150076c6851b0054a2a8a2ae3fa73c696b7ca00215cfba3637b",
+  "checks": {
+    "optimizedRelease": "passed",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2744,
+    "strictDeepCodeSignatureVerified": true,
+    "signedRecorderVerified": true,
+    "microphonePurposeString": "Polymath uses the microphone when you start dictation or record a voice sample. Audio is processed on this Mac.",
+    "cloneRecording": {
+      "backendRegressionsPassed": 3,
+      "localSyntheticPlayback": "passed",
+      "signedColdLaunch": "Record and file import were enabled in 1.84 seconds with no pre-existing voice database.",
+      "syntheticRecorder": "Record, Cancel, Stop, review a five-second take and Discard passed during engine startup.",
+      "warmSubmission": "A local WAV fixture was submitted with its transcript and produced a stored LuxTTS voice profile."
+    },
+    "otherReleaseChecks": [
+      "Icon rendering and voice supervisor",
+      "Native document and workspace smoke",
+      "LaTeX compilation and cancellation",
+      "Close/reopen and background helper lifecycle",
+      "Read-aloud waveform and Stop"
+    ]
+  },
+  "delivery": {
+    "installedVersion": "1.0.8 (88)",
+    "runningSessionAtInstall": "1.0.7 (87)",
+    "oldSessionPreserved": true,
+    "needsRelaunchForExistingWindow": true
+  },
+  "buildMeasurements": {
+    "cargoOptimizedHostSeconds": 193,
+    "fullReleaseSeconds": 624.683,
+    "minimumObservedFreeBytes": 9937780736
+  },
+  "limits": [
+    "Physical microphone input, the system permission dialog and voice likeness were not assessed.",
+    "The bundled notice inventory records the previously known absence of the full license text in the cached simd_helpers 0.1.0 package."
+  ]
+}

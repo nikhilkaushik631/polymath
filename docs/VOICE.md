@@ -1,6 +1,6 @@
 # Voice in Polymath
 
-Mac **1.0.7/build87** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Current validation](validation/macos-1.0.7.json).
+Mac **1.0.8/build88** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Current validation](validation/macos-1.0.8.json).
 
 The installed Mac voice behavior described below belongs to 0.8.6. The 0.8.8 migration candidate selects a locally built, source-pinned lean Voicebox 0.7.0 runtime (not a published upstream release) and a rebuilt whisper.cpp at `79b11911d9d38c4be2fc7dc8b4efeff3324c090f`, reusing the existing model. Mac Raphael (Pocket Fast) retains its existing voice reference. See [migration packaging](MIGRATION_PACKAGING.md) for candidate limitations and validation status.
 
@@ -23,6 +23,13 @@ On first use, allow Polymath microphone access through the normal macOS prompt. 
 Open **Settings → Voice → Dictate anywhere** and enable the shortcut. Select a text field in any Mac app, hold **Command + Option on either side of the keyboard** by default, speak, then release either key. Change the hold keys in **Settings → Shortcuts**; the choice is saved and applies immediately. A small floating status indicator shows recording and local transcription. Polymath sends the result back to the app and field that were focused when recording started. The last transcript also appears in Polymath's Voice settings. Closing the main window leaves Polymath running in the menu bar. Finder and Dock activation request the main window through the background helper when it is hidden; this works without the optional agent-control loop. Turn dictation off to stop its companion process immediately.
 
 macOS may ask for **Input Monitoring**, **Accessibility**, and **Microphone** access for Polymath and its bundled helpers. Voice settings shows the shortcut's current state. If it says **Setup needed**, use **Open Input Monitoring** or **Open Accessibility**, enable the Polymath dictation entry in System Settings, then return and click **Check access**. The button restarts the companion to recheck permission. If System Settings does not open, go to Privacy & Security manually. Accessibility is needed to return to the original app and paste. If that fails, Polymath leaves the transcript on the clipboard for manual paste. The companion temporarily stages the transcript on the clipboard for Command-V and restores the prior clipboard items after the paste event if nothing else changed it. No speech data leaves this Mac; the WAV and text files are removed after transcription. Hold both keys briefly; a quick Command-Option-key shortcut will not start dictation. A conflicting global shortcut may still intercept the keys.
+
+## Record a sample for a cloned voice on Mac
+
+1. Go to **Settings → Voice → Read aloud → Create a custom voice → Clone from audio**.
+2. Choose **Record with microphone** and allow microphone access when macOS asks. Speak clearly for 10–30 seconds. Click **Stop recording** when finished or let recording stop at 30 seconds.
+3. Choose **Listen** to preview the take, **Record again** to replace it, or **Choose audio file…** to use an existing recording.
+4. Enter the voice name and the exact words spoken in the sample, then click **Create cloned voice**. You can select the new profile for playback after creation.
 
 ## Read a PDF aloud
 

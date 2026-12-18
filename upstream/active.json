@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "bundle": "upstream/mac-narration-final-1.0.7",
-  "manifest_sha256": "beacdcbe29d46cdc6eb39d98f179606344336d87e88c4a5630b9bc6663037ef6"
+  "bundle": "upstream/voice-clone-ready-1.0.8",
+  "manifest_sha256": "ed4de6101cbc48fc47f87e6ba43f84048ca7de54aefb2d3f2110cea813fcb597"
 }
