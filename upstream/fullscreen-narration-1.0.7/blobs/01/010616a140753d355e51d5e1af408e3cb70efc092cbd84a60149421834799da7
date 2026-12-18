@@ -1,0 +1,51 @@
+# Reproducible High422 playback fixture
+
+Run these commands from the candidate's host checkout. The contributor-original
+[generator](../../tests/fixtures/generate_high422_fixture.py) uses only Python's
+standard library. It constructs its own H.264 I_PCM packets and MP4 sample tables;
+no downloaded movie, encoder, or extra dependency is required.
+
+```sh
+mkdir -p artifacts/media-fixtures
+python3 tests/fixtures/generate_high422_fixture.py artifacts/media-fixtures/high422-10bit.mp4
+```
+
+Output creation is exclusive: an existing destination causes an error and is
+never overwritten. Choose a fresh filename to regenerate. The generated MP4 is
+not committed or bundled.
+
+Expected output: **66,470 bytes**, SHA-256
+`4d0b73a9da219b4a1c9146ffbf355036f6360d59b2f166ef7b43d7a3c4797418`.
+It contains one 16×16 High 4:2:2 10-bit progressive video track: 100 CAVLC IDR
+pictures at 10 fps, exactly 10 seconds, no audio. Black and white vertical halves
+swap every 0.5 seconds; limited-range luma codes are 64/940 and neutral chroma is
+512. No rotation, non-square pixels, B pictures, composition offsets or HDR
+metadata are present.
+
+Optional independent fixture validation with an already-installed `ffprobe`:
+
+```sh
+ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_frames,nb_read_frames,duration,bits_per_raw_sample -of json artifacts/media-fixtures/high422-10bit.mp4
+```
+
+Expect `High 4:2:2`, `yuv422p10le`, `10/1`, duration `10.000000`, and 100 declared
+and decoded/read frames. The reviewed artifact passed this independent check;
+that result does not establish application playback.
+
+To exercise the candidate's actual native player, supply its executable path:
+
+```sh
+python3 tests/media_player_native.py --binary /path/to/target/debug/polymath --video artifacts/media-fixtures/high422-10bit.mp4
+```
+
+For a bundle, the executable is `Polymath.app/Contents/MacOS/Polymath`. The runner
+also runs its standard silent-audio/720p cases and needs existing local FFmpeg
+tools and native UI permissions. It isolates its queue, checks frame and clock
+progress, captures the renderer, and verifies the source digest. Its report is
+written under `artifacts/media-player-native/`.
+
+This fixture checks the High422/10-bit application route and sustained playback.
+It does not validate HDR output, CABAC, B-frame reorder/flush, audible output or
+general codec conformance. Native candidate playback and release acceptance
+remain separate gates; report their actual results rather than inferring them
+from fixture validation.

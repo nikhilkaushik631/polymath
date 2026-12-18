@@ -1,0 +1,507 @@
+//! AVI MJPEG/raw video and bounded packet audio, using retained source reads.
+use super::*;
+use craft_media::{
+    avi::{AviFile, Stream, StreamKind},
+    source::ByteSource,
+};
+
+pub(crate) fn open(source: &Source) -> Result<AviFile> {
+    // Inspect chunk headers before the demuxer allocates its index. Large movi
+    // payloads are skipped; no total encoded-file size limit is imposed.
+    fn chunks(source: &Source, mut at: u64, end: u64, depth: u8, count: &mut usize) -> Result<()> {
+        if depth > 4 {
+            return Err(MediaError::Corrupt("AVI list nesting exceeds playback bounds".into()));
+        }
+        while at.checked_add(8).is_some_and(|next| next <= end) {
+            let mut header = [0; 8];
+            source.read_at(at, &mut header).map_err(dec_err)?;
+            let len = u64::from(u32::from_le_bytes([header[4], header[5], header[6], header[7]]));
+            let data = at + 8;
+            let next = data.checked_add(len).filter(|next| *next <= end).ok_or_else(|| MediaError::Corrupt("AVI chunk exceeds file".into()))?;
+            *count += 1;
+            if *count > ogg::MAX_INDEX_ENTRIES || (&header[..4] == b"idx1" && len > 16 * 1024 * 1024) {
+                return Err(MediaError::Corrupt("AVI index exceeds playback memory budget".into()));
+            }
+            if matches!(&header[..4], b"RIFF" | b"LIST") && len >= 4 {
+                chunks(source, data + 4, next, depth + 1, count)?;
+            }
+            at = next.checked_add(len & 1).ok_or_else(|| MediaError::Corrupt("AVI offset overflow".into()))?;
+        }
+        Ok(())
+    }
+    chunks(source, 0, source.len(), 0, &mut 0)?;
+    craft_media::avi::open(source).map_err(dec_err)
+}
+
+pub(super) fn codec(stream: &Stream) -> Result<Box<dyn Codec>> {
+    let bitmap = stream.video.as_ref().ok_or(MediaError::Missing("AVI video header"))?;
+    let (width, height) = (bitmap.width.unsigned_abs(), bitmap.height.unsigned_abs());
+    extra::frame_bytes(width, height)?;
+    let mut tag = bitmap.compression;
+    tag.make_ascii_uppercase();
+    if matches!(&tag, b"MJPG" | b"JPEG" | b"DMB1") {
+        return Ok(Box::new(extra::Mjpeg));
+    }
+    let format = if u32::from_le_bytes(bitmap.compression) == 3 {
+        let masks = bitmap
+            .extra
+            .get(..12)
+            .and_then(|bytes| {
+                Some([
+                    u32::from_le_bytes(bytes.get(0..4)?.try_into().ok()?),
+                    u32::from_le_bytes(bytes.get(4..8)?.try_into().ok()?),
+                    u32::from_le_bytes(bytes.get(8..12)?.try_into().ok()?),
+                ])
+            })
+            .ok_or_else(|| MediaError::Corrupt("AVI bitfield masks missing".into()))?;
+        craft_video::raw_video::RawFormat::from_avi_bitfields(bitmap.bit_count, masks)
+    } else {
+        craft_video::raw_video::RawFormat::from_avi(bitmap.compression, bitmap.bit_count)
+    };
+    let layout = format.map(extra::RawLayout::Legacy).ok_or_else(|| MediaError::Unsupported(format!("AVI video codec {:?}", bitmap.compression)))?;
+    Ok(Box::new(extra::Raw {
+        layout,
+        width,
+        height,
+        bottom_up: bitmap.is_rgb() && bitmap.height > 0,
+        matrix: Matrix::from_code(2, height),
+        full_range: false,
+    }))
+}
+
+pub(super) fn track(mut file: AviFile) -> Result<(Demux, Track, Box<dyn Codec>)> {
+    let index = file.streams.iter().position(|stream| stream.kind == StreamKind::Video).ok_or(MediaError::Missing("AVI video stream"))?;
+    let stream = &mut file.streams[index];
+    if stream.rate == 0 || stream.scale == 0 {
+        return Err(MediaError::Corrupt("AVI video time base is zero".into()));
+    }
+    let codec = codec(stream)?;
+    // AVI empty chunks hold the preceding picture. These supported codecs are intra-frame,
+    // so reuse its retained byte range at the repeat's own timestamp, including after seek.
+    // This needs neither an extra decoded-picture cache nor a search through earlier chunks.
+    let mut previous = None;
+    for chunk in &mut stream.chunks {
+        if chunk.size == 0 {
+            *chunk = previous.ok_or_else(|| MediaError::Corrupt("AVI repeats a picture before its first frame".into()))?;
+        } else {
+            previous = Some(*chunk);
+        }
+    }
+    let bitmap = stream.video.as_ref().ok_or(MediaError::Missing("AVI video header"))?;
+    let samples = stream.chunks.iter().enumerate().map(|(index, _)| (i64::from(stream.start) + index as i64, true)).collect();
+    let track = Track {
+        samples,
+        timebase: (stream.scale.into(), stream.rate.into()),
+        width: bitmap.width.unsigned_abs(),
+        height: bitmap.height.unsigned_abs(),
+        codec: video_name(stream),
+    };
+    Ok((Demux::Avi(Box::new(file), index), track, codec))
+}
+
+fn video_name(stream: &Stream) -> String {
+    if stream.codec_params().codec == craft_media::CodecId::Mjpeg {
+        "Motion JPEG".into()
+    } else if codec(stream).is_ok() {
+        "Uncompressed video".into()
+    } else {
+        format!("{:?}", stream.handler)
+    }
+}
+
+pub(crate) fn probe(source: &Source) -> Result<crate::MediaInfo> {
+    let file = open(source)?;
+    let mut info = crate::MediaInfo { container: "avi", ..Default::default() };
+    for stream in &file.streams {
+        if stream.rate > 0 && stream.scale > 0 {
+            let seconds = (u64::from(stream.start) + u64::from(stream.length)) as f64 * f64::from(stream.scale) / f64::from(stream.rate);
+            info.duration_ms = info.duration_ms.max((seconds * 1000.0) as u64);
+        }
+        if info.video.is_none()
+            && stream.kind == StreamKind::Video
+            && let Some(bitmap) = &stream.video
+        {
+            let par = stream.pixel_aspect_ratio(source).map_err(dec_err)?.filter(|(n, d)| *n > 0 && *d > 0);
+            info.video = Some(crate::VideoInfo {
+                codec: video_name(stream),
+                width: bitmap.width.unsigned_abs(),
+                height: bitmap.height.unsigned_abs(),
+                display: crate::VideoDisplay { pixel_aspect: par.map_or(1.0, |(n, d)| f64::from(n) / f64::from(d)), ..Default::default() },
+                fps: if stream.scale > 0 { f64::from(stream.rate) / f64::from(stream.scale) } else { 0.0 },
+                frames: stream.chunks.len() as u64,
+                decodable: codec(stream).is_ok(),
+            });
+        }
+    }
+    if file.streams.iter().any(|stream| stream.kind == StreamKind::Audio) {
+        let audio = AviAudio::from_file(source.clone(), file)?;
+        info.duration_ms = info.duration_ms.max((audio.duration() * 1000.0).round() as u64);
+        info.audio = Some(crate::AudioInfo {
+            codec: format!("{:?}", audio.decoder.codec()),
+            sample_rate: audio.rate(),
+            channels: audio.channels(),
+            decodable: true,
+        });
+    }
+    Ok(info)
+}
+
+/// One bounded decoded AVI audio packet; fixed-size PCM chunks can be read in slices.
+pub(crate) struct AviAudio {
+    source: Source,
+    file: AviFile,
+    stream: usize,
+    decoder: craft_audio::TrackDecoder,
+    starts: Vec<u64>,
+    framed: Option<Vec<craft_media::avi::FramedAudioPacket>>,
+    index: usize,
+    byte_offset: usize,
+    next: u64,
+    pcm_block: Option<usize>,
+    duration: f64,
+}
+impl AviAudio {
+    pub fn new(source: Source) -> Result<Self> {
+        let file = open(&source)?;
+        Self::from_file(source, file)
+    }
+    fn from_file(source: Source, file: AviFile) -> Result<Self> {
+        let stream = file.streams.iter().position(|stream| stream.kind == StreamKind::Audio).ok_or(MediaError::Missing("AVI audio stream"))?;
+        let track = &file.streams[stream];
+        let params = track.codec_params();
+        if track.rate == 0 || track.scale == 0 {
+            return Err(MediaError::Corrupt("AVI audio time base is zero".into()));
+        }
+        let framed_codec = match params.codec {
+            craft_media::CodecId::Mp1 | craft_media::CodecId::Mp2 | craft_media::CodecId::Mp3 => Some(craft_media::mpegts::Codec::MpegAudio),
+            craft_media::CodecId::Ac3 => Some(craft_media::mpegts::Codec::Ac3),
+            craft_media::CodecId::Eac3 => Some(craft_media::mpegts::Codec::Eac3),
+            _ => None,
+        };
+        let framed = if let Some(codec) = framed_codec {
+            let mut packets = Vec::new();
+            for packet in craft_media::avi::framed_audio_packets(&source, &track.chunks, &codec).map_err(dec_err)? {
+                if packets.len() >= ogg::MAX_INDEX_ENTRIES {
+                    return Err(MediaError::Corrupt("AVI audio packet index exceeds playback bounds".into()));
+                }
+                packets.push(packet.map_err(dec_err)?);
+            }
+            if packets.is_empty() {
+                return Err(MediaError::Corrupt("AVI has no complete audio frames".into()));
+            }
+            Some(packets)
+        } else {
+            None
+        };
+        let first = if let Some(packets) = &framed {
+            packets[0].read(&source, &track.chunks).map_err(dec_err)?
+        } else {
+            match track.chunks.first() {
+                Some(chunk) => file.read_chunk_range(&source, stream, 0, 0, (chunk.size as usize).min(64 * 1024)).map_err(dec_err)?,
+                None => Vec::new(),
+            }
+        };
+        let decoder = craft_audio::TrackDecoder::new(&params, &[&first]).map_err(dec_err)?;
+        let (rate, channels) = (decoder.sample_rate(), decoder.channels());
+        if rate == 0 || rate > 768_000 || channels == 0 || channels > 32 {
+            return Err(MediaError::Corrupt("AVI audio layout exceeds playback bounds".into()));
+        }
+        let pcm_block = if params.codec == craft_media::CodecId::Pcm {
+            let block = track.audio.as_ref().map_or(0, |wave| usize::from(wave.block_align));
+            let expected = track.audio.as_ref().map_or(0, |wave| usize::from(wave.bits_per_sample).div_ceil(8) * usize::from(wave.channels));
+            if block == 0 || block != expected {
+                return Err(MediaError::Corrupt("AVI PCM block alignment does not match its samples".into()));
+            }
+            Some(block)
+        } else {
+            None
+        };
+        // A byte-stream compressed chunk can split codec frames. Do not claim it
+        // is a packet and silently lose its tail; packet-timed AVI is supported.
+        if pcm_block.is_none() && framed.is_none() && track.sample_size != 0 {
+            return Err(MediaError::Unsupported("byte-stream compressed AVI audio; packet framing is required".into()));
+        }
+        let mut starts = Vec::new();
+        starts.try_reserve_exact(track.chunks.len()).map_err(dec_err)?;
+        let initial = (f64::from(track.start) * f64::from(track.scale) / f64::from(track.rate) * f64::from(rate)).round() as u64;
+        let mut end = initial;
+        if let Some(packets) = &framed {
+            for packet in packets {
+                let info = packet.info.ok_or_else(|| MediaError::Corrupt("AVI audio frame has no clock".into()))?;
+                if info.sample_rate != rate || info.channels != u32::from(channels) {
+                    return Err(MediaError::Unsupported("AVI audio changes sample layout".into()));
+                }
+                starts.push(end);
+                end = end.checked_add(u64::from(info.samples)).ok_or_else(|| MediaError::Corrupt("AVI audio length overflow".into()))?;
+            }
+        } else {
+            for (index, chunk) in track.chunks.iter().enumerate() {
+                if let Some(block) = pcm_block {
+                    if chunk.size as usize % block != 0 {
+                        return Err(MediaError::Corrupt("AVI PCM chunk ends inside a sample frame".into()));
+                    }
+                    starts.push(end);
+                    end = end
+                        .checked_add(u64::from(chunk.size) / block as u64)
+                        .ok_or_else(|| MediaError::Corrupt("AVI audio length overflow".into()))?;
+                } else {
+                    if chunk.size > 64 * 1024 {
+                        return Err(MediaError::Corrupt("AVI compressed audio packet exceeds playback budget".into()));
+                    }
+                    starts.push(
+                        initial.saturating_add((index as f64 * f64::from(track.scale) / f64::from(track.rate) * f64::from(rate)).round() as u64),
+                    );
+                    end = initial
+                        .saturating_add(((index + 1) as f64 * f64::from(track.scale) / f64::from(track.rate) * f64::from(rate)).round() as u64);
+                }
+            }
+        }
+        Ok(Self {
+            source,
+            file,
+            stream,
+            decoder,
+            starts,
+            framed,
+            index: 0,
+            byte_offset: 0,
+            next: initial,
+            pcm_block,
+            duration: end as f64 / f64::from(rate),
+        })
+    }
+    pub fn rate(&self) -> u32 {
+        self.decoder.sample_rate()
+    }
+    pub fn channels(&self) -> u16 {
+        self.decoder.channels()
+    }
+    pub fn duration(&self) -> f64 {
+        self.duration
+    }
+    pub fn seek(&mut self, frame: u64) {
+        let target = if self.pcm_block.is_some() { frame } else { frame.saturating_sub(u64::from(self.rate())) };
+        self.index = self.starts.partition_point(|start| *start <= target).saturating_sub(1);
+        self.byte_offset = 0;
+        self.next = self.starts.get(self.index).copied().unwrap_or(0);
+        self.decoder.reset();
+        if let Some(block) = self.pcm_block
+            && let Some(chunk) = self.file.streams[self.stream].chunks.get(self.index)
+        {
+            let skip = target.saturating_sub(self.next).min(u64::from(chunk.size) / block as u64);
+            self.byte_offset = skip as usize * block;
+            self.next += skip;
+        }
+    }
+    pub fn next(&mut self) -> Result<Option<(u64, crate::Pcm)>> {
+        loop {
+            let bytes = if let Some(packets) = &self.framed {
+                let Some(packet) = packets.get(self.index) else { return Ok(None) };
+                let bytes = packet.read(&self.source, &self.file.streams[self.stream].chunks).map_err(dec_err)?;
+                self.index += 1;
+                bytes
+            } else {
+                let Some(chunk) = self.file.streams[self.stream].chunks.get(self.index) else { return Ok(None) };
+                let remaining = chunk.size as usize - self.byte_offset;
+                let take = self.pcm_block.map_or(remaining, |block| remaining.min((4096 * block).min(1024 * 1024 / block * block)));
+                if take == 0 {
+                    self.index += 1;
+                    self.byte_offset = 0;
+                    continue;
+                }
+                let bytes = self.file.read_chunk_range(&self.source, self.stream, self.index, self.byte_offset, take).map_err(dec_err)?;
+                self.byte_offset += take;
+                if self.byte_offset == chunk.size as usize {
+                    self.index += 1;
+                    self.byte_offset = 0;
+                }
+                bytes
+            };
+            let decoded = self.decoder.decode(&bytes).map_err(dec_err)?;
+            let frames = decoded.frames();
+            let channels = usize::from(self.channels());
+            if decoded.sample_rate != self.rate() || decoded.channels.len() != channels || frames.saturating_mul(channels) > 1024 * 1024 {
+                return Err(MediaError::Corrupt("AVI decoded audio packet exceeds playback bounds".into()));
+            }
+            let mut samples = Vec::new();
+            samples.try_reserve_exact(frames * channels).map_err(dec_err)?;
+            for frame in 0..frames {
+                for channel in &decoded.channels {
+                    samples.push(channel.get(frame).copied().unwrap_or(0.0));
+                }
+            }
+            let start = self.next;
+            self.next = self.next.saturating_add(frames as u64);
+            return Ok(Some((start, crate::Pcm { rate: self.rate(), channels: self.channels(), samples })));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use craft_media::avi::{AudioSpec, AviWriter, StreamSpec, VideoSpec};
+    use std::{io::Cursor, sync::Arc};
+
+    fn movie(video: VideoSpec, frames: &[Vec<u8>], pcm: bool) -> Vec<u8> {
+        let mut specs = vec![StreamSpec::Video(video)];
+        if pcm {
+            specs.push(StreamSpec::Audio(AudioSpec::pcm(8000, 1, 16)));
+        }
+        let mut writer = AviWriter::new(Cursor::new(Vec::new()), specs, Default::default()).unwrap();
+        for (index, frame) in frames.iter().enumerate() {
+            writer.write_chunk(0, frame, true).unwrap();
+            if pcm {
+                let samples = [if index == 0 { 8192_i16 } else { -8192_i16 }; 800];
+                let bytes: Vec<u8> = samples.iter().flat_map(|sample| sample.to_le_bytes()).collect();
+                writer.write_chunk(1, &bytes, true).unwrap();
+            }
+        }
+        writer.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn avi_mjpeg_and_pcm_keep_file_backed_video_and_audio_seek_clocks() {
+        let encoder = craft_video::mjpeg::Encoder::default();
+        let frames = [encoder.encode(4, 2, 3, &[220, 20, 10].repeat(8)).unwrap(), encoder.encode(4, 2, 3, &[10, 20, 220].repeat(8)).unwrap()];
+        let bytes = movie(VideoSpec::new(*b"MJPG", 4, 2, 10, 1), &frames, true);
+        let path = std::env::temp_dir().join(format!("deckcraft-mjpeg-pcm-{}.avi", std::process::id()));
+        std::fs::write(&path, &bytes).unwrap();
+        let source = Source::file(&path).unwrap();
+        let info = crate::probe_source(&source).unwrap();
+        assert_eq!(info.duration_ms, 200);
+        assert!(info.video.unwrap().decodable);
+        assert_eq!(info.audio.unwrap().sample_rate, 8000);
+        let mut video = VideoDecoder::open_source(source.clone()).unwrap();
+        assert!(video.next_frame().unwrap().unwrap().rgba[0] > 180);
+        video.seek(0.1);
+        let blue = video.next_frame().unwrap().unwrap();
+        assert_eq!(blue.time, 0.1);
+        assert!(blue.rgba[2] > 180);
+        video.seek(0.0);
+        assert!(video.next_frame().unwrap().unwrap().rgba[0] > 180);
+        let mut audio = AviAudio::new(source).unwrap();
+        let (start, first) = audio.next().unwrap().unwrap();
+        assert_eq!((start, first.samples.len()), (0, 800));
+        assert!((first.samples[0] - 0.25).abs() < 0.001);
+        audio.seek(1200);
+        let (start, tail) = audio.next().unwrap().unwrap();
+        assert_eq!((start, tail.samples.len()), (1200, 400));
+        assert!((tail.samples[0] + 0.25).abs() < 0.001);
+        audio.seek(0);
+        assert_eq!(audio.next().unwrap().unwrap().1.samples, first.samples);
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn avi_bottom_up_dib_rows_and_invalid_pcm_alignment_are_explicit() {
+        let raw = movie(VideoSpec::new([0; 4], 1, 2, 10, 1), &[vec![255, 0, 0, 0, 0, 0, 255, 0]], true);
+        let source = Source::bytes(Arc::new(raw));
+        let first = VideoDecoder::open_source(source.clone()).unwrap().next_frame().unwrap().unwrap();
+        assert_eq!(first.rgba, vec![255, 0, 0, 255, 0, 0, 255, 255]);
+        let mut file = open(&source).unwrap();
+        file.streams[1].audio.as_mut().unwrap().block_align = 1;
+        assert!(AviAudio::from_file(source.clone(), file).is_err());
+        let mut file = open(&source).unwrap();
+        file.streams[0].video.as_mut().unwrap().width = i32::MAX;
+        assert!(codec(&file.streams[0]).is_err());
+    }
+
+    #[test]
+    fn avi_empty_video_chunks_hold_the_picture_through_seek_and_eof() {
+        let red = vec![0, 0, 255, 0];
+        let mut frames = vec![red];
+        frames.extend((0..60).map(|_| Vec::new()));
+        frames.push(vec![255, 0, 0, 0]);
+        frames.push(Vec::new());
+        let source = Source::bytes(Arc::new(movie(VideoSpec::new([0; 4], 1, 1, 10, 1), &frames, false)));
+        let mut decoder = VideoDecoder::open_source(source).unwrap();
+        for index in 0..frames.len() {
+            let frame = decoder.next_frame().unwrap().unwrap();
+            assert_eq!(frame.time, index as f64 / 10.0);
+            assert_eq!(frame.rgba, if index <= 60 { [255, 0, 0, 255] } else { [0, 0, 255, 255] });
+        }
+        assert!(decoder.next_frame().unwrap().is_none());
+        decoder.seek(4.0);
+        let held = decoder.next_frame().unwrap().unwrap();
+        assert_eq!((held.time, held.rgba), (4.0, vec![255, 0, 0, 255]));
+        decoder.seek(6.2);
+        let tail = decoder.next_frame().unwrap().unwrap();
+        assert_eq!((tail.time, tail.rgba), (6.2, vec![0, 0, 255, 255]));
+        assert!(decoder.next_frame().unwrap().is_none());
+        let missing = Source::bytes(Arc::new(movie(VideoSpec::new([0; 4], 1, 1, 10, 1), &[Vec::new()], false)));
+        assert!(VideoDecoder::open_source(missing).is_err());
+    }
+
+    #[test]
+    fn avi_split_mpeg_audio_chunks_reassemble_and_seek_without_losing_tail() {
+        let mp3 = include_bytes!("../../tests/fixtures/tone.mp3");
+        let mut spec = AudioSpec::pcm(44100, 1, 8);
+        spec.format.format_tag = 0x55;
+        spec.format.avg_bytes_per_sec = 16000;
+        let mut writer = AviWriter::new(Cursor::new(Vec::new()), vec![StreamSpec::Audio(spec)], Default::default()).unwrap();
+        for part in mp3.chunks(137) {
+            writer.write_chunk(0, part, true).unwrap();
+        }
+        let source = Source::bytes(Arc::new(writer.finish().unwrap().into_inner()));
+        let mut audio = AviAudio::new(source).unwrap();
+        assert!(audio.framed.as_ref().unwrap().len() > 1);
+        let mut count = 0;
+        let mut expected_start = 0;
+        while let Some((start, pcm)) = audio.next().unwrap() {
+            assert_eq!(start, expected_start);
+            expected_start += pcm.samples.len() as u64 / u64::from(pcm.channels);
+            count += pcm.samples.len();
+        }
+        assert!(count > 0);
+        audio.seek(0);
+        assert_eq!(audio.next().unwrap().unwrap().0, 0);
+    }
+
+    #[test]
+    fn avi_vprp_pixel_aspect_reaches_host_display_geometry() {
+        let mut spec = VideoSpec::new([0; 4], 4, 2, 10, 1);
+        // Reserve an exact 32-byte name payload, then write an independent
+        // OpenDML vprp record in its place without shifting any chunk indexes.
+        spec.name = Some("v".repeat(31));
+        let mut bytes = movie(spec, &[vec![0; 24]], false);
+        let at = bytes.windows(4).position(|window| window == b"strn").unwrap();
+        assert_eq!(u32::from_le_bytes(bytes[at + 4..at + 8].try_into().unwrap()), 32);
+        bytes[at..at + 4].copy_from_slice(b"vprp");
+        let header = &mut bytes[at + 8..at + 40];
+        header.fill(0);
+        header[20..24].copy_from_slice(&((16_u32 << 16) | 9).to_le_bytes());
+        header[24..28].copy_from_slice(&4_u32.to_le_bytes());
+        header[28..32].copy_from_slice(&2_u32.to_le_bytes());
+        let info = crate::probe_source(&Source::bytes(Arc::new(bytes))).unwrap();
+        let video = info.video.unwrap();
+        assert_eq!(video.display.pixel_aspect, 8.0 / 9.0);
+        let size = video.display.size(video.width, video.height);
+        assert!((size[0] / size[1] - 16.0 / 9.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn avi_sparse_file_above_512_mib_reads_metadata_and_current_frame_only() {
+        use std::io::{Seek, SeekFrom, Write};
+        let bytes = movie(VideoSpec::new([0; 4], 1, 1, 10, 1), &[vec![0, 0, 255, 0]], false);
+        let path = std::env::temp_dir().join(format!("deckcraft-large-{}.avi", std::process::id()));
+        let mut file = std::fs::File::create(&path).unwrap();
+        file.write_all(&bytes).unwrap();
+        let padding = 513_u32 * 1024 * 1024;
+        file.write_all(b"JUNK").unwrap();
+        file.write_all(&padding.to_le_bytes()).unwrap();
+        let length = bytes.len() as u64 + 8 + u64::from(padding);
+        file.set_len(length).unwrap();
+        file.seek(SeekFrom::Start(4)).unwrap();
+        file.write_all(&((length - 8) as u32).to_le_bytes()).unwrap();
+        drop(file);
+        let source = Source::file(&path).unwrap();
+        assert!(source.len() > 512 * 1024 * 1024);
+        assert!(source.embedded().is_none());
+        assert!(crate::probe_source(&source).unwrap().video.unwrap().decodable);
+        let frame = VideoDecoder::open_source(source).unwrap().next_frame().unwrap().unwrap();
+        assert_eq!(frame.rgba, [255, 0, 0, 255]);
+        std::fs::remove_file(path).unwrap();
+    }
+}
