@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Link the Mac host against existing release rlibs using LLVM's incremental ThinLTO cache."""
+import os
+import platform
+import subprocess
+from pathlib import Path
+
+
+def main():
+    if platform.system() != "Darwin":
+        raise SystemExit("The cached Mach-O release linker requires macOS.")
+    host = Path(__file__).resolve().parent.parent
+    target = Path(subprocess.check_output(["python3", "packaging/build-path.py"], cwd=host, text=True).strip())
+    sysroot = Path(subprocess.check_output(["rustc", "--print", "sysroot"], cwd=host, text=True).strip())
+    version = subprocess.check_output(["rustc", "-vV"], cwd=host, text=True)
+    triple = next(row.split(": ", 1)[1] for row in version.splitlines() if row.startswith("host: "))
+    linker = sysroot / "lib/rustlib" / triple / "bin/gcc-ld/ld64.lld"
+    if not linker.is_file():
+        raise SystemExit(f"Missing the Rust toolchain's Mach-O linker at {linker}")
+    jobs = os.environ.get("POLYMATH_LINK_JOBS", "1")
+    if jobs not in ("1", "2"):
+        raise SystemExit("Set POLYMATH_LINK_JOBS to 1 or 2.")
+    cache = target / "polymath-thinlto-cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    # The older bounded wrapper replaces cc with ld64.lld directly. This route
+    # calls LLD through clang (which supplies the SDK and platform flags).
+    wrapper = os.environ.get("RUSTC_WRAPPER")
+    if wrapper and Path(wrapper).resolve() == (host / "packaging/host-rustc-wrapper.py").resolve():
+        os.environ["RUSTC_WRAPPER"] = ""
+    flags = ["-C", "strip=symbols", "-C", "lto=off", "-C", f"link-arg=-fuse-ld={linker}"]
+    # Compile the small executable entry point natively. The already optimized
+    # release rlibs contain LLVM bitcode; LLD performs ThinLTO on those at link.
+    for value in ("--lto-O2", f"--thinlto-jobs={jobs}", f"--threads={jobs}",
+                  "--thinlto-cache-policy=cache_size_bytes=1536m:cache_size=0%:prune_interval=0s",
+                  "-cache_path_lto", str(cache)):
+        flags.extend(["-C", "link-arg=-Xlinker", "-C", f"link-arg={value}"])
+    cmd = ["cargo", "rustc", "--locked", "--offline", "--release", "--bin", "polymath", "--", *flags]
+    os.chdir(host)
+    os.execvp(cmd[0], cmd)
+
+
+if __name__ == "__main__":
+    main()

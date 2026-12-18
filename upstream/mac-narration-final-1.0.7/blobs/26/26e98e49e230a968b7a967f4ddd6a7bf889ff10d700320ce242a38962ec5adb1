@@ -1,0 +1,78 @@
+"""Build the bundle's Swift executables, retaining only the latest build of each helper."""
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+
+PACKAGING = Path(__file__).resolve().parent
+# The argument order also defines the compiler cache key. The Info.plist is linker input.
+HELPERS = {
+    "PolymathRecorder": ["PolymathRecorder.swift"],
+    "PolymathCamera": ["PolymathCamera.swift"],
+    "PolymathIconText": ["PolymathIconText.swift"],
+    "PolymathAI": ["-parse-as-library", "PolymathAI.swift"],
+    "PolymathGlobalDictation": [
+        "PolymathGlobalDictation.swift", "PolymathClipboard.swift", "PolymathReadAloud.swift",
+        "-Xlinker", "-sectcreate", "-Xlinker", "__TEXT", "-Xlinker", "__info_plist",
+        "-Xlinker", "shortcuts-info.plist",
+    ],
+    "PolymathDefaults": ["default-documents.swift"],
+    "PolymathVoicebox": ["PolymathVoicebox.swift"],
+    "PolymathPocketSpeech": ["PolymathPocketSpeech.swift"],
+}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True, stderr=subprocess.STDOUT).strip()
+
+
+def build_helpers(target, destination):
+    compiler = output("/usr/bin/xcrun", "--find", "swiftc")
+    sdk = output("/usr/bin/xcrun", "--sdk", os.environ.get("SDKROOT") or "macosx", "--show-sdk-path")
+    identity = [
+        compiler, output(compiler, "--version"), platform.machine(), platform.mac_ver()[0],
+        sdk, output("/usr/bin/xcrun", "--sdk", sdk, "--show-sdk-build-version"),
+        output("/usr/bin/xcrun", "ld", "-v"),
+        os.environ.get("MACOSX_DEPLOYMENT_TARGET"), os.environ.get("TOOLCHAINS"),
+        os.environ.get("DEVELOPER_DIR"),
+    ]
+    cache = target / "polymath-swift-helpers"
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (cache / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for name, inputs in HELPERS.items():
+            arguments = ["-O", "-sdk", sdk, *inputs]
+            sources = {
+                item: digest(PACKAGING / item)
+                for item in inputs if item.endswith((".swift", ".plist"))
+            }
+            key = hashlib.sha256(json.dumps([name, identity, arguments, sources]).encode()).hexdigest()
+            binary = cache / name
+            stamp = cache / (name + ".sha256")
+            if binary.is_file() and stamp.is_file() and stamp.read_bytes() == f"{key} {digest(binary)}".encode():
+                print(f"Reusing {name}", flush=True)
+            else:
+                print(f"Compiling {name}", flush=True)
+                with tempfile.TemporaryDirectory(dir=cache) as work:
+                    built = Path(work) / name
+                    subprocess.run([compiler, *arguments, "-o", built], cwd=PACKAGING, check=True)
+                    receipt = Path(work) / "receipt"
+                    receipt.write_text(f"{key} {digest(built)}")
+                    built.replace(binary)
+                    receipt.replace(stamp)
+            # Codesign will edit the destination. It must have its own inode.
+            shutil.copy2(binary, destination / name)
+
+
+if __name__ == "__main__":
+    build_helpers(Path(sys.argv[1]).absolute(), Path(sys.argv[2]).absolute())
