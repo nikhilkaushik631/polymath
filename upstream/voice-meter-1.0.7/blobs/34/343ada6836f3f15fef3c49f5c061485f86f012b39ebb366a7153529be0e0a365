@@ -1,0 +1,238 @@
+//! Common target pictures preserve independent plane depths and chroma row geometry.
+use super::*;
+use craft_video::frame::{ColorFamily, Plane, Samples, VideoFrame};
+
+struct Channel<'a> {
+    plane: &'a Plane,
+    maximum: u32,
+    offset: f32,
+    range: f32,
+}
+impl<'a> Channel<'a> {
+    fn new(plane: &'a Plane, full: bool, chroma: bool) -> Self {
+        let bits = plane.bit_depth();
+        let scale = 2_f32.powi(i32::from(bits) - 8);
+        let maximum = (1_u32 << bits) - 1;
+        let offset = if chroma {
+            (1_u32 << (bits - 1)) as f32
+        } else if full {
+            0.0
+        } else {
+            16.0 * scale
+        };
+        let range = if full {
+            maximum as f32
+        } else if chroma {
+            224.0 * scale
+        } else {
+            219.0 * scale
+        };
+        Self { plane, maximum, offset, range }
+    }
+    fn value(&self, row: usize, col: usize) -> Result<f32> {
+        let index = row * self.plane.stride() + col;
+        let value = match self.plane.samples() {
+            Samples::U8(values) => values.get(index).copied().map(u32::from),
+            Samples::U16(values) => values.get(index).copied().map(u32::from),
+        }
+        .ok_or_else(|| MediaError::Corrupt("video plane does not cover its picture".into()))?;
+        if value > self.maximum {
+            return Err(MediaError::Corrupt("video sample exceeds its plane depth".into()));
+        }
+        Ok((value as f32 - self.offset) / self.range)
+    }
+}
+
+pub(super) fn picture(frame: VideoFrame) -> Result<Pic> {
+    let (width, height) = (frame.width(), frame.height());
+    let length = extra::frame_bytes(width, height)?;
+    let mut rgba = Vec::new();
+    rgba.try_reserve_exact(length).map_err(dec_err)?;
+    rgba.resize(length, 0);
+    let channels: Vec<_> = frame
+        .planes()
+        .iter()
+        .enumerate()
+        .map(|(index, plane)| {
+            Channel::new(plane, frame.color.full_range || frame.family() == ColorFamily::Rgb, index > 0 && frame.family() == ColorFamily::YCbCr)
+        })
+        .collect();
+    let plane = |index| channels.get(index).ok_or_else(|| MediaError::Corrupt("missing video plane".into()));
+    let alpha = frame.alpha().map(|plane| Channel::new(plane, true, false));
+    let first = plane(0)?;
+    let (kr, kb) = Matrix::from_code(frame.color.matrix, height).k();
+    let kg = 1.0 - kr - kb;
+    let sub = frame.subsampling();
+    let channel = |value: f32| (value * 255.0 + 0.5).clamp(0.0, 255.0) as u8;
+    for row in 0..height as usize {
+        for col in 0..width as usize {
+            let colors = match frame.family() {
+                ColorFamily::Rgb => [first.value(row, col)?, plane(1)?.value(row, col)?, plane(2)?.value(row, col)?],
+                ColorFamily::Gray => [first.value(row, col)?; 3],
+                ColorFamily::YCbCr => {
+                    let y = first.value(row, col)?;
+                    let u = plane(1)?.value(row >> sub.y, col >> sub.x)?;
+                    let v = plane(2)?.value(row >> sub.y, col >> sub.x)?;
+                    [y + 2.0 * (1.0 - kr) * v, y - 2.0 * kb * (1.0 - kb) / kg * u - 2.0 * kr * (1.0 - kr) / kg * v, y + 2.0 * (1.0 - kb) * u]
+                }
+            };
+            let opacity = alpha.as_ref().map(|plane| plane.value(row, col)).transpose()?.unwrap_or(1.0);
+            let offset = (row * width as usize + col) * 4;
+            rgba[offset..offset + 4].copy_from_slice(&[channel(colors[0]), channel(colors[1]), channel(colors[2]), channel(opacity)]);
+        }
+    }
+    let pts = frame.pts.ok_or_else(|| MediaError::Corrupt("decoded picture has no presentation timestamp".into()))?;
+    Ok(Pic { pts, width, height, rgba })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use craft_media::{
+        bitstream::{BitWriter, escape_rbsp},
+        isobmff::{AvcConfig, Brand, Mp4Writer, SampleEntry, TrackConfig, WriteSample, WriterOptions},
+    };
+    use std::{io::Cursor, sync::Arc};
+
+    // Original one-macroblock I_PCM fixtures, following H.264 7.3.2/7.3.3/7.3.5.
+    // The target's synth_tests.rs uses the same specification-based construction.
+    fn high_pcm(c422: bool, bits_y: u32, bits_c: u32) -> (AvcConfig, Vec<Vec<u8>>) {
+        fn nal(kind: u8, writer: BitWriter) -> Vec<u8> {
+            let mut bytes = vec![0x60 | kind];
+            bytes.extend(escape_rbsp(&writer.finish()));
+            bytes
+        }
+        let mut s = BitWriter::new();
+        s.write_bits(if c422 { 122 } else { 110 }, 8);
+        s.write_bits(0, 8);
+        s.write_bits(30, 8);
+        s.write_ue(0);
+        s.write_ue(if c422 { 2 } else { 1 });
+        s.write_ue(bits_y - 8);
+        s.write_ue(bits_c - 8);
+        s.write_bit(false);
+        s.write_bit(false);
+        s.write_ue(0); // four frame_num bits
+        s.write_ue(2); // POC type 2
+        s.write_ue(1); // reference pictures
+        s.write_bit(false);
+        s.write_ue(0); // 16x16 coded picture
+        s.write_ue(0);
+        s.write_bit(true);
+        s.write_bit(true);
+        s.write_bit(false);
+        s.write_bit(false);
+        s.rbsp_trailing();
+        let mut p = BitWriter::new();
+        p.write_ue(0);
+        p.write_ue(0);
+        p.write_bit(false); // CAVLC
+        p.write_bit(false);
+        p.write_ue(0);
+        p.write_ue(0);
+        p.write_ue(0);
+        p.write_bit(false);
+        p.write_bits(0, 2);
+        p.write_se(0);
+        p.write_se(0);
+        p.write_se(0);
+        p.write_bit(true); // deblocking control present
+        p.write_bit(false);
+        p.write_bit(false);
+        p.rbsp_trailing();
+        let mut config = AvcConfig::new(vec![nal(7, s)], vec![nal(8, p)], 4);
+        config.ext = vec![0xfc | if c422 { 2 } else { 1 }, 0xf8 | (bits_y - 8) as u8, 0xf8 | (bits_c - 8) as u8, 0];
+        let packets = (0..2)
+            .map(|reverse| {
+                let mut w = BitWriter::new();
+                w.write_ue(0);
+                w.write_ue(7); // I slice
+                w.write_ue(0);
+                w.write_bits(0, 4);
+                w.write_ue(reverse); // idr_pic_id
+                w.write_bit(false);
+                w.write_bit(false);
+                w.write_se(0);
+                w.write_ue(1); // no deblocking
+                w.write_ue(25); // I_PCM
+                while !w.is_byte_aligned() {
+                    w.write_bit(false);
+                }
+                for pixel in 0..256 {
+                    let white = (pixel % 16 >= 8) != (reverse != 0);
+                    w.write_bits((if white { 235 } else { 16 }) << (bits_y - 8), bits_y);
+                }
+                for _ in 0..2 * 8 * if c422 { 16 } else { 8 } {
+                    w.write_bits(1 << (bits_c - 1), bits_c);
+                }
+                w.rbsp_trailing();
+                let n = nal(5, w);
+                let mut packet = (n.len() as u32).to_be_bytes().to_vec();
+                packet.extend(n);
+                packet
+            })
+            .collect();
+        (config, packets)
+    }
+
+    #[test]
+    fn high_depth_h264_mp4_and_matroska_preserve_pixels_pts_flush_and_seek() {
+        for (case, (c422, bits_y, bits_c)) in
+            [(false, 10, 10), (true, 8, 8), (true, 9, 9), (true, 10, 10), (true, 8, 10), (true, 10, 8)].into_iter().enumerate()
+        {
+            let (config, packets) = high_pcm(c422, bits_y, bits_c);
+            let mut mp4 = Mp4Writer::new(Cursor::new(Vec::new()), WriterOptions::new(Brand::Mp4)).unwrap();
+            let track = mp4.add_track(TrackConfig::new(SampleEntry::avc(config.clone(), 16, 16), 10)).unwrap();
+            for packet in &packets {
+                mp4.write_sample(track, WriteSample { data: packet, duration: 1, composition_offset: 0, is_sync: true }).unwrap();
+            }
+            let mut spec = craft_media::matroska::TrackSpec::new(craft_media::matroska::TrackKind::Video, "V_MPEG4/ISO/AVC");
+            spec.codec_private = config.to_bytes();
+            spec.video_size = Some((16, 16));
+            spec.default_duration_ns = Some(100_000_000);
+            let mut mkv = craft_media::matroska::MkvWriter::new(Cursor::new(Vec::new()), vec![spec], Default::default()).unwrap();
+            for (index, packet) in packets.iter().enumerate() {
+                mkv.write_frame(0, index as i64 * 100_000_000, true, packet, Some(100_000_000)).unwrap();
+            }
+            for (container, bytes) in [mp4.finish().unwrap().into_inner(), mkv.finish().unwrap().into_inner()].into_iter().enumerate() {
+                let path = std::env::temp_dir().join(format!("deckcraft-high264-{}-{case}-{container}", std::process::id()));
+                std::fs::write(&path, &bytes).unwrap();
+                for source in [Source::bytes(Arc::new(bytes.clone())), Source::file(&path).unwrap()] {
+                    let mut decoder = VideoDecoder::open_source(source).unwrap();
+                    let first = decoder.next_frame().unwrap().unwrap();
+                    let second = decoder.next_frame().unwrap().unwrap();
+                    assert_eq!((first.time, second.time), (0.0, 0.1));
+                    assert_eq!((first.width, first.height), (16, 16));
+                    for row in 0..16 {
+                        assert_eq!(&first.rgba[row * 64..row * 64 + 4], &[0, 0, 0, 255]);
+                        assert_eq!(&first.rgba[row * 64 + 60..row * 64 + 64], &[255, 255, 255, 255]);
+                        assert_eq!(&second.rgba[row * 64..row * 64 + 4], &[255, 255, 255, 255]);
+                    }
+                    assert!(decoder.next_frame().unwrap().is_none());
+                    decoder.seek(0.1);
+                    assert_eq!(decoder.next_frame().unwrap().unwrap(), second);
+                    decoder.seek(0.0);
+                    assert_eq!(decoder.next_frame().unwrap().unwrap(), first);
+                }
+                assert_eq!(std::fs::read(&path).unwrap(), bytes);
+                std::fs::remove_file(path).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn common_picture_uses_independent_depths_and_422_chroma_rows() {
+        use craft_video::frame::{ColorTags, Subsampling};
+        let y = Plane::packed(2, 2, 8, Samples::U16(vec![128; 4])).unwrap();
+        let u = Plane::packed(1, 2, 10, Samples::U16(vec![512, 1023])).unwrap();
+        let v = Plane::packed(1, 2, 10, Samples::U16(vec![512; 2])).unwrap();
+        let mut frame = VideoFrame::new(2, 2, ColorFamily::YCbCr, Subsampling::S422, vec![y, u, v], None).unwrap();
+        frame.color = ColorTags { full_range: true, matrix: 6, ..ColorTags::UNSPECIFIED };
+        frame.pts = Some(17);
+        let rgba = picture(frame).unwrap();
+        assert_eq!(rgba.pts, 17);
+        assert_eq!(&rgba.rgba[..4], &[128, 128, 128, 255]);
+        assert_eq!(rgba.rgba[10], 255, "second-row Cb belongs to that row, not its 4:2:0 neighbour");
+        assert!(rgba.rgba[9] < 90);
+    }
+}
