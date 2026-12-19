@@ -1,0 +1,70 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.2",
+  "build": 92,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-19",
+  "source": {
+    "path": "upstream/mac-raphael-level-1.1.2/manifest.json",
+    "sha256": "c1eba26890c666c8fe99eee8a6b04355fdbe6070ef96dff4b8d9a0ec2f4b3afc"
+  },
+  "installedExecutableSha256": "bf6aa0eb0c6ebd3e07eedc452c950cf7e38d36af6840ad40c38bfaa314b26b7c",
+  "installerSha256": "e6d1b3a573e4f79bb059dc98f36dc686b8f97b19f4e0c6b8b0cfe912c2ac2d71",
+  "installerBytes": 911279263,
+  "bundleInventorySha256": "58881f7f8dfe50ebe1f4b4e9d59e386ba0cf1a7869670415209d448806539800",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on the local Mac Raphael playback level.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2744,
+    "strictDeepCodeSignatureVerified": true,
+    "raphaelPlayback": {
+      "transferCurve": {
+        "testedInt16Values": 65536,
+        "noNonfiniteOutput": true,
+        "peakMagnitudeLessThan": 0.98,
+        "monotonic": true,
+        "symmetric": true,
+        "preservesPolarityAndZero": true
+      },
+      "sameRealTunedVoiceInput": {
+        "seconds": 5.88,
+        "sampleRateHz": 24000,
+        "samples": 141120,
+        "oldIntegratedLUFS": -21.4,
+        "newIntegratedLUFS": -15.4,
+        "oldRmsDbfs": -21.929,
+        "newRmsDbfs": -15.977,
+        "oldSamplePeak": 0.705078,
+        "newSamplePeak": 0.900821,
+        "oldTruePeakDbtp": -2.9,
+        "newTruePeakDbtp": -0.8,
+        "clippedSamples": 0,
+        "samplesAtOrAboveCeiling": 0
+      },
+      "signedHelperPlayback": {
+        "speechRate": 0.79,
+        "sourceAudioSeconds": 2.32,
+        "positivePcmLevel": true,
+        "exitCode": 0,
+        "engineChildExited": true
+      }
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.2 (92)",
+    "runningSessionsPreserved": [
+      "1.1.0 (90)"
+    ],
+    "needsRelaunchForExistingWindow": true
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 167.0,
+    "packagingOnlySeconds": 83.723,
+    "minimumObservedFreeBytes": 9504276480
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

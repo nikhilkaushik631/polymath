@@ -1,6 +1,6 @@
 # Voice in Polymath
 
-Mac **1.1.1/build91** plays Raphael Texture-tuned A at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Microphone cloning validation](validation/macos-1.1.0.json).
+Mac **1.1.2/build92** raises Raphael’s quiet speech by about 6 dB. A soft limiter keeps loud peaks below full scale. The Texture-tuned A voice plays at **0.79× when started in the app UI**. This is a pitch-preserving playback adjustment only: model files, saved comparisons and the global helper default are unchanged. Historical 0.85× measurements below describe earlier runs. [Microphone cloning validation](validation/macos-1.1.0.json).
 
 The voice picker displays **Raphael** for the tuned Pocket Fast voice and hides two older Qwen comparison profiles and one LuxTTS comparison profile for Raphael. Other custom voices remain available. The stored reference recordings and model files are retained. [Archive and voice picker validation](validation/macos-1.1.1.json).
 

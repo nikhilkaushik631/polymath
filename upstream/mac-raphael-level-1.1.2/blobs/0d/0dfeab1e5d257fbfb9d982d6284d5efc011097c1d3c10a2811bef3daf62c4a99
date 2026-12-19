@@ -1,0 +1,159 @@
+//! Container display geometry, independent of decoded pixel storage and UI frameworks.
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VideoDisplay {
+    /// Clockwise quarter turns; None preserves an unsupported matrix/projection as unknown.
+    pub rotation: Option<u8>,
+    /// Width of a pixel divided by its height, before rotation.
+    pub pixel_aspect: f64,
+    /// Normalized clean aperture [left, top, right, bottom], before rotation.
+    pub aperture: [f64; 4],
+}
+
+impl Default for VideoDisplay {
+    fn default() -> Self {
+        Self { rotation: Some(0), pixel_aspect: 1.0, aperture: [0.0, 0.0, 1.0, 1.0] }
+    }
+}
+
+impl VideoDisplay {
+    /// Physical size for fitting; never changes or allocates decoded pixels.
+    pub fn size(self, width: u32, height: u32) -> [f64; 2] {
+        let [l, t, r, b] = self.valid_aperture();
+        let aspect = if self.pixel_aspect.is_finite() && self.pixel_aspect > 0.0 { self.pixel_aspect } else { 1.0 };
+        let size = [f64::from(width) * (r - l) * aspect, f64::from(height) * (b - t)];
+        if matches!(self.rotation, Some(1 | 3)) { [size[1], size[0]] } else { size }
+    }
+
+    /// Source UVs for destination corners top-left, top-right, bottom-right, bottom-left.
+    pub fn uv_corners(self) -> [[f64; 2]; 4] {
+        let [l, t, r, b] = self.valid_aperture();
+        let corners = [[l, t], [r, t], [r, b], [l, b]];
+        match self.rotation {
+            Some(1) => [corners[3], corners[0], corners[1], corners[2]],
+            Some(2) => [corners[2], corners[3], corners[0], corners[1]],
+            Some(3) => [corners[1], corners[2], corners[3], corners[0]],
+            _ => corners,
+        }
+    }
+
+    fn valid_aperture(self) -> [f64; 4] {
+        let [l, t, r, b] = self.aperture;
+        if self.aperture.iter().all(|v| v.is_finite()) && l >= 0.0 && t >= 0.0 && r <= 1.0 && b <= 1.0 && l < r && t < b {
+            self.aperture
+        } else {
+            [0.0, 0.0, 1.0, 1.0]
+        }
+    }
+
+    pub(crate) fn mp4(track: &craft_media::isobmff::Track) -> Self {
+        let mut display = Self { rotation: track.display_rotation(), ..Self::default() };
+        let Some(video) = track.video() else { return display };
+        if let Some((n, d)) = video.pixel_aspect.filter(|(n, d)| *n > 0 && *d > 0) {
+            display.pixel_aspect = f64::from(n) / f64::from(d);
+        } else if track.width > 0 && track.height > 0 && video.width > 0 && video.height > 0 {
+            // tkhd's presentation dimensions are unrotated; the matrix is applied later.
+            display.pixel_aspect = (f64::from(track.width) / f64::from(track.height)) / (f64::from(video.width) / f64::from(video.height));
+        }
+        if let Some(crop) = video.clean_aperture {
+            let (w, h) = (f64::from(video.width), f64::from(video.height));
+            if w > 0.0 && h > 0.0 && crop.width.1 > 0 && crop.height.1 > 0 && crop.horiz_offset.1 > 0 && crop.vert_offset.1 > 0 {
+                let cw = f64::from(crop.width.0) / f64::from(crop.width.1);
+                let ch = f64::from(crop.height.0) / f64::from(crop.height.1);
+                let x = w / 2.0 + f64::from(crop.horiz_offset.0) / f64::from(crop.horiz_offset.1);
+                let y = h / 2.0 + f64::from(crop.vert_offset.0) / f64::from(crop.vert_offset.1);
+                display.aperture = [(x - cw / 2.0) / w, (y - ch / 2.0) / h, (x + cw / 2.0) / w, (y + ch / 2.0) / h];
+                display.aperture = display.valid_aperture();
+            }
+        }
+        display
+    }
+
+    pub(crate) fn matroska(video: &craft_media::matroska::VideoInfo) -> Self {
+        let (n, d) = video.pixel_aspect();
+        let mut display = Self {
+            rotation: video.display_rotation(),
+            pixel_aspect: if n > 0 && d > 0 { f64::from(n) / f64::from(d) } else { 1.0 },
+            ..Self::default()
+        };
+        let (w, h) = (f64::from(video.pixel_width), f64::from(video.pixel_height));
+        if w > 0.0 && h > 0.0 {
+            let (top, bottom, left, right) = video.crop;
+            display.aperture = [f64::from(left) / w, f64::from(top) / h, 1.0 - f64::from(right) / w, 1.0 - f64::from(bottom) / h];
+            display.aperture = display.valid_aperture();
+        }
+        display
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mp4_probe_carries_track_rotation_and_aperture_uses_sample_metadata() {
+        let mut bytes = include_bytes!("../tests/fixtures/clip-h264.mp4").to_vec();
+        let tkhd = bytes.windows(4).position(|window| window == b"tkhd").unwrap();
+        assert_eq!(bytes[tkhd + 4], 0, "fixture has a version-zero track header");
+        let matrix = [0_i32, 65536, 0, -65536, 0, 0, 0, 0, 1 << 30];
+        for (index, value) in matrix.into_iter().enumerate() {
+            let offset = tkhd + 44 + index * 4;
+            bytes[offset..offset + 4].copy_from_slice(&value.to_be_bytes());
+        }
+        let source = crate::Source::bytes(std::sync::Arc::new(bytes));
+        let info = crate::probe_source(&source).unwrap();
+        assert_eq!(info.video.unwrap().display.rotation, Some(1));
+        let mut file = craft_media::isobmff::open(&source).unwrap();
+        let index = file.track_of_kind(craft_media::isobmff::TrackKind::Video).unwrap();
+        let track = &mut file.tracks[index];
+        let video = track.entries[0].video.as_mut().unwrap();
+        video.pixel_aspect = Some((2, 1));
+        video.clean_aperture = Some(craft_media::isobmff::CleanAperture {
+            width: (u32::from(video.width), 2),
+            height: (u32::from(video.height), 1),
+            horiz_offset: (0, 1),
+            vert_offset: (0, 1),
+        });
+        let display = VideoDisplay::mp4(track);
+        assert_eq!(display.pixel_aspect, 2.0);
+        assert_eq!(display.aperture, [0.25, 0.0, 0.75, 1.0]);
+        track.matrix[0] = -65536;
+        assert_eq!(VideoDisplay::mp4(track).rotation, None, "unsupported transforms must not be called portrait rotations");
+    }
+
+    #[test]
+    fn clockwise_rotation_maps_each_corner_and_swaps_display_axes() {
+        let corners = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        for (turns, order) in [(0, [0, 1, 2, 3]), (1, [3, 0, 1, 2]), (2, [2, 3, 0, 1]), (3, [1, 2, 3, 0])] {
+            let geometry = VideoDisplay { rotation: Some(turns), pixel_aspect: 2.0, ..Default::default() };
+            assert_eq!(geometry.uv_corners(), order.map(|index| corners[index]));
+            assert_eq!(geometry.size(4, 2), if turns % 2 == 0 { [8.0, 2.0] } else { [2.0, 8.0] });
+        }
+    }
+
+    #[test]
+    fn matroska_crop_and_display_aspect_are_applied_before_rotation() {
+        let mut video = craft_media::matroska::VideoInfo {
+            pixel_width: 720,
+            pixel_height: 480,
+            display_width: Some(16),
+            display_height: Some(9),
+            display_unit: 3,
+            crop: (0, 0, 8, 8),
+            ..Default::default()
+        };
+        let geometry = VideoDisplay::matroska(&video);
+        let size = geometry.size(720, 480);
+        assert!((size[0] / size[1] - 16.0 / 9.0).abs() < 1e-9);
+        assert_eq!(geometry.uv_corners()[0], [8.0 / 720.0, 0.0]);
+        video.projection = Some(craft_media::matroska::Projection { roll: -90.0, ..Default::default() });
+        let portrait = VideoDisplay::matroska(&video);
+        assert_eq!(portrait.rotation, Some(1));
+        assert_eq!(portrait.size(720, 480), [size[1], size[0]]);
+        video.projection.as_mut().unwrap().yaw = 45.0;
+        assert_eq!(VideoDisplay::matroska(&video).rotation, None);
+        let invalid = VideoDisplay { rotation: None, pixel_aspect: f64::NAN, aperture: [-1.0, 0.0, 1.0, 1.0] };
+        assert_eq!(invalid.size(720, 480), [720.0, 480.0]);
+        assert_eq!(invalid.uv_corners(), VideoDisplay::default().uv_corners());
+    }
+}

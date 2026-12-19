@@ -1,0 +1,7 @@
+# Reviewed Voicebox dependency inputs
+
+These files are source inputs, not build outputs. The exact frozen revision and source/profile/requirements hashes are recorded in the review receipt. `metadata-inventory.json` preserves version-specific official package metadata, requirements, compatible wheel/source hashes and sizes; `transitive-audit.json` records the intentional engine overrides and excluded demo/training dependencies. Machine-local cache paths are omitted.
+
+From this directory, run `../../voicebox-build.sh --check`. The recipe verifies these relative evidence files and keeps outputs and attempt receipts under the host `artifacts/voicebox-build` directory. No metadata cache, downloaded wheel, installed environment or runtime binary is required for this input check. The legacy Git+patch recipe continues to use its existing artifact freeze location.
+
+These inputs permit a reviewed build. They do not attest runtime inference or authorize binary promotion.
