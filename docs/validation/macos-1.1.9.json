@@ -88,9 +88,12 @@
     "runningSessionsPreserved": [
       "1.1.8 (98)"
     ],
-    "needsRelaunchForExistingWindow": true,
+    "needsRelaunchForExistingWindow": false,
     "activeNarrationPreserved": true,
-    "supersededRawVolumeFreeIncreaseBytes": 397463552
+    "supersededRawVolumeFreeIncreaseBytes": 397463552,
+    "verifiedRunningMain": "At the user\u2019s request, the previous session quit normally. Build 99 reopened the same PDF on saved page 42.",
+    "oldRollbackRemoved": true,
+    "rollbackRemovalFreeChangeBytes": 482344960
   },
   "buildMeasurements": {
     "canonicalCargoSeconds": 191.0,
