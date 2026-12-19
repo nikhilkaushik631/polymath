@@ -1,0 +1,88 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.6",
+  "build": 96,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-19",
+  "source": {
+    "path": "upstream/mac-voice-continuation-1.1.6/manifest.json",
+    "sha256": "ea8f0e0e3f29feb64d7e640a0032579e98e8e30d5857edb285ec14d61ecd4bd5"
+  },
+  "installedExecutableSha256": "e6c8e536afa50f14531428079240a95dbc6fe5220bbc189749612874f0df38d7",
+  "installerSha256": "65d97eff88d777c82b536b04230ae274ae8383c612af34a9187602ddbb6fa71e",
+  "installerBytes": 911242544,
+  "bundleInventorySha256": "8dd1e9083bc32dc4f04bceaf864996fe142e87f93b979ee69d8ab7ac5801819c",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on the Raphael narration across an in-place update.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2751,
+    "strictDeepCodeSignatureVerified": true,
+    "voiceContinuation": {
+      "document": "User-requested PDF, page 11",
+      "previousReproduction": {
+        "hostBuild": 93,
+        "helperBuild": 95,
+        "stalledAfterSequence": 0
+      },
+      "oldHostNewSignedHelper": {
+        "hostBuild": 93,
+        "helperBuild": 96,
+        "audibleSequences": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "fifthPassageStartedSeconds": 18.64
+      },
+      "signedCandidate": {
+        "hostBuild": 96,
+        "helperBuild": 96,
+        "audibleSequences": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "seconds": [
+          0.67,
+          3.49,
+          9.94,
+          15.48,
+          17.93
+        ]
+      },
+      "result": "passed"
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.6 (96)",
+    "runningSessionsPreserved": [],
+    "needsRelaunchForExistingWindow": false,
+    "registeredAppPaths": [
+      "/Applications/Polymath.app"
+    ],
+    "cleanup": {
+      "obsoleteRollback93Removed": true,
+      "supersededBuild95RawRemoved": true,
+      "measuredVolumeFreeIncreaseBytes": 794345472,
+      "abandonedEmptyFixtures": 6,
+      "orphanedReceiptSidecars": 2,
+      "supersededTemporaryReleaseScripts": 19,
+      "duplicateSignedCandidatesAndInstallersRemoved": 4,
+      "remainingLiveRollbackBundles": []
+    }
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 178.0,
+    "packagingOnlySeconds": 91.763,
+    "minimumObservedFreeBytes": 15161987072
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

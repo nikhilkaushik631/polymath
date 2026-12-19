@@ -1,0 +1,63 @@
+//! A transient reading marker. It belongs to the view, never to the PDF or clipboard selection.
+
+use super::{DocView, PageXform, Rect};
+use craft::pages::ui::PageTextSource;
+
+pub(super) struct Passage {
+    pub(super) page: usize,
+    pending: Option<(usize, String)>,
+    lines: Vec<[f32; 4]>,
+}
+
+impl Passage {
+    pub(super) fn paint(&self, ui: &egui::Ui, xf: &PageXform, viewport: Rect) {
+        let painter = ui.painter().with_clip_rect(ui.clip_rect().intersect(viewport).intersect(xf.rect));
+        for &line in &self.lines {
+            painter.rect_filled(xf.view_rect(line), 2, egui::Color32::from_rgba_unmultiplied(255, 186, 40, 96));
+        }
+    }
+}
+
+impl DocView {
+    /// Set the spoken passage from the UTF-8 byte offset in the untrimmed exported page.
+    pub fn set_narration_passage(&mut self, page: usize, byte_start: usize, text: &str) {
+        self.session.narration =
+            (page < self.page_count && !text.is_empty()).then(|| Passage { page, pending: Some((byte_start, text.to_owned())), lines: Vec::new() });
+        self.resolve_narration_passage();
+    }
+
+    /// Remove the passive marker and any pending request for its text geometry.
+    pub fn clear_narration_passage(&mut self) {
+        self.session.narration = None;
+    }
+
+    pub(super) fn resolve_narration_passage(&mut self) -> bool {
+        let Some(cue) = self.session.narration.as_mut() else { return false };
+        let page = cue.page;
+        let Some(layer) = self.session.texts.get(&page) else { return false };
+        let Some((start, text)) = cue.pending.take() else { return false };
+        let Some(range) = layer.passage_glyphs(start, &text) else { return false };
+        cue.lines = layer.line_rects(range.clone());
+        // A wrapped phrase can start on screen and end below the footer.
+        let Some((&first, remaining)) = cue.lines.split_first() else { return false };
+        let last = remaining.last().copied().unwrap_or(first);
+        if let Some(xf) = self.page_xform(page) {
+            let first = xf.view_rect(first);
+            let span = first.union(xf.view_rect(last));
+            let margin = first.height().min(self.viewport.height() * 0.08);
+            let inset = self.viewport.shrink2(egui::vec2(0.0, margin));
+            if inset.contains(first.center()) && span.top() >= inset.top() && span.bottom() <= inset.bottom() {
+                return true;
+            }
+        }
+        if let Some(layer) = self.doc_texts().app(page)
+            && let Some(first) = layer.line_rects(range.start..range.start + 1).first()
+        {
+            let at = first.center();
+            if at.x.is_finite() && at.y.is_finite() {
+                self.view.go_to_point(page, at, (0.5, 0.32));
+            }
+        }
+        true
+    }
+}

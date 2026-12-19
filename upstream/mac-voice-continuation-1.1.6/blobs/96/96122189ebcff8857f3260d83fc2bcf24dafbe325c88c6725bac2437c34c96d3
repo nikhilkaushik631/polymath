@@ -1,0 +1,44 @@
+package app.polymath;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Locale;
+
+final class DocumentCopy {
+    static final long MAX_DOCUMENT = 512L * 1024 * 1024;
+
+    private DocumentCopy() {}
+
+    static long importLimit(String name) {
+        int dot = name.lastIndexOf('.');
+        if (dot < 0) return MAX_DOCUMENT;
+        // Reader opens these formats from a file-backed source (src/media_queue.rs).
+        switch (name.substring(dot + 1).toLowerCase(Locale.ROOT)) {
+            case "mp3": case "m4a": case "aac": case "wav": case "aiff": case "aif":
+            case "caf": case "flac": case "ogg": case "opus":
+            case "mp4": case "m4v": case "mov": case "webm": case "mkv": case "ogv":
+            case "avi": case "bik":
+                return Long.MAX_VALUE;
+            default:
+                return MAX_DOCUMENT;
+        }
+    }
+
+    static void checkSize(long bytes, long limit, long space) throws IOException {
+        if (bytes > limit) throw new IOException("This file exceeds the 512 MB document limit");
+        if (bytes > space) throw new IOException("There is not enough free space to import this file");
+    }
+
+    static void copy(InputStream input, OutputStream output, long limit, long space) throws IOException {
+        byte[] buffer = new byte[65536];
+        long total = 0;
+        int count;
+        while ((count = input.read(buffer)) != -1) {
+            total += count;
+            checkSize(total, limit, space);
+            output.write(buffer, 0, count);
+        }
+        output.flush();
+    }
+}

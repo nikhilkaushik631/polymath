@@ -1,0 +1,308 @@
+//! Bink 1 f/i without audio: retained packets, explicit unsupported-track errors.
+use super::*;
+use craft_media::{bink::BinkFile, source::ByteSource};
+use craft_video::frame::VideoFrame;
+
+const MAX_PACKET_BYTES: u32 = 64 * 1024 * 1024;
+
+fn display(flags: u32) -> Result<crate::VideoDisplay> {
+    let pixel_aspect = match flags >> 28 {
+        0 | 4 => 1.0, // native / both axes doubled (the same display aspect)
+        1 => 0.5,     // height doubled
+        3 => 2.0,     // width doubled
+        _ => return Err(MediaError::Unsupported("Bink interlaced or unknown display scaling".into())),
+    };
+    Ok(crate::VideoDisplay { pixel_aspect, ..Default::default() })
+}
+
+pub(super) fn open(source: &Source) -> Result<BinkFile> {
+    let mut header = [0; 44];
+    source.read_at(0, &mut header).map_err(dec_err)?;
+    if !matches!(&header[..4], b"BIKf" | b"BIKi") {
+        return Err(MediaError::Unsupported("this Bink revision; only Bink 1 f/i video is supported".into()));
+    }
+    let word = |at: usize| u32::from_le_bytes([header[at], header[at + 1], header[at + 2], header[at + 3]]);
+    if word(40) != 0 {
+        return Err(MediaError::Unsupported("Bink audio; audio-bearing Bink files cannot be played without losing sound".into()));
+    }
+    let flags = word(36);
+    if flags & ((1 << 20) | (1 << 17)) != 0 {
+        return Err(MediaError::Unsupported("Bink alpha or grayscale pictures".into()));
+    }
+    display(flags)?;
+    extra::frame_bytes(word(20), word(24))?;
+    if word(8) as usize > ogg::MAX_INDEX_ENTRIES {
+        return Err(MediaError::Corrupt("Bink frame index exceeds the playback memory budget".into()));
+    }
+    let file = craft_media::bink::open(source).map_err(dec_err)?;
+    if file.frames.len() != file.header.frames as usize {
+        return Err(MediaError::Corrupt("Bink frame index or final picture is truncated".into()));
+    }
+    if file.frames.iter().any(|frame| frame.size > MAX_PACKET_BYTES) {
+        return Err(MediaError::Corrupt("Bink video packet exceeds the playback memory budget".into()));
+    }
+    Ok(file)
+}
+
+struct Decoder {
+    inner: craft_video::bink::Decoder,
+    error: Option<MediaError>,
+}
+impl Codec for Decoder {
+    fn decode(&mut self, sample: &[u8], pts: i64) -> Result<Vec<Pic>> {
+        let decoded = self.inner.decode(sample).map_err(dec_err).and_then(|picture| {
+            let mut frame = VideoFrame::try_from(picture).map_err(dec_err)?;
+            // The format has no color tags. Use the player's existing SD/HD
+            // fallback matrix/range rather than claim an encoded color profile.
+            frame.pts = Some(pts);
+            frame::picture(frame)
+        });
+        match decoded {
+            Ok(picture) => Ok(vec![picture]),
+            Err(error) => {
+                self.error = Some(error.clone());
+                Err(error)
+            }
+        }
+    }
+    fn flush(&mut self) -> Vec<Pic> {
+        Vec::new()
+    }
+    fn reset(&mut self) {
+        self.inner.reset();
+        self.error = None;
+    }
+    fn take_error(&mut self) -> Option<MediaError> {
+        self.error.take()
+    }
+}
+
+pub(super) fn track(file: BinkFile) -> Result<(Demux, Track, Box<dyn Codec>)> {
+    let decoder = craft_video::bink::Decoder::from_params(&file.video_params()).map_err(dec_err)?;
+    let track = Track {
+        samples: file.frames.iter().enumerate().map(|(index, frame)| (index as i64, frame.key)).collect(),
+        timebase: (file.header.fps_den.into(), file.header.fps_num.into()),
+        width: file.header.width,
+        height: file.header.height,
+        codec: "Bink 1".into(),
+    };
+    Ok((Demux::Bink(Box::new(file)), track, Box::new(Decoder { inner: decoder, error: None })))
+}
+
+pub(crate) fn probe(source: &Source) -> Result<crate::MediaInfo> {
+    let file = open(source)?;
+    let header = &file.header;
+    Ok(crate::MediaInfo {
+        container: "bink",
+        duration_ms: (file.frames.len() as f64 * f64::from(header.fps_den) / f64::from(header.fps_num) * 1000.0).round() as u64,
+        audio: None,
+        video: Some(crate::VideoInfo {
+            codec: "Bink 1".into(),
+            width: header.width,
+            height: header.height,
+            display: display(header.video_flags)?,
+            fps: f64::from(header.fps_num) / f64::from(header.fps_den),
+            frames: file.frames.len() as u64,
+            decodable: true,
+        }),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+
+    // Small original fill/skip packets. The LSB-first bundles follow the target's
+    // synthetic Bink tests; no third-party media or decoder implementation is copied.
+    #[derive(Default)]
+    struct Bits(Vec<bool>);
+    impl Bits {
+        fn put(&mut self, value: u32, count: u32) {
+            self.0.extend((0..count).map(|bit| value >> bit & 1 != 0));
+        }
+        fn align(&mut self) {
+            while self.0.len() % 32 != 0 {
+                self.0.push(false);
+            }
+        }
+        fn bytes(self) -> Vec<u8> {
+            self.0.chunks(8).map(|bits| bits.iter().enumerate().fold(0, |out, (bit, value)| out | (u8::from(*value) << bit))).collect()
+        }
+    }
+    fn length_bits(count: u32) -> u32 {
+        32 - (count + 511).leading_zeros()
+    }
+    fn plane(bits: &mut Bits, blocks: u32, color: Option<u32>) {
+        for _ in 0..23 {
+            bits.put(0, 4);
+        } // raw trees
+        bits.put(blocks, length_bits(blocks));
+        bits.put(0, 1);
+        for _ in 0..blocks {
+            bits.put(if color.is_some() { 6 } else { 0 }, 4);
+        }
+        bits.put(0, length_bits(blocks / 2)); // no sub-types
+        bits.put(if color.is_some() { blocks } else { 0 }, length_bits(blocks * 64));
+        if let Some(color) = color {
+            bits.put(0, 1);
+            for _ in 0..blocks {
+                bits.put(color >> 4, 4);
+                bits.put(color & 15, 4);
+            }
+        }
+        bits.put(0, length_bits(blocks * 8)); // patterns
+        for _ in 0..4 {
+            bits.put(0, length_bits(blocks));
+        } // x, y, intra/inter DC
+        bits.put(0, length_bits(blocks * 48)); // runs
+        bits.align();
+    }
+    fn packet(revision: u8, luma: Option<u32>) -> Vec<u8> {
+        let mut bits = Bits::default();
+        if revision == b'i' {
+            bits.put(0, 32);
+        }
+        let encoded = |value| {
+            if revision == b'i' {
+                value
+            } else if value >= 128 {
+                value - 128
+            } else {
+                128 | (128 - value)
+            }
+        };
+        plane(&mut bits, 2, luma.map(encoded));
+        plane(&mut bits, 1, luma.map(|_| encoded(128)));
+        plane(&mut bits, 1, luma.map(|_| encoded(128)));
+        bits.bytes()
+    }
+    fn fixture(revision: u8, flags: u32) -> Vec<u8> {
+        let packets = [packet(revision, Some(16)), packet(revision, None), packet(revision, Some(235))];
+        let start = 44 + 4 * (packets.len() + 1);
+        let size = start + packets.iter().map(Vec::len).sum::<usize>();
+        let mut bytes = vec![b'B', b'I', b'K', revision];
+        for value in [size as u32 - 8, 3, packets.iter().map(Vec::len).max().unwrap() as u32, 3, 16, 8, 10, 1, flags, 0] {
+            bytes.extend(value.to_le_bytes());
+        }
+        let mut offset = start as u32;
+        for (index, packet) in packets.iter().enumerate() {
+            bytes.extend((offset | u32::from(index != 1)).to_le_bytes());
+            offset += packet.len() as u32;
+        }
+        bytes.extend(offset.to_le_bytes());
+        for packet in packets {
+            bytes.extend(packet);
+        }
+        bytes
+    }
+
+    #[test]
+    fn audio_free_bink_f_and_i_decode_file_bytes_delta_seek_eof_without_changes() {
+        for revision in [b'f', b'i'] {
+            let bytes = fixture(revision, 0);
+            let path = std::env::temp_dir().join(format!("deckcraft-bink-{}-{revision}.bik", std::process::id()));
+            std::fs::write(&path, &bytes).unwrap();
+            for source in [Source::bytes(Arc::new(bytes.clone())), Source::file(&path).unwrap()] {
+                let info = crate::probe_source(&source).unwrap();
+                assert_eq!(info.duration_ms, 300);
+                assert!(info.audio.is_none());
+                assert!(info.video.unwrap().decodable);
+                let mut decoder = VideoDecoder::open_source(source).unwrap();
+                let first = decoder.next_frame().unwrap().unwrap();
+                assert_eq!((first.width, first.height, first.time), (16, 8, 0.0));
+                assert!(first.rgba.chunks_exact(4).all(|pixel| pixel == [0, 0, 0, 255]));
+                let repeat = decoder.next_frame().unwrap().unwrap();
+                assert_eq!(repeat.time, 0.1);
+                assert_eq!(repeat.rgba, first.rgba);
+                let last = decoder.next_frame().unwrap().unwrap();
+                assert_eq!(last.time, 0.2);
+                assert!(last.rgba.chunks_exact(4).all(|pixel| pixel == [255, 255, 255, 255]));
+                assert!(decoder.next_frame().unwrap().is_none());
+                decoder.seek(0.1); // must decode its earlier reference picture
+                assert_eq!(decoder.next_frame().unwrap().unwrap(), repeat);
+                decoder.seek(0.2); // independently indexed key picture
+                assert_eq!(decoder.next_frame().unwrap().unwrap(), last);
+                decoder.seek(0.0);
+                assert_eq!(decoder.next_frame().unwrap().unwrap(), first);
+            }
+            assert_eq!(std::fs::read(&path).unwrap(), bytes);
+            std::fs::remove_file(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn bink_scaling_maps_display_aspect_and_refuses_interlaced_modes() {
+        for (scaling, aspect) in [(0, 2.0), (1, 1.0), (3, 4.0), (4, 2.0)] {
+            let info = crate::probe_source(&Source::bytes(Arc::new(fixture(b'i', scaling << 28)))).unwrap();
+            let video = info.video.unwrap();
+            let size = video.display.size(video.width, video.height);
+            assert_eq!(size[0] / size[1], aspect);
+        }
+        for scaling in [2, 5, 6, 15] {
+            let bytes = Arc::new(fixture(b'i', scaling << 28));
+            assert!(matches!(crate::probe(&bytes), Err(MediaError::Unsupported(_))));
+            assert!(VideoDecoder::open(bytes).is_err());
+        }
+    }
+
+    #[test]
+    fn bink_refuses_sound_revisions_flags_truncation_and_excessive_indexes_before_playback() {
+        for offset in [40, 36, 8] {
+            let mut bytes = fixture(b'i', 0);
+            let value = match offset {
+                40 => 1_u32,
+                36 => 1 << 20,
+                _ => ogg::MAX_INDEX_ENTRIES as u32 + 1,
+            };
+            bytes[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+            let source = Source::bytes(Arc::new(bytes));
+            let error = crate::probe_source(&source).unwrap_err().to_string();
+            if offset == 40 {
+                assert!(error.contains("Bink audio"));
+            }
+            assert!(VideoDecoder::open_source(source).is_err());
+        }
+        for signature in [*b"BIKb", *b"KB2g"] {
+            let mut bytes = fixture(b'i', 0);
+            bytes[..4].copy_from_slice(&signature);
+            assert!(matches!(crate::probe(&Arc::new(bytes)), Err(MediaError::Unsupported(_))));
+        }
+        let mut bytes = fixture(b'i', 0);
+        bytes.pop();
+        assert!(crate::probe(&Arc::new(bytes)).is_err());
+        let mut bytes = fixture(b'i', 0);
+        bytes[36..40].copy_from_slice(&(1_u32 << 17).to_le_bytes());
+        assert!(matches!(crate::probe(&Arc::new(bytes)), Err(MediaError::Unsupported(_))));
+    }
+
+    #[test]
+    fn bink_packet_budget_rejects_sparse_huge_frames_without_loading_them() {
+        use std::io::{Seek, SeekFrom, Write};
+        let bytes = fixture(b'i', 0);
+        let length = 513_u64 * 1024 * 1024;
+        let path = std::env::temp_dir().join(format!("deckcraft-bink-budget-{}.bik", std::process::id()));
+        let mut file = std::fs::File::create(&path).unwrap();
+        file.write_all(&bytes).unwrap();
+        file.set_len(length).unwrap();
+        file.seek(SeekFrom::Start(4)).unwrap();
+        file.write_all(&((length - 8) as u32).to_le_bytes()).unwrap();
+        drop(file);
+        let source = Source::file(&path).unwrap();
+        assert!(source.embedded().is_none());
+        // A large retained file with small indexed pictures remains playable.
+        assert_eq!(crate::probe_source(&source).unwrap().duration_ms, 300);
+        let mut decoder = VideoDecoder::open_source(source).unwrap();
+        assert_eq!(decoder.next_frame().unwrap().unwrap().rgba.len(), 16 * 8 * 4);
+        drop(decoder);
+        // Only an individual oversized indexed packet is refused.
+        let mut file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+        file.seek(SeekFrom::Start(56)).unwrap();
+        file.write_all(&(length as u32).to_le_bytes()).unwrap();
+        drop(file);
+        let source = Source::file(&path).unwrap();
+        let error = crate::probe_source(&source).unwrap_err().to_string();
+        assert!(error.contains("packet exceeds"), "{error}");
+        std::fs::remove_file(path).unwrap();
+    }
+}

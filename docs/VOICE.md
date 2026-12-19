@@ -36,7 +36,7 @@ To review a take or enter its transcript yourself, choose **Record with micropho
 
 ## Read a PDF aloud
 
-On Mac, start Raphael with the headphones on the open PDF or EPUB. **Pause** holds the playback position and reading highlight. **Resume** continues from that position. Drag the grip on the floating panel to move it. While reading, Raphael prepares the next passage in the background.
+On Mac, start Raphael with the headphones on the open PDF or EPUB. **Pause** holds the playback position and reading highlight. **Resume** continues from that position. Drag the grip on the floating panel to move it. While reading, Raphael prepares the next passage in the background. If a Reader window stays open across a Mac update, starting read aloud again uses the updated helper and continues beyond the first sentence.
 
 Open a PDF in Reader and turn to a page with readable text. Click the headphones beside **Fullscreen**, labeled **Read aloud from this page**. Reader speaks the current page in short passages and continues through later pages. During Raphael playback, an amber highlight follows the spoken phrase. Reader scrolls to the next phrase when it falls outside the viewport, including across page boundaries. The highlight is independent of your text selection. Click **Stop reading aloud** to stop playback and clear the highlight. In recognized Dune titles, Raphael uses speech-only pronunciation hints for Chani and Fremen. In an EPUB the headphones start at the first visible paragraph and read to the end of the open chapter.
 
