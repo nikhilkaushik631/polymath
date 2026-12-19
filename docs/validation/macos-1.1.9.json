@@ -1,0 +1,103 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.9",
+  "build": 99,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-19",
+  "source": {
+    "path": "upstream/mac-voice-text-1.1.9/manifest.json",
+    "sha256": "6b03df70ace3c7eae27efc24828a9843e79971c36e5850c2bc522e99684662ed"
+  },
+  "installedExecutableSha256": "c65e183dd9b2488d332f3e0a8bc4210a72ec037b514e7c4c0911d3d800196286",
+  "installerSha256": "dd3048f2de0279eaa71af43c45c5fdd1f137bf54ab80234f31c406a41f5900ff",
+  "installerBytes": 911290839,
+  "bundleInventorySha256": "9f2c8931fe538cf5984ca9b146c61a96ae01956ea303efd4e3f824d1e92bfd95",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on Raphael speech preparation and playback of the reported input.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2751,
+    "strictDeepCodeSignatureVerified": true,
+    "speechPreparation": {
+      "functionalRegressions": 5,
+      "acoustic": {
+        "trialsPerForm": 12,
+        "page14GenerationMaximumSeconds": [
+          3.36,
+          0.72
+        ],
+        "page22GenerationMaximumSeconds": [
+          3.68,
+          1.36
+        ],
+        "pairedInterjectionGenerationMaximumSeconds": [
+          5.36,
+          1.52
+        ],
+        "page22RecognitionSamplesPreservingFollowingTitle": 3,
+        "beforeTimeStretchSampleRateHz": 24000,
+        "noiseLikeLongestMilliseconds": {
+          "single": [
+            600,
+            200
+          ],
+          "paired": [
+            600,
+            160
+          ]
+        },
+        "noiseLikeProxy": {
+          "windowMs": 40,
+          "minimumRMS": 0.01,
+          "maximumNormalizedAutocorrelation": 0.35,
+          "lagRangeSamples": [
+            55,
+            319
+          ],
+          "minimumFractionPowerAtOrAbove2200Hz": 0.25,
+          "interpretation": "May include natural aspirates. Not a listening test."
+        }
+      },
+      "signedReader": {
+        "trigger": "Read aloud from the viewing page",
+        "initialSpeechAndThreeSuccessiveRequestsMatched": true,
+        "rawNonzeroPCMBytes": [
+          44160,
+          67200,
+          78720,
+          74880
+        ],
+        "rawSeconds": [
+          0.92,
+          1.4,
+          1.64,
+          1.56
+        ],
+        "pairedRawSecondsControl98": 5.56,
+        "ordinaryRawSecondsBothBuilds": 1.56,
+        "distinctHighlightedLines": 3,
+        "prefetchObserved": true,
+        "cleanExit": true,
+        "scope": "PCM durations measured from actual model before muting the isolated test output. No subjective sound judgment."
+      }
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.9 (99)",
+    "runningSessionsPreserved": [
+      "1.1.8 (98)"
+    ],
+    "needsRelaunchForExistingWindow": true,
+    "activeNarrationPreserved": true,
+    "supersededRawVolumeFreeIncreaseBytes": 397463552
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 191.0,
+    "packagingOnlySeconds": 98.119,
+    "minimumObservedFreeBytes": 12163809280
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

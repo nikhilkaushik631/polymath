@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "status": "removed-and-protected-inputs-verified",
+  "scope": "Completed disposable build environment only; runtime/source/models/notices/base Python preserved. Future runtime rebuild requires pinned dependencies; no offline wheelhouse claim.",
+  "sourceReceipt": {
+    "root": "migration host checkout",
+    "path": "artifacts/full-upstream/_review/voicebox-build-venv-retirement.json",
+    "sha256": "5f4c0db8ebd97b4f44207f5beeb32d7fd87dfbebfcf8bf14bd5bb888c42d6661"
+  },
+  "retiredPath": {
+    "root": "staged sibling source workspace",
+    "path": "voicebox/backend/venv"
+  },
+  "regularFilesRemoved": 66639,
+  "symlinksUnlinkedWithoutFollowing": [
+    "bin/python3",
+    "bin/python",
+    "bin/python3.12"
+  ],
+  "allocatedFileBytesRemoved": 2435342336,
+  "freeBytesBeforeAtReceipt": 15470084096,
+  "freeBytesAfterAtReceipt": 17939394560,
+  "seconds": 4.31,
+  "protectedHashesVerifiedInRetirement": {
+    "voicebox/backend/dist/voicebox-server": "0973eb032fa641232b21935992eec5985a3311c9d5ce686ac31eb8e68c711035",
+    "_review/voicebox/dependencies/requirements.candidate.freeze.txt": "d3b0d38a936f422c7fa44060dcba8b59979c3d804a6f2748999d7c09882274ce",
+    "polymath/artifacts/voicebox-071-licenses/collection-checksums.json": "2adadfa7cc8fc46f8657a5bbc7fe3687a6ff2380c9e10ccd6e6421c644c5248f"
+  },
+  "shippingFreeze": {
+    "root": "staged/reconstructed host source",
+    "path": "packaging/voicebox-locks/052924ef494a5d22ac94c4a8c8b8a317c84ec7c6/requirements.freeze.txt",
+    "sha256": "d3b0d38a936f422c7fa44060dcba8b59979c3d804a6f2748999d7c09882274ce",
+    "stagedHashVerified": true,
+    "requirements": 232,
+    "liveDeliveryPackaging": "Target lock is not yet copied into the legacy delivery host; active-source dispatch will use the accepted staged/reconstructed source."
+  },
+  "preserved": [
+    "frozen onefile Voicebox runtime",
+    "846-file attested source tree and packaging recipe",
+    "232-distribution dependency freeze, review and source pins",
+    "421-file exported license collection and build/runtime receipts",
+    "base Python interpreter",
+    "installed app, user voices and model caches"
+  ],
+  "runtimeDependency": "The packaged onefile runtime and bundle.sh consume the retained executable and exported notices, not backend/venv. This does not replace final bundle acceptance.",
+  "rebuildLimit": "A future runtime rebuild must recreate the Python 3.12 environment from pinned dependencies and may require package/source access; no complete offline wheelhouse or byte-identical rebuilt executable is claimed.",
+  "measurementLimit": "Allocated retirement bytes are separate from compression savings. Free space is historical and also changes with swap and other processes; it is not current availability or a release allowance."
+}

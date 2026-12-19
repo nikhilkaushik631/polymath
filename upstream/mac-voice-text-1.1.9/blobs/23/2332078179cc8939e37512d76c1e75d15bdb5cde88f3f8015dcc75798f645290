@@ -1,0 +1,1300 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "status": "passed-selected-engine-groups",
+  "sourceSummary": {
+    "path": "_review/engine-regression-acceptance.json",
+    "sha256": "b3496b46a8b06dc83bac14f9c806e4550c3a4c535c85b36a41c8ba673955dc6c",
+    "scope": "Original 61-group checkpoint only; current catalogue additionally verifies Reader/Slides follow-ups, four synthetic-pointer cases and font reactivation, retaining the superseded Slides run separately."
+  },
+  "groups": 67,
+  "executions": 196,
+  "distinctTests": 194,
+  "byRepository": {
+    "writer": {
+      "groups": 11,
+      "executions": 19,
+      "distinctTests": 19
+    },
+    "reader": {
+      "groups": 10,
+      "executions": 16,
+      "distinctTests": 16
+    },
+    "sheets": {
+      "groups": 12,
+      "executions": 61,
+      "distinctTests": 59
+    },
+    "slides": {
+      "groups": 18,
+      "executions": 47,
+      "distinctTests": 47
+    },
+    "lightcraft": {
+      "groups": 10,
+      "executions": 18,
+      "distinctTests": 18
+    },
+    "framework": {
+      "groups": 6,
+      "executions": 35,
+      "distinctTests": 35
+    }
+  },
+  "deduplication": "Identity is source crate + lib/integration target + exact logged test name. Names are parsed from actual test lines, including alignment whitespace; each count matches its passing Cargo summary. Only the two listed Sheets tests repeat.",
+  "duplicates": [
+    {
+      "crate": "sheets/crates/engine",
+      "target": "lib",
+      "test": "cmd::data::tests::spill_validation_lists_update_and_survive_xlsx_reopen",
+      "cases": [
+        "sheets-spill-list",
+        "sheets-data-compatibility"
+      ]
+    },
+    {
+      "crate": "sheets/crates/engine",
+      "target": "lib",
+      "test": "cmd::data::tests::validation_list_search_reads_a_huge_source_within_its_budget",
+      "cases": [
+        "sheets-data-compatibility",
+        "sheets-validation-large-source"
+      ]
+    }
+  ],
+  "scope": "Selected engine/framework regressions, including upstream headless UI tests; the separate hostCheckpoint records the complete host library test pass. No full-engine audit or signed-release acceptance.",
+  "hostCheckpoint": {
+    "status": "passed-full-host-lib-suite",
+    "passed": 815,
+    "failed": 0,
+    "ignored": 38,
+    "total": 853,
+    "filteredOut": 0,
+    "testSeconds": 620.0,
+    "totalSeconds": 701.04,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--lib",
+      "--",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    "log": "_review/test-host-all-12.log",
+    "logSha256": "3bfe65caa194aa1e8a9afde1c90bf672ae5bfe129f26193d8d66b050dc0c99c6",
+    "receipt": "_review/test-host-all-12.receipt.json",
+    "receiptSha256": "fcc707b61d52bf2da01970bd65ee53e9d18a25a2b05ef4a406507805c28414e8",
+    "binary": "reader/target/debug/deps/polymath_app-b796468797243c79",
+    "binarySha256": "755dc8d644b09af9d343453dd0cf0383de1279d51de96cd487b5193f2eb7aa58",
+    "binaryBytes": 1238259664,
+    "explicitTestWorkers": {
+      "POLYMATH_TEST_ICON_WORKER": "reader/target/debug/icon-host",
+      "POLYMATH_TEST_ICON_TEXT": "reader/target/debug/PolymathIconText",
+      "POLYMATH_TEST_SVG_WORKER": "reader/target/debug/polymath-svg-host"
+    },
+    "environment": {
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_INCREMENTAL": "0",
+      "RUST_MIN_STACK": "16777216",
+      "RUST_TEST_THREADS": "1"
+    },
+    "minimumObservedFreeBytes": 11986665472,
+    "scope": "Complete current host --lib test suite, serial and offline, with 38 ignored tests. This is not exhaustive feature coverage, native interaction, a security audit, optimized release or installed-app acceptance.",
+    "durableReceipt": "docs/testing/full-upstream-host-acceptance.json",
+    "durableReceiptSha256": "c039f32b7d2bfd70eb8db423e7a93c85710fd4ce427e2eb6e11396661976ce64"
+  },
+  "pending": [
+    "Native coverage beyond the separately recorded scoped candidate receipts, including second-display presenter where applicable",
+    "Required optimized release, signing, DMG and final source-delivery acceptance"
+  ],
+  "gpxScope": "Five unchanged engine tests passed through the explicitly restricted no-default-features GPX-only shadow; SAM remains unselected and is not certified.",
+  "cases": [
+    {
+      "case": "writer-delete-all-comments",
+      "crate": "writer/crates/engine",
+      "target": "lib",
+      "passed": 3,
+      "exitCode": 0,
+      "caseReceiptSha256": "3d8f0463df05025b0a1a5309a2929f05ef42d9373b6c8df9bb982b50b4d0d7e5",
+      "log": "artifacts/upstream-december-tests/writer-delete-all-comments.log",
+      "logSha256": "da668135dfca87143283edd3b7ae4ee077d3d4b23e4e3f45838e166bb34379aa",
+      "tests": [
+        "cmd::review::tests::delete_all_comments_in_document_deletes_every_comment",
+        "cmd::review::tests::delete_all_resolved_comments_keeps_the_open_ones",
+        "cmd::review::tests::delete_all_resolved_comments_without_resolved_ones_keeps_all"
+      ]
+    },
+    {
+      "case": "writer-delete-comments-selection",
+      "crate": "writer/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "a709b30a01585338773e4f87f9cebf3bea47016609ae4292a3232e312711481b",
+      "log": "artifacts/upstream-december-tests/writer-delete-comments-selection.log",
+      "logSha256": "9d0d8bfc5a0deb879210dbd538a349f5486510c209e939b536d6215a679871f2",
+      "tests": [
+        "cmd::review::tests::bulk_comment_deletion_preserves_selection_identity_and_redo"
+      ]
+    },
+    {
+      "case": "writer-delete-comments-cycles",
+      "crate": "writer/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "fe6af8bfc2a79978af8bf45378e6d8cc66502366fddedf0eef9cae1f510cfbac",
+      "log": "artifacts/upstream-december-tests/writer-delete-comments-cycles.log",
+      "logSha256": "3602744d32a162a77e389efb8a0b83bd1665c9d916d38e67600de43087703052",
+      "tests": [
+        "cmd::review::tests::delete_resolved_rejects_invalid_ids_and_handles_parent_cycles"
+      ]
+    },
+    {
+      "case": "writer-delete-comments-menu",
+      "crate": "writer/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "62b58729b9b3b501fa2efeefe64b24c2d15ba19c82df0dd22c93ce19ff812d55",
+      "log": "artifacts/upstream-december-tests/writer-delete-comments-menu.log",
+      "logSha256": "a7c1cf70e0b1a0e8ab000649885aa3c03678d4012ad104bfa31bb36937766048",
+      "tests": [
+        "tests::ribbon_tests::review_delete_menu_removes_resolved_or_all_comments_and_undoes"
+      ]
+    },
+    {
+      "case": "reader-delete-confirmation",
+      "crate": "reader/crates/ui-egui",
+      "target": "test:it",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "bb549b851ab357dc419bd190e154bb4eb5c22a05a7d43192e643c93989de48ef",
+      "log": "artifacts/upstream-december-tests/reader-delete-confirmation.log",
+      "logSha256": "7e0255ab30fbc81f988ff80c2d9e29b019e6397038872f9d05a3ed94a193690a",
+      "tests": [
+        "editing::a_document_changed_behind_the_open_pages_delete_ask_deletes_nothing",
+        "editing::an_edit_before_the_pages_delete_ask_is_processed_drops_the_ask",
+        "editing::cancel_in_the_pages_delete_ask_deletes_nothing",
+        "editing::dismissing_the_pages_delete_ask_deletes_nothing"
+      ]
+    },
+    {
+      "case": "reader-delete-confirmation-identity",
+      "crate": "reader/crates/ui-egui",
+      "target": "test:it",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "a05f7739b63729c0c7d536e2a30575a035f9cfcd251cbf6545cda7fef055d0a4",
+      "log": "artifacts/upstream-december-tests/reader-delete-confirmation-identity.log",
+      "logSha256": "3f7faca0c909577fdfd22912dbfab5a402b43b55adcd64c4b3b8e15a8561ebf7",
+      "tests": [
+        "editing::page_delete_ask_invalid_targets_and_rejected_edit_keep_view",
+        "editing::page_delete_ask_keeps_captured_selection_and_undo",
+        "editing::page_delete_ask_keyboard_cancel_and_return_are_safe",
+        "editing::page_delete_ask_rejects_another_active_document"
+      ]
+    },
+    {
+      "case": "reader-delete-confirmation-theme",
+      "crate": "reader/crates/ui-egui",
+      "target": "test:it",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "d11d5c4a24ae53cde780cff831faf7bc252b01ba7320d5580bbf3cc0c0098961",
+      "log": "artifacts/upstream-december-tests/reader-delete-confirmation-theme.log",
+      "logSha256": "02eb913c40be051673fd6dffac17ef6b5d266cd239003517e9443f053f21fe3e",
+      "tests": [
+        "editing::page_delete_confirmation_theme_capture"
+      ]
+    },
+    {
+      "case": "writer-depth-bound",
+      "crate": "writer/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "4d15037cb9bb30d4a0bd2333cb938c76ecb183b42740bcc9dedfb0f4e5e86f6f",
+      "log": "artifacts/upstream-december-tests/writer-depth-bound.log",
+      "logSha256": "04fa7e302c583226534a44f44260b8dc25bdf5eedf8146b1593d57090b8441ef",
+      "tests": [
+        "tests::native_json_nesting_stays_bounded"
+      ]
+    },
+    {
+      "case": "writer-deep-reopen",
+      "crate": "writer/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "d4174d0f0b643555dc862a89ba5255982870ee0810175e3ffa25957a022de105",
+      "log": "artifacts/upstream-december-tests/writer-deep-reopen.log",
+      "logSha256": "cd8d7cd105f0b59fa441bbc317ce0f3846272b4edf37ba117fa43f77b2d92592",
+      "tests": [
+        "tests::deep_tables_opened_from_a_word_file_reopen_from_a_json_save"
+      ]
+    },
+    {
+      "case": "writer-date-period",
+      "crate": "writer/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "eb00b11cb60572ab6238c2b8514d925a60de762f7a42a8162d9d073899fd1fe7",
+      "log": "artifacts/upstream-december-tests/writer-date-period.log",
+      "logSha256": "8206d6a57af636c9f18f971cf90ec95d41061c3f82e0ca7a34d61975fd7c9761",
+      "tests": [
+        "cmd::insert::items::date_time_locale_tests::word_date_picture_accepts_short_day_period_tokens_without_changing_literals"
+      ]
+    },
+    {
+      "case": "reader-thumbnails",
+      "crate": "reader/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "ba93af9cfdef6d0ba449dd1ee162fe18e0ef213ec8c4d4f8f14416f8b93f20fc",
+      "log": "artifacts/upstream-december-tests/reader-thumbnails.log",
+      "logSha256": "5fc9735bb5bd30693eb715a5d0572b41b7703f3eb59254a14b676604cc7abc54",
+      "tests": [
+        "canvas::pictures::tests::organize_thumbnails_change_revision_on_rotation_and_document_switch"
+      ]
+    },
+    {
+      "case": "reader-close-dialogs",
+      "crate": "reader/crates/ui-egui",
+      "target": "test:it",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "cf9a2fc9725dcd3663fb7cd2945b267f6e1a08a7b7a3a9abf707c4932a0a4703",
+      "log": "artifacts/upstream-december-tests/reader-close-dialogs.log",
+      "logSha256": "7e2fae31d41722caf3186c4c61485ad155cd0bb42ef6823cde02d890378134c3",
+      "tests": [
+        "control::closing_dialogs_dismisses_shortcuts_and_preserves_the_document"
+      ]
+    },
+    {
+      "case": "sheets-spill-list",
+      "crate": "sheets/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "0e36a897ff7e68cc65c5f17c97a86ce294f0789a22f99a6abed1f2444c80bf83",
+      "log": "artifacts/upstream-december-tests/sheets-spill-list.log",
+      "logSha256": "f4afb399293c11b4e309696537d2a896fef2d260e7bee10fc1d5dfb26ea00a7e",
+      "tests": [
+        "cmd::data::tests::spill_validation_lists_update_and_survive_xlsx_reopen"
+      ]
+    },
+    {
+      "case": "sheets-validation-dialog",
+      "crate": "sheets/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "35dc791c2cbd663d14aba0765fd971d7b31df8d9e5ddcc26d9ef0f27083bb086",
+      "log": "artifacts/upstream-december-tests/sheets-validation-dialog.log",
+      "logSha256": "6ce970b989491e92feae81cf0b4262c0654f137217ca34599d194597ff4347f1",
+      "tests": [
+        "dialogs::tests::data_validation_reopens_a_spill_source_with_its_formula_marker"
+      ]
+    },
+    {
+      "case": "sheets-page-orientation",
+      "crate": "sheets/crates/ui-egui",
+      "target": "test:it",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "07458e151014c4572d8e72b67a47e438dd0fdba77e7408e6f958d761233b30ef",
+      "log": "artifacts/upstream-december-tests/sheets-page-orientation.log",
+      "logSha256": "fc71177df3a2181fb108c0dce94317861ec43ad32798f5bf080daf13d9c02638",
+      "tests": [
+        "page_setup_orientation::page_setup_orientation_keeps_saved_value_on_unchanged_ok_and_cancel",
+        "page_setup_orientation::page_setup_orientation_rejects_control_confirmation_after_workbook_change",
+        "page_setup_orientation::page_setup_orientation_rejects_ok_after_sheet_change",
+        "page_setup_orientation::page_setup_orientation_updates_backstage_preview_pdf_and_xlsx"
+      ]
+    },
+    {
+      "case": "sheets-page-margins",
+      "crate": "sheets/crates/ui-egui",
+      "target": "test:it",
+      "passed": 2,
+      "exitCode": 0,
+      "caseReceiptSha256": "12f558a6a3e9e03530ffbce6e1e2af7f6bc39e40c69c86c25f82c77171929f68",
+      "log": "artifacts/upstream-december-tests/sheets-page-margins.log",
+      "logSha256": "0b096747fa75c468f972fb939528794175751274f71cec237cfec318a6b189a5",
+      "tests": [
+        "page_setup_margins::page_setup_ok_without_edits_keeps_custom_margins",
+        "page_setup_margins::page_setup_one_edited_field_keeps_the_other_margins"
+      ]
+    },
+    {
+      "case": "sheets-header-paste",
+      "crate": "sheets/crates/ui-egui",
+      "target": "test:it",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "4a413e52fe5fdaac9a52133f71a3b73ccec92df9a406a944cf19c048114cb39e",
+      "log": "artifacts/upstream-december-tests/sheets-header-paste.log",
+      "logSha256": "258b55dc3018fceee6157286ddb0dcc4b94a38277e32557164f75034d6a5c06e",
+      "tests": [
+        "insert_copied_cells::header_menus_paste_values_across_the_selected_row_or_column"
+      ]
+    },
+    {
+      "case": "slides-group-drag",
+      "crate": "slides/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "b178e922da3a3d85909ff8a1f5ac6c37e7ad190993bf710e7dcc01347f9d3b8d",
+      "log": "artifacts/upstream-december-tests/slides-group-drag.log",
+      "logSha256": "348054f4b90129dca7cc96fc975ce40844dd0675c08d9df4e3f843d4aca56310",
+      "tests": [
+        "tests::shift_before_pointer_down_moves_both_selected_pictures"
+      ]
+    },
+    {
+      "case": "slides-shift-click",
+      "crate": "slides/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "f1b6d443e49f13050d85664af11f84bf371a7f55494cbdd496267e952c58ec1e",
+      "log": "artifacts/upstream-december-tests/slides-shift-click.log",
+      "logSha256": "2e0a09c1f2fafec258234fc20817c3ab7dd24aa413eae4bb92f7b800a7b628d3",
+      "tests": [
+        "tests::shift_click_deselects_on_release_and_cancel_keeps_the_selection"
+      ]
+    },
+    {
+      "case": "slides-find-paint",
+      "crate": "slides/crates/ui-egui",
+      "target": "lib",
+      "passed": 2,
+      "exitCode": 0,
+      "caseReceiptSha256": "bfd2eee854c9c27278c402e20297e765f5a8d59a9dc57efbe8ee8055d40259f3",
+      "log": "artifacts/upstream-december-tests/slides-find-paint.log",
+      "logSha256": "85a09c8577a8e4af988a4b8f7886ee222f2bd48e29a57b15f7dd52147659e9b0",
+      "tests": [
+        "canvas::find::tests::find_moves_the_canvas_highlight_and_close_removes_it",
+        "canvas::find::tests::find_uses_wrapped_geometry_and_abstains_for_displayed_fields"
+      ]
+    },
+    {
+      "case": "slides-find-invalidation",
+      "crate": "slides/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "2999571e6e568d3a974f23fef92b32ad757f34a358de0c2c117c4964937da4d5",
+      "log": "artifacts/upstream-december-tests/slides-find-invalidation.log",
+      "logSha256": "cd59b014603688b7847e4e2a39f714b38ccc3743e6d06195a0af8f11a4d180d6",
+      "tests": [
+        "dialogs::find::tests::find_highlight_rejects_stale_queries_documents_and_edits"
+      ]
+    },
+    {
+      "case": "slides-transition-cut",
+      "crate": "slides/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "6205ffb7584eed98e57be5e60e235e0e5156def0096dd609a868e37cefee2e1d",
+      "log": "artifacts/upstream-december-tests/slides-transition-cut.log",
+      "logSha256": "fb9542c8bf168b1db5b0e1401465f601729122e232e0cd4c6b413de5fdd64a4d",
+      "tests": [
+        "show::tests::a_click_during_a_transition_only_finishes_it"
+      ]
+    },
+    {
+      "case": "slides-transition-entrance",
+      "crate": "slides/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "c1e1bb0db20350c91b7e43ed85d08a3669385450f345beeb4ac408b52dfeb721",
+      "log": "artifacts/upstream-december-tests/slides-transition-entrance.log",
+      "logSha256": "faf31cea9946dd084bccabf5098669f7a7ad10265485e0927b395acf68e778bd",
+      "tests": [
+        "show::tests::cutting_a_transition_starts_the_deferred_entrance_and_media_clock"
+      ]
+    },
+    {
+      "case": "images-toast-layer",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "e499c6eccf40a8d8095623501fe05a35e243bfa16bbfcdcc23a1e3d9e277a08d",
+      "log": "artifacts/upstream-december-tests/images-toast-layer.log",
+      "logSha256": "0ae781219c86af17c93e046f457fcf5f15ba97077cb1839df832313868f3f5fc",
+      "tests": [
+        "panels::toast_layer_tests::a_toast_is_drawn_below_an_open_dialog_and_above_its_backdrop"
+      ]
+    },
+    {
+      "case": "audio-metadata-continuity",
+      "crate": "framework/craft-libs/crates/audio",
+      "target": "lib",
+      "passed": 6,
+      "exitCode": 0,
+      "caseReceiptSha256": "cb5d34ac4db9a74f3d56ea908d89035bacf8106d6cb3bf4300c3e85f103ce127",
+      "log": "artifacts/upstream-december-tests/audio-metadata-continuity.log",
+      "logSha256": "eac0b23908e5faf1ab4253aa0f52570da5e472f611246703f4d9cc1d45c9dd01",
+      "tests": [
+        "aac::decoder::tests::nora_pce_associated_data_preserves_pcm",
+        "aac::decoder::tests::nora_pce_comment_preserves_pcm",
+        "aac::decoder::tests::nora_pce_encoded_signal_metadata_preserves_pcm",
+        "aac::decoder::tests::nora_pce_first_accepted_change_wins",
+        "aac::decoder::tests::nora_pce_metadata_control_paths",
+        "aac::decoder::tests::nora_pce_same_flattened_layout_structural_change_resets_history"
+      ]
+    },
+    {
+      "case": "audio-unsupported-frame",
+      "crate": "framework/craft-libs/crates/audio",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "77a8ac084e776443e7c633e8535b6e38acb808aaccd061ea3a40b7725e7cf429",
+      "log": "artifacts/upstream-december-tests/audio-unsupported-frame.log",
+      "logSha256": "908ac80f80e705d20fc0cb5b79e3d5338517f715b29be9be7de4823cfaaecd48",
+      "tests": [
+        "aac::decoder::tests::parsed_config_rejects_960_sample_frames_before_decoding"
+      ]
+    },
+    {
+      "case": "pdf-stream-clipping",
+      "crate": "framework/craft-libs/crates/pdf",
+      "target": "lib",
+      "passed": 24,
+      "exitCode": 0,
+      "caseReceiptSha256": "861a5ee3aa8cda958782b8133055a8e1ca44d4acffef8e1aeba6da6b9c5ff83c",
+      "log": "artifacts/upstream-december-tests/pdf-stream-clipping.log",
+      "logSha256": "4eaddc13624037fb7a74a909d2a4ba5f3dc3df1c074833a5f438fc5d51ada9d9",
+      "tests": [
+        "integration::interpretation::device::a_form_hidden_by_disjoint_clips_does_not_walk_its_artwork",
+        "integration::interpretation::device::consumed_text_clip_is_not_restored_at_q",
+        "integration::interpretation::device::outline_less_glyphs_leave_the_clip_unchanged",
+        "integration::interpretation::device::pending_text_clip_survives_q_and_uses_each_glyph_transform",
+        "integration::interpretation::device::unembedded_arial_cid_letters_draw_their_mapped_carons",
+        "integration::interpretation::device::unembedded_italic_arial_cid_slants_composed_caron_without_descriptor_flag",
+        "integration::interpretation::device::unfinished_page_text_clip_stays_out_of_annotation_appearance",
+        "integration::interpretation::image_limits::a_color_key_mask_of_an_emptied_gray_image_reads_its_padding",
+        "integration::interpretation::image_limits::a_color_key_mask_reads_device_rgb_samples",
+        "integration::interpretation::image_limits::device_rgb_samples_arrive_as_written",
+        "integration::interpretation::image_limits::the_image_byte_limit_comes_from_the_document",
+        "integration::interpretation::image_limits::the_pixel_limit_comes_from_the_document",
+        "integration::interpretation::inline_images::an_image_xobject_drawn_twice_keeps_one_key",
+        "integration::interpretation::inline_images::inline_images_with_equal_dictionaries_are_told_apart_by_their_samples",
+        "integration::interpretation::rectangles::a_closed_path_through_the_corners_out_of_order_is_not_a_rectangle",
+        "integration::interpretation::rendered::nested_form_cannot_consume_the_parent_text_clip",
+        "integration::interpretation::rendered::outline_less_text_leaves_paint_visible_and_a_real_outline_clips_it",
+        "integration::interpretation::rendered::unfinished_form_text_clip_does_not_mask_the_parent_fill",
+        "integration::interpretation::vertical_forms::a_face_without_a_vertical_glyph_draws_the_ordinary_one",
+        "integration::interpretation::vertical_forms::a_script_without_a_vertical_feature_leaves_it_to_the_next",
+        "integration::interpretation::vertical_forms::a_vert_feature_the_language_system_requires_applies",
+        "integration::interpretation::vertical_forms::a_vertical_cid_draws_the_substitutes_vertical_glyph",
+        "integration::interpretation::vertical_forms::a_vertical_cid_only_the_ucs2_cmaps_name_draws_the_vertical_glyph",
+        "integration::interpretation::vertical_forms::the_ucs2_cmaps_alone_tell_the_vertical_forms"
+      ]
+    },
+    {
+      "case": "writer-paste-event",
+      "crate": "writer/crates/ui-egui",
+      "target": "lib",
+      "passed": 7,
+      "exitCode": 0,
+      "caseReceiptSha256": "3a325997d611d30bbcab4e4a15825f5c5e24288444e4c10a6e26565627d8443e",
+      "log": "artifacts/upstream-december-tests/writer-paste-event.log",
+      "logSha256": "2662eb77d46126dac752d36421bebe1efb49a34981c24776000a1f6d1ae07fc6",
+      "tests": [
+        "keys::tests::a_matching_paste_event_preserves_the_clipboards_rich_formatting",
+        "keys::tests::the_ignored_paste_event_never_reaches_an_open_equation",
+        "keys::tests::the_paste_event_text_guards_against_a_stale_clipboard",
+        "system_clipboard::tests::empty_paste_event_does_not_suppress_an_image_only_clipboard",
+        "system_clipboard::tests::matching_paste_event_keeps_rich_formats_and_normalizes_line_endings",
+        "system_clipboard::tests::paste_event_ignores_stale_rich_formats_after_clipboard_restore",
+        "system_clipboard::tests::paste_event_without_a_clipboard_keeps_text_and_removes_internal_provenance"
+      ]
+    },
+    {
+      "case": "canvas-paste-owner",
+      "crate": "framework/craft-libs/crates/ui-canvas",
+      "target": "test:it",
+      "passed": 2,
+      "exitCode": 0,
+      "caseReceiptSha256": "83f362abfd9f8e1700a9b2a882fd754b886f0930ea10f41b78be677866285e32",
+      "log": "artifacts/upstream-december-tests/canvas-paste-owner.log",
+      "logSha256": "5e15d203a684469743579a7a26fc526d7a150cb672f2e0dbdae887228b67a081",
+      "tests": [
+        "canvas::editor::a_paste_events_text_reaches_the_body_with_the_editors_paste",
+        "canvas::editor::a_paste_events_text_is_only_exposed_to_the_focused_canvas"
+      ]
+    },
+    {
+      "case": "shortcut-f6-capture",
+      "crate": "framework/craft-libs/crates/ui-contract",
+      "target": "test:it",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "283dd41b171120b550f8cbde554a84dbea2e44caf7eb77a772424434c2cb0bbe",
+      "log": "artifacts/upstream-december-tests/shortcut-f6-capture.log",
+      "logSha256": "580849f0814b8af5fb31b99bc7df4afcd3f00319e9708f28be316af3e01d6eeb",
+      "tests": [
+        "testing::host_key_trials::a_focused_recorder_records_f6_instead_of_moving_panes"
+      ]
+    },
+    {
+      "case": "writer-accessibility-mixed-direction",
+      "crate": "writer/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "79e834c76db71bc2033411408eb941cf4b2ecd6b5b7b5fc13f7ca590285625c7",
+      "log": "artifacts/upstream-december-tests/writer-accessibility-mixed-direction.log",
+      "logSha256": "109faf8a923b7c94d02d6688d3abc90b6fe6b2d91d776da1d66c76cbc77b96cf",
+      "tests": [
+        "a11y::tests::mixed_direction_access_runs_preserve_logical_text_and_character_geometry"
+      ]
+    },
+    {
+      "case": "writer-accessibility-rotation",
+      "crate": "writer/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "d06bb3fcfd44b6368b73f97eb74a4417b47ceb73a5f834fc0b637983f53be659",
+      "log": "artifacts/upstream-december-tests/writer-accessibility-rotation.log",
+      "logSha256": "6dd888f4d653dc6d1e5e9d72ec6c3155e9a2ea5cb586af01d74f8488539a2d40",
+      "tests": [
+        "a11y::tests::rotated_access_runs_follow_the_cells_reading_direction"
+      ]
+    },
+    {
+      "case": "writer-embedded-updates",
+      "crate": "writer/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "c81d21edb9c6ecf7e8cef6ce9e76398d6b256601a54c0dd583354d55c7d205e5",
+      "log": "artifacts/upstream-december-tests/writer-embedded-updates.log",
+      "logSha256": "eac9b65900fb7fd5d167c39affb19bb2efeee55391523e8b691f7559d5eef661",
+      "tests": [
+        "updates_ui::embedded_tests::host_file_tabs_never_start_standalone_updates"
+      ]
+    },
+    {
+      "case": "reader-caret-affinity",
+      "crate": "reader/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "3b741841adcc52dfb66a4ea53fd38b533fb50489ba48196a33c115760f2b27a2",
+      "log": "artifacts/upstream-december-tests/reader-caret-affinity.log",
+      "logSha256": "b0de24ae9b35e975b7fc60ae095388bb951cb9d33d3865749b5daa66040a5bcc",
+      "tests": [
+        "tools::edit_text_ui::tests::caret_affinity_keeps_soft_wrap_edges_distinct_from_newlines"
+      ]
+    },
+    {
+      "case": "reader-embedded-updates",
+      "crate": "reader/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "07d0cdf68181a71682239ff62a107ed76482dd6479ba35d36b0c7ed96ec1c403",
+      "log": "artifacts/upstream-december-tests/reader-embedded-updates.log",
+      "logSha256": "87d269aab02f1d5d1a7f575fb8cb4e8ffbcb9f1973160173a44e0c01156c63e1",
+      "tests": [
+        "platform::updates::embedded_tests::hosted_reader_refuses_standalone_updates_without_starting_a_request"
+      ]
+    },
+    {
+      "case": "reader-agent-switch",
+      "crate": "reader/crates/ui-egui",
+      "target": "test:it",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "05d5b20489057175ee674fc16c988720d4b933e06b6d44f7eebf5f535d40e6bd",
+      "log": "artifacts/upstream-december-tests/reader-agent-switch.log",
+      "logSha256": "ce2316861d91066e020676f0341a528902d943c4d61449a05278b030dfc8f33a",
+      "tests": [
+        "agents::the_switch_starts_and_stops_the_window_for_agents"
+      ]
+    },
+    {
+      "case": "reader-replacement-selection",
+      "crate": "reader/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "cd65f1ed38e0b8b765164dc5aced8d8a44e1c6832c78bb0df2176c023467ebdd",
+      "log": "artifacts/upstream-december-tests/reader-replacement-selection.log",
+      "logSha256": "59d3d41ff4918c8282d29e832fbe5e980cbae4cbfad8366c3ef7c0fcae23f402",
+      "tests": [
+        "tools::fill_sign::type_box::host_contract_tests::replacement_reports_unicode_character_range_and_live_selection"
+      ]
+    },
+    {
+      "case": "sheets-embedded-updates",
+      "crate": "sheets/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "a722091046b52bed2f754ba041c1af1964a8bb19808b6b4cedc13dd53e7dffe2",
+      "log": "artifacts/upstream-december-tests/sheets-embedded-updates.log",
+      "logSha256": "6e232dc2a527bd6f603b021a89b5a9fa76a0bb2ef94d46516ae38a43fbb93c0c",
+      "tests": [
+        "updates_ui::tests::hosted_sheets_refuses_standalone_updates_without_queueing_a_request"
+      ]
+    },
+    {
+      "case": "sheets-validation-resources",
+      "crate": "sheets/crates/engine",
+      "target": "lib",
+      "passed": 7,
+      "exitCode": 0,
+      "caseReceiptSha256": "e37ef2fecfd7d7fe44acdf4d85efefe3743dc8e94f66880ce5fa67fb8ae6c1b8",
+      "log": "artifacts/upstream-december-tests/sheets-validation-resources.log",
+      "logSha256": "f6520ebcf05d7bea5c58b1e11282d4245b33dc8a1c45a990ba008fce34538b52",
+      "tests": [
+        "cmd::data::validation::resource_tests::dropdown_text_budget_covers_reference_spill_computed_and_scalar_sources",
+        "cmd::data::validation::resource_tests::dropdown_text_budget_preserves_complete_utf8_and_quoted_entries",
+        "cmd::data::validation::resource_tests::exhausted_list_check_is_explicit_and_preserves_workbook_and_history",
+        "cmd::data::validation::resource_tests::generated_formula_lists_respect_work_before_building_their_output",
+        "cmd::data::validation::resource_tests::literal_search_decodes_only_the_requested_prefix_with_quoted_semantics",
+        "cmd::data::validation::resource_tests::sparse_final_row_membership_never_materializes_a_column",
+        "cmd::data::validation::resource_tests::streaming_membership_keeps_spill_values_and_stored_cell_precedence"
+      ]
+    },
+    {
+      "case": "sheets-data-compatibility",
+      "crate": "sheets/crates/engine",
+      "target": "lib",
+      "passed": 40,
+      "exitCode": 0,
+      "caseReceiptSha256": "3f738d101971d5943d4617283681bab59ea0d00c5d63789a5a13c3fc3c7c1fd2",
+      "log": "artifacts/upstream-december-tests/sheets-data-compatibility.log",
+      "logSha256": "6be90a0063f9535fb7f75cba0adec1784755c3b0f6ff4a779009f4d56eb06306",
+      "tests": [
+        "cmd::data::tests::a_list_source_that_takes_in_the_cell_does_not_list_the_value_being_typed",
+        "cmd::data::tests::a_list_typed_without_quotes_is_saved_as_a_quoted_list",
+        "cmd::data::tests::a_relative_list_source_is_read_from_the_cell_being_checked",
+        "cmd::data::tests::a_rule_with_an_unknown_type_operator_or_error_style_is_refused",
+        "cmd::data::tests::autofilter_range_grows_when_a_value_is_entered_in_the_row_below",
+        "cmd::data::tests::autofilter_value_lists_and_equality_ignore_surrounding_spaces",
+        "cmd::data::tests::changing_the_summary_direction_moves_collapsed_marks",
+        "cmd::data::tests::column_sort_rejects_row_key_zero_without_panicking",
+        "cmd::data::tests::filter_blanks_include_empty_text_and_formula_results",
+        "cmd::data::tests::filter_by_huge_numeric_column_is_rejected_not_overflowed",
+        "cmd::data::tests::filter_by_inside_a_table_installs_the_autofilter_and_keeps_the_button",
+        "cmd::data::tests::filter_list_items_keeps_order_and_cap",
+        "cmd::data::tests::filter_list_orders_arabic_like_sort",
+        "cmd::data::tests::group_by_columns_for_a_block_of_cells",
+        "cmd::data::tests::group_shortcuts_are_the_windows_ones",
+        "cmd::data::tests::hide_detail_marks_the_summary_collapsed_and_show_detail_keeps_inner_groups_collapsed",
+        "cmd::data::tests::hide_detail_on_the_summary_row_collapses_the_group_above_it",
+        "cmd::data::tests::list_search_ignores_case_and_accents",
+        "cmd::data::tests::list_search_matches_from_a_word_start",
+        "cmd::data::tests::list_search_source_matches_list_items_within_budget",
+        "cmd::data::tests::list_validation_without_formula1_is_an_error",
+        "cmd::data::tests::partial_validation_edits_keep_the_rest_of_the_old_rule",
+        "cmd::data::tests::remove_duplicates_without_a_valid_column_is_refused",
+        "cmd::data::tests::removing_an_autofilter_keeps_manually_hidden_and_collapsed_rows",
+        "cmd::data::tests::show_levels_collapses_and_expands_to_a_level",
+        "cmd::data::tests::showing_detail_gives_zero_width_columns_their_width_back",
+        "cmd::data::tests::single_row_and_column_parameters",
+        "cmd::data::tests::spill_validation_lists_update_and_survive_xlsx_reopen",
+        "cmd::data::tests::split",
+        "cmd::data::tests::subtotal_clamps_bold_endpoint_at_last_column_and_keeps_overflow_refusal",
+        "cmd::data::tests::subtotal_honours_header_false",
+        "cmd::data::tests::subtotal_of_the_grouping_field_keeps_its_captions",
+        "cmd::data::tests::subtotal_puts_summary_rows_below_their_detail",
+        "cmd::data::tests::subtotal_rolls_back_caption_column_when_row_insert_is_refused",
+        "cmd::data::tests::subtotal_shifts_only_columns_at_or_after_range_start",
+        "cmd::data::tests::summary_rows_above_the_detail_take_the_collapsed_mark",
+        "cmd::data::tests::t2c_fixed_widths_are_positions_in_any_order_without_duplicates",
+        "cmd::data::tests::table_dropdown_setup_outside_the_table_keeps_manually_hidden_rows",
+        "cmd::data::tests::validation_list_command_returns_filtered_items",
+        "cmd::data::tests::validation_list_search_reads_a_huge_source_within_its_budget"
+      ]
+    },
+    {
+      "case": "sheets-calc-generated-budget",
+      "crate": "sheets/crates/calc",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "e4a21561a4ba3dd8d6dc2553f6a655305ae2daac95a9044e9861dec578584a37",
+      "log": "artifacts/upstream-december-tests/sheets-calc-generated-budget.log",
+      "logSha256": "c2ab949899e20114ff195d2a7f018c4a671090948eb88e52384ad1f6f7e7fabe",
+      "tests": [
+        "tests::bounded_generated_arrays_charge_output_before_materialization"
+      ]
+    },
+    {
+      "case": "sheets-calc-broadcast-budget",
+      "crate": "sheets/crates/calc",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "8e605fe8c603b70c85823f1cf356593883849b8157752665c524d8e88c2aa97f",
+      "log": "artifacts/upstream-december-tests/sheets-calc-broadcast-budget.log",
+      "logSha256": "10dd3947c62cc1508d012f42cc87130c45a3c4ddf88e364dc14684f1b5abea5a",
+      "tests": [
+        "tests::bounded_broadcasts_charge_the_product_not_only_small_operands"
+      ]
+    },
+    {
+      "case": "sheets-validation-large-source",
+      "crate": "sheets/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "5fc3157a5ab8e2e3272aace583cde3d37f4fdb544368dce316a192e13470ca0e",
+      "log": "artifacts/upstream-december-tests/sheets-validation-large-source.log",
+      "logSha256": "1a09ea9c12344ec1b672988411532c3109533b72858a5a8d0c15b13074474417",
+      "tests": [
+        "cmd::data::tests::validation_list_search_reads_a_huge_source_within_its_budget"
+      ]
+    },
+    {
+      "case": "sheets-chart-rotation",
+      "crate": "sheets/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "11a642573ab90c8d37270072dcfe1876bdb35619f9ce363e1ee7c318de27bfd5",
+      "log": "artifacts/upstream-december-tests/sheets-chart-rotation.log",
+      "logSha256": "9629e08ab3e03268e3948a08707758bedb078e6ec08570110460f3b22f003a4e",
+      "tests": [
+        "chartview::tests::rotated_paint_chunks_preserve_shared_sources_and_child_transforms"
+      ]
+    },
+    {
+      "case": "slides-embedded-updates",
+      "crate": "slides/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "dfc768dea31bbc46199cfa24330995694e4d43307eec841ac90c245a94de1d8b",
+      "log": "artifacts/upstream-december-tests/slides-embedded-updates.log",
+      "logSha256": "af348e9eee0951906342ab844af776503e13d17a9d6b11fd3c4b5795dff847c9",
+      "tests": [
+        "dialogs::updates_ui::tests::embedded_window_refuses_standalone_update_commands_and_dialogs"
+      ]
+    },
+    {
+      "case": "slides-target-pptx",
+      "crate": "slides/crates/pptx",
+      "target": "lib",
+      "passed": 2,
+      "exitCode": 0,
+      "caseReceiptSha256": "7aa11c5af7c7670376634339e8ef15340f23e056c84ae1baf72d040f1ea99574",
+      "log": "artifacts/upstream-december-tests/slides-target-pptx.log",
+      "logSha256": "3ba7f7c914db121d68d1de1ab8c3793ecc96e49726f4f840e6e46c146cd8af1d",
+      "tests": [
+        "convert::target_format_regressions::chart_hidden_axes_and_deleted_legend_survive_edit_and_rebuild",
+        "convert::target_format_regressions::explicit_empty_run_effects_survive_conversion_and_block_inheritance"
+      ]
+    },
+    {
+      "case": "slides-media-display",
+      "crate": "slides/crates/media",
+      "target": "lib",
+      "passed": 3,
+      "exitCode": 0,
+      "caseReceiptSha256": "49ab04e8d1f0cc401f97976355f0f2b21f9a6b9448f77464241c8294ff5ab644",
+      "log": "artifacts/upstream-december-tests/slides-media-display.log",
+      "logSha256": "87d99064c81eaf96833c0200aed8d8c261771f0bc41f29a7ff3b1627bc14a300",
+      "tests": [
+        "display::tests::clockwise_rotation_maps_each_corner_and_swaps_display_axes",
+        "display::tests::matroska_crop_and_display_aspect_are_applied_before_rotation",
+        "display::tests::mp4_probe_carries_track_rotation_and_aperture_uses_sample_metadata"
+      ]
+    },
+    {
+      "case": "slides-media-frame-feed",
+      "crate": "slides/crates/media",
+      "target": "lib",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "92ca3bbbc689241eed5a167f1546388109e6675b9b45480731c56581f6044f32",
+      "log": "artifacts/upstream-december-tests/slides-media-frame-feed.log",
+      "logSha256": "30e4caf5bc9d1c30309dde33e132519706d99bd19af3cf24c4e60a14b7f94aff",
+      "tests": [
+        "feed::tests::paused_seek_waits_for_lookahead_not_just_the_initial_keyframe",
+        "feed::tests::seek_keeps_new_generation_frames_and_end_of_stream",
+        "feed::tests::seek_unblocks_worker_when_stale_queue_is_full",
+        "feed::tests::slow_decoder_keeps_advancing_without_repeated_seeks"
+      ]
+    },
+    {
+      "case": "slides-media-file-source",
+      "crate": "slides/crates/media",
+      "target": "test:it",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "d2703ae24df3628fa450eec16a754b678511e1225f6c93c937fd578da20d6dc8",
+      "log": "artifacts/upstream-december-tests/slides-media-file-source.log",
+      "logSha256": "054f97a115fde78fb8463e0ccdccf7d6860dfe08128b798bc84ba5c1ef76bf77",
+      "tests": [
+        "file_source::file_backed_container_probes_match_embedded_sources_and_keep_damaged_tables_rejected",
+        "file_source::file_source_keeps_open_identity_and_rejects_nonfiles_or_empty_inputs",
+        "file_source::prefixed_damaged_mp4_is_rejected_before_the_seekable_audio_probe",
+        "file_source::sparse_video_above_512_mib_probes_decodes_and_seeks_without_loading_its_padding"
+      ]
+    },
+    {
+      "case": "slides-media-mjpeg-raw",
+      "crate": "slides/crates/media",
+      "target": "lib",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "ec89551f4c56f6f35126810db10b057b784b78c2e5a4014de6aeae6f09f33ec2",
+      "log": "artifacts/upstream-december-tests/slides-media-mjpeg-raw.log",
+      "logSha256": "a45dfdbce1ca8940d7ce5b0f9c5de0f068a5785eba9473069273a7fa28f989f4",
+      "tests": [
+        "video::extra::tests::additional_codecs_bound_allocation_and_refuse_interlaced_mjpeg_entries",
+        "video::extra::tests::mjpeg_mov_and_matroska_probe_decode_seek_and_keep_file_source",
+        "video::extra::tests::raw_mov_odd_rgb_rows_decode_exactly_and_invalid_depth_is_not_advertised",
+        "video::extra::tests::raw_packed_variants_keep_byte_order_and_ten_bit_rgb_scale"
+      ]
+    },
+    {
+      "case": "slides-media-high-depth",
+      "crate": "slides/crates/media",
+      "target": "lib",
+      "passed": 2,
+      "exitCode": 0,
+      "caseReceiptSha256": "4689ddf5d2a51bf7cb21f5309dba4ada184901afc29e8dc40e23db39b154c0e3",
+      "log": "artifacts/upstream-december-tests/slides-media-high-depth.log",
+      "logSha256": "576831abedef20df124a6abd6841017f7e218e191b7e41fe72ce42aa5fb80780",
+      "tests": [
+        "video::frame::tests::common_picture_uses_independent_depths_and_422_chroma_rows",
+        "video::frame::tests::high_depth_h264_mp4_and_matroska_preserve_pixels_pts_flush_and_seek"
+      ]
+    },
+    {
+      "case": "slides-media-bink",
+      "crate": "slides/crates/media",
+      "target": "lib",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "c73724e5b63a8e36524e476f52354fddcf90bc6e1c3e10cfd15b5be7a4324494",
+      "log": "artifacts/upstream-december-tests/slides-media-bink.log",
+      "logSha256": "9c149058b415895facb3dfde7e379a4b164056dce9661490d59f4adf7afe5919",
+      "tests": [
+        "video::bink::tests::audio_free_bink_f_and_i_decode_file_bytes_delta_seek_eof_without_changes",
+        "video::bink::tests::bink_packet_budget_rejects_sparse_huge_frames_without_loading_them",
+        "video::bink::tests::bink_refuses_sound_revisions_flags_truncation_and_excessive_indexes_before_playback",
+        "video::bink::tests::bink_scaling_maps_display_aspect_and_refuses_interlaced_modes"
+      ]
+    },
+    {
+      "case": "slides-bink-insertion-policy",
+      "crate": "slides/crates/engine",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "f28967e2dc8b16d852cff2d763dc9fa723da9e72e8003848a449341be51dec90",
+      "log": "artifacts/upstream-december-tests/slides-bink-insertion-policy.log",
+      "logSha256": "db453faceb31ab6e961ff00264803f59c71ca9231fb5c481983b813fb97073a4",
+      "tests": [
+        "cmd::insert::picture::tests::bink_and_avi_mime_routes_follow_content_and_bink_audio_refusal_is_atomic"
+      ]
+    },
+    {
+      "case": "slides-media-theora",
+      "crate": "slides/crates/media",
+      "target": "lib",
+      "passed": 5,
+      "exitCode": 0,
+      "caseReceiptSha256": "f90fb8d1ff1f70c75bb57b7c7f93cb2e6c628ee4b82646e47124e32be8c6db2b",
+      "log": "artifacts/upstream-december-tests/slides-media-theora.log",
+      "logSha256": "35a8b09fd3ea084bc0b134009b55a9e4d15611561066cbf92686ba4a7efde523",
+      "tests": [
+        "video::ogg::tests::multiplexed_theora_preserves_vorbis_audio_and_its_longer_duration",
+        "video::ogg::tests::ogg_bounds_reject_truncated_pages_and_oversized_coded_frames",
+        "video::ogg::tests::ogg_theora_crops_preserves_par_repeats_and_seeks_from_retained_file",
+        "video::ogg::tests::theora_granules_reject_overlap_and_preserve_nonzero_start",
+        "video::ogg::tests::theora_probe_checks_header_budget_before_general_header_parsing"
+      ]
+    },
+    {
+      "case": "slides-media-avi",
+      "crate": "slides/crates/media",
+      "target": "lib",
+      "passed": 6,
+      "exitCode": 0,
+      "caseReceiptSha256": "a7d960d1bab9bdc50addd039f1876fcd5e5355d53fcb8ccfce900c7b12aa8d84",
+      "log": "artifacts/upstream-december-tests/slides-media-avi.log",
+      "logSha256": "50b9cce60130f48ccffddc1244f1e3693e443cdc63e75c1aa431a355fd36168c",
+      "tests": [
+        "video::avi::tests::avi_bottom_up_dib_rows_and_invalid_pcm_alignment_are_explicit",
+        "video::avi::tests::avi_empty_video_chunks_hold_the_picture_through_seek_and_eof",
+        "video::avi::tests::avi_mjpeg_and_pcm_keep_file_backed_video_and_audio_seek_clocks",
+        "video::avi::tests::avi_sparse_file_above_512_mib_reads_metadata_and_current_frame_only",
+        "video::avi::tests::avi_split_mpeg_audio_chunks_reassemble_and_seek_without_losing_tail",
+        "video::avi::tests::avi_vprp_pixel_aspect_reaches_host_display_geometry"
+      ]
+    },
+    {
+      "case": "images-embedded-commands",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "caf59a502fb7a7b0dab00974c83a7da12220bbef97203bc1d9da3adfd5e38bd4",
+      "log": "artifacts/upstream-december-tests/images-embedded-commands.log",
+      "logSha256": "b8ccba9c9d28ca0f7f8f80534afb609bdb186578c6ae8095531ba67b01c88f28",
+      "tests": [
+        "menus::polymath_host_tests::embedded_commands_cannot_start_updates_or_quit_the_host"
+      ]
+    },
+    {
+      "case": "images-gpx-tracklog-ui",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 5,
+      "exitCode": 0,
+      "caseReceiptSha256": "d53be6961a155b707d8d6ccaa3bdc48c725d2cc61330b9c80d71be7a1f6da38e",
+      "log": "artifacts/upstream-december-tests/images-gpx-tracklog-ui.log",
+      "logSha256": "80718275dea7983396df66258603ecd378013458a6642a53ea901e7fdec477f3",
+      "tests": [
+        "tests::map_tracks::a_loaded_track_is_drawn_and_the_map_fits_it_and_the_menu_picks_a_track",
+        "tests::map_tracks::a_track_loaded_while_another_is_read_is_not_overwritten",
+        "tests::map_tracks::bad_files_hostile_tracks_and_tiny_windows_never_crash",
+        "tests::map_tracks::loading_runs_off_the_ui_thread_with_an_activity_row",
+        "tests::map_tracks::the_selected_photos_are_marked_on_the_track_and_auto_tag_tags_them_in_one_step"
+      ]
+    },
+    {
+      "case": "images-gpx-tracklog-engine",
+      "crate": "lightcraft/crates/engine",
+      "target": "lib",
+      "passed": 5,
+      "exitCode": 0,
+      "caseReceiptSha256": "5d84d98f1f45933a2be93d02d6b11e9fdcfaf19a94a99b4937bda3317a9375e8",
+      "log": "artifacts/upstream-december-tests/images-gpx-tracklog-engine.log",
+      "logSha256": "7798fbe0845e78c1c985879663b534397d98cf1da7c657d7a9c287da087ee815",
+      "tests": [
+        "tests::tracklog::a_cancelled_preparation_stops",
+        "tests::tracklog::a_gpx_with_a_byte_that_isnt_utf8_still_loads",
+        "tests::tracklog::auto_tag_from_the_loaded_track_uses_its_active_track_and_offset_in_one_undo_step",
+        "tests::tracklog::bad_files_are_refused_and_the_loaded_log_stays",
+        "tests::tracklog::load_report_pick_a_track_set_the_offset_and_clear"
+      ]
+    },
+    {
+      "case": "images-embedded-activation",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "3c7de979d830a57457195b45e3e1bad9a8cf46887bc6870cc8b4644cf63cd8a4",
+      "log": "artifacts/upstream-december-tests/images-embedded-activation.log",
+      "logSha256": "c00643b1b5c2c3765f22188f1ff1ad3feee2a383728b60e1396b83d76ef7a6aa",
+      "tests": [
+        "app::runtime_menu_tests::embedded_activation_during_pass_defers_shell_input_to_next_frame"
+      ]
+    },
+    {
+      "case": "images-raw-white-balance",
+      "crate": "lightcraft/crates/raw",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "213dc7ef378b9a79a3d504c3ef776295fbe900886c6bbe4aaaca0f18d72d452f",
+      "log": "artifacts/upstream-december-tests/images-raw-white-balance.log",
+      "logSha256": "10062354369da9793d35464757d2421c1f25a0d8f3f7e7e3c084e4ea01afb0c9",
+      "tests": [
+        "convert::tests::already_balanced_camera_samples_keep_their_as_shot_multipliers"
+      ]
+    },
+    {
+      "case": "reader-delete-visible-control",
+      "crate": "reader/crates/ui-egui",
+      "target": "test:it",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "5b4b6d814ae335c25c8b1ffab81df87edd8b039fe4a4e820bbd7bf9afe6dfc63",
+      "log": "artifacts/upstream-december-tests/reader-delete-visible-control.log",
+      "logSha256": "73ee2cf5b700ab766f099003082222ddca0cede3465549024692632afb83eed3",
+      "tests": [
+        "control::unkeyed_page_delete_confirmation_is_visible_to_control_and_defaults_to_cancel"
+      ]
+    },
+    {
+      "case": "slides-embedded-host",
+      "crate": "slides/crates/ui-egui",
+      "target": "lib",
+      "passed": 4,
+      "exitCode": 0,
+      "caseReceiptSha256": "3a6835c6b269da85fe79f5cc9483fec2525d93e4e52f155f1fb6a381c7fff047",
+      "log": "artifacts/upstream-december-tests/slides-embedded-host.log",
+      "logSha256": "ad7500a8de293f7ae0f6d05ebfd40706e7dfe95622af96943c32a8f92f865aad",
+      "tests": [
+        "app::embedded_host_tests::embedded_constructor_reuses_runtime_and_retains_host_defaults",
+        "app::embedded_host_tests::embedded_display_query_observes_hotplug_and_native_exit_keeps_documents",
+        "app::embedded_host_tests::embedded_native_exit_releases_show_without_reentry_and_windowed_modes_do_not_acquire_fullscreen",
+        "app::embedded_host_tests::embedded_show_commands_native_fullscreen_once_and_restores_prior_state"
+      ]
+    },
+    {
+      "case": "framework-external-pointer-ownership",
+      "crate": "framework/craft-libs/crates/ui-contract",
+      "target": "it",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "78c5956275f011e0901ebad24a688a65a2803b66ab88dc07973cee623f943306",
+      "log": "artifacts/upstream-december-tests/framework-external-pointer-ownership.log",
+      "logSha256": "8bf5711bd05902fbe4fb3e2e5671cbeaa17363948793ef33edab0f100485dae5",
+      "tests": [
+        "runtime::windows::external_synthetic_button_owners_preserve_drags_and_restore_physical_recovery"
+      ]
+    },
+    {
+      "case": "images-fixed-crop-synthetic-pan",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "f5263dc15fc8a21e31efac73d0e2d015da7b8bba5263aa7d846525e246b327f7",
+      "log": "artifacts/upstream-december-tests/images-fixed-crop-synthetic-pan.log",
+      "logSha256": "7c170ce95a1ffc681e0459ea95ca4fe6f23bcf24f54160821153fb41606881ec",
+      "tests": [
+        "tests::crop_lr::dragging_inside_the_box_pans_the_photo_under_the_frame"
+      ]
+    },
+    {
+      "case": "images-synthetic-pointer-cancel",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "d8c9591d5a76151bbf199478439fd3101250f8bae247ec5077c7d4ff240b3f41",
+      "log": "artifacts/upstream-december-tests/images-synthetic-pointer-cancel.log",
+      "logSha256": "2c17b10d0751d610d3b41d4cb756e0ff95f4aec5b8bcacfc44e6d56262f45476",
+      "tests": [
+        "tests::crop_lr::a_cancelled_synthetic_crop_press_releases_sdk_ownership"
+      ]
+    },
+    {
+      "case": "images-synthetic-pointer-workspace-exit",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "ed60f0af2ff2b6dd7be851766004e8e30583482c51fc0cc97640f36e4dd75ebb",
+      "log": "artifacts/upstream-december-tests/images-synthetic-pointer-workspace-exit.log",
+      "logSha256": "4580cbe39704a6f3774d6f2a1e415e5cb6b09d62c99db2c33a6e2f3432add07d",
+      "tests": [
+        "tests::crop_lr::leaving_the_host_releases_a_synthetic_crop_drag_and_preserves_one_undo"
+      ]
+    },
+    {
+      "case": "images-font-reactivation",
+      "crate": "lightcraft/crates/ui-egui",
+      "target": "lib",
+      "passed": 1,
+      "exitCode": 0,
+      "caseReceiptSha256": "add09cc97028837d35b9daa0e4f42a1759cfbe0c4a822e8a4b06dcb35a1a22ad",
+      "log": "artifacts/upstream-december-tests/images-font-reactivation.log",
+      "logSha256": "990ad755a19677de81e740def0f3fb23bbb1308c527b0ea80e574398ae1c6cff",
+      "tests": [
+        "app::runtime_menu_tests::embedded_activation_restores_its_on_demand_font_candidates"
+      ]
+    }
+  ],
+  "hostCheckpointHistory": [
+    {
+      "passed": 803,
+      "failed": 8,
+      "ignored": 38,
+      "status": "historical-complete-run-source-fixes-await-rerun",
+      "log": "_review/test-host-all-4.log"
+    },
+    {
+      "passed": 812,
+      "failed": 2,
+      "ignored": 38,
+      "total": 852,
+      "status": "historical-completed-failed-superseded-by-run12",
+      "testSeconds": 619.45,
+      "log": "_review/test-host-all-6.log",
+      "logSha256": "18f91adcd30294cfbe82cdf5e2f3b1e2b7f7ff436f7491c5d3516f0902c3acf2",
+      "receipt": "_review/test-host-all-6.receipt.json",
+      "receiptSha256": "37c31e35d6883e6aca9efc703f59a853abeb741046c6f6f1daae81ffd60a30c3",
+      "binary": "reader/target/debug/deps/polymath_app-b796468797243c79",
+      "binarySha256": "7b3b73a70091dc923c3e04c20ee605040f46396d1265d656e67d672ad94d5784",
+      "failures": [
+        "mobile_forms::tests::phone_slide_theme_color_fields_use_readable_width_and_cancel_preserves_deck",
+        "settings::format_tests::format_page_covers_every_reader_extension_once"
+      ],
+      "sourceNote": "Both known failures passed focused checks and the subsequent full run12; preserved as historical evidence.",
+      "explicitTestWorkers": {
+        "POLYMATH_TEST_ICON_WORKER": "reader/target/debug/icon-host",
+        "POLYMATH_TEST_ICON_TEXT": "reader/target/debug/PolymathIconText",
+        "POLYMATH_TEST_SVG_WORKER": "reader/target/debug/polymath-svg-host"
+      },
+      "interveningAttempt": "Run 5 stopped at lock preparation before compilation; no test verdict."
+    }
+  ],
+  "hostFocusedFollowups": [
+    {
+      "kind": "focused",
+      "receipt": "test-host-formats-7.json",
+      "receiptSha256": "eedfecb4458774594dc667d50e8c84c3cc6003fe9976cd149f517c29cffa8e88",
+      "status": "passed",
+      "test": "settings::format_tests::format_page_covers_every_reader_extension_once",
+      "passed": 1,
+      "binarySha256": "e4d3972ba161562c206c01d6ea513f7f5d1685d97318b142f6609ed3c7c7f054",
+      "logSha256": "4451aaf23d16d53a5a9da247b45e82ff508ca79cc595f8065333b6428679f817"
+    },
+    {
+      "kind": "focused",
+      "receipt": "test-host-theme-7.receipt.json",
+      "receiptSha256": "571e38038ee81e68fb621cef749587dbb4bfa7fdb0168d8e052537309438b19f",
+      "status": "failed",
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "logSha256": "95feb41891e45ae2bdd70b9c538c67ce668492074a3be01bc2247d7b8a062784"
+    },
+    {
+      "kind": "focused",
+      "receipt": "test-host-theme-geometry-8.receipt.json",
+      "receiptSha256": "bca3a92ab886054cc251c18efe713c18f62e9bbe0a021682aec74166150c1d38",
+      "status": "failed",
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "logSha256": "fa5c1ad5724cd32e43bed5648b5512ec31058adecee13089a23b38aa80c9bb3a"
+    },
+    {
+      "kind": "focused",
+      "receipt": "test-host-theme-9.receipt.json",
+      "receiptSha256": "9bdbffac5b82ad860599a7b2d3533026f531b6a810a74415580b216add69bdf5",
+      "status": "passed",
+      "test": "mobile_forms::tests::phone_slide_theme_color_fields_use_readable_width_and_cancel_preserves_deck",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "filteredOut": 851,
+      "testSeconds": 7.52,
+      "logSha256": "46a634d42c578ea1240b32d2791d2d1d2690f52647ccec43d33a5685d413e641"
+    },
+    {
+      "kind": "focused",
+      "receipt": "test-host-writer-author-11.receipt.json",
+      "receiptSha256": "e0d3f643f4b27d2ddaebcc60d86f0e7dfa14dcec8209cbae529ef39b59df9589",
+      "status": "passed",
+      "test": "tests::writer_host_default_author_preserves_preferences_and_document_authors",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "filteredOut": 852,
+      "logSha256": "e8bffc5601baaa4b0016fe9f2314e069692726ae6bbdb2d56e888741c3886ce9",
+      "note": "The previous --bin run 10 matched zero tests and is not acceptance."
+    }
+  ],
+  "hostFollowupLimit": "Run12 passes the complete current host --lib suite: 815 passed, 0 failed, 38 ignored. Earlier complete failures and focused follow-ups remain historical. The host pass does not establish native, security, release or delivery acceptance.",
+  "historicalCaseRuns": [
+    {
+      "case": "slides-embedded-host",
+      "crate": "slides/crates/ui-egui",
+      "target": "lib",
+      "passed": 2,
+      "exitCode": 0,
+      "caseReceiptSha256": "9c03eb0cbacfb2228539ed2be38346bc75eec83e5da8835855a2ef028b2bd7ee",
+      "log": "artifacts/upstream-december-tests/slides-embedded-host.log",
+      "logSha256": "41ed3bdd85493f8cc389de4ec195a4fd57e1338c3b215588d76a2ce0aca3ff77",
+      "tests": [
+        "app::embedded_host_tests::embedded_constructor_reuses_runtime_and_retains_host_defaults",
+        "app::embedded_host_tests::embedded_display_query_observes_hotplug_and_native_exit_keeps_documents"
+      ]
+    }
+  ],
+  "checkpointHistory": [
+    {
+      "groups": 61,
+      "executions": 188,
+      "distinctTests": 186,
+      "scope": "Original selected catalogue before Reader visible-delete and expanded Slides embedding follow-ups.",
+      "sourceSummary": {
+        "path": "_review/engine-regression-acceptance.json",
+        "sha256": "b3496b46a8b06dc83bac14f9c806e4550c3a4c535c85b36a41c8ba673955dc6c"
+      }
+    },
+    {
+      "groups": 62,
+      "executions": 191,
+      "distinctTests": 189,
+      "scope": "Catalogue after Reader/Slides native follow-ups, before four synthetic-pointer regressions.",
+      "receiptSha256": "4fa481331793e991046eea0e755b88dfb649932036fbca617f8dd64adf7010a1"
+    },
+    {
+      "groups": 66,
+      "executions": 195,
+      "distinctTests": 193,
+      "scope": "Catalogue after four synthetic-pointer cases, before font-reactivation regression.",
+      "receiptSha256": "2bc994899f5d83ec0db89fe61866f18308f044d26e1068c1d29fd2c87e470367"
+    }
+  ],
+  "recordedRunTotals": {
+    "groupExecutions": 68,
+    "testExecutions": 198,
+    "distinctTests": 194,
+    "note": "Includes superseded two-test Slides embedding run; current catalogue replaces it with the expanded four-test rerun. Two additional repetitions come from the listed Sheets filter overlaps."
+  },
+  "pointerFollowup": {
+    "receipt": "_review/engine-pointer-fixes-1.json",
+    "receiptSha256": "f21e555b857b243cff9b9cf03b1ea100cad83a9a1caf4284f746e603322a30d3",
+    "log": "_review/engine-pointer-fixes-1.log",
+    "logSha256": "5c411351cc5ffed6bca0370d9269997bdfb781b789e3c2ce2deee822db131889",
+    "seconds": 359.64,
+    "minimumObservedFreeBytes": 14463442944,
+    "cases": [
+      "framework-external-pointer-ownership",
+      "images-fixed-crop-synthetic-pan",
+      "images-synthetic-pointer-cancel",
+      "images-synthetic-pointer-workspace-exit"
+    ],
+    "scope": "Four headless engine/framework regressions passed. Context/viewport/button ownership, independent owners, physical lost-release recovery, focus cancellation, physical Secondary preservation, strict fixed-frame crop direction and one-Undo workspace departure are covered. The failed native Images runs remain historical; rebuilt-candidate native crop/Undo/Redo/source-preservation acceptance is pending."
+  },
+  "fontReactivationFollowup": {
+    "receipt": "_review/engine-font-reactivation-2.receipt.json",
+    "receiptSha256": "d15ac3be732a8d399aa9e8c4708c24049961efcba2a869264be3f049edc52733",
+    "log": "_review/engine-font-reactivation-2.log",
+    "logSha256": "0fc8b7982f35d2650945d3fffbb83a16aa61b7e4746c95e4f330f4685eb45930",
+    "seconds": 90.45,
+    "case": "images-font-reactivation",
+    "scope": "One headless regression verifies repeated activation restores Images on-demand font candidates after a different workspace replaces the loader. No dependence on installed font files; actual CJK glyph rendering still requires native captures.",
+    "initialCompileFailure": {
+      "log": "_review/images-font-reactivation-compile-1/images-font-reactivation.log",
+      "logSha256": "38313e9b9d58b8082c0b0d0684f831e471f7ca49a604e0c7dc305c4ca5710d7d",
+      "error": "E0425: test trait signature referenced fonts::Han; corrected to the defining public i18n::Han. No tests executed in that attempt."
+    }
+  },
+  "formatCheckpoint": {
+    "receipt": "_review/format-final-1.json",
+    "receiptSha256": "7f6439ae6fe4cd59ad175616b193ca2258a6a0d1d7f3e00b5e2832b16239d146",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exitCode": 0,
+    "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scope": "Parent-owned formatting check; not runtime or delivery acceptance."
+  }
+}

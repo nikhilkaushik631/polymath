@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "bundle": "upstream/mac-voice-pauses-1.1.8",
-  "manifest_sha256": "dd8bb60367b8e8d99d3c6d4a8eec21508e466ed07dee72581280c439874341ae"
+  "bundle": "upstream/mac-voice-text-1.1.9",
+  "manifest_sha256": "6b03df70ace3c7eae27efc24828a9843e79971c36e5850c2bc522e99684662ed"
 }
